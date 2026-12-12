@@ -1,0 +1,1763 @@
+{
+ "format": "eos-golden/1",
+ "case": "datetimeutil/parse_time_string",
+ "function": "parity.targets.datetimeutil:parse_time_string",
+ "description": "akkudoktoreos.utils.datetimeutil:_parse_time_string with the inputs of tests/test_datetimeutil.py and more.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "'00:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "00:00"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [0, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'23:59:59'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "23:59:59"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [23, 59, 59, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14:30'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14:30:45'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30:45"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 45, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14:30:45.123456'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30:45.123456"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 45, 123456],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'1430'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "1430"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'143045'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "143045"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 45, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'930'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "930"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [9, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14.5'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14.5"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14.25'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14.25"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 15, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14h30'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14h30"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14-30'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14-30"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14 30'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14 30"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'12:00 AM'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "12:00 AM"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [0, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'12:00 PM'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "12:00 PM"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'2:30 PM'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "2:30 PM"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'2:30:45 PM'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "2:30:45 PM"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 45, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'2PM'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "2PM"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'11AM'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "11AM"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [11, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'3'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "3"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [3, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'23.75'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "23.75"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [23, 45, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'08:00:00.000000+01:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "08:00:00.000000+01:00"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [8, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 3600,
+     "name": "+01:00"
+    }
+   }
+  },
+  {
+   "label": "'14:30 +05:30'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 +05:30"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 19800,
+     "name": "+05:30"
+    }
+   }
+  },
+  {
+   "label": "'14:30 -03:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 -03:00"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": -10800,
+     "name": "-03:00"
+    }
+   }
+  },
+  {
+   "label": "'22:15 -0800'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "22:15 -0800"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [22, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": -28800,
+     "name": "-08:00"
+    }
+   }
+  },
+  {
+   "label": "'14-30-45'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14-30-45"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 45, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14 30 45'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14 30 45"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 45, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14:30 UTC'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 UTC"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "'14:30 GMT'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 GMT"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "'2:30 PM EST'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "2:30 PM EST"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "'9:15 CST'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "9:15 CST"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [9, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Chicago"
+    }
+   }
+  },
+  {
+   "label": "'23:59 PST'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "23:59 PST"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [23, 59, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Los_Angeles"
+    }
+   }
+  },
+  {
+   "label": "'14h30 Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14h30 Europe/Berlin"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   }
+  },
+  {
+   "label": "'14:30 America/New_York'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 America/New_York"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "'08:15 Asia/Tokyo'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "08:15 Asia/Tokyo"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "'23:45 Australia/Sydney'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "23:45 Australia/Sydney"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [23, 45, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    }
+   }
+  },
+  {
+   "label": "''",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": ""
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Empty time string"
+   }
+  },
+  {
+   "label": "'25:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "25:00"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time components: 25:0"
+   }
+  },
+  {
+   "label": "'14:61'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:61"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time components: 14:61"
+   }
+  },
+  {
+   "label": "'2:30 XM'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "2:30 XM"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '2:30 XM'"
+   }
+  },
+  {
+   "label": "'noonish'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "noonish"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown timezone: nish"
+   }
+  },
+  {
+   "label": "'2400'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "2400"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time components: 24:0"
+   }
+  },
+  {
+   "label": "'24.999'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "24.999"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '24.999'"
+   }
+  },
+  {
+   "label": "'14:30 Mars/Terra'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 Mars/Terra"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown timezone: Mars/Terra: Mars/Terra"
+   }
+  },
+  {
+   "label": "'14:30 Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 Europe/Berlin"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   }
+  },
+  {
+   "label": "'2:30 PM PST'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "2:30 PM PST"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Los_Angeles"
+    }
+   }
+  },
+  {
+   "label": "'22:00 -04:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "22:00 -04:00"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [22, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": -14400,
+     "name": "-04:00"
+    }
+   }
+  },
+  {
+   "label": "'23:45 America/New_York'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "23:45 America/New_York"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [23, 45, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "'  14:30  '",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "  14:30  "
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'2:30 pm'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "2:30 pm"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14H30'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14H30"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'08:00:00.000001+01:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "08:00:00.000001+01:00"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [8, 0, 0, 1],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 3600,
+     "name": "+01:00"
+    }
+   }
+  },
+  {
+   "label": "'12:00 AM UTC'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "12:00 AM UTC"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "'0:00 AM'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "0:00 AM"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid 12-hour time: 0:00 AM"
+   }
+  },
+  {
+   "label": "'13:00 PM'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "13:00 PM"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid 12-hour time: 13:00 PM"
+   }
+  },
+  {
+   "label": "'12 PM'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "12 PM"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'0PM'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "0PM"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid 12-hour time: 0PM"
+   }
+  },
+  {
+   "label": "'14:30:60'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30:60"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time components: 14:30:60"
+   }
+  },
+  {
+   "label": "'14:30:45.1234567'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30:45.1234567"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '14:30:45.1234567'"
+   }
+  },
+  {
+   "label": "'14.'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14."
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'.5'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": ".5"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [0, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'1.5.5'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "1.5.5"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '1.5.5'"
+   }
+  },
+  {
+   "label": "'14 30 45 99'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14 30 45 99"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 45, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14-30-61'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14-30-61"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time components: 14:30:61"
+   }
+  },
+  {
+   "label": "'14 3a'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14 3a"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '14 3a'"
+   }
+  },
+  {
+   "label": "'1'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "1"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'123'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "123"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [1, 23, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'12345'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "12345"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '12345'"
+   }
+  },
+  {
+   "label": "'1234567'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "1234567"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '1234567'"
+   }
+  },
+  {
+   "label": "'\u0663:\u0663\u0660'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "\u0663:\u0663\u0660"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [3, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'14:30 Z'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 Z"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '14:30 Z'"
+   }
+  },
+  {
+   "label": "'14:30 utc'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 utc"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "'14:30 UTC+5'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 UTC+5"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown timezone: UTC+5"
+   }
+  },
+  {
+   "label": "'14:30 UTC+05:30'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 UTC+05:30"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown timezone: UTC+05:30"
+   }
+  },
+  {
+   "label": "'14:30 GMT+1'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 GMT+1"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown timezone: GMT+1"
+   }
+  },
+  {
+   "label": "'14:30 +2400'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 +2400"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 86400,
+     "name": "+24:00"
+    }
+   }
+  },
+  {
+   "label": "'14:30 +05:30:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 +05:30:00"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '14:30 +05:30:00'"
+   }
+  },
+  {
+   "label": "'14:30 Europe/Paris'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 Europe/Paris"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Paris"
+    }
+   }
+  },
+  {
+   "label": "'14:30 Etc/GMT+1'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 Etc/GMT+1"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown timezone: GMT+1"
+   }
+  },
+  {
+   "label": "'14:30 abcd'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 abcd"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown timezone: abcd"
+   }
+  },
+  {
+   "label": "'14:30 ABCDE'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 ABCDE"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown timezone: BCDE"
+   }
+  },
+  {
+   "label": "'14:30 america/new_york'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 america/new_york"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown timezone: america/new_york: america/new_york"
+   }
+  },
+  {
+   "label": "'14:30 America/Argentina/Buenos_Aires'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 America/Argentina/Buenos_Aires"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown timezone: Argentina/Buenos_Aires: Argentina/Buenos_Aires"
+   }
+  },
+  {
+   "label": "'UTC'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "UTC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: 'UTC'"
+   }
+  },
+  {
+   "label": "'14:30UTC'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30UTC"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "'2:30PM'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "2:30PM"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'2 : 30'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "2 : 30"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '2 : 30'"
+   }
+  },
+  {
+   "label": "'14:3'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:3"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '14:3'"
+   }
+  },
+  {
+   "label": "'1:30:00 PM PDT'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "1:30:00 PM PDT"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [13, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Los_Angeles"
+    }
+   }
+  },
+  {
+   "label": "'23.9999999999'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "23.9999999999"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [23, 59, 59, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'23.5 UTC'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "23.5 UTC"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [23, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "'-1.5'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "-1.5"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '-1.5'"
+   }
+  },
+  {
+   "label": "'14:30 +0530'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 +0530"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 19800,
+     "name": "+05:30"
+    }
+   }
+  },
+  {
+   "label": "'14:30 -08'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 -08"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '14:30 -08'"
+   }
+  },
+  {
+   "label": "'14:30 MSK'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "14:30 MSK"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown timezone: MSK"
+   }
+  },
+  {
+   "label": "'24:00:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "24:00:00"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time components: 24:0:0"
+   }
+  },
+  {
+   "label": "'23:59:60'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "23:59:60"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time components: 23:59:60"
+   }
+  },
+  {
+   "label": "'23:59:59.999999'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "23:59:59.999999"
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [23, 59, 59, 999999],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "'24:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "24:00"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time components: 24:0"
+   }
+  },
+  {
+   "label": "'24H00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "24H00"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time components: 24:0"
+   }
+  },
+  {
+   "label": "'240000'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "240000"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time components: 24:0:0"
+   }
+  },
+  {
+   "label": "'24'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "24"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid hour: 24"
+   }
+  },
+  {
+   "label": "'960'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "time_str": "960"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time components: 9:60"
+   }
+  }
+ ]
+}

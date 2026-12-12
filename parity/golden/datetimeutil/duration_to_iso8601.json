@@ -1,0 +1,289 @@
+{
+ "format": "eos-golden/1",
+ "case": "datetimeutil/duration_to_iso8601",
+ "function": "parity.targets.datetimeutil:duration_to_iso8601",
+ "description": "akkudoktoreos.utils.datetimeutil:duration_to_iso8601.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "seconds 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 0
+    }
+   },
+   "result": "PT0S"
+  },
+  {
+   "label": "seconds 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 1
+    }
+   },
+   "result": "PT1S"
+  },
+  {
+   "label": "seconds 59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 59
+    }
+   },
+   "result": "PT59S"
+  },
+  {
+   "label": "seconds 60",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 60
+    }
+   },
+   "result": "PT1M"
+  },
+  {
+   "label": "seconds 61",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 61
+    }
+   },
+   "result": "PT1M1S"
+  },
+  {
+   "label": "seconds 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 3600
+    }
+   },
+   "result": "PT1H"
+  },
+  {
+   "label": "seconds 3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 3661
+    }
+   },
+   "result": "PT1H1M1S"
+  },
+  {
+   "label": "seconds 86400",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 86400
+    }
+   },
+   "result": "P1D"
+  },
+  {
+   "label": "seconds 90061",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 90061
+    }
+   },
+   "result": "P1DT1H1M1S"
+  },
+  {
+   "label": "seconds -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": -1
+    }
+   },
+   "result": "P-1DT23H59M59S"
+  },
+  {
+   "label": "seconds -86401",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": -86401
+    }
+   },
+   "result": "P-2DT23H59M59S"
+  },
+  {
+   "label": "seconds 0.5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": "PT0S"
+  },
+  {
+   "label": "seconds 1e-06",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"}
+    }
+   },
+   "result": "PT0S"
+  },
+  {
+   "label": "seconds 86399.999999",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": {"$f64": "40f517fffffef391", "repr": "86399.999999"}
+    }
+   },
+   "result": "PT23H59M59S"
+  },
+  {
+   "label": "seconds 1000000000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 1000000000
+    }
+   },
+   "result": "P11574DT1H46M40S"
+  },
+  {
+   "label": "months",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pendulum",
+     "months": 2,
+     "days": 1
+    }
+   },
+   "result": "P61D"
+  },
+  {
+   "label": "timedelta",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 2,
+     "seconds": 7
+    }
+   },
+   "result": "P2DT7S"
+  }
+ ]
+}

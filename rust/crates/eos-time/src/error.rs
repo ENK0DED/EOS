@@ -1,0 +1,156 @@
+//! Python exceptions of the reference as one error type.
+//!
+//! The reference catches exceptions by class (`except ValueError`, `except ParserError`,
+//! `except Exception`), so the port keeps the class of every error it raises, not only the
+//! message. `PyError::kind` names the class as `type(error).__name__` gives it; the methods
+//! `is_value_error` and friends answer the `except` clauses of the reference.
+
+use std::fmt;
+
+/// The exception classes the reference raises.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    /// `ValueError`.
+    ValueError,
+    /// `TypeError`.
+    TypeError,
+    /// `OverflowError`.
+    OverflowError,
+    /// `AttributeError`.
+    AttributeError,
+    /// `KeyError`.
+    KeyError,
+    /// `IndexError`.
+    IndexError,
+    /// `RuntimeError`.
+    RuntimeError,
+    /// `NotImplementedError` (a `RuntimeError`).
+    NotImplementedError,
+    /// `pendulum.parsing.exceptions.ParserError` (a `ValueError`).
+    ParserError,
+    /// `dateutil.parser.ParserError` (a `ValueError`); the same class name as pendulum's.
+    DateutilParserError,
+    /// `pendulum.tz.exceptions.InvalidTimezone` (a `ValueError`).
+    InvalidTimezone,
+    /// `pendulum.tz.exceptions.NonExistingTime` (a `ValueError`).
+    NonExistingTime,
+    /// `pendulum.tz.exceptions.AmbiguousTime` (a `ValueError`).
+    AmbiguousTime,
+    /// `zoneinfo.ZoneInfoNotFoundError` (a `KeyError`).
+    ZoneInfoNotFoundError,
+    /// `pendulum.exceptions.PendulumException` (an `Exception`).
+    PendulumException,
+    /// `struct.error` (class name `error`).
+    StructError,
+    /// `UnicodeDecodeError` (a `ValueError`).
+    UnicodeDecodeError,
+    /// `AssertionError`.
+    AssertionError,
+    /// `OSError`.
+    OsError,
+}
+
+impl Kind {
+    /// The class name, as `type(error).__name__` returns it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Kind::ValueError => "ValueError",
+            Kind::TypeError => "TypeError",
+            Kind::OverflowError => "OverflowError",
+            Kind::AttributeError => "AttributeError",
+            Kind::KeyError => "KeyError",
+            Kind::IndexError => "IndexError",
+            Kind::RuntimeError => "RuntimeError",
+            Kind::NotImplementedError => "NotImplementedError",
+            Kind::ParserError | Kind::DateutilParserError => "ParserError",
+            Kind::InvalidTimezone => "InvalidTimezone",
+            Kind::NonExistingTime => "NonExistingTime",
+            Kind::AmbiguousTime => "AmbiguousTime",
+            Kind::ZoneInfoNotFoundError => "ZoneInfoNotFoundError",
+            Kind::PendulumException => "PendulumException",
+            Kind::StructError => "error",
+            Kind::UnicodeDecodeError => "UnicodeDecodeError",
+            Kind::AssertionError => "AssertionError",
+            Kind::OsError => "OSError",
+        }
+    }
+}
+
+/// A Python exception: its class and `str(exception)`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PyError {
+    /// Class of the exception.
+    pub kind: Kind,
+    /// `str(exception)`.
+    pub message: String,
+}
+
+/// Result of an operation of the reference that can raise.
+pub type PyResult<T> = Result<T, PyError>;
+
+impl PyError {
+    /// An exception of the given class.
+    pub fn new(kind: Kind, message: impl Into<String>) -> Self {
+        Self {
+            kind,
+            message: message.into(),
+        }
+    }
+
+    /// `ValueError(message)`.
+    pub fn value(message: impl Into<String>) -> Self {
+        Self::new(Kind::ValueError, message)
+    }
+
+    /// `TypeError(message)`.
+    pub fn type_error(message: impl Into<String>) -> Self {
+        Self::new(Kind::TypeError, message)
+    }
+
+    /// `OverflowError(message)`.
+    pub fn overflow(message: impl Into<String>) -> Self {
+        Self::new(Kind::OverflowError, message)
+    }
+
+    /// A `KeyError` subclass raised with one argument: `str()` is the `repr` of the argument.
+    pub fn key(kind: Kind, arg: &str) -> Self {
+        Self::new(kind, crate::pystr::repr(arg))
+    }
+
+    /// `pendulum.parsing.exceptions.ParserError(message)`.
+    pub fn parser(message: impl Into<String>) -> Self {
+        Self::new(Kind::ParserError, message)
+    }
+
+    /// `except ValueError` catches it.
+    pub fn is_value_error(&self) -> bool {
+        matches!(
+            self.kind,
+            Kind::ValueError
+                | Kind::ParserError
+                | Kind::DateutilParserError
+                | Kind::InvalidTimezone
+                | Kind::NonExistingTime
+                | Kind::AmbiguousTime
+                | Kind::UnicodeDecodeError
+        )
+    }
+
+    /// `except pendulum.parsing.exceptions.ParserError` catches it.
+    pub fn is_pendulum_parser_error(&self) -> bool {
+        self.kind == Kind::ParserError
+    }
+
+    /// `except KeyError` catches it.
+    pub fn is_key_error(&self) -> bool {
+        matches!(self.kind, Kind::KeyError | Kind::ZoneInfoNotFoundError)
+    }
+}
+
+impl fmt::Display for PyError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}: {}", self.kind.name(), self.message)
+    }
+}
+
+impl std::error::Error for PyError {}

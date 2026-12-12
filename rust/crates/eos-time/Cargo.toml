@@ -1,0 +1,22 @@
+[package]
+name = "eos-time"
+description = "Dates, durations and time zones: datetimeutil, pendulum, zoneinfo and dateutil as the reference computes them"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+regex.workspace = true
+# Location to zone name: the code and data tzfpy 2.1.2 is built from (its Cargo.lock).
+tzf-rs.workspace = true
+tzf-dist.workspace = true
+geometry-rs.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true

@@ -1,0 +1,1443 @@
+//! Date-times: Python's `datetime.datetime` / `date` / `time` and pendulum's
+//! `DateTime`, `Date` and `Time` on top of them.
+//!
+//! Python reference: `Modules/_datetimemodule.c` of CPython 3.13.13 (constructor
+//! checks, `add_datetime_timedelta`, `datetime_subtract`, `datetime_richcompare`
+//! with `pep495_eq_exception`, `datetime_astimezone`, `datetime_timestamp`,
+//! `datetime_from_timet_and_us`, `isoformat`) and `pendulum/datetime.py`,
+//! `pendulum/tz/timezone.py:Timezone.convert`, `pendulum/helpers.py:add_duration`,
+//! `pendulum/time.py` and `pendulum/date.py` of pendulum 3.3.0.
+
+use std::cmp::Ordering;
+
+use crate::calendar::{self, EPOCH_ORDINAL, days_in_month, ordinal_to_ymd, ymd_to_ordinal};
+use crate::error::{Kind, PyError, PyResult};
+use crate::pyint::{divmod, floor_div};
+use crate::timedelta::{Num, TimeDelta};
+use crate::tz::{self, Tz, TzArg, safe_timezone};
+
+/// The fields of a date-time without zone and fold.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Naive {
+    /// Year, 1..=9999.
+    pub year: i64,
+    /// Month, 1..=12.
+    pub month: u32,
+    /// Day of month.
+    pub day: u32,
+    /// Hour.
+    pub hour: u32,
+    /// Minute.
+    pub minute: u32,
+    /// Second.
+    pub second: u32,
+    /// Microsecond.
+    pub microsecond: u32,
+}
+
+/// C `int` argument conversion of the `datetime` constructors.
+fn c_int(value: i64) -> PyResult<i64> {
+    if value > i64::from(i32::MAX) {
+        return Err(PyError::overflow("signed integer is greater than maximum"));
+    }
+    if value < i64::from(i32::MIN) {
+        return Err(PyError::overflow("signed integer is less than minimum"));
+    }
+    Ok(value)
+}
+
+impl Naive {
+    /// `datetime.datetime(year, ...)` field checks.
+    pub fn new(
+        year: i64,
+        month: i64,
+        day: i64,
+        hour: i64,
+        minute: i64,
+        second: i64,
+        microsecond: i64,
+    ) -> PyResult<Self> {
+        for v in [year, month, day, hour, minute, second, microsecond] {
+            c_int(v)?;
+        }
+        calendar::check_date(year, month, day).map_err(PyError::value)?;
+        calendar::check_time(hour, minute, second, microsecond, 0).map_err(PyError::value)?;
+        Ok(Self {
+            year,
+            month: month as u32,
+            day: day as u32,
+            hour: hour as u32,
+            minute: minute as u32,
+            second: second as u32,
+            microsecond: microsecond as u32,
+        })
+    }
+
+    /// Midnight of a date.
+    pub fn date(year: i64, month: u32, day: u32) -> Self {
+        Self {
+            year,
+            month,
+            day,
+            hour: 0,
+            minute: 0,
+            second: 0,
+            microsecond: 0,
+        }
+    }
+
+    /// Proleptic Gregorian ordinal of the date.
+    pub fn ordinal(&self) -> i64 {
+        ymd_to_ordinal(self.year, self.month, self.day)
+    }
+
+    /// Microseconds since 0001-01-01 00:00 (for arithmetic).
+    fn total_us(&self) -> i128 {
+        let secs = (self.ordinal() - 1) * 86400
+            + i64::from(self.hour) * 3600
+            + i64::from(self.minute) * 60
+            + i64::from(self.second);
+        i128::from(secs) * 1_000_000 + i128::from(self.microsecond)
+    }
+
+    /// Fields from microseconds since 0001-01-01; `OverflowError("date value out of range")`.
+    fn from_total_us(us: i128) -> PyResult<Self> {
+        let out_of_range = || PyError::overflow("date value out of range");
+        let days = crate::pyint::floor_div_128(us, 86_400_000_000);
+        let rest = crate::pyint::modulo_128(us, 86_400_000_000);
+        let ordinal = i64::try_from(days + 1).map_err(|_| out_of_range())?;
+        if !(1..=calendar::MAXORDINAL).contains(&ordinal) {
+            return Err(out_of_range());
+        }
+        let (year, month, day) = ordinal_to_ymd(ordinal);
+        let rest = rest as i64;
+        let secs = rest / 1_000_000;
+        Ok(Self {
+            year,
+            month,
+            day,
+            hour: (secs / 3600) as u32,
+            minute: ((secs % 3600) / 60) as u32,
+            second: (secs % 60) as u32,
+            microsecond: (rest % 1_000_000) as u32,
+        })
+    }
+
+    /// `self + delta` (`add_datetime_timedelta`).
+    pub fn add(&self, delta: &TimeDelta) -> PyResult<Self> {
+        Self::from_total_us(self.total_us() + delta.total_microseconds())
+    }
+
+    /// `self - other` as a timedelta.
+    pub fn sub(&self, other: &Naive) -> PyResult<TimeDelta> {
+        TimeDelta::from_microseconds(self.total_us() - other.total_us())
+    }
+
+    /// Weekday, Monday = 0.
+    pub fn weekday(&self) -> u32 {
+        calendar::weekday(self.year, self.month, self.day)
+    }
+
+    /// `YYYY-MM-DD`.
+    pub fn date_iso(&self) -> String {
+        format!("{:04}-{:02}-{:02}", self.year, self.month, self.day)
+    }
+
+    /// `HH:MM:SS[.ffffff]`.
+    pub fn time_iso(&self) -> String {
+        let mut s = format!("{:02}:{:02}:{:02}", self.hour, self.minute, self.second);
+        if self.microsecond != 0 {
+            s.push_str(&format!(".{:06}", self.microsecond));
+        }
+        s
+    }
+}
+
+/// Python class of a date-time value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum DtClass {
+    /// `datetime.datetime`.
+    Stdlib,
+    /// `pendulum.DateTime`.
+    Pendulum,
+    /// `pydantic_extra_types.pendulum_dt.DateTime`.
+    Pydantic,
+}
+
+/// A date-time with optional tzinfo.
+#[derive(Clone, Debug)]
+pub struct DateTime {
+    /// Wall-clock fields.
+    pub n: Naive,
+    /// PEP 495 fold.
+    pub fold: u8,
+    /// tzinfo; `None` is naive.
+    pub tz: Option<Tz>,
+    /// Python class.
+    pub class: DtClass,
+}
+
+/// `datetime.datetime(1970, 1, 1, tzinfo=timezone.utc)`.
+fn epoch() -> Naive {
+    Naive::date(1970, 1, 1)
+}
+
+/// The result of `int(x)` for a float as `i64`.
+fn trunc_i64(x: f64) -> PyResult<i64> {
+    if x.is_nan() {
+        return Err(PyError::value("cannot convert float NaN to integer"));
+    }
+    if x.is_infinite() {
+        return Err(PyError::overflow(
+            "cannot convert float infinity to integer",
+        ));
+    }
+    Ok(x.trunc() as i64)
+}
+
+/// Durations of `pendulum.DateTime.add` (`int` years/months/weeks/days, numbers for the rest).
+#[derive(Clone, Copy, Debug)]
+pub struct Units {
+    /// Years.
+    pub years: i64,
+    /// Months.
+    pub months: i64,
+    /// Weeks.
+    pub weeks: i64,
+    /// Days.
+    pub days: i64,
+    /// Hours.
+    pub hours: Num,
+    /// Minutes.
+    pub minutes: Num,
+    /// Seconds.
+    pub seconds: Num,
+    /// Microseconds.
+    pub microseconds: Num,
+}
+
+impl Default for Units {
+    fn default() -> Self {
+        Self {
+            years: 0,
+            months: 0,
+            weeks: 0,
+            days: 0,
+            hours: Num::ZERO,
+            minutes: Num::ZERO,
+            seconds: Num::ZERO,
+            microseconds: Num::ZERO,
+        }
+    }
+}
+
+impl Units {
+    fn neg(self) -> Self {
+        Self {
+            years: -self.years,
+            months: -self.months,
+            weeks: -self.weeks,
+            days: -self.days,
+            hours: num_neg(self.hours),
+            minutes: num_neg(self.minutes),
+            seconds: num_neg(self.seconds),
+            microseconds: num_neg(self.microseconds),
+        }
+    }
+}
+
+fn num_neg(x: Num) -> Num {
+    match x {
+        Num::Int(i) => Num::Int(-i),
+        Num::Float(f) => Num::Float(-f),
+    }
+}
+
+fn num_abs(x: Num) -> Num {
+    match x {
+        Num::Int(i) => Num::Int(i.abs()),
+        Num::Float(f) => Num::Float(f.abs()),
+    }
+}
+
+fn num_gt(x: Num, limit: i64) -> bool {
+    match x {
+        Num::Int(i) => i > limit,
+        Num::Float(f) => f > limit as f64,
+    }
+}
+
+/// `int(copysign(1, x))`.
+fn num_sign(x: Num) -> i64 {
+    match x {
+        Num::Int(i) => {
+            if i < 0 {
+                -1
+            } else {
+                1
+            }
+        }
+        Num::Float(f) => {
+            if f.is_sign_negative() {
+                -1
+            } else {
+                1
+            }
+        }
+    }
+}
+
+fn num_mul(x: Num, k: i64) -> Num {
+    match x {
+        Num::Int(i) => Num::Int(i * k),
+        Num::Float(f) => Num::Float(f * k as f64),
+    }
+}
+
+fn num_add(x: Num, y: Num) -> Num {
+    match (x, y) {
+        (Num::Int(a), Num::Int(b)) => Num::Int(a + b),
+        _ => Num::Float(x.as_f64() + y.as_f64()),
+    }
+}
+
+/// Python `divmod(x, n)` for a positive `n`.
+pub fn num_divmod(x: Num, n: i64) -> (Num, Num) {
+    match x {
+        Num::Int(i) => {
+            let (d, m) = divmod(i, n);
+            (Num::Int(d), Num::Int(m))
+        }
+        Num::Float(vx) => {
+            let wx = n as f64;
+            let mut m = vx % wx;
+            let mut div = (vx - m) / wx;
+            if m != 0.0 {
+                if (wx < 0.0) != (m < 0.0) {
+                    m += wx;
+                    div -= 1.0;
+                }
+            } else {
+                m = 0.0_f64.copysign(wx);
+            }
+            let floordiv = if div != 0.0 {
+                let mut f = div.floor();
+                if div - f > 0.5 {
+                    f += 1.0;
+                }
+                f
+            } else {
+                0.0_f64.copysign(vx / wx)
+            };
+            (Num::Float(floordiv), Num::Float(m))
+        }
+    }
+}
+
+/// `pendulum.helpers.add_duration` for a naive date-time.
+pub fn add_duration(dt: &Naive, u: &Units) -> PyResult<Naive> {
+    let days = u.days + u.weeks * 7;
+    let (mut years, mut months) = (u.years, u.months);
+    let (mut hours, mut minutes, mut seconds, mut microseconds) =
+        (u.hours, u.minutes, u.seconds, u.microseconds);
+    if num_gt(num_abs(microseconds), 999_999) {
+        let s = num_sign(microseconds);
+        let (div, m) = num_divmod(num_mul(microseconds, s), 1_000_000);
+        microseconds = num_mul(m, s);
+        seconds = num_add(seconds, num_mul(div, s));
+    }
+    if num_gt(num_abs(seconds), 59) {
+        let s = num_sign(seconds);
+        let (div, m) = num_divmod(num_mul(seconds, s), 60);
+        seconds = num_mul(m, s);
+        minutes = num_add(minutes, num_mul(div, s));
+    }
+    if num_gt(num_abs(minutes), 59) {
+        let s = num_sign(minutes);
+        let (div, m) = num_divmod(num_mul(minutes, s), 60);
+        minutes = num_mul(m, s);
+        hours = num_add(hours, num_mul(div, s));
+    }
+    let mut extra_days = Num::Int(0);
+    if num_gt(num_abs(hours), 23) {
+        let s = num_sign(hours);
+        let (div, m) = num_divmod(num_mul(hours, s), 24);
+        hours = num_mul(m, s);
+        extra_days = num_mul(div, s);
+    }
+    if months.abs() > 11 {
+        let s = if months < 0 { -1 } else { 1 };
+        let (div, m) = divmod(months * s, 12);
+        months = m * s;
+        years += div * s;
+    }
+    let mut year = dt.year + years;
+    let mut month = i64::from(dt.month);
+    if months != 0 {
+        month += months;
+        if month > 12 {
+            year += 1;
+            month -= 12;
+        } else if month < 1 {
+            year -= 1;
+            month += 12;
+        }
+    }
+    let leap_year = if (calendar::MINYEAR..=calendar::MAXYEAR).contains(&year) {
+        year
+    } else {
+        2001
+    };
+    let dim = i64::from(days_in_month(leap_year, month as u32));
+    let day = dim.min(i64::from(dt.day));
+    let replaced = Naive::new(
+        year,
+        month,
+        day,
+        i64::from(dt.hour),
+        i64::from(dt.minute),
+        i64::from(dt.second),
+        i64::from(dt.microsecond),
+    )?;
+    let total_days = num_add(Num::Int(days), extra_days);
+    let delta = TimeDelta::new(
+        total_days,
+        seconds,
+        microseconds,
+        Num::ZERO,
+        minutes,
+        hours,
+        Num::ZERO,
+    )?;
+    replaced.add(&delta)
+}
+
+/// `datetime.fromtimestamp(t, tz=utc)` fields (`datetime_from_timet_and_us` with gmtime).
+pub fn utc_from_timestamp(t: Num) -> PyResult<Naive> {
+    let (secs, us): (i64, i64) = match t {
+        Num::Int(i) => (i, 0),
+        Num::Float(d) => {
+            if d.is_nan() {
+                return Err(PyError::value("Invalid value NaN (not a number)"));
+            }
+            let int = d.trunc();
+            let mut frac = round_half_even((d - int) * 1e6);
+            let mut int = int;
+            if frac >= 1e6 {
+                frac -= 1e6;
+                int += 1.0;
+            } else if frac < 0.0 {
+                frac += 1e6;
+                int -= 1.0;
+            }
+            if !(-9.223_372_036_854_776e18..=9.223_372_036_854_776e18).contains(&int) {
+                return Err(PyError::overflow(
+                    "timestamp out of range for platform time_t",
+                ));
+            }
+            (int as i64, frac as i64)
+        }
+    };
+    let days = floor_div(secs, 86400);
+    let rest = secs - days * 86400;
+    // gmtime: the year must fit `int tm_year` (year - 1900).
+    let ordinal = i128::from(days) + i128::from(EPOCH_ORDINAL);
+    let (year, month, day) = big_ordinal_to_ymd(ordinal);
+    if year - 1900 > i64::from(i32::MAX) || year - 1900 < i64::from(i32::MIN) {
+        return Err(PyError::new(
+            Kind::OsError,
+            "[Errno 75] Value too large for defined data type",
+        ));
+    }
+    if !(calendar::MINYEAR..=calendar::MAXYEAR).contains(&year) {
+        return Err(PyError::value(format!("year {year} is out of range")));
+    }
+    Ok(Naive {
+        year,
+        month,
+        day,
+        hour: (rest / 3600) as u32,
+        minute: ((rest % 3600) / 60) as u32,
+        second: (rest % 60) as u32,
+        microsecond: us as u32,
+    })
+}
+
+/// C `round()`: halves away from zero.
+fn c_round(x: f64) -> f64 {
+    let t = x.trunc();
+    if (x - t).abs() >= 0.5 {
+        t + x.signum()
+    } else {
+        t
+    }
+}
+
+/// `_PyTime_RoundHalfEven`.
+fn round_half_even(x: f64) -> f64 {
+    let rounded = c_round(x);
+    if (x - rounded).abs() == 0.5 {
+        2.0 * c_round(x / 2.0)
+    } else {
+        rounded
+    }
+}
+
+/// Proleptic Gregorian date of any ordinal (also outside years 1..=9999).
+fn big_ordinal_to_ymd(ordinal: i128) -> (i64, u32, u32) {
+    // Shift by whole 400-year cycles (146097 days) into the supported range.
+    let cycles = crate::pyint::floor_div_128(ordinal - 1, 146_097);
+    let inner = ordinal - cycles * 146_097;
+    let (y, m, d) = ordinal_to_ymd(inner as i64);
+    (y + (cycles * 400) as i64, m, d)
+}
+
+impl DateTime {
+    /// A naive or aware value of the given class.
+    pub fn new(n: Naive, fold: u8, tz: Option<Tz>, class: DtClass) -> Self {
+        Self { n, fold, tz, class }
+    }
+
+    fn with(&self, n: Naive, fold: u8) -> Self {
+        Self {
+            n,
+            fold,
+            tz: self.tz.clone(),
+            class: self.class,
+        }
+    }
+
+    /// `self.utcoffset()`.
+    pub fn utcoffset(&self) -> PyResult<Option<TimeDelta>> {
+        match &self.tz {
+            None => Ok(None),
+            Some(tz) => tz.utcoffset(Some((&self.n, self.fold))),
+        }
+    }
+
+    /// `self.dst()`.
+    pub fn dst(&self) -> PyResult<Option<TimeDelta>> {
+        match &self.tz {
+            None => Ok(None),
+            Some(tz) => tz.dst(Some((&self.n, self.fold))),
+        }
+    }
+
+    /// `self.tzname()`.
+    pub fn tzname(&self) -> Option<String> {
+        self.tz
+            .as_ref()
+            .and_then(|tz| tz.tzname(Some((&self.n, self.fold))))
+    }
+
+    /// `datetime + timedelta` of the standard library (fold reset to 0).
+    pub fn add_td(&self, delta: &TimeDelta) -> PyResult<Self> {
+        Ok(self.with(self.n.add(delta)?, 0))
+    }
+
+    /// `datetime - datetime` of the standard library.
+    pub fn sub_dt(&self, other: &DateTime) -> PyResult<TimeDelta> {
+        let same = match (&self.tz, &other.tz) {
+            (None, None) => true,
+            (Some(a), Some(b)) => a.is(b),
+            _ => false,
+        };
+        let base = self.n.sub(&other.n)?;
+        if same {
+            return Ok(base);
+        }
+        let o1 = self.utcoffset()?;
+        let o2 = other.utcoffset()?;
+        match (o1, o2) {
+            (None, None) => Ok(base),
+            (Some(a), Some(b)) => {
+                if a == b {
+                    Ok(base)
+                } else {
+                    base.sub(&a.sub(&b)?)
+                }
+            }
+            _ => Err(PyError::type_error(
+                "can't subtract offset-naive and offset-aware datetimes",
+            )),
+        }
+    }
+
+    /// `utcoffset` with the fold flipped (`get_flip_fold_offset`).
+    fn flip_offset(&self) -> PyResult<Option<TimeDelta>> {
+        let flipped = Self {
+            fold: 1 - self.fold.min(1),
+            ..self.clone()
+        };
+        flipped.utcoffset()
+    }
+
+    /// `pep495_eq_exception`.
+    fn pep495_exception(&self, other: &DateTime, o1: &TimeDelta, o2: &TimeDelta) -> PyResult<bool> {
+        if self.flip_offset()?.as_ref() != Some(o1) {
+            return Ok(true);
+        }
+        Ok(other.flip_offset()?.as_ref() != Some(o2))
+    }
+
+    /// `datetime_richcompare`: `Some(ordering)` or `None` where only `==`/`!=` are defined
+    /// (naive versus aware); `eq_exception` reports the PEP 495 rule for `==`.
+    fn compare(&self, other: &DateTime) -> PyResult<(Option<Ordering>, bool)> {
+        if let (Some(a), Some(b)) = (&self.tz, &other.tz) {
+            if a.is(b) {
+                return Ok((Some(self.n.cmp(&other.n)), false));
+            }
+        } else if self.tz.is_none() && other.tz.is_none() {
+            return Ok((Some(self.n.cmp(&other.n)), false));
+        }
+        let o1 = self.utcoffset()?;
+        let o2 = other.utcoffset()?;
+        match (&o1, &o2) {
+            (None, None) => Ok((Some(self.n.cmp(&other.n)), false)),
+            (Some(a), Some(b)) if a == b => {
+                let ord = self.n.cmp(&other.n);
+                let ex = ord == Ordering::Equal && self.pep495_exception(other, a, b)?;
+                Ok((Some(ord), ex))
+            }
+            (Some(a), Some(b)) => {
+                let delta = self.sub_dt(other)?;
+                let ord = delta.total_microseconds().cmp(&0);
+                let ex = ord == Ordering::Equal && self.pep495_exception(other, a, b)?;
+                Ok((Some(ord), ex))
+            }
+            _ => Ok((None, false)),
+        }
+    }
+
+    /// `self == other`.
+    pub fn eq(&self, other: &DateTime) -> PyResult<bool> {
+        let (ord, ex) = self.compare(other)?;
+        Ok(ord == Some(Ordering::Equal) && !ex)
+    }
+
+    /// `<`, `<=`, `>`, `>=`: the ordering, `TypeError` for naive versus aware.
+    pub fn py_cmp(&self, other: &DateTime) -> PyResult<Ordering> {
+        match self.compare(other)?.0 {
+            Some(o) => Ok(o),
+            None => Err(PyError::type_error(
+                "can't compare offset-naive and offset-aware datetimes",
+            )),
+        }
+    }
+
+    /// `self.timestamp()` for aware values.
+    pub fn timestamp(&self) -> PyResult<f64> {
+        if self.tz.is_none() {
+            let seconds = local_to_seconds(&self.n, self.fold)?;
+            return Ok(seconds as f64 + f64::from(self.n.microsecond) / 1e6);
+        }
+        let utc = DateTime::new(epoch(), 0, Some(tz::std_utc()), DtClass::Stdlib);
+        Ok(self.sub_dt(&utc)?.total_seconds())
+    }
+
+    /// `self.isoformat(sep)`.
+    pub fn isoformat(&self, sep: char) -> PyResult<String> {
+        let mut s = format!("{}{sep}{}", self.n.date_iso(), self.n.time_iso());
+        if let Some(off) = self.utcoffset()? {
+            s.push_str(&tz::format_offset(&off, ":"));
+        }
+        Ok(s)
+    }
+
+    /// `datetime.astimezone(tz)` of the standard library for an aware value.
+    pub fn std_astimezone(&self, target: &Tz) -> PyResult<DateTime> {
+        let Some(own) = &self.tz else {
+            return Err(PyError::new(
+                Kind::NotImplementedError,
+                "astimezone() of naive date-times is not ported",
+            ));
+        };
+        if own.is(target) {
+            return Ok(self.clone());
+        }
+        let Some(offset) = self.utcoffset()? else {
+            return Err(PyError::new(
+                Kind::NotImplementedError,
+                "astimezone() of naive date-times is not ported",
+            ));
+        };
+        let utc = self.n.add(&offset.neg()?)?;
+        fromutc(target, &utc, self.class)
+    }
+
+    // ---- pendulum.DateTime ----
+
+    /// `pendulum.DateTime.create` (`pendulum.datetime`).
+    #[allow(clippy::too_many_arguments)]
+    pub fn create(
+        year: i64,
+        month: i64,
+        day: i64,
+        hour: i64,
+        minute: i64,
+        second: i64,
+        microsecond: i64,
+        tz: Option<&TzArg>,
+        fold: i64,
+        raise_on_unknown_times: bool,
+        class: DtClass,
+    ) -> PyResult<DateTime> {
+        let tz = match tz {
+            Some(t) => Some(safe_timezone(t, None)?),
+            None => None,
+        };
+        let n = Naive::new(year, month, day, hour, minute, second, microsecond)?;
+        if fold != 0 && fold != 1 {
+            return Err(PyError::value("fold must be either 0 or 1"));
+        }
+        let dt = DateTime::new(n, fold as u8, None, DtClass::Stdlib);
+        let dt = match tz {
+            Some(tz) => convert(&tz, &dt, raise_on_unknown_times)?,
+            None => dt,
+        };
+        Ok(DateTime { class, ..dt })
+    }
+
+    /// `pendulum.DateTime.instance(dt, tz)` (`pendulum.instance`); `tz` defaults to UTC.
+    pub fn instance(dt: &DateTime, tz: Option<&TzArg>) -> PyResult<DateTime> {
+        let tz_arg = match &dt.tz {
+            Some(t) => Some(TzArg::Tz(t.clone())),
+            None => tz.cloned(),
+        };
+        let resolved = match &tz_arg {
+            Some(t) => Some(TzArg::Tz(safe_timezone(t, Some((&dt.n, dt.fold)))?)),
+            None => None,
+        };
+        let n = dt.n;
+        DateTime::create(
+            n.year,
+            i64::from(n.month),
+            i64::from(n.day),
+            i64::from(n.hour),
+            i64::from(n.minute),
+            i64::from(n.second),
+            i64::from(n.microsecond),
+            resolved.as_ref(),
+            i64::from(dt.fold),
+            false,
+            DtClass::Pendulum,
+        )
+    }
+
+    /// `pendulum.now(tz)` (`DateTime.now`).
+    pub fn now(tz: &TzArg) -> PyResult<DateTime> {
+        let us = crate::context::now_us();
+        let utc_n = utc_from_timestamp(Num::Int(crate::pyint::floor_div(us, 1_000_000)))?;
+        let utc_n = Naive {
+            microsecond: crate::pyint::modulo(us, 1_000_000) as u32,
+            ..utc_n
+        };
+        let is_local = matches!(tz, TzArg::Local) || matches!(tz, TzArg::Name(n) if n == "local");
+        let target = if is_local {
+            tz::local_timezone()?
+        } else if matches!(tz, TzArg::Name(n) if n == "UTC") {
+            tz::utc()
+        } else {
+            safe_timezone(tz, None)?
+        };
+        // datetime.now(tz) is tz.fromutc(utc); now(UTC) then astimezone(tz) gives the same.
+        let dt = fromutc(&target, &utc_n, DtClass::Pendulum)?;
+        Ok(dt)
+    }
+
+    /// `pendulum.DateTime.timezone` / `.tz`: the tzinfo if it is a pendulum class.
+    pub fn timezone(&self) -> Option<&Tz> {
+        self.tz.as_ref().filter(|t| t.is_pendulum())
+    }
+
+    /// `.timezone_name`.
+    pub fn timezone_name(&self) -> Option<String> {
+        self.timezone().and_then(Tz::pendulum_name)
+    }
+
+    /// `.offset` (`get_offset`): `int(utcoffset.total_seconds())`.
+    pub fn offset(&self) -> PyResult<Option<i64>> {
+        Ok(self.utcoffset()?.map(|o| o.total_seconds() as i64))
+    }
+
+    /// `.is_dst()`: `self.dst() != timedelta()` (`True` for naive values, whose `dst()` is `None`).
+    pub fn is_dst(&self) -> PyResult<bool> {
+        Ok(self.dst()? != Some(TimeDelta::ZERO))
+    }
+
+    /// `.int_timestamp`.
+    pub fn int_timestamp(&self) -> PyResult<i64> {
+        let plain = DateTime::new(self.n, self.fold, self.tz.clone(), DtClass::Stdlib);
+        let epoch = DateTime::new(epoch(), 0, Some(tz::utc()), DtClass::Stdlib);
+        let delta = plain.sub_dt(&epoch)?;
+        Ok(delta.days() * 86400 + delta.seconds())
+    }
+
+    /// `.float_timestamp` (`timestamp()`).
+    pub fn float_timestamp(&self) -> PyResult<f64> {
+        self.timestamp()
+    }
+
+    /// `.naive()`.
+    pub fn naive(&self) -> DateTime {
+        DateTime::new(self.n, 0, None, self.class)
+    }
+
+    /// `pendulum.DateTime.astimezone(tz)`.
+    pub fn astimezone(&self, target: &Tz) -> PyResult<DateTime> {
+        let plain = DateTime::new(self.n, self.fold, self.tz.clone(), DtClass::Stdlib);
+        let dt = plain.std_astimezone(target)?;
+        Ok(DateTime {
+            class: self.class,
+            ..dt
+        })
+    }
+
+    /// `.in_timezone(tz)` / `.in_tz(tz)`.
+    pub fn in_timezone(&self, tz: &TzArg) -> PyResult<DateTime> {
+        let tz = safe_timezone(tz, None)?;
+        let mut dt = self.clone();
+        if self.timezone().is_none() {
+            dt = dt.p_replace(&Replace {
+                fold: Some(1),
+                ..Replace::default()
+            })?;
+        }
+        convert(&tz, &dt, false)
+    }
+
+    /// `.set(...)` with `tz=None` (keep).
+    pub fn set(&self, r: &Replace) -> PyResult<DateTime> {
+        let tz = match &r.tzinfo {
+            Some(Some(t)) => Some(TzArg::Tz(t.clone())),
+            _ => self.timezone().map(|t| TzArg::Tz(t.clone())),
+        };
+        let n = self.n;
+        DateTime::create(
+            r.year.unwrap_or(n.year),
+            r.month.unwrap_or(i64::from(n.month)),
+            r.day.unwrap_or(i64::from(n.day)),
+            r.hour.unwrap_or(i64::from(n.hour)),
+            r.minute.unwrap_or(i64::from(n.minute)),
+            r.second.unwrap_or(i64::from(n.second)),
+            r.microsecond.unwrap_or(i64::from(n.microsecond)),
+            tz.as_ref(),
+            i64::from(self.fold),
+            false,
+            self.class,
+        )
+    }
+
+    /// `.at(hour, minute, second, microsecond)`.
+    pub fn at(&self, hour: i64, minute: i64, second: i64, microsecond: i64) -> PyResult<DateTime> {
+        self.set(&Replace {
+            hour: Some(hour),
+            minute: Some(minute),
+            second: Some(second),
+            microsecond: Some(microsecond),
+            ..Replace::default()
+        })
+    }
+
+    /// pendulum's `.replace(...)` (normalizes through `create`).
+    pub fn p_replace(&self, r: &Replace) -> PyResult<DateTime> {
+        let n = self.n;
+        let tz = match &r.tzinfo {
+            None => self.tz.clone(),
+            Some(t) => t.clone(),
+        };
+        let tz = match tz {
+            Some(t) => Some(TzArg::Tz(safe_timezone(&TzArg::Tz(t), None)?)),
+            None => None,
+        };
+        DateTime::create(
+            r.year.unwrap_or(n.year),
+            r.month.unwrap_or(i64::from(n.month)),
+            r.day.unwrap_or(i64::from(n.day)),
+            r.hour.unwrap_or(i64::from(n.hour)),
+            r.minute.unwrap_or(i64::from(n.minute)),
+            r.second.unwrap_or(i64::from(n.second)),
+            r.microsecond.unwrap_or(i64::from(n.microsecond)),
+            tz.as_ref(),
+            r.fold.unwrap_or(i64::from(self.fold)),
+            false,
+            self.class,
+        )
+    }
+
+    /// `.add(years=..., ...)`.
+    pub fn add(&self, u: &Units) -> PyResult<DateTime> {
+        let variable = u.years != 0 || u.months != 0 || u.weeks != 0 || u.days != 0;
+        let mut current = self.n;
+        if !variable
+            && let Some(offset) = self.utcoffset()?
+            && offset.is_nonzero()
+        {
+            current = current.add(&offset.neg()?)?;
+        }
+        let dt = add_duration(&current, u)?;
+        let own_tz = self.timezone().cloned();
+        if variable || own_tz.is_none() {
+            return DateTime::create(
+                dt.year,
+                i64::from(dt.month),
+                i64::from(dt.day),
+                i64::from(dt.hour),
+                i64::from(dt.minute),
+                i64::from(dt.second),
+                i64::from(dt.microsecond),
+                own_tz.map(TzArg::Tz).as_ref(),
+                1,
+                false,
+                self.class,
+            );
+        }
+        let tz = own_tz.unwrap_or_else(tz::utc);
+        let as_utc = DateTime::new(dt, 0, Some(tz::utc()), DtClass::Stdlib);
+        let converted = convert(&tz, &as_utc, false)?;
+        Ok(DateTime {
+            tz: Some(tz),
+            class: self.class,
+            ..converted
+        })
+    }
+
+    /// `.subtract(...)`.
+    pub fn subtract(&self, u: &Units) -> PyResult<DateTime> {
+        self.add(&u.neg())
+    }
+
+    /// `.day_of_week` (Monday = 0).
+    pub fn day_of_week(&self) -> u32 {
+        self.n.weekday()
+    }
+
+    /// `.start_of(unit)`.
+    pub fn start_of(&self, unit: &str) -> PyResult<DateTime> {
+        let n = self.n;
+        let r = |year: i64, month: i64, day: i64| Replace {
+            year: Some(year),
+            month: Some(month),
+            day: Some(day),
+            hour: Some(0),
+            minute: Some(0),
+            second: Some(0),
+            microsecond: Some(0),
+            ..Replace::default()
+        };
+        match unit {
+            "second" => self.set(&Replace {
+                microsecond: Some(0),
+                ..Replace::default()
+            }),
+            "minute" => self.set(&Replace {
+                second: Some(0),
+                microsecond: Some(0),
+                ..Replace::default()
+            }),
+            "hour" => self.set(&Replace {
+                minute: Some(0),
+                second: Some(0),
+                microsecond: Some(0),
+                ..Replace::default()
+            }),
+            "day" => self.at(0, 0, 0, 0),
+            "week" => {
+                let mut dt = self.clone();
+                if self.day_of_week() != 0 {
+                    dt = self.previous(0)?;
+                }
+                dt.start_of("day")
+            }
+            "month" => self.set(&r(n.year, i64::from(n.month), 1)),
+            "year" => self.set(&r(n.year, 1, 1)),
+            "decade" => self.set(&r(n.year - n.year % 10, 1, 1)),
+            "century" => self.set(&r(n.year - 1 - (n.year - 1) % 100 + 1, 1, 1)),
+            _ => Err(PyError::value(format!(
+                "Invalid unit \"{unit}\" for start_of()"
+            ))),
+        }
+    }
+
+    /// `.end_of(unit)`.
+    pub fn end_of(&self, unit: &str) -> PyResult<DateTime> {
+        let n = self.n;
+        let r = |year: i64, month: i64, day: i64| Replace {
+            year: Some(year),
+            month: Some(month),
+            day: Some(day),
+            hour: Some(23),
+            minute: Some(59),
+            second: Some(59),
+            microsecond: Some(999_999),
+            ..Replace::default()
+        };
+        match unit {
+            "second" => self.set(&Replace {
+                microsecond: Some(999_999),
+                ..Replace::default()
+            }),
+            "minute" => self.set(&Replace {
+                second: Some(59),
+                microsecond: Some(999_999),
+                ..Replace::default()
+            }),
+            "hour" => self.set(&Replace {
+                minute: Some(59),
+                second: Some(59),
+                microsecond: Some(999_999),
+                ..Replace::default()
+            }),
+            "day" => self.at(23, 59, 59, 999_999),
+            "week" => {
+                let mut dt = self.clone();
+                if self.day_of_week() != 6 {
+                    dt = self.next(6)?;
+                }
+                dt.end_of("day")
+            }
+            "month" => self.set(&r(
+                n.year,
+                i64::from(n.month),
+                i64::from(days_in_month(n.year, n.month)),
+            )),
+            "year" => self.set(&r(n.year, 12, 31)),
+            "decade" => self.set(&r(n.year - n.year % 10 + 9, 12, 31)),
+            "century" => self.set(&r(n.year - 1 - (n.year - 1) % 100 + 100, 12, 31)),
+            _ => Err(PyError::value(format!(
+                "Invalid unit \"{unit}\" for end_of()"
+            ))),
+        }
+    }
+
+    /// `.next(day_of_week)` without `keep_time`.
+    pub fn next(&self, day_of_week: u32) -> PyResult<DateTime> {
+        let one = Units {
+            days: 1,
+            ..Units::default()
+        };
+        let mut dt = self.start_of("day")?.add(&one)?;
+        while dt.day_of_week() != day_of_week {
+            dt = dt.add(&one)?;
+        }
+        Ok(dt)
+    }
+
+    /// `.previous(day_of_week)` without `keep_time`.
+    pub fn previous(&self, day_of_week: u32) -> PyResult<DateTime> {
+        let one = Units {
+            days: 1,
+            ..Units::default()
+        };
+        let mut dt = self.start_of("day")?.subtract(&one)?;
+        while dt.day_of_week() != day_of_week {
+            dt = dt.subtract(&one)?;
+        }
+        Ok(dt)
+    }
+
+    /// `.date()` (pendulum `Date`).
+    pub fn date(&self) -> Date {
+        Date {
+            year: self.n.year,
+            month: self.n.month,
+            day: self.n.day,
+            class: DateClass::Pendulum,
+        }
+    }
+
+    /// `.time()` (naive pendulum `Time`).
+    pub fn time(&self) -> Time {
+        Time {
+            hour: self.n.hour,
+            minute: self.n.minute,
+            second: self.n.second,
+            microsecond: self.n.microsecond,
+            fold: 0,
+            tz: None,
+            class: TimeClass::Pendulum,
+        }
+    }
+
+    /// `.to_iso8601_string()`.
+    pub fn to_iso8601_string(&self) -> PyResult<String> {
+        let s = self.isoformat('T')?;
+        if self.timezone().and_then(Tz::pendulum_name).as_deref() == Some("UTC") {
+            return Ok(s.replace("+00:00", "Z"));
+        }
+        Ok(s)
+    }
+
+    /// `str(dt)`: `isoformat(" ")`.
+    pub fn str(&self) -> PyResult<String> {
+        self.isoformat(' ')
+    }
+
+    /// pendulum's `repr(dt)`.
+    pub fn repr(&self) -> String {
+        let n = self.n;
+        let us = if n.microsecond != 0 {
+            format!(", {}", n.microsecond)
+        } else {
+            String::new()
+        };
+        let tz = self
+            .tz
+            .as_ref()
+            .map_or(String::new(), |t| format!(", tzinfo={}", t.repr()));
+        format!(
+            "DateTime({}, {}, {}, {}, {}, {}{us}{tz})",
+            n.year, n.month, n.day, n.hour, n.minute, n.second
+        )
+    }
+
+    /// `.days_in_month`.
+    pub fn days_in_month(&self) -> u32 {
+        days_in_month(self.n.year, self.n.month)
+    }
+}
+
+/// Fields for `replace`/`set`; `tzinfo: Some(None)` removes the zone.
+#[derive(Clone, Debug, Default)]
+pub struct Replace {
+    /// Year.
+    pub year: Option<i64>,
+    /// Month.
+    pub month: Option<i64>,
+    /// Day.
+    pub day: Option<i64>,
+    /// Hour.
+    pub hour: Option<i64>,
+    /// Minute.
+    pub minute: Option<i64>,
+    /// Second.
+    pub second: Option<i64>,
+    /// Microsecond.
+    pub microsecond: Option<i64>,
+    /// tzinfo.
+    pub tzinfo: Option<Option<Tz>>,
+    /// Fold.
+    pub fold: Option<i64>,
+}
+
+/// `tz.fromutc(dt)` for UTC wall time `utc`: the date-time in `tz`.
+pub fn fromutc(target: &Tz, utc: &Naive, class: DtClass) -> PyResult<DateTime> {
+    match target {
+        Tz::Zone(z) => {
+            let ts = crate::zoneinfo::local_timestamp(
+                utc.year, utc.month, utc.day, utc.hour, utc.minute, utc.second,
+            );
+            let (tti, fold) = z.data.fromutc(ts, utc.year);
+            let n = utc.add(&TimeDelta::from_whole_seconds(tti.utcoff)?)?;
+            Ok(DateTime::new(n, fold, Some(target.clone()), class))
+        }
+        Tz::Fixed(f) => {
+            let n = utc.add(&TimeDelta::from_whole_seconds(f.offset)?)?;
+            Ok(DateTime::new(n, 0, Some(target.clone()), class))
+        }
+        Tz::Std(s) => {
+            let n = utc.add(&s.offset)?;
+            Ok(DateTime::new(n, 0, Some(target.clone()), class))
+        }
+    }
+}
+
+/// `Timezone.convert` / `FixedTimezone.convert`.
+pub fn convert(tz: &Tz, dt: &DateTime, raise_on_unknown_times: bool) -> PyResult<DateTime> {
+    if dt.tz.is_none() {
+        return match tz {
+            Tz::Zone(_) => {
+                let probe = |fold: u8| -> PyResult<TimeDelta> {
+                    Ok(tz
+                        .utcoffset(Some((&dt.n, fold)))?
+                        .unwrap_or(TimeDelta::ZERO))
+                };
+                let (before, after) = (probe(0)?, probe(1)?);
+                let mut out = dt.clone();
+                // A pendulum value (from `in_timezone`) adds and replaces with pendulum's
+                // `__add__` and `replace` (which go through `create` again, fold 1 by
+                // default); a plain one (from `create`) with the standard library's.
+                let pendulum_class = dt.class != DtClass::Stdlib;
+                if after > before {
+                    if raise_on_unknown_times {
+                        return Err(PyError::new(
+                            Kind::NonExistingTime,
+                            format!("The datetime {} does not exist.", dt.str_plain()),
+                        ));
+                    }
+                    let shift = if dt.fold == 1 {
+                        after.sub(&before)?
+                    } else {
+                        before.sub(&after)?
+                    };
+                    out = if pendulum_class {
+                        out.add(&Units {
+                            seconds: Num::Float(shift.total_seconds()),
+                            ..Units::default()
+                        })?
+                    } else {
+                        out.add_td(&shift)?
+                    };
+                } else if before > after && raise_on_unknown_times {
+                    return Err(PyError::new(
+                        Kind::AmbiguousTime,
+                        format!("The datetime {} is ambiguous.", dt.str_plain()),
+                    ));
+                }
+                if pendulum_class {
+                    return out.p_replace(&Replace {
+                        tzinfo: Some(Some(tz.clone())),
+                        ..Replace::default()
+                    });
+                }
+                Ok(DateTime {
+                    tz: Some(tz.clone()),
+                    ..out
+                })
+            }
+            Tz::Fixed(_) => Ok(DateTime::new(dt.n, 0, Some(tz.clone()), dt.class)),
+            Tz::Std(_) => Ok(DateTime {
+                tz: Some(tz.clone()),
+                ..dt.clone()
+            }),
+        };
+    }
+    dt.astimezone(tz)
+}
+
+impl DateTime {
+    /// `str()` of a plain naive datetime (for exception messages).
+    fn str_plain(&self) -> String {
+        format!("{} {}", self.n.date_iso(), self.n.time_iso())
+    }
+}
+
+/// Python class of a date value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum DateClass {
+    /// `datetime.date`.
+    Stdlib,
+    /// `pendulum.Date`.
+    Pendulum,
+    /// `pydantic_extra_types.pendulum_dt.Date`.
+    Pydantic,
+}
+
+/// A date.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Date {
+    /// Year.
+    pub year: i64,
+    /// Month.
+    pub month: u32,
+    /// Day.
+    pub day: u32,
+    /// Python class.
+    pub class: DateClass,
+}
+
+impl Date {
+    /// `date(year, month, day)` with CPython's checks.
+    pub fn new(year: i64, month: i64, day: i64, class: DateClass) -> PyResult<Self> {
+        for v in [year, month, day] {
+            c_int(v)?;
+        }
+        calendar::check_date(year, month, day).map_err(PyError::value)?;
+        Ok(Self {
+            year,
+            month: month as u32,
+            day: day as u32,
+            class,
+        })
+    }
+
+    /// `YYYY-MM-DD`.
+    pub fn isoformat(&self) -> String {
+        format!("{:04}-{:02}-{:02}", self.year, self.month, self.day)
+    }
+}
+
+/// Python class of a time value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum TimeClass {
+    /// `datetime.time`.
+    Stdlib,
+    /// `pendulum.Time`.
+    Pendulum,
+    /// `akkudoktoreos.utils.datetimeutil.Time`.
+    Eos,
+}
+
+/// A time of day.
+#[derive(Clone, Debug)]
+pub struct Time {
+    /// Hour.
+    pub hour: u32,
+    /// Minute.
+    pub minute: u32,
+    /// Second.
+    pub second: u32,
+    /// Microsecond.
+    pub microsecond: u32,
+    /// Fold.
+    pub fold: u8,
+    /// tzinfo.
+    pub tz: Option<Tz>,
+    /// Python class.
+    pub class: TimeClass,
+}
+
+impl Time {
+    /// `time(hour, minute, second, microsecond)` with CPython's checks.
+    pub fn new(
+        hour: i64,
+        minute: i64,
+        second: i64,
+        microsecond: i64,
+        tz: Option<Tz>,
+        class: TimeClass,
+    ) -> PyResult<Self> {
+        for v in [hour, minute, second, microsecond] {
+            c_int(v)?;
+        }
+        calendar::check_time(hour, minute, second, microsecond, 0).map_err(PyError::value)?;
+        Ok(Self {
+            hour: hour as u32,
+            minute: minute as u32,
+            second: second as u32,
+            microsecond: microsecond as u32,
+            fold: 0,
+            tz,
+            class,
+        })
+    }
+
+    /// `time.utcoffset()` (`tzinfo.utcoffset(None)`).
+    pub fn utcoffset(&self) -> PyResult<Option<TimeDelta>> {
+        match &self.tz {
+            None => Ok(None),
+            Some(t) => t.utcoffset(None),
+        }
+    }
+
+    /// `time.isoformat()`.
+    pub fn isoformat(&self) -> PyResult<String> {
+        let mut s = format!("{:02}:{:02}:{:02}", self.hour, self.minute, self.second);
+        if self.microsecond != 0 {
+            s.push_str(&format!(".{:06}", self.microsecond));
+        }
+        if let Some(off) = self.utcoffset()? {
+            s.push_str(&tz::format_offset(&off, ":"));
+        }
+        Ok(s)
+    }
+
+    /// `bool(self.tzinfo)` (tzinfo objects are always truthy).
+    pub fn is_aware(&self) -> bool {
+        self.tz.is_some()
+    }
+
+    /// pendulum's `Time.replace(tzinfo=tz)` result class `class`.
+    pub fn with_tz(&self, tz: Option<Tz>) -> Time {
+        Time {
+            tz,
+            fold: 0,
+            ..self.clone()
+        }
+    }
+
+    /// pendulum's `repr(Time)`; `Time` of `datetimeutil` overrides it.
+    pub fn repr(&self) -> String {
+        let us = if self.microsecond != 0 {
+            format!(", {}", self.microsecond)
+        } else {
+            String::new()
+        };
+        let tz = self
+            .tz
+            .as_ref()
+            .map_or(String::new(), |t| format!(", tzinfo={}", t.repr()));
+        format!(
+            "Time({}, {}, {}{us}{tz})",
+            self.hour, self.minute, self.second
+        )
+    }
+}
+
+/// Integral part of a float as `int()` does it.
+pub fn py_int(x: f64) -> PyResult<i64> {
+    trunc_i64(x)
+}
+
+/// `datetime.datetime.now()`: the naive wall time of the C library's local zone
+/// ([`crate::context::system_zone`]).
+///
+/// # Errors
+///
+/// Errors of the zone data.
+pub fn naive_now() -> PyResult<Naive> {
+    let us = crate::context::now_us();
+    let secs = crate::pyint::floor_div(us, 1_000_000);
+    let utc = utc_from_timestamp(Num::Int(secs))?;
+    let utc = Naive {
+        microsecond: crate::pyint::modulo(us, 1_000_000) as u32,
+        ..utc
+    };
+    match crate::context::system_zone()? {
+        None => Ok(utc),
+        Some((_, data)) => {
+            let (tti, _) = data.fromutc(secs, utc.year);
+            utc.add(&TimeDelta::from_whole_seconds(tti.utcoff)?)
+        }
+    }
+}
+
+/// `_datetimemodule.c:local_to_seconds` minus the epoch: the POSIX timestamp of a
+/// naive wall time in the C library's local zone ([`crate::context::system_zone`]),
+/// with CPython's search for the offset (fold picks the earlier or later solution, a
+/// gap the later or earlier instant).
+fn local_to_seconds(n: &Naive, fold: u8) -> PyResult<i64> {
+    let zone = crate::context::system_zone()?;
+    let local = |u: i64| -> PyResult<i64> {
+        match &zone {
+            None => Ok(u),
+            Some((_, data)) => {
+                let year = utc_from_timestamp(Num::Int(u))?.year;
+                Ok(u + data.fromutc(u, year).0.utcoff)
+            }
+        }
+    };
+    const MAX_FOLD_SECONDS: i64 = 24 * 3600;
+    let wall = Naive {
+        microsecond: 0,
+        ..*n
+    };
+    let t = wall.sub(&epoch())?;
+    let t = t.days() * 86400 + t.seconds();
+    let a = local(t)? - t;
+    let u1 = t - a;
+    let t1 = local(u1)?;
+    let b;
+    if t1 == t {
+        let u2 = if fold != 0 {
+            u1 + MAX_FOLD_SECONDS
+        } else {
+            u1 - MAX_FOLD_SECONDS
+        };
+        b = local(u2)? - u2;
+        if a == b {
+            return Ok(u1);
+        }
+    } else {
+        b = t1 - u1;
+    }
+    let u2 = t - b;
+    let t2 = local(u2)?;
+    if t2 == t {
+        return Ok(u2);
+    }
+    if t1 == t {
+        return Ok(u1);
+    }
+    Ok(if fold != 0 { u1.min(u2) } else { u1.max(u2) })
+}

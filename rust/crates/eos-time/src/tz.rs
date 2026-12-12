@@ -1,0 +1,393 @@
+//! Time zone objects: `zoneinfo.ZoneInfo`, pendulum's `Timezone` and `FixedTimezone`,
+//! and `datetime.timezone`.
+//!
+//! Python reference: `pendulum/tz/timezone.py` (`Timezone`, `FixedTimezone`),
+//! `pendulum/tz/__init__.py:fixed_timezone`, `pendulum/__init__.py:timezone` and
+//! `_safe_timezone`, `pendulum/tz/local_timezone.py`, and `datetime.timezone` of
+//! CPython (`Modules/_datetimemodule.c`: `timezone_str`, `timezone_repr`).
+
+use std::sync::Arc;
+
+use crate::context;
+use crate::datetime::Naive;
+use crate::error::{Kind, PyError, PyResult};
+use crate::timedelta::TimeDelta;
+use crate::zoneinfo::{TtInfo, ZoneData, local_timestamp};
+
+/// Class of a zone object read from the database.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ZoneClass {
+    /// `pendulum.tz.timezone.Timezone` (a `ZoneInfo` subclass).
+    Pendulum,
+    /// `zoneinfo.ZoneInfo` itself.
+    Stdlib,
+}
+
+/// A zone of the IANA database.
+#[derive(Clone, Debug)]
+pub struct Zone {
+    /// The key, e.g. `Europe/Berlin`.
+    pub key: Arc<str>,
+    /// Loaded TZif data.
+    pub data: Arc<ZoneData>,
+    /// Python class.
+    pub class: ZoneClass,
+}
+
+/// `pendulum.tz.timezone.FixedTimezone`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FixedTz {
+    /// Offset in seconds.
+    pub offset: i64,
+    /// Name (`+01:00` unless given).
+    pub name: String,
+}
+
+/// `datetime.timezone`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StdTz {
+    /// Offset.
+    pub offset: TimeDelta,
+    /// Explicit name, `None` for the default name.
+    pub name: Option<String>,
+}
+
+/// Any `tzinfo` a date-time of the port can carry.
+#[derive(Clone, Debug)]
+pub enum Tz {
+    /// `ZoneInfo` / pendulum `Timezone`.
+    Zone(Zone),
+    /// pendulum `FixedTimezone`.
+    Fixed(FixedTz),
+    /// `datetime.timezone`.
+    Std(StdTz),
+}
+
+/// `datetime.timezone.utc`.
+pub fn std_utc() -> Tz {
+    Tz::Std(StdTz {
+        offset: TimeDelta::ZERO,
+        name: None,
+    })
+}
+
+/// Formats an offset like `_datetimemodule.c:format_utcoffset` with separator `sep`.
+pub fn format_offset(offset: &TimeDelta, sep: &str) -> String {
+    let (sign, off) = if offset.days() < 0 {
+        ('-', offset.neg().unwrap_or(TimeDelta::ZERO))
+    } else {
+        ('+', *offset)
+    };
+    let total = off.days() * 86400 + off.seconds();
+    let (hours, rest) = (total / 3600, total % 3600);
+    let (minutes, seconds) = (rest / 60, rest % 60);
+    let mut out = format!("{sign}{hours:02}{sep}{minutes:02}");
+    if seconds != 0 || off.microseconds() != 0 {
+        out.push_str(&format!("{sep}{seconds:02}"));
+        if off.microseconds() != 0 {
+            out.push_str(&format!(".{:06}", off.microseconds()));
+        }
+    }
+    out
+}
+
+/// `call_utcoffset` check: the offset must be strictly within one day.
+fn checked(offset: TimeDelta) -> PyResult<TimeDelta> {
+    let us = offset.total_microseconds();
+    if us <= -86_400_000_000 || us >= 86_400_000_000 {
+        return Err(PyError::value(
+            "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).",
+        ));
+    }
+    Ok(offset)
+}
+
+impl Zone {
+    fn ttinfo(&self, dt: &Naive, fold: u8) -> &TtInfo {
+        let ts = local_timestamp(dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second);
+        self.data.find_ttinfo(ts, fold, dt.year)
+    }
+}
+
+impl Tz {
+    /// `tzinfo.utcoffset(dt)`; `dt = None` for `datetime.time` objects.
+    pub fn utcoffset(&self, dt: Option<(&Naive, u8)>) -> PyResult<Option<TimeDelta>> {
+        match self {
+            Tz::Zone(z) => {
+                let tti = match dt {
+                    Some((n, fold)) => Some(z.ttinfo(n, fold)),
+                    None => z.data.ttinfo_without_date(),
+                };
+                tti.map(|t| TimeDelta::from_whole_seconds(t.utcoff).and_then(checked))
+                    .transpose()
+            }
+            Tz::Fixed(f) => Ok(Some(checked(TimeDelta::from_whole_seconds(f.offset)?)?)),
+            Tz::Std(s) => Ok(Some(s.offset)),
+        }
+    }
+
+    /// `tzinfo.dst(dt)`.
+    pub fn dst(&self, dt: Option<(&Naive, u8)>) -> PyResult<Option<TimeDelta>> {
+        match self {
+            Tz::Zone(z) => {
+                let tti = match dt {
+                    Some((n, fold)) => Some(z.ttinfo(n, fold)),
+                    None => z.data.ttinfo_without_date(),
+                };
+                tti.map(|t| TimeDelta::from_whole_seconds(t.dstoff).and_then(checked))
+                    .transpose()
+            }
+            Tz::Fixed(_) => Ok(Some(TimeDelta::ZERO)),
+            Tz::Std(_) => Ok(None),
+        }
+    }
+
+    /// `tzinfo.tzname(dt)`.
+    pub fn tzname(&self, dt: Option<(&Naive, u8)>) -> Option<String> {
+        match self {
+            Tz::Zone(z) => match dt {
+                Some((n, fold)) => Some(z.ttinfo(n, fold).tzname.clone()),
+                None => z.data.ttinfo_without_date().map(|t| t.tzname.clone()),
+            },
+            Tz::Fixed(f) => Some(f.name.clone()),
+            Tz::Std(s) => Some(s.default_name()),
+        }
+    }
+
+    /// pendulum's `name` property (`Timezone.name` is the key); `None` for other classes.
+    pub fn pendulum_name(&self) -> Option<String> {
+        match self {
+            Tz::Zone(z) if z.class == ZoneClass::Pendulum => Some(z.key.to_string()),
+            Tz::Fixed(f) => Some(f.name.clone()),
+            _ => None,
+        }
+    }
+
+    /// `isinstance(tz, (Timezone, FixedTimezone))`: pendulum's own classes.
+    pub fn is_pendulum(&self) -> bool {
+        matches!(
+            self,
+            Tz::Zone(Zone {
+                class: ZoneClass::Pendulum,
+                ..
+            }) | Tz::Fixed(_)
+        )
+    }
+
+    /// `str(tz)`.
+    pub fn str(&self) -> String {
+        match self {
+            Tz::Zone(z) => z.key.to_string(),
+            Tz::Fixed(_) => self.repr(),
+            Tz::Std(s) => s.default_name(),
+        }
+    }
+
+    /// `repr(tz)`.
+    pub fn repr(&self) -> String {
+        match self {
+            Tz::Zone(z) => match z.class {
+                ZoneClass::Pendulum => format!("Timezone('{}')", z.key),
+                ZoneClass::Stdlib => format!("zoneinfo.ZoneInfo(key='{}')", z.key),
+            },
+            Tz::Fixed(f) => {
+                let name = if f.name.is_empty() {
+                    String::new()
+                } else {
+                    format!(", name=\"{}\"", f.name)
+                };
+                format!("FixedTimezone({}{name})", f.offset)
+            }
+            Tz::Std(s) => {
+                if s.offset == TimeDelta::ZERO && s.name.is_none() {
+                    "datetime.timezone.utc".to_owned()
+                } else {
+                    match &s.name {
+                        Some(n) => format!(
+                            "datetime.timezone({}, {})",
+                            s.offset.repr(),
+                            crate::pystr::repr(n)
+                        ),
+                        None => format!("datetime.timezone({})", s.offset.repr()),
+                    }
+                }
+            }
+        }
+    }
+
+    /// `a is b` for tzinfo objects. Zones are cached per class and key; fixed offsets
+    /// never make a difference for identity-sensitive operations.
+    pub fn is(&self, other: &Tz) -> bool {
+        match (self, other) {
+            (Tz::Zone(a), Tz::Zone(b)) => {
+                a.class == b.class && a.key == b.key && Arc::ptr_eq(&a.data, &b.data)
+            }
+            (Tz::Fixed(a), Tz::Fixed(b)) => a == b,
+            (Tz::Std(a), Tz::Std(b)) => a == b,
+            _ => false,
+        }
+    }
+
+    /// `a == b` with the `__eq__` methods of the classes.
+    pub fn py_eq(&self, other: &Tz) -> bool {
+        match (self, other) {
+            (Tz::Zone(a), _) if a.class == ZoneClass::Pendulum => {
+                matches!(other, Tz::Zone(b) if b.class == ZoneClass::Pendulum && b.key == a.key)
+            }
+            (Tz::Fixed(a), _) => matches!(other, Tz::Fixed(b) if b.offset == a.offset),
+            (Tz::Std(a), Tz::Std(b)) => a.offset == b.offset,
+            _ => self.is(other),
+        }
+    }
+}
+
+impl StdTz {
+    /// `timezone_str` / `tzname(None)`.
+    pub fn default_name(&self) -> String {
+        if let Some(n) = &self.name {
+            return n.clone();
+        }
+        if self.offset == TimeDelta::ZERO {
+            return "UTC".to_owned();
+        }
+        format!("UTC{}", format_offset(&self.offset, ":"))
+    }
+}
+
+/// Loads `Timezone(key)` (pendulum) or `ZoneInfo(key)`.
+///
+/// pendulum turns `ZoneInfoNotFoundError` into `InvalidTimezone(key)`.
+pub fn zone(key: &str, class: ZoneClass) -> PyResult<Tz> {
+    let source = context::current().tz_source;
+    match crate::tzdb::lookup(&source, key) {
+        Ok(data) => Ok(Tz::Zone(Zone {
+            key: Arc::from(key),
+            data,
+            class,
+        })),
+        Err(e) if e.kind == Kind::ZoneInfoNotFoundError && class == ZoneClass::Pendulum => {
+            Err(PyError::new(Kind::InvalidTimezone, key))
+        }
+        Err(e) => Err(e),
+    }
+}
+
+/// `pendulum.UTC`.
+pub fn utc() -> Tz {
+    zone("UTC", ZoneClass::Pendulum).unwrap_or_else(|_| {
+        Tz::Fixed(FixedTz {
+            offset: 0,
+            name: "+00:00".to_owned(),
+        })
+    })
+}
+
+/// `FixedTimezone(offset, name)`.
+pub fn fixed(offset: i64, name: Option<&str>) -> Tz {
+    let name = match name {
+        Some(n) if !n.is_empty() => n.to_owned(),
+        _ => {
+            let sign = if offset < 0 { '-' } else { '+' };
+            // `minutes = offset / 60` (float), `divmod(abs(int(minutes)), 60)`.
+            #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+            let minutes = ((offset as f64) / 60.0).trunc() as i64;
+            let m = minutes.abs();
+            format!("{sign}{:02}:{:02}", m / 60, m % 60)
+        }
+    };
+    Tz::Fixed(FixedTz { offset, name })
+}
+
+/// `pendulum.timezone(name)` for a string.
+pub fn timezone(name: &str) -> PyResult<Tz> {
+    if name.to_lowercase() == "utc" {
+        return Ok(utc());
+    }
+    zone(name, ZoneClass::Pendulum)
+}
+
+/// `pendulum.local_timezone()`.
+pub fn local_timezone() -> PyResult<Tz> {
+    if let Some(key) = context::current().pendulum_local {
+        return zone(&key, ZoneClass::Pendulum);
+    }
+    system_timezone()
+}
+
+/// `_get_unix_timezone`: `TZ`, `/etc/timezone`, then the `/etc/localtime` link.
+fn system_timezone() -> PyResult<Tz> {
+    if let Ok(tzenv) = std::env::var("TZ")
+        && !tzenv.is_empty()
+    {
+        let key = tzenv.strip_prefix(':').unwrap_or(&tzenv);
+        match zone(key, ZoneClass::Pendulum) {
+            Ok(tz) => return Ok(tz),
+            Err(e) if e.is_value_error() => {}
+            Err(e) => return Err(e),
+        }
+    }
+    if let Ok(data) = std::fs::read("/etc/timezone")
+        && !data.starts_with(b"TZif2")
+    {
+        let text = String::from_utf8_lossy(&data);
+        let etctz = text.trim();
+        let etctz = etctz.split(' ').next().unwrap_or("");
+        let etctz = etctz.split('#').next().unwrap_or("");
+        return zone(&etctz.replace(' ', "_"), ZoneClass::Pendulum);
+    }
+    if let Ok(target) = std::fs::canonicalize("/etc/localtime") {
+        let parts: Vec<String> = target
+            .components()
+            .rev()
+            .map(|c| c.as_os_str().to_string_lossy().replace(' ', "_"))
+            .collect();
+        let mut tail: Vec<String> = Vec::new();
+        for part in parts {
+            tail.insert(0, part);
+            match zone(&tail.join("/"), ZoneClass::Pendulum) {
+                Ok(tz) => return Ok(tz),
+                Err(e) if e.kind == Kind::InvalidTimezone => {}
+                Err(e) => return Err(e),
+            }
+        }
+    }
+    Ok(utc())
+}
+
+/// Argument of `_safe_timezone`.
+#[derive(Clone, Debug)]
+pub enum TzArg {
+    /// `None` or `"local"`.
+    Local,
+    /// A string.
+    Name(String),
+    /// A number of hours (`int` or `float`).
+    Hours(f64),
+    /// A tzinfo object.
+    Tz(Tz),
+}
+
+/// `pendulum._safe_timezone(obj, dt)`.
+pub fn safe_timezone(obj: &TzArg, dt: Option<(&Naive, u8)>) -> PyResult<Tz> {
+    match obj {
+        TzArg::Tz(tz) if tz.is_pendulum() => Ok(tz.clone()),
+        TzArg::Local => local_timezone(),
+        TzArg::Name(n) if n == "local" => local_timezone(),
+        TzArg::Name(n) => timezone(n),
+        TzArg::Hours(h) => {
+            #[allow(clippy::cast_possible_truncation)]
+            let secs = (h * 60.0 * 60.0) as i64;
+            Ok(fixed(secs, None))
+        }
+        TzArg::Tz(Tz::Zone(z)) => timezone(&z.key),
+        TzArg::Tz(tz) => {
+            if tz.tzname(None).as_deref() == Some("UTC") {
+                return Ok(utc());
+            }
+            let offset = tz.utcoffset(dt)?.unwrap_or(TimeDelta::ZERO);
+            #[allow(clippy::cast_possible_truncation)]
+            let secs = offset.total_seconds() as i64;
+            Ok(fixed(secs, None))
+        }
+    }
+}

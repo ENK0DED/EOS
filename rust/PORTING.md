@@ -1530,3 +1530,43 @@ residuals; `np.dot` of two vectors did from 10001 elements on.
   Python for a size the address space can hold (`MemoryError`) is outside parity: a
   length beyond the data is `pickle data was truncated` here, and the memo index near
   `2**31` above loads.
+
+## eos-time (dates, durations, time zones)
+
+`crates/eos-time` ports `utils/datetimeutil.py` with the parts of pendulum 3.3.0,
+python-dateutil 2.9.0, CPython 3.13 `datetime`/`zoneinfo` and tzfpy 2.1.2 that it calls.
+No date library is used (`chrono`, `jiff` and `time` normalize gaps and folds, parse and
+format differently, and carry their own zone data); every rule below is a golden case in
+`parity/golden/datetimeutil/`.
+
+- Zone data: Python's `zoneinfo` (and pendulum's `Timezone`, a subclass) reads
+  `TZPATH` first (`/usr/share/zoneinfo` on Linux) and only then the package `tzdata`.
+  `tzdb::TzSource::System` does the same; `TzSource::Bundled` is `tzdata` 2026.3
+  (IANA 2026c) compiled into the crate (`data/tzdata.bin`, `tools/generate.py`), which
+  is what the cases use (`zoneinfo.reset_tzpath(to=[])`). A host with other zone files
+  gives other offsets in both languages (`zone_sweep`).
+- Implicit inputs (`context::Context`): pendulum's local zone, the C library's zone
+  (`TZ`, read by naive `timestamp()` and dateutil), the clock (`now`, `today`, dateutil's
+  default date and two-digit-year century) and the zone data. Set them with
+  `context::with_context`; the recorder pins `TZ=UTC` and a frozen clock.
+- Classes decide branches: `datetimeutil` imports the pydantic subclasses of
+  `DateTime`, `Date` and `Duration`, so a plain pendulum `DateTime` takes the
+  `datetime.datetime` branch and a pendulum `Duration` loses its years and months in
+  `to_duration` (`to_datetime`, `to_duration`). `DtClass`, `DateClass`, `TimeClass` and
+  `DurClass` carry the class.
+- A pendulum value goes through pendulum's own `__add__` and `replace` (which call
+  `create` again, fold 1 by default) where a plain one uses the standard library's
+  (fold 0): `Timezone.convert` of a naive pendulum value in a gap returns fold 1
+  (`to_datetime` "pendulum naive, in Europe/Berlin").
+- `Interval.__new__` swaps start and end for `absolute`, `__init__` gets the original
+  order and sets `invert` from it (`datetime_method` "max diff").
+- `datetime.replace` (Argument Clinic `int`) raises "Python int too large to convert to C
+  int" for every value outside the C `int` range (`to_duration` "3000000000 hours"); the
+  constructor (`PyArg` "i") raises "signed integer is greater than maximum", or "Python
+  int too large to convert to C long" beyond 64 bits (checked by hand, no case).
+- Regexes: Python's `\d`, `\s`, `$` and IGNORECASE differ from the `regex` crate's; build
+  patterns with `pyre` (`parse_time_string`). String predicates and `int()`/`float()` of
+  strings follow Python's Unicode tables in `pystr` (`"٣:٣٠"`, `"２０２４-02-29"`).
+- Locations: tzfpy 2.1.2 is `tzf_rs::DefaultFinder` (tzf-rs 2.1.4, tzf-dist 0.0.2026-f,
+  geometry-rs 0.5.1, pinned with `=`); the same code on the same data
+  (`location_sweep`).

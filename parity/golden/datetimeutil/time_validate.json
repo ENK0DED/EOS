@@ -1,0 +1,572 @@
+{
+ "format": "eos-golden/1",
+ "case": "datetimeutil/time_validate",
+ "function": "parity.targets.datetimeutil:time_validate",
+ "description": "akkudoktoreos.utils.datetimeutil:Time._validate (the pydantic validator).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "string local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "14:30"
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "string local Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "value": "14:30"
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   }
+  },
+  {
+   "label": "string tz local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "14:30 Europe/Berlin"
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   }
+  },
+  {
+   "label": "string tz local Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "value": "14:30 Europe/Berlin"
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   }
+  },
+  {
+   "label": "string offset local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "08:00:00.5+01:00"
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 0, 0, 500000],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "string offset local Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "value": "08:00:00.5+01:00"
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 0, 0, 500000],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   }
+  },
+  {
+   "label": "bad local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "noonish"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time value: noonish"
+   }
+  },
+  {
+   "label": "bad local Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "value": "noonish"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time value: noonish"
+   }
+  },
+  {
+   "label": "none local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Time value cannot be None"
+   }
+  },
+  {
+   "label": "none local Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "value": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Time value cannot be None"
+   }
+  },
+  {
+   "label": "int local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": 9
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [9, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "int local Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "value": 9
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [9, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   }
+  },
+  {
+   "label": "float local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {"$f64": "4023800000000000", "repr": "9.75"}
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [9, 45, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "float local Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "value": {"$f64": "4023800000000000", "repr": "9.75"}
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [9, 45, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   }
+  },
+  {
+   "label": "eos local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "eos local Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "pendulum local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "pendulum",
+     "fields": [8, 0, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "pendulum local Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "pendulum",
+     "fields": [8, 0, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "stdlib local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "stdlib",
+     "fields": [8, 0, 0, 0]
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "stdlib local Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "stdlib",
+     "fields": [8, 0, 0, 0]
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   }
+  },
+  {
+   "label": "datetime local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 8],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [23, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "datetime local Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 8],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   }
+  },
+  {
+   "label": "tuple local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "tuple",
+     "items": [8, 30]
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "tuple local Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "tuple",
+     "items": [8, 30]
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   }
+  },
+  {
+   "label": "dict local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "hour": 8
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time value: {'hour': 8}"
+   }
+  },
+  {
+   "label": "dict local Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "value": {
+     "hour": 8
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time value: {'hour': 8}"
+   }
+  }
+ ]
+}

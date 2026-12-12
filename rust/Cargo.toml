@@ -24,6 +24,7 @@ eos-linprog = { path = "crates/eos-linprog" }
 eos-holtwinters = { path = "crates/eos-holtwinters" }
 eos-pvlib = { path = "crates/eos-pvlib" }
 eos-scipy = { path = "crates/eos-scipy" }
+eos-time = { path = "crates/eos-time" }
 
 base64 = "0.22"
 cc = "1"
@@ -32,6 +33,11 @@ miniz_oxide = "0.8"
 serde = { version = "1", default-features = false, features = ["std"] }
 serde_json = "1"
 sha2 = "0.10"
+regex = "1"
+# tzfpy 2.1.2 (the location lookup of the reference) is built from exactly these.
+tzf-rs = { version = "=2.1.4", default-features = false, features = ["bundled"] }
+tzf-dist = "=0.0.2026-f"
+geometry-rs = "=0.5.1"
 
 # Warnings are errors: a crate inherits these with `[lints] workspace = true`.
 [workspace.lints.rust]

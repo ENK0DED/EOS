@@ -131,5 +131,11 @@ TARGETS = {
             "parity.targets.scipypieces",
             "scipy's expm, least_squares and RegularGridInterpolator as the reference uses them",
         ),
+        Target(
+            "datetimeutil",
+            "datetimeutil",
+            "parity.targets.datetimeutil",
+            "akkudoktoreos.utils.datetimeutil and the pendulum, zoneinfo and tzfpy behaviour it uses",
+        ),
     )
 }

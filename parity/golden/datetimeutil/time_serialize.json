@@ -1,0 +1,193 @@
+{
+ "format": "eos-golden/1",
+ "case": "datetimeutil/time_serialize",
+ "function": "parity.targets.datetimeutil:time_serialize",
+ "description": "akkudoktoreos.utils.datetimeutil:Time._serialize (the pydantic serializer).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 5, 3, 7],
+     "tz": null
+    }
+   },
+   "result": "08:05:03.000007"
+  },
+  {
+   "label": "utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 5, 3, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": "08:05:03.000000 UTC"
+  },
+  {
+   "label": "etc utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 5, 3, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Etc/UTC"
+     }
+    }
+   },
+   "result": "08:05:03.000000 UTC"
+  },
+  {
+   "label": "berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 59, 59, 999999],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": "23:59:59.999999 Europe/Berlin"
+  },
+  {
+   "label": "fixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600
+     }
+    }
+   },
+   "result": "08:00:00.000000 FixedTimezone(3600, name=\"+01:00\")"
+  },
+  {
+   "label": "fixed negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": -34200
+     }
+    }
+   },
+   "result": "08:00:00.000000 FixedTimezone(-34200, name=\"-09:30\")"
+  },
+  {
+   "label": "fixed named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": "CET"
+     }
+    }
+   },
+   "result": "08:00:00.000000 FixedTimezone(3600, name=\"CET\")"
+  },
+  {
+   "label": "timezone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000
+     }
+    }
+   },
+   "result": "08:00:00.000000 UTC+01:00"
+  },
+  {
+   "label": "none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": null
+   },
+   "result": ""
+  }
+ ]
+}

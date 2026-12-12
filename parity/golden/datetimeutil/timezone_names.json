@@ -1,0 +1,452 @@
+{
+ "format": "eos-golden/1",
+ "case": "datetimeutil/timezone_names",
+ "function": "parity.targets.datetimeutil:timezone_names",
+ "description": "akkudoktoreos.utils.datetimeutil:_canonicalize_tz_name and _is_timezone_name.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "UTC"
+   },
+   "result": {
+    "canonical": "UTC",
+    "is_name": true
+   }
+  },
+  {
+   "label": "'utc'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "utc"
+   },
+   "result": {
+    "canonical": "UTC",
+    "is_name": true
+   }
+  },
+  {
+   "label": "'GMT'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "GMT"
+   },
+   "result": {
+    "canonical": "UTC",
+    "is_name": true
+   }
+  },
+  {
+   "label": "'z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "z"
+   },
+   "result": {
+    "canonical": "UTC",
+    "is_name": false
+   }
+  },
+  {
+   "label": "'Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "Z"
+   },
+   "result": {
+    "canonical": "UTC",
+    "is_name": false
+   }
+  },
+  {
+   "label": "'Etc/UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "Etc/UTC"
+   },
+   "result": {
+    "canonical": "UTC",
+    "is_name": true
+   }
+  },
+  {
+   "label": "'etc/gmt+0'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "etc/gmt+0"
+   },
+   "result": {
+    "canonical": "UTC",
+    "is_name": false
+   }
+  },
+  {
+   "label": "'Etc/GMT0'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "Etc/GMT0"
+   },
+   "result": {
+    "canonical": "UTC",
+    "is_name": true
+   }
+  },
+  {
+   "label": "'Etc/Greenwich'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "Etc/Greenwich"
+   },
+   "result": {
+    "canonical": "UTC",
+    "is_name": true
+   }
+  },
+  {
+   "label": "'Etc/Universal'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "Etc/Universal"
+   },
+   "result": {
+    "canonical": "UTC",
+    "is_name": true
+   }
+  },
+  {
+   "label": "'etc/zulu'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "etc/zulu"
+   },
+   "result": {
+    "canonical": "UTC",
+    "is_name": false
+   }
+  },
+  {
+   "label": "'Etc/GMT+1'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "Etc/GMT+1"
+   },
+   "result": {
+    "canonical": "Etc/GMT+1",
+    "is_name": true
+   }
+  },
+  {
+   "label": "'Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "Europe/Berlin"
+   },
+   "result": {
+    "canonical": "Europe/Berlin",
+    "is_name": true
+   }
+  },
+  {
+   "label": "'europe/berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "europe/berlin"
+   },
+   "result": {
+    "canonical": "europe/berlin",
+    "is_name": false
+   }
+  },
+  {
+   "label": "'Mars/Base'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "Mars/Base"
+   },
+   "result": {
+    "canonical": "Mars/Base",
+    "is_name": false
+   }
+  },
+  {
+   "label": "''",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": ""
+   },
+   "result": {
+    "canonical": "",
+    "is_name": false
+   }
+  },
+  {
+   "label": "None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": null
+   },
+   "result": {
+    "canonical": null,
+    "is_name": false
+   }
+  },
+  {
+   "label": "5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": 5
+   },
+   "result": {
+    "canonical": null,
+    "is_name": false
+   }
+  },
+  {
+   "label": "'Europe'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "Europe"
+   },
+   "result": {
+    "canonical": "Europe",
+    "is_name": false
+   }
+  },
+  {
+   "label": "'zone.tab'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "zone.tab"
+   },
+   "result": {
+    "canonical": "zone.tab",
+    "is_name": false
+   }
+  },
+  {
+   "label": "'/etc/localtime'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "/etc/localtime"
+   },
+   "result": {
+    "canonical": "/etc/localtime",
+    "is_name": false
+   }
+  },
+  {
+   "label": "'../x'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "../x"
+   },
+   "result": {
+    "canonical": "../x",
+    "is_name": false
+   }
+  },
+  {
+   "label": "'Europe//Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "Europe//Berlin"
+   },
+   "result": {
+    "canonical": "Europe//Berlin",
+    "is_name": false
+   }
+  },
+  {
+   "label": "'UCT'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "UCT"
+   },
+   "result": {
+    "canonical": "UCT",
+    "is_name": true
+   }
+  },
+  {
+   "label": "'Factory'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "Factory"
+   },
+   "result": {
+    "canonical": "Factory",
+    "is_name": true
+   }
+  },
+  {
+   "label": "'posixrules'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "posixrules"
+   },
+   "result": {
+    "canonical": "posixrules",
+    "is_name": false
+   }
+  },
+  {
+   "label": "'EST5EDT'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "EST5EDT"
+   },
+   "result": {
+    "canonical": "EST5EDT",
+    "is_name": true
+   }
+  },
+  {
+   "label": "'localtime'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "localtime"
+   },
+   "result": {
+    "canonical": "localtime",
+    "is_name": false
+   }
+  },
+  {
+   "label": "'right/UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "right/UTC"
+   },
+   "result": {
+    "canonical": "right/UTC",
+    "is_name": false
+   }
+  },
+  {
+   "label": "'Africa/__init__.py'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "name": "Africa/__init__.py"
+   },
+   "result": {
+    "canonical": "Africa/__init__.py",
+    "is_name": false
+   }
+  }
+ ]
+}

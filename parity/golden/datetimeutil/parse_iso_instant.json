@@ -1,0 +1,408 @@
+{
+ "format": "eos-golden/1",
+ "case": "datetimeutil/parse_iso_instant",
+ "function": "parity.targets.datetimeutil:parse_iso_instant",
+ "description": "akkudoktoreos.utils.datetimeutil:_parse_iso_instant.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "'2024-10-13T15:30:00Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-13T15:30:00Z"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 13, 15, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1728833400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'2024-10-13T15:30:00.250+02:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-13T15:30:00.250+02:00"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 13, 15, 30, 0, 250000],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 7200,
+     "name": "+02:00"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1728826200250000,
+    "tzname": "+02:00",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'20241013T153000Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "20241013T153000Z"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 13, 15, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1728833400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'2024-10-13T15:30:00.1234567Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-13T15:30:00.1234567Z"
+   },
+   "result": null
+  },
+  {
+   "label": "'2024-10-13T15:30:00+24:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-13T15:30:00+24:00"
+   },
+   "result": null
+  },
+  {
+   "label": "'2024-10-13T15:30:00+23:59'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-13T15:30:00+23:59"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 13, 15, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 86340,
+     "name": "+23:59"
+    },
+    "offset_us": 86340000000,
+    "epoch_us": 1728747060000000,
+    "tzname": "+23:59",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'2024-10-13T15:30:00-00:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-13T15:30:00-00:00"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 13, 15, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 0,
+     "name": "+00:00"
+    },
+    "offset_us": 0,
+    "epoch_us": 1728833400000000,
+    "tzname": "+00:00",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'2024-13-13T15:30:00Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-13-13T15:30:00Z"
+   },
+   "result": null
+  },
+  {
+   "label": "'2024-02-30T15:30:00Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-02-30T15:30:00Z"
+   },
+   "result": null
+  },
+  {
+   "label": "'2024-10-13T24:00:00Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-13T24:00:00Z"
+   },
+   "result": null
+  },
+  {
+   "label": "'2024-10-13T15:30:60Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-13T15:30:60Z"
+   },
+   "result": null
+  },
+  {
+   "label": "'0000-01-01T00:00:00Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "0000-01-01T00:00:00Z"
+   },
+   "result": null
+  },
+  {
+   "label": "'9999-12-31T23:59:59.999999-01:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "9999-12-31T23:59:59.999999-01:00"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [9999, 12, 31, 23, 59, 59, 999999],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": -3600,
+     "name": "-01:00"
+    },
+    "offset_us": -3600000000,
+    "epoch_us": 253402304399999999,
+    "tzname": "-01:00",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'0001-01-01T00:00:00+01:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "0001-01-01T00:00:00+01:00"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [1, 1, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 3600,
+     "name": "+01:00"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": -62135600400000000,
+    "tzname": "+01:00",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'2024-10-13t15:30:00z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-13t15:30:00z"
+   },
+   "result": null
+  },
+  {
+   "label": "'2024-10-13T15:30:00+0200'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-13T15:30:00+0200"
+   },
+   "result": null
+  },
+  {
+   "label": "'20241013T153000+0200'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "20241013T153000+0200"
+   },
+   "result": null
+  },
+  {
+   "label": "'2024-10-13T15:30Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-13T15:30Z"
+   },
+   "result": null
+  },
+  {
+   "label": "'\uff12\uff10\uff12\uff14-10-13T15:30:00Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "\uff12\uff10\uff12\uff14-10-13T15:30:00Z"
+   },
+   "result": null
+  },
+  {
+   "label": "' 2024-10-13T15:30:00Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": " 2024-10-13T15:30:00Z"
+   },
+   "result": null
+  },
+  {
+   "label": "'2024-10-13T15:30:00.Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-13T15:30:00.Z"
+   },
+   "result": null
+  },
+  {
+   "label": "'2024-10-27T02:30:00+01:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-27T02:30:00+01:00"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 27, 2, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 3600,
+     "name": "+01:00"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1729992600000000,
+    "tzname": "+01:00",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'2024-10-27T00:30:00Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2024-10-27T00:30:00Z"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 27, 0, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1729989000000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  }
+ ]
+}

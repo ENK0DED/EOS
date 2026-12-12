@@ -1,0 +1,8273 @@
+{
+ "format": "eos-golden/1",
+ "case": "datetimeutil/start_of_day",
+ "function": "parity.targets.datetimeutil:start_of_day",
+ "description": "akkudoktoreos.utils.datetimeutil:start_of_day, also where midnight is skipped or repeated.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "Europe/Berlin 2011-03-27 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1301180400000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Berlin 2011-03-27 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1301180400000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Berlin 2011-03-27 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1301180400000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Berlin 2011-03-27 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1301180400000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Berlin 2011-10-30 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 30, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1319925600000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin 2011-10-30 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 30, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1319925600000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin 2011-10-30 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 30, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1319925600000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin 2011-10-30 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 30, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1319925600000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin 2012-03-25 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 25, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1332630000000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Berlin 2012-03-25 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 25, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1332630000000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Berlin 2012-03-25 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 25, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1332630000000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Berlin 2012-03-25 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 25, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1332630000000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Berlin 2012-10-28 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 28, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1351375200000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin 2012-10-28 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 28, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1351375200000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin 2012-10-28 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 28, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1351375200000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin 2012-10-28 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 28, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1351375200000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin 2013-03-31 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 31, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1364684400000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Berlin 2013-03-31 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 31, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1364684400000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Berlin 2013-03-31 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 31, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1364684400000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Berlin 2013-03-31 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 31, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1364684400000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Berlin 2013-10-27 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 27, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1382824800000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin 2013-10-27 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 27, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1382824800000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin 2013-10-27 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 27, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1382824800000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin 2013-10-27 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 27, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1382824800000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Dublin 2011-03-27 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 0,
+    "epoch_us": 1301184000000000,
+    "tzname": "GMT",
+    "dst_us": -3600000000
+   }
+  },
+  {
+   "label": "Europe/Dublin 2011-03-27 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 0,
+    "epoch_us": 1301184000000000,
+    "tzname": "GMT",
+    "dst_us": -3600000000
+   }
+  },
+  {
+   "label": "Europe/Dublin 2011-03-27 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 0,
+    "epoch_us": 1301184000000000,
+    "tzname": "GMT",
+    "dst_us": -3600000000
+   }
+  },
+  {
+   "label": "Europe/Dublin 2011-03-27 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 0,
+    "epoch_us": 1301184000000000,
+    "tzname": "GMT",
+    "dst_us": -3600000000
+   }
+  },
+  {
+   "label": "Europe/Dublin 2011-10-30 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 30, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1319929200000000,
+    "tzname": "IST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Dublin 2011-10-30 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 30, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1319929200000000,
+    "tzname": "IST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Dublin 2011-10-30 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 30, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1319929200000000,
+    "tzname": "IST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Dublin 2011-10-30 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 30, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1319929200000000,
+    "tzname": "IST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Dublin 2012-03-25 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 25, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 0,
+    "epoch_us": 1332633600000000,
+    "tzname": "GMT",
+    "dst_us": -3600000000
+   }
+  },
+  {
+   "label": "Europe/Dublin 2012-03-25 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 25, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 0,
+    "epoch_us": 1332633600000000,
+    "tzname": "GMT",
+    "dst_us": -3600000000
+   }
+  },
+  {
+   "label": "Europe/Dublin 2012-03-25 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 25, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 0,
+    "epoch_us": 1332633600000000,
+    "tzname": "GMT",
+    "dst_us": -3600000000
+   }
+  },
+  {
+   "label": "Europe/Dublin 2012-03-25 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 25, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 0,
+    "epoch_us": 1332633600000000,
+    "tzname": "GMT",
+    "dst_us": -3600000000
+   }
+  },
+  {
+   "label": "Europe/Dublin 2012-10-28 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 28, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1351378800000000,
+    "tzname": "IST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Dublin 2012-10-28 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 28, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1351378800000000,
+    "tzname": "IST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Dublin 2012-10-28 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 28, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1351378800000000,
+    "tzname": "IST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Dublin 2012-10-28 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 28, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1351378800000000,
+    "tzname": "IST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Dublin 2013-03-31 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 31, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 0,
+    "epoch_us": 1364688000000000,
+    "tzname": "GMT",
+    "dst_us": -3600000000
+   }
+  },
+  {
+   "label": "Europe/Dublin 2013-03-31 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 31, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 0,
+    "epoch_us": 1364688000000000,
+    "tzname": "GMT",
+    "dst_us": -3600000000
+   }
+  },
+  {
+   "label": "Europe/Dublin 2013-03-31 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 31, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 0,
+    "epoch_us": 1364688000000000,
+    "tzname": "GMT",
+    "dst_us": -3600000000
+   }
+  },
+  {
+   "label": "Europe/Dublin 2013-03-31 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 31, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 0,
+    "epoch_us": 1364688000000000,
+    "tzname": "GMT",
+    "dst_us": -3600000000
+   }
+  },
+  {
+   "label": "Europe/Dublin 2013-10-27 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 27, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1382828400000000,
+    "tzname": "IST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Dublin 2013-10-27 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 27, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1382828400000000,
+    "tzname": "IST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Dublin 2013-10-27 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 27, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1382828400000000,
+    "tzname": "IST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Dublin 2013-10-27 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 27, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Dublin"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Dublin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1382828400000000,
+    "tzname": "IST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/London 2011-03-27 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 0,
+    "epoch_us": 1301184000000000,
+    "tzname": "GMT",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/London 2011-03-27 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 0,
+    "epoch_us": 1301184000000000,
+    "tzname": "GMT",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/London 2011-03-27 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 0,
+    "epoch_us": 1301184000000000,
+    "tzname": "GMT",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/London 2011-03-27 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 0,
+    "epoch_us": 1301184000000000,
+    "tzname": "GMT",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/London 2011-10-30 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 30, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1319929200000000,
+    "tzname": "BST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/London 2011-10-30 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 30, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1319929200000000,
+    "tzname": "BST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/London 2011-10-30 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 30, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1319929200000000,
+    "tzname": "BST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/London 2011-10-30 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 30, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1319929200000000,
+    "tzname": "BST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/London 2012-03-25 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 25, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 0,
+    "epoch_us": 1332633600000000,
+    "tzname": "GMT",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/London 2012-03-25 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 25, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 0,
+    "epoch_us": 1332633600000000,
+    "tzname": "GMT",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/London 2012-03-25 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 25, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 0,
+    "epoch_us": 1332633600000000,
+    "tzname": "GMT",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/London 2012-03-25 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 25, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 0,
+    "epoch_us": 1332633600000000,
+    "tzname": "GMT",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/London 2012-10-28 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 28, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1351378800000000,
+    "tzname": "BST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/London 2012-10-28 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 28, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1351378800000000,
+    "tzname": "BST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/London 2012-10-28 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 28, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1351378800000000,
+    "tzname": "BST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/London 2012-10-28 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 28, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1351378800000000,
+    "tzname": "BST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/London 2013-03-31 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 31, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 0,
+    "epoch_us": 1364688000000000,
+    "tzname": "GMT",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/London 2013-03-31 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 31, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 0,
+    "epoch_us": 1364688000000000,
+    "tzname": "GMT",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/London 2013-03-31 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 31, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 0,
+    "epoch_us": 1364688000000000,
+    "tzname": "GMT",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/London 2013-03-31 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 31, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 0,
+    "epoch_us": 1364688000000000,
+    "tzname": "GMT",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/London 2013-10-27 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 27, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1382828400000000,
+    "tzname": "BST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/London 2013-10-27 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 27, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1382828400000000,
+    "tzname": "BST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/London 2013-10-27 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 27, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1382828400000000,
+    "tzname": "BST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/London 2013-10-27 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 27, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/London"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/London"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1382828400000000,
+    "tzname": "BST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Moscow 2011-03-27 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Moscow"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Moscow"
+    },
+    "offset_us": 10800000000,
+    "epoch_us": 1301173200000000,
+    "tzname": "MSK",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Moscow 2011-03-27 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Moscow"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Moscow"
+    },
+    "offset_us": 10800000000,
+    "epoch_us": 1301173200000000,
+    "tzname": "MSK",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Moscow 2011-03-27 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Moscow"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Moscow"
+    },
+    "offset_us": 10800000000,
+    "epoch_us": 1301173200000000,
+    "tzname": "MSK",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Moscow 2011-03-27 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 27, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Moscow"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Moscow"
+    },
+    "offset_us": 10800000000,
+    "epoch_us": 1301173200000000,
+    "tzname": "MSK",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Moscow 2014-10-26 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2014, 10, 26, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Moscow"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2014, 10, 26, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Moscow"
+    },
+    "offset_us": 14400000000,
+    "epoch_us": 1414267200000000,
+    "tzname": "MSK",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Moscow 2014-10-26 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2014, 10, 26, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Moscow"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2014, 10, 26, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Moscow"
+    },
+    "offset_us": 14400000000,
+    "epoch_us": 1414267200000000,
+    "tzname": "MSK",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Moscow 2014-10-26 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2014, 10, 26, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Moscow"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2014, 10, 26, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Moscow"
+    },
+    "offset_us": 14400000000,
+    "epoch_us": 1414267200000000,
+    "tzname": "MSK",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Moscow 2014-10-26 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2014, 10, 26, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Moscow"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2014, 10, 26, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Moscow"
+    },
+    "offset_us": 14400000000,
+    "epoch_us": 1414267200000000,
+    "tzname": "MSK",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/New_York 2011-03-13 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 13, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 13, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1299992400000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/New_York 2011-03-13 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 13, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 13, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1299992400000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/New_York 2011-03-13 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 13, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 13, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1299992400000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/New_York 2011-03-13 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 13, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 13, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1299992400000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/New_York 2011-11-06 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 11, 6, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 11, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1320552000000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/New_York 2011-11-06 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 11, 6, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 11, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1320552000000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/New_York 2011-11-06 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 11, 6, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 11, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1320552000000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/New_York 2011-11-06 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 11, 6, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 11, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1320552000000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/New_York 2012-03-11 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 11, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 11, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1331442000000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/New_York 2012-03-11 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 11, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 11, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1331442000000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/New_York 2012-03-11 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 11, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 11, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1331442000000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/New_York 2012-03-11 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 11, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 11, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1331442000000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/New_York 2012-11-04 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 11, 4, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 11, 4, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1352001600000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/New_York 2012-11-04 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 11, 4, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 11, 4, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1352001600000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/New_York 2012-11-04 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 11, 4, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 11, 4, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1352001600000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/New_York 2012-11-04 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 11, 4, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 11, 4, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1352001600000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/New_York 2013-03-10 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 10, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 10, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1362891600000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/New_York 2013-03-10 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 10, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 10, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1362891600000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/New_York 2013-03-10 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 10, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 10, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1362891600000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/New_York 2013-03-10 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 10, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 10, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1362891600000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/New_York 2013-11-03 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 11, 3, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 11, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1383451200000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/New_York 2013-11-03 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 11, 3, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 11, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1383451200000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/New_York 2013-11-03 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 11, 3, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 11, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1383451200000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/New_York 2013-11-03 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 11, 3, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 11, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1383451200000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2011-05-07 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 5, 7, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 5, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1304737200000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2011-05-07 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 5, 7, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 5, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1304737200000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2011-05-07 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 5, 7, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 5, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1304737200000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2011-05-07 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 5, 7, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 5, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1304737200000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2011-08-21 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 8, 21, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 8, 21, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1313899200000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2011-08-21 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 8, 21, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 8, 21, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1313899200000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2011-08-21 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 8, 21, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 8, 21, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1313899200000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2011-08-21 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 8, 21, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 8, 21, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1313899200000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2012-04-28 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 28, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1335582000000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2012-04-28 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 28, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1335582000000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2012-04-28 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 28, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1335582000000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2012-04-28 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 28, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 28, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1335582000000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2012-09-02 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 9, 2, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 9, 2, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1346558400000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2012-09-02 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 9, 2, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 9, 2, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1346558400000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2012-09-02 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 9, 2, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 9, 2, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1346558400000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2012-09-02 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 9, 2, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 9, 2, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1346558400000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2013-04-27 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 27, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1367031600000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2013-04-27 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 27, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1367031600000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2013-04-27 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 27, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1367031600000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2013-04-27 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 27, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 27, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1367031600000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2013-09-08 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 9, 8, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 9, 8, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1378612800000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2013-09-08 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 9, 8, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 9, 8, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1378612800000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2013-09-08 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 9, 8, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 9, 8, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1378612800000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/Santiago 2013-09-08 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 9, 8, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/Santiago"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 9, 8, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Santiago"
+    },
+    "offset_us": -10800000000,
+    "epoch_us": 1378612800000000,
+    "tzname": "-03",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/St_Johns 2011-03-13 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 13, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 13, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -12600000000,
+    "epoch_us": 1299987000000000,
+    "tzname": "NST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/St_Johns 2011-03-13 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 13, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 13, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -12600000000,
+    "epoch_us": 1299987000000000,
+    "tzname": "NST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/St_Johns 2011-03-13 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 13, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 13, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -12600000000,
+    "epoch_us": 1299987000000000,
+    "tzname": "NST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/St_Johns 2011-03-13 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 3, 13, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 3, 13, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -12600000000,
+    "epoch_us": 1299987000000000,
+    "tzname": "NST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/St_Johns 2011-11-06 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 11, 6, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 11, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -9000000000,
+    "epoch_us": 1320546600000000,
+    "tzname": "NDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/St_Johns 2011-11-06 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 11, 6, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 11, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -9000000000,
+    "epoch_us": 1320546600000000,
+    "tzname": "NDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/St_Johns 2011-11-06 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 11, 6, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 11, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -9000000000,
+    "epoch_us": 1320546600000000,
+    "tzname": "NDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/St_Johns 2011-11-06 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 11, 6, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 11, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -9000000000,
+    "epoch_us": 1320546600000000,
+    "tzname": "NDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/St_Johns 2012-03-11 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 11, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 11, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -12600000000,
+    "epoch_us": 1331436600000000,
+    "tzname": "NST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/St_Johns 2012-03-11 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 11, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 11, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -12600000000,
+    "epoch_us": 1331436600000000,
+    "tzname": "NST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/St_Johns 2012-03-11 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 11, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 11, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -12600000000,
+    "epoch_us": 1331436600000000,
+    "tzname": "NST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/St_Johns 2012-03-11 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 3, 11, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 3, 11, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -12600000000,
+    "epoch_us": 1331436600000000,
+    "tzname": "NST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/St_Johns 2012-11-04 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 11, 4, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 11, 4, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -9000000000,
+    "epoch_us": 1351996200000000,
+    "tzname": "NDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/St_Johns 2012-11-04 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 11, 4, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 11, 4, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -9000000000,
+    "epoch_us": 1351996200000000,
+    "tzname": "NDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/St_Johns 2012-11-04 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 11, 4, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 11, 4, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -9000000000,
+    "epoch_us": 1351996200000000,
+    "tzname": "NDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/St_Johns 2012-11-04 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 11, 4, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 11, 4, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -9000000000,
+    "epoch_us": 1351996200000000,
+    "tzname": "NDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/St_Johns 2013-03-10 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 10, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 10, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -12600000000,
+    "epoch_us": 1362886200000000,
+    "tzname": "NST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/St_Johns 2013-03-10 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 10, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 10, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -12600000000,
+    "epoch_us": 1362886200000000,
+    "tzname": "NST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/St_Johns 2013-03-10 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 10, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 10, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -12600000000,
+    "epoch_us": 1362886200000000,
+    "tzname": "NST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/St_Johns 2013-03-10 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 3, 10, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 3, 10, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -12600000000,
+    "epoch_us": 1362886200000000,
+    "tzname": "NST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "America/St_Johns 2013-11-03 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 11, 3, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 11, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -9000000000,
+    "epoch_us": 1383445800000000,
+    "tzname": "NDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/St_Johns 2013-11-03 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 11, 3, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 11, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -9000000000,
+    "epoch_us": 1383445800000000,
+    "tzname": "NDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/St_Johns 2013-11-03 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 11, 3, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 11, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -9000000000,
+    "epoch_us": 1383445800000000,
+    "tzname": "NDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "America/St_Johns 2013-11-03 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 11, 3, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/St_Johns"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 11, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/St_Johns"
+    },
+    "offset_us": -9000000000,
+    "epoch_us": 1383445800000000,
+    "tzname": "NDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2011-04-03 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 3, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1301749200000000,
+    "tzname": "+11",
+    "dst_us": 1800000000
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2011-04-03 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 3, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1301749200000000,
+    "tzname": "+11",
+    "dst_us": 1800000000
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2011-04-03 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 3, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1301749200000000,
+    "tzname": "+11",
+    "dst_us": 1800000000
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2011-04-03 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 3, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1301749200000000,
+    "tzname": "+11",
+    "dst_us": 1800000000
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2011-10-02 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 2, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 2, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 37800000000,
+    "epoch_us": 1317475800000000,
+    "tzname": "+1030",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2011-10-02 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 2, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 2, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 37800000000,
+    "epoch_us": 1317475800000000,
+    "tzname": "+1030",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2011-10-02 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 2, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 2, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 37800000000,
+    "epoch_us": 1317475800000000,
+    "tzname": "+1030",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2011-10-02 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 2, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 2, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 37800000000,
+    "epoch_us": 1317475800000000,
+    "tzname": "+1030",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2012-04-01 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1333198800000000,
+    "tzname": "+11",
+    "dst_us": 1800000000
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2012-04-01 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1333198800000000,
+    "tzname": "+11",
+    "dst_us": 1800000000
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2012-04-01 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1333198800000000,
+    "tzname": "+11",
+    "dst_us": 1800000000
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2012-04-01 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1333198800000000,
+    "tzname": "+11",
+    "dst_us": 1800000000
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2012-10-07 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 7, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 37800000000,
+    "epoch_us": 1349530200000000,
+    "tzname": "+1030",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2012-10-07 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 7, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 37800000000,
+    "epoch_us": 1349530200000000,
+    "tzname": "+1030",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2012-10-07 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 7, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 37800000000,
+    "epoch_us": 1349530200000000,
+    "tzname": "+1030",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2012-10-07 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 7, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 37800000000,
+    "epoch_us": 1349530200000000,
+    "tzname": "+1030",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2013-04-07 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1365253200000000,
+    "tzname": "+11",
+    "dst_us": 1800000000
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2013-04-07 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1365253200000000,
+    "tzname": "+11",
+    "dst_us": 1800000000
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2013-04-07 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1365253200000000,
+    "tzname": "+11",
+    "dst_us": 1800000000
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2013-04-07 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1365253200000000,
+    "tzname": "+11",
+    "dst_us": 1800000000
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2013-10-06 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 6, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 37800000000,
+    "epoch_us": 1380979800000000,
+    "tzname": "+1030",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2013-10-06 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 6, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 37800000000,
+    "epoch_us": 1380979800000000,
+    "tzname": "+1030",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2013-10-06 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 6, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 37800000000,
+    "epoch_us": 1380979800000000,
+    "tzname": "+1030",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Lord_Howe 2013-10-06 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 6, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Lord_Howe"
+    },
+    "offset_us": 37800000000,
+    "epoch_us": 1380979800000000,
+    "tzname": "+1030",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Sydney 2011-04-03 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 3, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1301749200000000,
+    "tzname": "AEDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Australia/Sydney 2011-04-03 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 3, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1301749200000000,
+    "tzname": "AEDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Australia/Sydney 2011-04-03 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 3, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1301749200000000,
+    "tzname": "AEDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Australia/Sydney 2011-04-03 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 3, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1301749200000000,
+    "tzname": "AEDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Australia/Sydney 2011-10-02 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 2, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 2, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 36000000000,
+    "epoch_us": 1317477600000000,
+    "tzname": "AEST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Sydney 2011-10-02 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 2, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 2, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 36000000000,
+    "epoch_us": 1317477600000000,
+    "tzname": "AEST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Sydney 2011-10-02 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 2, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 2, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 36000000000,
+    "epoch_us": 1317477600000000,
+    "tzname": "AEST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Sydney 2011-10-02 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 10, 2, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 10, 2, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 36000000000,
+    "epoch_us": 1317477600000000,
+    "tzname": "AEST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Sydney 2012-04-01 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1333198800000000,
+    "tzname": "AEDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Australia/Sydney 2012-04-01 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1333198800000000,
+    "tzname": "AEDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Australia/Sydney 2012-04-01 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1333198800000000,
+    "tzname": "AEDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Australia/Sydney 2012-04-01 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1333198800000000,
+    "tzname": "AEDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Australia/Sydney 2012-10-07 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 7, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 36000000000,
+    "epoch_us": 1349532000000000,
+    "tzname": "AEST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Sydney 2012-10-07 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 7, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 36000000000,
+    "epoch_us": 1349532000000000,
+    "tzname": "AEST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Sydney 2012-10-07 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 7, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 36000000000,
+    "epoch_us": 1349532000000000,
+    "tzname": "AEST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Sydney 2012-10-07 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 10, 7, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 10, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 36000000000,
+    "epoch_us": 1349532000000000,
+    "tzname": "AEST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Sydney 2013-04-07 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1365253200000000,
+    "tzname": "AEDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Australia/Sydney 2013-04-07 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1365253200000000,
+    "tzname": "AEDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Australia/Sydney 2013-04-07 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1365253200000000,
+    "tzname": "AEDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Australia/Sydney 2013-04-07 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 39600000000,
+    "epoch_us": 1365253200000000,
+    "tzname": "AEDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Australia/Sydney 2013-10-06 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 6, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 36000000000,
+    "epoch_us": 1380981600000000,
+    "tzname": "AEST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Sydney 2013-10-06 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 6, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 36000000000,
+    "epoch_us": 1380981600000000,
+    "tzname": "AEST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Sydney 2013-10-06 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 6, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 36000000000,
+    "epoch_us": 1380981600000000,
+    "tzname": "AEST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Australia/Sydney 2013-10-06 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 10, 6, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Sydney"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 10, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Australia/Sydney"
+    },
+    "offset_us": 36000000000,
+    "epoch_us": 1380981600000000,
+    "tzname": "AEST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Apia 2011-04-02 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 2, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 2, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": -36000000000,
+    "epoch_us": 1301738400000000,
+    "tzname": "-10",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2011-04-02 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 2, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 2, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": -36000000000,
+    "epoch_us": 1301738400000000,
+    "tzname": "-10",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2011-04-02 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 2, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 2, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": -36000000000,
+    "epoch_us": 1301738400000000,
+    "tzname": "-10",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2011-04-02 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 2, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 2, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": -36000000000,
+    "epoch_us": 1301738400000000,
+    "tzname": "-10",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2011-09-24 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 9, 24, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 9, 24, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": -39600000000,
+    "epoch_us": 1316862000000000,
+    "tzname": "-11",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Apia 2011-09-24 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 9, 24, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 9, 24, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": -39600000000,
+    "epoch_us": 1316862000000000,
+    "tzname": "-11",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Apia 2011-09-24 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 9, 24, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 9, 24, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": -39600000000,
+    "epoch_us": 1316862000000000,
+    "tzname": "-11",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Apia 2011-09-24 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 9, 24, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 9, 24, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": -39600000000,
+    "epoch_us": 1316862000000000,
+    "tzname": "-11",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Apia 2011-12-31 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 12, 31, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 12, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 50400000000,
+    "epoch_us": 1325239200000000,
+    "tzname": "+14",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2011-12-31 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 12, 31, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 12, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 50400000000,
+    "epoch_us": 1325239200000000,
+    "tzname": "+14",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2011-12-31 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 12, 31, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 12, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 50400000000,
+    "epoch_us": 1325239200000000,
+    "tzname": "+14",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2011-12-31 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 12, 31, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 12, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 50400000000,
+    "epoch_us": 1325239200000000,
+    "tzname": "+14",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2012-04-01 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 50400000000,
+    "epoch_us": 1333188000000000,
+    "tzname": "+14",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2012-04-01 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 50400000000,
+    "epoch_us": 1333188000000000,
+    "tzname": "+14",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2012-04-01 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 50400000000,
+    "epoch_us": 1333188000000000,
+    "tzname": "+14",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2012-04-01 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 50400000000,
+    "epoch_us": 1333188000000000,
+    "tzname": "+14",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2012-09-30 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 9, 30, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 9, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 46800000000,
+    "epoch_us": 1348916400000000,
+    "tzname": "+13",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Apia 2012-09-30 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 9, 30, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 9, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 46800000000,
+    "epoch_us": 1348916400000000,
+    "tzname": "+13",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Apia 2012-09-30 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 9, 30, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 9, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 46800000000,
+    "epoch_us": 1348916400000000,
+    "tzname": "+13",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Apia 2012-09-30 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 9, 30, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 9, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 46800000000,
+    "epoch_us": 1348916400000000,
+    "tzname": "+13",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Apia 2013-04-07 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 50400000000,
+    "epoch_us": 1365242400000000,
+    "tzname": "+14",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2013-04-07 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 50400000000,
+    "epoch_us": 1365242400000000,
+    "tzname": "+14",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2013-04-07 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 50400000000,
+    "epoch_us": 1365242400000000,
+    "tzname": "+14",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Apia 2013-04-07 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Apia"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Apia"
+    },
+    "offset_us": 50400000000,
+    "epoch_us": 1365242400000000,
+    "tzname": "+14",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2011-04-03 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 3, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 49500000000,
+    "epoch_us": 1301739300000000,
+    "tzname": "+1345",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2011-04-03 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 3, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 49500000000,
+    "epoch_us": 1301739300000000,
+    "tzname": "+1345",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2011-04-03 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 3, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 49500000000,
+    "epoch_us": 1301739300000000,
+    "tzname": "+1345",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2011-04-03 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 4, 3, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 4, 3, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 49500000000,
+    "epoch_us": 1301739300000000,
+    "tzname": "+1345",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2011-09-25 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 9, 25, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 9, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 45900000000,
+    "epoch_us": 1316862900000000,
+    "tzname": "+1245",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2011-09-25 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 9, 25, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 9, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 45900000000,
+    "epoch_us": 1316862900000000,
+    "tzname": "+1245",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2011-09-25 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 9, 25, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 9, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 45900000000,
+    "epoch_us": 1316862900000000,
+    "tzname": "+1245",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2011-09-25 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2011, 9, 25, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2011, 9, 25, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 45900000000,
+    "epoch_us": 1316862900000000,
+    "tzname": "+1245",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2012-04-01 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 49500000000,
+    "epoch_us": 1333188900000000,
+    "tzname": "+1345",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2012-04-01 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 49500000000,
+    "epoch_us": 1333188900000000,
+    "tzname": "+1345",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2012-04-01 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 49500000000,
+    "epoch_us": 1333188900000000,
+    "tzname": "+1345",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2012-04-01 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 4, 1, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 4, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 49500000000,
+    "epoch_us": 1333188900000000,
+    "tzname": "+1345",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2012-09-30 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 9, 30, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 9, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 45900000000,
+    "epoch_us": 1348917300000000,
+    "tzname": "+1245",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2012-09-30 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 9, 30, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 9, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 45900000000,
+    "epoch_us": 1348917300000000,
+    "tzname": "+1245",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2012-09-30 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 9, 30, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 9, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 45900000000,
+    "epoch_us": 1348917300000000,
+    "tzname": "+1245",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2012-09-30 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2012, 9, 30, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2012, 9, 30, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 45900000000,
+    "epoch_us": 1348917300000000,
+    "tzname": "+1245",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2013-04-07 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 49500000000,
+    "epoch_us": 1365243300000000,
+    "tzname": "+1345",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2013-04-07 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 49500000000,
+    "epoch_us": 1365243300000000,
+    "tzname": "+1345",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2013-04-07 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 49500000000,
+    "epoch_us": 1365243300000000,
+    "tzname": "+1345",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2013-04-07 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 4, 7, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 4, 7, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 49500000000,
+    "epoch_us": 1365243300000000,
+    "tzname": "+1345",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2013-09-29 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 9, 29, 0, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 9, 29, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 45900000000,
+    "epoch_us": 1380366900000000,
+    "tzname": "+1245",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2013-09-29 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 9, 29, 1, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 9, 29, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 45900000000,
+    "epoch_us": 1380366900000000,
+    "tzname": "+1245",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2013-09-29 12h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 9, 29, 12, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 9, 29, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 45900000000,
+    "epoch_us": 1380366900000000,
+    "tzname": "+1245",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Pacific/Chatham 2013-09-29 23h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2013, 9, 29, 23, 15],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Pacific/Chatham"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2013, 9, 29, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Chatham"
+    },
+    "offset_us": 45900000000,
+    "epoch_us": 1380366900000000,
+    "tzname": "+1245",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 12],
+     "fold": 0,
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "fixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "moment": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 12],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": -3600
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": -3600,
+     "name": "-01:00"
+    },
+    "offset_us": -3600000000,
+    "epoch_us": 1711846800000000,
+    "tzname": "-01:00",
+    "dst_us": 0
+   }
+  }
+ ]
+}
