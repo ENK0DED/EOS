@@ -1,0 +1,91 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydanticschema/features/models_json_schema",
+ "function": "parity.targets.pydanticschemafeatures:models_json_schema",
+ "description": "models_json_schema: models in both modes (Input and Output names where the modes differ), the clash of two classes named Item, a title and a description.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Holder and Outer, both modes",
+   "args": {
+    "models": [
+     ["Holder", "validation"],
+     ["Holder", "serialization"],
+     ["Outer", "validation"],
+     ["Outer", "serialization"]
+    ],
+    "title": "Many",
+    "description": "Several models."
+   },
+   "result": {
+    "schema": "{\"schemas\": [{\"$ref\": \"#/$defs/Holder-Input\"}, {\"$ref\": \"#/$defs/Holder-Output\"}, {\"$ref\": \"#/$defs/Outer\"}, {\"$ref\": \"#/$defs/Outer\"}], \"definitions\": {\"$defs\": {\"Color\": {\"description\": \"A colour.\\n\\nIts members are strings.\", \"enum\": [\"red\", \"green\"], \"title\": \"Color\", \"type\": \"string\"}, \"Computed-Input\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"number\"}}, \"required\": [\"a\"], \"title\": \"Computed\", \"type\": \"object\"}, \"Computed-Output\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"number\"}, \"double\": {\"description\": \"Not the description.\", \"readOnly\": true, \"title\": \"Double\", \"type\": \"number\"}, \"label\": {\"description\": \"A label.\", \"readOnly\": true, \"title\": \"Label\", \"type\": \"string\", \"x-unit\": \"m\"}, \"inner\": {\"$ref\": \"#/$defs/Inner\", \"readOnly\": true}, \"color\": {\"$ref\": \"#/$defs/Color\", \"readOnly\": true}, \"values\": {\"items\": {\"type\": \"integer\"}, \"readOnly\": true, \"title\": \"Values\", \"type\": \"array\"}}, \"required\": [\"a\", \"double\", \"label\", \"inner\", \"color\", \"values\"], \"title\": \"Computed\", \"type\": \"object\"}, \"Holder-Input\": {\"properties\": {\"first\": {\"$ref\": \"#/$defs/eos__first__Item\"}, \"second\": {\"$ref\": \"#/$defs/eos__second__Item\"}, \"computed\": {\"$ref\": \"#/$defs/Computed-Input\"}}, \"required\": [\"first\", \"second\", \"computed\"], \"title\": \"Holder\", \"type\": \"object\"}, \"Holder-Output\": {\"properties\": {\"first\": {\"$ref\": \"#/$defs/eos__first__Item\"}, \"second\": {\"$ref\": \"#/$defs/eos__second__Item\"}, \"computed\": {\"$ref\": \"#/$defs/Computed-Output\"}}, \"required\": [\"first\", \"second\", \"computed\"], \"title\": \"Holder\", \"type\": \"object\"}, \"Inner\": {\"description\": \"An inner model.\", \"properties\": {\"A\": {\"title\": \"A\", \"type\": \"integer\"}}, \"required\": [\"A\"], \"title\": \"Inner\", \"type\": \"object\"}, \"Outer\": {\"description\": \"An outer model.\", \"properties\": {\"inner\": {\"$ref\": \"#/$defs/Inner\"}, \"inners\": {\"items\": {\"$ref\": \"#/$defs/Inner\"}, \"title\": \"Inners\", \"type\": \"array\"}, \"maybe\": {\"anyOf\": [{\"$ref\": \"#/$defs/Inner\"}, {\"type\": \"null\"}], \"default\": null}, \"color\": {\"$ref\": \"#/$defs/Color\", \"default\": \"green\"}}, \"required\": [\"inner\", \"inners\"], \"title\": \"Outer\", \"type\": \"object\"}, \"eos__first__Item\": {\"description\": \"An item of one module.\", \"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}}, \"required\": [\"a\"], \"title\": \"Item\", \"type\": \"object\"}, \"eos__second__Item\": {\"description\": \"An item of another module.\", \"properties\": {\"b\": {\"title\": \"B\", \"type\": \"string\"}}, \"required\": [\"b\"], \"title\": \"Item\", \"type\": \"object\"}}, \"title\": \"Many\", \"description\": \"Several models.\"}}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Computed and Inner",
+   "args": {
+    "models": [
+     ["Computed", "serialization"],
+     ["Computed", "validation"],
+     ["Inner", "validation"]
+    ],
+    "title": null,
+    "description": null
+   },
+   "result": {
+    "schema": "{\"schemas\": [{\"$ref\": \"#/$defs/Computed-Output\"}, {\"$ref\": \"#/$defs/Computed-Input\"}, {\"$ref\": \"#/$defs/Inner\"}], \"definitions\": {\"$defs\": {\"Color\": {\"description\": \"A colour.\\n\\nIts members are strings.\", \"enum\": [\"red\", \"green\"], \"title\": \"Color\", \"type\": \"string\"}, \"Computed-Input\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"number\"}}, \"required\": [\"a\"], \"title\": \"Computed\", \"type\": \"object\"}, \"Computed-Output\": {\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"number\"}, \"double\": {\"description\": \"Not the description.\", \"readOnly\": true, \"title\": \"Double\", \"type\": \"number\"}, \"label\": {\"description\": \"A label.\", \"readOnly\": true, \"title\": \"Label\", \"type\": \"string\", \"x-unit\": \"m\"}, \"inner\": {\"$ref\": \"#/$defs/Inner\", \"readOnly\": true}, \"color\": {\"$ref\": \"#/$defs/Color\", \"readOnly\": true}, \"values\": {\"items\": {\"type\": \"integer\"}, \"readOnly\": true, \"title\": \"Values\", \"type\": \"array\"}}, \"required\": [\"a\", \"double\", \"label\", \"inner\", \"color\", \"values\"], \"title\": \"Computed\", \"type\": \"object\"}, \"Inner\": {\"description\": \"An inner model.\", \"properties\": {\"A\": {\"title\": \"A\", \"type\": \"integer\"}}, \"required\": [\"A\"], \"title\": \"Inner\", \"type\": \"object\"}}}}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "one model",
+   "args": {
+    "models": [
+     ["Plain", "validation"]
+    ],
+    "title": "",
+    "description": null
+   },
+   "result": {
+    "schema": "{\"schemas\": [{\"$ref\": \"#/$defs/Plain\"}], \"definitions\": {\"$defs\": {\"Plain\": {\"properties\": {\"x\": {\"title\": \"X\", \"type\": \"integer\"}, \"y\": {\"default\": \"a\", \"title\": \"Y\", \"type\": \"string\"}}, \"required\": [\"x\"], \"title\": \"Plain\", \"type\": \"object\"}}}}",
+    "warnings": []
+   }
+  }
+ ]
+}

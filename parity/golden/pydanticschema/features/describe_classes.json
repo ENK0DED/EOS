@@ -1,0 +1,240 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydanticschema/features/describe_classes",
+ "function": "parity.targets.pydanticschemafeatures:describe_classes",
+ "description": "The module, qualified name and docstring of each model and enum: what the Rust registry states.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "all classes",
+   "args": {},
+   "result": {
+    "Plain": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Plain",
+     "doc": null
+    },
+    "Documented": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Documented",
+     "doc": "First line.\n\n    An indented line.\nLast line.\n"
+    },
+    "Inner": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Inner",
+     "doc": "An inner model."
+    },
+    "Defaults": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Defaults",
+     "doc": "Defaults of every kind."
+    },
+    "UseValues": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "UseValues",
+     "doc": "``use_enum_values``."
+    },
+    "Extras": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Extras",
+     "doc": null
+    },
+    "Constraints": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Constraints",
+     "doc": null
+    },
+    "Unions": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Unions",
+     "doc": null
+    },
+    "Cat": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Cat",
+     "doc": "A cat."
+    },
+    "Dog": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Dog",
+     "doc": null
+    },
+    "Pets": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Pets",
+     "doc": null
+    },
+    "Choices": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Choices",
+     "doc": null
+    },
+    "Containers": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Containers",
+     "doc": null
+    },
+    "Outer": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Outer",
+     "doc": "An outer model."
+    },
+    "Once": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Once",
+     "doc": null
+    },
+    "Deep": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Deep",
+     "doc": null
+    },
+    "Forbid": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Forbid",
+     "doc": null
+    },
+    "Allow": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Allow",
+     "doc": null
+    },
+    "Computed": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Computed",
+     "doc": null
+    },
+    "Root": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Root",
+     "doc": null
+    },
+    "DocRoot": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "DocRoot",
+     "doc": "The root docstring."
+    },
+    "PlainRoot": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "PlainRoot",
+     "doc": null
+    },
+    "RootInner": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "RootInner",
+     "doc": "A root of a model."
+    },
+    "First": {
+     "module": "eos.first",
+     "qualname": "Item",
+     "doc": "An item of one module."
+    },
+    "Second": {
+     "module": "eos.second",
+     "qualname": "Item",
+     "doc": "An item of another module."
+    },
+    "Holder": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Holder",
+     "doc": null
+    },
+    "Aliased": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Aliased",
+     "doc": null
+    },
+    "PathUuid": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "PathUuid",
+     "doc": null
+    },
+    "Validated": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Validated",
+     "doc": null
+    },
+    "Excluded": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Excluded",
+     "doc": null
+    },
+    "PlainOnPath": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "PlainOnPath",
+     "doc": null
+    },
+    "SkippedChoice": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "SkippedChoice",
+     "doc": null
+    },
+    "BytesModel": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "BytesModel",
+     "doc": null
+    },
+    "Color": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Color",
+     "doc": "A colour.\n\nIts members are strings.\n"
+    },
+    "Mode": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Mode",
+     "doc": "A mode, a ``str`` mixed into ``Enum``."
+    },
+    "Level": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Level",
+     "doc": null
+    },
+    "Size": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Size",
+     "doc": "A size."
+    },
+    "Mixed": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Mixed",
+     "doc": "Members of two types."
+    }
+   }
+  }
+ ]
+}

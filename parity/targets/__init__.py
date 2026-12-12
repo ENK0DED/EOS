@@ -338,5 +338,11 @@ TARGETS = {
             "parity.targets.settingseos",
             "the settings logic of akkudoktoreos.config.config without models",
         ),
+        Target(
+            "pydantic_schema_features",
+            "pydanticschema/features",
+            "parity.targets.pydanticschemafeatures",
+            "pydantic's and FastAPI's JSON Schema, one small model per feature",
+        ),
     )
 }
