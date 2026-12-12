@@ -44,6 +44,30 @@ fn retrieve_sam() -> Result<(), Error> {
     Ok(())
 }
 
+/// Returns the database `_merged` of the target builds from texts: the first without its
+/// repeated names, then the products of each further text whose names it does not hold.
+fn merged(texts: &[Value]) -> Result<SamDatabase, Error> {
+    let parse = |text: &Value| -> Result<SamDatabase, Error> {
+        Ok(SamDatabase::parse(text.as_str()?).expect("a SAM library"))
+    };
+    let mut database = parse(&texts[0])?.without_duplicated_names();
+    for text in &texts[1..] {
+        database = database.with_missing_from(&parse(text)?).0;
+    }
+    Ok(database)
+}
+
+#[test]
+fn digest_of_merged_texts() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/eos/merged_digest")?.calls {
+        let database = merged(call.arg("texts")?.as_list()?)?;
+        report.add(call.compare_result(digest(&database)));
+    }
+    report.finish();
+    Ok(())
+}
+
 /// Returns a database in full as `_contents` of the target records it.
 fn contents(database: &SamDatabase) -> Value {
     let products = database
@@ -473,14 +497,7 @@ fn power_value(power: Option<ModelPower>) -> Value {
 /// texts as `_merged` of the target merges them, the ratings of its products and the
 /// closest one.
 fn models_of_texts(call: &Call) -> Result<Result<Value, ModelError>, Error> {
-    let texts = call.arg("texts")?.as_list()?;
-    let parse = |text: &Value| -> Result<SamDatabase, Error> {
-        Ok(SamDatabase::parse(text.as_str()?).expect("a SAM library"))
-    };
-    let mut database = parse(&texts[0])?.without_duplicated_names();
-    for text in &texts[1..] {
-        database = database.with_missing_from(&parse(text)?).0;
-    }
+    let database = merged(call.arg("texts")?.as_list()?)?;
     let device_type = device_type(call)?;
     let target = common::py_number(call.arg("target_power")?)?;
     let found = match find_closest_model(target, &database, device_type) {

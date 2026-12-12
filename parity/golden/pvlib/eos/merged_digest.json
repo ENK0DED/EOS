@@ -1,0 +1,64 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/eos/merged_digest",
+ "function": "parity.targets.pvlibmodel:merged_digest",
+ "description": "The digest (see pvlib/pvsystem/retrieve_sam) of a database merged from SAM library texts as _update_cec_database merges them (see _merged of the target): an int64 product next to a float64 one, whose values a row of the frame promotes to float, with the ints 2**53 and 2**53 + 1 that a float does not tell apart.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "int 9007199254740992 and float 1.5",
+   "args": {
+    "texts": ["Name,STC\nU\nV\nA,9007199254740992", "Name,STC\nU\nV\nB,1.5"]
+   },
+   "result": {
+    "parameters": ["STC"],
+    "count": 2,
+    "names": "87f9a76579d3a43db449de1769e3bf1d66fd2029ff1f6da50154f501abf17111",
+    "dtypes": "2051f6ab0e3f6fc0c9f3e14f19ab3ef5b979afe70e846199f8f3fd94b976d75d",
+    "rows": ["fdba08d377d037262de0a4df9e8626d77062a47f194f470a1b754a6447f12f66"],
+    "kinds": [
+     [0, 1, 1, 0, 0]
+    ]
+   }
+  },
+  {
+   "label": "int 9007199254740993 and float 1.5",
+   "args": {
+    "texts": ["Name,STC\nU\nV\nA,9007199254740993", "Name,STC\nU\nV\nB,1.5"]
+   },
+   "result": {
+    "parameters": ["STC"],
+    "count": 2,
+    "names": "87f9a76579d3a43db449de1769e3bf1d66fd2029ff1f6da50154f501abf17111",
+    "dtypes": "2051f6ab0e3f6fc0c9f3e14f19ab3ef5b979afe70e846199f8f3fd94b976d75d",
+    "rows": ["d5383fe0a3ac8450cf85136d300154c354b13aa1cb3f784b8294c613cb1cae14"],
+    "kinds": [
+     [0, 1, 1, 0, 0]
+    ]
+   }
+  }
+ ]
+}

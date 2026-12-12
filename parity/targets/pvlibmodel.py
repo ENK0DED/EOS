@@ -2588,15 +2588,18 @@ def _digest(table: pd.DataFrame) -> dict[str, Any]:
     values of each parameter over all products, every value as ``_cell`` writes it: a
     letter for the type (b bool, i int, f float, n NaN, s str), the value (floats as the
     hex of their bytes, texts after the number of their UTF-8 bytes and a colon) and a
-    line feed. ``kinds`` counts the types per parameter in that order. ``names`` is the
+    line feed. Each value is taken from its product (a column) before a row of the
+    frame would promote it to a common type. ``kinds`` counts the types per parameter in
+    that order. ``names`` is the
     SHA-256 of the product names, each written as ``_text_bytes`` and followed by a line
     feed, ``dtypes`` the SHA-256 of the dtypes of the products, each followed by a line
     feed: neither can be the digest of other names or texts.
     """
+    columns = [table.iloc[:, column].tolist() for column in range(table.shape[1])]
     rows = []
     kinds = []
-    for parameter in table.index:
-        cells = [_cell(value) for value in table.loc[parameter].tolist()]
+    for row in range(table.shape[0]):
+        cells = [_cell(values[row]) for values in columns]
         rows.append(hashlib.sha256(b"".join(cells)).hexdigest())
         kinds.append(
             [
@@ -2704,6 +2707,11 @@ def _merged(texts: list[str]) -> pd.DataFrame:
         cols_to_keep = [col for col in other.columns if col not in database.columns]
         database = pd.concat([database, other[cols_to_keep]], axis=1)
     return database
+
+
+def merged_digest(texts: list[str]) -> dict[str, Any]:
+    """Return the digest (see ``_digest``) of a database merged from texts (``_merged``)."""
+    return _digest(_merged(texts))
 
 
 def models_of_texts(target_power: Any, texts: list[str], device_type: str) -> dict[str, Any]:
@@ -3407,6 +3415,20 @@ def _database_cases() -> list[Case]:
         "module",
     )
 
+    joined = Case(
+        "pvlib/eos/merged_digest",
+        merged_digest,
+        "The digest (see pvlib/pvsystem/retrieve_sam) of a database merged from SAM library "
+        "texts as _update_cec_database merges them (see _merged of the target): an int64 "
+        "product next to a float64 one, whose values a row of the frame promotes to float, "
+        "with the ints 2**53 and 2**53 + 1 that a float does not tell apart.",
+    )
+    for rating in (2**53, 2**53 + 1):
+        joined.call(
+            f"int {rating} and float 1.5",
+            [f"Name,STC\nU\nV\nA,{rating}", "Name,STC\nU\nV\nB,1.5"],
+        )
+
     coerced = Case(
         "pvlib/pandas/series_values",
         series_values,
@@ -3513,6 +3535,7 @@ def _database_cases() -> list[Case]:
         power,
         closest,
         merged,
+        joined,
         coerced,
         lookup,
         long_texts,
