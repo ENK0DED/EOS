@@ -1,0 +1,232 @@
+//! The plain forms of `parity/pandascodec.py`: golden values to `eos_pandas` types and
+//! back.
+
+#![allow(dead_code)]
+
+use eos_pandas::index::Labels;
+use eos_pandas::{Column, DataFrame, Dtype, Index, Scalar, Series};
+use eos_parity::{Array, DType, Error, Map, Value};
+
+/// Returns the entry `key` of a plain form.
+pub fn entry<'a>(map: &'a Map, key: &str) -> Result<&'a Value, Error> {
+    map.get(key)
+        .ok_or_else(|| Error::Value(format!("missing entry {key}")))
+}
+
+/// Returns a Python or numpy scalar of a case.
+pub fn scalar(value: &Value) -> Result<Scalar, Error> {
+    Ok(match value {
+        Value::Null => Scalar::None,
+        Value::Bool(b) => Scalar::Bool(*b),
+        Value::Int(i) => Scalar::Int(*i),
+        Value::Float(x) => Scalar::Float(*x),
+        Value::Str(s) => Scalar::Str(s.clone()),
+        Value::NumpyScalar(a) => match a.dtype() {
+            DType::F64 => Scalar::NpFloat64(value.as_np_f64()?),
+            DType::I64 => Scalar::NpInt64(value.as_np_i64()?),
+            DType::Bool => Scalar::NpBool(value.as_np_bool()?),
+            other => return Err(Error::Value(format!("numpy scalar of {other:?}"))),
+        },
+        other => return Err(Error::Value(format!("no scalar: {}", other.describe()))),
+    })
+}
+
+/// Returns the value of a scalar as a case holds it.
+pub fn scalar_value(s: &Scalar) -> Value {
+    match s {
+        Scalar::None => Value::Null,
+        Scalar::Bool(b) => Value::Bool(*b),
+        Scalar::Int(i) => Value::Int(*i),
+        Scalar::Float(x) => Value::Float(*x),
+        Scalar::Str(t) => Value::Str(t.clone()),
+        Scalar::NpBool(b) => Value::np_bool(*b),
+        Scalar::NpInt64(i) => Value::np_i64(*i),
+        Scalar::NpFloat64(x) => Value::np_f64(*x),
+    }
+}
+
+/// Returns the column of a plain form (`dtype` and `values`).
+pub fn column(map: &Map) -> Result<Column, Error> {
+    let name = entry(map, "dtype")?.as_str()?;
+    let dtype = Dtype::from_name(name).ok_or_else(|| Error::Value(format!("dtype {name}")))?;
+    let values = entry(map, "values")?;
+    Ok(match dtype {
+        Dtype::Float64 => Column::Float64(values.as_array()?.to_f64()?),
+        Dtype::Int64 => Column::Int64(values.as_array()?.to_i64()?),
+        Dtype::Bool => Column::Bool(values.as_array()?.to_bool()?),
+        Dtype::Datetime64(unit) => Column::Datetime64(unit, values.as_array()?.to_i64()?),
+        Dtype::Timedelta64(unit) => Column::Timedelta64(unit, values.as_array()?.to_i64()?),
+        Dtype::Object => Column::Object(
+            values
+                .as_list()?
+                .iter()
+                .map(scalar)
+                .collect::<Result<_, _>>()?,
+        ),
+        Dtype::Str => Column::Str(
+            values
+                .as_list()?
+                .iter()
+                .map(|v| match v {
+                    Value::Null => Ok(None),
+                    other => other.as_str().map(|s| Some(s.to_owned())),
+                })
+                .collect::<Result<_, _>>()?,
+        ),
+    })
+}
+
+/// Returns the entries `dtype` and `values` of a column.
+pub fn column_entries(column: &Column) -> Vec<(&'static str, Value)> {
+    let values = match column {
+        Column::Float64(v) => Value::from(v.as_slice()),
+        Column::Int64(v) | Column::Datetime64(_, v) | Column::Timedelta64(_, v) => {
+            Value::from(v.as_slice())
+        }
+        Column::Bool(v) => Value::Array(Array::from_bool(&[v.len()], v)),
+        Column::Object(v) => Value::List(v.iter().map(scalar_value).collect()),
+        Column::Str(v) => Value::List(
+            v.iter()
+                .map(|s| s.as_ref().map_or(Value::Null, |s| Value::Str(s.clone())))
+                .collect(),
+        ),
+    };
+    vec![
+        ("dtype", Value::Str(column.dtype().name())),
+        ("values", values),
+    ]
+}
+
+/// Returns the Index of a plain form.
+pub fn index(value: &Value) -> Result<Index, Error> {
+    let map = value.as_map()?;
+    let name = scalar(entry(map, "name")?)?;
+    match entry(map, "class")?.as_str()? {
+        "RangeIndex" => Ok(Index::range(
+            entry(map, "start")?.as_i64()?,
+            entry(map, "stop")?.as_i64()?,
+            entry(map, "step")?.as_i64()?,
+            name,
+        )),
+        "Index" => Ok(Index::new(column(map)?, name)),
+        "DatetimeIndex" => {
+            let mut index = Index::new(column(map)?, name);
+            index.freq = match entry(map, "freq")? {
+                Value::Null => None,
+                other => Some(other.as_str()?.to_owned()),
+            };
+            Ok(index)
+        }
+        other => Err(Error::Value(format!("index class {other}"))),
+    }
+}
+
+/// Returns the plain form of an Index.
+pub fn index_value(index: &Index) -> Value {
+    let mut entries: Vec<(&str, Value)> = vec![
+        ("class", Value::Str(index.class_name().to_owned())),
+        ("name", scalar_value(&index.name)),
+    ];
+    match &index.labels {
+        Labels::Range { start, stop, step } => {
+            entries.push(("start", Value::Int(*start)));
+            entries.push(("stop", Value::Int(*stop)));
+            entries.push(("step", Value::Int(*step)));
+        }
+        Labels::Values(column) => {
+            if matches!(column, Column::Datetime64(..)) {
+                entries.push((
+                    "freq",
+                    index
+                        .freq
+                        .as_ref()
+                        .map_or(Value::Null, |f| Value::Str(f.clone())),
+                ));
+            }
+            entries.extend(column_entries(column));
+        }
+    }
+    Value::map(entries)
+}
+
+/// Returns the Series of a plain form.
+pub fn series(value: &Value) -> Result<Series, Error> {
+    let map = value.as_map()?;
+    if entry(map, "class")?.as_str()? != "Series" {
+        return Err(Error::Value("not a Series".to_owned()));
+    }
+    Ok(Series {
+        values: column(map)?,
+        index: index(entry(map, "index")?)?,
+        name: scalar(entry(map, "name")?)?,
+    })
+}
+
+/// Returns the plain form of a Series.
+pub fn series_value(s: &Series) -> Value {
+    let mut entries: Vec<(&str, Value)> = vec![
+        ("class", Value::Str("Series".to_owned())),
+        ("name", scalar_value(&s.name)),
+        ("index", index_value(&s.index)),
+    ];
+    entries.extend(column_entries(&s.values));
+    Value::map(entries)
+}
+
+/// Returns the DataFrame of a plain form.
+pub fn frame(value: &Value) -> Result<DataFrame, Error> {
+    let map = value.as_map()?;
+    let data = entry(map, "data")?
+        .as_list()?
+        .iter()
+        .map(|c| column(c.as_map()?))
+        .collect::<Result<Vec<_>, _>>()?;
+    DataFrame::new(
+        index(entry(map, "index")?)?,
+        index(entry(map, "columns")?)?,
+        data,
+    )
+    .map_err(|e| Error::Value(e.to_string()))
+}
+
+/// Returns the plain form of a DataFrame.
+pub fn frame_value(frame: &DataFrame) -> Value {
+    Value::map([
+        ("class", Value::Str("DataFrame".to_owned())),
+        ("index", index_value(&frame.index)),
+        ("columns", index_value(&frame.columns)),
+        (
+            "data",
+            Value::List(
+                frame
+                    .data
+                    .iter()
+                    .map(|c| Value::map(column_entries(c)))
+                    .collect(),
+            ),
+        ),
+    ])
+}
+
+/// Returns whether a value is the plain form of a Series.
+pub fn is_series(value: &Value) -> bool {
+    matches!(value, Value::Map(m) if m.get("class").is_some_and(|c| matches!(c, Value::Str(s) if s == "Series")))
+}
+
+/// Returns whether a value is the plain form of an Index.
+pub fn is_index(value: &Value) -> bool {
+    matches!(value, Value::Map(m) if m.get("class").is_some_and(|c| matches!(c, Value::Str(s) if s.ends_with("Index"))))
+}
+
+/// Returns an Index of labels of a list as pandas infers it (`ensure_index(list)`).
+pub fn index_of_list(value: &Value) -> Result<Index, Error> {
+    let labels = value
+        .as_list()?
+        .iter()
+        .map(scalar)
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(Index::new(
+        eos_pandas::series::infer_column(labels),
+        Scalar::None,
+    ))
+}

@@ -1,0 +1,407 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandas/series/series_new",
+ "function": "parity.targets.pandasseries:series_new",
+ "description": "pd.Series of lists: the dtype pandas infers, the default RangeIndex, unequal lengths.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CgAAAAAAAAAUAAAAAAAAAA=="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}}
+ },
+ "calls": [
+  {
+   "label": "floats",
+   "args": {
+    "data": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "index": null,
+    "dtype": null,
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+D8AAAAAAAAAQA=="}}
+   }
+  },
+  {
+   "label": "ints",
+   "args": {
+    "data": [1, 2, 3],
+    "index": null,
+    "dtype": null,
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s0"}
+   }
+  },
+  {
+   "label": "ints and None",
+   "args": {
+    "data": [1, null],
+    "index": null,
+    "dtype": null,
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAD4fw=="}}
+   }
+  },
+  {
+   "label": "floats and None",
+   "args": {
+    "data": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     null,
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "index": null,
+    "dtype": null,
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+D8AAAAAAAD4fwAAAAAAAABA"}}
+   }
+  },
+  {
+   "label": "only None",
+   "args": {
+    "data": [null],
+    "index": null,
+    "dtype": null,
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "object",
+    "values": [null]
+   }
+  },
+  {
+   "label": "nothing",
+   "args": {
+    "data": [],
+    "index": null,
+    "dtype": null,
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "object",
+    "values": []
+   }
+  },
+  {
+   "label": "bools",
+   "args": {
+    "data": [true, false],
+    "index": null,
+    "dtype": null,
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
+   }
+  },
+  {
+   "label": "bools and None",
+   "args": {
+    "data": [true, null],
+    "index": null,
+    "dtype": null,
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "object",
+    "values": [true, null]
+   }
+  },
+  {
+   "label": "strings",
+   "args": {
+    "data": ["a", "b"],
+    "index": null,
+    "dtype": null,
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "str",
+    "values": ["a", "b"]
+   }
+  },
+  {
+   "label": "strings and None",
+   "args": {
+    "data": ["a", null],
+    "index": null,
+    "dtype": null,
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "str",
+    "values": ["a", null]
+   }
+  },
+  {
+   "label": "ints and floats",
+   "args": {
+    "data": [
+     1,
+     {"$f64": "4004000000000000", "repr": "2.5"}
+    ],
+    "index": null,
+    "dtype": null,
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAEQA=="}}
+   }
+  },
+  {
+   "label": "int and string",
+   "args": {
+    "data": [1, "a"],
+    "index": null,
+    "dtype": null,
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "object",
+    "values": [1, "a"]
+   }
+  },
+  {
+   "label": "int and bool",
+   "args": {
+    "data": [1, true],
+    "index": null,
+    "dtype": null,
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "object",
+    "values": [1, true]
+   }
+  },
+  {
+   "label": "with an index and a name",
+   "args": {
+    "data": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "index": {"$shared": "s1"},
+    "dtype": null,
+    "name": "x"
+   },
+   "result": {
+    "class": "Series",
+    "name": "x",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s1"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "float dtype of ints",
+   "args": {
+    "data": [1, 2],
+    "index": null,
+    "dtype": "float64",
+    "name": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "values shorter than the index",
+   "args": {
+    "data": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "index": {"$shared": "s0"},
+    "dtype": null,
+    "name": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Length of values (2) does not match length of index (3)"
+   }
+  }
+ ]
+}

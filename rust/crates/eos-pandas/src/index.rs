@@ -1,0 +1,428 @@
+//! The labels of a Series or of an axis of a DataFrame: `RangeIndex`, `Index` and the
+//! zone-free `DatetimeIndex` (`pandas/core/indexes/`).
+
+use crate::column::{Column, Dtype};
+use crate::error::Error;
+use crate::scalar::Scalar;
+
+/// The labels themselves.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Labels {
+    /// `RangeIndex(start, stop, step)`: int64 labels that pandas does not store.
+    Range {
+        /// The first label.
+        start: i64,
+        /// The end, not included.
+        stop: i64,
+        /// The distance of two labels (not 0).
+        step: i64,
+    },
+    /// Stored labels: an `Index` of their dtype, a `DatetimeIndex` for `datetime64`.
+    Values(Column),
+}
+
+/// An Index of pandas.
+///
+/// The class follows the labels: [`Labels::Range`] is a `RangeIndex`, stored
+/// `datetime64` labels a `DatetimeIndex`, all other stored labels an `Index`. A
+/// zone-aware `DatetimeIndex` (part 2 of the port) is a `datetime64` column with a
+/// zone, so it takes the same place.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Index {
+    /// The labels.
+    pub labels: Labels,
+    /// `Index.name`.
+    pub name: Scalar,
+    /// `DatetimeIndex.freqstr`, `None` for other classes.
+    pub freq: Option<String>,
+}
+
+/// Returns `len(range(start, stop, step))`.
+#[must_use]
+pub fn range_len(start: i64, stop: i64, step: i64) -> usize {
+    let (start, stop, step) = (i128::from(start), i128::from(stop), i128::from(step));
+    let n = if step > 0 {
+        (stop - start + step - 1).div_euclid(step)
+    } else {
+        (start - stop - step - 1).div_euclid(-step)
+    };
+    usize::try_from(n.max(0)).unwrap_or(usize::MAX)
+}
+
+impl Index {
+    /// Returns `RangeIndex(start, stop, step, name=name)`.
+    #[must_use]
+    pub fn range(start: i64, stop: i64, step: i64, name: Scalar) -> Self {
+        Self {
+            labels: Labels::Range { start, stop, step },
+            name,
+            freq: None,
+        }
+    }
+
+    /// Returns the default index of `n` values: `RangeIndex(0, n)` without a name.
+    #[must_use]
+    pub fn default_range(n: usize) -> Self {
+        Self::range(0, i64::try_from(n).unwrap_or(i64::MAX), 1, Scalar::None)
+    }
+
+    /// Returns an Index of stored labels.
+    #[must_use]
+    pub fn new(values: Column, name: Scalar) -> Self {
+        Self {
+            labels: Labels::Values(values),
+            name,
+            freq: None,
+        }
+    }
+
+    /// Returns the class name: `RangeIndex`, `DatetimeIndex` or `Index`.
+    #[must_use]
+    pub fn class_name(&self) -> &'static str {
+        match &self.labels {
+            Labels::Range { .. } => "RangeIndex",
+            Labels::Values(Column::Datetime64(..)) => "DatetimeIndex",
+            Labels::Values(_) => "Index",
+        }
+    }
+
+    /// Returns the number of labels.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        match &self.labels {
+            Labels::Range { start, stop, step } => range_len(*start, *stop, *step),
+            Labels::Values(column) => column.len(),
+        }
+    }
+
+    /// Returns whether there are no labels.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// Returns the dtype of the labels (`int64` for a `RangeIndex`).
+    #[must_use]
+    pub fn dtype(&self) -> Dtype {
+        match &self.labels {
+            Labels::Range { .. } => Dtype::Int64,
+            Labels::Values(column) => column.dtype(),
+        }
+    }
+
+    /// Returns the labels as a column (a `RangeIndex` as int64 values).
+    #[must_use]
+    pub fn column(&self) -> Column {
+        match &self.labels {
+            Labels::Range { start, step, .. } => Column::Int64(
+                (0..self.len())
+                    .map(|i| start + i64::try_from(i).unwrap_or(0) * step)
+                    .collect(),
+            ),
+            Labels::Values(column) => column.clone(),
+        }
+    }
+
+    /// Returns the label at position `i` as `index[i]` returns it: a Python int of a
+    /// `RangeIndex`, the element of the column otherwise.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotPorted`] for a `DatetimeIndex` (its labels are `Timestamp`s).
+    pub fn label(&self, i: usize) -> Result<Scalar, Error> {
+        match &self.labels {
+            Labels::Range { start, step, .. } => {
+                Ok(Scalar::Int(start + i64::try_from(i).unwrap_or(0) * step))
+            }
+            Labels::Values(column) => column.get(i),
+        }
+    }
+
+    /// Returns whether the label at `i` equals `label` as a lookup compares them.
+    #[must_use]
+    pub fn label_eq(&self, i: usize, label: &Scalar) -> bool {
+        match &self.labels {
+            Labels::Range { start, step, .. } => {
+                let value = start + i64::try_from(i).unwrap_or(0) * step;
+                Column::Int64(vec![value]).label_eq(0, label)
+            }
+            Labels::Values(column) => column.label_eq(i, label),
+        }
+    }
+
+    /// Returns the positions of a label, in order.
+    #[must_use]
+    pub fn positions(&self, label: &Scalar) -> Vec<usize> {
+        (0..self.len())
+            .filter(|&i| self.label_eq(i, label))
+            .collect()
+    }
+
+    /// Returns the position of every label of `labels` in this index, `None` where it is
+    /// missing: `Index.get_indexer` of a unique index.
+    #[must_use]
+    pub fn indexer(&self, labels: &Self) -> Vec<Option<usize>> {
+        let mine = self.column();
+        let theirs = labels.column();
+        (0..theirs.len())
+            .map(|j| {
+                (0..mine.len()).find(|&i| match theirs.get(j) {
+                    Ok(label) => mine.label_eq(i, &label),
+                    Err(_) => same_label(&mine, i, &theirs, j),
+                })
+            })
+            .collect()
+    }
+
+    /// Returns `Index.is_unique`.
+    #[must_use]
+    pub fn is_unique(&self) -> bool {
+        match &self.labels {
+            Labels::Range { .. } => true,
+            Labels::Values(column) => {
+                let n = column.len();
+                (0..n).all(|i| (0..i).all(|j| !same_label(column, i, column, j)))
+            }
+        }
+    }
+
+    /// Returns `Index.is_monotonic_increasing`: every label at least the one before, no
+    /// missing label (a missing label makes it false).
+    #[must_use]
+    pub fn is_monotonic_increasing(&self) -> bool {
+        match &self.labels {
+            Labels::Range { step, .. } => *step > 0 || self.len() <= 1,
+            Labels::Values(column) => {
+                let n = column.len();
+                (0..n).all(|i| !column.is_na(i))
+                    && (1..n)
+                        .all(|i| compare(column, i - 1, i) != Some(std::cmp::Ordering::Greater))
+                    && (1..n).all(|i| compare(column, i - 1, i).is_some())
+            }
+        }
+    }
+
+    /// Returns `Index.is_monotonic_decreasing`.
+    #[must_use]
+    pub fn is_monotonic_decreasing(&self) -> bool {
+        match &self.labels {
+            Labels::Range { step, .. } => *step < 0 || self.len() <= 1,
+            Labels::Values(column) => {
+                let n = column.len();
+                (0..n).all(|i| !column.is_na(i))
+                    && (1..n).all(|i| {
+                        matches!(
+                            compare(column, i - 1, i),
+                            Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)
+                        )
+                    })
+            }
+        }
+    }
+
+    /// Returns the labels at `positions` (`Index.take`). A `RangeIndex` stays one where
+    /// the labels taken are a range (`RangeIndex._shallow_copy`): one label, or two or
+    /// more with one nonzero distance; no label gives `RangeIndex(0, 0)`.
+    #[must_use]
+    pub fn take(&self, positions: &[usize]) -> Self {
+        match &self.labels {
+            Labels::Range { start, step, .. } => {
+                if positions.is_empty() {
+                    return Self::range(0, 0, 1, self.name.clone());
+                }
+                let taken: Vec<i64> = positions
+                    .iter()
+                    .map(|&p| start + i64::try_from(p).unwrap_or(0) * step)
+                    .collect();
+                self.range_shallow_copy(taken, self.name.clone())
+            }
+            Labels::Values(column) => Self::new(column.take(positions), self.name.clone()),
+        }
+    }
+
+    /// Returns `RangeIndex._shallow_copy(values, name)` of int64 labels for a
+    /// `RangeIndex`: one label `v` gives `RangeIndex(v, v + step, step)` with the step of
+    /// `self`, labels of one step other than 0 a `RangeIndex`
+    /// (`maybe_sequence_to_range`), others an `Index` of int64.
+    #[must_use]
+    pub fn range_shallow_copy(&self, values: Vec<i64>, name: Scalar) -> Self {
+        let step = match &self.labels {
+            Labels::Range { step, .. } => *step,
+            Labels::Values(_) => 1,
+        };
+        if values.len() == 1 {
+            return Self::range(values[0], values[0].saturating_add(step), step, name);
+        }
+        match sequence_to_range(&values) {
+            Some((first, stop, diff)) => Self::range(first, stop, diff, name),
+            None => Self::new(Column::Int64(values), name),
+        }
+    }
+
+    /// Returns `index[start:stop:step]`: of a `RangeIndex` the range sliced like
+    /// Python's `range` (`range(4)[3:1]` is `range(3, 1)`), of others the labels at the
+    /// positions of the slice.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError("slice step cannot be zero")`.
+    pub fn slice(
+        &self,
+        start: Option<i64>,
+        stop: Option<i64>,
+        step: Option<i64>,
+    ) -> Result<Self, Error> {
+        match &self.labels {
+            Labels::Range {
+                start: first,
+                step: own,
+                ..
+            } => {
+                let (i, j, k) = slice_indices(start, stop, step, self.len())?;
+                let at = |p: i64| p.saturating_mul(*own).saturating_add(*first);
+                Ok(Self::range(
+                    at(i),
+                    at(j),
+                    k.saturating_mul(*own),
+                    self.name.clone(),
+                ))
+            }
+            Labels::Values(column) => {
+                let positions = crate::series::slice_positions(start, stop, step, self.len())?;
+                Ok(Self::new(column.take(&positions), self.name.clone()))
+            }
+        }
+    }
+
+    /// Returns the labels where `mask` is true (`index[mask]`).
+    #[must_use]
+    pub fn filter(&self, mask: &[bool]) -> Self {
+        let positions: Vec<usize> = (0..mask.len()).filter(|&i| mask[i]).collect();
+        self.take(&positions)
+    }
+
+    /// Returns `Index.equals`: the same labels in the same order, NaN equal to NaN;
+    /// names and the class do not count.
+    #[must_use]
+    pub fn equals(&self, other: &Self) -> bool {
+        if self.len() != other.len() {
+            return false;
+        }
+        let a = self.column();
+        let b = other.column();
+        if a.dtype().is_numeric() != b.dtype().is_numeric()
+            && a.dtype() != Dtype::Object
+            && b.dtype() != Dtype::Object
+        {
+            return false;
+        }
+        (0..a.len()).all(|i| same_label(&a, i, &b, i))
+    }
+
+    /// Returns the name both indexes share, `None` if they differ
+    /// (`ops.get_op_result_name`, `Index._get_reconciled_name_object`).
+    #[must_use]
+    pub fn common_name(&self, other: &Self) -> Scalar {
+        if self.name.table_eq(&other.name) {
+            self.name.clone()
+        } else {
+            Scalar::None
+        }
+    }
+}
+
+/// Returns the range a sequence of ints is (`maybe_sequence_to_range`), `None` if the
+/// distances are not all one nonzero step.
+fn sequence_to_range(values: &[i64]) -> Option<(i64, i64, i64)> {
+    let first = values[0];
+    let diff = values[1].checked_sub(first)?;
+    if diff == 0 {
+        return None;
+    }
+    if values
+        .windows(2)
+        .any(|w| w[1].checked_sub(w[0]) != Some(diff))
+    {
+        return None;
+    }
+    let stop = values[values.len() - 1].checked_add(diff)?;
+    if range_len(first, stop, diff) == values.len() {
+        Some((first, stop, diff))
+    } else {
+        None
+    }
+}
+
+/// Returns whether two labels are the same for a hash table: equal values, NaN equal to
+/// NaN, numbers equal across int and float.
+#[must_use]
+pub fn same_label(a: &Column, i: usize, b: &Column, j: usize) -> bool {
+    match (a, b) {
+        (Column::Datetime64(ua, va), Column::Datetime64(ub, vb)) => ua == ub && va[i] == vb[j],
+        (Column::Timedelta64(ua, va), Column::Timedelta64(ub, vb)) => ua == ub && va[i] == vb[j],
+        (Column::Datetime64(..) | Column::Timedelta64(..), _)
+        | (_, Column::Datetime64(..) | Column::Timedelta64(..)) => false,
+        _ => match b.get(j) {
+            Ok(label) => a.label_eq(i, &label),
+            Err(_) => false,
+        },
+    }
+}
+
+/// Compares the labels at `i` and `j` of one column: numbers and times by value,
+/// strings by code points. `None` if they cannot be ordered (NaN, mixed types).
+#[must_use]
+pub fn compare(column: &Column, i: usize, j: usize) -> Option<std::cmp::Ordering> {
+    match column {
+        Column::Float64(v) => v[i].partial_cmp(&v[j]),
+        Column::Int64(v) | Column::Datetime64(_, v) | Column::Timedelta64(_, v) => {
+            Some(v[i].cmp(&v[j]))
+        }
+        Column::Bool(v) => Some(v[i].cmp(&v[j])),
+        Column::Str(v) => match (&v[i], &v[j]) {
+            (Some(a), Some(b)) => Some(a.cmp(b)),
+            _ => None,
+        },
+        Column::Object(v) => match (&v[i], &v[j]) {
+            (Scalar::Str(a), Scalar::Str(b)) => Some(a.cmp(b)),
+            (a, b) => match (a.as_number(), b.as_number()) {
+                (Some(x), Some(y)) => x.partial_cmp(&y),
+                _ => None,
+            },
+        },
+    }
+}
+
+/// Returns `slice(start, stop, step).indices(len)` of Python: the bounds made positive
+/// and clamped to `0..=len` (`-1..=len - 1` for a negative step), the defaults for `None`.
+///
+/// # Errors
+///
+/// `ValueError("slice step cannot be zero")`.
+pub fn slice_indices(
+    start: Option<i64>,
+    stop: Option<i64>,
+    step: Option<i64>,
+    len: usize,
+) -> Result<(i64, i64, i64), Error> {
+    let step = step.unwrap_or(1);
+    if step == 0 {
+        return Err(Error::Value("slice step cannot be zero".to_owned()));
+    }
+    let n = i64::try_from(len).unwrap_or(i64::MAX);
+    let adjust = |v: Option<i64>, default: i64, low: i64, high: i64| -> i64 {
+        match v {
+            None => default,
+            Some(v) => {
+                let v = if v < 0 { v.saturating_add(n) } else { v };
+                v.clamp(low, high)
+            }
+        }
+    };
+    let (start, stop) = if step > 0 {
+        (adjust(start, 0, 0, n), adjust(stop, n, 0, n))
+    } else {
+        (adjust(start, n - 1, -1, n - 1), adjust(stop, -1, -1, n - 1))
+    };
+    Ok((start, stop, step))
+}

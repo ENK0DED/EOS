@@ -1,0 +1,536 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandas/series/series_count",
+ "function": "parity.targets.pandasseries:series_count",
+ "description": "Series.count (the values present, np.int64) of the inputs of every kind.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "rough float64 of 300, NaN at both ends and inside",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 300,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [300], "b64": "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"}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "KAEAAAAAAAA="}, "repr": "296"}
+  },
+  {
+   "label": "float64 of 300 where the order of the sum shows",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 300,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNpjYMABGh6YVx52dGYYBaNgFIwCisAH+9EwGAWjYAgCSDvg8GhAkAcAoEAIXg=="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "LAEAAAAAAAA="}, "repr": "300"}
+  },
+  {
+   "label": "rough float64 of 7",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 7,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "zZ01Y4uRGkA8YdpzvE8Tv3WFFLHK2n09myrokuxcS775Hm7EeV8HQs0ijyCeBOk/x2NJo8EluL0="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "BwAAAAAAAAA="}, "repr": "7"}
+  },
+  {
+   "label": "rough float64 of 129",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$nd": {"dtype": "<i8", "shape": [129], "zlib": "eNoVz1kw1HEAB/C/opiYwQxWRcZIImtduwqRFeveinLbdavIfawzsmTdatqZGrOyNdvmYT0QRTmmhh6QK9FUxsMqbRQPqzHp9336PH8oai5s2rqLRtlofJacInId0nNtiMVxO+zTRImoysiWODGoq4RbSvGAHZFmfLLhDNHbtzfGnpie62lPJ7ZKJv/BgamIGQfit73VLgZR2y4rz5HIiPrr60SMrBMaOxOr+gzXoWytc9CFOGNgJ3Ilqr1exDKJFllsOovIeTS9D7Pfx3xwI4rVysdniSPW+fnniOvhlJ87Ub+m0cSD6NZL+w55X6UvPYn1eo6N54kK9+E4L+JSRoCDN5ESL1AX8H/Hn4XcHVW3D/6WggI2/txD/r74V7TTLuLfY/4D0lbkr/zw12E1+ePPGo/n4J8SxgjAv2NFIxD/0bQ5qL21LQ3C37yqMBj/YF1OCP4CsWko/jKrDTizqBgKw1/Ts5mLv/NkwiX8+RGOl/FvWT1wBf/hzHk4srH7JBx/U2FRBP4cw4Cr+Bd2Hr2Gv9T2J6yf7R+OxJ9it0ThT5/mReMfF+MUg79IeTAW/8G8BVis3H8ah79RY3E8/mxaYAL+OdJjPPwlDBX0nhp6zcd/j9OaiL/tAj8J/0i+czL+QpVmCv59JYuQsaYlS8XfoL0kDX8v86B0/DPlxzPwf8j8BdWTY2+u468ObbuBv/VK4k38w9NcMvGv3tbKwl9R+RGufzny7Bb+emJBNv7uVsE5+GcozHLxf+CxCRVvJ0by8N8Ob8/H33I1qQB/bqZrIf4Vu4eK8O+pXYKSZQN5Mf7anaUl+DNtQwT4p/Sbl+Lf4bMF00enRsvw34zuKMffTJlcgX9QHrMSf8H+4Sr8ZaJPMHLR5Plt/DWlZdX4OzFCa/DnDZ24g38z5ze0GJ4fq8V/g3dPiL+pKqUOf/8SVj3+BVo6d/HvbluG+rNmPQ34U/JyEf50Zlgj/rFjFk34N4T+gUsDy+PN+CtT77d00f4DrTyIhg=="}}
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [129], "b64": "LfqxCt04sEDyUz+HLuK7vUpaj1wQoHC+oK2+3K0FtsH9YIF3U642vd/K27djpqA9pWbCKQAGlcCyIHF5hgr1v2z39BCgNdA9IOpF3M+uN8CnOd/zJQZ2wtnQOq13fDs+FT5fktTAab8BLkjOBId0vtdZScI4jbI/Q9gMx9Fb8D9lLC2mFq0eQrNgSwV9WpU+CYvVeRx3kj5094WD65rPQXzfo62ZX08/9efdMyLCOT8naqrDMmV5vvzWSfRqWjPBo/SkAFyClkHHe0br2nLSPofX27sbCYU+dNSBW0DoMcIx6EBrY3ggwkZPgfkXTo1AEze1Mfc6lcFn8Pv47dnWPqvnyvzLqRjBVdy7KZ4YgD+Xn1i0Df0iQG/yaiWXRQa+67zHKdOenUFJODeAHqHVvc6zjS0YjhlBaFT0OGKxTkKOddpf26/NQMwLbR4Hb1xCECFSvFMNJ760c7dRd3kwwdakClfnagXAIlYgVy2+YUICJzLz3SJUvuT2UVcZalG+Kt+qQn+11r0bqZOfJP6+vh4cRFrVozjALe5S+h22FcESb9uNs63SwbxH38/dH5M9J9UWUouc9b92IHpTg60LwNcLN52y3ZNB4cLI4D9YwsH+2a91niOBv7r+cB/iIILAlTEChbmQt71CZ1VgwI8xvn3fFFa9hGS+/v/gOUwkMsFYJNxwH+LAv1SxgXUxAlDAougbJs211UHlTXCoEroiv026zC531w6+Z6pljEFPncAD4QlhvFzEwdQJoirUohbCEDgT+2c+RUK0zEvcOHS0PWYWiZYEa+E+FDIkbRadgT62EQ8AYBLlv2sIM6luYdK+u5qYjTaZEL8KX6IGeoJQPoD2hbmUV3S+MV8BOI0fcL7mzAOOLewEQeE4bXOfYpdAGZydpd/H0T0ngsx5kQAZv3mO4FluGKK9zWX/O9g6yECXUUM3MPN8P67kFCBEM/K/0vMutERFqT10vBvVIp7AwDpWxdTk0La+vLJIqaO8WMDo7CGQ7HLpP8DjVykjFue+Cl3Zs6IujL9twJiyaR9ivvkX4zfR7P9BUi2vxNXu7b8uX8laPbeNPmpGaNZTkcVB8objiqwRdkL986HKLsnBPycTQ1pG4M9BtliSw4rPdkJTH351Ty9YPz7myannYyJC+N97ye6mlz39ZpKmw4wjwHBlbJaqOcjAgjrC916p0EAXPZKF7KYwwQrHK4b1cXK+kP7Hot6P3r2CppLdjz4gvx8xRMQ5m/C/zD86KyocIcB8lAJhG66xvV2N5qfvaRVBWmtfNeN/ckIbMWagY1JTPWjLregKgfhBgy7VWQB9gL5HhySNMomGvg1B4OnUGay+Ifg0qmo64D5OBQojpxZGQohdfgVuCZNB"}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "gQAAAAAAAAA="}, "repr": "129"}
+  },
+  {
+   "label": "NaN at both ends and inside",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAAD4PwAAAAAAAPh/AAAAAAAAAsAAAAAAAAAQQAAAAAAAAPh/"}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AwAAAAAAAAA="}, "repr": "3"}
+  },
+  {
+   "label": "all NaN",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AAAAAAAAAAA="}, "repr": "0"}
+  },
+  {
+   "label": "empty float64",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AAAAAAAAAAA="}, "repr": "0"}
+  },
+  {
+   "label": "one value",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AQAAAAAAAAA="}, "repr": "1"}
+  },
+  {
+   "label": "one NaN",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AAAAAAAAAAA="}, "repr": "0"}
+  },
+  {
+   "label": "negative zero",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AQAAAAAAAAA="}, "repr": "1"}
+  },
+  {
+   "label": "two negative zeros",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAIAAAAAAAAAAgA=="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AgAAAAAAAAA="}, "repr": "2"}
+  },
+  {
+   "label": "zeros of both signs",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAgA=="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AgAAAAAAAAA="}, "repr": "2"}
+  },
+  {
+   "label": "zeros of both signs reversed",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAPC/"}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "BgAAAAAAAAA="}, "repr": "6"}
+  },
+  {
+   "label": "infinity and a number",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8H8AAAAAAADwPw=="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AgAAAAAAAAA="}, "repr": "2"}
+  },
+  {
+   "label": "infinities of both signs",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8H8AAAAAAADw/w=="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AgAAAAAAAAA="}, "repr": "2"}
+  },
+  {
+   "label": "infinity at the top",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPB/"}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AwAAAAAAAAA="}, "repr": "3"}
+  },
+  {
+   "label": "NaN and infinity",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAADw/wAAAAAAAAhA"}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AgAAAAAAAAA="}, "repr": "2"}
+  },
+  {
+   "label": "magnitudes 1e16, 1, -1e16",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AIDgN3nDQUMAAAAAAADwPwCA4Dd5w0HDAAAAAAAA8D8="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "BAAAAAAAAAA="}, "repr": "4"}
+  },
+  {
+   "label": "duplicate unsorted labels",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAABAAAAAAAAAAMAAAAAAAAAAgAAAAAAAAA="}}
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAACEAAAAAAAADwPwAAAAAAAABAAAAAAAAAFEA="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "BAAAAAAAAAA="}, "repr": "4"}
+  },
+  {
+   "label": "str labels",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["b", "a", "c"]
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA4D8AAAAAAAD4fwAAAAAAANA/"}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AgAAAAAAAAA="}, "repr": "2"}
+  },
+  {
+   "label": "rough int64",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [60], "zlib": "eNpr3KQnZfP///+IJaXnHIE0e/2GO/VAem7HFtNIIH2BdcGKRwwMDM+ff0rTANIf30XHbAHS8+W8J0QB5cMvtCYkAumb7l1Zy4G0Xt77jXVAuns9900HoLqwj3b/uID0AX6+LEag+KpWbf5cIF3lezyDFyh+65f2yZ1A/kt59gceQL5EW0wUG5A2fRtrfwsoLsex4UUskN7/QP//faD4l907ozqBfM6eH7pNIP5bTr3dQFpR88gFXaB4a8F5gfNAWqxNUUoRKD6nUmIlyPy4U9q/pwBpf7aqlEogfa7+W0YJUJ5B3crhBpB/SPfZ6bcg9zUvugzyt3iL4IxSIJ0fyucXDFR20uxwkiuQP83pyPlEIH/Cid49gUD+jF7BQ4eA/I0H2ksuA/l/QhIvHgPyeU11nUOBtIa7x6JqIK1c/DlnNVA+d8nCGWeB9OTiBywg85cHl35SAMo7mFv+cwbyO8Oq+yYD+WlOjqtA9qotODN3M1B80S+pen8g/aBL0bUESNukz9pQDvL/hd7Jp4H0NC5eRlag+Pe3CqX2QHqL2TvdmUAaAASV/gc="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "PAAAAAAAAAA="}, "repr": "60"}
+  },
+  {
+   "label": "int64 that wraps",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABA"}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AwAAAAAAAAA="}, "repr": "3"}
+  },
+  {
+   "label": "int64 of one",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "BwAAAAAAAAA="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AQAAAAAAAAA="}, "repr": "1"}
+  },
+  {
+   "label": "empty int64",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AAAAAAAAAAA="}, "repr": "0"}
+  },
+  {
+   "label": "bool",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQABAQ=="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "BAAAAAAAAAA="}, "repr": "4"}
+  },
+  {
+   "label": "bool all false",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+    }
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "AgAAAAAAAAA="}, "repr": "2"}
+  }
+ ]
+}

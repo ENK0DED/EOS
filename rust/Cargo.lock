@@ -151,6 +151,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-pandas"
+version = "0.0.0"
+dependencies = [
+ "eos-numeric",
+ "eos-parity",
+]
+
+[[package]]
 name = "eos-parity"
 version = "0.0.0"
 dependencies = [

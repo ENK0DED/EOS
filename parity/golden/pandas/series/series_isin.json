@@ -1,0 +1,239 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandas/series/series_isin",
+ "function": "parity.targets.pandasseries:series_isin",
+ "description": "Series.isin of floats, ints and strings: numbers equal across types, NaN finds NaN.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/AAAAAAAA+H8AAAAAAAAIQA=="}}
+ },
+ "calls": [
+  {
+   "label": "floats",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["a", "b", "c", "d", "e", "f", "g", "h"]
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "values": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b", "c", "d", "e", "f", "g", "h"]
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AQABAQEAAAA="}}
+   }
+  },
+  {
+   "label": "floats and NaN",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["a", "b", "c", "d", "e", "f", "g", "h"]
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "values": [
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b", "c", "d", "e", "f", "g", "h"]
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAABAQA="}}
+   }
+  },
+  {
+   "label": "floats and an int",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["a", "b", "c", "d", "e", "f", "g", "h"]
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "values": [2]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b", "c", "d", "e", "f", "g", "h"]
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAEAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "ints and a float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}}
+    },
+    "values": [
+     {"$f64": "4000000000000000", "repr": "2.0"},
+     5
+    ]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAEA"}}
+   }
+  },
+  {
+   "label": "strings",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["a", "b", null]
+    },
+    "values": ["b", "z"]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAEA"}}
+   }
+  },
+  {
+   "label": "nothing",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["a", "b", "c", "d", "e", "f", "g", "h"]
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "values": []
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b", "c", "d", "e", "f", "g", "h"]
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+   }
+  }
+ ]
+}

@@ -1,0 +1,570 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandas/series/series_clip",
+ "function": "parity.targets.pandasseries:series_clip",
+ "description": "Series.clip with one bound, both, reversed bounds, NaN bounds, -0.0 and NaN values, int64 with int and float bounds.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA+L8AAAAAAAAAgAAAAAAAAAAAAAAAAAAA4D8AAAAAAAAAQAAAAAAAAPh/AAAAAAAA8H8AAAAAAADw/5x1AIg85Dd+"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA4D8AAAAAAAAAQAAAAAAAAPh/AAAAAAAA8H8AAAAAAAAAAJx1AIg85Dd+"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA+L8AAAAAAAAAgAAAAAAAAAAAAAAAAAAA4D8AAAAAAADwPwAAAAAAAPh/AAAAAAAA8D8AAAAAAADw/wAAAAAAAPA/"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA4D8AAAAAAADwPwAAAAAAAPh/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/"}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAABAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAA"}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAD8/////////wUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}}
+ },
+ "calls": [
+  {
+   "label": "lower 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "lower": 0,
+    "upper": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "lower 0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "lower": {"$f64": "0000000000000000", "repr": "0.0"},
+    "upper": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "lower -0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "lower": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "upper": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA4D8AAAAAAAAAQAAAAAAAAPh/AAAAAAAA8H8AAAAAAAAAgJx1AIg85Dd+"}}
+   }
+  },
+  {
+   "label": "upper 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "lower": null,
+    "upper": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "both",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "lower": {"$f64": "0000000000000000", "repr": "0.0"},
+    "upper": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "reversed",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "lower": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "upper": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "equal",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "lower": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "upper": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAAAAPh/AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/"}}
+   }
+  },
+  {
+   "label": "NaN lower",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "lower": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "upper": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "NaN upper",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "lower": {"$f64": "0000000000000000", "repr": "0.0"},
+    "upper": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "none",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "lower": null,
+    "upper": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s0"}
+   }
+  },
+  {
+   "label": "rough",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "lower": {"$f64": "bfe75c28f5c28f5c", "repr": "-0.73"},
+    "upper": {"$f64": "3ffe666666666666", "repr": "1.9"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "XI/C9Shc578AAAAAAAAAgAAAAAAAAAAAAAAAAAAA4D9mZmZmZmb+PwAAAAAAAPh/ZmZmZmZm/j9cj8L1KFznv2ZmZmZmZv4/"}}
+   }
+  },
+  {
+   "label": "int64 lower 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": "a",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s4"}
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "lower": 0,
+    "upper": null
+   },
+   "result": {
+    "class": "Series",
+    "name": "a",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s4"}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "int64 lower 0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": "a",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s4"}
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "lower": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "upper": null
+   },
+   "result": {
+    "class": "Series",
+    "name": "a",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s4"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAACEAAAAAAAADgPwAAAAAAABRAAAAAAAAA4D8AAAAAAAAcQAAAAAAAACJA"}}
+   }
+  },
+  {
+   "label": "int64 lower 4.0 upper 6.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": "a",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s4"}
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "lower": {"$f64": "4010000000000000", "repr": "4.0"},
+    "upper": {"$f64": "4018000000000000", "repr": "6.0"}
+   },
+   "result": {
+    "class": "Series",
+    "name": "a",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s4"}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "BAAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABAAAAAAAAAAGAAAAAAAAAAYAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "int64 nothing clipped",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": "a",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s4"}
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "lower": -100,
+    "upper": 100
+   },
+   "result": {
+    "class": "Series",
+    "name": "a",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s4"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "int64 upper 6.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": "a",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s4"}
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "lower": null,
+    "upper": {"$f64": "401a000000000000", "repr": "6.5"}
+   },
+   "result": {
+    "class": "Series",
+    "name": "a",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s4"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAACEAAAAAAAAAQwAAAAAAAABRAAAAAAAAAAAAAAAAAAAAaQAAAAAAAABpA"}}
+   }
+  }
+ ]
+}

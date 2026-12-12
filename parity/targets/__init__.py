@@ -185,5 +185,11 @@ TARGETS = {
             "parity.targets.timewindow",
             "the time windows of akkudoktoreos.config.configabc and the Babel day names they read",
         ),
+        Target(
+            "pandas_series",
+            "pandas/series",
+            "parity.targets.pandasseries",
+            "pandas.Series as the reference uses it: reductions, selection, alignment, missing values",
+        ),
     )
 }

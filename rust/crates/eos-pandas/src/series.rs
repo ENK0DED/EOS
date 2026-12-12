@@ -1,0 +1,1309 @@
+//! `pandas.Series`: construction, selection, alignment, arithmetic and the element-wise
+//! methods the reference uses (`pandas/core/series.py`, `generic.py`, `ops/`).
+
+use crate::column::{Column, Dtype, promote};
+use crate::error::Error;
+use crate::index::{Index, Labels, compare, same_label, slice_indices};
+use crate::nanops::{self, Extreme};
+use crate::scalar::{Scalar, str_repr};
+
+/// A Series: values, their labels and a name.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Series {
+    /// The values.
+    pub values: Column,
+    /// The labels, one per value.
+    pub index: Index,
+    /// `Series.name`.
+    pub name: Scalar,
+}
+
+/// What `Series.loc[label]` returns.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Located {
+    /// The value of a label that occurs once.
+    Value(Scalar),
+    /// The values of a label that occurs more than once, as a Series.
+    Series(Series),
+}
+
+/// A binary operator of the arithmetic and comparison methods.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BinaryOp {
+    /// `+`
+    Add,
+    /// `-`
+    Sub,
+    /// `*`
+    Mul,
+    /// `/`
+    Div,
+    /// `<`
+    Lt,
+    /// `<=`
+    Le,
+    /// `>`
+    Gt,
+    /// `>=`
+    Ge,
+    /// `==`
+    Eq,
+    /// `!=`
+    Ne,
+    /// `&`
+    And,
+    /// `|`
+    Or,
+}
+
+impl BinaryOp {
+    /// Returns the operator of Python's symbol (`"+"`, `"<="`, `"&"`).
+    #[must_use]
+    pub fn from_symbol(symbol: &str) -> Option<Self> {
+        Some(match symbol {
+            "+" => Self::Add,
+            "-" => Self::Sub,
+            "*" => Self::Mul,
+            "/" => Self::Div,
+            "<" => Self::Lt,
+            "<=" => Self::Le,
+            ">" => Self::Gt,
+            ">=" => Self::Ge,
+            "==" => Self::Eq,
+            "!=" => Self::Ne,
+            "&" => Self::And,
+            "|" => Self::Or,
+            _ => return None,
+        })
+    }
+
+    /// Returns whether the operator compares.
+    #[must_use]
+    pub fn is_comparison(self) -> bool {
+        matches!(
+            self,
+            Self::Lt | Self::Le | Self::Gt | Self::Ge | Self::Eq | Self::Ne
+        )
+    }
+
+    /// Returns whether the operator is a logical one.
+    #[must_use]
+    pub fn is_logical(self) -> bool {
+        matches!(self, Self::And | Self::Or)
+    }
+}
+
+/// The other operand of a binary operator.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Operand {
+    /// Another Series.
+    Series(Series),
+    /// A number (Python or numpy scalar).
+    Scalar(Scalar),
+}
+
+/// Returns the column that pandas infers from Python values (`lib.maybe_convert_objects`
+/// as `Series(list)` and `Index(list)` use it, with pandas 3's `str` for text):
+/// only ints `int64`; ints, floats and `None` `float64` (`None` is NaN); only bools
+/// `bool`; only strings and missing values `str`; nothing, only `None`, or a mix
+/// `object`.
+#[must_use]
+pub fn infer_column(values: Vec<Scalar>) -> Column {
+    if values.is_empty() || values.iter().all(|v| matches!(v, Scalar::None)) {
+        return Column::Object(values);
+    }
+    let all = |f: fn(&Scalar) -> bool| values.iter().all(f);
+    if all(|v| matches!(v, Scalar::Int(_) | Scalar::NpInt64(_))) {
+        return Column::Int64(values.iter().filter_map(Scalar::as_int).collect());
+    }
+    if all(|v| {
+        matches!(
+            v,
+            Scalar::Int(_)
+                | Scalar::NpInt64(_)
+                | Scalar::Float(_)
+                | Scalar::NpFloat64(_)
+                | Scalar::None
+        )
+    }) {
+        return Column::Float64(
+            values
+                .iter()
+                .map(|v| v.as_number().unwrap_or(f64::NAN))
+                .collect(),
+        );
+    }
+    if all(Scalar::is_bool) {
+        return Column::Bool(
+            values
+                .iter()
+                .map(|v| matches!(v, Scalar::Bool(true) | Scalar::NpBool(true)))
+                .collect(),
+        );
+    }
+    if all(|v| matches!(v, Scalar::Str(_)) || v.is_na()) {
+        return Column::Str(
+            values
+                .into_iter()
+                .map(|v| match v {
+                    Scalar::Str(s) => Some(s),
+                    _ => None,
+                })
+                .collect(),
+        );
+    }
+    Column::Object(values)
+}
+
+/// Normalizes a position counted from the end (`-1` is the last).
+fn position(i: i64, len: usize) -> Option<usize> {
+    let len_i = i64::try_from(len).ok()?;
+    let p = if i < 0 { i.checked_add(len_i)? } else { i };
+    if p < 0 || p >= len_i {
+        None
+    } else {
+        usize::try_from(p).ok()
+    }
+}
+
+/// Returns the positions of Python's slice `start:stop:step` over `len` items.
+///
+/// # Errors
+///
+/// `ValueError("slice step cannot be zero")`.
+pub fn slice_positions(
+    start: Option<i64>,
+    stop: Option<i64>,
+    step: Option<i64>,
+    len: usize,
+) -> Result<Vec<usize>, Error> {
+    let (start, stop, step) = slice_indices(start, stop, step, len)?;
+    let mut positions = Vec::new();
+    let mut i = start;
+    while (step > 0 && i < stop) || (step < 0 && i > stop) {
+        positions.push(usize::try_from(i).unwrap_or(0));
+        match i.checked_add(step) {
+            Some(next) => i = next,
+            None => break,
+        }
+    }
+    Ok(positions)
+}
+
+/// Returns the list repr of labels as `KeyError` shows them (`[5, 'a']`).
+fn labels_repr(labels: &[Scalar]) -> String {
+    let parts: Vec<String> = labels.iter().map(Scalar::repr).collect();
+    format!("[{}]", parts.join(", "))
+}
+
+/// Returns `repr(Index)` of a short Index of ints or strings, as the `KeyError` of
+/// `loc` shows it; `None` for other labels.
+fn index_repr(labels: &[Scalar], dtype: &str) -> Option<String> {
+    if labels
+        .iter()
+        .any(|l| !matches!(l, Scalar::Int(_) | Scalar::NpInt64(_) | Scalar::Str(_)))
+    {
+        return None;
+    }
+    Some(format!("Index({}, dtype='{dtype}')", labels_repr(labels)))
+}
+
+impl Series {
+    /// Returns `pd.Series(values, index=index, name=name)`.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError("Length of values (2) does not match length of index (3)")`.
+    pub fn new(values: Column, index: Option<Index>, name: Scalar) -> Result<Self, Error> {
+        let index = index.unwrap_or_else(|| Index::default_range(values.len()));
+        if index.len() != values.len() {
+            return Err(Error::Value(format!(
+                "Length of values ({}) does not match length of index ({})",
+                values.len(),
+                index.len()
+            )));
+        }
+        Ok(Self {
+            values,
+            index,
+            name,
+        })
+    }
+
+    /// Returns the number of values.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.values.len()
+    }
+
+    /// Returns whether there are no values (`Series.empty`).
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.values.is_empty()
+    }
+
+    /// Returns the Series with other values and the same index and name.
+    #[must_use]
+    pub fn with_values(&self, values: Column) -> Self {
+        Self {
+            values,
+            index: self.index.clone(),
+            name: self.name.clone(),
+        }
+    }
+
+    /// Returns the values at `positions` with their labels.
+    #[must_use]
+    pub fn take(&self, positions: &[usize]) -> Self {
+        Self {
+            values: self.values.take(positions),
+            index: self.index.take(positions),
+            name: self.name.clone(),
+        }
+    }
+
+    /// Returns `Series.iloc[i]` (a negative `i` counts from the end).
+    ///
+    /// # Errors
+    ///
+    /// `IndexError("single positional indexer is out-of-bounds")`;
+    /// [`Error::NotPorted`] for `datetime64` values.
+    pub fn iloc(&self, i: i64) -> Result<Scalar, Error> {
+        match position(i, self.len()) {
+            Some(p) => self.values.get(p),
+            None => Err(Error::Index(
+                "single positional indexer is out-of-bounds".to_owned(),
+            )),
+        }
+    }
+
+    /// Returns `Series.iloc[positions]`.
+    ///
+    /// # Errors
+    ///
+    /// `IndexError("positional indexers are out-of-bounds")`.
+    pub fn iloc_take(&self, positions: &[i64]) -> Result<Self, Error> {
+        let mut taken = Vec::with_capacity(positions.len());
+        for &i in positions {
+            match position(i, self.len()) {
+                Some(p) => taken.push(p),
+                None => {
+                    return Err(Error::Index(
+                        "positional indexers are out-of-bounds".to_owned(),
+                    ));
+                }
+            }
+        }
+        Ok(self.take(&taken))
+    }
+
+    /// Returns `Series.iloc[start:stop:step]`. A `RangeIndex` stays a `RangeIndex`
+    /// (`RangeIndex._getitem_slice`).
+    ///
+    /// # Errors
+    ///
+    /// `ValueError("slice step cannot be zero")`.
+    pub fn iloc_slice(
+        &self,
+        start: Option<i64>,
+        stop: Option<i64>,
+        step: Option<i64>,
+    ) -> Result<Self, Error> {
+        let positions = slice_positions(start, stop, step, self.len())?;
+        let index = self.index.slice(start, stop, step)?;
+        Ok(Self {
+            values: self.values.take(&positions),
+            index,
+            name: self.name.clone(),
+        })
+    }
+
+    /// Returns `Series.loc[label]`: the value of a label that occurs once, the Series of
+    /// one that occurs more often.
+    ///
+    /// # Errors
+    ///
+    /// `KeyError(label)` for a missing label.
+    pub fn loc(&self, label: &Scalar) -> Result<Located, Error> {
+        let found = self.index.positions(label);
+        match found.len() {
+            0 => Err(Error::key(&label.repr())),
+            1 => Ok(Located::Value(self.values.get(found[0])?)),
+            _ => Ok(Located::Series(self.take(&found))),
+        }
+    }
+
+    /// Returns `Series.loc[labels]` of a list of labels, in their order, each label as
+    /// often as the index holds it.
+    ///
+    /// # Errors
+    ///
+    /// `KeyError("[5] not in index")` naming the missing labels if some are found, and
+    /// `KeyError("None of [Index([5, 6], dtype='int64')] are in the [index]")` if none
+    /// is ([`Error::NotPorted`] where that repr is not one of ints or strings).
+    pub fn loc_list(&self, labels: &[Scalar], labels_dtype: Dtype) -> Result<Self, Error> {
+        let mut positions = Vec::new();
+        let mut missing: Vec<Scalar> = Vec::new();
+        for label in labels {
+            let found = self.index.positions(label);
+            if found.is_empty() && !missing.iter().any(|m| m.table_eq(label)) {
+                missing.push(label.clone());
+            }
+            positions.extend(found);
+        }
+        if !missing.is_empty() {
+            if missing.len() == labels.len() && !labels.is_empty() {
+                let repr = index_repr(labels, &labels_dtype.name()).ok_or_else(|| {
+                    Error::NotPorted("the repr of an Index of these labels".to_owned())
+                })?;
+                return Err(Error::key(&str_repr(&format!(
+                    "None of [{repr}] are in the [index]"
+                ))));
+            }
+            return Err(Error::key(&str_repr(&format!(
+                "{} not in index",
+                labels_repr(&missing)
+            ))));
+        }
+        Ok(self.take(&positions))
+    }
+
+    /// Returns `series[mask]` of a bool array.
+    ///
+    /// # Errors
+    ///
+    /// `IndexError("Boolean index has wrong length: 2 instead of 3")`.
+    pub fn filter(&self, mask: &[bool]) -> Result<Self, Error> {
+        if mask.len() != self.len() {
+            return Err(Error::Index(format!(
+                "Boolean index has wrong length: {} instead of {}",
+                mask.len(),
+                self.len()
+            )));
+        }
+        Ok(Self {
+            values: self.values.filter(mask),
+            index: self.index.filter(mask),
+            name: self.name.clone(),
+        })
+    }
+
+    /// Returns `series[condition]` of a bool Series with the same labels.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotPorted`] for a condition with other labels, which pandas aligns.
+    pub fn filter_series(&self, condition: &Self) -> Result<Self, Error> {
+        let Column::Bool(mask) = &condition.values else {
+            return Err(Error::NotPorted(
+                "an indexer Series that is not bool".to_owned(),
+            ));
+        };
+        if !condition.index.equals(&self.index) {
+            return Err(Error::NotPorted(
+                "a bool indexer with other labels".to_owned(),
+            ));
+        }
+        self.filter(mask)
+    }
+
+    /// Returns `Series.reindex(labels, fill_value=fill, method=method)`.
+    ///
+    /// The new index is `labels`; given as a list it takes the name of this index
+    /// (`preserve_names`). Equal labels copy the values; else the index must be unique
+    /// and each label takes the value of its position, or `fill` (NaN by default, with
+    /// the dtype promoted where a label is missing, [`Column::take_or_fill`]). `method`
+    /// `bfill` takes the next label at or after a missing one, `ffill` the one before,
+    /// over a monotonic increasing index.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError("cannot reindex on an axis with duplicate labels")`,
+    /// `ValueError("index must be monotonic increasing or decreasing")`.
+    pub fn reindex(
+        &self,
+        labels: &Index,
+        labels_is_list: bool,
+        fill: Option<&Scalar>,
+        method: Option<FillMethod>,
+    ) -> Result<Self, Error> {
+        let target = if labels_is_list && labels.is_empty() {
+            self.index.slice(None, Some(0), None)?
+        } else {
+            labels.clone()
+        };
+        let indexer = if self.index.equals(&target) {
+            None
+        } else if self.index.is_unique() {
+            Some(self.index.indexer(&target))
+        } else {
+            return Err(Error::Value(
+                "cannot reindex on an axis with duplicate labels".to_owned(),
+            ));
+        };
+        let target = self.wrap_reindex_result(target, labels_is_list);
+        let Some(mut indexer) = indexer else {
+            return Ok(Self {
+                values: self.values.clone(),
+                index: target,
+                name: self.name.clone(),
+            });
+        };
+        if let Some(method) = method
+            && !target.is_empty()
+        {
+            let increasing = if self.index.is_monotonic_increasing() {
+                true
+            } else if self.index.is_monotonic_decreasing() {
+                false
+            } else {
+                return Err(Error::Value(
+                    "index must be monotonic increasing or decreasing".to_owned(),
+                ));
+            };
+            let own = self.index.column();
+            let theirs = target.column();
+            for (j, slot) in indexer.iter_mut().enumerate() {
+                if slot.is_some() {
+                    continue;
+                }
+                *slot = fill_position(&own, &theirs, j, method, increasing);
+            }
+        }
+        Ok(Self {
+            values: self.values.take_or_fill(&indexer, fill),
+            index: target,
+            name: self.name.clone(),
+        })
+    }
+
+    /// Returns the labels of a reindex as `Index._wrap_reindex_result` gives them: a
+    /// `RangeIndex` turns int64 labels that are not a `RangeIndex` into one where they
+    /// are a range ([`Index::range_shallow_copy`], with their name); labels from a list
+    /// take the name of the index.
+    fn wrap_reindex_result(&self, target: Index, labels_is_list: bool) -> Index {
+        let mut target = match (&self.index.labels, &target.labels) {
+            (Labels::Range { .. }, Labels::Values(Column::Int64(values))) => self
+                .index
+                .range_shallow_copy(values.clone(), target.name.clone()),
+            _ => target,
+        };
+        if labels_is_list {
+            target.name = self.index.name.clone();
+        }
+        target
+    }
+
+    /// Returns the aligned operands of a binary operator between Series
+    /// (`Series._align_for_op`): equal indexes stay, else both are reindexed to the
+    /// outer join of the indexes ([`outer_join`]).
+    fn align(&self, other: &Self) -> Result<(Self, Self), Error> {
+        if self.index.equals(&other.index) {
+            return Ok((self.clone(), other.clone()));
+        }
+        let joined = outer_join(&self.index, &other.index)?;
+        let left = self.reindex(&joined, false, None, None)?;
+        let right = other.reindex(&joined, false, None, None)?;
+        Ok((left, right))
+    }
+
+    /// Returns `self <op> other` (`Series.__add__`, `__lt__`, `__and__`, ...).
+    ///
+    /// Arithmetic aligns the labels first; comparisons and logical operators need the
+    /// same labels. The name is the name both operands share, else `None`. Element
+    /// types follow numpy: int64 with int64 stays int64 (and wraps) except for `/`, a
+    /// float operand makes float64, comparisons make bool.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError("Can only compare identically-labeled Series objects")`;
+    /// [`Error::NotPorted`] for other dtypes and for alignments the port does not hold.
+    pub fn binary(&self, op: BinaryOp, other: &Operand) -> Result<Self, Error> {
+        match other {
+            Operand::Scalar(s) => {
+                let right = scalar_column(s, self.len())?;
+                let values = elementwise(op, &self.values, &right)?;
+                Ok(self.with_values(values))
+            }
+            Operand::Series(o) => {
+                let name = if self.name.table_eq(&o.name) {
+                    self.name.clone()
+                } else {
+                    Scalar::None
+                };
+                if op.is_comparison() || op.is_logical() {
+                    if !self.index.equals(&o.index) {
+                        if op.is_comparison() {
+                            return Err(Error::Value(
+                                "Can only compare identically-labeled Series objects".to_owned(),
+                            ));
+                        }
+                        return Err(Error::NotPorted(
+                            "a logical operator over other labels".to_owned(),
+                        ));
+                    }
+                    let values = elementwise(op, &self.values, &o.values)?;
+                    return Ok(Self {
+                        values,
+                        index: self.index.clone(),
+                        name,
+                    });
+                }
+                let (left, right) = self.align(o)?;
+                let values = elementwise(op, &left.values, &right.values)?;
+                Ok(Self {
+                    values,
+                    index: left.index,
+                    name,
+                })
+            }
+        }
+    }
+
+    /// Returns `Series.where(condition, other)`: the value where the condition is true,
+    /// `other` (NaN by default) where it is false (`Block.where`).
+    ///
+    /// A condition that is true everywhere keeps the dtype. Else `other` must fit the
+    /// dtype (`np_can_hold_element`): a float that is a whole number fits int64; if it
+    /// does not, the values are promoted first (int64 with NaN or a fraction to
+    /// float64, bool with anything but a bool to object).
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotPorted`] for a condition with other labels or other dtypes.
+    pub fn where_(&self, condition: &[bool], other: &WhereOther) -> Result<Self, Error> {
+        if condition.len() != self.len() {
+            return Err(Error::Value(
+                "Array conditional must be same shape as self".to_owned(),
+            ));
+        }
+        if condition.iter().all(|&c| c) {
+            return Ok(self.clone());
+        }
+        let values = match other {
+            WhereOther::Scalar(s) => {
+                let target = can_hold(self.values.dtype(), s);
+                let promoted = cast_values(&self.values, target)?;
+                let filler = scalar_column(s, self.len())?;
+                let filler = cast_values(&filler, target)?;
+                select(condition, &promoted, &filler)
+            }
+            WhereOther::Values(values) => {
+                let target = common_dtype(self.values.dtype(), values.dtype());
+                let promoted = cast_values(&self.values, target)?;
+                let filler = cast_values(values, target)?;
+                select(condition, &promoted, &filler)
+            }
+        };
+        Ok(self.with_values(values))
+    }
+
+    /// Returns `Series.clip(lower, upper)` of number bounds (`NDFrame.clip`,
+    /// `_clip_with_scalar`).
+    ///
+    /// A NaN bound counts as none. With both bounds they are put in order (Python's
+    /// `min` and `max`, so equal ones keep their places). Each bound is a
+    /// [`Series::where_`] with the condition `isna | self >= lower` (then `isna | self <=
+    /// upper`, again of the **original** values): `-0.0` stays above a bound `0.0`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotPorted`] for other dtypes.
+    pub fn clip(&self, lower: Option<&Scalar>, upper: Option<&Scalar>) -> Result<Self, Error> {
+        let mut lower = lower.filter(|l| !l.is_na()).cloned();
+        let mut upper = upper.filter(|u| !u.is_na()).cloned();
+        if let (Some(l), Some(u)) = (&lower, &upper) {
+            let (lo, hi) = (l.as_number(), u.as_number());
+            if let (Some(lo), Some(hi)) = (lo, hi) {
+                let new_lower = if hi < lo { u.clone() } else { l.clone() };
+                let new_upper = if hi > lo { u.clone() } else { l.clone() };
+                lower = Some(new_lower);
+                upper = Some(new_upper);
+            }
+        }
+        let mask = self.values.na_mask();
+        let mut result = self.clone();
+        if let Some(l) = &lower {
+            let ge = compare_scalar(&self.values, l, |a, b| a >= b)?;
+            let cond: Vec<bool> = mask.iter().zip(&ge).map(|(&m, &g)| m || g).collect();
+            result = result.where_(&cond, &WhereOther::Scalar(l.clone()))?;
+        }
+        if let Some(u) = &upper {
+            let le = compare_scalar(&self.values, u, |a, b| a <= b)?;
+            let cond: Vec<bool> = mask.iter().zip(&le).map(|(&m, &g)| m || g).collect();
+            result = result.where_(&cond, &WhereOther::Scalar(u.clone()))?;
+        }
+        Ok(result)
+    }
+
+    /// Returns `Series.abs()`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotPorted`] for other dtypes than float64 and int64.
+    pub fn abs(&self) -> Result<Self, Error> {
+        let values = match &self.values {
+            Column::Float64(v) => Column::Float64(v.iter().map(|x| x.abs()).collect()),
+            Column::Int64(v) => Column::Int64(v.iter().map(|x| x.wrapping_abs()).collect()),
+            // `np.abs` of bool is the identity.
+            Column::Bool(v) => Column::Bool(v.clone()),
+            other => return Err(Error::NotPorted(format!("abs of {}", other.dtype().name()))),
+        };
+        Ok(self.with_values(values))
+    }
+
+    /// Returns `Series.diff(periods)`: `x[i] - x[i - periods]` (`algorithms.diff`), NaN
+    /// where `i - periods` is outside. int64 is subtracted in int64 (it wraps) and the
+    /// result is float64.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotPorted`] for other dtypes than float64 and int64.
+    pub fn diff(&self, periods: i64) -> Result<Self, Error> {
+        let n = self.len();
+        let lag = |i: usize| -> Option<usize> {
+            let j = i64::try_from(i).ok()? - periods;
+            usize::try_from(j).ok().filter(|&j| j < n)
+        };
+        #[allow(clippy::cast_precision_loss)]
+        let values: Vec<f64> = match &self.values {
+            Column::Float64(v) => (0..n)
+                .map(|i| lag(i).map_or(f64::NAN, |j| v[i] - v[j]))
+                .collect(),
+            Column::Int64(v) => (0..n)
+                .map(|i| lag(i).map_or(f64::NAN, |j| v[i].wrapping_sub(v[j]) as f64))
+                .collect(),
+            other => {
+                return Err(Error::NotPorted(format!(
+                    "diff of {}",
+                    other.dtype().name()
+                )));
+            }
+        };
+        Ok(self.with_values(Column::Float64(values)))
+    }
+
+    /// Returns `Series.shift(periods)`: the values moved by `periods` positions, NaN in
+    /// the places they leave (int64 becomes float64, bool object; with `periods = 0` the
+    /// dtype stays).
+    #[must_use]
+    pub fn shift(&self, periods: i64) -> Self {
+        let n = self.len();
+        let positions: Vec<Option<usize>> = (0..n)
+            .map(|i| {
+                let j = i64::try_from(i).ok()? - periods;
+                usize::try_from(j).ok().filter(|&j| j < n)
+            })
+            .collect();
+        self.with_values(self.values.take_or_fill(&positions, None))
+    }
+
+    /// Returns `Series.astype(dtype)` for the conversions the reference makes: to
+    /// float64, int64, bool, object.
+    ///
+    /// # Errors
+    ///
+    /// `IntCastingNaNError("Cannot convert non-finite values (NA or inf) to integer. ...")`,
+    /// `ValueError("could not convert string to float: 'a'")`; [`Error::NotPorted`] for
+    /// other conversions.
+    pub fn astype(&self, dtype: Dtype) -> Result<Self, Error> {
+        Ok(self.with_values(cast_values_strict(&self.values, dtype)?))
+    }
+
+    /// Returns `Series.isin(values)`: whether each value equals one of `values`, as
+    /// pandas' hash tables compare (numbers across types, NaN equal to NaN).
+    #[must_use]
+    pub fn isin(&self, values: &[Scalar]) -> Self {
+        let mask: Vec<bool> = (0..self.len())
+            .map(|i| values.iter().any(|v| element_matches(&self.values, i, v)))
+            .collect();
+        self.with_values(Column::Bool(mask))
+    }
+
+    /// Returns `Series.duplicated(keep)`, see [`duplicated`].
+    #[must_use]
+    pub fn duplicated(&self, keep: Keep) -> Self {
+        self.with_values(Column::Bool(duplicated(&self.values, keep)))
+    }
+
+    /// Returns `Series.drop_duplicates(keep)`: the values that are not [`duplicated`].
+    #[must_use]
+    pub fn drop_duplicates(&self, keep: Keep) -> Self {
+        let mask: Vec<bool> = duplicated(&self.values, keep).iter().map(|d| !d).collect();
+        let positions: Vec<usize> = (0..mask.len()).filter(|&i| mask[i]).collect();
+        self.take(&positions)
+    }
+
+    /// Returns `Series.nunique(dropna)`: the number of distinct values (a Python int).
+    #[must_use]
+    pub fn nunique(&self, dropna: bool) -> Scalar {
+        let first = duplicated(&self.values, Keep::First);
+        let count = (0..self.len())
+            .filter(|&i| !first[i] && !(dropna && self.values.is_na(i)))
+            .count();
+        Scalar::Int(i64::try_from(count).unwrap_or(i64::MAX))
+    }
+
+    /// Returns `Series.sort_index(ascending)`.
+    ///
+    /// A monotonic index (in the order asked for) is kept as it is. Otherwise pandas
+    /// sorts the labels with numpy's `argsort(kind="quicksort")`, which is not stable:
+    /// the order of equal labels belongs to numpy's vector sort and is not ported.
+    /// Missing labels go last.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotPorted`] for an unsorted index with equal labels or labels that do
+    /// not compare.
+    pub fn sort_index(&self, ascending: bool) -> Result<Self, Error> {
+        let sorted = if ascending {
+            self.index.is_monotonic_increasing()
+        } else {
+            self.index.is_monotonic_decreasing()
+        };
+        if sorted {
+            return Ok(self.clone());
+        }
+        if !self.index.is_unique() {
+            return Err(Error::NotPorted(
+                "sort_index of unsorted equal labels".to_owned(),
+            ));
+        }
+        let order = argsort(&self.index.column(), ascending)?;
+        Ok(self.take(&order))
+    }
+
+    /// Returns `Series.sort_values(ascending)`: missing values last. Equal values make
+    /// the order numpy's (not ported).
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotPorted`] for equal values or values that do not compare.
+    pub fn sort_values(&self, ascending: bool) -> Result<Self, Error> {
+        if !Index::new(self.values.clone(), Scalar::None).is_unique() {
+            return Err(Error::NotPorted("sort_values of equal values".to_owned()));
+        }
+        let order = argsort(&self.values, ascending)?;
+        Ok(self.take(&order))
+    }
+
+    /// Returns `Series.sum(skipna, min_count)`, see [`nanops::sum`].
+    ///
+    /// # Errors
+    ///
+    /// See [`nanops::sum`].
+    pub fn sum(&self, skipna: bool, min_count: usize) -> Result<Scalar, Error> {
+        nanops::sum(&self.values, skipna, min_count)
+    }
+
+    /// Returns `Series.mean(skipna)`, see [`nanops::mean`].
+    ///
+    /// # Errors
+    ///
+    /// See [`nanops::mean`].
+    pub fn mean(&self, skipna: bool) -> Result<Scalar, Error> {
+        nanops::mean(&self.values, skipna)
+    }
+
+    /// Returns `Series.max(skipna)`, see [`nanops::extreme`].
+    ///
+    /// # Errors
+    ///
+    /// See [`nanops::extreme`].
+    pub fn max(&self, skipna: bool) -> Result<Scalar, Error> {
+        nanops::extreme(&self.values, Extreme::Max, skipna)
+    }
+
+    /// Returns `Series.min(skipna)`, see [`nanops::extreme`].
+    ///
+    /// # Errors
+    ///
+    /// See [`nanops::extreme`].
+    pub fn min(&self, skipna: bool) -> Result<Scalar, Error> {
+        nanops::extreme(&self.values, Extreme::Min, skipna)
+    }
+
+    /// Returns `Series.to_numpy()` of a numeric Series as floats (`to_numpy(dtype=float)`).
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotPorted`] for values that are not numbers.
+    pub fn to_f64(&self) -> Result<Vec<f64>, Error> {
+        self.values.to_f64().ok_or_else(|| {
+            Error::NotPorted(format!("to_numpy(float) of {}", self.values.dtype().name()))
+        })
+    }
+
+    /// Returns `Series.to_dict()`: label and value pairs in the order of the index; a
+    /// label that occurs again replaces the value of the first one in its place.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotPorted`] for `datetime64` labels or values.
+    pub fn to_dict(&self) -> Result<Vec<(Scalar, Scalar)>, Error> {
+        let values = self.values.to_objects();
+        let mut pairs: Vec<(Scalar, Scalar)> = Vec::new();
+        for (i, value) in values.into_iter().enumerate() {
+            // Iterating an Index yields Python scalars (`Index.__iter__` is `tolist`).
+            let label = self.index.label(i)?.native();
+            if let Some(slot) = pairs.iter_mut().find(|(l, _)| l.table_eq(&label)) {
+                slot.1 = value;
+            } else {
+                pairs.push((label, value));
+            }
+        }
+        Ok(pairs)
+    }
+}
+
+/// Which of equal values `duplicated` leaves unmarked.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Keep {
+    /// `keep="first"`.
+    First,
+    /// `keep="last"`.
+    Last,
+    /// `keep=False`: every value that occurs more than once is marked.
+    None,
+}
+
+/// Returns `duplicated(values, keep)` (`pandas/_libs/hashtable_func_helper.pxi`): equal
+/// as the hash tables compare (`0.0` equals `-0.0`, NaN equals NaN, `None` equals NaN in
+/// `object`).
+#[must_use]
+pub fn duplicated(values: &Column, keep: Keep) -> Vec<bool> {
+    let n = values.len();
+    let same = |i: usize, j: usize| {
+        same_label(values, i, values, j) || (values.is_na(i) && values.is_na(j))
+    };
+    (0..n)
+        .map(|i| match keep {
+            Keep::First => (0..i).any(|j| same(i, j)),
+            Keep::Last => (i + 1..n).any(|j| same(i, j)),
+            Keep::None => (0..n).any(|j| j != i && same(i, j)),
+        })
+        .collect()
+}
+
+/// Returns whether the value at `i` matches a value of `isin`.
+fn element_matches(values: &Column, i: usize, value: &Scalar) -> bool {
+    match values {
+        Column::Float64(v) if v[i].is_nan() => value.as_float().is_some_and(f64::is_nan),
+        _ => values.label_eq(i, value),
+    }
+}
+
+/// Returns the order that sorts unique labels, missing ones last.
+fn argsort(values: &Column, ascending: bool) -> Result<Vec<usize>, Error> {
+    let n = values.len();
+    let (mut present, missing): (Vec<usize>, Vec<usize>) = (0..n).partition(|&i| !values.is_na(i));
+    let mut failed = false;
+    present.sort_by(|&a, &b| {
+        compare(values, a, b).unwrap_or_else(|| {
+            failed = true;
+            std::cmp::Ordering::Equal
+        })
+    });
+    if failed {
+        return Err(Error::NotPorted(
+            "sorting values that do not compare".to_owned(),
+        ));
+    }
+    if !ascending {
+        present.reverse();
+    }
+    present.extend(missing);
+    Ok(present)
+}
+
+/// A fill method of `reindex`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FillMethod {
+    /// `method="ffill"` (`"pad"`).
+    Forward,
+    /// `method="bfill"` (`"backfill"`).
+    Backward,
+}
+
+/// Returns the position that a fill method takes for the missing label `theirs[j]`
+/// (`Index._get_fill_indexer`). Over increasing labels `ffill` takes the last smaller
+/// label and `bfill` the first greater one; over decreasing labels
+/// (`_searchsorted_monotonic` of the reversed labels) `ffill` takes the last greater label
+/// and `bfill` the first smaller one, so both follow the order of the index.
+fn fill_position(
+    own: &Column,
+    theirs: &Column,
+    j: usize,
+    method: FillMethod,
+    increasing: bool,
+) -> Option<usize> {
+    let joined = concat_columns(own, theirs).ok()?;
+    let n = own.len();
+    let t = n + j;
+    let less = |i: usize| compare(&joined, i, t) == Some(std::cmp::Ordering::Less);
+    let greater = |i: usize| compare(&joined, i, t) == Some(std::cmp::Ordering::Greater);
+    match (method, increasing) {
+        (FillMethod::Forward, true) => (0..n).rev().find(|&i| less(i)),
+        (FillMethod::Backward, true) => (0..n).find(|&i| greater(i)),
+        (FillMethod::Forward, false) => (0..n).rev().find(|&i| greater(i)),
+        (FillMethod::Backward, false) => (0..n).find(|&i| less(i)),
+    }
+}
+
+/// Returns two columns of one dtype one after the other.
+///
+/// # Errors
+///
+/// [`Error::NotPorted`] for different dtypes.
+pub fn concat_columns(a: &Column, b: &Column) -> Result<Column, Error> {
+    Ok(match (a, b) {
+        (Column::Float64(x), Column::Float64(y)) => Column::Float64([x.as_slice(), y].concat()),
+        (Column::Int64(x), Column::Int64(y)) => Column::Int64([x.as_slice(), y].concat()),
+        (Column::Bool(x), Column::Bool(y)) => Column::Bool([x.as_slice(), y].concat()),
+        (Column::Object(x), Column::Object(y)) => Column::Object([x.as_slice(), y].concat()),
+        (Column::Str(x), Column::Str(y)) => Column::Str([x.as_slice(), y].concat()),
+        (Column::Datetime64(u, x), Column::Datetime64(w, y)) if u == w => {
+            Column::Datetime64(*u, [x.as_slice(), y].concat())
+        }
+        _ => {
+            return Err(Error::NotPorted(format!(
+                "joining {} with {}",
+                a.dtype().name(),
+                b.dtype().name()
+            )));
+        }
+    })
+}
+
+/// Returns the outer join of two indexes as arithmetic aligns them (`Index.join(how=
+/// "outer", sort=True)`): the sorted union of unique labels of one dtype, with the name
+/// of the left index. Two `RangeIndex` whose union is a range give a `RangeIndex`.
+///
+/// # Errors
+///
+/// [`Error::NotPorted`] for labels that are not unique, of different dtypes, or that do
+/// not compare.
+pub fn outer_join(a: &Index, b: &Index) -> Result<Index, Error> {
+    if a.dtype() != b.dtype() {
+        return Err(Error::NotPorted(
+            "aligning labels of different dtypes".to_owned(),
+        ));
+    }
+    if !a.is_unique() || !b.is_unique() {
+        return Err(Error::NotPorted(
+            "aligning labels that are not unique".to_owned(),
+        ));
+    }
+    let joined = concat_columns(&a.column(), &b.column())?;
+    let mut keep: Vec<usize> = (0..a.len()).collect();
+    for j in 0..b.len() {
+        if !(0..a.len()).any(|i| same_label(&joined, i, &joined, a.len() + j)) {
+            keep.push(a.len() + j);
+        }
+    }
+    let union = joined.take(&keep);
+    let order = argsort(&union, true)?;
+    let sorted = union.take(&order);
+    if let (Labels::Range { .. }, Labels::Range { .. }, Column::Int64(v)) =
+        (&a.labels, &b.labels, &sorted)
+        && v.len() >= 2
+    {
+        let step = v[1] - v[0];
+        if step != 0 && v.windows(2).all(|w| w[1] - w[0] == step) {
+            return Ok(Index::range(
+                v[0],
+                v[v.len() - 1] + step,
+                step,
+                a.common_name(b),
+            ));
+        }
+    }
+    Ok(Index::new(sorted, a.name.clone()))
+}
+
+/// The other value of [`Series::where_`].
+#[derive(Clone, Debug, PartialEq)]
+pub enum WhereOther {
+    /// A number or string for every place.
+    Scalar(Scalar),
+    /// One value per place (a Series with the same labels).
+    Values(Column),
+}
+
+/// Returns a column of one value repeated: the scalar as numpy would broadcast it.
+fn scalar_column(s: &Scalar, n: usize) -> Result<Column, Error> {
+    Ok(match s {
+        Scalar::Float(x) | Scalar::NpFloat64(x) => Column::Float64(vec![*x; n]),
+        Scalar::Int(i) | Scalar::NpInt64(i) => Column::Int64(vec![*i; n]),
+        Scalar::Bool(b) | Scalar::NpBool(b) => Column::Bool(vec![*b; n]),
+        Scalar::Str(t) => Column::Str(vec![Some(t.clone()); n]),
+        Scalar::None => Column::Object(vec![Scalar::None; n]),
+    })
+}
+
+/// Returns the dtype in which a `where` writes `other` (`np_can_hold_element`, else
+/// `find_result_type`).
+fn can_hold(dtype: Dtype, other: &Scalar) -> Dtype {
+    match dtype {
+        Dtype::Int64 => match other {
+            Scalar::Int(_) | Scalar::NpInt64(_) => Dtype::Int64,
+            Scalar::Float(x) | Scalar::NpFloat64(x) => {
+                if x.is_finite() && x.fract() == 0.0 && x.abs() < 9.223_372_036_854_776e18 {
+                    Dtype::Int64
+                } else {
+                    Dtype::Float64
+                }
+            }
+            _ => Dtype::Object,
+        },
+        _ => promote(dtype, other),
+    }
+}
+
+/// Returns the common dtype of two columns for `where` with values.
+fn common_dtype(a: Dtype, b: Dtype) -> Dtype {
+    match (a, b) {
+        (x, y) if x == y => x,
+        (Dtype::Int64 | Dtype::Float64, Dtype::Int64 | Dtype::Float64) => Dtype::Float64,
+        _ => Dtype::Object,
+    }
+}
+
+/// Converts values for a promotion: exact conversions only.
+fn cast_values(values: &Column, target: Dtype) -> Result<Column, Error> {
+    if values.dtype() == target {
+        return Ok(values.clone());
+    }
+    #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+    Ok(match (values, target) {
+        (Column::Int64(v), Dtype::Float64) => {
+            Column::Float64(v.iter().map(|&x| x as f64).collect())
+        }
+        (Column::Float64(v), Dtype::Int64) => Column::Int64(v.iter().map(|&x| x as i64).collect()),
+        (Column::Bool(v), Dtype::Float64) => {
+            Column::Float64(v.iter().map(|&b| f64::from(u8::from(b))).collect())
+        }
+        (_, Dtype::Object) => Column::Object(values.to_objects()),
+        _ => {
+            return Err(Error::NotPorted(format!(
+                "converting {} to {}",
+                values.dtype().name(),
+                target.name()
+            )));
+        }
+    })
+}
+
+/// Returns `astype` of the values.
+fn cast_values_strict(values: &Column, target: Dtype) -> Result<Column, Error> {
+    if values.dtype() == target {
+        return Ok(values.clone());
+    }
+    #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+    Ok(match (values, target) {
+        (Column::Float64(v), Dtype::Int64) => {
+            if v.iter().any(|x| !x.is_finite()) {
+                return Err(Error::IntCastingNaN(
+                    "Cannot convert non-finite values (NA or inf) to integer. Replace or remove \
+                     non-finite values or cast to an integer type that supports these values \
+                     (e.g. 'Int64')"
+                        .to_owned(),
+                ));
+            }
+            Column::Int64(v.iter().map(|&x| float_to_int(x)).collect())
+        }
+        (Column::Float64(v), Dtype::Bool) => Column::Bool(v.iter().map(|&x| x != 0.0).collect()),
+        (Column::Int64(v), Dtype::Bool) => Column::Bool(v.iter().map(|&x| x != 0).collect()),
+        (Column::Bool(v), Dtype::Int64) => Column::Int64(v.iter().map(|&b| i64::from(b)).collect()),
+        (Column::Object(v), Dtype::Float64) => {
+            let mut out = Vec::with_capacity(v.len());
+            for item in v {
+                out.push(match item {
+                    Scalar::None => f64::NAN,
+                    Scalar::Str(s) => {
+                        return Err(Error::Value(format!(
+                            "could not convert string to float: {}",
+                            str_repr(s)
+                        )));
+                    }
+                    other => other.as_number().unwrap_or(f64::NAN),
+                });
+            }
+            Column::Float64(out)
+        }
+        _ => cast_values(values, target)?,
+    })
+}
+
+/// Converts a finite float to int64 as numpy's cast does on x86-64: truncation, and
+/// `i64::MIN` outside the range (the result of the processor instruction).
+fn float_to_int(x: f64) -> i64 {
+    if (-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(&x) {
+        #[allow(clippy::cast_possible_truncation)]
+        let truncated = x as i64;
+        truncated
+    } else {
+        i64::MIN
+    }
+}
+
+/// Returns the values where the condition holds, else those of `other`.
+fn select(condition: &[bool], values: &Column, other: &Column) -> Column {
+    let pick = |i: usize| condition[i];
+    match (values, other) {
+        (Column::Float64(a), Column::Float64(b)) => Column::Float64(
+            (0..a.len())
+                .map(|i| if pick(i) { a[i] } else { b[i] })
+                .collect(),
+        ),
+        (Column::Int64(a), Column::Int64(b)) => Column::Int64(
+            (0..a.len())
+                .map(|i| if pick(i) { a[i] } else { b[i] })
+                .collect(),
+        ),
+        (Column::Bool(a), Column::Bool(b)) => Column::Bool(
+            (0..a.len())
+                .map(|i| if pick(i) { a[i] } else { b[i] })
+                .collect(),
+        ),
+        (Column::Str(a), Column::Str(b)) => Column::Str(
+            (0..a.len())
+                .map(|i| if pick(i) { a[i].clone() } else { b[i].clone() })
+                .collect(),
+        ),
+        _ => {
+            let a = values.to_objects();
+            let b = other.to_objects();
+            Column::Object(
+                (0..a.len())
+                    .map(|i| if pick(i) { a[i].clone() } else { b[i].clone() })
+                    .collect(),
+            )
+        }
+    }
+}
+
+/// Returns `values <cmp> scalar` element by element as float comparisons (NaN false).
+fn compare_scalar(
+    values: &Column,
+    s: &Scalar,
+    cmp: fn(f64, f64) -> bool,
+) -> Result<Vec<bool>, Error> {
+    let Some(bound) = s.as_number() else {
+        return Err(Error::NotPorted("a bound that is not a number".to_owned()));
+    };
+    match values {
+        Column::Float64(v) => Ok(v.iter().map(|&x| cmp(x, bound)).collect()),
+        Column::Int64(v) => Ok(v.iter().map(|&x| int_compare(x, s, cmp)).collect()),
+        other => Err(Error::NotPorted(format!(
+            "clip of {}",
+            other.dtype().name()
+        ))),
+    }
+}
+
+/// Compares an int64 value with a number as numpy does: with an int exactly, with a
+/// float after converting the int to float64.
+#[allow(clippy::cast_precision_loss)]
+fn int_compare(x: i64, s: &Scalar, cmp: fn(f64, f64) -> bool) -> bool {
+    match s.as_int() {
+        Some(i) => {
+            let order = x.cmp(&i);
+            let (a, b) = match order {
+                std::cmp::Ordering::Less => (0.0, 1.0),
+                std::cmp::Ordering::Equal => (0.0, 0.0),
+                std::cmp::Ordering::Greater => (1.0, 0.0),
+            };
+            cmp(a, b)
+        }
+        None => cmp(x as f64, s.as_number().unwrap_or(f64::NAN)),
+    }
+}
+
+/// Applies a binary operator element by element (numpy's rules for the element types).
+fn elementwise(op: BinaryOp, a: &Column, b: &Column) -> Result<Column, Error> {
+    use BinaryOp as O;
+    if op.is_logical() {
+        let (Column::Bool(x), Column::Bool(y)) = (a, b) else {
+            return Err(Error::NotPorted(
+                "logical operators of other dtypes than bool".to_owned(),
+            ));
+        };
+        return Ok(Column::Bool(
+            x.iter()
+                .zip(y)
+                .map(|(&p, &q)| if op == O::And { p && q } else { p || q })
+                .collect(),
+        ));
+    }
+    match (a, b) {
+        (Column::Int64(x), Column::Int64(y)) => Ok(match op {
+            O::Add => Column::Int64(x.iter().zip(y).map(|(p, q)| p.wrapping_add(*q)).collect()),
+            O::Sub => Column::Int64(x.iter().zip(y).map(|(p, q)| p.wrapping_sub(*q)).collect()),
+            O::Mul => Column::Int64(x.iter().zip(y).map(|(p, q)| p.wrapping_mul(*q)).collect()),
+            #[allow(clippy::cast_precision_loss)]
+            O::Div => Column::Float64(
+                x.iter()
+                    .zip(y)
+                    .map(|(&p, &q)| p as f64 / q as f64)
+                    .collect(),
+            ),
+            _ => Column::Bool(x.iter().zip(y).map(|(p, q)| int_cmp(op, *p, *q)).collect()),
+        }),
+        _ => {
+            let (Some(x), Some(y)) = (float_operand(a), float_operand(b)) else {
+                return Err(Error::NotPorted(format!(
+                    "operators between {} and {}",
+                    a.dtype().name(),
+                    b.dtype().name()
+                )));
+            };
+            Ok(match op {
+                O::Add => Column::Float64(x.iter().zip(&y).map(|(p, q)| p + q).collect()),
+                O::Sub => Column::Float64(x.iter().zip(&y).map(|(p, q)| p - q).collect()),
+                O::Mul => Column::Float64(x.iter().zip(&y).map(|(p, q)| p * q).collect()),
+                O::Div => Column::Float64(x.iter().zip(&y).map(|(p, q)| p / q).collect()),
+                // The comparisons; the logical operators returned above.
+                _ => Column::Bool(
+                    x.iter()
+                        .zip(&y)
+                        .map(|(&p, &q)| float_cmp(op, p, q))
+                        .collect(),
+                ),
+            })
+        }
+    }
+}
+
+/// Compares two floats (NaN compares unequal to everything).
+fn float_cmp(op: BinaryOp, p: f64, q: f64) -> bool {
+    match op {
+        BinaryOp::Lt => p < q,
+        BinaryOp::Le => p <= q,
+        BinaryOp::Gt => p > q,
+        BinaryOp::Ge => p >= q,
+        BinaryOp::Eq => p == q,
+        _ => p != q,
+    }
+}
+
+/// Compares two ints.
+fn int_cmp(op: BinaryOp, p: i64, q: i64) -> bool {
+    match op {
+        BinaryOp::Lt => p < q,
+        BinaryOp::Le => p <= q,
+        BinaryOp::Gt => p > q,
+        BinaryOp::Ge => p >= q,
+        BinaryOp::Eq => p == q,
+        _ => p != q,
+    }
+}
+
+/// Returns float64 operands of numpy arithmetic: float64 itself, int64 converted. bool
+/// is not an operand here (pandas has rules of its own for it).
+fn float_operand(column: &Column) -> Option<Vec<f64>> {
+    match column {
+        Column::Float64(_) | Column::Int64(_) => column.to_f64(),
+        _ => None,
+    }
+}

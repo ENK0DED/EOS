@@ -1,0 +1,836 @@
+"""Golden cases of ``pandas.Series`` as the reference uses it (``rust/crates/eos-pandas``).
+
+pandas 3.1.1 with numpy 2.4.6, without bottleneck, numexpr and pyarrow, as the reference
+environment holds it. A case holds no pandas object, so every recorded function takes and
+returns the plain forms of ``parity/pandascodec.py`` and does one pandas call in between.
+
+The inputs are the kinds of data the reference feeds pandas: float64 values with NaN in
+the middle and at the ends, all NaN, empty, one value, duplicate and unsorted labels,
+values of very different magnitude (to pin the order of a sum), negative zero, infinities,
+int64 and bool values, and labels of int64, str and datetime64 dtype. Random values come
+from ``np.random.default_rng([SEED, stream])`` and use all bits of a double.
+"""
+
+import operator
+from collections.abc import Callable
+from typing import Any, Optional
+
+import numpy as np
+import pandas as pd
+
+from parity.case import Case
+from parity.pandascodec import decode, encode, series
+
+SEED = 20261212
+
+_OPERATORS: dict[str, Callable[[Any, Any], Any]] = {
+    "+": operator.add,
+    "-": operator.sub,
+    "*": operator.mul,
+    "/": operator.truediv,
+    "<": operator.lt,
+    "<=": operator.le,
+    ">": operator.gt,
+    ">=": operator.ge,
+    "==": operator.eq,
+    "!=": operator.ne,
+    "&": operator.and_,
+    "|": operator.or_,
+}
+
+_DTYPES: dict[str, Any] = {"float": float, "int": int, "bool": bool, "object": object}
+
+
+def _rng(stream: int) -> np.random.Generator:
+    """Return the generator of one group of cases."""
+    return np.random.default_rng([SEED, stream])
+
+
+def _rough(rng: np.random.Generator, n: int, spread: int = 12) -> np.ndarray:
+    """Return ``n`` floats with full mantissas and magnitudes from 1e-spread to 1e+spread."""
+    return rng.standard_normal(n) * 10.0 ** rng.integers(-spread, spread + 1, n)
+
+
+def _times(n: int, step_s: int = 900, start: str = "2026-03-29T00:00:00") -> pd.DatetimeIndex:
+    """Return ``n`` zone-free nanosecond times ``step_s`` seconds apart."""
+    first = np.datetime64(start, "ns")
+    return pd.DatetimeIndex(first + np.arange(n) * np.timedelta64(step_s, "s"))
+
+
+# --------------------------------------------------------------------------------------
+# The recorded functions
+# --------------------------------------------------------------------------------------
+def series_new(
+    data: list[Any], index: Any = None, dtype: Optional[str] = None, name: Any = None
+) -> Any:
+    """Return ``pd.Series(data, index, dtype, name)``."""
+    return encode(pd.Series(data, index=decode(index), dtype=dtype, name=name))
+
+
+def series_sum(series: dict[str, Any], skipna: bool = True, min_count: int = 0) -> Any:
+    """Return ``Series.sum(skipna, min_count)``."""
+    return decode(series).sum(skipna=skipna, min_count=min_count)
+
+
+def series_mean(series: dict[str, Any], skipna: bool = True) -> Any:
+    """Return ``Series.mean(skipna)``."""
+    return decode(series).mean(skipna=skipna)
+
+
+def series_median(series: dict[str, Any], skipna: bool = True) -> Any:
+    """Return ``Series.median(skipna)``."""
+    return decode(series).median(skipna=skipna)
+
+
+def series_quantile(series: dict[str, Any], q: float) -> Any:
+    """Return ``Series.quantile(q)``; numpy warns of ``inf - inf`` between infinities."""
+    with np.errstate(invalid="ignore"):
+        return decode(series).quantile(q)
+
+
+def series_var(series: dict[str, Any], ddof: int = 1, skipna: bool = True) -> Any:
+    """Return ``Series.var(ddof, skipna)``."""
+    return decode(series).var(ddof=ddof, skipna=skipna)
+
+
+def series_std(series: dict[str, Any], ddof: int = 1, skipna: bool = True) -> Any:
+    """Return ``Series.std(ddof, skipna)``."""
+    return decode(series).std(ddof=ddof, skipna=skipna)
+
+
+def series_max(series: dict[str, Any], skipna: bool = True) -> Any:
+    """Return ``Series.max(skipna)``."""
+    return decode(series).max(skipna=skipna)
+
+
+def series_min(series: dict[str, Any], skipna: bool = True) -> Any:
+    """Return ``Series.min(skipna)``."""
+    return decode(series).min(skipna=skipna)
+
+
+def series_count(series: dict[str, Any]) -> Any:
+    """Return ``Series.count()``."""
+    return decode(series).count()
+
+
+def series_nunique(series: dict[str, Any], dropna: bool = True) -> Any:
+    """Return ``Series.nunique(dropna)``."""
+    return decode(series).nunique(dropna=dropna)
+
+
+def series_all(series: dict[str, Any], skipna: bool = True) -> Any:
+    """Return ``Series.all(skipna)``."""
+    return decode(series).all(skipna=skipna)
+
+
+def series_any(series: dict[str, Any], skipna: bool = True) -> Any:
+    """Return ``Series.any(skipna)``."""
+    return decode(series).any(skipna=skipna)
+
+
+def series_loc(series: dict[str, Any], key: Any) -> Any:
+    """Return ``Series.loc[key]`` of a label or a list of labels."""
+    return encode(decode(series).loc[decode(key)])
+
+
+def series_iloc(series: dict[str, Any], key: Any) -> Any:
+    """Return ``Series.iloc[key]``; ``{"slice": [start, stop, step]}`` stands for a slice."""
+    if isinstance(key, dict):
+        key = slice(*key["slice"])
+    return encode(decode(series).iloc[key])
+
+
+def series_filter(series: dict[str, Any], mask: Any) -> Any:
+    """Return ``series[mask]`` of a bool array or a bool Series."""
+    return encode(decode(series)[decode(mask)])
+
+
+def series_reindex(
+    series: dict[str, Any],
+    labels: Any,
+    fill_value: Any = None,
+    method: Optional[str] = None,
+) -> Any:
+    """Return ``Series.reindex(labels, fill_value, method)`` of a list or an Index."""
+    return encode(decode(series).reindex(decode(labels), fill_value=fill_value, method=method))
+
+
+def series_binary(left: dict[str, Any], op: str, right: Any) -> Any:
+    """Return ``left <op> right`` of a Series and a Series or a number."""
+    return encode(_OPERATORS[op](decode(left), decode(right)))
+
+
+def series_where(series: dict[str, Any], cond: Any, other: Any = None) -> Any:
+    """Return ``Series.where(cond, other)``; ``other=None`` stands for the default NaN."""
+    target = decode(series)
+    if other is None:
+        return encode(target.where(decode(cond)))
+    return encode(target.where(decode(cond), decode(other)))
+
+
+def series_clip(series: dict[str, Any], lower: Any = None, upper: Any = None) -> Any:
+    """Return ``Series.clip(lower, upper)``."""
+    return encode(decode(series).clip(lower=lower, upper=upper))
+
+
+def series_abs(series: dict[str, Any]) -> Any:
+    """Return ``Series.abs()``."""
+    return encode(decode(series).abs())
+
+
+def series_isna(series: dict[str, Any]) -> Any:
+    """Return ``Series.isna()``."""
+    return encode(decode(series).isna())
+
+
+def series_notna(series: dict[str, Any]) -> Any:
+    """Return ``Series.notna()``."""
+    return encode(decode(series).notna())
+
+
+def series_fillna(series: dict[str, Any], value: Any) -> Any:
+    """Return ``Series.fillna(value)``."""
+    return encode(decode(series).fillna(value))
+
+
+def series_ffill(series: dict[str, Any]) -> Any:
+    """Return ``Series.ffill()``."""
+    return encode(decode(series).ffill())
+
+
+def series_bfill(series: dict[str, Any]) -> Any:
+    """Return ``Series.bfill()``."""
+    return encode(decode(series).bfill())
+
+
+def series_dropna(series: dict[str, Any]) -> Any:
+    """Return ``Series.dropna()``."""
+    return encode(decode(series).dropna())
+
+
+def series_interpolate(series: dict[str, Any], method: str) -> Any:
+    """Return ``Series.interpolate(method)``."""
+    return encode(decode(series).interpolate(method=method))
+
+
+def series_diff(series: dict[str, Any], periods: int = 1) -> Any:
+    """Return ``Series.diff(periods)``."""
+    return encode(decode(series).diff(periods))
+
+
+def series_shift(series: dict[str, Any], periods: int = 1) -> Any:
+    """Return ``Series.shift(periods)``."""
+    return encode(decode(series).shift(periods))
+
+
+def series_astype(series: dict[str, Any], dtype: str) -> Any:
+    """Return ``Series.astype(dtype)`` of ``float``, ``int``, ``bool`` or ``object``."""
+    return encode(decode(series).astype(_DTYPES[dtype]))
+
+
+def series_sort_index(series: dict[str, Any], ascending: bool = True) -> Any:
+    """Return ``Series.sort_index(ascending)``."""
+    return encode(decode(series).sort_index(ascending=ascending))
+
+
+def series_sort_values(series: dict[str, Any], ascending: bool = True) -> Any:
+    """Return ``Series.sort_values(ascending)``."""
+    return encode(decode(series).sort_values(ascending=ascending))
+
+
+def series_duplicated(series: dict[str, Any], keep: Any = "first") -> Any:
+    """Return ``Series.duplicated(keep)``."""
+    return encode(decode(series).duplicated(keep=keep))
+
+
+def series_drop_duplicates(series: dict[str, Any], keep: Any = "first") -> Any:
+    """Return ``Series.drop_duplicates(keep)``."""
+    return encode(decode(series).drop_duplicates(keep=keep))
+
+
+def index_duplicated(index: dict[str, Any], keep: Any = "first") -> Any:
+    """Return ``Index.duplicated(keep)`` (an array)."""
+    return decode(index).duplicated(keep=keep)
+
+
+def series_isin(series: dict[str, Any], values: list[Any]) -> Any:
+    """Return ``Series.isin(values)``."""
+    return encode(decode(series).isin(values))
+
+
+def series_to_numpy(series: dict[str, Any], dtype: Optional[str] = None) -> Any:
+    """Return ``Series.to_numpy(dtype)``; ``dtype`` names ``float`` and the others."""
+    return decode(series).to_numpy(dtype=None if dtype is None else _DTYPES[dtype])
+
+
+def series_to_dict(series: dict[str, Any]) -> Any:
+    """Return ``Series.to_dict()`` as a list of its items (a case holds string keys only)."""
+    return [list(item) for item in decode(series).to_dict().items()]
+
+
+# --------------------------------------------------------------------------------------
+# Inputs
+# --------------------------------------------------------------------------------------
+def _reduction_inputs() -> list[tuple[str, dict[str, Any]]]:
+    """Return the labelled Series every reduction is recorded on."""
+    rng = _rng(1)
+    nan = np.nan
+    big = _rough(rng, 300)
+    big[[0, 17, 150, 299]] = nan
+    ordered = np.zeros(300)
+    ordered[[3, 140, 260]] = [1e16, 1.0, -1e16]
+    rough_int = rng.integers(-(2**40), 2**40, 60)
+    inputs = [
+        ("rough float64 of 300, NaN at both ends and inside", series(big)),
+        ("float64 of 300 where the order of the sum shows", series(ordered)),
+        ("rough float64 of 7", series(_rough(rng, 7))),
+        ("rough float64 of 129", series(_rough(rng, 129), index=_times(129))),
+        ("NaN at both ends and inside", series([nan, 1.5, nan, -2.25, 4.0, nan])),
+        ("all NaN", series([nan, nan, nan])),
+        ("empty float64", series([], dtype="float64")),
+        ("one value", series([2.5])),
+        ("one NaN", series([nan])),
+        ("negative zero", series([-0.0])),
+        ("two negative zeros", series([-0.0, -0.0])),
+        ("zeros of both signs", series([0.0, -0.0])),
+        ("zeros of both signs reversed", series([-0.0, 0.0, -0.0, -0.0, -1.0, -1.0])),
+        ("infinity and a number", series([np.inf, 1.0])),
+        ("infinities of both signs", series([np.inf, -np.inf])),
+        ("infinity at the top", series([1.0, 2.0, np.inf])),
+        ("NaN and infinity", series([nan, -np.inf, 3.0])),
+        ("magnitudes 1e16, 1, -1e16", series([1e16, 1.0, -1e16, 1.0])),
+        ("duplicate unsorted labels", series([3.0, 1.0, 2.0, 5.0], index=[3, 1, 3, 2])),
+        ("str labels", series([0.5, nan, 0.25], index=["b", "a", "c"])),
+        ("rough int64", series(rough_int)),
+        ("int64 that wraps", series([2**62, 2**62, 2**62], dtype="int64")),
+        ("int64 of one", series([7])),
+        ("empty int64", series([], dtype="int64")),
+        ("bool", series([True, False, True, True])),
+        ("bool all false", series([False, False])),
+    ]
+    return inputs
+
+
+def _record_reductions() -> list[Case]:
+    """Record the reductions of every input."""
+    inputs = _reduction_inputs()
+    cases = []
+    simple = [
+        (series_sum, "the pairwise sum with NaN replaced by 0, the dtype of the result"),
+        (series_mean, "the sum over the count present"),
+        (series_median, "np.nanmedian"),
+        (series_max, "NaN replaced by -inf, numpy's max of all positions"),
+        (series_min, "NaN replaced by +inf, numpy's min of all positions"),
+        (series_count, "the values present, np.int64"),
+        (series_nunique, "distinct values, a Python int"),
+        (series_all, "NaN as True"),
+        (series_any, "NaN as False"),
+    ]
+    for function, what in simple:
+        name = function.__name__
+        case = Case(
+            f"pandas/series/{name}",
+            function,
+            f"Series.{name.removeprefix('series_')} ({what}) of the inputs of every kind.",
+        )
+        for label, value in inputs:
+            case.call(label, value)
+        if name in ("series_sum", "series_mean", "series_median", "series_max", "series_min"):
+            for label, value in inputs[:6]:
+                case.call(label + ", skipna=False", value, skipna=False)
+        if name == "series_nunique":
+            for label, value in inputs[:6]:
+                case.call(label + ", dropna=False", value, dropna=False)
+        cases.append(case)
+    case = cases[0]
+    for min_count in (1, 3, 299):
+        for label, value in inputs[:8]:
+            case.call(f"{label}, min_count={min_count}", value, min_count=min_count)
+    case.call("int64 of one, min_count=2", inputs[22][1], min_count=2)
+    for function, name in ((series_var, "var"), (series_std, "std")):
+        case = Case(
+            f"pandas/series/series_{name}",
+            function,
+            f"Series.{name}: the sum of squared differences from the mean, pairwise, "
+            "over count - ddof, for every input and ddof 0, 1 and 2.",
+        )
+        for label, value in inputs:
+            for ddof in (1, 0, 2):
+                case.call(f"{label}, ddof={ddof}", value, ddof=ddof)
+        for label, value in inputs[:6]:
+            case.call(label + ", skipna=False", value, skipna=False)
+        cases.append(case)
+    case = Case(
+        "pandas/series/series_quantile",
+        series_quantile,
+        "Series.quantile with numpy's linear method over the values present, at the ends, "
+        "in the middle, at rough q, and q outside [0, 1].",
+    )
+    rng = _rng(2)
+    qs = [0.0, 0.25, 0.5, 0.75, 0.9, 1.0, 1 / 3, *rng.random(6).tolist()]
+    for label, value in inputs:
+        if value["dtype"] == "bool":
+            continue
+        for q in qs:
+            case.call(f"{label}, q={q!r}", value, q)
+    case.call("q below 0", inputs[4][1], -0.1)
+    case.call("q above 1", inputs[4][1], 1.5)
+    case.call("q NaN", inputs[4][1], np.nan)
+    cases.append(case)
+    return cases
+
+
+def _record_selection() -> list[Case]:
+    """Record construction and selection."""
+    nan = np.nan
+    cases = []
+    case = Case(
+        "pandas/series/series_new",
+        series_new,
+        "pd.Series of lists: the dtype pandas infers, the default RangeIndex, unequal lengths.",
+    )
+    for label, data in [
+        ("floats", [1.5, 2.0]),
+        ("ints", [1, 2, 3]),
+        ("ints and None", [1, None]),
+        ("floats and None", [1.5, None, 2.0]),
+        ("only None", [None]),
+        ("nothing", []),
+        ("bools", [True, False]),
+        ("bools and None", [True, None]),
+        ("strings", ["a", "b"]),
+        ("strings and None", ["a", None]),
+        ("ints and floats", [1, 2.5]),
+        ("int and string", [1, "a"]),
+        ("int and bool", [1, True]),
+    ]:
+        case.call(label, data)
+    case.call("with an index and a name", [1.0, 2.0], index=series([10, 20])["values"], name="x")
+    case.call("float dtype of ints", [1, 2], dtype="float64")
+    case.call("values shorter than the index", [1.0, 2.0], index=series([1, 2, 3])["values"])
+    cases.append(case)
+
+    labelled = series([1.5, nan, 2.0, 4.0], index=[10, 20, 30, 40], name="p")
+    duplicated = series([1.0, 2.0, 3.0, 4.0], index=[1, 2, 1, 3])
+    text = series([0.1, 0.2, 0.3], index=["a", "b", "c"], name="t")
+    ranged = series(np.arange(6.0))
+    integers = series([5, 6, 7], index=[0, 1, 2])
+    case = Case(
+        "pandas/series/series_loc",
+        series_loc,
+        "Series.loc of one label (the value, or a Series for a repeated label) and of a "
+        "list of labels; KeyError for missing labels.",
+    )
+    case.call("int label", labelled, 30)
+    case.call("float label that equals an int", labelled, 30.0)
+    case.call("label of a NaN value", labelled, 20)
+    case.call("missing int label", labelled, 5)
+    case.call("missing float label", labelled, 5.5)
+    case.call("repeated label", duplicated, 1)
+    case.call("str label", text, "b")
+    case.call("missing str label", text, "z")
+    case.call("int label of a RangeIndex", ranged, 3)
+    case.call("int64 value", integers, 1)
+    case.call("list of labels", labelled, [40, 10])
+    case.call("list with a repeated label", duplicated, [3, 1])
+    case.call("list of RangeIndex labels", ranged, [1, 2])
+    case.call("list of RangeIndex labels apart", ranged, [4, 0])
+    case.call("list with a missing label", labelled, [10, 5])
+    case.call("list of missing labels", labelled, [5, 6])
+    case.call("list of str labels", text, ["c", "a"])
+    case.call("list of missing str labels", text, ["x"])
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/series_iloc",
+        series_iloc,
+        "Series.iloc of a position, a list of positions and a slice; a RangeIndex stays one "
+        "where the positions make a range.",
+    )
+    case.call("position", labelled, 2)
+    case.call("negative position", labelled, -1)
+    case.call("position out of range", labelled, 4)
+    case.call("negative position out of range", labelled, -5)
+    case.call("list", labelled, [3, 0])
+    case.call("list out of range", labelled, [0, 9])
+    case.call("range positions of a RangeIndex", ranged, [0, 2, 4])
+    case.call("one position of a RangeIndex", ranged, [3])
+    case.call("no position of a RangeIndex", ranged, [])
+    case.call("unequal steps of a RangeIndex", ranged, [0, 1, 3])
+    case.call("repeated position of a RangeIndex", ranged, [1, 1])
+    case.call("descending positions of a RangeIndex", ranged, [4, 2, 0])
+    case.call("slice", labelled, {"slice": [1, 3, None]})
+    case.call("slice of the last", labelled, {"slice": [-2, None, None]})
+    case.call("slice of a RangeIndex", ranged, {"slice": [1, 5, 2]})
+    case.call("reversed slice of a RangeIndex", ranged, {"slice": [None, None, -2]})
+    case.call("empty slice of a RangeIndex", ranged, {"slice": [4, 2, None]})
+    case.call(
+        "slice of datetimes", series([1.0, 2.0, 3.0], index=_times(3)), {"slice": [1, None, None]}
+    )
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/series_filter",
+        series_filter,
+        "series[mask] of a bool array and of a bool Series with the same labels.",
+    )
+    case.call("mask array", labelled, np.array([True, False, False, True]))
+    case.call("mask of a RangeIndex", ranged, np.array([False, True, True, False, True, False]))
+    case.call(
+        "mask of a RangeIndex in steps", ranged, np.array([True, False, True, False, True, False])
+    )
+    case.call("all false", labelled, np.zeros(4, dtype=bool))
+    case.call("mask too short", labelled, np.array([True, False]))
+    mask = pd.Series([False, True, True, False], index=[10, 20, 30, 40])
+    case.call("mask Series", labelled, encode(mask))
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/series_reindex",
+        series_reindex,
+        "Series.reindex to lists and Indexes: missing labels become NaN (int64 becomes "
+        "float64, bool object), fill values, method bfill and ffill, duplicate labels.",
+    )
+    case.call("list with missing labels", labelled, [40, 5, 10])
+    case.call("same labels", labelled, [10, 20, 30, 40])
+    case.call(
+        "Index with a name",
+        labelled,
+        {"class": "Index", "name": "new", "dtype": "int64", "values": np.array([30, 99])},
+    )
+    case.call("empty list", labelled, [])
+    case.call("int64 with a missing label", integers, [0, 5])
+    case.call("int64 with a fill value", integers, [0, 5], fill_value=0)
+    case.call("int64 with a float fill value", integers, [0, 5], fill_value=0.5)
+    case.call("bool with a missing label", series([True, False]), [1, 2])
+    case.call("bool with a bool fill value", series([True, False]), [1, 2], fill_value=False)
+    case.call("str with a missing label", series(["a", "b"]), [1, 2])
+    case.call("str labels", text, ["c", "q", "a"])
+    case.call("duplicate labels", duplicated, [1, 2])
+    case.call("duplicate labels, same labels", duplicated, [1, 2, 1, 3])
+    case.call("RangeIndex to a range", ranged, [0, 1, 2])
+    hourly = series([1.0, 2.0, 3.0], index=[0, 10, 20])
+    case.call("bfill", hourly, [-5, 0, 5, 10, 15, 25], method="bfill")
+    case.call("ffill", hourly, [-5, 0, 5, 10, 15, 25], method="ffill")
+    case.call("bfill of an unsorted index", series([1.0, 2.0], index=[5, 1]), [3], method="bfill")
+    case.call(
+        "datetimes",
+        series([1.0, 2.0, 3.0], index=_times(3)),
+        {"class": "DatetimeIndex", "name": None, "freq": None, **_plain_times(_times(5, 450))},
+    )
+    cases.append(case)
+    return cases
+
+
+def _plain_times(index: pd.DatetimeIndex) -> dict[str, Any]:
+    """Return the plain column of a DatetimeIndex."""
+    return {"dtype": str(index.dtype), "values": index.to_numpy().view(np.int64).copy()}
+
+
+def _record_elementwise() -> list[Case]:
+    """Record arithmetic, where, clip and the other element-wise methods."""
+    rng = _rng(3)
+    nan = np.nan
+    cases = []
+    a = series(_rough(rng, 6), index=[1, 2, 3, 4, 5, 6], name="a")
+    b = series(_rough(rng, 6), index=[1, 2, 3, 4, 5, 6], name="b")
+    shifted = series(_rough(rng, 4), index=[5, 6, 7, 8], name="a")
+    unsorted = series(_rough(rng, 3), index=[9, 2, 4])
+    integers = series([3, -4, 5, 0, 7, 9], index=[1, 2, 3, 4, 5, 6], name="a")
+    flags = series([True, False, True, False, True, True], index=[1, 2, 3, 4, 5, 6])
+    flags2 = series([True, True, False, False, True, False], index=[1, 2, 3, 4, 5, 6])
+    ranged = series(_rough(rng, 5))
+    ranged_short = series(_rough(rng, 3))
+    case = Case(
+        "pandas/series/series_binary",
+        series_binary,
+        "Arithmetic, comparisons and logical operators of Series with Series (aligned: "
+        "equal, overlapping, unsorted labels) and with numbers.",
+    )
+    for op in ("+", "-", "*", "/", "<", "<=", ">", ">=", "==", "!="):
+        case.call(f"a {op} b", a, op, b)
+        case.call(f"a {op} 0.5", a, op, 0.5)
+    for op in ("+", "-", "*", "/"):
+        case.call(f"a {op} overlapping labels", a, op, shifted)
+        case.call(f"a {op} unsorted labels", a, op, unsorted)
+        case.call(f"int64 {op} int64", integers, op, integers)
+        case.call(f"int64 {op} 2", integers, op, 2)
+        case.call(f"int64 {op} 2.5", integers, op, 2.5)
+        case.call(f"int64 {op} float64", integers, op, b)
+        case.call(f"int64 {op} overlapping labels", integers, op, shifted)
+        case.call(f"RangeIndex {op} shorter RangeIndex", ranged, op, ranged_short)
+    case.call("int64 / 0", integers, "/", 0)
+    case.call("a / 0.0", a, "/", 0.0)
+    case.call("int64 < 4", integers, "<", 4)
+    case.call("int64 < 4.5", integers, "<", 4.5)
+    case.call("compare overlapping labels", a, "<", shifted)
+    case.call("bool & bool", flags, "&", flags2)
+    case.call("bool | bool", flags, "|", flags2)
+    case.call("NaN compare", series([nan, 1.0]), "<", 2.0)
+    case.call("NaN equal", series([nan, 1.0]), "==", series([nan, 1.0]))
+    cases.append(case)
+
+    values = series([1.5, nan, -0.0, 4.0, -2.0, np.inf], index=[1, 2, 3, 4, 5, 6], name="w")
+    case = Case(
+        "pandas/series/series_where",
+        series_where,
+        "Series.where of a bool array or Series with NaN, a number or a Series as other: "
+        "the dtype follows whether the values can hold other.",
+    )
+    cond = np.array([True, False, True, False, True, False])
+    case.call("float64, NaN", values, cond)
+    case.call("float64, a number", values, cond, 0.0)
+    case.call("float64, an int", values, cond, 3)
+    case.call("float64, a Series", values, cond, b)
+    case.call("float64, all true", values, np.ones(6, dtype=bool))
+    case.call("int64, NaN", integers, cond)
+    case.call("int64, all true", integers, np.ones(6, dtype=bool))
+    case.call("int64, a whole float", integers, cond, 2.0)
+    case.call("int64, a fraction", integers, cond, 2.5)
+    case.call("int64, an int", integers, cond, -1)
+    case.call("bool, NaN", flags, cond)
+    case.call("bool, a bool", flags, cond, False)
+    case.call("bool Series condition", values, encode(pd.Series(cond, index=[1, 2, 3, 4, 5, 6])))
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/series_clip",
+        series_clip,
+        "Series.clip with one bound, both, reversed bounds, NaN bounds, -0.0 and NaN values, "
+        "int64 with int and float bounds.",
+    )
+    mixed = series([-1.5, -0.0, 0.0, 0.5, 2.0, nan, np.inf, -np.inf, 1e300])
+    for label, lower, upper in [
+        ("lower 0", 0, None),
+        ("lower 0.0", 0.0, None),
+        ("lower -0.0", -0.0, None),
+        ("upper 1", None, 1),
+        ("both", 0.0, 1.0),
+        ("reversed", 1.0, 0.0),
+        ("equal", 0.5, 0.5),
+        ("NaN lower", nan, 1.0),
+        ("NaN upper", 0.0, nan),
+        ("none", None, None),
+        ("rough", -0.73, 1.9),
+    ]:
+        case.call(label, mixed, lower, upper)
+    case.call("int64 lower 0", integers, 0, None)
+    case.call("int64 lower 0.5", integers, 0.5, None)
+    case.call("int64 lower 4.0 upper 6.0", integers, 4.0, 6.0)
+    case.call("int64 nothing clipped", integers, -100, 100)
+    case.call("int64 upper 6.5", integers, None, 6.5)
+    cases.append(case)
+
+    case = Case("pandas/series/series_abs", series_abs, "Series.abs of float64 and int64.")
+    case.call("float64", mixed)
+    case.call("int64", integers)
+    case.call("bool", flags)
+    cases.append(case)
+
+    gappy = series([nan, 1.0, nan, nan, 4.0, nan, -0.0, nan], index=_times(8), name="g")
+    gappy_uneven = encode(
+        pd.Series(
+            [1.0, nan, nan, 7.0, nan], index=_times(1).append(_times(4, 600, "2026-03-29T01:00:00"))
+        )
+    )
+    bools = series([True, False])
+    objects = series([1.0, None, "a"], dtype=object)
+    strings = series(["a", None, "b"])
+    for function, what in [
+        (series_isna, "NaN and None"),
+        (series_notna, "the opposite of isna"),
+        (series_ffill, "the last value present"),
+        (series_bfill, "the next value present"),
+        (series_dropna, "the values present"),
+    ]:
+        name = function.__name__
+        case = Case(
+            f"pandas/series/{name}", function, f"Series.{name.removeprefix('series_')}: {what}."
+        )
+        case.call("float64 with gaps", gappy)
+        case.call("all NaN", series([nan, nan]))
+        case.call("empty", series([], dtype="float64"))
+        case.call("int64", integers)
+        case.call("bool", bools)
+        case.call("object", objects)
+        case.call("str", strings)
+        cases.append(case)
+
+    case = Case(
+        "pandas/series/series_fillna",
+        series_fillna,
+        "Series.fillna with a number, an int, a bool (float64 becomes object), and of dtypes "
+        "without NaN.",
+    )
+    case.call("float64, 0.0", gappy, 0.0)
+    case.call("float64, int 1", gappy, 1)
+    case.call("float64, False", gappy, False)
+    case.call("int64, 0", integers, 0)
+    case.call("bool, False", bools, False)
+    case.call("object, False", objects, False)
+    case.call("object, 0.0", objects, 0.0)
+    case.call("str, text", strings, "z")
+    case.call("nothing missing", a, 0.0)
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/series_interpolate",
+        series_interpolate,
+        "Series.interpolate by time and by position: np.interp of the missing values, "
+        "leading NaN kept, trailing NaN the last value.",
+    )
+    case.call("time", gappy, "time")
+    case.call("time, uneven steps", gappy_uneven, "time")
+    case.call("linear", gappy, "linear")
+    case.call("linear, uneven steps", gappy_uneven, "linear")
+    case.call("time without DatetimeIndex", a, "time")
+    case.call("one value present", series([nan, 2.0, nan], index=_times(3)), "time")
+    case.call("all NaN", series([nan, nan], index=_times(2)), "time")
+    case.call("int64", integers, "linear")
+    case.call("object", objects, "linear")
+    rough_gappy = _rough(rng, 40)
+    rough_gappy[rng.random(40) < 0.4] = nan
+    case.call("rough", series(rough_gappy, index=_times(40, 917)), "time")
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/series_diff",
+        series_diff,
+        "Series.diff of float64 and int64 (to float64) with positive and negative periods.",
+    )
+    for periods in (1, 2, -1, 0, 9):
+        case.call(f"float64, periods={periods}", a, periods)
+        case.call(f"int64, periods={periods}", integers, periods)
+    case.call("int64 that wraps", series([-(2**63), 1], dtype="int64"), 1)
+    case.call("NaN and inf", mixed, 1)
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/series_shift",
+        series_shift,
+        "Series.shift: NaN in the places left, int64 to float64, bool to object.",
+    )
+    for periods in (1, -2, 0, 7):
+        case.call(f"float64, periods={periods}", a, periods)
+        case.call(f"int64, periods={periods}", integers, periods)
+        case.call(f"bool, periods={periods}", bools, periods)
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/series_astype",
+        series_astype,
+        "Series.astype(float, int, bool, object) as the reference converts.",
+    )
+    case.call("int64 to float", integers, "float")
+    case.call("bool to float", bools, "float")
+    case.call("float64 to int", series([1.9, -1.9, 2.0, -0.0]), "int")
+    case.call("float64 with NaN to int", gappy, "int")
+    case.call("float64 to bool", series([0.0, -0.0, 2.0, nan]), "bool")
+    case.call("object to float", series([1, None, 2.5], dtype=object), "float")
+    case.call("object with a string to float", objects, "float")
+    case.call("float64 to object", series([1.0, nan]), "object")
+    case.call("bool to int", bools, "int")
+    cases.append(case)
+    return cases
+
+
+def _record_order() -> list[Case]:
+    """Record sorting, duplicates, isin and the conversions."""
+    nan = np.nan
+    cases = []
+    unique = series([3.0, 1.0, nan, 2.0], index=[30, 10, 40, 20], name="u")
+    repeated = series([1.0, 2.0, 1.0, -0.0, 0.0, nan, nan, 3.0], index=list("abcdefgh"))
+    case = Case(
+        "pandas/series/series_sort_index",
+        series_sort_index,
+        "Series.sort_index of unique, sorted, str and datetime labels.",
+    )
+    case.call("unsorted ints", unique)
+    case.call("unsorted ints descending", unique, False)
+    case.call("sorted", series([1.0, 2.0], index=[1, 2]))
+    case.call("str labels", series([1.0, 2.0, 3.0], index=["b", "c", "a"]))
+    case.call(
+        "datetimes",
+        encode(pd.Series([1.0, 2.0, 3.0], index=_times(3)[[2, 0, 1]])),
+    )
+    case.call("sorted with repeated labels", series([1.0, 2.0, 3.0], index=[1, 1, 2]))
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/series_sort_values",
+        series_sort_values,
+        "Series.sort_values of distinct values, NaN last.",
+    )
+    case.call("with NaN", unique)
+    case.call("descending", unique, False)
+    case.call("str", series(["b", "a", "c"]))
+    cases.append(case)
+
+    for function in (series_duplicated, series_drop_duplicates):
+        name = function.__name__
+        case = Case(
+            f"pandas/series/{name}",
+            function,
+            f"Series.{name.removeprefix('series_')} with keep first, last and False: zeros of "
+            "both signs are one value, NaN is one value.",
+        )
+        for keep in ("first", "last", False):
+            case.call(f"floats, keep={keep}", repeated, keep)
+            case.call(f"strings, keep={keep}", series(["a", "b", "a", None, None]), keep)
+            case.call(f"ints, keep={keep}", series([1, 2, 1, 1]), keep)
+        cases.append(case)
+
+    case = Case(
+        "pandas/series/index_duplicated",
+        index_duplicated,
+        "Index.duplicated (an array) as the reference drops repeated labels.",
+    )
+    for keep in ("first", "last", False):
+        case.call(f"ints, keep={keep}", series([0.0] * 5, index=[3, 1, 3, 2, 1])["index"], keep)
+        case.call(f"datetimes, keep={keep}", encode(_times(3)[[0, 1, 0]]), keep)
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/series_isin",
+        series_isin,
+        "Series.isin of floats, ints and strings: numbers equal across types, NaN finds NaN.",
+    )
+    case.call("floats", repeated, [1.0, 0.0])
+    case.call("floats and NaN", repeated, [nan])
+    case.call("floats and an int", repeated, [2])
+    case.call("ints and a float", series([1, 2, 3]), [2.0, 5])
+    case.call("strings", series(["a", "b", None]), ["b", "z"])
+    case.call("nothing", repeated, [])
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/series_to_numpy",
+        series_to_numpy,
+        "Series.to_numpy of float64, int64 and bool, and with dtype=float.",
+    )
+    case.call("float64", repeated)
+    case.call("int64", series([1, 2]))
+    case.call("bool", series([True, False]))
+    case.call("int64 as float", series([1, 2]), "float")
+    case.call("bool as float", series([True, False]), "float")
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/series_to_dict",
+        series_to_dict,
+        "Series.to_dict as a list of label and value pairs: a repeated label keeps its first "
+        "place and the last value.",
+    )
+    case.call("str labels", repeated)
+    case.call("RangeIndex", series([1.5, 2.5]))
+    case.call("repeated labels", series([1.0, 2.0, 3.0], index=[1, 2, 1]))
+    case.call("int64 values", series([1, 2], index=["a", "b"]))
+    case.call("bool values", series([True, False], index=["a", "b"]))
+    case.call("str values", series(["x", None], index=["a", "b"]))
+    cases.append(case)
+    return cases
+
+
+def record() -> list[Case]:
+    """Record all cases of the target."""
+    return [*_record_reductions(), *_record_selection(), *_record_elementwise(), *_record_order()]
