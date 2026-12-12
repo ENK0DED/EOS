@@ -236,10 +236,16 @@ fn private_value<'a>(model: &'a ModelInstance, name: &str) -> Option<&'a Value> 
         .map(|(_, value)| value)
 }
 
-/// `hash(value)` of a value that a hash of the port covers.
+/// `hash(value)` of a value that a hash of the port covers: str, tuples of hashable
+/// items (through this function), and the hashes of `eos-pydantic`.
 fn value_hash(value: &Value) -> PyResult<i64> {
     if let Value::Str(text) = value {
         return Ok(str_hash(text));
+    }
+    if let Value::Tuple(items) = value {
+        // Iterative over nested tuples: the hashes of the items are computed from the
+        // innermost tuple outwards.
+        return tuple_value_hash(items);
     }
     if let Some(hash) = py_hash(value) {
         return Ok(hash);
@@ -254,6 +260,32 @@ fn value_hash(value: &Value) -> PyResult<i64> {
             "hash() of a {} is not ported",
             other.type_name()
         ))),
+    }
+}
+
+/// `hash(items)` of a tuple, without recursion over nested tuples.
+fn tuple_value_hash(items: &[Value]) -> PyResult<i64> {
+    // A frame per open tuple: its items and the hashes of the items done so far.
+    let mut frames: Vec<(&[Value], Vec<i64>)> = vec![(items, Vec::with_capacity(items.len()))];
+    loop {
+        let Some((items, lanes)) = frames.last_mut() else {
+            return Err(PyError::new("RuntimeError", "the hash of a tuple lost its place"));
+        };
+        let Some(item) = items.get(lanes.len()) else {
+            let hash = crate::pyhash::tuple_hash(lanes);
+            frames.pop();
+            match frames.last_mut() {
+                Some((_, outer)) => outer.push(hash),
+                None => return Ok(hash),
+            }
+            continue;
+        };
+        if let Value::Tuple(inner) = item {
+            frames.push((inner, Vec::with_capacity(inner.len())));
+            continue;
+        }
+        let hash = value_hash(item)?;
+        lanes.push(hash);
     }
 }
 

@@ -78,6 +78,26 @@ pub fn str_hash(text: &str) -> i64 {
     if hash == -1 { -2 } else { hash }
 }
 
+/// `hash(tuple)` of CPython 3.13 (`tuplehash` of `Objects/tupleobject.c`, the xxHash
+/// scheme) over the hashes of the items.
+#[must_use]
+pub fn tuple_hash(lanes: &[i64]) -> i64 {
+    const PRIME_1: u64 = 11_400_714_785_074_694_791;
+    const PRIME_2: u64 = 14_029_467_366_897_019_727;
+    const PRIME_5: u64 = 2_870_177_450_012_600_261;
+    let mut acc = PRIME_5;
+    for &lane in lanes {
+        acc = acc.wrapping_add(lane.cast_unsigned().wrapping_mul(PRIME_2));
+        acc = acc.rotate_left(31);
+        acc = acc.wrapping_mul(PRIME_1);
+    }
+    acc = acc.wrapping_add((lanes.len() as u64) ^ (PRIME_5 ^ 3_527_539));
+    if acc == u64::MAX {
+        return 1_546_275_796;
+    }
+    acc.cast_signed()
+}
+
 #[cfg(test)]
 mod tests {
     use super::str_hash;
