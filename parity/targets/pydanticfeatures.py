@@ -635,6 +635,39 @@ class FloatDefaults(BaseModel):
         return 3
 
 
+class DepthInner(BaseModel):
+    """A value by inference and an int by its own serializer."""
+
+    a: Any = None
+    n: int = 0
+
+
+class DepthLeaf(BaseModel):
+    """Only typed fields: nothing below the model is guarded."""
+
+    n: int = 0
+
+
+class DepthOnce(BaseModel):
+    """A model referenced once: the schema inlines it, unguarded."""
+
+    i: DepthInner = Field(default_factory=DepthInner)
+
+
+class DepthTwice(BaseModel):
+    """A model referenced twice: the schema keeps it as a definition, guarded."""
+
+    i: DepthInner = Field(default_factory=DepthInner)
+    j: Optional[DepthInner] = None
+
+
+class DepthTop(BaseModel):
+    """Values by inference, directly and as items of a typed list."""
+
+    a: Any = None
+    l: list[Any] = Field(default_factory=list)
+
+
 MODELS: dict[str, type[BaseModel]] = {
     model.__name__: model
     for model in (
@@ -645,7 +678,7 @@ MODELS: dict[str, type[BaseModel]] = {
         UnionModels, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
         AliasesByName, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, Frozen, Assigned,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
-        FloatDefaults,
+        FloatDefaults, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
     )
 }  # fmt: skip
 
@@ -696,6 +729,94 @@ def dump(model: str, data: Any, options: dict[str, Any]) -> dict[str, Any]:
     python = instance.model_dump(**keywords)
     keywords.pop("mode", None)
     return {"python": encode(python), "json": instance.model_dump_json(indent=indent, **keywords)}
+
+
+def _nest(levels: int, leaf: Any, container: str) -> Any:
+    """Return ``leaf`` inside ``levels`` lists (``container`` ``list``) or dicts ``{"k": ...}``."""
+    value = leaf
+    for _ in range(levels):
+        value = [value] if container == "list" else {"k": value}
+    return value
+
+
+def _shape(value: Any) -> str:
+    """Return the nesting of a dump as tokens, runs of more than three as ``token*count``.
+
+    A list of one item is ``[``, a model ``<Class>`` (then its fields), a dict ``{key`` and
+    its other entries ``,name=repr`` (``key`` holds the first list, dict or model), the
+    innermost value its ``repr``.
+    """
+    tokens: list[str] = []
+    while True:
+        if isinstance(value, list) and len(value) == 1:
+            tokens.append("[")
+            value = value[0]
+        elif isinstance(value, BaseModel):
+            tokens.append(f"<{type(value).__name__}>")
+            value = dict(value.__dict__)
+        elif isinstance(value, dict):
+            keys = [k for k, v in value.items() if isinstance(v, (list, dict, BaseModel))]
+            key = keys[0] if keys else ""
+            rest = "".join(f",{k}={v!r}" for k, v in value.items() if k != key)
+            tokens.append(f"{{{key}{rest}")
+            if not key:
+                break
+            value = value[key]
+        else:
+            tokens.append(repr(value))
+            break
+    return _runs(tokens)
+
+
+def _runs(tokens: list[str]) -> str:
+    """Join ``tokens`` with spaces, a run of more than three equal ones as ``token*count``."""
+    out: list[str] = []
+    index = 0
+    while index < len(tokens):
+        end = index
+        while end < len(tokens) and tokens[end] == tokens[index]:
+            end += 1
+        count = end - index
+        out.append(f"{tokens[index]}*{count}" if count > 3 else " ".join(tokens[index:end]))
+        index = end
+    return " ".join(out)
+
+
+def _squeeze(text: str) -> str:
+    """Return ``text`` with every run of more than three of one character as ``char*count``."""
+    out: list[str] = []
+    index = 0
+    while index < len(text):
+        end = index
+        while end < len(text) and text[end] == text[index]:
+            end += 1
+        count = end - index
+        out.append(f"{text[index]}*{count}" if count > 3 else text[index:end])
+        index = end
+    return "".join(out)
+
+
+def nested_dump(model: str, field: str, levels: int, leaf: Any, container: str, mode: str) -> str:
+    """Dump a model with ``leaf`` nested ``levels`` deep in ``field`` (``a``, ``l`` or ``i.a``).
+
+    ``mode`` is ``python`` or ``json`` (``model_dump``, as :func:`_shape`) or ``serde``
+    (``model_dump_json``, as :func:`_squeeze`).
+    """
+    value = _nest(levels, decode(leaf, ENUMS, MODELS), container)
+    data = {"i": {"a": value}} if field == "i.a" else {field: value}
+    instance = MODELS[model].model_validate(data)
+    if mode == "serde":
+        return _squeeze(instance.model_dump_json())
+    return _shape(instance.model_dump(mode=mode))
+
+
+def deep_error(levels: int) -> dict[str, str]:
+    """Return ``json()`` and ``str()`` of the error of ``IntField(x=...)`` nested ``levels`` deep."""
+    try:
+        MODELS["IntField"].model_validate({"x": _nest(levels, 0, "list")})
+    except ValidationError as error:
+        return {"json": _squeeze(error.json()), "str": _squeeze(str(error))}
+    raise AssertionError("IntField took a list")
 
 
 def construct(model: str, values: dict[str, Any]) -> dict[str, Any]:
@@ -1199,6 +1320,43 @@ def record() -> list[Case]:
         dumps.call(f"EnumValues {option!r}", "EnumValues", {"color": "green"}, option)
         dumps.call(f"Numbers {option!r}", "Numbers", encode([3, 4]), option)
     cases.append(dumps)
+
+    depth = Case(
+        "pydantic/features/depth/nested_dump",
+        nested_dump,
+        "The recursion guard of the dumps at its limit of 255: inferred values and shared "
+        "models count, typed serializers and inlined models do not; model_dump returns an "
+        "inferred value past it as it is.",
+    )
+    inner, leaf, twice = (encode(m()) for m in (DepthInner, DepthLeaf, DepthTwice))
+    for label, model, field, leaf_value, container, levels in (
+        ("int", "DepthTop", "a", 0, "list", (254, 255)),
+        ("[]", "DepthTop", "a", encode([]), "list", (255, 256)),
+        ("dict", "DepthTop", "a", 0, "dict", (254, 255)),
+        ("list[Any]", "DepthTop", "l", 0, "list", (255, 256)),
+        ("once", "DepthOnce", "i.a", 0, "list", (254, 255)),
+        ("twice", "DepthTwice", "i.a", 0, "list", (253, 254)),
+        ("DepthInner", "DepthTop", "a", inner, "list", (253, 254, 300)),
+        ("DepthLeaf", "DepthTop", "a", leaf, "list", (254, 255)),
+        ("DepthTwice", "DepthTop", "a", twice, "list", (253, 254)),
+        ("enum", "DepthTop", "a", encode(Color.GREEN), "list", (253, 254)),
+    ):
+        for count in levels:
+            for mode in ("python", "json", "serde"):
+                depth.call(
+                    f"{model} {field} {label} {container}*{count} {mode}",
+                    model, field, count, leaf_value, container, mode,
+                )  # fmt: skip
+    cases.append(depth)
+
+    deep_errors = Case(
+        "pydantic/features/depth/deep_error",
+        deep_error,
+        "ValidationError.json() writes an input past the depth limit as '...'.",
+    )
+    for count in (254, 255, 256, 300):
+        deep_errors.call(f"IntField x=list*{count}", count)
+    cases.append(deep_errors)
 
     constructed = Case(
         "pydantic/features/construct",

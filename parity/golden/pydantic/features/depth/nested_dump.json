@@ -1,0 +1,1118 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/depth/nested_dump",
+ "function": "parity.targets.pydanticfeatures:nested_dump",
+ "description": "The recursion guard of the dumps at its limit of 255: inferred values and shared models count, typed serializers and inlined models do not; model_dump returns an inferred value past it as it is.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "DepthTop a int list*254 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": 0,
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{a,l=[] [*254 0"
+  },
+  {
+   "label": "DepthTop a int list*254 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": 0,
+    "container": "list",
+    "mode": "json"
+   },
+   "result": "{a,l=[] [*254 0"
+  },
+  {
+   "label": "DepthTop a int list*254 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": 0,
+    "container": "list",
+    "mode": "serde"
+   },
+   "result": "{\"a\":[*2540]*254,\"l\":[]}"
+  },
+  {
+   "label": "DepthTop a int list*255 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 255,
+    "leaf": 0,
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{a,l=[] [*255 0"
+  },
+  {
+   "label": "DepthTop a int list*255 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 255,
+    "leaf": 0,
+    "container": "list",
+    "mode": "json"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a int list*255 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 255,
+    "leaf": 0,
+    "container": "list",
+    "mode": "serde"
+   },
+   "raises": {
+    "type": "PydanticSerializationError",
+    "message": "Error serializing to JSON: ValueError: Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a [] list*255 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 255,
+    "leaf": ["list"],
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{a,l=[] [*255 []"
+  },
+  {
+   "label": "DepthTop a [] list*255 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 255,
+    "leaf": ["list"],
+    "container": "list",
+    "mode": "json"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a [] list*255 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 255,
+    "leaf": ["list"],
+    "container": "list",
+    "mode": "serde"
+   },
+   "raises": {
+    "type": "PydanticSerializationError",
+    "message": "Error serializing to JSON: ValueError: Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a [] list*256 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 256,
+    "leaf": ["list"],
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{a,l=[] [*256 []"
+  },
+  {
+   "label": "DepthTop a [] list*256 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 256,
+    "leaf": ["list"],
+    "container": "list",
+    "mode": "json"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a [] list*256 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 256,
+    "leaf": ["list"],
+    "container": "list",
+    "mode": "serde"
+   },
+   "raises": {
+    "type": "PydanticSerializationError",
+    "message": "Error serializing to JSON: ValueError: Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a dict dict*254 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": 0,
+    "container": "dict",
+    "mode": "python"
+   },
+   "result": "{a,l=[] {k*253 {,k=0"
+  },
+  {
+   "label": "DepthTop a dict dict*254 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": 0,
+    "container": "dict",
+    "mode": "json"
+   },
+   "result": "{a,l=[] {k*253 {,k=0"
+  },
+  {
+   "label": "DepthTop a dict dict*254 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": 0,
+    "container": "dict",
+    "mode": "serde"
+   },
+   "result": "{\"a\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":{\"k\":0}*254,\"l\":[]}"
+  },
+  {
+   "label": "DepthTop a dict dict*255 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 255,
+    "leaf": 0,
+    "container": "dict",
+    "mode": "python"
+   },
+   "result": "{a,l=[] {k*254 {,k=0"
+  },
+  {
+   "label": "DepthTop a dict dict*255 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 255,
+    "leaf": 0,
+    "container": "dict",
+    "mode": "json"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a dict dict*255 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 255,
+    "leaf": 0,
+    "container": "dict",
+    "mode": "serde"
+   },
+   "raises": {
+    "type": "PydanticSerializationError",
+    "message": "Error serializing to JSON: ValueError: Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop l list[Any] list*255 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "l",
+    "levels": 255,
+    "leaf": 0,
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{l,a=None [*255 0"
+  },
+  {
+   "label": "DepthTop l list[Any] list*255 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "l",
+    "levels": 255,
+    "leaf": 0,
+    "container": "list",
+    "mode": "json"
+   },
+   "result": "{l,a=None [*255 0"
+  },
+  {
+   "label": "DepthTop l list[Any] list*255 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "l",
+    "levels": 255,
+    "leaf": 0,
+    "container": "list",
+    "mode": "serde"
+   },
+   "result": "{\"a\":null,\"l\":[*2550]*255}"
+  },
+  {
+   "label": "DepthTop l list[Any] list*256 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "l",
+    "levels": 256,
+    "leaf": 0,
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{l,a=None [*256 0"
+  },
+  {
+   "label": "DepthTop l list[Any] list*256 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "l",
+    "levels": 256,
+    "leaf": 0,
+    "container": "list",
+    "mode": "json"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop l list[Any] list*256 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "l",
+    "levels": 256,
+    "leaf": 0,
+    "container": "list",
+    "mode": "serde"
+   },
+   "raises": {
+    "type": "PydanticSerializationError",
+    "message": "Error serializing to JSON: ValueError: Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthOnce i.a once list*254 python",
+   "args": {
+    "model": "DepthOnce",
+    "field": "i.a",
+    "levels": 254,
+    "leaf": 0,
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{i {a,n=0 [*254 0"
+  },
+  {
+   "label": "DepthOnce i.a once list*254 json",
+   "args": {
+    "model": "DepthOnce",
+    "field": "i.a",
+    "levels": 254,
+    "leaf": 0,
+    "container": "list",
+    "mode": "json"
+   },
+   "result": "{i {a,n=0 [*254 0"
+  },
+  {
+   "label": "DepthOnce i.a once list*254 serde",
+   "args": {
+    "model": "DepthOnce",
+    "field": "i.a",
+    "levels": 254,
+    "leaf": 0,
+    "container": "list",
+    "mode": "serde"
+   },
+   "result": "{\"i\":{\"a\":[*2540]*254,\"n\":0}}"
+  },
+  {
+   "label": "DepthOnce i.a once list*255 python",
+   "args": {
+    "model": "DepthOnce",
+    "field": "i.a",
+    "levels": 255,
+    "leaf": 0,
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{i {a,n=0 [*255 0"
+  },
+  {
+   "label": "DepthOnce i.a once list*255 json",
+   "args": {
+    "model": "DepthOnce",
+    "field": "i.a",
+    "levels": 255,
+    "leaf": 0,
+    "container": "list",
+    "mode": "json"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthOnce i.a once list*255 serde",
+   "args": {
+    "model": "DepthOnce",
+    "field": "i.a",
+    "levels": 255,
+    "leaf": 0,
+    "container": "list",
+    "mode": "serde"
+   },
+   "raises": {
+    "type": "PydanticSerializationError",
+    "message": "Error serializing to JSON: ValueError: Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTwice i.a twice list*253 python",
+   "args": {
+    "model": "DepthTwice",
+    "field": "i.a",
+    "levels": 253,
+    "leaf": 0,
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{i,j=None {a,n=0 [*253 0"
+  },
+  {
+   "label": "DepthTwice i.a twice list*253 json",
+   "args": {
+    "model": "DepthTwice",
+    "field": "i.a",
+    "levels": 253,
+    "leaf": 0,
+    "container": "list",
+    "mode": "json"
+   },
+   "result": "{i,j=None {a,n=0 [*253 0"
+  },
+  {
+   "label": "DepthTwice i.a twice list*253 serde",
+   "args": {
+    "model": "DepthTwice",
+    "field": "i.a",
+    "levels": 253,
+    "leaf": 0,
+    "container": "list",
+    "mode": "serde"
+   },
+   "result": "{\"i\":{\"a\":[*2530]*253,\"n\":0},\"j\":null}"
+  },
+  {
+   "label": "DepthTwice i.a twice list*254 python",
+   "args": {
+    "model": "DepthTwice",
+    "field": "i.a",
+    "levels": 254,
+    "leaf": 0,
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{i,j=None {a,n=0 [*254 0"
+  },
+  {
+   "label": "DepthTwice i.a twice list*254 json",
+   "args": {
+    "model": "DepthTwice",
+    "field": "i.a",
+    "levels": 254,
+    "leaf": 0,
+    "container": "list",
+    "mode": "json"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTwice i.a twice list*254 serde",
+   "args": {
+    "model": "DepthTwice",
+    "field": "i.a",
+    "levels": 254,
+    "leaf": 0,
+    "container": "list",
+    "mode": "serde"
+   },
+   "raises": {
+    "type": "PydanticSerializationError",
+    "message": "Error serializing to JSON: ValueError: Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a DepthInner list*253 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 253,
+    "leaf": [
+     "model",
+     "DepthInner",
+     {
+      "a": null,
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{a,l=[] [*253 {,a=None,n=0"
+  },
+  {
+   "label": "DepthTop a DepthInner list*253 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 253,
+    "leaf": [
+     "model",
+     "DepthInner",
+     {
+      "a": null,
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "json"
+   },
+   "result": "{a,l=[] [*253 {,a=None,n=0"
+  },
+  {
+   "label": "DepthTop a DepthInner list*253 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 253,
+    "leaf": [
+     "model",
+     "DepthInner",
+     {
+      "a": null,
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "serde"
+   },
+   "result": "{\"a\":[*253{\"a\":null,\"n\":0}]*253,\"l\":[]}"
+  },
+  {
+   "label": "DepthTop a DepthInner list*254 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": [
+     "model",
+     "DepthInner",
+     {
+      "a": null,
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{a,l=[] [*254 {,a=None,n=0"
+  },
+  {
+   "label": "DepthTop a DepthInner list*254 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": [
+     "model",
+     "DepthInner",
+     {
+      "a": null,
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "json"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a DepthInner list*254 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": [
+     "model",
+     "DepthInner",
+     {
+      "a": null,
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "serde"
+   },
+   "raises": {
+    "type": "PydanticSerializationError",
+    "message": "Error serializing to JSON: ValueError: Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a DepthInner list*300 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 300,
+    "leaf": [
+     "model",
+     "DepthInner",
+     {
+      "a": null,
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{a,l=[] [*300 <DepthInner> {,a=None,n=0"
+  },
+  {
+   "label": "DepthTop a DepthInner list*300 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 300,
+    "leaf": [
+     "model",
+     "DepthInner",
+     {
+      "a": null,
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "json"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a DepthInner list*300 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 300,
+    "leaf": [
+     "model",
+     "DepthInner",
+     {
+      "a": null,
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "serde"
+   },
+   "raises": {
+    "type": "PydanticSerializationError",
+    "message": "Error serializing to JSON: ValueError: Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a DepthLeaf list*254 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": [
+     "model",
+     "DepthLeaf",
+     {
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{a,l=[] [*254 {,n=0"
+  },
+  {
+   "label": "DepthTop a DepthLeaf list*254 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": [
+     "model",
+     "DepthLeaf",
+     {
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "json"
+   },
+   "result": "{a,l=[] [*254 {,n=0"
+  },
+  {
+   "label": "DepthTop a DepthLeaf list*254 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": [
+     "model",
+     "DepthLeaf",
+     {
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "serde"
+   },
+   "result": "{\"a\":[*254{\"n\":0}]*254,\"l\":[]}"
+  },
+  {
+   "label": "DepthTop a DepthLeaf list*255 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 255,
+    "leaf": [
+     "model",
+     "DepthLeaf",
+     {
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{a,l=[] [*255 <DepthLeaf> {,n=0"
+  },
+  {
+   "label": "DepthTop a DepthLeaf list*255 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 255,
+    "leaf": [
+     "model",
+     "DepthLeaf",
+     {
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "json"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a DepthLeaf list*255 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 255,
+    "leaf": [
+     "model",
+     "DepthLeaf",
+     {
+      "n": 0
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "serde"
+   },
+   "raises": {
+    "type": "PydanticSerializationError",
+    "message": "Error serializing to JSON: ValueError: Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a DepthTwice list*253 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 253,
+    "leaf": [
+     "model",
+     "DepthTwice",
+     {
+      "i": [
+       "model",
+       "DepthInner",
+       {
+        "a": null,
+        "n": 0
+       },
+       [],
+       null
+      ],
+      "j": null
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{a,l=[] [*253 {i,j=None {,a=None,n=0"
+  },
+  {
+   "label": "DepthTop a DepthTwice list*253 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 253,
+    "leaf": [
+     "model",
+     "DepthTwice",
+     {
+      "i": [
+       "model",
+       "DepthInner",
+       {
+        "a": null,
+        "n": 0
+       },
+       [],
+       null
+      ],
+      "j": null
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "json"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a DepthTwice list*253 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 253,
+    "leaf": [
+     "model",
+     "DepthTwice",
+     {
+      "i": [
+       "model",
+       "DepthInner",
+       {
+        "a": null,
+        "n": 0
+       },
+       [],
+       null
+      ],
+      "j": null
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "serde"
+   },
+   "raises": {
+    "type": "PydanticSerializationError",
+    "message": "Error serializing to JSON: ValueError: Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a DepthTwice list*254 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": [
+     "model",
+     "DepthTwice",
+     {
+      "i": [
+       "model",
+       "DepthInner",
+       {
+        "a": null,
+        "n": 0
+       },
+       [],
+       null
+      ],
+      "j": null
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "python"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a DepthTwice list*254 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": [
+     "model",
+     "DepthTwice",
+     {
+      "i": [
+       "model",
+       "DepthInner",
+       {
+        "a": null,
+        "n": 0
+       },
+       [],
+       null
+      ],
+      "j": null
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "json"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a DepthTwice list*254 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": [
+     "model",
+     "DepthTwice",
+     {
+      "i": [
+       "model",
+       "DepthInner",
+       {
+        "a": null,
+        "n": 0
+       },
+       [],
+       null
+      ],
+      "j": null
+     },
+     [],
+     null
+    ],
+    "container": "list",
+    "mode": "serde"
+   },
+   "raises": {
+    "type": "PydanticSerializationError",
+    "message": "Error serializing to JSON: ValueError: Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a enum list*253 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 253,
+    "leaf": ["enum", "Color", "GREEN"],
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{a,l=[] [*253 <Color.GREEN: 'green'>"
+  },
+  {
+   "label": "DepthTop a enum list*253 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 253,
+    "leaf": ["enum", "Color", "GREEN"],
+    "container": "list",
+    "mode": "json"
+   },
+   "result": "{a,l=[] [*253 'green'"
+  },
+  {
+   "label": "DepthTop a enum list*253 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 253,
+    "leaf": ["enum", "Color", "GREEN"],
+    "container": "list",
+    "mode": "serde"
+   },
+   "result": "{\"a\":[*253\"green\"]*253,\"l\":[]}"
+  },
+  {
+   "label": "DepthTop a enum list*254 python",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": ["enum", "Color", "GREEN"],
+    "container": "list",
+    "mode": "python"
+   },
+   "result": "{a,l=[] [*254 <Color.GREEN: 'green'>"
+  },
+  {
+   "label": "DepthTop a enum list*254 json",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": ["enum", "Color", "GREEN"],
+    "container": "list",
+    "mode": "json"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum serialization depth exceeded"
+   }
+  },
+  {
+   "label": "DepthTop a enum list*254 serde",
+   "args": {
+    "model": "DepthTop",
+    "field": "a",
+    "levels": 254,
+    "leaf": ["enum", "Color", "GREEN"],
+    "container": "list",
+    "mode": "serde"
+   },
+   "raises": {
+    "type": "PydanticSerializationError",
+    "message": "Error serializing to JSON: ValueError: Maximum serialization depth exceeded"
+   }
+  }
+ ]
+}

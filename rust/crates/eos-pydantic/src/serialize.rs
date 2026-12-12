@@ -6,11 +6,17 @@
 //! the typed serializers for the values validation produces. The one exception is followed
 //! through the field types: an exact `int` (an unvalidated default) where the type says
 //! `float` is written as a float in JSON (`FloatSerializer`, see [`typed_floats`]).
+//!
+//! The recursion guard of pydantic-core (`RecursionState`, 255 on Linux) is followed as
+//! well, see [`Guard`]: it counts the values dumped by inference and the models the schema
+//! keeps as definitions, not the values of typed serializers. Past it the JSON dumps raise
+//! "Maximum serialization depth exceeded", `model_dump` returns an inferred value as it is,
+//! and `ValidationError.json()` writes `"..."`.
 
 use std::sync::Arc;
 
 use crate::json::{JsonOut, NanMode, write_json};
-use crate::schema::{Default, Type};
+use crate::schema::{Default, ModelClass, Type};
 use crate::value::{Dict, Int, ModelInstance, Value, py_eq, py_set};
 
 /// The keywords of `model_dump` and `model_dump_json`.
@@ -60,31 +66,52 @@ impl eos_numeric::PyException for SerializationError {
 }
 
 /// `instance.model_dump(...)` in mode `python`.
-#[must_use]
-pub fn model_dump(instance: &Value, options: &DumpOptions) -> Value {
+///
+/// # Errors
+///
+/// `ValueError` "Maximum serialization depth exceeded" of a model the schema keeps as a
+/// definition at the depth limit.
+pub fn model_dump(instance: &Value, options: &DumpOptions) -> Result<Value, SerializationError> {
+    let (slot, shared) = top(instance);
     to_python(
         instance,
         options.include.as_ref(),
         options.exclude.as_ref(),
         options,
+        slot.as_ref(),
+        Guard::new(&shared),
     )
+}
+
+/// The slot of a dumped instance (its own class) and the models its schema shares.
+fn top(instance: &Value) -> (Option<Type>, Vec<Arc<ModelClass>>) {
+    match instance {
+        Value::Model(model) => (
+            Some(Type::Model(model.class.clone())),
+            shared_models(&model.class),
+        ),
+        _ => (None, Vec::new()),
+    }
 }
 
 /// `instance.model_dump(mode="json", ...)`: the JSON value as Python objects.
 ///
 /// # Errors
 ///
-/// Bytes that are not UTF-8.
+/// Bytes that are not UTF-8; `ValueError` "Maximum serialization depth exceeded".
 pub fn model_dump_json_mode(
     instance: &Value,
     options: &DumpOptions,
 ) -> Result<Value, SerializationError> {
+    let (slot, shared) = top(instance);
     let json = to_json(
         instance,
         options.include.as_ref(),
         options.exclude.as_ref(),
         options,
         FloatMode::PythonJson,
+        slot.as_ref(),
+        Guard::new(&shared),
     )?;
     Ok(json_to_python(json))
 }
@@ -93,18 +120,21 @@ pub fn model_dump_json_mode(
 ///
 /// # Errors
 ///
-/// Bytes that are not UTF-8.
+/// Bytes that are not UTF-8; "Maximum serialization depth exceeded".
 pub fn model_dump_json(
     instance: &Value,
     options: &DumpOptions,
     indent: Option<usize>,
 ) -> Result<String, SerializationError> {
+    let (slot, shared) = top(instance);
     let json = to_json(
         instance,
         options.include.as_ref(),
         options.exclude.as_ref(),
         options,
         FloatMode::Serde,
+        slot.as_ref(),
+        Guard::new(&shared),
     )?;
     Ok(write_json(&json, indent, NanMode::Null))
 }
@@ -125,6 +155,190 @@ fn json_to_python(json: JsonOut) -> Value {
                 .collect(),
         )),
     }
+}
+
+// --------------------------------------------------------------------------------------
+// The recursion guard
+// --------------------------------------------------------------------------------------
+
+/// `RECURSION_GUARD_LIMIT` of pydantic-core on Linux: a guarded value at this depth fails.
+const DEPTH_LIMIT: usize = 255;
+
+/// The recursion guard of one dump (`RecursionState`): the number of guarded values above
+/// the current one, and the models the schema of the serializer in use keeps as
+/// definitions. Inference guards every value (`infer.rs`, a leaf only checks the depth); a
+/// model the schema references more than once is guarded too (`DefinitionRefSerializer`);
+/// the other typed serializers are not.
+#[derive(Clone, Copy)]
+struct Guard<'a> {
+    depth: usize,
+    shared: &'a [Arc<ModelClass>],
+}
+
+impl<'a> Guard<'a> {
+    fn new(shared: &'a [Arc<ModelClass>]) -> Self {
+        Guard { depth: 0, shared }
+    }
+
+    /// The guard below a guarded value, or which guard fails at the limit.
+    fn enter(self, take: &Take<'_>) -> Result<Self, Exceeded> {
+        match take {
+            Take::Typed(_) => Ok(self),
+            Take::Shared(_) | Take::Inferred if self.depth < DEPTH_LIMIT => Ok(Guard {
+                depth: self.depth + 1,
+                ..self
+            }),
+            Take::Shared(_) => Err(Exceeded::Shared),
+            Take::Inferred => Err(Exceeded::Inferred),
+        }
+    }
+}
+
+/// Which guard failed at the depth limit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Exceeded {
+    /// Inference's: `model_dump` returns the value as it is, `ValidationError.json()`
+    /// writes `"..."`.
+    Inferred,
+    /// The guard of a shared model: it raises in every mode.
+    Shared,
+}
+
+/// "Maximum serialization depth exceeded" as each dump raises it.
+fn depth_error(mode: Option<FloatMode>) -> SerializationError {
+    let message = "Maximum serialization depth exceeded";
+    match mode {
+        Some(FloatMode::Serde) => SerializationError {
+            class: "PydanticSerializationError",
+            message: format!("Error serializing to JSON: ValueError: {message}"),
+        },
+        None | Some(FloatMode::PythonJson) => SerializationError {
+            class: "ValueError",
+            message: message.into(),
+        },
+    }
+}
+
+/// How the serializer of a slot takes a value.
+enum Take<'t> {
+    /// The serializer of this type, unguarded.
+    Typed(&'t Type),
+    /// A model the schema keeps as a definition: guarded.
+    Shared(&'t Type),
+    /// Inference: guarded.
+    Inferred,
+}
+
+impl<'t> Take<'t> {
+    /// The type of the serializer, `None` for inference.
+    fn annotation(&self) -> Option<&'t Type> {
+        match self {
+            Take::Typed(annotation) | Take::Shared(annotation) => Some(annotation),
+            Take::Inferred => None,
+        }
+    }
+}
+
+/// The serializer of `slot` (`None`: inference) for `value`: an `Optional` and an
+/// `Annotated` pass to their type, a union to its choice (as [`typed_floats`] picks it), and
+/// a value the type does not take falls back to inference.
+fn take<'t>(value: &Value, slot: Option<&'t Type>, shared: &[Arc<ModelClass>]) -> Take<'t> {
+    let Some(annotation) = slot else {
+        return Take::Inferred;
+    };
+    match (annotation, value) {
+        (Type::Any, _) => Take::Inferred,
+        (Type::Annotated(inner, _), _) => take(value, Some(inner), shared),
+        (Type::Optional(_), Value::None) => Take::Typed(annotation),
+        (Type::Optional(inner), _) => take(value, Some(inner), shared),
+        (Type::Union(choices), _) => match union_choice(value, choices) {
+            Some(choice) => take(value, Some(choice), shared),
+            None => Take::Inferred,
+        },
+        (Type::Model(class), Value::Model(model)) if Arc::ptr_eq(&model.class, class) => {
+            if shared.iter().any(|s| Arc::ptr_eq(s, class)) {
+                Take::Shared(annotation)
+            } else {
+                Take::Typed(annotation)
+            }
+        }
+        (Type::Literal(values), _) if values.iter().any(|v| py_eq(v, value)) => {
+            Take::Typed(annotation)
+        }
+        (Type::Enum(class), Value::Enum(member)) if Arc::ptr_eq(&member.class, class) => {
+            Take::Typed(annotation)
+        }
+        (Type::None, Value::None)
+        | (Type::Bool | Type::StrictBool, Value::Bool(_))
+        | (Type::Int, Value::Int(_))
+        | (Type::Float, Value::Float(_) | Value::Int(_) | Value::Bool(_))
+        | (Type::Str, Value::Str(_))
+        | (Type::Bytes, Value::Bytes(_))
+        | (Type::List(_), Value::List(_))
+        | (Type::TupleOf(_) | Type::Tuple(_), Value::Tuple(_))
+        | (Type::Set(_), Value::Set(_))
+        | (Type::Dict(..), Value::Dict(_))
+        | (Type::Ext(_), Value::Ext(_)) => Take::Typed(annotation),
+        _ => Take::Inferred,
+    }
+}
+
+/// The slot of the item at `index` of a container a typed serializer takes.
+fn item_slot(annotation: Option<&Type>, index: usize) -> Option<&Type> {
+    match annotation? {
+        Type::List(inner) | Type::TupleOf(inner) | Type::Set(inner) | Type::Dict(_, inner) => {
+            Some(inner)
+        }
+        Type::Tuple(types) => types.get(index),
+        _ => None,
+    }
+}
+
+/// The models the schema of `class` keeps as definitions: those it references more than
+/// once, counting the references inside a model's schema once (`schema_gather.rs`), with
+/// the return types of computed fields.
+fn shared_models(class: &Arc<ModelClass>) -> Vec<Arc<ModelClass>> {
+    fn visit_class(class: &ModelClass, seen: &mut Vec<(Arc<ModelClass>, usize)>) {
+        for field in &class.fields {
+            visit(&field.annotation, seen);
+        }
+        for computed in &class.computed {
+            visit(&computed.return_type, seen);
+        }
+    }
+    fn visit(annotation: &Type, seen: &mut Vec<(Arc<ModelClass>, usize)>) {
+        match annotation {
+            Type::Model(class) => {
+                if let Some(entry) = seen.iter_mut().find(|(c, _)| Arc::ptr_eq(c, class)) {
+                    entry.1 += 1;
+                } else {
+                    seen.push((class.clone(), 1));
+                    visit_class(class, seen);
+                }
+            }
+            Type::Optional(inner)
+            | Type::List(inner)
+            | Type::TupleOf(inner)
+            | Type::Set(inner)
+            | Type::Annotated(inner, _) => visit(inner, seen),
+            Type::Union(types) | Type::Tuple(types) => {
+                for inner in types {
+                    visit(inner, seen);
+                }
+            }
+            Type::Dict(key, inner) => {
+                visit(key, seen);
+                visit(inner, seen);
+            }
+            _ => {}
+        }
+    }
+    let mut seen = Vec::new();
+    visit_class(class, &mut seen);
+    seen.into_iter()
+        .filter(|(_, count)| *count > 1)
+        .map(|(class, _)| class)
+        .collect()
 }
 
 // --------------------------------------------------------------------------------------
@@ -257,6 +471,26 @@ fn serializes(value: &Value, annotation: &Type, lax: bool) -> bool {
     }
 }
 
+/// The choice of a union that serializes `value`: the first that takes it exactly
+/// (`SerCheck::Strict`), else, only where a choice asks for it (`retry_with_lax_check`: a
+/// model, or a union holding one), the first that takes it at all (`SerCheck::Lax`).
+fn union_choice<'t>(value: &Value, choices: &'t [Type]) -> Option<&'t Type> {
+    choices
+        .iter()
+        .find(|choice| serializes(value, choice, false))
+        .or_else(|| {
+            choices
+                .iter()
+                .any(retries_lax)
+                .then(|| {
+                    choices
+                        .iter()
+                        .find(|choice| serializes(value, choice, true))
+                })
+                .flatten()
+        })
+}
+
 /// Which output of pydantic-core a JSON dump stands for: `model_dump_json` (serde) or
 /// `model_dump(mode="json")` (`to_python` in JSON mode). Their float serializers differ.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -290,28 +524,10 @@ fn typed_floats(
             .collect()
     };
     Ok(match (annotation, value) {
-        (Type::Union(choices), _) => {
-            // The lax pass runs only where a choice asks for it (`retry_with_lax_check`: a
-            // model, or a union holding one).
-            let choice = choices
-                .iter()
-                .find(|choice| serializes(value, choice, false))
-                .or_else(|| {
-                    choices
-                        .iter()
-                        .any(retries_lax)
-                        .then(|| {
-                            choices
-                                .iter()
-                                .find(|choice| serializes(value, choice, true))
-                        })
-                        .flatten()
-                });
-            match choice {
-                Some(choice) => typed_floats(value, choice, mode)?,
-                None => value.clone(),
-            }
-        }
+        (Type::Union(choices), _) => match union_choice(value, choices) {
+            Some(choice) => typed_floats(value, choice, mode)?,
+            None => value.clone(),
+        },
         (Type::Float, Value::Int(int)) => match (int.to_f64(), mode) {
             (Some(float), _) => Value::Float(float),
             (None, FloatMode::Serde) => value.clone(),
@@ -474,48 +690,71 @@ fn to_python(
     include: Option<&Value>,
     exclude: Option<&Value>,
     options: &DumpOptions,
-) -> Value {
-    let items = |items: &[Value]| -> Vec<Value> {
-        items
-            .iter()
-            .enumerate()
-            .filter_map(|(index, item)| {
-                let key = Value::Int(Int::Small(i64::try_from(index).unwrap_or(i64::MAX)));
-                let (next_include, next_exclude) = key_filter(&key, include, exclude)?;
-                Some(to_python(
+    slot: Option<&Type>,
+    guard: Guard<'_>,
+) -> Result<Value, SerializationError> {
+    let take = take(value, slot, guard.shared);
+    let inner = match guard.enter(&take) {
+        Ok(inner) => inner,
+        // Inference in mode python returns the value as it is (`infer_to_python_known`).
+        Err(Exceeded::Inferred) => return Ok(value.clone()),
+        Err(Exceeded::Shared) => return Err(depth_error(None)),
+    };
+    let annotation = take.annotation();
+    let items = |items: &[Value]| -> Result<Vec<Value>, SerializationError> {
+        let mut output = Vec::with_capacity(items.len());
+        for (index, item) in items.iter().enumerate() {
+            let key = Value::Int(Int::Small(i64::try_from(index).unwrap_or(i64::MAX)));
+            if let Some((next_include, next_exclude)) = key_filter(&key, include, exclude) {
+                output.push(to_python(
                     item,
                     next_include.as_ref(),
                     next_exclude.as_ref(),
                     options,
-                ))
-            })
-            .collect()
+                    item_slot(annotation, index),
+                    inner,
+                )?);
+            }
+        }
+        Ok(output)
     };
-    match value {
+    Ok(match value {
         Value::Model(model) => {
+            // Inference dumps a model with the serializer of its own class.
+            let own;
+            let inner = if annotation.is_some() {
+                inner
+            } else {
+                own = shared_models(&model.class);
+                Guard {
+                    shared: &own,
+                    ..inner
+                }
+            };
             if model.class.root {
                 let root = model.dict.first().map_or(Value::None, |(_, v)| v.clone());
-                return to_python(&root, include, exclude, options);
+                let root_slot = model.class.fields.first().map(|f| &f.annotation);
+                return to_python(&root, include, exclude, options, root_slot, inner);
             }
             let nested_options = nested(options);
             let mut dict = Dict::new();
             for entry in model_entries(model, include, exclude, options) {
-                dict.insert(
-                    Value::Str(entry.key),
-                    to_python(
-                        &entry.value,
-                        entry.include.as_ref(),
-                        entry.exclude.as_ref(),
-                        &nested_options,
-                    ),
-                );
+                let dumped = to_python(
+                    &entry.value,
+                    entry.include.as_ref(),
+                    entry.exclude.as_ref(),
+                    &nested_options,
+                    entry.annotation.as_ref(),
+                    inner,
+                )?;
+                dict.insert(Value::Str(entry.key), dumped);
             }
             Value::Dict(dict)
         }
-        Value::List(list) => Value::List(items(list)),
-        Value::Tuple(tuple) => Value::Tuple(items(tuple)),
-        Value::Set(set) => Value::Set(py_set(items(set))),
-        Value::FrozenSet(set) => Value::FrozenSet(py_set(items(set))),
+        Value::List(list) => Value::List(items(list)?),
+        Value::Tuple(tuple) => Value::Tuple(items(tuple)?),
+        Value::Set(set) => Value::Set(py_set(items(set)?)),
+        Value::FrozenSet(set) => Value::FrozenSet(py_set(items(set)?)),
         Value::Dict(dict) => {
             let mut output = Dict::new();
             for (key, item) in dict.iter() {
@@ -523,14 +762,21 @@ fn to_python(
                     continue;
                 };
                 output.insert(
-                    to_python(key, None, None, options),
-                    to_python(item, next_include.as_ref(), next_exclude.as_ref(), options),
+                    to_python(key, None, None, options, None, inner)?,
+                    to_python(
+                        item,
+                        next_include.as_ref(),
+                        next_exclude.as_ref(),
+                        options,
+                        item_slot(annotation, 0),
+                        inner,
+                    )?,
                 );
             }
             Value::Dict(output)
         }
         other => other.clone(),
-    }
+    })
 }
 
 // --------------------------------------------------------------------------------------
@@ -547,7 +793,15 @@ pub fn infer_json(value: &Value) -> Result<JsonOut, SerializationError> {
         serialize_unknown: true,
         ..DumpOptions::default()
     };
-    to_json(value, None, None, &options, FloatMode::Serde)
+    to_json(
+        value,
+        None,
+        None,
+        &options,
+        FloatMode::Serde,
+        None,
+        Guard::new(&[]),
+    )
 }
 
 /// `infer_serialize` of a value of an unknown type (`ObType::Unknown`).
@@ -602,7 +856,19 @@ fn to_json(
     exclude: Option<&Value>,
     options: &DumpOptions,
     mode: FloatMode,
+    slot: Option<&Type>,
+    guard: Guard<'_>,
 ) -> Result<JsonOut, SerializationError> {
+    let take = take(value, slot, guard.shared);
+    let inner = match guard.enter(&take) {
+        Ok(inner) => inner,
+        // `on_recursion_error` of `infer_serialize_known`.
+        Err(Exceeded::Inferred) if options.serialize_unknown && mode == FloatMode::Serde => {
+            return Ok(JsonOut::Str("...".into()));
+        }
+        Err(_) => return Err(depth_error(Some(mode))),
+    };
+    let annotation = take.annotation();
     let items = |items: &[Value]| -> Result<JsonOut, SerializationError> {
         let mut output = Vec::with_capacity(items.len());
         for (index, item) in items.iter().enumerate() {
@@ -614,6 +880,8 @@ fn to_json(
                     next_exclude.as_ref(),
                     options,
                     mode,
+                    item_slot(annotation, index),
+                    inner,
                 )?);
             }
         }
@@ -643,20 +911,51 @@ fn to_json(
                         next_exclude.as_ref(),
                         options,
                         mode,
+                        item_slot(annotation, 0),
+                        inner,
                     )?,
                 ));
             }
             JsonOut::Object(output)
         }
-        Value::Enum(member) => to_json(member.value(), include, exclude, options, mode)?,
+        // Inference dumps the value of a member by inference again, one level deeper; the
+        // enum serializer writes it unguarded.
+        Value::Enum(member) => {
+            let member_guard = if annotation.is_some() {
+                Guard::new(guard.shared)
+            } else {
+                inner
+            };
+            to_json(
+                member.value(),
+                include,
+                exclude,
+                options,
+                mode,
+                None,
+                member_guard,
+            )?
+        }
         Value::Model(model) => {
+            // Inference dumps a model with the serializer of its own class.
+            let own;
+            let inner = if annotation.is_some() {
+                inner
+            } else {
+                own = shared_models(&model.class);
+                Guard {
+                    shared: &own,
+                    ..inner
+                }
+            };
             if model.class.root {
                 let root = model.dict.first().map_or(Value::None, |(_, v)| v.clone());
-                let root = match model.class.fields.first() {
-                    Some(field) => typed_floats(&root, &field.annotation, mode)?,
+                let root_slot = model.class.fields.first().map(|f| &f.annotation);
+                let root = match root_slot {
+                    Some(root_type) => typed_floats(&root, root_type, mode)?,
                     None => root,
                 };
-                return to_json(&root, include, exclude, options, mode);
+                return to_json(&root, include, exclude, options, mode, root_slot, inner);
             }
             let nested_options = nested(options);
             let mut output = Vec::new();
@@ -673,6 +972,8 @@ fn to_json(
                         entry.exclude.as_ref(),
                         &nested_options,
                         mode,
+                        entry.annotation.as_ref(),
+                        inner,
                     )?,
                 ));
             }

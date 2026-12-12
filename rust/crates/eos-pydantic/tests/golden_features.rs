@@ -8,6 +8,7 @@ use std::sync::{Arc, OnceLock};
 use common::Registry;
 use eos_parity::Error;
 use eos_pydantic::ext::{PathObject, PathType, UuidType};
+use eos_pydantic::model;
 use eos_pydantic::schema::{
     Config, Extra, Field, FieldValidatorFn, Meta, ModelBuilder, ModelValidatorFn, Type,
 };
@@ -732,6 +733,44 @@ fn registry() -> &'static Registry {
                 Field::factory("dict", || Value::Dict(Dict::new())),
             )
             .build();
+        let depth_inner = ModelBuilder::new("DepthInner")
+            .field("a", Type::Any, Field::default(Value::None))
+            .field("n", Type::Int, Field::default(0))
+            .build();
+        let depth_leaf = ModelBuilder::new("DepthLeaf")
+            .field("n", Type::Int, Field::default(0))
+            .build();
+        let new_inner = {
+            let class = Arc::clone(&depth_inner);
+            move || model::model_construct(&class, Vec::new())
+        };
+        let depth_once = ModelBuilder::new("DepthOnce")
+            .field(
+                "i",
+                Type::Model(Arc::clone(&depth_inner)),
+                Field::factory("DepthInner", new_inner.clone()),
+            )
+            .build();
+        let depth_twice = ModelBuilder::new("DepthTwice")
+            .field(
+                "i",
+                Type::Model(Arc::clone(&depth_inner)),
+                Field::factory("DepthInner", new_inner),
+            )
+            .field(
+                "j",
+                Type::optional(Type::Model(Arc::clone(&depth_inner))),
+                Field::default(Value::None),
+            )
+            .build();
+        let depth_top = ModelBuilder::new("DepthTop")
+            .field("a", Type::Any, Field::default(Value::None))
+            .field(
+                "l",
+                Type::list(Type::Any),
+                Field::factory("list", || Value::List(Vec::new())),
+            )
+            .build();
         let float_defaults = ModelBuilder::new("FloatDefaults")
             .field("plain", Type::Float, Field::default(18))
             .field("maybe", Type::optional(Type::Float), Field::default(2))
@@ -829,9 +868,24 @@ fn registry() -> &'static Registry {
             &computed,
             &dumped,
             &float_defaults,
+            &depth_inner,
+            &depth_leaf,
+            &depth_once,
+            &depth_twice,
+            &depth_top,
         ]);
         registry
     })
+}
+
+#[test]
+fn dumps_at_the_depth_limit() -> Result<(), Error> {
+    common::replay_nested_dump("pydantic/features/depth/nested_dump", registry())
+}
+
+#[test]
+fn validation_error_json_at_the_depth_limit() -> Result<(), Error> {
+    common::replay_deep_error("pydantic/features/depth/deep_error", registry())
 }
 
 #[test]

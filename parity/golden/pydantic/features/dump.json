@@ -423,7 +423,7 @@
    }
   },
   {
-   "label": "Dumped {'exclude': ['set', 'path', 'raw', 'numbers']}",
+   "label": "Dumped {'exclude': ['set', 'path', 'numbers', 'raw']}",
    "args": {
     "model": "Dumped",
     "data": {
@@ -438,7 +438,7 @@
      }
     },
     "options": {
-     "exclude": ["set", "path", "raw", "numbers"]
+     "exclude": ["set", "path", "numbers", "raw"]
     }
    },
    "result": {
