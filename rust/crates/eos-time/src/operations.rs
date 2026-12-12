@@ -985,13 +985,11 @@ impl Duration {
                 );
                 let seconds = Num::Float(d.total * k as f64);
                 let z = Num::ZERO;
-                let extra = years
-                    .checked_mul(365)
-                    .and_then(|y| months.checked_mul(30).and_then(|m| y.checked_add(m)))
-                    // Beyond 2**127 days the seconds (below 2**110) cannot bring the
-                    // `timedelta` back into range.
-                    .ok_or_else(|| PyError::overflow("Python int too large to convert to C int"))?;
-                let td = TimeDelta::with_wide_days(extra, seconds, z, z, z, z, z)?;
+                // Up to 2**128 days, which the seconds of `_total * k` can cancel.
+                let extra = BigInt::from_i128(years)
+                    .mul_i64(365)
+                    .add(&BigInt::from_i128(months).mul_i64(30));
+                let td = TimeDelta::with_big_days(&extra, seconds, z, z, z, z, z)?;
                 let (years, months) = (
                     wide_years(&BigInt::from_i128(years))?,
                     wide_years(&BigInt::from_i128(months))?,
@@ -1070,8 +1068,9 @@ impl Duration {
         }
         if d.is_pendulum() {
             let us = floor_div_big(&BigInt::from_i128(d.pendulum_microseconds()), other);
-            let years = BigInt::from(pyint::floor_div(d.years, other));
-            let months = BigInt::from(pyint::floor_div(d.months, other));
+            // `-2**63 // -1` leaves 64 bits.
+            let years = floor_div_big(&BigInt::from(d.years), other);
+            let months = floor_div_big(&BigInt::from(d.months), other);
             d.of_microseconds(&us, &years, &months)
         } else {
             let us = floor_div_big(&BigInt::from_i128(d.td.total_microseconds()), other);
@@ -1302,5 +1301,35 @@ mod tests {
             product.err().map(|e| e.kind),
             Some(Kind::NotImplementedError)
         );
+    }
+
+    #[test]
+    fn months_of_minus_2_pow_63() {
+        // d = pendulum.duration(years=758085372892173354, months=-2**63, days=30): the
+        // timedelta part is 0 days. d // -1 has months 2**63; d * -2**63 a zero timedelta,
+        // years -758085372892173354 * 2**63 and months 2**126 (CPython 3.13, pendulum
+        // 3.3.0). Months beyond 64 bits are not ported.
+        let z = Num::ZERO;
+        let d = Duration::new(
+            Num::Int(30),
+            z,
+            z,
+            z,
+            z,
+            z,
+            z,
+            758_085_372_892_173_354,
+            i64::MIN,
+            DurClass::Pendulum,
+        )
+        .unwrap();
+        assert_eq!(d.td, TimeDelta::ZERO);
+        assert_eq!(
+            d.in_words(),
+            "758085372892173354 years -9223372036854775808 months 4 weeks 2 days"
+        );
+        for result in [d.floordiv(-1), d.mul(Num::Int(i64::MIN))] {
+            assert_eq!(result.err().map(|e| e.kind), Some(Kind::NotImplementedError));
+        }
     }
 }

@@ -188,18 +188,46 @@ impl Duration {
                 weeks,
             )?,
         };
+        let (mut sig_days, mut sig_seconds) = (days, seconds);
         let us_sig = match (microseconds, milliseconds) {
-            (Num::Int(a), Num::Int(b)) => Num::Int(a + b * 1000),
+            (Num::Int(a), Num::Int(b)) => {
+                let total = i128::from(a) + i128::from(b) * 1000;
+                match i64::try_from(total) {
+                    Ok(v) => Num::Int(v),
+                    Err(_) => {
+                        // `add_duration` carries the microseconds into seconds and days
+                        // with integer divmods, so the split adds to the same instant.
+                        let sign = if total < 0 { -1 } else { 1 };
+                        let (whole, micro) = (total.abs() / 1_000_000, total.abs() % 1_000_000);
+                        let wide = || {
+                            PyError::new(
+                                Kind::NotImplementedError,
+                                "a pendulum.Duration whose _signature microseconds exceed 64 bits \
+                                 next to float days or seconds is not ported",
+                            )
+                        };
+                        let (Num::Int(d), Num::Int(sec)) = (days, seconds) else {
+                            return Err(wide());
+                        };
+                        let split = |v: i128| i64::try_from(v * sign).map_err(|_| wide());
+                        sig_days =
+                            Num::Int(d.checked_add(split(whole / 86_400)?).ok_or_else(wide)?);
+                        sig_seconds =
+                            Num::Int(sec.checked_add(split(whole % 86_400)?).ok_or_else(wide)?);
+                        Num::Int(split(micro)?)
+                    }
+                }
+            }
             _ => Num::Float(microseconds.as_f64() + milliseconds.as_f64() * 1000.0),
         };
         let signature = Units {
             years,
             months,
             weeks,
-            days,
+            days: sig_days,
             hours,
             minutes,
-            seconds,
+            seconds: sig_seconds,
             microseconds: us_sig,
         };
         Self::from_timedelta(td, years, months, signature, class)
@@ -360,8 +388,8 @@ impl Duration {
         ];
         let mut parts = Vec::new();
         for (unit, count) in intervals {
-            if count.abs() > 0 {
-                let plural = if count.abs() == 1 { "" } else { "s" };
+            if count != 0 {
+                let plural = if count.unsigned_abs() == 1 { "" } else { "s" };
                 parts.push(format!("{count} {unit}{plural}"));
             }
         }

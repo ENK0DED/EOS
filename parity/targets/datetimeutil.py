@@ -365,6 +365,7 @@ def decode(desc: Any) -> Any:
             days=desc.get("days", 0),
             seconds=desc.get("seconds", 0),
             microseconds=desc.get("microseconds", 0),
+            milliseconds=desc.get("milliseconds", 0),
             minutes=desc.get("minutes", 0),
             hours=desc.get("hours", 0),
             weeks=desc.get("weeks", 0),
@@ -2533,6 +2534,23 @@ def _datetime_method_case() -> Case:
             if op == "replace" or (name in calendar_only and op not in calendar_ops):
                 continue
             case.call(f"{name} {op} {args!r}", _ctx(), value, op, args)
+    # Durations with fields at 64 bits (see _operations_case).
+    for name, duration in (
+        ("milliseconds 10**16", {"kind": "duration", "class": "pendulum", "milliseconds": 10**16}),
+        (
+            "months -2**63",
+            {
+                "kind": "duration",
+                "class": "pendulum",
+                "years": 758085372892173354,
+                "months": -(2**63),
+                "days": 30,
+            },
+        ),
+    ):
+        for start in (_dt((2000, 1, 1)), _dt((2000, 1, 1), _tz("UTC"))):
+            label = f"{start['tz']} plus duration {name}"
+            case.call(label, _ctx(), start, "plus", [duration])
     return case
 
 
@@ -3139,6 +3157,28 @@ def _operations_case() -> Case:
             "in_minutes",
             "in_seconds",
         ):
+            call(f"duration {name} {method}", desc, method, [])
+    # Fields at 64 bits: the signature of milliseconds=10**16 holds 10**19 microseconds,
+    # and years nearly cancel months of -2**63 (the timedelta part is 0 days). Results
+    # beyond 64 bits (d // -1, d * -(2**63)) cannot be recorded: unit tests of the port.
+    extreme = {
+        "milliseconds 10**16": duration(milliseconds=10**16),
+        "months -2**63": duration(years=758085372892173354, months=-(2**63), days=30),
+    }
+    for name, desc in extreme.items():
+        for op, number in (
+            ("mul", 1),
+            ("mul", 0),
+            ("mul", 0.5),
+            ("truediv", 1),
+            ("truediv", 2),
+            ("truediv", -7),
+            ("floordiv", 1),
+            ("floordiv", 2),
+            ("floordiv", -7),
+        ):
+            call(f"duration {name} {op} {number!r}", desc, op, [number])
+        for method in ("in_words", "total_seconds", "in_days", "in_months", "in_years"):
             call(f"duration {name} {method}", desc, method, [])
     return case
 

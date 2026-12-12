@@ -29270,6 +29270,128 @@
     "args": ["dddd, Do MMMM YYYY, h:mm a"]
    },
    "result": "Friday, 31st December 9999, 11:59 a"
+  },
+  {
+   "label": "None plus duration milliseconds 10**16",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2000, 1, 1],
+     "fold": 0,
+     "tz": null
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "{'type': 'Timezone', 'key': 'UTC'} plus duration milliseconds 10**16",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2000, 1, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "None plus duration months -2**63",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2000, 1, 1],
+     "fold": 0,
+     "tz": null
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 758085372892173354,
+      "months": -9223372036854775808,
+      "days": 30
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "number too small to fit in target type"
+   }
+  },
+  {
+   "label": "{'type': 'Timezone', 'key': 'UTC'} plus duration months -2**63",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2000, 1, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 758085372892173354,
+      "months": -9223372036854775808,
+      "days": 30
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "number too small to fit in target type"
+   }
   }
  ]
 }

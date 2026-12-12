@@ -55,10 +55,10 @@ fn modf(x: f64) -> (f64, f64) {
 }
 
 /// A constructor argument: a [`Num`] or an `int` beyond 64 bits.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 enum WideNum {
     Num(Num),
-    Int(i128),
+    Int(BigInt),
 }
 
 /// `accum()` of `delta_new`: adds `num * factor` microseconds to `sofar` (Python
@@ -145,7 +145,32 @@ impl TimeDelta {
         weeks: Num,
     ) -> PyResult<Self> {
         Self::build(
-            WideNum::Int(days),
+            WideNum::Int(BigInt::from_i128(days)),
+            seconds,
+            microseconds,
+            milliseconds,
+            minutes,
+            hours,
+            weeks,
+        )
+    }
+
+    /// [`TimeDelta::with_wide_days`] for days of any size.
+    ///
+    /// # Errors
+    ///
+    /// As [`TimeDelta::new`].
+    pub fn with_big_days(
+        days: &BigInt,
+        seconds: Num,
+        microseconds: Num,
+        milliseconds: Num,
+        minutes: Num,
+        hours: Num,
+        weeks: Num,
+    ) -> PyResult<Self> {
+        Self::build(
+            WideNum::Int(days.clone()),
             seconds,
             microseconds,
             milliseconds,
@@ -180,8 +205,8 @@ impl TimeDelta {
                 WideNum::Num(num) if num.is_nonzero() => {
                     x = accum(&x, num, factor, &mut leftover)?;
                 }
-                WideNum::Int(i) if i != 0 => {
-                    x = x.add(&BigInt::from_i128(i).mul_i64(factor));
+                WideNum::Int(i) => {
+                    x = x.add(&i.mul_i64(factor));
                 }
                 _ => {}
             }

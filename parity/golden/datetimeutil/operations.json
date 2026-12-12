@@ -234833,6 +234833,688 @@
     "args": []
    },
    "result": 126144000
+  },
+  {
+   "label": "duration milliseconds 10**16 mul 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "mul",
+    "args": [1]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 115740740,
+    "seconds": 64000,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "16534391 weeks 3 days 17 hours 46 minutes 40 seconds"
+   }
+  },
+  {
+   "label": "duration milliseconds 10**16 mul 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "mul",
+    "args": [0]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "0 microseconds"
+   }
+  },
+  {
+   "label": "duration milliseconds 10**16 mul 0.5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "mul",
+    "args": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 57870370,
+    "seconds": 32000,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "8267195 weeks 5 days 8 hours 53 minutes 20 seconds"
+   }
+  },
+  {
+   "label": "duration milliseconds 10**16 truediv 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "truediv",
+    "args": [1]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 115740740,
+    "seconds": 64000,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "16534391 weeks 3 days 17 hours 46 minutes 40 seconds"
+   }
+  },
+  {
+   "label": "duration milliseconds 10**16 truediv 2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "truediv",
+    "args": [2]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 57870370,
+    "seconds": 32000,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "8267195 weeks 5 days 8 hours 53 minutes 20 seconds"
+   }
+  },
+  {
+   "label": "duration milliseconds 10**16 truediv -7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "truediv",
+    "args": [-7]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -16534392,
+    "seconds": -46171,
+    "microseconds": -428467,
+    "years": 0,
+    "months": 0,
+    "words": "-2362055 weeks -6 days -12 hours -49 minutes -31 seconds"
+   }
+  },
+  {
+   "label": "duration milliseconds 10**16 floordiv 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "floordiv",
+    "args": [1]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 115740740,
+    "seconds": 64000,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "16534391 weeks 3 days 17 hours 46 minutes 40 seconds"
+   }
+  },
+  {
+   "label": "duration milliseconds 10**16 floordiv 2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "floordiv",
+    "args": [2]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 57870370,
+    "seconds": 32000,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "8267195 weeks 5 days 8 hours 53 minutes 20 seconds"
+   }
+  },
+  {
+   "label": "duration milliseconds 10**16 floordiv -7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "floordiv",
+    "args": [-7]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -16534392,
+    "seconds": -46171,
+    "microseconds": -428467,
+    "years": 0,
+    "months": 0,
+    "words": "-2362055 weeks -6 days -12 hours -49 minutes -31 seconds"
+   }
+  },
+  {
+   "label": "duration milliseconds 10**16 in_words",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "in_words",
+    "args": []
+   },
+   "result": "16534391 weeks 3 days 17 hours 46 minutes 40 seconds"
+  },
+  {
+   "label": "duration milliseconds 10**16 total_seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "total_seconds",
+    "args": []
+   },
+   "result": {"$f64": "42a2309ce5400000", "repr": "10000000000000.0"}
+  },
+  {
+   "label": "duration milliseconds 10**16 in_days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "in_days",
+    "args": []
+   },
+   "result": 115740740
+  },
+  {
+   "label": "duration milliseconds 10**16 in_months",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "in_months",
+    "args": []
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'Duration' object has no attribute 'in_months'"
+   }
+  },
+  {
+   "label": "duration milliseconds 10**16 in_years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "milliseconds": 10000000000000000
+    },
+    "op": "in_years",
+    "args": []
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'Duration' object has no attribute 'in_years'"
+   }
+  },
+  {
+   "label": "duration months -2**63 mul 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "mul",
+    "args": [1]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 758085372892173354,
+    "months": -9223372036854775808,
+    "words": "758085372892173354 years -9223372036854775808 months 4 weeks 2 days"
+   }
+  },
+  {
+   "label": "duration months -2**63 mul 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "mul",
+    "args": [0]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "0 microseconds"
+   }
+  },
+  {
+   "label": "duration months -2**63 mul 0.5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "mul",
+    "args": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 15,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 weeks 1 day"
+   }
+  },
+  {
+   "label": "duration months -2**63 truediv 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "truediv",
+    "args": [1]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 758085372892173354,
+    "months": -9223372036854775808,
+    "words": "758085372892173354 years -9223372036854775808 months 4 weeks 2 days"
+   }
+  },
+  {
+   "label": "duration months -2**63 truediv 2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "truediv",
+    "args": [2]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 379042686446086677,
+    "months": -4611686018427387904,
+    "words": "379042686446086677 years -4611686018427387904 months 2 weeks 1 day"
+   }
+  },
+  {
+   "label": "duration months -2**63 truediv -7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "truediv",
+    "args": [-7]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -5,
+    "seconds": -24685,
+    "microseconds": -714286,
+    "years": -108297910413167622,
+    "months": 1317624576693539401,
+    "words": "-108297910413167622 years 1317624576693539401 months -4 days -6 hours -51 minutes -25 seconds"
+   }
+  },
+  {
+   "label": "duration months -2**63 floordiv 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "floordiv",
+    "args": [1]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 758085372892173354,
+    "months": -9223372036854775808,
+    "words": "758085372892173354 years -9223372036854775808 months 4 weeks 2 days"
+   }
+  },
+  {
+   "label": "duration months -2**63 floordiv 2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "floordiv",
+    "args": [2]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 379042686446086677,
+    "months": -4611686018427387904,
+    "words": "379042686446086677 years -4611686018427387904 months 2 weeks 1 day"
+   }
+  },
+  {
+   "label": "duration months -2**63 floordiv -7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "floordiv",
+    "args": [-7]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -5,
+    "seconds": -24685,
+    "microseconds": -714286,
+    "years": -108297910413167622,
+    "months": 1317624576693539401,
+    "words": "-108297910413167622 years 1317624576693539401 months -4 days -6 hours -51 minutes -25 seconds"
+   }
+  },
+  {
+   "label": "duration months -2**63 in_words",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "in_words",
+    "args": []
+   },
+   "result": "758085372892173354 years -9223372036854775808 months 4 weeks 2 days"
+  },
+  {
+   "label": "duration months -2**63 total_seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "total_seconds",
+    "args": []
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "duration months -2**63 in_days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "in_days",
+    "args": []
+   },
+   "result": 0
+  },
+  {
+   "label": "duration months -2**63 in_months",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "in_months",
+    "args": []
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'Duration' object has no attribute 'in_months'"
+   }
+  },
+  {
+   "label": "duration months -2**63 in_years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 758085372892173354,
+     "months": -9223372036854775808,
+     "days": 30
+    },
+    "op": "in_years",
+    "args": []
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'Duration' object has no attribute 'in_years'"
+   }
   }
  ]
 }
