@@ -27,7 +27,7 @@ use eos_models::error::compiled_ints;
 use eos_models::inverter::{InverterParams, reference_dc_to_ac_efficiency};
 use eos_models::storage::StorageParams;
 use eos_models::thermal::{ThermalParams, base_electric_w};
-use eos_numeric::unchecked::{LeadingMut, Unchecked};
+use eos_numeric::unchecked::{LeadingMut, Unchecked, UncheckedMut};
 use eos_numeric::{NdArray, View2, njit, np, py};
 
 use crate::Error;
@@ -736,17 +736,20 @@ fn held_full_charge_soc_in(
     let Ok(size) = usize::try_from(count) else {
         return Err(Error::value("negative dimensions not allowed"));
     };
-    let mut values = NdArray::try_filled_compiled(&[size], 0.0)?;
-    let values = values.as_mut_slice();
-    for (position, value) in values.iter_mut().take(earlier.shape()[0]).enumerate() {
-        *value = earlier.get(position)?;
+    let mut memory = NdArray::try_filled_compiled(&[size], 0.0)?;
+    // Written as compiled code writes: for a negative `last` the history ends behind the
+    // values, and without values `values[count - 1]` is `values[-1]`.
+    let mut writer = UncheckedMut::slice("values", memory.as_mut_slice());
+    for position in 0..earlier.shape()[0] {
+        writer.set(position, earlier.get(position)?)?;
     }
-    for position in 0..usize::try_from(last).unwrap_or(0) {
-        values[earlier.shape()[0] + position] = current.get(position)?;
+    for position in 0..last {
+        writer.set(head.wrapping_add(position), current.get(position)?)?;
     }
     if count > head.wrapping_add(last) {
-        values[size - 1] = final_pct;
+        writer.set(count.wrapping_sub(1), final_pct)?;
     }
+    let values = memory.as_slice();
     if count == 0 {
         return Ok(f64::NEG_INFINITY);
     }

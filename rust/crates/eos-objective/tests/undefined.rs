@@ -14,7 +14,7 @@ mod support;
 use eos_kernel::simulate::simulate;
 use eos_numeric::NdArray;
 use eos_objective::Error;
-use eos_objective::objective::thermal_comfort_cost;
+use eos_objective::objective::{held_full_charge_soc, thermal_comfort_cost};
 use eos_objective::terminalvalue::{combine_batteries, interpolate};
 use eos_parity::Value;
 use support::Setups;
@@ -44,6 +44,17 @@ fn assert_undefined<T: std::fmt::Debug>(result: Result<T, Error>, access: &str) 
 #[test]
 fn interpolate_of_one_point_at_nan_reads_behind_the_points() {
     assert_undefined(interpolate(&[5.0], &[2.0], f64::NAN, false), "fp[1]");
+}
+
+/// A negative count of current values: the history is written behind the values
+/// (`objective.py:514-519`), and without values `values[count - 1]` is `values[-1]`.
+#[test]
+fn held_full_charge_soc_writes_behind_its_values() {
+    assert_undefined(held_full_charge_soc(&[], &[], -1, 50.0, 0), "values[-1]");
+    assert_undefined(
+        held_full_charge_soc(&[1.0, 2.0], &[], -1, f64::NAN, 0),
+        "values[1]",
+    );
 }
 
 /// The hours of the slot before each temperature: a trajectory longer than the hours
