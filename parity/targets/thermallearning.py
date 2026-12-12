@@ -89,12 +89,12 @@ def _times(grid: dict[str, Any]) -> list[datetime.datetime]:
     ]
 
 
-def measured_samples(samples: dict[str, Any], now: Any) -> dict[str, Any]:
+def measured_samples(samples: dict[str, Any], now: Any) -> list[Any]:
     """``measured_samples`` of a table at the encoded ``now``."""
     return _table_of(tl.measured_samples(_samples(samples) or [], decode(now, {})))
 
 
-def latest_measurement(samples: dict[str, Any], now: Any, maximum_age_seconds: Any) -> Any:
+def latest_measurement(samples: dict[str, Any], now: Any, maximum_age_seconds: Any) -> list[Any]:
     """``latest_measurement``: the table of the one sample.
 
     A lease beyond 64 bits arrives as its decimal digits.
@@ -675,7 +675,7 @@ def _prior_cases() -> list[Case]:
     for amount in (2**53 + 1, 2**53 + 5, 2**55 + 3, 2**60 + 125, 10**18 + 69,
                    900000000000000001, 2**63 - 1, True):  # fmt: skip
         case.call(f"int {amount}", amount, np.array([0.0]), 1.0, year)
-    for label, delivered, limit in (
+    for label, amount_arg, limit_arg in (
         ("int beyond 64 bits", str(10**30 + 7), 1.0),
         ("int limit", 12000, 2**53 + 1),
         ("negative int beyond 64 bits", str(-(10**30)), 1.0),
@@ -685,7 +685,7 @@ def _prior_cases() -> list[Case]:
         ("nan before the int limit", float("nan"), str(10**400)),
         ("negative int limit beyond the float range", 12000, str(-(10**400))),
     ):
-        case.call(label, delivered, np.array([0.0]), limit, year)
+        case.call(label, amount_arg, np.array([0.0]), limit_arg, year)
     sweep = Case(
         "thermallearning/annual_heat_loss_prior_sweep",
         annual_heat_loss_prior_sweep,
