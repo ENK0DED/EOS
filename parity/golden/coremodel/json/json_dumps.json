@@ -1,0 +1,1637 @@
+{
+ "format": "eos-golden/3",
+ "case": "coremodel/json/json_dumps",
+ "function": "parity.targets.coremodeljson:json_dumps",
+ "description": "json.dumps with default=str and indent None, 0, 2, -1: scalars, floats with their repr, NaN and infinities, big ints, strings with escapes and non-ASCII characters (surrogate pairs), nested and empty containers, keys of str, int, float, bool and None, tuple keys refused, sets, bytes, enums and models through str.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "none, indent None",
+   "args": {
+    "data": null,
+    "indent": null
+   },
+   "result": "null"
+  },
+  {
+   "label": "none, indent 0",
+   "args": {
+    "data": null,
+    "indent": 0
+   },
+   "result": "null"
+  },
+  {
+   "label": "none, indent 2",
+   "args": {
+    "data": null,
+    "indent": 2
+   },
+   "result": "null"
+  },
+  {
+   "label": "none, indent -1",
+   "args": {
+    "data": null,
+    "indent": -1
+   },
+   "result": "null"
+  },
+  {
+   "label": "true, indent None",
+   "args": {
+    "data": true,
+    "indent": null
+   },
+   "result": "true"
+  },
+  {
+   "label": "true, indent 0",
+   "args": {
+    "data": true,
+    "indent": 0
+   },
+   "result": "true"
+  },
+  {
+   "label": "true, indent 2",
+   "args": {
+    "data": true,
+    "indent": 2
+   },
+   "result": "true"
+  },
+  {
+   "label": "true, indent -1",
+   "args": {
+    "data": true,
+    "indent": -1
+   },
+   "result": "true"
+  },
+  {
+   "label": "false, indent None",
+   "args": {
+    "data": false,
+    "indent": null
+   },
+   "result": "false"
+  },
+  {
+   "label": "false, indent 0",
+   "args": {
+    "data": false,
+    "indent": 0
+   },
+   "result": "false"
+  },
+  {
+   "label": "false, indent 2",
+   "args": {
+    "data": false,
+    "indent": 2
+   },
+   "result": "false"
+  },
+  {
+   "label": "false, indent -1",
+   "args": {
+    "data": false,
+    "indent": -1
+   },
+   "result": "false"
+  },
+  {
+   "label": "int, indent None",
+   "args": {
+    "data": 42,
+    "indent": null
+   },
+   "result": "42"
+  },
+  {
+   "label": "int, indent 0",
+   "args": {
+    "data": 42,
+    "indent": 0
+   },
+   "result": "42"
+  },
+  {
+   "label": "int, indent 2",
+   "args": {
+    "data": 42,
+    "indent": 2
+   },
+   "result": "42"
+  },
+  {
+   "label": "int, indent -1",
+   "args": {
+    "data": 42,
+    "indent": -1
+   },
+   "result": "42"
+  },
+  {
+   "label": "negative int, indent None",
+   "args": {
+    "data": -7,
+    "indent": null
+   },
+   "result": "-7"
+  },
+  {
+   "label": "negative int, indent 0",
+   "args": {
+    "data": -7,
+    "indent": 0
+   },
+   "result": "-7"
+  },
+  {
+   "label": "negative int, indent 2",
+   "args": {
+    "data": -7,
+    "indent": 2
+   },
+   "result": "-7"
+  },
+  {
+   "label": "negative int, indent -1",
+   "args": {
+    "data": -7,
+    "indent": -1
+   },
+   "result": "-7"
+  },
+  {
+   "label": "big int, indent None",
+   "args": {
+    "data": ["int", "123456789012345678901234567890"],
+    "indent": null
+   },
+   "result": "123456789012345678901234567890"
+  },
+  {
+   "label": "big int, indent 0",
+   "args": {
+    "data": ["int", "123456789012345678901234567890"],
+    "indent": 0
+   },
+   "result": "123456789012345678901234567890"
+  },
+  {
+   "label": "big int, indent 2",
+   "args": {
+    "data": ["int", "123456789012345678901234567890"],
+    "indent": 2
+   },
+   "result": "123456789012345678901234567890"
+  },
+  {
+   "label": "big int, indent -1",
+   "args": {
+    "data": ["int", "123456789012345678901234567890"],
+    "indent": -1
+   },
+   "result": "123456789012345678901234567890"
+  },
+  {
+   "label": "float, indent None",
+   "args": {
+    "data": {"$f64": "3fb999999999999a", "repr": "0.1"},
+    "indent": null
+   },
+   "result": "0.1"
+  },
+  {
+   "label": "float, indent 0",
+   "args": {
+    "data": {"$f64": "3fb999999999999a", "repr": "0.1"},
+    "indent": 0
+   },
+   "result": "0.1"
+  },
+  {
+   "label": "float, indent 2",
+   "args": {
+    "data": {"$f64": "3fb999999999999a", "repr": "0.1"},
+    "indent": 2
+   },
+   "result": "0.1"
+  },
+  {
+   "label": "float, indent -1",
+   "args": {
+    "data": {"$f64": "3fb999999999999a", "repr": "0.1"},
+    "indent": -1
+   },
+   "result": "0.1"
+  },
+  {
+   "label": "float exponent, indent None",
+   "args": {
+    "data": {"$f64": "4480f0cf064dd592", "repr": "1e+22"},
+    "indent": null
+   },
+   "result": "1e+22"
+  },
+  {
+   "label": "float exponent, indent 0",
+   "args": {
+    "data": {"$f64": "4480f0cf064dd592", "repr": "1e+22"},
+    "indent": 0
+   },
+   "result": "1e+22"
+  },
+  {
+   "label": "float exponent, indent 2",
+   "args": {
+    "data": {"$f64": "4480f0cf064dd592", "repr": "1e+22"},
+    "indent": 2
+   },
+   "result": "1e+22"
+  },
+  {
+   "label": "float exponent, indent -1",
+   "args": {
+    "data": {"$f64": "4480f0cf064dd592", "repr": "1e+22"},
+    "indent": -1
+   },
+   "result": "1e+22"
+  },
+  {
+   "label": "float small, indent None",
+   "args": {
+    "data": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "indent": null
+   },
+   "result": "5e-324"
+  },
+  {
+   "label": "float small, indent 0",
+   "args": {
+    "data": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "indent": 0
+   },
+   "result": "5e-324"
+  },
+  {
+   "label": "float small, indent 2",
+   "args": {
+    "data": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "indent": 2
+   },
+   "result": "5e-324"
+  },
+  {
+   "label": "float small, indent -1",
+   "args": {
+    "data": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "indent": -1
+   },
+   "result": "5e-324"
+  },
+  {
+   "label": "float negative zero, indent None",
+   "args": {
+    "data": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "indent": null
+   },
+   "result": "-0.0"
+  },
+  {
+   "label": "float negative zero, indent 0",
+   "args": {
+    "data": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "indent": 0
+   },
+   "result": "-0.0"
+  },
+  {
+   "label": "float negative zero, indent 2",
+   "args": {
+    "data": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "indent": 2
+   },
+   "result": "-0.0"
+  },
+  {
+   "label": "float negative zero, indent -1",
+   "args": {
+    "data": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "indent": -1
+   },
+   "result": "-0.0"
+  },
+  {
+   "label": "float integral, indent None",
+   "args": {
+    "data": {"$f64": "4008000000000000", "repr": "3.0"},
+    "indent": null
+   },
+   "result": "3.0"
+  },
+  {
+   "label": "float integral, indent 0",
+   "args": {
+    "data": {"$f64": "4008000000000000", "repr": "3.0"},
+    "indent": 0
+   },
+   "result": "3.0"
+  },
+  {
+   "label": "float integral, indent 2",
+   "args": {
+    "data": {"$f64": "4008000000000000", "repr": "3.0"},
+    "indent": 2
+   },
+   "result": "3.0"
+  },
+  {
+   "label": "float integral, indent -1",
+   "args": {
+    "data": {"$f64": "4008000000000000", "repr": "3.0"},
+    "indent": -1
+   },
+   "result": "3.0"
+  },
+  {
+   "label": "nan, indent None",
+   "args": {
+    "data": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "indent": null
+   },
+   "result": "NaN"
+  },
+  {
+   "label": "nan, indent 0",
+   "args": {
+    "data": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "indent": 0
+   },
+   "result": "NaN"
+  },
+  {
+   "label": "nan, indent 2",
+   "args": {
+    "data": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "indent": 2
+   },
+   "result": "NaN"
+  },
+  {
+   "label": "nan, indent -1",
+   "args": {
+    "data": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "indent": -1
+   },
+   "result": "NaN"
+  },
+  {
+   "label": "inf, indent None",
+   "args": {
+    "data": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "indent": null
+   },
+   "result": "Infinity"
+  },
+  {
+   "label": "inf, indent 0",
+   "args": {
+    "data": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "indent": 0
+   },
+   "result": "Infinity"
+  },
+  {
+   "label": "inf, indent 2",
+   "args": {
+    "data": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "indent": 2
+   },
+   "result": "Infinity"
+  },
+  {
+   "label": "inf, indent -1",
+   "args": {
+    "data": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "indent": -1
+   },
+   "result": "Infinity"
+  },
+  {
+   "label": "negative inf, indent None",
+   "args": {
+    "data": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "indent": null
+   },
+   "result": "-Infinity"
+  },
+  {
+   "label": "negative inf, indent 0",
+   "args": {
+    "data": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "indent": 0
+   },
+   "result": "-Infinity"
+  },
+  {
+   "label": "negative inf, indent 2",
+   "args": {
+    "data": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "indent": 2
+   },
+   "result": "-Infinity"
+  },
+  {
+   "label": "negative inf, indent -1",
+   "args": {
+    "data": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "indent": -1
+   },
+   "result": "-Infinity"
+  },
+  {
+   "label": "str, indent None",
+   "args": {
+    "data": "plain",
+    "indent": null
+   },
+   "result": "\"plain\""
+  },
+  {
+   "label": "str, indent 0",
+   "args": {
+    "data": "plain",
+    "indent": 0
+   },
+   "result": "\"plain\""
+  },
+  {
+   "label": "str, indent 2",
+   "args": {
+    "data": "plain",
+    "indent": 2
+   },
+   "result": "\"plain\""
+  },
+  {
+   "label": "str, indent -1",
+   "args": {
+    "data": "plain",
+    "indent": -1
+   },
+   "result": "\"plain\""
+  },
+  {
+   "label": "str escapes, indent None",
+   "args": {
+    "data": "q\"b\\s/\b\f\n\r\t\u0000\u001f\u007f",
+    "indent": null
+   },
+   "result": "\"q\\\"b\\\\s/\\b\\f\\n\\r\\t\\u0000\\u001f\\u007f\""
+  },
+  {
+   "label": "str escapes, indent 0",
+   "args": {
+    "data": "q\"b\\s/\b\f\n\r\t\u0000\u001f\u007f",
+    "indent": 0
+   },
+   "result": "\"q\\\"b\\\\s/\\b\\f\\n\\r\\t\\u0000\\u001f\\u007f\""
+  },
+  {
+   "label": "str escapes, indent 2",
+   "args": {
+    "data": "q\"b\\s/\b\f\n\r\t\u0000\u001f\u007f",
+    "indent": 2
+   },
+   "result": "\"q\\\"b\\\\s/\\b\\f\\n\\r\\t\\u0000\\u001f\\u007f\""
+  },
+  {
+   "label": "str escapes, indent -1",
+   "args": {
+    "data": "q\"b\\s/\b\f\n\r\t\u0000\u001f\u007f",
+    "indent": -1
+   },
+   "result": "\"q\\\"b\\\\s/\\b\\f\\n\\r\\t\\u0000\\u001f\\u007f\""
+  },
+  {
+   "label": "str latin-1, indent None",
+   "args": {
+    "data": "caf\u00e9",
+    "indent": null
+   },
+   "result": "\"caf\\u00e9\""
+  },
+  {
+   "label": "str latin-1, indent 0",
+   "args": {
+    "data": "caf\u00e9",
+    "indent": 0
+   },
+   "result": "\"caf\\u00e9\""
+  },
+  {
+   "label": "str latin-1, indent 2",
+   "args": {
+    "data": "caf\u00e9",
+    "indent": 2
+   },
+   "result": "\"caf\\u00e9\""
+  },
+  {
+   "label": "str latin-1, indent -1",
+   "args": {
+    "data": "caf\u00e9",
+    "indent": -1
+   },
+   "result": "\"caf\\u00e9\""
+  },
+  {
+   "label": "str bmp, indent None",
+   "args": {
+    "data": "\u20ac\uffff",
+    "indent": null
+   },
+   "result": "\"\\u20ac\\uffff\""
+  },
+  {
+   "label": "str bmp, indent 0",
+   "args": {
+    "data": "\u20ac\uffff",
+    "indent": 0
+   },
+   "result": "\"\\u20ac\\uffff\""
+  },
+  {
+   "label": "str bmp, indent 2",
+   "args": {
+    "data": "\u20ac\uffff",
+    "indent": 2
+   },
+   "result": "\"\\u20ac\\uffff\""
+  },
+  {
+   "label": "str bmp, indent -1",
+   "args": {
+    "data": "\u20ac\uffff",
+    "indent": -1
+   },
+   "result": "\"\\u20ac\\uffff\""
+  },
+  {
+   "label": "str astral, indent None",
+   "args": {
+    "data": "\ud83d\ude00\udbff\udfff",
+    "indent": null
+   },
+   "result": "\"\\ud83d\\ude00\\udbff\\udfff\""
+  },
+  {
+   "label": "str astral, indent 0",
+   "args": {
+    "data": "\ud83d\ude00\udbff\udfff",
+    "indent": 0
+   },
+   "result": "\"\\ud83d\\ude00\\udbff\\udfff\""
+  },
+  {
+   "label": "str astral, indent 2",
+   "args": {
+    "data": "\ud83d\ude00\udbff\udfff",
+    "indent": 2
+   },
+   "result": "\"\\ud83d\\ude00\\udbff\\udfff\""
+  },
+  {
+   "label": "str astral, indent -1",
+   "args": {
+    "data": "\ud83d\ude00\udbff\udfff",
+    "indent": -1
+   },
+   "result": "\"\\ud83d\\ude00\\udbff\\udfff\""
+  },
+  {
+   "label": "list, indent None",
+   "args": {
+    "data": [
+     "list",
+     1,
+     "a",
+     null,
+     {"$f64": "4004000000000000", "repr": "2.5"}
+    ],
+    "indent": null
+   },
+   "result": "[1, \"a\", null, 2.5]"
+  },
+  {
+   "label": "list, indent 0",
+   "args": {
+    "data": [
+     "list",
+     1,
+     "a",
+     null,
+     {"$f64": "4004000000000000", "repr": "2.5"}
+    ],
+    "indent": 0
+   },
+   "result": "[\n1,\n\"a\",\nnull,\n2.5\n]"
+  },
+  {
+   "label": "list, indent 2",
+   "args": {
+    "data": [
+     "list",
+     1,
+     "a",
+     null,
+     {"$f64": "4004000000000000", "repr": "2.5"}
+    ],
+    "indent": 2
+   },
+   "result": "[\n  1,\n  \"a\",\n  null,\n  2.5\n]"
+  },
+  {
+   "label": "list, indent -1",
+   "args": {
+    "data": [
+     "list",
+     1,
+     "a",
+     null,
+     {"$f64": "4004000000000000", "repr": "2.5"}
+    ],
+    "indent": -1
+   },
+   "result": "[\n1,\n\"a\",\nnull,\n2.5\n]"
+  },
+  {
+   "label": "tuple, indent None",
+   "args": {
+    "data": [
+     "tuple",
+     1,
+     ["tuple"]
+    ],
+    "indent": null
+   },
+   "result": "[1, []]"
+  },
+  {
+   "label": "tuple, indent 0",
+   "args": {
+    "data": [
+     "tuple",
+     1,
+     ["tuple"]
+    ],
+    "indent": 0
+   },
+   "result": "[\n1,\n[]\n]"
+  },
+  {
+   "label": "tuple, indent 2",
+   "args": {
+    "data": [
+     "tuple",
+     1,
+     ["tuple"]
+    ],
+    "indent": 2
+   },
+   "result": "[\n  1,\n  []\n]"
+  },
+  {
+   "label": "tuple, indent -1",
+   "args": {
+    "data": [
+     "tuple",
+     1,
+     ["tuple"]
+    ],
+    "indent": -1
+   },
+   "result": "[\n1,\n[]\n]"
+  },
+  {
+   "label": "empty list, indent None",
+   "args": {
+    "data": ["list"],
+    "indent": null
+   },
+   "result": "[]"
+  },
+  {
+   "label": "empty list, indent 0",
+   "args": {
+    "data": ["list"],
+    "indent": 0
+   },
+   "result": "[]"
+  },
+  {
+   "label": "empty list, indent 2",
+   "args": {
+    "data": ["list"],
+    "indent": 2
+   },
+   "result": "[]"
+  },
+  {
+   "label": "empty list, indent -1",
+   "args": {
+    "data": ["list"],
+    "indent": -1
+   },
+   "result": "[]"
+  },
+  {
+   "label": "empty dict, indent None",
+   "args": {
+    "data": {},
+    "indent": null
+   },
+   "result": "{}"
+  },
+  {
+   "label": "empty dict, indent 0",
+   "args": {
+    "data": {},
+    "indent": 0
+   },
+   "result": "{}"
+  },
+  {
+   "label": "empty dict, indent 2",
+   "args": {
+    "data": {},
+    "indent": 2
+   },
+   "result": "{}"
+  },
+  {
+   "label": "empty dict, indent -1",
+   "args": {
+    "data": {},
+    "indent": -1
+   },
+   "result": "{}"
+  },
+  {
+   "label": "dict, indent None",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      {
+       "c": {}
+      }
+     ]
+    },
+    "indent": null
+   },
+   "result": "{\"b\": 1, \"a\": [{\"c\": {}}]}"
+  },
+  {
+   "label": "dict, indent 0",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      {
+       "c": {}
+      }
+     ]
+    },
+    "indent": 0
+   },
+   "result": "{\n\"b\": 1,\n\"a\": [\n{\n\"c\": {}\n}\n]\n}"
+  },
+  {
+   "label": "dict, indent 2",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      {
+       "c": {}
+      }
+     ]
+    },
+    "indent": 2
+   },
+   "result": "{\n  \"b\": 1,\n  \"a\": [\n    {\n      \"c\": {}\n    }\n  ]\n}"
+  },
+  {
+   "label": "dict, indent -1",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      {
+       "c": {}
+      }
+     ]
+    },
+    "indent": -1
+   },
+   "result": "{\n\"b\": 1,\n\"a\": [\n{\n\"c\": {}\n}\n]\n}"
+  },
+  {
+   "label": "nested empty, indent None",
+   "args": {
+    "data": {
+     "a": [
+      "list",
+      ["list"],
+      {}
+     ]
+    },
+    "indent": null
+   },
+   "result": "{\"a\": [[], {}]}"
+  },
+  {
+   "label": "nested empty, indent 0",
+   "args": {
+    "data": {
+     "a": [
+      "list",
+      ["list"],
+      {}
+     ]
+    },
+    "indent": 0
+   },
+   "result": "{\n\"a\": [\n[],\n{}\n]\n}"
+  },
+  {
+   "label": "nested empty, indent 2",
+   "args": {
+    "data": {
+     "a": [
+      "list",
+      ["list"],
+      {}
+     ]
+    },
+    "indent": 2
+   },
+   "result": "{\n  \"a\": [\n    [],\n    {}\n  ]\n}"
+  },
+  {
+   "label": "nested empty, indent -1",
+   "args": {
+    "data": {
+     "a": [
+      "list",
+      ["list"],
+      {}
+     ]
+    },
+    "indent": -1
+   },
+   "result": "{\n\"a\": [\n[],\n{}\n]\n}"
+  },
+  {
+   "label": "int keys, indent None",
+   "args": {
+    "data": [
+     "dict",
+     [1, "a"],
+     [-2, "b"],
+     [
+      ["int", "99999999999999999999"],
+      "c"
+     ]
+    ],
+    "indent": null
+   },
+   "result": "{\"1\": \"a\", \"-2\": \"b\", \"99999999999999999999\": \"c\"}"
+  },
+  {
+   "label": "int keys, indent 0",
+   "args": {
+    "data": [
+     "dict",
+     [1, "a"],
+     [-2, "b"],
+     [
+      ["int", "99999999999999999999"],
+      "c"
+     ]
+    ],
+    "indent": 0
+   },
+   "result": "{\n\"1\": \"a\",\n\"-2\": \"b\",\n\"99999999999999999999\": \"c\"\n}"
+  },
+  {
+   "label": "int keys, indent 2",
+   "args": {
+    "data": [
+     "dict",
+     [1, "a"],
+     [-2, "b"],
+     [
+      ["int", "99999999999999999999"],
+      "c"
+     ]
+    ],
+    "indent": 2
+   },
+   "result": "{\n  \"1\": \"a\",\n  \"-2\": \"b\",\n  \"99999999999999999999\": \"c\"\n}"
+  },
+  {
+   "label": "int keys, indent -1",
+   "args": {
+    "data": [
+     "dict",
+     [1, "a"],
+     [-2, "b"],
+     [
+      ["int", "99999999999999999999"],
+      "c"
+     ]
+    ],
+    "indent": -1
+   },
+   "result": "{\n\"1\": \"a\",\n\"-2\": \"b\",\n\"99999999999999999999\": \"c\"\n}"
+  },
+  {
+   "label": "float keys, indent None",
+   "args": {
+    "data": [
+     "dict",
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      1
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      2
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      3
+     ],
+     [
+      {"$f64": "fff0000000000000", "repr": "-inf"},
+      4
+     ],
+     [
+      {"$f64": "54b249ad2594c37d", "repr": "1e+100"},
+      5
+     ]
+    ],
+    "indent": null
+   },
+   "result": "{\"0.5\": 1, \"NaN\": 2, \"Infinity\": 3, \"-Infinity\": 4, \"1e+100\": 5}"
+  },
+  {
+   "label": "float keys, indent 0",
+   "args": {
+    "data": [
+     "dict",
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      1
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      2
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      3
+     ],
+     [
+      {"$f64": "fff0000000000000", "repr": "-inf"},
+      4
+     ],
+     [
+      {"$f64": "54b249ad2594c37d", "repr": "1e+100"},
+      5
+     ]
+    ],
+    "indent": 0
+   },
+   "result": "{\n\"0.5\": 1,\n\"NaN\": 2,\n\"Infinity\": 3,\n\"-Infinity\": 4,\n\"1e+100\": 5\n}"
+  },
+  {
+   "label": "float keys, indent 2",
+   "args": {
+    "data": [
+     "dict",
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      1
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      2
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      3
+     ],
+     [
+      {"$f64": "fff0000000000000", "repr": "-inf"},
+      4
+     ],
+     [
+      {"$f64": "54b249ad2594c37d", "repr": "1e+100"},
+      5
+     ]
+    ],
+    "indent": 2
+   },
+   "result": "{\n  \"0.5\": 1,\n  \"NaN\": 2,\n  \"Infinity\": 3,\n  \"-Infinity\": 4,\n  \"1e+100\": 5\n}"
+  },
+  {
+   "label": "float keys, indent -1",
+   "args": {
+    "data": [
+     "dict",
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      1
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      2
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      3
+     ],
+     [
+      {"$f64": "fff0000000000000", "repr": "-inf"},
+      4
+     ],
+     [
+      {"$f64": "54b249ad2594c37d", "repr": "1e+100"},
+      5
+     ]
+    ],
+    "indent": -1
+   },
+   "result": "{\n\"0.5\": 1,\n\"NaN\": 2,\n\"Infinity\": 3,\n\"-Infinity\": 4,\n\"1e+100\": 5\n}"
+  },
+  {
+   "label": "bool and none keys, indent None",
+   "args": {
+    "data": [
+     "dict",
+     [true, 1],
+     [false, 2],
+     [null, 3]
+    ],
+    "indent": null
+   },
+   "result": "{\"true\": 1, \"false\": 2, \"null\": 3}"
+  },
+  {
+   "label": "bool and none keys, indent 0",
+   "args": {
+    "data": [
+     "dict",
+     [true, 1],
+     [false, 2],
+     [null, 3]
+    ],
+    "indent": 0
+   },
+   "result": "{\n\"true\": 1,\n\"false\": 2,\n\"null\": 3\n}"
+  },
+  {
+   "label": "bool and none keys, indent 2",
+   "args": {
+    "data": [
+     "dict",
+     [true, 1],
+     [false, 2],
+     [null, 3]
+    ],
+    "indent": 2
+   },
+   "result": "{\n  \"true\": 1,\n  \"false\": 2,\n  \"null\": 3\n}"
+  },
+  {
+   "label": "bool and none keys, indent -1",
+   "args": {
+    "data": [
+     "dict",
+     [true, 1],
+     [false, 2],
+     [null, 3]
+    ],
+    "indent": -1
+   },
+   "result": "{\n\"true\": 1,\n\"false\": 2,\n\"null\": 3\n}"
+  },
+  {
+   "label": "str enum key, indent None",
+   "args": {
+    "data": [
+     "dict",
+     [
+      ["enum", "Color", "RED"],
+      1
+     ]
+    ],
+    "indent": null
+   },
+   "result": "{\"red\": 1}"
+  },
+  {
+   "label": "str enum key, indent 0",
+   "args": {
+    "data": [
+     "dict",
+     [
+      ["enum", "Color", "RED"],
+      1
+     ]
+    ],
+    "indent": 0
+   },
+   "result": "{\n\"red\": 1\n}"
+  },
+  {
+   "label": "str enum key, indent 2",
+   "args": {
+    "data": [
+     "dict",
+     [
+      ["enum", "Color", "RED"],
+      1
+     ]
+    ],
+    "indent": 2
+   },
+   "result": "{\n  \"red\": 1\n}"
+  },
+  {
+   "label": "str enum key, indent -1",
+   "args": {
+    "data": [
+     "dict",
+     [
+      ["enum", "Color", "RED"],
+      1
+     ]
+    ],
+    "indent": -1
+   },
+   "result": "{\n\"red\": 1\n}"
+  },
+  {
+   "label": "tuple key, indent None",
+   "args": {
+    "data": [
+     "dict",
+     [
+      ["tuple", 1],
+      2
+     ]
+    ],
+    "indent": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "keys must be str, int, float, bool or None, not tuple"
+   }
+  },
+  {
+   "label": "tuple key, indent 0",
+   "args": {
+    "data": [
+     "dict",
+     [
+      ["tuple", 1],
+      2
+     ]
+    ],
+    "indent": 0
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "keys must be str, int, float, bool or None, not tuple"
+   }
+  },
+  {
+   "label": "tuple key, indent 2",
+   "args": {
+    "data": [
+     "dict",
+     [
+      ["tuple", 1],
+      2
+     ]
+    ],
+    "indent": 2
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "keys must be str, int, float, bool or None, not tuple"
+   }
+  },
+  {
+   "label": "tuple key, indent -1",
+   "args": {
+    "data": [
+     "dict",
+     [
+      ["tuple", 1],
+      2
+     ]
+    ],
+    "indent": -1
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "keys must be str, int, float, bool or None, not tuple"
+   }
+  },
+  {
+   "label": "set, indent None",
+   "args": {
+    "data": ["set", 3, 1, 2],
+    "indent": null
+   },
+   "result": "\"{1, 2, 3}\""
+  },
+  {
+   "label": "set, indent 0",
+   "args": {
+    "data": ["set", 3, 1, 2],
+    "indent": 0
+   },
+   "result": "\"{1, 2, 3}\""
+  },
+  {
+   "label": "set, indent 2",
+   "args": {
+    "data": ["set", 3, 1, 2],
+    "indent": 2
+   },
+   "result": "\"{1, 2, 3}\""
+  },
+  {
+   "label": "set, indent -1",
+   "args": {
+    "data": ["set", 3, 1, 2],
+    "indent": -1
+   },
+   "result": "\"{1, 2, 3}\""
+  },
+  {
+   "label": "empty set, indent None",
+   "args": {
+    "data": ["set"],
+    "indent": null
+   },
+   "result": "\"set()\""
+  },
+  {
+   "label": "empty set, indent 0",
+   "args": {
+    "data": ["set"],
+    "indent": 0
+   },
+   "result": "\"set()\""
+  },
+  {
+   "label": "empty set, indent 2",
+   "args": {
+    "data": ["set"],
+    "indent": 2
+   },
+   "result": "\"set()\""
+  },
+  {
+   "label": "empty set, indent -1",
+   "args": {
+    "data": ["set"],
+    "indent": -1
+   },
+   "result": "\"set()\""
+  },
+  {
+   "label": "frozenset, indent None",
+   "args": {
+    "data": ["frozenset", 1],
+    "indent": null
+   },
+   "result": "\"frozenset({1})\""
+  },
+  {
+   "label": "frozenset, indent 0",
+   "args": {
+    "data": ["frozenset", 1],
+    "indent": 0
+   },
+   "result": "\"frozenset({1})\""
+  },
+  {
+   "label": "frozenset, indent 2",
+   "args": {
+    "data": ["frozenset", 1],
+    "indent": 2
+   },
+   "result": "\"frozenset({1})\""
+  },
+  {
+   "label": "frozenset, indent -1",
+   "args": {
+    "data": ["frozenset", 1],
+    "indent": -1
+   },
+   "result": "\"frozenset({1})\""
+  },
+  {
+   "label": "bytes, indent None",
+   "args": {
+    "data": {"$bytes": "YSdiAA=="},
+    "indent": null
+   },
+   "result": "\"b\\\"a'b\\\\x00\\\"\""
+  },
+  {
+   "label": "bytes, indent 0",
+   "args": {
+    "data": {"$bytes": "YSdiAA=="},
+    "indent": 0
+   },
+   "result": "\"b\\\"a'b\\\\x00\\\"\""
+  },
+  {
+   "label": "bytes, indent 2",
+   "args": {
+    "data": {"$bytes": "YSdiAA=="},
+    "indent": 2
+   },
+   "result": "\"b\\\"a'b\\\\x00\\\"\""
+  },
+  {
+   "label": "bytes, indent -1",
+   "args": {
+    "data": {"$bytes": "YSdiAA=="},
+    "indent": -1
+   },
+   "result": "\"b\\\"a'b\\\\x00\\\"\""
+  },
+  {
+   "label": "str enum, indent None",
+   "args": {
+    "data": ["enum", "Color", "GREEN"],
+    "indent": null
+   },
+   "result": "\"green\""
+  },
+  {
+   "label": "str enum, indent 0",
+   "args": {
+    "data": ["enum", "Color", "GREEN"],
+    "indent": 0
+   },
+   "result": "\"green\""
+  },
+  {
+   "label": "str enum, indent 2",
+   "args": {
+    "data": ["enum", "Color", "GREEN"],
+    "indent": 2
+   },
+   "result": "\"green\""
+  },
+  {
+   "label": "str enum, indent -1",
+   "args": {
+    "data": ["enum", "Color", "GREEN"],
+    "indent": -1
+   },
+   "result": "\"green\""
+  },
+  {
+   "label": "plain enum, indent None",
+   "args": {
+    "data": ["enum", "Level", "HIGH"],
+    "indent": null
+   },
+   "result": "\"Level.HIGH\""
+  },
+  {
+   "label": "plain enum, indent 0",
+   "args": {
+    "data": ["enum", "Level", "HIGH"],
+    "indent": 0
+   },
+   "result": "\"Level.HIGH\""
+  },
+  {
+   "label": "plain enum, indent 2",
+   "args": {
+    "data": ["enum", "Level", "HIGH"],
+    "indent": 2
+   },
+   "result": "\"Level.HIGH\""
+  },
+  {
+   "label": "plain enum, indent -1",
+   "args": {
+    "data": ["enum", "Level", "HIGH"],
+    "indent": -1
+   },
+   "result": "\"Level.HIGH\""
+  },
+  {
+   "label": "model, indent None",
+   "args": {
+    "data": [
+     "model",
+     "Item",
+     {
+      "name": "n",
+      "value": 1,
+      "tags": ["list"]
+     },
+     [],
+     null
+    ],
+    "indent": null
+   },
+   "result": "\"name='n' value=1 tags=[]\""
+  },
+  {
+   "label": "model, indent 0",
+   "args": {
+    "data": [
+     "model",
+     "Item",
+     {
+      "name": "n",
+      "value": 1,
+      "tags": ["list"]
+     },
+     [],
+     null
+    ],
+    "indent": 0
+   },
+   "result": "\"name='n' value=1 tags=[]\""
+  },
+  {
+   "label": "model, indent 2",
+   "args": {
+    "data": [
+     "model",
+     "Item",
+     {
+      "name": "n",
+      "value": 1,
+      "tags": ["list"]
+     },
+     [],
+     null
+    ],
+    "indent": 2
+   },
+   "result": "\"name='n' value=1 tags=[]\""
+  },
+  {
+   "label": "model, indent -1",
+   "args": {
+    "data": [
+     "model",
+     "Item",
+     {
+      "name": "n",
+      "value": 1,
+      "tags": ["list"]
+     },
+     [],
+     null
+    ],
+    "indent": -1
+   },
+   "result": "\"name='n' value=1 tags=[]\""
+  },
+  {
+   "label": "str in list, indent None",
+   "args": {
+    "data": [
+     "list",
+     ["set", 1],
+     {"$bytes": "eA=="}
+    ],
+    "indent": null
+   },
+   "result": "[\"{1}\", \"b'x'\"]"
+  },
+  {
+   "label": "str in list, indent 0",
+   "args": {
+    "data": [
+     "list",
+     ["set", 1],
+     {"$bytes": "eA=="}
+    ],
+    "indent": 0
+   },
+   "result": "[\n\"{1}\",\n\"b'x'\"\n]"
+  },
+  {
+   "label": "str in list, indent 2",
+   "args": {
+    "data": [
+     "list",
+     ["set", 1],
+     {"$bytes": "eA=="}
+    ],
+    "indent": 2
+   },
+   "result": "[\n  \"{1}\",\n  \"b'x'\"\n]"
+  },
+  {
+   "label": "str in list, indent -1",
+   "args": {
+    "data": [
+     "list",
+     ["set", 1],
+     {"$bytes": "eA=="}
+    ],
+    "indent": -1
+   },
+   "result": "[\n\"{1}\",\n\"b'x'\"\n]"
+  },
+  {
+   "label": "deep, indent 1",
+   "args": {
+    "data": {
+     "a": [
+      "list",
+      {
+       "b": [
+        "list",
+        1,
+        [
+         "list",
+         2,
+         {
+          "c": null
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    "indent": 1
+   },
+   "result": "{\n \"a\": [\n  {\n   \"b\": [\n    1,\n    [\n     2,\n     {\n      \"c\": null\n     }\n    ]\n   ]\n  }\n ]\n}"
+  }
+ ]
+}

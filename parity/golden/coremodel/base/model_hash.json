@@ -1,0 +1,257 @@
+{
+ "format": "eos-golden/3",
+ "case": "coremodel/base/model_hash",
+ "function": "parity.targets.coremodelbase:model_hash",
+ "description": "hash(instance) is hash(instance._uuid): str hashes (SipHash-1-3 with the key of PYTHONHASHSEED=0) of ASCII, Latin-1, BMP and astral texts, the empty text, non-str values; a frozen subclass keeps the hash; a plain model with the mixin has none.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "uuid",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "n"
+    },
+    "uuid": "0b7e5c2a-3f1d-4c8e-9a6b-1d2e3f405162"
+   },
+   "result": -2200205421142546640
+  },
+  {
+   "label": "other uuid",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": "ffffffff-ffff-4fff-bfff-ffffffffffff"
+   },
+   "result": -4305151229791327038
+  },
+  {
+   "label": "empty",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": ""
+   },
+   "result": 0
+  },
+  {
+   "label": "one char",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": "a"
+   },
+   "result": 4644417185603328019
+  },
+  {
+   "label": "seven",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": "abcdefg"
+   },
+   "result": 7904145750247929094
+  },
+  {
+   "label": "eight",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": "abcdefgh"
+   },
+   "result": 4574395652268504554
+  },
+  {
+   "label": "nine",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": "abcdefghi"
+   },
+   "result": -532774252720507163
+  },
+  {
+   "label": "latin-1",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": "caf\u00e9"
+   },
+   "result": 137524001917817222
+  },
+  {
+   "label": "bmp",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": "\u20ac uro"
+   },
+   "result": -3923655949318862083
+  },
+  {
+   "label": "astral",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": "smile \ud83d\ude00"
+   },
+   "result": -5070560933796458396
+  },
+  {
+   "label": "long",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "result": 1965751746081988357
+  },
+  {
+   "label": "int",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": 12345
+   },
+   "result": 12345
+  },
+  {
+   "label": "negative int",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": -1
+   },
+   "result": -2
+  },
+  {
+   "label": "float",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": {"$f64": "3ff8000000000000", "repr": "1.5"}
+   },
+   "result": 1152921504606846977
+  },
+  {
+   "label": "none",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": null
+   },
+   "result": 4238894112
+  },
+  {
+   "label": "tuple",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": ["tuple", 1, 2]
+   },
+   "result": -3550055125485641917
+  },
+  {
+   "label": "frozen",
+   "args": {
+    "model": "Frozen",
+    "data": {},
+    "uuid": "0b7e5c2a-3f1d-4c8e-9a6b-1d2e3f405162"
+   },
+   "result": -2200205421142546640
+  },
+  {
+   "label": "real",
+   "args": {
+    "model": "TerminalValueReport",
+    "data": {
+     "control_horizon_hours": {"$f64": "4038000000000000", "repr": "24.0"},
+     "requested_tail_hours": {"$f64": "4028000000000000", "repr": "12.0"},
+     "effective_tail_hours": {"$f64": "4018000000000000", "repr": "6.0"},
+     "tail_end_hour": {"$f64": "403e000000000000", "repr": "30.0"},
+     "continuation_mode": "none",
+     "mode": "curve",
+     "battery_energy_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "credited_euro": {"$f64": "3ff4000000000000", "repr": "1.25"},
+     "curve": {
+      "energy_wh": [
+       "list",
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "40a3880000000000", "repr": "2500.0"}
+      ],
+      "value_euro": [
+       "list",
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"}
+      ],
+      "operating_value_euro": [
+       "list",
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3fd0000000000000", "repr": "0.25"}
+      ],
+      "continuation_value_euro": [
+       "list",
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3fd0000000000000", "repr": "0.25"}
+      ],
+      "marginal_euro_per_kwh": [
+       "list",
+       {"$f64": "3fc999999999999a", "repr": "0.2"}
+      ],
+      "residual_energy_wh": {"$f64": "4024000000000000", "repr": "10.0"},
+      "window_slots": 4
+     }
+    },
+    "uuid": "123e4567-e89b-42d3-a456-426614174000"
+   },
+   "result": -6402684130150180715
+  },
+  {
+   "label": "plain mixin",
+   "args": {
+    "model": "PlainMixin",
+    "data": {},
+    "uuid": ["keep"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'PlainMixin'"
+   }
+  }
+ ]
+}

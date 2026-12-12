@@ -1,0 +1,812 @@
+{
+ "format": "eos-golden/3",
+ "case": "coremodel/base/field_description",
+ "function": "parity.targets.coremodelbase:field_description",
+ "description": "field_description: json_schema_extra first, then the description; computed fields by description, docstring, json_schema_extra and '-'; None otherwise.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Settings.name",
+   "args": {
+    "model": "Settings",
+    "field_name": "name"
+   },
+   "result": "The name."
+  },
+  {
+   "label": "Settings.count",
+   "args": {
+    "model": "Settings",
+    "field_name": "count"
+   },
+   "result": "How many."
+  },
+  {
+   "label": "Settings.ratio",
+   "args": {
+    "model": "Settings",
+    "field_name": "ratio"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.address",
+   "args": {
+    "model": "Settings",
+    "field_name": "address"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.home",
+   "args": {
+    "model": "Settings",
+    "field_name": "home"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.items",
+   "args": {
+    "model": "Settings",
+    "field_name": "items"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.opt_items",
+   "args": {
+    "model": "Settings",
+    "field_name": "opt_items"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.typing_items",
+   "args": {
+    "model": "Settings",
+    "field_name": "typing_items"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.numbers",
+   "args": {
+    "model": "Settings",
+    "field_name": "numbers"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.nested_numbers",
+   "args": {
+    "model": "Settings",
+    "field_name": "nested_numbers"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.mapping",
+   "args": {
+    "model": "Settings",
+    "field_name": "mapping"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.models",
+   "args": {
+    "model": "Settings",
+    "field_name": "models"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.opt_models",
+   "args": {
+    "model": "Settings",
+    "field_name": "opt_models"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.pep_map",
+   "args": {
+    "model": "Settings",
+    "field_name": "pep_map"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.deep",
+   "args": {
+    "model": "Settings",
+    "field_name": "deep"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.choice",
+   "args": {
+    "model": "Settings",
+    "field_name": "choice"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.color",
+   "args": {
+    "model": "Settings",
+    "field_name": "color"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.level",
+   "args": {
+    "model": "Settings",
+    "field_name": "level"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.anything",
+   "args": {
+    "model": "Settings",
+    "field_name": "anything"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.plain",
+   "args": {
+    "model": "Settings",
+    "field_name": "plain"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.frozen",
+   "args": {
+    "model": "Settings",
+    "field_name": "frozen"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.open",
+   "args": {
+    "model": "Settings",
+    "field_name": "open"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.flag",
+   "args": {
+    "model": "Settings",
+    "field_name": "flag"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.either",
+   "args": {
+    "model": "Settings",
+    "field_name": "either"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.union_list",
+   "args": {
+    "model": "Settings",
+    "field_name": "union_list"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.tup",
+   "args": {
+    "model": "Settings",
+    "field_name": "tup"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.nonempty",
+   "args": {
+    "model": "Settings",
+    "field_name": "nonempty"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.bare_list",
+   "args": {
+    "model": "Settings",
+    "field_name": "bare_list"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.bare_dict",
+   "args": {
+    "model": "Settings",
+    "field_name": "bare_dict"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.tags",
+   "args": {
+    "model": "Settings",
+    "field_name": "tags"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.literal_map",
+   "args": {
+    "model": "Settings",
+    "field_name": "literal_map"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.level_list",
+   "args": {
+    "model": "Settings",
+    "field_name": "level_list"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.text_list",
+   "args": {
+    "model": "Settings",
+    "field_name": "text_list"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.any_map",
+   "args": {
+    "model": "Settings",
+    "field_name": "any_map"
+   },
+   "result": null
+  },
+  {
+   "label": "Settings.total",
+   "args": {
+    "model": "Settings",
+    "field_name": "total"
+   },
+   "result": "Sum of the numbers."
+  },
+  {
+   "label": "Settings.item_count",
+   "args": {
+    "model": "Settings",
+    "field_name": "item_count"
+   },
+   "result": "Number of items."
+  },
+  {
+   "label": "Settings.undocumented",
+   "args": {
+    "model": "Settings",
+    "field_name": "undocumented"
+   },
+   "result": "From the extra."
+  },
+  {
+   "label": "Settings.bare",
+   "args": {
+    "model": "Settings",
+    "field_name": "bare"
+   },
+   "result": "-"
+  },
+  {
+   "label": "Settings.nothing",
+   "args": {
+    "model": "Settings",
+    "field_name": "nothing"
+   },
+   "result": null
+  },
+  {
+   "label": "Defaults.required",
+   "args": {
+    "model": "Defaults",
+    "field_name": "required"
+   },
+   "result": null
+  },
+  {
+   "label": "Defaults.required_any",
+   "args": {
+    "model": "Defaults",
+    "field_name": "required_any"
+   },
+   "result": null
+  },
+  {
+   "label": "Defaults.with_default",
+   "args": {
+    "model": "Defaults",
+    "field_name": "with_default"
+   },
+   "result": null
+  },
+  {
+   "label": "Defaults.with_factory",
+   "args": {
+    "model": "Defaults",
+    "field_name": "with_factory"
+   },
+   "result": null
+  },
+  {
+   "label": "Defaults.invalid_default",
+   "args": {
+    "model": "Defaults",
+    "field_name": "invalid_default"
+   },
+   "result": null
+  },
+  {
+   "label": "Defaults.frozen_field",
+   "args": {
+    "model": "Defaults",
+    "field_name": "frozen_field"
+   },
+   "result": null
+  },
+  {
+   "label": "Defaults.nested",
+   "args": {
+    "model": "Defaults",
+    "field_name": "nested"
+   },
+   "result": null
+  },
+  {
+   "label": "Defaults.validated",
+   "args": {
+    "model": "Defaults",
+    "field_name": "validated"
+   },
+   "result": null
+  },
+  {
+   "label": "Defaults.doubled",
+   "args": {
+    "model": "Defaults",
+    "field_name": "doubled"
+   },
+   "result": "Twice the default."
+  },
+  {
+   "label": "Defaults.nothing",
+   "args": {
+    "model": "Defaults",
+    "field_name": "nothing"
+   },
+   "result": null
+  },
+  {
+   "label": "Dumped.number",
+   "args": {
+    "model": "Dumped",
+    "field_name": "number"
+   },
+   "result": null
+  },
+  {
+   "label": "Dumped.ratio",
+   "args": {
+    "model": "Dumped",
+    "field_name": "ratio"
+   },
+   "result": null
+  },
+  {
+   "label": "Dumped.tags",
+   "args": {
+    "model": "Dumped",
+    "field_name": "tags"
+   },
+   "result": null
+  },
+  {
+   "label": "Dumped.pair",
+   "args": {
+    "model": "Dumped",
+    "field_name": "pair"
+   },
+   "result": null
+  },
+  {
+   "label": "Dumped.blob",
+   "args": {
+    "model": "Dumped",
+    "field_name": "blob"
+   },
+   "result": null
+  },
+  {
+   "label": "Dumped.keyed",
+   "args": {
+    "model": "Dumped",
+    "field_name": "keyed"
+   },
+   "result": null
+  },
+  {
+   "label": "Dumped.float_keyed",
+   "args": {
+    "model": "Dumped",
+    "field_name": "float_keyed"
+   },
+   "result": null
+  },
+  {
+   "label": "Dumped.tuple_keyed",
+   "args": {
+    "model": "Dumped",
+    "field_name": "tuple_keyed"
+   },
+   "result": null
+  },
+  {
+   "label": "Dumped.color",
+   "args": {
+    "model": "Dumped",
+    "field_name": "color"
+   },
+   "result": null
+  },
+  {
+   "label": "Dumped.anything",
+   "args": {
+    "model": "Dumped",
+    "field_name": "anything"
+   },
+   "result": null
+  },
+  {
+   "label": "Dumped.address",
+   "args": {
+    "model": "Dumped",
+    "field_name": "address"
+   },
+   "result": null
+  },
+  {
+   "label": "Dumped.doubled",
+   "args": {
+    "model": "Dumped",
+    "field_name": "doubled"
+   },
+   "result": "Twice the ratio."
+  },
+  {
+   "label": "Dumped.nothing",
+   "args": {
+    "model": "Dumped",
+    "field_name": "nothing"
+   },
+   "result": null
+  },
+  {
+   "label": "FRBCOperationMode.id",
+   "args": {
+    "model": "FRBCOperationMode",
+    "field_name": "id"
+   },
+   "result": "Unique ID of the operation mode within the actuator."
+  },
+  {
+   "label": "FRBCOperationMode.diagnostic_label",
+   "args": {
+    "model": "FRBCOperationMode",
+    "field_name": "diagnostic_label"
+   },
+   "result": "Human-readable label for diagnostics."
+  },
+  {
+   "label": "FRBCOperationMode.elements",
+   "args": {
+    "model": "FRBCOperationMode",
+    "field_name": "elements"
+   },
+   "result": "Properties of the mode depending on fill level."
+  },
+  {
+   "label": "FRBCOperationMode.abnormal_condition_only",
+   "args": {
+    "model": "FRBCOperationMode",
+    "field_name": "abnormal_condition_only"
+   },
+   "result": "True if mode is for abnormal conditions only."
+  },
+  {
+   "label": "PowerRange.start_of_range",
+   "args": {
+    "model": "PowerRange",
+    "field_name": "start_of_range"
+   },
+   "result": "Power value that defines the start of the range."
+  },
+  {
+   "label": "PowerRange.end_of_range",
+   "args": {
+    "model": "PowerRange",
+    "field_name": "end_of_range"
+   },
+   "result": "Power value that defines the end of the range."
+  },
+  {
+   "label": "PowerRange.commodity_quantity",
+   "args": {
+    "model": "PowerRange",
+    "field_name": "commodity_quantity"
+   },
+   "result": "The power quantity the values refer to."
+  },
+  {
+   "label": "TerminalValueReport.control_horizon_hours",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "control_horizon_hours"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.requested_tail_hours",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "requested_tail_hours"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.effective_tail_hours",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "effective_tail_hours"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.tail_end_hour",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "tail_end_hour"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.continuation_mode",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "continuation_mode"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.mode",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "mode"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.battery_energy_wh",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "battery_energy_wh"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.credited_euro",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "credited_euro"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.tail_operating_euro",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "tail_operating_euro"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.continuation_value_euro",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "continuation_value_euro"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.curve",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "curve"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.continuation_curve",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "continuation_curve"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.tail_diagnostics",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "tail_diagnostics"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.tail_plan",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "tail_plan"
+   },
+   "result": null
+  },
+  {
+   "label": "TerminalValueReport.reason",
+   "args": {
+    "model": "TerminalValueReport",
+    "field_name": "reason"
+   },
+   "result": null
+  },
+  {
+   "label": "EOSdashPlanSettings.visible",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "field_name": "visible"
+   },
+   "result": "Visibility of solution chart columns and commands."
+  },
+  {
+   "label": "EOSdashPlanSettings.alias",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "field_name": "alias"
+   },
+   "result": "Display names of solution chart columns and commands."
+  },
+  {
+   "label": "EOSdashPlanSettings.color",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "field_name": "color"
+   },
+   "result": "Colors of solution chart columns and commands (#RRGGBB)."
+  },
+  {
+   "label": "EOSdashPlanSettings.style",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "field_name": "style"
+   },
+   "result": "Chart type of solution chart columns and commands."
+  },
+  {
+   "label": "EOSdashPlanSettings.width",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "field_name": "width"
+   },
+   "result": "Line width (1..5) of solution chart columns and commands."
+  },
+  {
+   "label": "EOSdashPlanSettings.line_dash",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "field_name": "line_dash"
+   },
+   "result": "Line dash of solution chart columns and commands."
+  },
+  {
+   "label": "EOSdashPlanSettings.device_alias",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "field_name": "device_alias"
+   },
+   "result": "Display names of devices (device id -> name) on the plan page."
+  },
+  {
+   "label": "EOSdashPlanSettings.plan_table_open",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "field_name": "plan_table_open"
+   },
+   "result": "Energy management plan table open on page load. Defaults to False."
+  },
+  {
+   "label": "EOSdashPlanSettings.energy_kwh",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "field_name": "energy_kwh"
+   },
+   "result": "Energy in kWh instead of Wh in the solution chart. Defaults to True."
+  },
+  {
+   "label": "EOSdashPlanSettings.factor_percent",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "field_name": "factor_percent"
+   },
+   "result": "Factors in % instead of 0.0..1.0 in the solution chart. Defaults to True."
+  },
+  {
+   "label": "EOSdashPlanSettings.price_minor_unit",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "field_name": "price_minor_unit"
+   },
+   "result": "Electricity price in the minor unit of the currency per kWh (e.g. ct/kWh for EUR, Rp./kWh for CHF) instead of currency/kWh in the solution chart. Has no effect for currencies without a minor unit. Defaults to True."
+  },
+  {
+   "label": "Settings._uuid",
+   "args": {
+    "model": "Settings",
+    "field_name": "_uuid"
+   },
+   "result": null
+  }
+ ]
+}

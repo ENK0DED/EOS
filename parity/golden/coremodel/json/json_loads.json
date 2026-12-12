@@ -1,0 +1,1759 @@
+{
+ "format": "eos-golden/3",
+ "case": "coremodel/json/json_loads",
+ "function": "parity.targets.coremodeljson:json_loads",
+ "description": "json.loads: every kind of value, numbers as int (any size) or float (correctly rounded), NaN and Infinity, escapes and surrogate pairs, white space, duplicate keys (the last value at the first place), and every JSONDecodeError with its line, column and position, also after new lines and non-ASCII characters.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "text 0: 'null'",
+   "args": {
+    "text": "null"
+   },
+   "result": null
+  },
+  {
+   "label": "text 1: 'true'",
+   "args": {
+    "text": "true"
+   },
+   "result": true
+  },
+  {
+   "label": "text 2: 'false'",
+   "args": {
+    "text": "false"
+   },
+   "result": false
+  },
+  {
+   "label": "text 3: '0'",
+   "args": {
+    "text": "0"
+   },
+   "result": 0
+  },
+  {
+   "label": "text 4: '-0'",
+   "args": {
+    "text": "-0"
+   },
+   "result": 0
+  },
+  {
+   "label": "text 5: '-0.0'",
+   "args": {
+    "text": "-0.0"
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "text 6: '123'",
+   "args": {
+    "text": "123"
+   },
+   "result": 123
+  },
+  {
+   "label": "text 7: '-123'",
+   "args": {
+    "text": "-123"
+   },
+   "result": -123
+  },
+  {
+   "label": "text 8: '123456789012345678901234567890'",
+   "args": {
+    "text": "123456789012345678901234567890"
+   },
+   "result": ["int", "123456789012345678901234567890"]
+  },
+  {
+   "label": "text 9: '1.5'",
+   "args": {
+    "text": "1.5"
+   },
+   "result": {"$f64": "3ff8000000000000", "repr": "1.5"}
+  },
+  {
+   "label": "text 10: '0.1'",
+   "args": {
+    "text": "0.1"
+   },
+   "result": {"$f64": "3fb999999999999a", "repr": "0.1"}
+  },
+  {
+   "label": "text 11: '1e3'",
+   "args": {
+    "text": "1e3"
+   },
+   "result": {"$f64": "408f400000000000", "repr": "1000.0"}
+  },
+  {
+   "label": "text 12: '1E-3'",
+   "args": {
+    "text": "1E-3"
+   },
+   "result": {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+  },
+  {
+   "label": "text 13: '1e+3'",
+   "args": {
+    "text": "1e+3"
+   },
+   "result": {"$f64": "408f400000000000", "repr": "1000.0"}
+  },
+  {
+   "label": "text 14: '2.5e-324'",
+   "args": {
+    "text": "2.5e-324"
+   },
+   "result": {"$f64": "0000000000000001", "repr": "5e-324"}
+  },
+  {
+   "label": "text 15: '1e400'",
+   "args": {
+    "text": "1e400"
+   },
+   "result": {"$f64": "7ff0000000000000", "repr": "inf"}
+  },
+  {
+   "label": "text 16: '-1e400'",
+   "args": {
+    "text": "-1e400"
+   },
+   "result": {"$f64": "fff0000000000000", "repr": "-inf"}
+  },
+  {
+   "label": "text 17: '1.7976931348623157e308'",
+   "args": {
+    "text": "1.7976931348623157e308"
+   },
+   "result": {"$f64": "7fefffffffffffff", "repr": "1.7976931348623157e+308"}
+  },
+  {
+   "label": "text 18: '0.30000000000000004'",
+   "args": {
+    "text": "0.30000000000000004"
+   },
+   "result": {"$f64": "3fd3333333333334", "repr": "0.30000000000000004"}
+  },
+  {
+   "label": "text 19: 'NaN'",
+   "args": {
+    "text": "NaN"
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "text 20: 'Infinity'",
+   "args": {
+    "text": "Infinity"
+   },
+   "result": {"$f64": "7ff0000000000000", "repr": "inf"}
+  },
+  {
+   "label": "text 21: '-Infinity'",
+   "args": {
+    "text": "-Infinity"
+   },
+   "result": {"$f64": "fff0000000000000", "repr": "-inf"}
+  },
+  {
+   "label": "text 22: '\"text\"'",
+   "args": {
+    "text": "\"text\""
+   },
+   "result": "text"
+  },
+  {
+   "label": "text 23: '\"\\\\\"\\\\\\\\\\\\/\\\\b\\\\f\\\\n\\\\r\\\\t\"'",
+   "args": {
+    "text": "\"\\\"\\\\\\/\\b\\f\\n\\r\\t\""
+   },
+   "result": "\"\\/\b\f\n\r\t"
+  },
+  {
+   "label": "text 24: '\"\\\\u00e9\\\\u20AC\"'",
+   "args": {
+    "text": "\"\\u00e9\\u20AC\""
+   },
+   "result": "\u00e9\u20ac"
+  },
+  {
+   "label": "text 25: '\"\\\\ud83d\\\\ude00\"'",
+   "args": {
+    "text": "\"\\ud83d\\ude00\""
+   },
+   "result": "\ud83d\ude00"
+  },
+  {
+   "label": "text 26: '\"\\\\ud800\"'",
+   "args": {
+    "text": "\"\\ud800\""
+   },
+   "result": ["lone surrogate"]
+  },
+  {
+   "label": "text 27: '\"\\\\udc00x\"'",
+   "args": {
+    "text": "\"\\udc00x\""
+   },
+   "result": ["lone surrogate"]
+  },
+  {
+   "label": "text 28: '\"\\\\ud800\\\\u0041\"'",
+   "args": {
+    "text": "\"\\ud800\\u0041\""
+   },
+   "result": ["lone surrogate"]
+  },
+  {
+   "label": "text 29: '\"caf\u00e9 \u20ac \ud83d\ude00\"'",
+   "args": {
+    "text": "\"caf\u00e9 \u20ac \ud83d\ude00\""
+   },
+   "result": "caf\u00e9 \u20ac \ud83d\ude00"
+  },
+  {
+   "label": "text 30: '[]'",
+   "args": {
+    "text": "[]"
+   },
+   "result": ["list"]
+  },
+  {
+   "label": "text 31: '[1, [2, [3]], {}]'",
+   "args": {
+    "text": "[1, [2, [3]], {}]"
+   },
+   "result": [
+    "list",
+    1,
+    [
+     "list",
+     2,
+     ["list", 3]
+    ],
+    {}
+   ]
+  },
+  {
+   "label": "text 32: '{}'",
+   "args": {
+    "text": "{}"
+   },
+   "result": {}
+  },
+  {
+   "label": "text 33: '{\"a\": 1, \"b\": [true, null]}'",
+   "args": {
+    "text": "{\"a\": 1, \"b\": [true, null]}"
+   },
+   "result": {
+    "a": 1,
+    "b": ["list", true, null]
+   }
+  },
+  {
+   "label": "text 34: '{\"a\": 1, \"b\": 2, \"a\": 3}'",
+   "args": {
+    "text": "{\"a\": 1, \"b\": 2, \"a\": 3}"
+   },
+   "result": {
+    "a": 3,
+    "b": 2
+   }
+  },
+  {
+   "label": "text 35: ' \\t\\n\\r {\"a\" : 1 } \\n'",
+   "args": {
+    "text": " \t\n\r {\"a\" : 1 } \n"
+   },
+   "result": {
+    "a": 1
+   }
+  },
+  {
+   "label": "text 36: '{\"a\":{\"b\":{\"c\":{\"d\":[1,2,{\"e\":\"f\"}]}}}}'",
+   "args": {
+    "text": "{\"a\":{\"b\":{\"c\":{\"d\":[1,2,{\"e\":\"f\"}]}}}}"
+   },
+   "result": {
+    "a": {
+     "b": {
+      "c": {
+       "d": [
+        "list",
+        1,
+        2,
+        {
+         "e": "f"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "text 37: '[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[['",
+   "args": {
+    "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+   },
+   "result": [
+    "list",
+    [
+     "list",
+     [
+      "list",
+      [
+       "list",
+       [
+        "list",
+        [
+         "list",
+         [
+          "list",
+          [
+           "list",
+           [
+            "list",
+            [
+             "list",
+             [
+              "list",
+              [
+               "list",
+               [
+                "list",
+                [
+                 "list",
+                 [
+                  "list",
+                  [
+                   "list",
+                   [
+                    "list",
+                    [
+                     "list",
+                     [
+                      "list",
+                      [
+                       "list",
+                       [
+                        "list",
+                        [
+                         "list",
+                         [
+                          "list",
+                          [
+                           "list",
+                           [
+                            "list",
+                            [
+                             "list",
+                             [
+                              "list",
+                              [
+                               "list",
+                               [
+                                "list",
+                                [
+                                 "list",
+                                 [
+                                  "list",
+                                  [
+                                   "list",
+                                   [
+                                    "list",
+                                    [
+                                     "list",
+                                     [
+                                      "list",
+                                      [
+                                       "list",
+                                       [
+                                        "list",
+                                        [
+                                         "list",
+                                         [
+                                          "list",
+                                          [
+                                           "list",
+                                           [
+                                            "list",
+                                            [
+                                             "list",
+                                             [
+                                              "list",
+                                              [
+                                               "list",
+                                               [
+                                                "list",
+                                                [
+                                                 "list",
+                                                 [
+                                                  "list",
+                                                  [
+                                                   "list",
+                                                   [
+                                                    "list",
+                                                    [
+                                                     "list",
+                                                     [
+                                                      "list",
+                                                      [
+                                                       "list",
+                                                       [
+                                                        "list",
+                                                        [
+                                                         "list",
+                                                         [
+                                                          "list",
+                                                          [
+                                                           "list",
+                                                           [
+                                                            "list",
+                                                            [
+                                                             "list",
+                                                             [
+                                                              "list",
+                                                              [
+                                                               "list",
+                                                               [
+                                                                "list",
+                                                                [
+                                                                 "list",
+                                                                 [
+                                                                  "list",
+                                                                  [
+                                                                   "list",
+                                                                   [
+                                                                    "list",
+                                                                    [
+                                                                     "list",
+                                                                     [
+                                                                      "list",
+                                                                      [
+                                                                       "list",
+                                                                       [
+                                                                        "list",
+                                                                        [
+                                                                         "list",
+                                                                         [
+                                                                          "list",
+                                                                          [
+                                                                           "list",
+                                                                           [
+                                                                            "list",
+                                                                            [
+                                                                             "list",
+                                                                             [
+                                                                              "list",
+                                                                              [
+                                                                               "list",
+                                                                               [
+                                                                                "list",
+                                                                                [
+                                                                                 "list",
+                                                                                 [
+                                                                                  "list",
+                                                                                  [
+                                                                                   "list",
+                                                                                   [
+                                                                                    "list",
+                                                                                    [
+                                                                                     "list",
+                                                                                     [
+                                                                                      "list",
+                                                                                      [
+                                                                                       "list",
+                                                                                       [
+                                                                                        "list",
+                                                                                        [
+                                                                                         "list",
+                                                                                         [
+                                                                                          "list",
+                                                                                          [
+                                                                                           "list",
+                                                                                           [
+                                                                                            "list",
+                                                                                            [
+                                                                                             "list",
+                                                                                             [
+                                                                                              "list",
+                                                                                              [
+                                                                                               "list",
+                                                                                               [
+                                                                                                "list",
+                                                                                                [
+                                                                                                 "list",
+                                                                                                 [
+                                                                                                  "list",
+                                                                                                  [
+                                                                                                   "list",
+                                                                                                   [
+                                                                                                    "list",
+                                                                                                    [
+                                                                                                     "list",
+                                                                                                     [
+                                                                                                      "list",
+                                                                                                      [
+                                                                                                       "list",
+                                                                                                       [
+                                                                                                        "list",
+                                                                                                        [
+                                                                                                         "list",
+                                                                                                         [
+                                                                                                          "list",
+                                                                                                          [
+                                                                                                           "list",
+                                                                                                           [
+                                                                                                            "list",
+                                                                                                            [
+                                                                                                             "list",
+                                                                                                             [
+                                                                                                              "list",
+                                                                                                              [
+                                                                                                               "list",
+                                                                                                               [
+                                                                                                                "list",
+                                                                                                                [
+                                                                                                                 "list",
+                                                                                                                 [
+                                                                                                                  "list",
+                                                                                                                  [
+                                                                                                                   "list",
+                                                                                                                   [
+                                                                                                                    "list",
+                                                                                                                    [
+                                                                                                                     "list",
+                                                                                                                     [
+                                                                                                                      "list",
+                                                                                                                      [
+                                                                                                                       "list",
+                                                                                                                       [
+                                                                                                                        "list",
+                                                                                                                        [
+                                                                                                                         "list",
+                                                                                                                         [
+                                                                                                                          "list",
+                                                                                                                          [
+                                                                                                                           "list",
+                                                                                                                           [
+                                                                                                                            "list",
+                                                                                                                            [
+                                                                                                                             "list",
+                                                                                                                             [
+                                                                                                                              "list",
+                                                                                                                              [
+                                                                                                                               "list",
+                                                                                                                               [
+                                                                                                                                "list",
+                                                                                                                                [
+                                                                                                                                 "list",
+                                                                                                                                 [
+                                                                                                                                  "list",
+                                                                                                                                  [
+                                                                                                                                   "list",
+                                                                                                                                   [
+                                                                                                                                    "list",
+                                                                                                                                    [
+                                                                                                                                     "list",
+                                                                                                                                     [
+                                                                                                                                      "list",
+                                                                                                                                      [
+                                                                                                                                       "list",
+                                                                                                                                       [
+                                                                                                                                        "list",
+                                                                                                                                        [
+                                                                                                                                         "list",
+                                                                                                                                         [
+                                                                                                                                          "list",
+                                                                                                                                          [
+                                                                                                                                           "list",
+                                                                                                                                           [
+                                                                                                                                            "list",
+                                                                                                                                            [
+                                                                                                                                             "list",
+                                                                                                                                             [
+                                                                                                                                              "list",
+                                                                                                                                              [
+                                                                                                                                               "list",
+                                                                                                                                               [
+                                                                                                                                                "list",
+                                                                                                                                                [
+                                                                                                                                                 "list",
+                                                                                                                                                 [
+                                                                                                                                                  "list",
+                                                                                                                                                  [
+                                                                                                                                                   "list",
+                                                                                                                                                   [
+                                                                                                                                                    "list",
+                                                                                                                                                    [
+                                                                                                                                                     "list",
+                                                                                                                                                     [
+                                                                                                                                                      "list",
+                                                                                                                                                      [
+                                                                                                                                                       "list",
+                                                                                                                                                       [
+                                                                                                                                                        "list",
+                                                                                                                                                        [
+                                                                                                                                                         "list",
+                                                                                                                                                         [
+                                                                                                                                                          "list",
+                                                                                                                                                          [
+                                                                                                                                                           "list",
+                                                                                                                                                           [
+                                                                                                                                                            "list",
+                                                                                                                                                            [
+                                                                                                                                                             "list",
+                                                                                                                                                             [
+                                                                                                                                                              "list",
+                                                                                                                                                              [
+                                                                                                                                                               "list",
+                                                                                                                                                               [
+                                                                                                                                                                "list",
+                                                                                                                                                                [
+                                                                                                                                                                 "list",
+                                                                                                                                                                 [
+                                                                                                                                                                  "list",
+                                                                                                                                                                  [
+                                                                                                                                                                   "list",
+                                                                                                                                                                   [
+                                                                                                                                                                    "list",
+                                                                                                                                                                    [
+                                                                                                                                                                     "list",
+                                                                                                                                                                     [
+                                                                                                                                                                      "list",
+                                                                                                                                                                      [
+                                                                                                                                                                       "list",
+                                                                                                                                                                       [
+                                                                                                                                                                        "list",
+                                                                                                                                                                        [
+                                                                                                                                                                         "list",
+                                                                                                                                                                         [
+                                                                                                                                                                          "list",
+                                                                                                                                                                          [
+                                                                                                                                                                           "list",
+                                                                                                                                                                           [
+                                                                                                                                                                            "list",
+                                                                                                                                                                            [
+                                                                                                                                                                             "list",
+                                                                                                                                                                             [
+                                                                                                                                                                              "list",
+                                                                                                                                                                              [
+                                                                                                                                                                               "list",
+                                                                                                                                                                               [
+                                                                                                                                                                                "list",
+                                                                                                                                                                                [
+                                                                                                                                                                                 "list",
+                                                                                                                                                                                 [
+                                                                                                                                                                                  "list",
+                                                                                                                                                                                  [
+                                                                                                                                                                                   "list",
+                                                                                                                                                                                   [
+                                                                                                                                                                                    "list",
+                                                                                                                                                                                    [
+                                                                                                                                                                                     "list",
+                                                                                                                                                                                     [
+                                                                                                                                                                                      "list",
+                                                                                                                                                                                      [
+                                                                                                                                                                                       "list",
+                                                                                                                                                                                       [
+                                                                                                                                                                                        "list",
+                                                                                                                                                                                        [
+                                                                                                                                                                                         "list",
+                                                                                                                                                                                         [
+                                                                                                                                                                                          "list",
+                                                                                                                                                                                          [
+                                                                                                                                                                                           "list",
+                                                                                                                                                                                           [
+                                                                                                                                                                                            "list",
+                                                                                                                                                                                            [
+                                                                                                                                                                                             "list",
+                                                                                                                                                                                             [
+                                                                                                                                                                                              "list",
+                                                                                                                                                                                              [
+                                                                                                                                                                                               "list",
+                                                                                                                                                                                               [
+                                                                                                                                                                                                "list",
+                                                                                                                                                                                                [
+                                                                                                                                                                                                 "list",
+                                                                                                                                                                                                 [
+                                                                                                                                                                                                  "list",
+                                                                                                                                                                                                  [
+                                                                                                                                                                                                   "list",
+                                                                                                                                                                                                   [
+                                                                                                                                                                                                    "list",
+                                                                                                                                                                                                    [
+                                                                                                                                                                                                     "list",
+                                                                                                                                                                                                     [
+                                                                                                                                                                                                      "list",
+                                                                                                                                                                                                      [
+                                                                                                                                                                                                       "list",
+                                                                                                                                                                                                       [
+                                                                                                                                                                                                        "list",
+                                                                                                                                                                                                        [
+                                                                                                                                                                                                         "list",
+                                                                                                                                                                                                         [
+                                                                                                                                                                                                          "list",
+                                                                                                                                                                                                          [
+                                                                                                                                                                                                           "list",
+                                                                                                                                                                                                           [
+                                                                                                                                                                                                            "list",
+                                                                                                                                                                                                            [
+                                                                                                                                                                                                             "list",
+                                                                                                                                                                                                             [
+                                                                                                                                                                                                              "list",
+                                                                                                                                                                                                              [
+                                                                                                                                                                                                               "list",
+                                                                                                                                                                                                               [
+                                                                                                                                                                                                                "list",
+                                                                                                                                                                                                                [
+                                                                                                                                                                                                                 "list",
+                                                                                                                                                                                                                 [
+                                                                                                                                                                                                                  "list",
+                                                                                                                                                                                                                  [
+                                                                                                                                                                                                                   "list",
+                                                                                                                                                                                                                   [
+                                                                                                                                                                                                                    "list",
+                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                     "list",
+                                                                                                                                                                                                                     [
+                                                                                                                                                                                                                      "list",
+                                                                                                                                                                                                                      [
+                                                                                                                                                                                                                       "list",
+                                                                                                                                                                                                                       [
+                                                                                                                                                                                                                        "list",
+                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                         "list",
+                                                                                                                                                                                                                         [
+                                                                                                                                                                                                                          "list",
+                                                                                                                                                                                                                          [
+                                                                                                                                                                                                                           "list",
+                                                                                                                                                                                                                           [
+                                                                                                                                                                                                                            "list",
+                                                                                                                                                                                                                            [
+                                                                                                                                                                                                                             "list",
+                                                                                                                                                                                                                             [
+                                                                                                                                                                                                                              "list",
+                                                                                                                                                                                                                              [
+                                                                                                                                                                                                                               "list",
+                                                                                                                                                                                                                               [
+                                                                                                                                                                                                                                "list",
+                                                                                                                                                                                                                                [
+                                                                                                                                                                                                                                 "list",
+                                                                                                                                                                                                                                 [
+                                                                                                                                                                                                                                  "list",
+                                                                                                                                                                                                                                  [
+                                                                                                                                                                                                                                   "list",
+                                                                                                                                                                                                                                   [
+                                                                                                                                                                                                                                    "list",
+                                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                                     "list",
+                                                                                                                                                                                                                                     [
+                                                                                                                                                                                                                                      "list",
+                                                                                                                                                                                                                                      [
+                                                                                                                                                                                                                                       "list",
+                                                                                                                                                                                                                                       [
+                                                                                                                                                                                                                                        "list",
+                                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                                         "list",
+                                                                                                                                                                                                                                         [
+                                                                                                                                                                                                                                          "list",
+                                                                                                                                                                                                                                          [
+                                                                                                                                                                                                                                           "list",
+                                                                                                                                                                                                                                           [
+                                                                                                                                                                                                                                            "list",
+                                                                                                                                                                                                                                            [
+                                                                                                                                                                                                                                             "list",
+                                                                                                                                                                                                                                             [
+                                                                                                                                                                                                                                              "list",
+                                                                                                                                                                                                                                              [
+                                                                                                                                                                                                                                               "list",
+                                                                                                                                                                                                                                               [
+                                                                                                                                                                                                                                                "list",
+                                                                                                                                                                                                                                                [
+                                                                                                                                                                                                                                                 "list",
+                                                                                                                                                                                                                                                 [
+                                                                                                                                                                                                                                                  "list",
+                                                                                                                                                                                                                                                  [
+                                                                                                                                                                                                                                                   "list",
+                                                                                                                                                                                                                                                   [
+                                                                                                                                                                                                                                                    "list",
+                                                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                                                     "list",
+                                                                                                                                                                                                                                                     [
+                                                                                                                                                                                                                                                      "list",
+                                                                                                                                                                                                                                                      [
+                                                                                                                                                                                                                                                       "list",
+                                                                                                                                                                                                                                                       [
+                                                                                                                                                                                                                                                        "list",
+                                                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                                                         "list",
+                                                                                                                                                                                                                                                         [
+                                                                                                                                                                                                                                                          "list",
+                                                                                                                                                                                                                                                          [
+                                                                                                                                                                                                                                                           "list",
+                                                                                                                                                                                                                                                           [
+                                                                                                                                                                                                                                                            "list",
+                                                                                                                                                                                                                                                            [
+                                                                                                                                                                                                                                                             "list",
+                                                                                                                                                                                                                                                             [
+                                                                                                                                                                                                                                                              "list",
+                                                                                                                                                                                                                                                              [
+                                                                                                                                                                                                                                                               "list",
+                                                                                                                                                                                                                                                               [
+                                                                                                                                                                                                                                                                "list",
+                                                                                                                                                                                                                                                                [
+                                                                                                                                                                                                                                                                 "list",
+                                                                                                                                                                                                                                                                 [
+                                                                                                                                                                                                                                                                  "list",
+                                                                                                                                                                                                                                                                  [
+                                                                                                                                                                                                                                                                   "list",
+                                                                                                                                                                                                                                                                   [
+                                                                                                                                                                                                                                                                    "list",
+                                                                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                                                                     "list",
+                                                                                                                                                                                                                                                                     [
+                                                                                                                                                                                                                                                                      "list",
+                                                                                                                                                                                                                                                                      [
+                                                                                                                                                                                                                                                                       "list",
+                                                                                                                                                                                                                                                                       [
+                                                                                                                                                                                                                                                                        "list",
+                                                                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                                                                         "list",
+                                                                                                                                                                                                                                                                         [
+                                                                                                                                                                                                                                                                          "list",
+                                                                                                                                                                                                                                                                          [
+                                                                                                                                                                                                                                                                           "list",
+                                                                                                                                                                                                                                                                           [
+                                                                                                                                                                                                                                                                            "list",
+                                                                                                                                                                                                                                                                            [
+                                                                                                                                                                                                                                                                             "list",
+                                                                                                                                                                                                                                                                             [
+                                                                                                                                                                                                                                                                              "list",
+                                                                                                                                                                                                                                                                              [
+                                                                                                                                                                                                                                                                               "list",
+                                                                                                                                                                                                                                                                               [
+                                                                                                                                                                                                                                                                                "list",
+                                                                                                                                                                                                                                                                                [
+                                                                                                                                                                                                                                                                                 "list",
+                                                                                                                                                                                                                                                                                 [
+                                                                                                                                                                                                                                                                                  "list",
+                                                                                                                                                                                                                                                                                  [
+                                                                                                                                                                                                                                                                                   "list",
+                                                                                                                                                                                                                                                                                   [
+                                                                                                                                                                                                                                                                                    "list",
+                                                                                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                                                                                     "list",
+                                                                                                                                                                                                                                                                                     [
+                                                                                                                                                                                                                                                                                      "list",
+                                                                                                                                                                                                                                                                                      [
+                                                                                                                                                                                                                                                                                       "list",
+                                                                                                                                                                                                                                                                                       [
+                                                                                                                                                                                                                                                                                        "list",
+                                                                                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                                                                                         "list",
+                                                                                                                                                                                                                                                                                         [
+                                                                                                                                                                                                                                                                                          "list",
+                                                                                                                                                                                                                                                                                          [
+                                                                                                                                                                                                                                                                                           "list",
+                                                                                                                                                                                                                                                                                           [
+                                                                                                                                                                                                                                                                                            "list",
+                                                                                                                                                                                                                                                                                            [
+                                                                                                                                                                                                                                                                                             "list",
+                                                                                                                                                                                                                                                                                             [
+                                                                                                                                                                                                                                                                                              "list",
+                                                                                                                                                                                                                                                                                              [
+                                                                                                                                                                                                                                                                                               "list",
+                                                                                                                                                                                                                                                                                               [
+                                                                                                                                                                                                                                                                                                "list",
+                                                                                                                                                                                                                                                                                                [
+                                                                                                                                                                                                                                                                                                 "list",
+                                                                                                                                                                                                                                                                                                 [
+                                                                                                                                                                                                                                                                                                  "list",
+                                                                                                                                                                                                                                                                                                  [
+                                                                                                                                                                                                                                                                                                   "list",
+                                                                                                                                                                                                                                                                                                   [
+                                                                                                                                                                                                                                                                                                    "list",
+                                                                                                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                                                                                                     "list",
+                                                                                                                                                                                                                                                                                                     [
+                                                                                                                                                                                                                                                                                                      "list",
+                                                                                                                                                                                                                                                                                                      [
+                                                                                                                                                                                                                                                                                                       "list",
+                                                                                                                                                                                                                                                                                                       [
+                                                                                                                                                                                                                                                                                                        "list",
+                                                                                                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                                                                                                         "list",
+                                                                                                                                                                                                                                                                                                         [
+                                                                                                                                                                                                                                                                                                          "list",
+                                                                                                                                                                                                                                                                                                          [
+                                                                                                                                                                                                                                                                                                           "list",
+                                                                                                                                                                                                                                                                                                           [
+                                                                                                                                                                                                                                                                                                            "list",
+                                                                                                                                                                                                                                                                                                            [
+                                                                                                                                                                                                                                                                                                             "list",
+                                                                                                                                                                                                                                                                                                             [
+                                                                                                                                                                                                                                                                                                              "list",
+                                                                                                                                                                                                                                                                                                              ["list"]
+                                                                                                                                                                                                                                                                                                             ]
+                                                                                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                                                                                           ]
+                                                                                                                                                                                                                                                                                                          ]
+                                                                                                                                                                                                                                                                                                         ]
+                                                                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                                                                       ]
+                                                                                                                                                                                                                                                                                                      ]
+                                                                                                                                                                                                                                                                                                     ]
+                                                                                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                                                                                   ]
+                                                                                                                                                                                                                                                                                                  ]
+                                                                                                                                                                                                                                                                                                 ]
+                                                                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                                                                               ]
+                                                                                                                                                                                                                                                                                              ]
+                                                                                                                                                                                                                                                                                             ]
+                                                                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                                                                           ]
+                                                                                                                                                                                                                                                                                          ]
+                                                                                                                                                                                                                                                                                         ]
+                                                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                                                       ]
+                                                                                                                                                                                                                                                                                      ]
+                                                                                                                                                                                                                                                                                     ]
+                                                                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                                                                   ]
+                                                                                                                                                                                                                                                                                  ]
+                                                                                                                                                                                                                                                                                 ]
+                                                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                                                               ]
+                                                                                                                                                                                                                                                                              ]
+                                                                                                                                                                                                                                                                             ]
+                                                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                                                           ]
+                                                                                                                                                                                                                                                                          ]
+                                                                                                                                                                                                                                                                         ]
+                                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                                       ]
+                                                                                                                                                                                                                                                                      ]
+                                                                                                                                                                                                                                                                     ]
+                                                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                                                   ]
+                                                                                                                                                                                                                                                                  ]
+                                                                                                                                                                                                                                                                 ]
+                                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                                               ]
+                                                                                                                                                                                                                                                              ]
+                                                                                                                                                                                                                                                             ]
+                                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                                           ]
+                                                                                                                                                                                                                                                          ]
+                                                                                                                                                                                                                                                         ]
+                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                       ]
+                                                                                                                                                                                                                                                      ]
+                                                                                                                                                                                                                                                     ]
+                                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                                   ]
+                                                                                                                                                                                                                                                  ]
+                                                                                                                                                                                                                                                 ]
+                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                               ]
+                                                                                                                                                                                                                                              ]
+                                                                                                                                                                                                                                             ]
+                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                           ]
+                                                                                                                                                                                                                                          ]
+                                                                                                                                                                                                                                         ]
+                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                       ]
+                                                                                                                                                                                                                                      ]
+                                                                                                                                                                                                                                     ]
+                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                   ]
+                                                                                                                                                                                                                                  ]
+                                                                                                                                                                                                                                 ]
+                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                               ]
+                                                                                                                                                                                                                              ]
+                                                                                                                                                                                                                             ]
+                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                           ]
+                                                                                                                                                                                                                          ]
+                                                                                                                                                                                                                         ]
+                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                       ]
+                                                                                                                                                                                                                      ]
+                                                                                                                                                                                                                     ]
+                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                   ]
+                                                                                                                                                                                                                  ]
+                                                                                                                                                                                                                 ]
+                                                                                                                                                                                                                ]
+                                                                                                                                                                                                               ]
+                                                                                                                                                                                                              ]
+                                                                                                                                                                                                             ]
+                                                                                                                                                                                                            ]
+                                                                                                                                                                                                           ]
+                                                                                                                                                                                                          ]
+                                                                                                                                                                                                         ]
+                                                                                                                                                                                                        ]
+                                                                                                                                                                                                       ]
+                                                                                                                                                                                                      ]
+                                                                                                                                                                                                     ]
+                                                                                                                                                                                                    ]
+                                                                                                                                                                                                   ]
+                                                                                                                                                                                                  ]
+                                                                                                                                                                                                 ]
+                                                                                                                                                                                                ]
+                                                                                                                                                                                               ]
+                                                                                                                                                                                              ]
+                                                                                                                                                                                             ]
+                                                                                                                                                                                            ]
+                                                                                                                                                                                           ]
+                                                                                                                                                                                          ]
+                                                                                                                                                                                         ]
+                                                                                                                                                                                        ]
+                                                                                                                                                                                       ]
+                                                                                                                                                                                      ]
+                                                                                                                                                                                     ]
+                                                                                                                                                                                    ]
+                                                                                                                                                                                   ]
+                                                                                                                                                                                  ]
+                                                                                                                                                                                 ]
+                                                                                                                                                                                ]
+                                                                                                                                                                               ]
+                                                                                                                                                                              ]
+                                                                                                                                                                             ]
+                                                                                                                                                                            ]
+                                                                                                                                                                           ]
+                                                                                                                                                                          ]
+                                                                                                                                                                         ]
+                                                                                                                                                                        ]
+                                                                                                                                                                       ]
+                                                                                                                                                                      ]
+                                                                                                                                                                     ]
+                                                                                                                                                                    ]
+                                                                                                                                                                   ]
+                                                                                                                                                                  ]
+                                                                                                                                                                 ]
+                                                                                                                                                                ]
+                                                                                                                                                               ]
+                                                                                                                                                              ]
+                                                                                                                                                             ]
+                                                                                                                                                            ]
+                                                                                                                                                           ]
+                                                                                                                                                          ]
+                                                                                                                                                         ]
+                                                                                                                                                        ]
+                                                                                                                                                       ]
+                                                                                                                                                      ]
+                                                                                                                                                     ]
+                                                                                                                                                    ]
+                                                                                                                                                   ]
+                                                                                                                                                  ]
+                                                                                                                                                 ]
+                                                                                                                                                ]
+                                                                                                                                               ]
+                                                                                                                                              ]
+                                                                                                                                             ]
+                                                                                                                                            ]
+                                                                                                                                           ]
+                                                                                                                                          ]
+                                                                                                                                         ]
+                                                                                                                                        ]
+                                                                                                                                       ]
+                                                                                                                                      ]
+                                                                                                                                     ]
+                                                                                                                                    ]
+                                                                                                                                   ]
+                                                                                                                                  ]
+                                                                                                                                 ]
+                                                                                                                                ]
+                                                                                                                               ]
+                                                                                                                              ]
+                                                                                                                             ]
+                                                                                                                            ]
+                                                                                                                           ]
+                                                                                                                          ]
+                                                                                                                         ]
+                                                                                                                        ]
+                                                                                                                       ]
+                                                                                                                      ]
+                                                                                                                     ]
+                                                                                                                    ]
+                                                                                                                   ]
+                                                                                                                  ]
+                                                                                                                 ]
+                                                                                                                ]
+                                                                                                               ]
+                                                                                                              ]
+                                                                                                             ]
+                                                                                                            ]
+                                                                                                           ]
+                                                                                                          ]
+                                                                                                         ]
+                                                                                                        ]
+                                                                                                       ]
+                                                                                                      ]
+                                                                                                     ]
+                                                                                                    ]
+                                                                                                   ]
+                                                                                                  ]
+                                                                                                 ]
+                                                                                                ]
+                                                                                               ]
+                                                                                              ]
+                                                                                             ]
+                                                                                            ]
+                                                                                           ]
+                                                                                          ]
+                                                                                         ]
+                                                                                        ]
+                                                                                       ]
+                                                                                      ]
+                                                                                     ]
+                                                                                    ]
+                                                                                   ]
+                                                                                  ]
+                                                                                 ]
+                                                                                ]
+                                                                               ]
+                                                                              ]
+                                                                             ]
+                                                                            ]
+                                                                           ]
+                                                                          ]
+                                                                         ]
+                                                                        ]
+                                                                       ]
+                                                                      ]
+                                                                     ]
+                                                                    ]
+                                                                   ]
+                                                                  ]
+                                                                 ]
+                                                                ]
+                                                               ]
+                                                              ]
+                                                             ]
+                                                            ]
+                                                           ]
+                                                          ]
+                                                         ]
+                                                        ]
+                                                       ]
+                                                      ]
+                                                     ]
+                                                    ]
+                                                   ]
+                                                  ]
+                                                 ]
+                                                ]
+                                               ]
+                                              ]
+                                             ]
+                                            ]
+                                           ]
+                                          ]
+                                         ]
+                                        ]
+                                       ]
+                                      ]
+                                     ]
+                                    ]
+                                   ]
+                                  ]
+                                 ]
+                                ]
+                               ]
+                              ]
+                             ]
+                            ]
+                           ]
+                          ]
+                         ]
+                        ]
+                       ]
+                      ]
+                     ]
+                    ]
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "text 38: ''",
+   "args": {
+    "text": ""
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 39: ' '",
+   "args": {
+    "text": " "
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 40: 'x'",
+   "args": {
+    "text": "x"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 41: '['",
+   "args": {
+    "text": "["
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 42: ']'",
+   "args": {
+    "text": "]"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 43: '{'",
+   "args": {
+    "text": "{"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 44: '}'",
+   "args": {
+    "text": "}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 45: '[1,]'",
+   "args": {
+    "text": "[1,]"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Illegal trailing comma before end of array: line 1 column 3 (char 2)"
+   }
+  },
+  {
+   "label": "text 46: '[1 2]'",
+   "args": {
+    "text": "[1 2]"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting ',' delimiter: line 1 column 4 (char 3)"
+   }
+  },
+  {
+   "label": "text 47: '[1,,2]'",
+   "args": {
+    "text": "[1,,2]"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 4 (char 3)"
+   }
+  },
+  {
+   "label": "text 48: '[,1]'",
+   "args": {
+    "text": "[,1]"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 49: '{,}'",
+   "args": {
+    "text": "{,}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 50: '{\"a\":1,}'",
+   "args": {
+    "text": "{\"a\":1,}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Illegal trailing comma before end of object: line 1 column 7 (char 6)"
+   }
+  },
+  {
+   "label": "text 51: '{\"a\" 1}'",
+   "args": {
+    "text": "{\"a\" 1}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting ':' delimiter: line 1 column 6 (char 5)"
+   }
+  },
+  {
+   "label": "text 52: '{\"a\":}'",
+   "args": {
+    "text": "{\"a\":}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 6 (char 5)"
+   }
+  },
+  {
+   "label": "text 53: '{\"a\":1 \"b\":2}'",
+   "args": {
+    "text": "{\"a\":1 \"b\":2}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting ',' delimiter: line 1 column 8 (char 7)"
+   }
+  },
+  {
+   "label": "text 54: '{1:2}'",
+   "args": {
+    "text": "{1:2}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 55: \"{'a': 1}\"",
+   "args": {
+    "text": "{'a': 1}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 56: '{\"a\":1'",
+   "args": {
+    "text": "{\"a\":1"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting ',' delimiter: line 1 column 7 (char 6)"
+   }
+  },
+  {
+   "label": "text 57: '[1'",
+   "args": {
+    "text": "[1"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting ',' delimiter: line 1 column 3 (char 2)"
+   }
+  },
+  {
+   "label": "text 58: '\"abc'",
+   "args": {
+    "text": "\"abc"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Unterminated string starting at: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 59: '\"a\\\\'",
+   "args": {
+    "text": "\"a\\"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Unterminated string starting at: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 60: '\"\\\\x\"'",
+   "args": {
+    "text": "\"\\x\""
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Invalid \\escape: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 61: '\"\\\\u12\"'",
+   "args": {
+    "text": "\"\\u12\""
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Invalid \\uXXXX escape: line 1 column 3 (char 2)"
+   }
+  },
+  {
+   "label": "text 62: '\"\\\\u12g4\"'",
+   "args": {
+    "text": "\"\\u12g4\""
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Invalid \\uXXXX escape: line 1 column 3 (char 2)"
+   }
+  },
+  {
+   "label": "text 63: '\"\\\\uD800\\\\u12\"'",
+   "args": {
+    "text": "\"\\uD800\\u12\""
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Invalid \\uXXXX escape: line 1 column 9 (char 8)"
+   }
+  },
+  {
+   "label": "text 64: '\"a\\tb\"'",
+   "args": {
+    "text": "\"a\tb\""
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Invalid control character at: line 1 column 3 (char 2)"
+   }
+  },
+  {
+   "label": "text 65: '\"a\\nb\"'",
+   "args": {
+    "text": "\"a\nb\""
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Invalid control character at: line 1 column 3 (char 2)"
+   }
+  },
+  {
+   "label": "text 66: '\"\\x1f\"'",
+   "args": {
+    "text": "\"\u001f\""
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Invalid control character at: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 67: '-'",
+   "args": {
+    "text": "-"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 68: '-x'",
+   "args": {
+    "text": "-x"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 69: '01'",
+   "args": {
+    "text": "01"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Extra data: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 70: '00'",
+   "args": {
+    "text": "00"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Extra data: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 71: '1.'",
+   "args": {
+    "text": "1."
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Extra data: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 72: '.5'",
+   "args": {
+    "text": ".5"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 73: '1e'",
+   "args": {
+    "text": "1e"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Extra data: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 74: '1.5e+'",
+   "args": {
+    "text": "1.5e+"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Extra data: line 1 column 4 (char 3)"
+   }
+  },
+  {
+   "label": "text 75: '+1'",
+   "args": {
+    "text": "+1"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 76: 'tru'",
+   "args": {
+    "text": "tru"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 77: 'nul'",
+   "args": {
+    "text": "nul"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 78: 'nan'",
+   "args": {
+    "text": "nan"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 79: '-Inf'",
+   "args": {
+    "text": "-Inf"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 80: 'Infinity1'",
+   "args": {
+    "text": "Infinity1"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Extra data: line 1 column 9 (char 8)"
+   }
+  },
+  {
+   "label": "text 81: '1 2'",
+   "args": {
+    "text": "1 2"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Extra data: line 1 column 3 (char 2)"
+   }
+  },
+  {
+   "label": "text 82: '{} x'",
+   "args": {
+    "text": "{} x"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Extra data: line 1 column 4 (char 3)"
+   }
+  },
+  {
+   "label": "text 83: '\\ufeff{\"a\": 1}'",
+   "args": {
+    "text": "\ufeff{\"a\": 1}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 84: '[1,\\n 2,\\n x]'",
+   "args": {
+    "text": "[1,\n 2,\n x]"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 3 column 2 (char 9)"
+   }
+  },
+  {
+   "label": "text 85: '{\"\u00e9\": 1, x}'",
+   "args": {
+    "text": "{\"\u00e9\": 1, x}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting property name enclosed in double quotes: line 1 column 10 (char 9)"
+   }
+  },
+  {
+   "label": "text 86: '\"\ud83d\ude00\" ['",
+   "args": {
+    "text": "\"\ud83d\ude00\" ["
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Extra data: line 1 column 5 (char 4)"
+   }
+  },
+  {
+   "label": "text 87: '\\xa0 1'",
+   "args": {
+    "text": "\u00a0 1"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "text 88: '1\\xa0'",
+   "args": {
+    "text": "1\u00a0"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Extra data: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "text 89: '1111111111111111111111111111111111111111'",
+   "args": {
+    "text": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit"
+   }
+  }
+ ]
+}

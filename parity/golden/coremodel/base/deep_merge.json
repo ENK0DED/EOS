@@ -1,0 +1,351 @@
+{
+ "format": "eos-golden/3",
+ "case": "coremodel/base/deep_merge",
+ "function": "parity.targets.coremodelbase:deep_merge",
+ "description": "deep_merge: dicts merged by key (the order of the source, new keys last), lists and other values replaced, None overriding, nested dicts, a dict over a scalar and a scalar over a dict, keys of other types than str.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "scalars",
+   "args": {
+    "source_data": 1,
+    "update_data": 2
+   },
+   "result": 2
+  },
+  {
+   "label": "none overrides",
+   "args": {
+    "source_data": {
+     "a": 1
+    },
+    "update_data": null
+   },
+   "result": null
+  },
+  {
+   "label": "none source",
+   "args": {
+    "source_data": null,
+    "update_data": {
+     "a": 1
+    }
+   },
+   "result": {
+    "a": 1
+   }
+  },
+  {
+   "label": "flat",
+   "args": {
+    "source_data": {
+     "a": 1,
+     "b": 2
+    },
+    "update_data": {
+     "b": 3,
+     "c": 4
+    }
+   },
+   "result": {
+    "a": 1,
+    "b": 3,
+    "c": 4
+   }
+  },
+  {
+   "label": "order",
+   "args": {
+    "source_data": {
+     "z": 1,
+     "a": 2
+    },
+    "update_data": {
+     "m": 0,
+     "z": 9
+    }
+   },
+   "result": {
+    "z": 9,
+    "a": 2,
+    "m": 0
+   }
+  },
+  {
+   "label": "nested",
+   "args": {
+    "source_data": {
+     "a": {
+      "x": 1,
+      "y": {
+       "p": 1
+      }
+     }
+    },
+    "update_data": {
+     "a": {
+      "y": {
+       "q": 2
+      },
+      "z": 3
+     }
+    }
+   },
+   "result": {
+    "a": {
+     "x": 1,
+     "y": {
+      "p": 1,
+      "q": 2
+     },
+     "z": 3
+    }
+   }
+  },
+  {
+   "label": "none inside",
+   "args": {
+    "source_data": {
+     "a": {
+      "x": 1
+     }
+    },
+    "update_data": {
+     "a": {
+      "x": null
+     }
+    }
+   },
+   "result": {
+    "a": {
+     "x": null
+    }
+   }
+  },
+  {
+   "label": "lists replaced",
+   "args": {
+    "source_data": {
+     "a": ["list", 1, 2]
+    },
+    "update_data": {
+     "a": ["list", 3]
+    }
+   },
+   "result": {
+    "a": ["list", 3]
+   }
+  },
+  {
+   "label": "list over dict",
+   "args": {
+    "source_data": {
+     "a": {
+      "x": 1
+     }
+    },
+    "update_data": {
+     "a": ["list", 1]
+    }
+   },
+   "result": {
+    "a": ["list", 1]
+   }
+  },
+  {
+   "label": "dict over list",
+   "args": {
+    "source_data": {
+     "a": ["list", 1]
+    },
+    "update_data": {
+     "a": {
+      "x": 1
+     }
+    }
+   },
+   "result": {
+    "a": {
+     "x": 1
+    }
+   }
+  },
+  {
+   "label": "dict over scalar",
+   "args": {
+    "source_data": {
+     "a": 1
+    },
+    "update_data": {
+     "a": {
+      "x": 1
+     }
+    }
+   },
+   "result": {
+    "a": {
+     "x": 1
+    }
+   }
+  },
+  {
+   "label": "empty update",
+   "args": {
+    "source_data": {
+     "a": 1
+    },
+    "update_data": {}
+   },
+   "result": {
+    "a": 1
+   }
+  },
+  {
+   "label": "empty source",
+   "args": {
+    "source_data": {},
+    "update_data": {
+     "a": [
+      "list",
+      {
+       "b": 1
+      }
+     ]
+    }
+   },
+   "result": {
+    "a": [
+     "list",
+     {
+      "b": 1
+     }
+    ]
+   }
+  },
+  {
+   "label": "tuple not list",
+   "args": {
+    "source_data": {
+     "a": ["tuple", 1]
+    },
+    "update_data": {
+     "a": ["tuple", 2, 3]
+    }
+   },
+   "result": {
+    "a": ["tuple", 2, 3]
+   }
+  },
+  {
+   "label": "int keys",
+   "args": {
+    "source_data": [
+     "dict",
+     [1, "a"],
+     [2, "b"]
+    ],
+    "update_data": [
+     "dict",
+     [2, "c"],
+     [true, "d"]
+    ]
+   },
+   "result": [
+    "dict",
+    [1, "d"],
+    [2, "c"]
+   ]
+  },
+  {
+   "label": "float and int key",
+   "args": {
+    "source_data": [
+     "dict",
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "a"
+     ]
+    ],
+    "update_data": [
+     "dict",
+     [1, "b"]
+    ]
+   },
+   "result": [
+    "dict",
+    [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "b"
+    ]
+   ]
+  },
+  {
+   "label": "deep",
+   "args": {
+    "source_data": {
+     "a": {
+      "b": {
+       "c": {
+        "d": 1
+       }
+      }
+     }
+    },
+    "update_data": {
+     "a": {
+      "b": {
+       "c": {
+        "e": 2
+       }
+      }
+     }
+    }
+   },
+   "result": {
+    "a": {
+     "b": {
+      "c": {
+       "d": 1,
+       "e": 2
+      }
+     }
+    }
+   }
+  }
+ ]
+}

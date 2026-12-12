@@ -1,0 +1,1199 @@
+{
+ "format": "eos-golden/3",
+ "case": "coremodel/nested/get_key_types",
+ "function": "parity.targets.coremodelnested:get_key_types",
+ "description": "_get_key_types of every field of the small models and of the real models: Optional and Union unwrapped, X | None kept whole, list and dict origins, typing.List, bare list and dict, Annotated kept whole, unknown and computed fields.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Settings.name",
+   "args": {
+    "model": "Settings",
+    "key": "name"
+   },
+   "result": ["<class 'str'>"]
+  },
+  {
+   "label": "Settings.count",
+   "args": {
+    "model": "Settings",
+    "key": "count"
+   },
+   "result": ["<class 'int'>"]
+  },
+  {
+   "label": "Settings.ratio",
+   "args": {
+    "model": "Settings",
+    "key": "ratio"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "Settings.address",
+   "args": {
+    "model": "Settings",
+    "key": "address"
+   },
+   "result": ["<class 'parity.coremodelmodels.Address'>"]
+  },
+  {
+   "label": "Settings.home",
+   "args": {
+    "model": "Settings",
+    "key": "home"
+   },
+   "result": ["parity.coremodelmodels.Address | None"]
+  },
+  {
+   "label": "Settings.items",
+   "args": {
+    "model": "Settings",
+    "key": "items"
+   },
+   "result": ["<class 'list'>", "<class 'parity.coremodelmodels.Item'>"]
+  },
+  {
+   "label": "Settings.opt_items",
+   "args": {
+    "model": "Settings",
+    "key": "opt_items"
+   },
+   "result": ["<class 'list'>", "<class 'parity.coremodelmodels.Item'>"]
+  },
+  {
+   "label": "Settings.typing_items",
+   "args": {
+    "model": "Settings",
+    "key": "typing_items"
+   },
+   "result": ["<class 'list'>", "<class 'parity.coremodelmodels.Item'>"]
+  },
+  {
+   "label": "Settings.numbers",
+   "args": {
+    "model": "Settings",
+    "key": "numbers"
+   },
+   "result": ["<class 'list'>", "<class 'int'>"]
+  },
+  {
+   "label": "Settings.nested_numbers",
+   "args": {
+    "model": "Settings",
+    "key": "nested_numbers"
+   },
+   "result": ["<class 'list'>", "<class 'list'>", "<class 'float'>"]
+  },
+  {
+   "label": "Settings.mapping",
+   "args": {
+    "model": "Settings",
+    "key": "mapping"
+   },
+   "result": ["<class 'dict'>", "<class 'int'>"]
+  },
+  {
+   "label": "Settings.models",
+   "args": {
+    "model": "Settings",
+    "key": "models"
+   },
+   "result": ["<class 'dict'>", "<class 'parity.coremodelmodels.Address'>"]
+  },
+  {
+   "label": "Settings.opt_models",
+   "args": {
+    "model": "Settings",
+    "key": "opt_models"
+   },
+   "result": ["<class 'dict'>", "<class 'parity.coremodelmodels.Item'>"]
+  },
+  {
+   "label": "Settings.pep_map",
+   "args": {
+    "model": "Settings",
+    "key": "pep_map"
+   },
+   "result": ["dict[str, int] | None"]
+  },
+  {
+   "label": "Settings.deep",
+   "args": {
+    "model": "Settings",
+    "key": "deep"
+   },
+   "result": ["<class 'dict'>", "<class 'list'>", "<class 'parity.coremodelmodels.Item'>"]
+  },
+  {
+   "label": "Settings.choice",
+   "args": {
+    "model": "Settings",
+    "key": "choice"
+   },
+   "result": ["typing.Literal['a', 'b']"]
+  },
+  {
+   "label": "Settings.color",
+   "args": {
+    "model": "Settings",
+    "key": "color"
+   },
+   "result": ["<enum 'Color'>"]
+  },
+  {
+   "label": "Settings.level",
+   "args": {
+    "model": "Settings",
+    "key": "level"
+   },
+   "result": ["<enum 'Level'>"]
+  },
+  {
+   "label": "Settings.anything",
+   "args": {
+    "model": "Settings",
+    "key": "anything"
+   },
+   "result": ["typing.Any"]
+  },
+  {
+   "label": "Settings.plain",
+   "args": {
+    "model": "Settings",
+    "key": "plain"
+   },
+   "result": ["<class 'parity.coremodelmodels.Plain'>"]
+  },
+  {
+   "label": "Settings.frozen",
+   "args": {
+    "model": "Settings",
+    "key": "frozen"
+   },
+   "result": ["<class 'parity.coremodelmodels.Frozen'>"]
+  },
+  {
+   "label": "Settings.open",
+   "args": {
+    "model": "Settings",
+    "key": "open"
+   },
+   "result": ["<class 'parity.coremodelmodels.Open'>"]
+  },
+  {
+   "label": "Settings.flag",
+   "args": {
+    "model": "Settings",
+    "key": "flag"
+   },
+   "result": ["<class 'bool'>"]
+  },
+  {
+   "label": "Settings.either",
+   "args": {
+    "model": "Settings",
+    "key": "either"
+   },
+   "result": ["<class 'int'>", "<class 'str'>"]
+  },
+  {
+   "label": "Settings.union_list",
+   "args": {
+    "model": "Settings",
+    "key": "union_list"
+   },
+   "result": ["<class 'list'>", "<class 'dict'>", "<class 'int'>", "<class 'parity.coremodelmodels.Item'>"]
+  },
+  {
+   "label": "Settings.tup",
+   "args": {
+    "model": "Settings",
+    "key": "tup"
+   },
+   "result": ["tuple[int, ...]"]
+  },
+  {
+   "label": "Settings.nonempty",
+   "args": {
+    "model": "Settings",
+    "key": "nonempty"
+   },
+   "result": ["typing.Annotated[list[int], FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1)])]"]
+  },
+  {
+   "label": "Settings.bare_list",
+   "args": {
+    "model": "Settings",
+    "key": "bare_list"
+   },
+   "result": ["<class 'list'>"]
+  },
+  {
+   "label": "Settings.bare_dict",
+   "args": {
+    "model": "Settings",
+    "key": "bare_dict"
+   },
+   "result": ["<class 'dict'>"]
+  },
+  {
+   "label": "Settings.tags",
+   "args": {
+    "model": "Settings",
+    "key": "tags"
+   },
+   "result": ["<class 'parity.coremodelmodels.Tags'>"]
+  },
+  {
+   "label": "Settings.literal_map",
+   "args": {
+    "model": "Settings",
+    "key": "literal_map"
+   },
+   "result": ["<class 'dict'>", "typing.Literal['x', 'y']"]
+  },
+  {
+   "label": "Settings.level_list",
+   "args": {
+    "model": "Settings",
+    "key": "level_list"
+   },
+   "result": ["<class 'list'>", "<enum 'Level'>"]
+  },
+  {
+   "label": "Settings.text_list",
+   "args": {
+    "model": "Settings",
+    "key": "text_list"
+   },
+   "result": ["<class 'list'>", "<class 'str'>"]
+  },
+  {
+   "label": "Settings.any_map",
+   "args": {
+    "model": "Settings",
+    "key": "any_map"
+   },
+   "result": ["<class 'dict'>", "typing.Any"]
+  },
+  {
+   "label": "Settings.total",
+   "args": {
+    "model": "Settings",
+    "key": "total"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Field 'total' of model 'Settings' is a read-only computed field and cannot be updated."
+   }
+  },
+  {
+   "label": "Settings.item_count",
+   "args": {
+    "model": "Settings",
+    "key": "item_count"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Field 'item_count' of model 'Settings' is a read-only computed field and cannot be updated."
+   }
+  },
+  {
+   "label": "Settings.undocumented",
+   "args": {
+    "model": "Settings",
+    "key": "undocumented"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Field 'undocumented' of model 'Settings' is a read-only computed field and cannot be updated."
+   }
+  },
+  {
+   "label": "Settings.bare",
+   "args": {
+    "model": "Settings",
+    "key": "bare"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Field 'bare' of model 'Settings' is a read-only computed field and cannot be updated."
+   }
+  },
+  {
+   "label": "Defaults.required",
+   "args": {
+    "model": "Defaults",
+    "key": "required"
+   },
+   "result": ["<class 'int'>"]
+  },
+  {
+   "label": "Defaults.required_any",
+   "args": {
+    "model": "Defaults",
+    "key": "required_any"
+   },
+   "result": ["typing.Any"]
+  },
+  {
+   "label": "Defaults.with_default",
+   "args": {
+    "model": "Defaults",
+    "key": "with_default"
+   },
+   "result": ["<class 'int'>"]
+  },
+  {
+   "label": "Defaults.with_factory",
+   "args": {
+    "model": "Defaults",
+    "key": "with_factory"
+   },
+   "result": ["<class 'list'>", "<class 'int'>"]
+  },
+  {
+   "label": "Defaults.invalid_default",
+   "args": {
+    "model": "Defaults",
+    "key": "invalid_default"
+   },
+   "result": ["<class 'int'>"]
+  },
+  {
+   "label": "Defaults.frozen_field",
+   "args": {
+    "model": "Defaults",
+    "key": "frozen_field"
+   },
+   "result": ["<class 'int'>"]
+  },
+  {
+   "label": "Defaults.nested",
+   "args": {
+    "model": "Defaults",
+    "key": "nested"
+   },
+   "result": ["<class 'parity.coremodelmodels.Address'>"]
+  },
+  {
+   "label": "Defaults.validated",
+   "args": {
+    "model": "Defaults",
+    "key": "validated"
+   },
+   "result": ["<class 'str'>"]
+  },
+  {
+   "label": "Defaults.doubled",
+   "args": {
+    "model": "Defaults",
+    "key": "doubled"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Field 'doubled' of model 'Defaults' is a read-only computed field and cannot be updated."
+   }
+  },
+  {
+   "label": "Dumped.number",
+   "args": {
+    "model": "Dumped",
+    "key": "number"
+   },
+   "result": ["<class 'int'>"]
+  },
+  {
+   "label": "Dumped.ratio",
+   "args": {
+    "model": "Dumped",
+    "key": "ratio"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "Dumped.tags",
+   "args": {
+    "model": "Dumped",
+    "key": "tags"
+   },
+   "result": ["set[int]"]
+  },
+  {
+   "label": "Dumped.pair",
+   "args": {
+    "model": "Dumped",
+    "key": "pair"
+   },
+   "result": ["tuple[int, str]"]
+  },
+  {
+   "label": "Dumped.blob",
+   "args": {
+    "model": "Dumped",
+    "key": "blob"
+   },
+   "result": ["<class 'bytes'>"]
+  },
+  {
+   "label": "Dumped.keyed",
+   "args": {
+    "model": "Dumped",
+    "key": "keyed"
+   },
+   "result": ["<class 'dict'>", "<class 'str'>"]
+  },
+  {
+   "label": "Dumped.float_keyed",
+   "args": {
+    "model": "Dumped",
+    "key": "float_keyed"
+   },
+   "result": ["<class 'dict'>", "<class 'int'>"]
+  },
+  {
+   "label": "Dumped.tuple_keyed",
+   "args": {
+    "model": "Dumped",
+    "key": "tuple_keyed"
+   },
+   "result": ["<class 'dict'>", "<class 'int'>"]
+  },
+  {
+   "label": "Dumped.color",
+   "args": {
+    "model": "Dumped",
+    "key": "color"
+   },
+   "result": ["<enum 'Color'>"]
+  },
+  {
+   "label": "Dumped.anything",
+   "args": {
+    "model": "Dumped",
+    "key": "anything"
+   },
+   "result": ["typing.Any"]
+  },
+  {
+   "label": "Dumped.address",
+   "args": {
+    "model": "Dumped",
+    "key": "address"
+   },
+   "result": ["<class 'parity.coremodelmodels.Address'>"]
+  },
+  {
+   "label": "Dumped.doubled",
+   "args": {
+    "model": "Dumped",
+    "key": "doubled"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Field 'doubled' of model 'Dumped' is a read-only computed field and cannot be updated."
+   }
+  },
+  {
+   "label": "Open.a",
+   "args": {
+    "model": "Open",
+    "key": "a"
+   },
+   "result": ["<class 'int'>"]
+  },
+  {
+   "label": "Tags.root",
+   "args": {
+    "model": "Tags",
+    "key": "root"
+   },
+   "result": ["<class 'list'>", "<class 'str'>"]
+  },
+  {
+   "label": "PlainMixin.x",
+   "args": {
+    "model": "PlainMixin",
+    "key": "x"
+   },
+   "result": ["<class 'int'>"]
+  },
+  {
+   "label": "PlainMixin.items",
+   "args": {
+    "model": "PlainMixin",
+    "key": "items"
+   },
+   "result": ["<class 'list'>", "<class 'int'>"]
+  },
+  {
+   "label": "unknown",
+   "args": {
+    "model": "Settings",
+    "key": "nothing"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Field 'nothing' does not exist in model 'Settings'."
+   }
+  },
+  {
+   "label": "empty",
+   "args": {
+    "model": "Settings",
+    "key": ""
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Field '' does not exist in model 'Settings'."
+   }
+  },
+  {
+   "label": "private",
+   "args": {
+    "model": "Settings",
+    "key": "_uuid"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Field '_uuid' does not exist in model 'Settings'."
+   }
+  },
+  {
+   "label": "TibberGraphQLResponse.data",
+   "args": {
+    "model": "TibberGraphQLResponse",
+    "key": "data"
+   },
+   "result": ["<class 'akkudoktoreos.prediction.elecpricetibber.TibberData'>"]
+  },
+  {
+   "label": "TibberGraphQLResponse.errors",
+   "args": {
+    "model": "TibberGraphQLResponse",
+    "key": "errors"
+   },
+   "result": ["<class 'list'>", "<class 'akkudoktoreos.prediction.elecpricetibber.TibberGraphQLError'>"]
+  },
+  {
+   "label": "TibberViewer.homes",
+   "args": {
+    "model": "TibberViewer",
+    "key": "homes"
+   },
+   "result": ["<class 'list'>", "<class 'akkudoktoreos.prediction.elecpricetibber.TibberHome'>"]
+  },
+  {
+   "label": "TibberHome.id",
+   "args": {
+    "model": "TibberHome",
+    "key": "id"
+   },
+   "result": ["<class 'str'>"]
+  },
+  {
+   "label": "TibberHome.currentSubscription",
+   "args": {
+    "model": "TibberHome",
+    "key": "currentSubscription"
+   },
+   "result": ["<class 'akkudoktoreos.prediction.elecpricetibber.TibberSubscription'>"]
+  },
+  {
+   "label": "TibberPriceInfo.today",
+   "args": {
+    "model": "TibberPriceInfo",
+    "key": "today"
+   },
+   "result": ["<class 'list'>", "<class 'akkudoktoreos.prediction.elecpricetibber.TibberPricePoint'>"]
+  },
+  {
+   "label": "TibberPriceInfo.tomorrow",
+   "args": {
+    "model": "TibberPriceInfo",
+    "key": "tomorrow"
+   },
+   "result": ["<class 'list'>", "<class 'akkudoktoreos.prediction.elecpricetibber.TibberPricePoint'>"]
+  },
+  {
+   "label": "FRBCOperationMode.id",
+   "args": {
+    "model": "FRBCOperationMode",
+    "key": "id"
+   },
+   "result": ["<class 'str'>"]
+  },
+  {
+   "label": "FRBCOperationMode.diagnostic_label",
+   "args": {
+    "model": "FRBCOperationMode",
+    "key": "diagnostic_label"
+   },
+   "result": ["<class 'str'>"]
+  },
+  {
+   "label": "FRBCOperationMode.elements",
+   "args": {
+    "model": "FRBCOperationMode",
+    "key": "elements"
+   },
+   "result": ["<class 'list'>", "<class 'akkudoktoreos.core.emplan.FRBCOperationModeElement'>"]
+  },
+  {
+   "label": "FRBCOperationMode.abnormal_condition_only",
+   "args": {
+    "model": "FRBCOperationMode",
+    "key": "abnormal_condition_only"
+   },
+   "result": ["<class 'bool'>"]
+  },
+  {
+   "label": "FRBCOperationModeElement.fill_level_range",
+   "args": {
+    "model": "FRBCOperationModeElement",
+    "key": "fill_level_range"
+   },
+   "result": ["<class 'akkudoktoreos.core.emplan.NumberRange'>"]
+  },
+  {
+   "label": "FRBCOperationModeElement.fill_rate",
+   "args": {
+    "model": "FRBCOperationModeElement",
+    "key": "fill_rate"
+   },
+   "result": ["<class 'akkudoktoreos.core.emplan.NumberRange'>"]
+  },
+  {
+   "label": "FRBCOperationModeElement.power_ranges",
+   "args": {
+    "model": "FRBCOperationModeElement",
+    "key": "power_ranges"
+   },
+   "result": ["<class 'list'>", "<class 'akkudoktoreos.core.emplan.PowerRange'>"]
+  },
+  {
+   "label": "FRBCOperationModeElement.running_costs",
+   "args": {
+    "model": "FRBCOperationModeElement",
+    "key": "running_costs"
+   },
+   "result": ["<class 'akkudoktoreos.core.emplan.NumberRange'>"]
+  },
+  {
+   "label": "PowerRange.start_of_range",
+   "args": {
+    "model": "PowerRange",
+    "key": "start_of_range"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "PowerRange.end_of_range",
+   "args": {
+    "model": "PowerRange",
+    "key": "end_of_range"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "PowerRange.commodity_quantity",
+   "args": {
+    "model": "PowerRange",
+    "key": "commodity_quantity"
+   },
+   "result": ["<enum 'CommodityQuantity'>"]
+  },
+  {
+   "label": "AkkudoktorForecast.meta",
+   "args": {
+    "model": "AkkudoktorForecast",
+    "key": "meta"
+   },
+   "result": ["<class 'akkudoktoreos.prediction.pvforecastakkudoktor.AkkudoktorForecastMeta'>"]
+  },
+  {
+   "label": "AkkudoktorForecast.values",
+   "args": {
+    "model": "AkkudoktorForecast",
+    "key": "values"
+   },
+   "result": ["<class 'list'>", "<class 'list'>", "<class 'akkudoktoreos.prediction.pvforecastakkudoktor.AkkudoktorForecastValue'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.lat",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "lat"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.lon",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "lon"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.power",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "power"
+   },
+   "result": ["<class 'list'>", "<class 'int'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.azimuth",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "azimuth"
+   },
+   "result": ["<class 'list'>", "<class 'int'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.tilt",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "tilt"
+   },
+   "result": ["<class 'list'>", "<class 'int'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.timezone",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "timezone"
+   },
+   "result": ["<class 'str'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.albedo",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "albedo"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.past_days",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "past_days"
+   },
+   "result": ["<class 'int'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.inverterEfficiency",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "inverterEfficiency"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.powerInverter",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "powerInverter"
+   },
+   "result": ["<class 'list'>", "<class 'int'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.cellCoEff",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "cellCoEff"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.range",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "range"
+   },
+   "result": ["<class 'bool'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.horizont",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "horizont"
+   },
+   "result": ["<class 'list'>", "<class 'list'>", "<class 'akkudoktoreos.prediction.pvforecastakkudoktor.AkkudoktorForecastHorizon'>"]
+  },
+  {
+   "label": "AkkudoktorForecastMeta.horizontString",
+   "args": {
+    "model": "AkkudoktorForecastMeta",
+    "key": "horizontString"
+   },
+   "result": ["<class 'list'>", "<class 'str'>"]
+  },
+  {
+   "label": "AkkudoktorForecastValue.datetime",
+   "args": {
+    "model": "AkkudoktorForecastValue",
+    "key": "datetime"
+   },
+   "result": ["<class 'str'>"]
+  },
+  {
+   "label": "AkkudoktorForecastValue.dcPower",
+   "args": {
+    "model": "AkkudoktorForecastValue",
+    "key": "dcPower"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "AkkudoktorForecastValue.power",
+   "args": {
+    "model": "AkkudoktorForecastValue",
+    "key": "power"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "AkkudoktorForecastValue.sunTilt",
+   "args": {
+    "model": "AkkudoktorForecastValue",
+    "key": "sunTilt"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "AkkudoktorForecastValue.sunAzimuth",
+   "args": {
+    "model": "AkkudoktorForecastValue",
+    "key": "sunAzimuth"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "AkkudoktorForecastValue.temperature",
+   "args": {
+    "model": "AkkudoktorForecastValue",
+    "key": "temperature"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "AkkudoktorForecastValue.relativehumidity_2m",
+   "args": {
+    "model": "AkkudoktorForecastValue",
+    "key": "relativehumidity_2m"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "AkkudoktorForecastValue.windspeed_10m",
+   "args": {
+    "model": "AkkudoktorForecastValue",
+    "key": "windspeed_10m"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueReport.control_horizon_hours",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "control_horizon_hours"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueReport.requested_tail_hours",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "requested_tail_hours"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueReport.effective_tail_hours",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "effective_tail_hours"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueReport.tail_end_hour",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "tail_end_hour"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueReport.continuation_mode",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "continuation_mode"
+   },
+   "result": ["<class 'str'>"]
+  },
+  {
+   "label": "TerminalValueReport.mode",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "mode"
+   },
+   "result": ["<class 'str'>"]
+  },
+  {
+   "label": "TerminalValueReport.battery_energy_wh",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "battery_energy_wh"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueReport.credited_euro",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "credited_euro"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueReport.tail_operating_euro",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "tail_operating_euro"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueReport.continuation_value_euro",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "continuation_value_euro"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueReport.curve",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "curve"
+   },
+   "result": ["<class 'akkudoktoreos.optimization.solutionmodel.TerminalValueCurveReport'>"]
+  },
+  {
+   "label": "TerminalValueReport.continuation_curve",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "continuation_curve"
+   },
+   "result": ["<class 'akkudoktoreos.optimization.solutionmodel.TerminalValueCurveReport'>"]
+  },
+  {
+   "label": "TerminalValueReport.tail_diagnostics",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "tail_diagnostics"
+   },
+   "result": ["<class 'akkudoktoreos.optimization.solutionmodel.TailDiagnostics'>"]
+  },
+  {
+   "label": "TerminalValueReport.tail_plan",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "tail_plan"
+   },
+   "result": ["<class 'list'>", "<class 'akkudoktoreos.optimization.solutionmodel.TailPlanSlot'>"]
+  },
+  {
+   "label": "TerminalValueReport.reason",
+   "args": {
+    "model": "TerminalValueReport",
+    "key": "reason"
+   },
+   "result": ["<class 'str'>"]
+  },
+  {
+   "label": "TerminalValueCurveReport.energy_wh",
+   "args": {
+    "model": "TerminalValueCurveReport",
+    "key": "energy_wh"
+   },
+   "result": ["<class 'list'>", "<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueCurveReport.value_euro",
+   "args": {
+    "model": "TerminalValueCurveReport",
+    "key": "value_euro"
+   },
+   "result": ["<class 'list'>", "<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueCurveReport.operating_value_euro",
+   "args": {
+    "model": "TerminalValueCurveReport",
+    "key": "operating_value_euro"
+   },
+   "result": ["<class 'list'>", "<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueCurveReport.continuation_value_euro",
+   "args": {
+    "model": "TerminalValueCurveReport",
+    "key": "continuation_value_euro"
+   },
+   "result": ["<class 'list'>", "<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueCurveReport.marginal_euro_per_kwh",
+   "args": {
+    "model": "TerminalValueCurveReport",
+    "key": "marginal_euro_per_kwh"
+   },
+   "result": ["<class 'list'>", "<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueCurveReport.residual_energy_wh",
+   "args": {
+    "model": "TerminalValueCurveReport",
+    "key": "residual_energy_wh"
+   },
+   "result": ["<class 'float'>"]
+  },
+  {
+   "label": "TerminalValueCurveReport.window_slots",
+   "args": {
+    "model": "TerminalValueCurveReport",
+    "key": "window_slots"
+   },
+   "result": ["<class 'int'>"]
+  },
+  {
+   "label": "EOSdashPlanSettings.visible",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "key": "visible"
+   },
+   "result": ["<class 'dict'>", "<class 'bool'>"]
+  },
+  {
+   "label": "EOSdashPlanSettings.alias",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "key": "alias"
+   },
+   "result": ["<class 'dict'>", "typing.Annotated[str, StringConstraints(strip_whitespace=True, to_upper=None, to_lower=None, strict=None, min_length=1, max_length=32, pattern=None, ascii_only=None)]"]
+  },
+  {
+   "label": "EOSdashPlanSettings.color",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "key": "color"
+   },
+   "result": ["<class 'dict'>", "typing.Annotated[str, StringConstraints(strip_whitespace=None, to_upper=None, to_lower=None, strict=None, min_length=None, max_length=None, pattern='^#[0-9A-Fa-f]{6}$', ascii_only=None)]"]
+  },
+  {
+   "label": "EOSdashPlanSettings.style",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "key": "style"
+   },
+   "result": ["<class 'dict'>", "typing.Literal['line', 'bar']"]
+  },
+  {
+   "label": "EOSdashPlanSettings.width",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "key": "width"
+   },
+   "result": ["<class 'dict'>", "typing.Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=1), Le(le=5)])]"]
+  },
+  {
+   "label": "EOSdashPlanSettings.line_dash",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "key": "line_dash"
+   },
+   "result": ["<class 'dict'>", "typing.Literal['solid', 'dashed', 'dotted']"]
+  },
+  {
+   "label": "EOSdashPlanSettings.device_alias",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "key": "device_alias"
+   },
+   "result": ["<class 'dict'>", "typing.Annotated[str, StringConstraints(strip_whitespace=True, to_upper=None, to_lower=None, strict=None, min_length=1, max_length=32, pattern=None, ascii_only=None)]"]
+  },
+  {
+   "label": "EOSdashPlanSettings.plan_table_open",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "key": "plan_table_open"
+   },
+   "result": ["<class 'bool'>"]
+  },
+  {
+   "label": "EOSdashPlanSettings.energy_kwh",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "key": "energy_kwh"
+   },
+   "result": ["<class 'bool'>"]
+  },
+  {
+   "label": "EOSdashPlanSettings.factor_percent",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "key": "factor_percent"
+   },
+   "result": ["<class 'bool'>"]
+  },
+  {
+   "label": "EOSdashPlanSettings.price_minor_unit",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "key": "price_minor_unit"
+   },
+   "result": ["<class 'bool'>"]
+  }
+ ]
+}

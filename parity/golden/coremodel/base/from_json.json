@@ -1,0 +1,551 @@
+{
+ "format": "eos-golden/3",
+ "case": "coremodel/base/from_json",
+ "function": "parity.targets.coremodelbase:from_json",
+ "description": "from_json is json.loads, then model_validate: Python's JSON reader (its errors, NaN and Infinity, duplicate keys, big ints) and pydantic's validation of the Python values (not of JSON).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "settings",
+   "args": {
+    "model": "Settings",
+    "json_str": "{\"name\": \"x\", \"count\": 2, \"address\": {\"city\": \"c\"}}"
+   },
+   "result": {
+    "ok": [
+     "model",
+     "Settings",
+     {
+      "name": "x",
+      "count": 2,
+      "ratio": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "address": [
+       "model",
+       "Address",
+       {
+        "city": "c",
+        "zip_code": null
+       },
+       ["city"],
+       null
+      ],
+      "home": null,
+      "items": ["list"],
+      "opt_items": null,
+      "typing_items": null,
+      "numbers": ["list"],
+      "nested_numbers": ["list"],
+      "mapping": {},
+      "models": {},
+      "opt_models": null,
+      "pep_map": null,
+      "deep": {},
+      "choice": "a",
+      "color": ["enum", "Color", "RED"],
+      "level": ["enum", "Level", "LOW"],
+      "anything": null,
+      "plain": null,
+      "frozen": null,
+      "open": null,
+      "flag": null,
+      "either": 0,
+      "union_list": null,
+      "tup": ["tuple"],
+      "nonempty": null,
+      "bare_list": ["list"],
+      "bare_dict": {},
+      "tags": null,
+      "literal_map": {},
+      "level_list": ["list"],
+      "text_list": null,
+      "any_map": {}
+     },
+     ["address", "count", "name"],
+     null
+    ]
+   }
+  },
+  {
+   "label": "python validation",
+   "args": {
+    "model": "Settings",
+    "json_str": "{\"name\": \"x\", \"ratio\": \"1.5\", \"tup\": [1, 2]}"
+   },
+   "result": {
+    "ok": [
+     "model",
+     "Settings",
+     {
+      "name": "x",
+      "count": 0,
+      "ratio": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "address": null,
+      "home": null,
+      "items": ["list"],
+      "opt_items": null,
+      "typing_items": null,
+      "numbers": ["list"],
+      "nested_numbers": ["list"],
+      "mapping": {},
+      "models": {},
+      "opt_models": null,
+      "pep_map": null,
+      "deep": {},
+      "choice": "a",
+      "color": ["enum", "Color", "RED"],
+      "level": ["enum", "Level", "LOW"],
+      "anything": null,
+      "plain": null,
+      "frozen": null,
+      "open": null,
+      "flag": null,
+      "either": 0,
+      "union_list": null,
+      "tup": ["tuple", 1, 2],
+      "nonempty": null,
+      "bare_list": ["list"],
+      "bare_dict": {},
+      "tags": null,
+      "literal_map": {},
+      "level_list": ["list"],
+      "text_list": null,
+      "any_map": {}
+     },
+     ["name", "ratio", "tup"],
+     null
+    ]
+   }
+  },
+  {
+   "label": "invalid",
+   "args": {
+    "model": "Settings",
+    "json_str": "{\"name\": \"x\", \"count\": -1}"
+   },
+   "result": {
+    "error": {
+     "title": "Settings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "count"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": -1,
+       "ctx": {
+        "ge": 0
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for Settings\ncount\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"count\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+    }
+   }
+  },
+  {
+   "label": "duplicate keys",
+   "args": {
+    "model": "Settings",
+    "json_str": "{\"name\": \"a\", \"count\": 1, \"name\": \"b\"}"
+   },
+   "result": {
+    "ok": [
+     "model",
+     "Settings",
+     {
+      "name": "b",
+      "count": 1,
+      "ratio": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "address": null,
+      "home": null,
+      "items": ["list"],
+      "opt_items": null,
+      "typing_items": null,
+      "numbers": ["list"],
+      "nested_numbers": ["list"],
+      "mapping": {},
+      "models": {},
+      "opt_models": null,
+      "pep_map": null,
+      "deep": {},
+      "choice": "a",
+      "color": ["enum", "Color", "RED"],
+      "level": ["enum", "Level", "LOW"],
+      "anything": null,
+      "plain": null,
+      "frozen": null,
+      "open": null,
+      "flag": null,
+      "either": 0,
+      "union_list": null,
+      "tup": ["tuple"],
+      "nonempty": null,
+      "bare_list": ["list"],
+      "bare_dict": {},
+      "tags": null,
+      "literal_map": {},
+      "level_list": ["list"],
+      "text_list": null,
+      "any_map": {}
+     },
+     ["count", "name"],
+     null
+    ]
+   }
+  },
+  {
+   "label": "nan",
+   "args": {
+    "model": "Settings",
+    "json_str": "{\"name\": \"x\", \"ratio\": NaN}"
+   },
+   "result": {
+    "ok": [
+     "model",
+     "Settings",
+     {
+      "name": "x",
+      "count": 0,
+      "ratio": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "address": null,
+      "home": null,
+      "items": ["list"],
+      "opt_items": null,
+      "typing_items": null,
+      "numbers": ["list"],
+      "nested_numbers": ["list"],
+      "mapping": {},
+      "models": {},
+      "opt_models": null,
+      "pep_map": null,
+      "deep": {},
+      "choice": "a",
+      "color": ["enum", "Color", "RED"],
+      "level": ["enum", "Level", "LOW"],
+      "anything": null,
+      "plain": null,
+      "frozen": null,
+      "open": null,
+      "flag": null,
+      "either": 0,
+      "union_list": null,
+      "tup": ["tuple"],
+      "nonempty": null,
+      "bare_list": ["list"],
+      "bare_dict": {},
+      "tags": null,
+      "literal_map": {},
+      "level_list": ["list"],
+      "text_list": null,
+      "any_map": {}
+     },
+     ["name", "ratio"],
+     null
+    ]
+   }
+  },
+  {
+   "label": "infinity",
+   "args": {
+    "model": "Settings",
+    "json_str": "{\"name\": \"x\", \"ratio\": -Infinity}"
+   },
+   "result": {
+    "ok": [
+     "model",
+     "Settings",
+     {
+      "name": "x",
+      "count": 0,
+      "ratio": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "address": null,
+      "home": null,
+      "items": ["list"],
+      "opt_items": null,
+      "typing_items": null,
+      "numbers": ["list"],
+      "nested_numbers": ["list"],
+      "mapping": {},
+      "models": {},
+      "opt_models": null,
+      "pep_map": null,
+      "deep": {},
+      "choice": "a",
+      "color": ["enum", "Color", "RED"],
+      "level": ["enum", "Level", "LOW"],
+      "anything": null,
+      "plain": null,
+      "frozen": null,
+      "open": null,
+      "flag": null,
+      "either": 0,
+      "union_list": null,
+      "tup": ["tuple"],
+      "nonempty": null,
+      "bare_list": ["list"],
+      "bare_dict": {},
+      "tags": null,
+      "literal_map": {},
+      "level_list": ["list"],
+      "text_list": null,
+      "any_map": {}
+     },
+     ["name", "ratio"],
+     null
+    ]
+   }
+  },
+  {
+   "label": "big int",
+   "args": {
+    "model": "Settings",
+    "json_str": "{\"name\": \"x\", \"count\": 123456789012345678901234567890}"
+   },
+   "result": {
+    "error": {
+     "title": "Settings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, count too large",
+       "input": {
+        "name": "x",
+        "count": ["int", "123456789012345678901234567890"]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "count too large"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Settings\n  Value error, count too large [type=value_error, input_value={'name': 'x', 'count': 12...89012345678901234567890}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, count too large\",\"input\":{\"name\":\"x\",\"count\":123456789012345678901234567890},\"ctx\":{\"error\":\"count too large\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "not an object",
+   "args": {
+    "model": "Settings",
+    "json_str": "[1, 2]"
+   },
+   "result": {
+    "error": {
+     "title": "Settings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of Settings",
+       "input": ["list", 1, 2],
+       "ctx": {
+        "class_name": "Settings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Settings\n  Input should be a valid dictionary or instance of Settings [type=model_type, input_value=[1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of Settings\",\"input\":[1,2],\"ctx\":{\"class_name\":\"Settings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "empty",
+   "args": {
+    "model": "Settings",
+    "json_str": ""
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "white space",
+   "args": {
+    "model": "Settings",
+    "json_str": "  \n "
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 2 column 2 (char 4)"
+   }
+  },
+  {
+   "label": "trailing comma",
+   "args": {
+    "model": "Settings",
+    "json_str": "{\"name\": \"x\",}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Illegal trailing comma before end of object: line 1 column 13 (char 12)"
+   }
+  },
+  {
+   "label": "extra data",
+   "args": {
+    "model": "Settings",
+    "json_str": "{\"name\": \"x\"} x"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Extra data: line 1 column 15 (char 14)"
+   }
+  },
+  {
+   "label": "unterminated",
+   "args": {
+    "model": "Settings",
+    "json_str": "{\"name\": \"x"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Unterminated string starting at: line 1 column 10 (char 9)"
+   }
+  },
+  {
+   "label": "bad escape",
+   "args": {
+    "model": "Settings",
+    "json_str": "{\"name\": \"\\q\"}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Invalid \\escape: line 1 column 11 (char 10)"
+   }
+  },
+  {
+   "label": "control char",
+   "args": {
+    "model": "Settings",
+    "json_str": "{\"name\": \"a\nb\"}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Invalid control character at: line 1 column 12 (char 11)"
+   }
+  },
+  {
+   "label": "bom",
+   "args": {
+    "model": "Settings",
+    "json_str": "\ufeff{\"name\": \"x\"}"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "tibber",
+   "args": {
+    "model": "TibberGraphQLResponse",
+    "json_str": "{\"data\": {\"viewer\": {\"homes\": [{\"id\": \"h\"}]}}}"
+   },
+   "result": {
+    "ok": [
+     "model",
+     "TibberGraphQLResponse",
+     {
+      "data": [
+       "model",
+       "TibberData",
+       {
+        "viewer": [
+         "model",
+         "TibberViewer",
+         {
+          "homes": [
+           "list",
+           [
+            "model",
+            "TibberHome",
+            {
+             "id": "h",
+             "currentSubscription": null
+            },
+            ["id"],
+            null
+           ]
+          ]
+         },
+         ["homes"],
+         null
+        ]
+       },
+       ["viewer"],
+       null
+      ],
+      "errors": null
+     },
+     ["data"],
+     null
+    ]
+   }
+  },
+  {
+   "label": "frbc",
+   "args": {
+    "model": "FRBCOperationMode",
+    "json_str": "{\"id\": \"m\", \"elements\": [], \"abnormal_condition_only\": true}"
+   },
+   "result": {
+    "ok": [
+     "model",
+     "FRBCOperationMode",
+     {
+      "id": "m",
+      "diagnostic_label": null,
+      "elements": ["list"],
+      "abnormal_condition_only": true
+     },
+     ["abnormal_condition_only", "elements", "id"],
+     null
+    ]
+   }
+  }
+ ]
+}

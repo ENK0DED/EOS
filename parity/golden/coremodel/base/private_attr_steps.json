@@ -1,0 +1,149 @@
+{
+ "format": "eos-golden/3",
+ "case": "coremodel/base/private_attr_steps",
+ "function": "parity.targets.coremodelbase:private_attr_steps",
+ "description": "set_private_attr, get_private_attr and del_private_attr on two instances: values kept per instance, defaults, overwriting, deleting a key that exists and one that does not, an instance without an entry; and the hash of a plain model with the mixin (none).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "two instances",
+   "args": {
+    "model": "Item",
+    "steps": [
+     ["get", "first", "k"],
+     ["get", "first", "k", 5],
+     ["set", "first", "k", 1],
+     ["get", "first", "k"],
+     ["get", "second", "k", "d"],
+     [
+      "set",
+      "second",
+      "k",
+      ["list", 2]
+     ],
+     ["set", "first", "k", 3],
+     ["get", "first", "k"],
+     ["get", "second", "k"],
+     ["del", "first", "k"],
+     ["get", "first", "k", "gone"],
+     ["del", "first", "k"],
+     ["del", "second", "other"],
+     ["get", "second", "k"],
+     [
+      "set",
+      "first",
+      "nested_value_callbacks",
+      {}
+     ],
+     ["get", "first", "nested_value_callbacks"]
+    ]
+   },
+   "result": [
+    null,
+    5,
+    null,
+    1,
+    "d",
+    null,
+    null,
+    3,
+    ["list", 2],
+    null,
+    "gone",
+    null,
+    null,
+    ["list", 2],
+    null,
+    {}
+   ]
+  },
+  {
+   "label": "no entry delete",
+   "args": {
+    "model": "Settings",
+    "steps": [
+     ["del", "first", "k"],
+     ["get", "first", "k"]
+    ]
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "1 validation error for Settings\nname\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+   }
+  },
+  {
+   "label": "plain mixin",
+   "args": {
+    "model": "PlainMixin",
+    "steps": [
+     ["set", "first", "k", 1]
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'PlainMixin'"
+   }
+  },
+  {
+   "label": "plain mixin get",
+   "args": {
+    "model": "PlainMixin",
+    "steps": [
+     ["get", "first", "k"]
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'PlainMixin'"
+   }
+  },
+  {
+   "label": "plain mixin del",
+   "args": {
+    "model": "PlainMixin",
+    "steps": [
+     ["del", "first", "k"]
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'PlainMixin'"
+   }
+  }
+ ]
+}

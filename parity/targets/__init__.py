@@ -240,6 +240,30 @@ TARGETS = {
             "pydantic's validation, errors and dumps, one small model per feature",
         ),
         Target(
+            "coremodel_json",
+            "coremodel/json",
+            "parity.targets.coremodeljson",
+            "json.dumps and json.loads of CPython as PydanticBaseModel uses them",
+        ),
+        Target(
+            "coremodel_leaf",
+            "coremodel/leaf",
+            "parity.targets.coremodelleaf",
+            "core/types.py, core/decorators.py, utils/stringutil.py and utils/utils.py",
+        ),
+        Target(
+            "coremodel_base",
+            "coremodel/base",
+            "parity.targets.coremodelbase",
+            "deep_merge, merge_models, PydanticBaseModel and the private attributes of core.pydantic",
+        ),
+        Target(
+            "coremodel_nested",
+            "coremodel/nested",
+            "parity.targets.coremodelnested",
+            "the nested-value mixin of akkudoktoreos.core.pydantic on small and real models",
+        ),
+        Target(
             "pydantic_models",
             "pydantic/models",
             "parity.targets.pydanticmodels",

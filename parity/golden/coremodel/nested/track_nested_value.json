@@ -1,0 +1,990 @@
+{
+ "format": "eos-golden/3",
+ "case": "coremodel/nested/track_nested_value",
+ "function": "parity.targets.coremodelnested:track_nested_value",
+ "description": "track_nested_value: paths stripped of slashes, several callbacks on one path, invalid paths wrapped in ValueError (KeyError, IndexError and TypeError inside), and the mixin on a plain model that has no hash.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "one",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "paths": ["name"]
+   },
+   "result": [
+    ["name", 1]
+   ]
+  },
+  {
+   "label": "stripped",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "paths": ["/address/city/", "address/city", "address"]
+   },
+   "result": [
+    ["address/city", 2],
+    ["address", 1]
+   ]
+  },
+  {
+   "label": "subtree",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "paths": ["items", "items/0/value", "models/home"]
+   },
+   "result": [
+    ["items", 1],
+    ["items/0/value", 1],
+    ["models/home", 1]
+   ]
+  },
+  {
+   "label": "not set yet",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "paths": ["home/city", "opt_items/3/name"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Path 'home/city' is invalid: Unsupported type hint 'parity.coremodelmodels.Address | None' for initialization."
+   }
+  },
+  {
+   "label": "unknown",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "paths": ["name", "nothing"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Path 'nothing' is invalid: Field 'nothing' does not exist in model 'Settings'."
+   }
+  },
+  {
+   "label": "computed",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "paths": ["total"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Path 'total' is invalid: Field 'total' of model 'Settings' is a read-only computed field and cannot be updated."
+   }
+  },
+  {
+   "label": "into str",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "paths": ["name/x"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Path 'name/x' is invalid: \"Key 'x' not found in model.\""
+   }
+  },
+  {
+   "label": "bad index",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "paths": ["items/x"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Path 'items/x' is invalid: Invalid list index 'x' at 'items/x': key = 'x'; parent = 'name='base' count=3 ratio=0.5 address=Address(city='Berlin', zip_code=None) home=None items=[Item(name='one', value=1, tags=[]), Item(name='two', value=0, tags=['t'])] opt_items=None typing_items=None numbers=[1, 2, 3] nested_numbers=[[0.5, 1.5], []] mapping={'a': 1, 'b': 2} models={'home': Address(city='Paris', zip_code='75001')} opt_models=None pep_map=None deep={'x': [Item(name='deep', value=0, tags=[])]} choice='a' color=<Color.RED: 'red'> level=<Level.LOW: 1> anything=None plain=Plain(x=4, y=None) frozen=Frozen(level=2) open=Open(a=2, extra_key='kept') flag=None either=0 union_list=[7] tup=(1, 2) nonempty=None bare_list=[1, 'two'] bare_dict={'k': [1]} tags=Tags(root=['t1', 't2']) literal_map={'p': 'x'} level_list=[1] text_list=['a'] any_map={} total=6 item_count=2 undocumented=1 bare=2', parent_key = '['items', 'x']'; model = '[Item(name='one', value=1, tags=[]), Item(name='two', value=0, tags=['t'])]'; invalid literal for int() with base 10: 'x'"
+   }
+  },
+  {
+   "label": "negative index",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "paths": ["items/-5/name"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Path 'items/-5/name' is invalid: list index out of range"
+   }
+  },
+  {
+   "label": "unsupported",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "paths": ["anything/x"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Path 'anything/x' is invalid: Failed to initialize instance of 'Any': Any cannot be instantiated"
+   }
+  },
+  {
+   "label": "empty",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "paths": [""]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Path '' is invalid: Field '' does not exist in model 'Settings'."
+   }
+  },
+  {
+   "label": "plain mixin",
+   "args": {
+    "model": "PlainMixin",
+    "data": {},
+    "paths": ["x"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'PlainMixin'"
+   }
+  },
+  {
+   "label": "tibber",
+   "args": {
+    "model": "TibberGraphQLResponse",
+    "data": {
+     "data": {
+      "viewer": {
+       "homes": [
+        "list",
+        {
+         "id": "home-1",
+         "currentSubscription": {
+          "priceInfo": {
+           "today": [
+            "list",
+            {
+             "startsAt": "2025-01-01T00:00",
+             "total": {"$f64": "3fd0000000000000", "repr": "0.25"},
+             "energy": {"$f64": "3fc999999999999a", "repr": "0.2"}
+            },
+            {
+             "startsAt": "2025-01-01T01:00",
+             "total": {"$f64": "3fd4000000000000", "repr": "0.3125"}
+            }
+           ],
+           "tomorrow": ["list"]
+          }
+         }
+        },
+        {
+         "id": "home-2"
+        }
+       ]
+      }
+     }
+    },
+    "paths": ["data/viewer/homes", "data"]
+   },
+   "result": [
+    ["data/viewer/homes", 1],
+    ["data", 1]
+   ]
+  },
+  {
+   "label": "dash",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {
+     "visible": {
+      "pv": true
+     },
+     "alias": {
+      "pv": "PV"
+     },
+     "width": {
+      "pv": 2
+     }
+    },
+    "paths": ["visible", "visible/pv"]
+   },
+   "result": [
+    ["visible", 1],
+    ["visible/pv", 1]
+   ]
+  }
+ ]
+}

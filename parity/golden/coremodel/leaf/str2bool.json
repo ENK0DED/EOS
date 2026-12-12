@@ -1,0 +1,327 @@
+{
+ "format": "eos-golden/3",
+ "case": "coremodel/leaf/str2bool",
+ "function": "akkudoktoreos.utils.stringutil:str2bool",
+ "description": "str2bool: every accepted text in several cases, white space (Unicode too) around, booleans, and refused values with the str of the value in the message.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "value 0: True",
+   "args": {
+    "value": true
+   },
+   "result": true
+  },
+  {
+   "label": "value 1: False",
+   "args": {
+    "value": false
+   },
+   "result": false
+  },
+  {
+   "label": "value 2: 'yes'",
+   "args": {
+    "value": "yes"
+   },
+   "result": true
+  },
+  {
+   "label": "value 3: 'Y'",
+   "args": {
+    "value": "Y"
+   },
+   "result": true
+  },
+  {
+   "label": "value 4: 'TRUE'",
+   "args": {
+    "value": "TRUE"
+   },
+   "result": true
+  },
+  {
+   "label": "value 5: 't'",
+   "args": {
+    "value": "t"
+   },
+   "result": true
+  },
+  {
+   "label": "value 6: '1'",
+   "args": {
+    "value": "1"
+   },
+   "result": true
+  },
+  {
+   "label": "value 7: 'On'",
+   "args": {
+    "value": "On"
+   },
+   "result": true
+  },
+  {
+   "label": "value 8: 'no'",
+   "args": {
+    "value": "no"
+   },
+   "result": false
+  },
+  {
+   "label": "value 9: 'N'",
+   "args": {
+    "value": "N"
+   },
+   "result": false
+  },
+  {
+   "label": "value 10: 'False'",
+   "args": {
+    "value": "False"
+   },
+   "result": false
+  },
+  {
+   "label": "value 11: 'f'",
+   "args": {
+    "value": "f"
+   },
+   "result": false
+  },
+  {
+   "label": "value 12: '0'",
+   "args": {
+    "value": "0"
+   },
+   "result": false
+  },
+  {
+   "label": "value 13: 'OFF'",
+   "args": {
+    "value": "OFF"
+   },
+   "result": false
+  },
+  {
+   "label": "value 14: ' yes '",
+   "args": {
+    "value": " yes "
+   },
+   "result": true
+  },
+  {
+   "label": "value 15: '\\tno\\n'",
+   "args": {
+    "value": "\tno\n"
+   },
+   "result": false
+  },
+  {
+   "label": "value 16: '\\u3000on\\u2003'",
+   "args": {
+    "value": "\u3000on\u2003"
+   },
+   "result": true
+  },
+  {
+   "label": "value 17: '\\x1coff\\x1f'",
+   "args": {
+    "value": "\u001coff\u001f"
+   },
+   "result": false
+  },
+  {
+   "label": "value 18: '\\x85y\\xa0'",
+   "args": {
+    "value": "\u0085y\u00a0"
+   },
+   "result": true
+  },
+  {
+   "label": "value 19: '\u0130'",
+   "args": {
+    "value": "\u0130"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: \u0130"
+   }
+  },
+  {
+   "label": "value 20: 'YES\u0307'",
+   "args": {
+    "value": "YES\u0307"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: YES\u0307"
+   }
+  },
+  {
+   "label": "value 21: ''",
+   "args": {
+    "value": ""
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: "
+   }
+  },
+  {
+   "label": "value 22: ' '",
+   "args": {
+    "value": " "
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value:  "
+   }
+  },
+  {
+   "label": "value 23: 'maybe'",
+   "args": {
+    "value": "maybe"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: maybe"
+   }
+  },
+  {
+   "label": "value 24: 'ye s'",
+   "args": {
+    "value": "ye s"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: ye s"
+   }
+  },
+  {
+   "label": "value 25: '2'",
+   "args": {
+    "value": "2"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: 2"
+   }
+  },
+  {
+   "label": "value 26: 'truee'",
+   "args": {
+    "value": "truee"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: truee"
+   }
+  },
+  {
+   "label": "value 27: '\u2160'",
+   "args": {
+    "value": "\u2160"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: \u2160"
+   }
+  },
+  {
+   "label": "value 28: 1",
+   "args": {
+    "value": 1
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: 1"
+   }
+  },
+  {
+   "label": "value 29: 0",
+   "args": {
+    "value": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: 0"
+   }
+  },
+  {
+   "label": "value 30: 1.0",
+   "args": {
+    "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: 1.0"
+   }
+  },
+  {
+   "label": "value 31: None",
+   "args": {
+    "value": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: None"
+   }
+  },
+  {
+   "label": "value 32: ['no']",
+   "args": {
+    "value": ["no"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: ['no']"
+   }
+  },
+  {
+   "label": "value 33: b'yes'",
+   "args": {
+    "value": {"$bytes": "eWVz"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: b'yes'"
+   }
+  }
+ ]
+}
