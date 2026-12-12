@@ -107,6 +107,8 @@ pub fn appliance_load_wh(
 /// as compiled code hands them over: `plan_starts[appliance]`, a row of the plan's array
 /// that is not checked to exist.
 ///
+/// The call of `appliance.py:appliance_load_wh` in `core.py:run_plan`.
+///
 /// # Errors
 ///
 /// Like [`appliance_load_wh`].

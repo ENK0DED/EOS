@@ -77,6 +77,8 @@ pub struct InverterParams {
 impl InverterParams {
     /// Returns the parameters of an inverter with the defaults of the Python dataclass:
     /// battery 0, efficiencies of 1, no curves, no AC charge limit, reference load 0.06.
+    ///
+    /// The constructor of `inverter.py:InverterParams`.
     #[must_use]
     pub fn new(max_power_w: f64) -> Self {
         Self {

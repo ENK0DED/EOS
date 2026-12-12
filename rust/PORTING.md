@@ -280,16 +280,18 @@ convert it in the target the way the reference code does before it computes
 
 ## numpy functions
 
-| Python | Do not write | Rust form | What to know | Case |
-|---|---|---|---|---|
-| `np.interp(x, xp, fp)` | | `np::interp` | Finds the largest `j` with `xp[j] <= x` and returns `fp[j]` exactly at a knot, else `slope * (x - xp[j]) + fp[j]` with `slope = (fp[j+1] - fp[j]) / (xp[j+1] - xp[j])`. Constant outside the points. A NaN result is computed again from the other end. With one point the result is `fp[0]` even for a NaN `x`. Repeated `xp`: the last value counts at the point. | `numpy_interp` |
-| `np.clip(x, lo, hi)` where **both** bounds reach numpy's loop as constants, outside compiled code | `x.clamp(lo, hi)` (denied) | `np::clip` | `lo` if `x < lo`, then `hi` if the result is `> hi`. NaN stays NaN, a NaN bound gives NaN, `-0.0` is kept, reversed bounds give `hi` (`clamp` panics). Which bounds count as constants: "Which loop of `np.power` and `np.clip` runs" above. | `numpy_clip`, `numpy_clip_scalar`, `numpy_clip_broadcast` |
-| `np.clip(x, lo, hi)` where a bound reaches the loop as an **array** | `np::clip` | `np::clip_arrays` per element | `np.minimum(np.maximum(x, lo), hi)`: of zeros of different sign the bound wins (`np.clip(np.array([-0.0, -0.0]), np.zeros(2), np.ones(2))` is `[0.0, 0.0]`, with constant bounds `[-0.0, -0.0]`). | `numpy_clip_arrays`, `numpy_clip_broadcast` |
-| `np.clip(x, lo, hi)` **inside** compiled code | `np::clip` | `njit::clip` | `min(max(x, lo), hi)` with the builtins of compiled code: a NaN bound is skipped (`np.clip([2.0], nan, 1.0)` is `[1.0]`, numpy gives `[nan]`). | `njit_clip` |
-| `np.searchsorted(a, x, side="left")`, `side="right")`, also in compiled code | `partition_point(\|v\| v < x)` | `np::searchsorted_left`, `np::searchsorted_right` | Left: the first index whose value is not less than `x`; right: the first that is greater. A NaN sorts **after** every number, so `np.searchsorted([1.0, nan], nan)` is 1 (left) and 2 (right), not `len(a)` or 0. | `numpy_searchsorted`, `njit_searchsorted` |
-| `np.linspace(a, b, n)` of two floats | | `np::linspace` | `i * step + a` with `step = (b - a) / (n - 1)`, and the last value is `b` itself. Not `a + i * step` accumulated, and the formula can miss `b` by an ulp. If the step is 0 (equal ends, or `b - a` so small that the division underflows) numpy computes `i / (n - 1) * (b - a) + a` instead: `np.linspace(0.0, 5e-324, 4)` is `[0, 0, 5e-324, 5e-324]`. The three call sites pass floats (`devices/models/storage.py:65`, `optimization/search/moves.py:203`, `optimization/tailvalue.py:428`). | `numpy_linspace` |
-| `np.linspace(a, b, n)` with **arrays of one dimension** as ends | `np::linspace` per column | `np::linspace_arrays` | The columns share the decision: if the step of **any** column is 0, every column is computed as `i / (n - 1) * (b - a) + a`. `np.linspace([0.0, 0.0], [10.0, 5e-324], 4)[1, 0]` is `0x1.aaaaaaaaaaaaap+1`, the call with floats gives `0x1.aaaaaaaaaaaabp+1`. The ends have the same length, or one of them has one element and is the end of every column (numpy broadcasts it). Other lengths raise `ValueError` in numpy; `linspace_arrays` panics with its message, which names the length of the stop first and ends with a space: `operands could not be broadcast together with shapes (3,) (2,) ` for two starts and three stops. Ends of more dimensions are not ported. | `numpy_linspace_arrays` |
-| `np.argsort(a, kind="stable")`, `kind="mergesort"`, also in compiled code | | `np::argsort_stable` | Equal values keep their order, zeros of both signs are equal, NaN last (`objective.py:452`, `search/warmstart.py:148`). Never `total_cmp`: it orders `-0.0` before `0.0`. An argsort without `kind` is not stable; none is used today. | `numpy_argsort_stable`, `njit_argsort_mergesort` |
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `np.interp(x, xp, fp)` | `np::interp_array` for an array `x`, `np::interp` for one number | A port of numpy's `arr_interp` with its own search for the interval (`binary_search_with_guess`), not a lookup of "the largest `j` with `xp[j] <= x`". For ascending points without NaN the two are the same: `fp[j]` exactly at a knot, else `slope * (x - xp[j]) + fp[j]` with `slope = (fp[j+1] - fp[j]) / (xp[j+1] - xp[j])`, constant outside the points, a NaN result computed again from the other end, with one point `fp[0]` even for a NaN `x`, and of repeated `xp` the last value. numpy checks neither the order nor NaN, and no constructor of the reference does: for such points the result is what numpy's comparisons give in their order. Up to 4 points it searches from the left; from 5 points on it starts at the interval of the `x` before, so an array must be interpolated in one call and not value by value. | `numpy_interp`, `numpy_interp_any_points`, `models/storage/dense_curve` "seven points ..." |
+| `np.clip(x, lo, hi)` | `np::clip`, not `x.clamp(lo, hi)` (denied) | `lo` if `x < lo`, then `hi` if the result is `> hi`. NaN stays NaN, a NaN bound gives NaN, `-0.0` is kept, reversed bounds give `hi` (`clamp` panics). | `numpy_clip`, `numpy_clip_scalar` |
+| `np.linspace(a, b, n)` | `np::linspace` | `i * step + a` with `step = (b - a) / (n - 1)`, and the last value is `b` itself. Not `a + i * step` accumulated, and the formula can miss `b` by an ulp. | `numpy_linspace` |
+| `np.argsort(a, kind="stable")`, `kind="mergesort"`, also in compiled code | `np::argsort_stable` | Equal values keep their order, zeros of both signs are equal, NaN last (`objective.py:452`, `search/warmstart.py:148`). Never `total_cmp`: it orders `-0.0` before `0.0`. An argsort without `kind` is not stable; none is used today. | `numpy_argsort_stable`, `njit_argsort_mergesort` |
+
+Inside compiled code numba has its own `np.interp` and `np.searchsorted`. Both gave the
+results of numpy on 4,000 random calls each, with ascending, unordered and NaN points (1
+to 11 points, 20 values of `x`), so they need no second Rust form. The ported modules call
+`np.interp` only outside compiled code (`devices/models/storage.py:66`,
+`devices/models/thermal.py:307`) and `np.searchsorted` nowhere.
 
 Probed on the reference, but without Rust form and golden case yet. Add both in
 `eos-numeric` with the first port that needs one:
@@ -316,9 +318,13 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
 - Negative indices count from the end in Python. `NdArray` and slices take `usize`:
   translate `a[-1]` to `a[len - 1]` at the place, and check where an index can become
   negative by a subtraction. In compiled code an index outside the array is **not
-  checked** (no `boundscheck`): it reads other memory. If the reference relies on an
-  index being in range, Rust panics where Python returned garbage; that is a bug of the
-  reference to report, not to port.
+  checked** (no `boundscheck`): numba adds the length of the axis once to a negative
+  index and reads at the flat offset, whatever lies there. Where an input the Rust types
+  can express leads to such an index, read with `eos_numeric::unchecked`, which computes
+  the same offset: inside the memory of the array the value there is the result, as in
+  the reference, and outside it the access is an error to hand on
+  (`eos_models::Error::Undefined`). A port never panics on its input. See "Failures"
+  below.
 
 ## Arrays: shape, copies and views
 
@@ -478,11 +484,14 @@ Rules found while porting `devices/models/storage.py`, `devices/models/thermal.p
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
 | `ZeroDivisionError` in compiled code | `py::true_div(a, b)?`, `eos_models::Error::ZeroDivision` | The message is `division by zero`. | `kernel/core/run_plan` "stalled: the battery discharges from slot 2 on" |
-| `ZeroDivisionError` of Python floats outside compiled code | `eos_models::Error::FloatDivisionByZero` | The message is `float division by zero`: another text for the same exception type. Which one a call gives depends on where the division runs. | `kernel/problem/kernel_arrays` "stepless", `models/storage/levels_with_steps` "step 0.0 W fails" |
-| A compiled function fails after it wrote to its arguments | write through `&mut`, return `Err`, do not undo | The arrays keep what was written before the failing slot, and a batch keeps the plans before the failing one. A caller that catches the error sees them. | `kernel/core/run_plan` "stalled: ...", `kernel/core/run_batch` "stalled: the second plan fails" |
+| `ZeroDivisionError` of Python floats outside compiled code | `eos_models::Error::FloatDivisionByZero` | The message is `float division by zero`: another text for the same exception type. Which one a call gives depends on where the division runs. Only a division of two Python floats raises: with a numpy scalar on either side the result is numpy's (`inf` or NaN and a warning), and what follows fails in another way or not at all. A step of `np.float64(0)` W raises `OverflowError: cannot convert float infinity to integer` where the float `0.0` raises `ZeroDivisionError`. The port takes the Python float: find out which type the reference has at the division (the settings deliver floats). | `kernel/problem/kernel_arrays` "stepless", `models/storage/levels_with_steps` "step 0.0 W fails" |
+| A compiled function fails after it wrote to its arguments | write through `&mut`, return `Err`, do not undo | The arrays keep everything written before the failing statement: the slots before the failing one, and of the failing slot what its statements before the failure wrote (the state at the start of the slot, and the state of charge of the batteries that were charged or discharged already). A batch keeps the plans before the failing one. A caller that catches the error sees them. | `kernel/core/run_plan` "stalled: ...", `kernel/core/run_batch` "stalled: the second plan fails" |
 | `math.exp(x)` in plain Python | `x.exp()`, then `Error::Overflow("math range error")` if the result is infinite and `x` is finite | Python raises `OverflowError`, Rust returns `inf`. | `models/thermal/defrost_at` "negative rate: exp overflows", "negative rate: exp just overflows" |
 | numpy raises while the reference builds arrays | the message as a `ValueError` | The texts are behavior too: `could not broadcast input array from shape (2,) into shape (101,)` (an assignment of another length; length 1 broadcasts), `negative dimensions are not allowed` (`np.zeros` with a negative count). | `kernel/problem/kernel_arrays` "tables", `kernel/simulate/simulate_thermal` "heated: a start behind the horizon" |
-| An index below 0 in compiled code | `eos_models::error::wrapped_index(index, length)` | It counts from the end (numba keeps this without bounds checks); only an index outside the array after that reads other memory, where `wrapped_index` panics. | `models/storage/discharge` "storage 1, table index -1" to "table index -101", `kernel/selfconsumption/expected_direct_power_w` "an axis of one value" |
+| An index in compiled code | `eos_numeric::unchecked::{Unchecked, UncheckedMut}`: `array.get((i, j))?`, `array.set(i, value)?` with signed or unsigned positions | No index is checked. A negative signed index gets the length of its axis added once, then the element at the flat offset (row-major, 64 bit wrapping) is read or written. So `-1` is the last element, `-102` in a table of 101 the last element of the table before, and the int of a NaN, of an infinity or of a float beyond 64 bits (`i64::MIN` on x86-64) the first element of the next table. Inside the memory of the array that value is the result, as in the reference. Outside it Python reads what the process holds there (often 0.0, then a `ZeroDivisionError`) or corrupts its heap: the port returns `Error::Undefined` with the array, the index and the shape. | `models/storage/discharge` "storage 1, table index -1" to "table index -101", `kernel/selfconsumption/expected_direct_power_w` "an axis of one value", `kernel/simulate/simulate` scenarios `spill...`, `kernel/core/run_batch` "totals of three columns and four rows"; outside the memory: `rust/crates/eos-kernel/tests/undefined.rs` |
+| An index or a shape in plain Python and numpy code | the exception as `eos_models::Error::Index` or `Error::Value` with numpy's text | numpy checks and broadcasts: `index 3 is out of bounds for axis 0 with size 1`, `tuple index out of range` (a Python tuple), `operands could not be broadcast together with shapes (3,) () (2,) ` (one entry per operand, `()` for a scalar, and a blank at the end), `could not broadcast input array from shape (3,) into shape (2,)`, `all the input array dimensions except for the concatenation axis must match exactly, ...`. An array of length 1 is repeated instead. For every argument of a public function ask what Python does with another length, and record it. | `models/thermal/unsupported_heat`, `models/thermal/heat_range_w`, `models/thermal/clip_heat_plan` "two slots: three values", `kernel/simulate/simulate_thermal` "heated: a start state without entries", `kernel/simulate/started` |
+| numba refuses the types of a call | `eos_models::Error::Typing`, `Error::Overflow("int too big to convert")` | A compiled function is compiled for the number of dimensions of its arrays and for 64 bit signed ints. An array of another number of dimensions raises numba's `TypingError` when the function is called, after the Python code before the call has run; its text lists numba's types and the paths of its installation, so the port has the class with a text of its own (not recorded). An int from 2^63 on raises `OverflowError: int too big to convert` once the function is compiled for ints, which every regular call before has done. | `kernel/simulate/simulate_thermal` "heated: a heat plan of three dimensions, a start state without entries" (the error before the call) |
+| The result does not follow from the source and the input | `eos_models::Error::Undefined(text)` | Not an exception of the reference. Three inputs, and no other, are reported so: compiled code reads or writes outside the memory of an array (above); several charge rates of which one is NaN (the order of a Python set with a NaN follows from the addresses of its floats; a single NaN rate is defined); and more multiples of a charge power step than fit 32 GiB of arrays, where the reference ends for lack of memory in a way that depends on its machine. The text names the input and the reason. Everything else an input can do is ported, however odd. | `rust/crates/eos-kernel/tests/undefined.rs`, `rust/crates/eos-models/tests/golden_storage.rs` "levels_that_python_does_not_define_are_errors" |
 
 ### Numbers and shapes in messages
 
@@ -491,7 +500,7 @@ Messages of the reference hold numbers: `f"{value}"`, `f"{value!r}"`, `f"{heat:.
 
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
-| `repr(x)`, `str(x)`, `f"{x}"` of a float | `pyfmt::float_repr(x)` | Python switches to an exponent below `1e-4` and from `1e16` on (`1e+16`, `1e-05`); Rust never does. `nan`, `inf`, `-inf`, `-0.0` as Python writes them. | `pyfmt/float_repr` "special values", "powers of ten" |
+| `repr(x)`, `str(x)`, `f"{x}"` of a float | `pyfmt::float_repr(x)` | Python switches to an exponent below `1e-4` and from `1e16` on (`1e+16`, `1e-05`). Rust's `Display` (`{}`) never does (`10000000000000000`, `0.00001`); its `Debug` (`{:?}`) switches at the same two places but writes `1e16` and `1e-5`. `nan`, `inf`, `-inf`, `-0.0` as Python writes them. | `pyfmt/float_repr` "special values", "powers of ten" |
 | the digits of `repr(x)` | `pyfmt::float_repr(x)` | Both languages write the shortest digits that give the float back. Where two such texts exist, Python takes the one nearest to the exact value of the float (a half goes to the even digit) and Rust's formatter does not always: `1004307895972510.2` in Python, `...510.3` in Rust. 5 of the 1200 values of "random magnitudes" differ. | `pyfmt/float_repr` "ties of the last digit: ...", "random magnitudes" |
 | `f"{x:.1f}"` and other fixed decimals | `pyfmt::float_fixed(x, decimals)` | Rounds the exact value of the float, like Rust's `{:.1}`; large values are written out in full (`1.5e300` has 301 digits). | `pyfmt/float_fixed` |
 | `f"{a.shape}"`, `str(tuple)` | `pyfmt::shape_repr(&shape)` | `(3,)` with its comma, `()`, `(2, 48)`. | `pyfmt/shape_text` |
@@ -501,6 +510,54 @@ Messages of the reference hold numbers: `f"{value}"`, `f"{value!r}"`, `f"{heat:.
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
 | `np.array_equal(a, b)` | compare the shapes, then every element with `==` | Arrays of other shapes are not equal (no broadcast), a NaN equals nothing (two plans with the same NaN differ), `0.0` equals `-0.0`. Do not compare bits. | `kernel/simulate/shared_thermal_load` "heated: two plans with the same NaN", "heated: heat 0.0 and -0.0", "heated: heat of another shape" |
+
+### What the port does differently
+
+Each of these is a decision, not an oversight. None changes a float of a result.
+
+- **Results are owned copies.** The reference hands out arrays of its caller: the
+  `import_price_per_wh` and `feed_in_tariff_per_wh` of a `SimulationResult` are views of
+  the arrays of the problem, `shared_thermal_load` returns the load array of the problem
+  itself (without thermal devices or without plans), the device arrays of a result are
+  views of one array, and `kernel_arrays()` returns the dict the problem keeps. A write
+  to one of them changes the problem or the other results. In Rust these are values of
+  their own or shared references that cannot be written. Checked on `4b3ac889`: no code
+  in `src/akkudoktoreos` writes to an array of a simulation result, of
+  `shared_thermal_load`, of `kernel_arrays()` or of a `PlanningProblem` after it was
+  built (every in-place write, every name bound to such an array and every function that
+  writes to a parameter was followed; the price arrays of a result are only read with
+  `tolist()` in `server/rest/optimizecompat.py:384` and `:426`). A new caller that writes
+  to one needs this decision again.
+- **A problem cannot be changed, and a failed kernel setup is kept.** The frozen
+  dataclass of the reference still lets its arrays be written, and `kernel_arrays()`
+  builds the kernel arrays again on every call after a failure, so a write to an array
+  inside the problem can turn a failure into a result. `PlanningProblem::kernel_arrays`
+  keeps the error and returns it on every call. For an unchanged problem both fail the
+  same way every time (`kernel/problem/kernel_arrays` "stepless", "tables").
+- **Floats are Python floats.** Every `f64` of a parameter stands for a Python `float`.
+  A numpy scalar in its place behaves differently in a division by zero (see
+  "Failures"), and the port does not model it.
+- **Indices and slots are unsigned.** Python counts a negative index from the end
+  (`heat_range_w(-1)`, `simulate(start_slot=-1)`). No caller in `src/akkudoktoreos`
+  passes a negative slot or index to a function of the ported modules: the slots come
+  from `range(...)`, from `max(..., 0)` or from the first changed slot of a plan
+  (`optimization/solution.py:542`, `optimization/objective.py:424`,
+  `optimization/search/search.py:480`, `optimization/search/warmstart.py:208`,
+  `optimization/search/dpkernel.py:665`). So the public functions take `usize`. Inside
+  the compiled functions the indices the reference computes are signed and keep
+  Python's meaning (`eos_numeric::unchecked`).
+- **Equality with a NaN.** `==` of a Rust type compares floats by value: a
+  `StorageParams` with a NaN is not equal to itself. Python compares the fields of a
+  dataclass as a tuple, which takes the same object for equal first, so there it is
+  equal to itself and to another one that holds the same float object. The dataclasses
+  of the reference with `eq=False` (`PlanningProblem`, `ThermalParams`, the results)
+  compare by identity: the Rust problem and `ThermalParams` have no `==`, and that of
+  the Rust results is for tests.
+- **A `ThermalResult` is checked when it is built.** `ThermalResult::new` refuses arrays
+  that do not belong together; the reference takes any and fails later in numpy. The
+  run shares before the start (`initial_share`) are not checked, as `simulate_thermal`
+  hands them on unchecked: `started` and `state_at` fail on them as in Python.
+- **`Undefined` instead of the memory of the process.** See "Failures".
 
 ### Data of the reference
 
@@ -516,24 +573,39 @@ changes, write the file again and record the case again.
 Found by breaking the port on purpose: each of these changes passed all cases built
 from realistic problems.
 
-- **Values near each other subtract without rounding.** `a - b` is exact when `b` is
-  between `a / 2` and `2 * a`, so `a - b - c` and `a - (b + c)` agree on states of
-  charge, temperatures near their band and energies of one slot. A sum over the slots
-  can hide one unit in the last place too. The grouping shows with slots of 0.3 h,
-  devices that lose more than half of the energy, and values that cross a power of two
-  (scenario `uneven`; `models/thermal/comfort_hours` "rooms just below 16 degrees, bands
-  just above, a heavy second tier"; `kernel/simulate/simulate` "uneven: batteries only
-  export, PV is not stored").
-- **A tolerance is behavior on both sides.** `x <= limit * (1.0 + 1e-9)` needs a value
-  within the window and one just outside, or any other tolerance passes. Rounding alone
-  stays some 1e-14 from the limit; craft the inputs (`kernel/core/discharge_to_ac`
+- **A regrouped subtraction passes most realistic cases.** `a - b - c` and
+  `a - (b + c)` differ when the sum `b + c` rounds: for `a = b = 1` and `c = 2^-53` the
+  first is `-2^-53` and the second `+0.0`. On the states of charge and energies of a
+  realistic problem the two often agree, and a sum over the slots can hide one unit in
+  the last place. The cases that showed the grouping have slots of 0.3 h, devices that
+  lose more than half of the energy, and values that cross a power of two (scenario
+  `uneven`; `models/thermal/comfort_hours` "rooms just below 16 degrees, bands just
+  above, a heavy second tier"; `kernel/simulate/simulate` "uneven: batteries only export,
+  PV is not stored"). The same holds for a regrouped product: `w * slot_h * scale *
+  factor` against `w * slot_h * (scale * factor)` shows with a rated power of 0.1 W and
+  a first slot fraction of 0.1 (`kernel/simulate/simulate` "accap: the AC limit scales
+  the charge power, then the fraction of the plan").
+- **A tolerance is behavior at three places.** `x <= limit * (1.0 + 1e-9)` needs a value
+  within the window and one just outside: the two exclude every tolerance below the
+  distance of the first and from the distance of the second on, and none between them,
+  so put both close to the limit of the window. Whether the comparison is `<=` or `<`
+  shows only with a value exactly on the limit, which needs a case of its own. Rounding
+  alone stays some 1e-14 from a limit; craft the inputs (`kernel/core/discharge_to_ac`
   "... a request 4e-13 above what is delivered" and "4e-12"; `kernel/core/shave_peak`
-  "an excess 4e-13 ..." and "4e-12"; scenario `flat`, whose nearly flat efficiency curves
-  put the solved energy on both sides of that window).
+  "an excess 4e-13 ..." and "4e-12"; scenario `flat`, whose nearly flat efficiency
+  curves put the solved energy on both sides of that window; on the limit: scenarios
+  `shave`, `exportlimit`, `ratesempty` and `rateshalf`,
+  `models/storage/levels_with_steps` "a multiple exactly 1e-9 from a level").
 - **The operand order of `min` and `max` shows only with NaN and `-0.0`.** Scenario
-  `hollow` has them in forecasts and plans. A NaN spoils every later slot, so replay it
-  with a reference state per slot (`kernel/simulate/simulate` "hollow: plan 0 with
-  reference states").
+  `hollow` has them in forecasts and plans, the one-slot scenarios `exportnan` and
+  `spill...` in one place each. A NaN that reaches a state of charge (PV, load, a level
+  of the plan) spoils every later slot, so replay such a problem with a reference state
+  per slot (`kernel/simulate/simulate` "hollow: plan 0 with reference states"). A NaN
+  price does not travel: it changes the cost or revenue of its slot and the totals.
+- **One slot shows one decision.** A problem of one slot with unit numbers and one odd
+  value (`parity/targets/kernelscenarios.py:_edges`) pins a comparison or an order that
+  the random plans of a realistic problem pass by: the order of the appliances in a sum,
+  a comparison at an exact limit, the sign of a zero.
 - **Name problems and plans, do not repeat them.** A problem is recorded once
   (`kernel/problem/scenarios`), its random plans once (`kernel/simulate/plans`); every
   other case names the scenario and the position of the plan, and the Rust test builds

@@ -86,6 +86,8 @@ impl PlanningProblemArgs {
     /// Returns the arguments with the defaults of the Python dataclass for all that are
     /// optional there: no devices, no grid limits, a whole first slot, no direct marketing,
     /// no tail.
+    ///
+    /// The constructor of `problem.py:PlanningProblem`, before its validation.
     #[must_use]
     pub fn new(
         slot_duration_h: f64,
@@ -158,10 +160,16 @@ pub struct KernelArrays {
 
 /// The given data of a planning task, validated.
 ///
-/// This is the Python dataclass after its `__post_init__`: `appliance_cycles` holds one
-/// entry per appliance. It is created by [`PlanningProblem::new`] only and cannot be
-/// changed afterwards, like the frozen dataclass; the fields of [`PlanningProblemArgs`]
-/// are read through it (`problem.pv_wh`).
+/// This is the Python dataclass `problem.py:PlanningProblem` after its `__post_init__`:
+/// `appliance_cycles` holds one entry per appliance. It is created by
+/// [`PlanningProblem::new`] only, and the fields of [`PlanningProblemArgs`] are read
+/// through it (`problem.pv_wh`).
+///
+/// A problem cannot be changed after it was built. That is stricter than the reference:
+/// its frozen dataclass refuses to replace a field, but the arrays in the fields can still
+/// be written (`problem.pv_wh[0] = 1.0`), and the arrays of the kernel are built from them
+/// at the first use. Nothing in `src/akkudoktoreos` writes to them. See "What the port
+/// does differently" in `rust/PORTING.md`.
 #[derive(Debug, Clone)]
 pub struct PlanningProblem {
     args: PlanningProblemArgs,
@@ -177,7 +185,9 @@ impl Deref for PlanningProblem {
 }
 
 impl PlanningProblem {
-    /// Validates the data, like `PlanningProblem.__post_init__`.
+    /// Validates the data.
+    ///
+    /// Port of `problem.py:PlanningProblem.__post_init__`.
     ///
     /// # Errors
     ///
@@ -268,6 +278,8 @@ impl PlanningProblem {
     }
 
     /// Returns the number of slots of the horizon.
+    ///
+    /// Port of `problem.py:PlanningProblem.slots`.
     #[must_use]
     pub fn slots(&self) -> usize {
         self.pv_wh.len()
@@ -275,12 +287,19 @@ impl PlanningProblem {
 
     /// Returns the flat arrays of the kernel (built once).
     ///
+    /// Port of `problem.py:PlanningProblem.kernel_arrays`.
+    ///
     /// # Errors
     ///
-    /// What packing the storages raises in the reference, on every call: `ValueError` for a
-    /// limit table of another length than 1 or 101 or an efficiency curve without points,
-    /// and with a grid import limit what `levels_with_steps` raises for the charge power
-    /// step of a battery.
+    /// What packing the storages raises in the reference: `ValueError` for a limit table
+    /// of another length than 1 or 101 or an efficiency curve without points, and with a
+    /// grid import limit what [`levels_with_steps`] returns for the charge power step of a
+    /// battery (its `Undefined` included).
+    ///
+    /// A failure is kept like a result: every later call returns the same error. The
+    /// reference keeps only a result and builds the arrays again after a failure. For the
+    /// same problem that fails again in the same way; it differs only if an array inside
+    /// the problem was written in between, which a problem of this port does not allow.
     pub fn kernel_arrays(&self) -> Result<&KernelArrays, Error> {
         self.kernel_cache
             .get_or_init(|| self.build_kernel_arrays())
@@ -369,6 +388,8 @@ pub struct Plan {
 impl Plan {
     /// Returns a plan without thermal devices: `thermal_heat_w` has its Python default, an
     /// empty array of shape `(0, 0)`.
+    ///
+    /// The constructor of `problem.py:Plan` with its required arguments.
     #[must_use]
     pub fn new(
         battery_grid_charge: NdArray<f64>,
@@ -390,12 +411,16 @@ impl Plan {
     }
 
     /// Returns a plan with copies of all arrays.
+    ///
+    /// Port of `problem.py:Plan.copy`.
     #[must_use]
     pub fn copy(&self) -> Self {
         self.clone()
     }
 
     /// Returns the plan that lets batteries discharge and charge from PV, nothing else.
+    ///
+    /// Port of `problem.py:Plan.idle`.
     #[must_use]
     pub fn idle(problem: &PlanningProblem) -> Self {
         let batteries = problem.batteries.len();
@@ -413,6 +438,8 @@ impl Plan {
     }
 
     /// Checks that the plan matches the problem.
+    ///
+    /// Port of `problem.py:Plan.validate`.
     ///
     /// # Errors
     ///

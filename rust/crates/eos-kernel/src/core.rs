@@ -8,15 +8,19 @@
 //! 1. Fixed loads: base load, appliances, vehicle charging (a vehicle's charge energy
 //!    including its losses is load).
 //! 2. Direct consumption from PV (probability table).
-//! 3. Batteries cover the remaining load in their configured order, each up to its
-//!    discharge ceiling, its inverter and its state of charge. With a grid import limit,
-//!    the held ones that shave peaks then cover only the load above it.
-//! 4. PV surplus charges the batteries that may charge from PV, in order.
+//! 3. Batteries cover the remaining load in the order of the inverters (each battery
+//!    through its inverter; a battery number of an inverter, not the place of the battery
+//!    in its list, decides when its turn is), each up to its discharge ceiling, its
+//!    inverter and its state of charge. With a grid import limit, the held ones that shave
+//!    peaks then cover only the load above it.
+//! 4. PV surplus charges the batteries that may charge from PV, in the order of the
+//!    inverters.
 //! 5. What is left is fed in up to the inverter capacity; the rest is curtailed (a loss).
 //! 6. Direct marketing: batteries with an export level discharge into the grid.
-//! 7. Grid charging of the batteries; its AC energy is load and grid import. The batteries
-//!    that shave peaks come last and charge only with what is left of the grid import
-//!    limit.
+//! 7. Grid charging of the batteries, in the order of the inverters; its AC energy is load
+//!    and grid import. With a grid import limit the batteries that shave peaks come last
+//!    and charge only with what is left of the limit. Without a limit (the cap is NaN)
+//!    they charge in their turn like the others.
 //! 8. Direct marketing and a negative tariff: nothing is fed in, the energy is a loss.
 //! 9. A feed-in limit curtails the feed-in (a loss); a grid import limit only reports its
 //!    excess.
@@ -30,6 +34,10 @@
 //! `simulate.py:_kernel_arguments`) are the fields of [`KernelInputs`], the 6 plan arrays
 //! those of [`PlanArrays`] and [`BatchPlanArrays`], with the names of the Python
 //! parameters.
+//!
+//! The list above is that of the Python module, with the order written out as the code
+//! has it: the module text says "in their configured order" and that peak shavers "come
+//! last" without the condition.
 //!
 //! A function that fails has already written what the reference wrote before it raised.
 
@@ -202,6 +210,9 @@ impl<'a> BatchPlanArrays<'a> {
     /// Returns the arrays of one plan as compiled code takes them: `plans_x[plan]` without
     /// a check. For a plan an array does not hold, the view lies outside its plane, and
     /// reading it gives what [`eos_numeric::unchecked`] describes.
+    ///
+    /// The arguments `plans_grid_charge[plan]` to `plans_starts[plan]` of the call of
+    /// `run_plan` in `core.py:run_batch`.
     ///
     /// # Errors
     ///

@@ -91,6 +91,13 @@ const LAST_TABLE_INDEX: i64 = 100;
 ///
 /// Two storages are equal if all fields but `available` and `discharge_floor_pct` are
 /// equal, like the Python dataclass (`compare=False` on those two).
+///
+/// With a NaN the two differ: here a NaN equals nothing, so a storage with a NaN field or
+/// a NaN charge rate is not equal to itself or to its clone. Python compares the fields as
+/// a tuple, and a tuple takes the same object for equal before it compares values: there
+/// such a storage equals itself, and another one that holds the same float object. Rust
+/// values have no identity to reproduce that with: do not rely on `==` where a parameter
+/// can be NaN.
 #[derive(Debug, Clone)]
 pub struct StorageParams {
     /// Capacity \[Wh\]; 0 is a battery that stores nothing.
@@ -148,6 +155,8 @@ impl StorageParams {
     /// Returns the parameters of a storage with the defaults of the Python dataclass: empty,
     /// 0 % to 100 %, efficiencies of 0.88, 5000 W in both directions, the default charge
     /// levels, no curves, a battery.
+    ///
+    /// The constructor of `storage.py:StorageParams`.
     #[must_use]
     pub fn new(capacity_wh: f64) -> Self {
         Self {
@@ -398,25 +407,37 @@ impl Multiples {
 /// The result follows the reference for every step:
 ///
 /// - The first and the last multiple are Python ints without an upper limit, and
-///   `np.arange` chooses the type of its array by them (see [`Multiples`]). A step of
-///   2^-64 W for one level of 1 at 1 W has the one multiple 2^64, the level itself.
+///   `np.arange` chooses the type of its array by them: 64 bit ints, floats (from 2^63
+///   on, where neighbouring multiples become the same float) or Python ints (from 2^64
+///   on). A step of 2^-64 W for one level of 1 at 1 W has the one multiple 2^64, the level
+///   itself.
 /// - An infinite step has the one multiple 0, and 0 times infinity is NaN: the result is
 ///   the levels and a NaN behind them.
 /// - A single charge rate that is NaN is returned as it is: it is not positive, so there
 ///   are no multiples.
 /// - Multiples that are levels already take no memory here. The reference holds all
-///   multiples in arrays, so above [`STEP_ARRAYS_BYTES`] it fails for lack of memory.
+///   multiples in arrays, so above 2^35 bytes (32 GiB) for them it fails for lack of
+///   memory.
 ///
 /// # Errors
 ///
 /// What Python raises: `ZeroDivisionError` ("float division by zero") for a step of 0,
 /// `ValueError` for a step or a rated power of NaN, `OverflowError` where a level times
 /// the rated power over the step is infinite, and the `ValueError` of `np.arange` for more
-/// multiples than an array can have (see [`Multiples::arange`]).
+/// multiples than an array can have ("Maximum allowed size exceeded" above 2^63, "array is
+/// too big; ..." from 2^60 on).
 ///
 /// [`Error::Undefined`] in two cases, where the result of the reference does not follow
-/// from its source and its input: several charge rates of which one is NaN (the order of
-/// a Python set with a NaN), and more multiples than fit [`STEP_ARRAYS_BYTES`].
+/// from its source and its input:
+///
+/// - Several charge rates of which one is NaN: the order of a Python set with a NaN
+///   follows from the addresses of its float objects.
+/// - More multiples than fit 2^35 bytes (32 GiB) of the arrays of the reference: 8 bytes
+///   per multiple, and 16 more per multiple and positive level. Below 2^60 multiples numpy
+///   tries to allocate them, and on the machine of the golden cases (26 GB, no swap)
+///   Python then ends with a `MemoryError` or is killed, which depends on the machine and
+///   its settings. Up to the bound the port returns what Python returns when it has the
+///   memory.
 pub fn levels_with_steps(storage: &StorageParams) -> Result<Vec<f64>, Error> {
     let mut levels = distinct(&storage.charge_rates)?;
     sort_ascending(&mut levels);
@@ -523,6 +544,8 @@ fn write_limit_table(
 }
 
 /// Flattens storage parameters into the arrays the step functions use.
+///
+/// Port of `storage.py:pack_storages`.
 ///
 /// - `storages`: storages in plan order (batteries first, then vehicles).
 /// - `slot_duration_h`: slot duration \[h\].
@@ -643,6 +666,8 @@ pub fn pack_storages(
 }
 
 /// Returns the discharge floor of every storage and slot \[Wh\], 0 where none is set.
+///
+/// Port of `storage.py:pack_discharge_floors`.
 ///
 /// See [`StorageParams::discharge_floor_pct`]; a floor below the minimum state of charge
 /// has no effect (the step functions take the higher of both).

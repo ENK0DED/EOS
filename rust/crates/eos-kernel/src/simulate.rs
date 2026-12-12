@@ -84,8 +84,13 @@ impl std::fmt::Display for ThermalResultError {
 
 impl std::error::Error for ThermalResultError {}
 
+/// The constructor and the fields of `simulate.py:ThermalResult`, each field under its
+/// name, and its two methods.
 impl ThermalResult {
     /// Returns the result of the given fields.
+    ///
+    /// The constructor of `simulate.py:ThermalResult`. The reference takes any arrays;
+    /// this one refuses fields that do not belong together.
     ///
     /// # Errors
     ///
@@ -285,10 +290,16 @@ impl ThermalResult {
     }
 }
 
-/// Time series and totals of a simulated plan.
+/// Time series and totals of a simulated plan: `simulate.py:SimulationResult`.
 ///
 /// Per-slot arrays cover the simulated slots `start_slot ... slots - 1`. Device arrays are
 /// ordered batteries first, then vehicles, shape `(devices, slots)`.
+///
+/// Every array is the result's own. In the reference `import_price_per_wh` and
+/// `feed_in_tariff_per_wh` are views of the arrays of the problem (a write to them changes
+/// the problem), and the device arrays are views of one array; nothing in
+/// `src/akkudoktoreos` writes to them. See "What the port does differently" in
+/// `rust/PORTING.md`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SimulationResult {
     /// First simulated slot.
@@ -362,6 +373,8 @@ pub struct SimulationResult {
 }
 
 /// Returns the state of charge of all storages at slot 0 \[Wh\], batteries then vehicles.
+///
+/// Port of `simulate.py:initial_state`.
 ///
 /// # Errors
 ///
@@ -683,6 +696,8 @@ fn series_row(series: &NdArray<f64>, row: usize) -> Vec<f64> {
 
 /// Simulates a plan from `start_slot` on.
 ///
+/// Port of `simulate.py:simulate`.
+///
 /// - `problem`: the planning task.
 /// - `plan`: the decisions; arrays cover the whole horizon, only slots from `start_slot`
 ///   on are used.
@@ -698,12 +713,23 @@ fn series_row(series: &NdArray<f64>, row: usize) -> Vec<f64> {
 ///
 /// Returns the time series from `start_slot` on, the totals and the final state.
 ///
+/// The slots and indices of this module are unsigned. The reference also takes a negative
+/// `start_slot` with a state of charge (its slots then count from the end of the horizon
+/// first); no caller in `src/akkudoktoreos` passes one, so the port has no form for it.
+///
 /// # Errors
 ///
-/// `ValueError` with the message of the reference: a start slot behind the horizon, a
-/// later start without its state, a state or a plan of another shape than the problem
-/// gives, a heat outside the operating table. `ZeroDivisionError` where the kernel divides
-/// by zero, and what [`PlanningProblem::kernel_arrays`] returns.
+/// - `ValueError` with the message of the reference: a start slot behind the horizon, a
+///   later start without its state, a state of charge or a plan of another shape than the
+///   problem gives, a heat outside the operating table.
+/// - What [`simulate_thermal`] and [`thermal_load_wh`] return for the start state of the
+///   thermal devices, which is not validated: `IndexError` for a state without the entry
+///   of a device, [`Error::Undefined`] for one with more temperatures than the device has
+///   states.
+/// - What [`core::run_plan`] returns: `ZeroDivisionError` where the kernel divides by
+///   zero, [`Error::Undefined`] where a NaN or a parameter outside its range makes the
+///   compiled code read outside its tables.
+/// - What [`PlanningProblem::kernel_arrays`] returns.
 pub fn simulate(
     problem: &PlanningProblem,
     plan: &Plan,
@@ -858,9 +884,14 @@ fn array_equal(left: &NdArray<f64>, right: &NdArray<f64>) -> bool {
 
 /// Returns the load of the house for a batch whose plans share their heat plans.
 ///
+/// Port of `simulate.py:shared_thermal_load`.
+///
 /// The load is the base load without thermal devices and, with them, the base load plus
 /// their electricity. `None` if the plans differ in their heat plans (each then needs its
 /// own load).
+///
+/// The result is a copy. Without thermal devices or without plans the reference returns
+/// the load array of the problem itself; its callers only read it.
 ///
 /// # Errors
 ///
@@ -886,6 +917,8 @@ pub fn shared_thermal_load(
 }
 
 /// Simulates many plans from slot 0 and returns their totals.
+///
+/// Port of `simulate.py:simulate_batch`.
 ///
 /// The totals equal those of [`simulate`] for each plan.
 ///

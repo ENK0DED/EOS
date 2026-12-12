@@ -127,6 +127,8 @@ impl ThermalParamsArgs {
     /// optional there: no protection minimum, nothing blocked, no fixed power, not running
     /// before, no auxiliaries and no start energy, no electric limit, no reference heat,
     /// weights of 1, the name `heat_pump`, no defrost data.
+    ///
+    /// The constructor of `thermal.py:ThermalParams`, before its validation.
     #[expect(
         clippy::too_many_arguments,
         reason = "the required arguments of the Python constructor"
@@ -265,9 +267,9 @@ pub struct ThermalParams {
     validated: Validated,
 }
 
-/// The fields. They are read only: the functions of this module rely on the shapes and
-/// counts that [`ThermalParams::new`] has checked, as the reference relies on its frozen
-/// dataclass.
+/// The fields of `thermal.py:ThermalParams`, each under its name. They are read only: the
+/// functions of this module rely on the shapes and counts that [`ThermalParams::new`] has
+/// checked, as the reference relies on its frozen dataclass.
 impl ThermalParams {
     /// Temperatures at slot 0, room first, then building mass, then the air node
     /// (`n` = 2 or 3).
@@ -486,7 +488,9 @@ fn check_shape(name: &str, shape: &[usize], expected: &[usize]) -> Result<(), Er
 }
 
 impl ThermalParams {
-    /// Validates the shapes and values of the arguments, like `ThermalParams.__post_init__`.
+    /// Validates the shapes and values of the arguments.
+    ///
+    /// Port of `thermal.py:ThermalParams.__post_init__`.
     ///
     /// # Errors
     ///
@@ -626,6 +630,8 @@ impl ThermalParams {
     }
 
     /// Returns the number of temperature states (2 or 3).
+    ///
+    /// Port of `thermal.py:ThermalParams.states`.
     #[must_use]
     pub fn states(&self) -> usize {
         self.initial_temperature_c.len()
@@ -633,6 +639,8 @@ impl ThermalParams {
 
     /// Returns whether the shortfall below the comfort minimum is weighted by tier and
     /// slot.
+    ///
+    /// Port of `thermal.py:ThermalParams.tiered`.
     #[must_use]
     pub fn tiered(&self) -> bool {
         self.under_weight
@@ -642,12 +650,17 @@ impl ThermalParams {
     }
 
     /// Returns the number of slots of the horizon.
+    ///
+    /// Port of `thermal.py:ThermalParams.slots`.
     #[must_use]
     pub fn slots(&self) -> usize {
         self.outdoor_c.len()
     }
 
     /// Returns the flat arrays of the compiled functions.
+    ///
+    /// Port of `thermal.py:ThermalParams.arrays`. The reference builds the tuple once and
+    /// keeps it; here the arrays are borrowed from the fields on every call.
     #[must_use]
     pub fn arrays(&self) -> ThermalArrays<'_> {
         // Shows that the value went through `new`.
