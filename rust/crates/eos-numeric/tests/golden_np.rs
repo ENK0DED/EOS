@@ -679,6 +679,44 @@ fn add_reduceat_starts_each_segment_with_its_first_value_like_numpy() -> Result<
     Ok(())
 }
 
+#[test]
+fn a_reduction_along_an_axis_follows_the_layout_like_numpy() -> Result<(), Error> {
+    let mut report = Report::new();
+    let mut layout_shows = 0;
+    for call in &Case::load("numeric/numpy_reduce_axis")?.calls {
+        let array = call.arg("values")?.as_array()?;
+        let values = array.in_c_order().to_ndarray_f64()?;
+        let strides = array.strides();
+        let axis = usize::try_from(call.arg("axis")?.as_i64()?).unwrap_or(usize::MAX);
+        let ufunc = match call.arg("ufunc")?.as_str()? {
+            "add" => np::AxisUfunc::Add,
+            "maximum" => np::AxisUfunc::Maximum,
+            "minimum" => np::AxisUfunc::Minimum,
+            "fmax" => np::AxisUfunc::Fmax,
+            _ => np::AxisUfunc::Fmin,
+        };
+        let outcome = np::reduce_axis(&values, &strides, axis, ufunc);
+        if let (Ok(result), &[rows, columns]) = (&outcome, values.shape())
+            && rows > 0
+            && columns > 0
+        {
+            let c_strides = [isize::try_from(columns * 8).unwrap_or(0), 8];
+            let copy = np::reduce_axis(&values, &c_strides, axis, ufunc);
+            let differs = copy.map(|copy| {
+                copy.iter().zip(result).any(|(a, b)| a.to_bits() != b.to_bits())
+            });
+            layout_shows += usize::from(differs.unwrap_or(false));
+        }
+        let outcome = outcome.map(Value::from).map_err(|error| {
+            Exception::new("ValueError", error.to_string())
+        });
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    assert!(layout_shows >= 20, "only {layout_shows} calls differ from the C copy");
+    Ok(())
+}
+
 /// Returns the int32 array of the given values.
 fn int32s(values: &[i32]) -> Value {
     Value::from(Array::from_i32(&[values.len()], values))

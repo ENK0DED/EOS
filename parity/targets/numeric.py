@@ -8,6 +8,7 @@ A function that applies a scalar operation to each element of its arrays is reco
 sweep (``Case.sweep``): one result per element.
 """
 
+import itertools
 import math
 import operator
 import warnings
@@ -386,6 +387,12 @@ def numpy_maximum_minimum(a: np.ndarray, b: np.ndarray) -> dict[str, np.ndarray]
 def numpy_add_reduceat(values: np.ndarray, indices: list[int]) -> np.ndarray:
     """Return ``np.add.reduceat(values, indices)``."""
     return np.add.reduceat(values, indices)
+
+
+def numpy_reduce_axis(values: np.ndarray, axis: int, ufunc: str) -> np.ndarray:
+    """Return ``np.<ufunc>.reduce(values, axis=axis)`` of a float64 array, in the layout it has."""
+    with np.errstate(invalid="ignore"):
+        return getattr(np, ufunc).reduce(values, axis=axis)
 
 
 def numpy_partition(values: np.ndarray, kth: list[int]) -> np.ndarray:
@@ -1600,6 +1607,64 @@ def _reduceat_cases(rng: np.random.Generator) -> list[Case]:
     return [case]
 
 
+def _reduce_axis_cases(rng: np.random.Generator) -> list[Case]:
+    case = Case(
+        "numeric/numpy_reduce_axis",
+        numpy_reduce_axis,
+        "add, maximum, minimum, fmax and fmin reduced along one axis of two-dimensional "
+        "float64 arrays in C and Fortran order, views with a step of either sign and their "
+        "transposes. numpy walks the axis with the smaller stride innermost: reduced there, "
+        "each result is the reduction of a one-dimensional array (pairwise for add, the "
+        "vector or the strided loop for the others); reduced in the outer axis, the rows are "
+        "combined one after the other, for add from 0.0. An axis of one element is dropped. "
+        "The values hold 1e16, 1 and -1e16 (whose sum shows the order), zeros of both signs "
+        "and NaN.",
+    )
+    ordered = np.array([1e16, 1.0, -1e16] + [1.0] * 9)
+    signed = np.array([-0.0, 0.0, -0.0, -0.0, 0.0, 0.0, -0.0, 0.0, -0.0, 0.0, 0.0, -0.0])
+    holes = np.array([np.nan, 1.0, np.nan, -0.0, 2.0, np.nan, np.nan, 0.0, 3.0, np.nan, 1.0, 0.0])
+    bases = {
+        "ordered": np.tile(ordered, (12, 1)).T.copy(),
+        "signed": np.add.outer(signed, np.zeros(12)) * np.sign(rng.standard_normal((12, 12))),
+        "holes": np.add.outer(holes, np.zeros(12)),
+        "rough": rng.standard_normal((12, 12)) * 10.0 ** rng.integers(-8, 9, (12, 12)),
+    }
+    bases["holes"][:, 3] = np.nan
+    bases["holes"][7, :] = np.nan
+    views = {
+        "C order": lambda a: a,
+        "Fortran order": np.asfortranarray,
+        "transposed": lambda a: a.T,
+        "every second row": lambda a: a[::2],
+        "rows reversed": lambda a: a[::-1],
+        "every second column": lambda a: a[:, ::2],
+        "every third row, transposed": lambda a: a[::3].T,
+        "one row": lambda a: a[3:4],
+        "one column": lambda a: a[:, 5:6],
+        "one row, transposed": lambda a: a[3:4].T,
+        "8 x 3": lambda a: a[:8, :3],
+        "8 x 3, transposed": lambda a: a[:8, :3].T,
+        "6 x 2 of Fortran order": lambda a: np.asfortranarray(a[:6, :2]),
+    }
+    for (base, values), (view, make) in itertools.product(bases.items(), views.items()):
+        array = make(values)
+        for axis in (0, 1):
+            for ufunc in ("add", "maximum", "minimum", "fmax", "fmin"):
+                case.call(f"{base}, {view}, axis {axis}, {ufunc}", array, axis, ufunc)
+    zeros = np.where(rng.random((80, 7)) < 0.5, -0.0, 0.0)
+    for view, array in (
+        ("C order", zeros),
+        ("Fortran order", np.asfortranarray(zeros)),
+        ("every second row of Fortran order", np.asfortranarray(zeros)[::2]),
+    ):
+        for axis, ufunc in itertools.product((0, 1), ("maximum", "minimum", "fmax", "fmin")):
+            case.call(f"80 x 7 zeros, {view}, axis {axis}, {ufunc}", array, axis, ufunc)
+    for label, empty in (("no rows", np.zeros((0, 3))), ("no columns", np.zeros((3, 0)))):
+        for ufunc in ("add", "maximum", "fmax"):
+            case.call(f"{label}, axis 0, {ufunc}", empty, 0, ufunc)
+    return [case]
+
+
 def _zero_division_cases() -> list[Case]:
     cases = []
     for function, text in (
@@ -2399,4 +2464,5 @@ def record() -> list[Case]:
         *_layout_sum_cases(np.random.default_rng(SEED + 7)),
         *_partition_cases(np.random.default_rng(SEED + 9)),
         *_reduceat_cases(np.random.default_rng(SEED + 10)),
+        *_reduce_axis_cases(np.random.default_rng(SEED + 11)),
     ]

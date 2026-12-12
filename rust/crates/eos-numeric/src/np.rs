@@ -860,6 +860,77 @@ pub fn minimum(a: f64, b: f64) -> f64 {
     if a.is_nan() || a < b { a } else { b }
 }
 
+/// Returns `np.fmax(a, b)` of two numpy float scalars, and the step of numpy's scalar
+/// loops of `fmax`: the other one if one is NaN (NaN if both are), else `a` unless `b` is
+/// greater. Of two zeros of different sign this is `a`.
+///
+/// Arrays differ: [`fmax_arrays`].
+#[must_use]
+pub fn fmax(a: f64, b: f64) -> f64 {
+    if b.is_nan() || a >= b { a } else { b }
+}
+
+/// Returns `np.fmin(a, b)` of two numpy float scalars: the other one if one is NaN (NaN
+/// if both are), else `a` unless `b` is less. Of two zeros of different sign this is `a`.
+#[must_use]
+pub fn fmin(a: f64, b: f64) -> f64 {
+    if b.is_nan() || a <= b { a } else { b }
+}
+
+/// `npyv_maxp_f64` for one lane: `a` if `b` is NaN, else `b` unless `a` is greater.
+fn vector_fmax(a: f64, b: f64) -> f64 {
+    if b.is_nan() || a > b { a } else { b }
+}
+
+/// `npyv_minp_f64` for one lane: `a` if `b` is NaN, else `b` unless `a` is less.
+fn vector_fmin(a: f64, b: f64) -> f64 {
+    if b.is_nan() || a < b { a } else { b }
+}
+
+/// Returns whether numpy's AVX2 loop of `fmax` and `fmin` of two arrays computes the
+/// element at `position` of `length` in its vector code, which gives `b` of two zeros of
+/// different sign: in a complete group of four, and as the third element of a remainder
+/// of three. Measured, the same rule as `eos_pvlib::npmath::Element`: lengths 1 to 7 give
+/// `a`, `aa`, `aab`, `bbbb`, `bbbba`, `bbbbaa`, `bbbbaab`.
+fn vector_element(position: usize, length: usize) -> bool {
+    let groups = length / 4 * 4;
+    position < groups || position == groups + 2
+}
+
+/// Returns `np.fmax(a, b)` of two float64 arrays of one length: element by element the
+/// other one where one is NaN, else the greater one; of two zeros of different sign `b`
+/// at the elements the vector code computes, `a` at the others, see [`fmax`].
+///
+/// `None` if the lengths differ (numpy broadcasts or raises).
+#[must_use]
+pub fn fmax_arrays(a: &[f64], b: &[f64]) -> Option<Vec<f64>> {
+    elementwise_ties(a, b, vector_fmax, fmax)
+}
+
+/// Returns `np.fmin(a, b)` of two float64 arrays of one length, see [`fmax_arrays`].
+#[must_use]
+pub fn fmin_arrays(a: &[f64], b: &[f64]) -> Option<Vec<f64>> {
+    elementwise_ties(a, b, vector_fmin, fmin)
+}
+
+/// Returns `a` and `b` combined element by element with the vector step where numpy's
+/// vector code computes the element and with the scalar step elsewhere.
+fn elementwise_ties(a: &[f64], b: &[f64], vector: Pick, scalar: Pick) -> Option<Vec<f64>> {
+    (a.len() == b.len()).then(|| {
+        a.iter()
+            .zip(b)
+            .enumerate()
+            .map(|(position, (&x, &y))| {
+                if vector_element(position, a.len()) {
+                    vector(x, y)
+                } else {
+                    scalar(x, y)
+                }
+            })
+            .collect()
+    })
+}
+
 /// A function of two floats, e.g. [`maximum`].
 type Pick = fn(f64, f64) -> f64;
 
@@ -879,12 +950,61 @@ fn vector_min(a: f64, b: f64) -> f64 {
     if a < b { a } else { b }
 }
 
+/// The step that combines the lanes of numpy's vector reduction into one value.
+type Finish = fn([f64; LANES]) -> f64;
+
+/// `npyv_reduce_maxn_f64`: NaN if a lane is NaN, else the upper half onto the lower half
+/// with `_mm_max_pd`, then the two that are left.
+fn finish_max(lanes: [f64; LANES]) -> f64 {
+    if lanes.iter().any(|lane| lane.is_nan()) {
+        return f64::NAN;
+    }
+    vector_max(vector_max(lanes[0], lanes[2]), vector_max(lanes[1], lanes[3]))
+}
+
+/// `npyv_reduce_minn_f64`, see [`finish_max`].
+fn finish_min(lanes: [f64; LANES]) -> f64 {
+    if lanes.iter().any(|lane| lane.is_nan()) {
+        return f64::NAN;
+    }
+    vector_min(vector_min(lanes[0], lanes[2]), vector_min(lanes[1], lanes[3]))
+}
+
+/// `npyv_reduce_maxp_f64`: the first lane if all are NaN, else the lanes with NaN set to
+/// `-inf` and combined like [`finish_max`].
+fn finish_fmax(lanes: [f64; LANES]) -> f64 {
+    if lanes.iter().all(|lane| lane.is_nan()) {
+        return lanes[0];
+    }
+    finish_max(lanes.map(|lane| if lane.is_nan() { f64::NEG_INFINITY } else { lane }))
+}
+
+/// `npyv_reduce_minp_f64`: the first lane if all are NaN, else the lanes with NaN set to
+/// `+inf` and combined like [`finish_min`].
+fn finish_fmin(lanes: [f64; LANES]) -> f64 {
+    if lanes.iter().all(|lane| lane.is_nan()) {
+        return lanes[0];
+    }
+    finish_min(lanes.map(|lane| if lane.is_nan() { f64::INFINITY } else { lane }))
+}
+
 /// Returns the reduction of values that are next to each other in memory, as numpy's
 /// vector code computes it (`loops_minmax.dispatch.c.src`, AVX2).
 ///
-/// `pick` is the operation of two values ([`maximum`] or [`minimum`]), `across` the one
-/// that combines the lanes at the end.
-fn reduce_contiguous(values: &[f64], pick: Pick, across: Pick) -> Option<f64> {
+/// `pick` is the operation of two values ([`maximum`], [`minimum`], [`fmax`] or [`fmin`]),
+/// `finish` the one that combines the lanes at the end.
+fn reduce_contiguous(values: &[f64], pick: Pick, finish: Finish) -> Option<f64> {
+    reduce_contiguous_with(values, pick, pick, finish)
+}
+
+/// [`reduce_contiguous`] with one operation for the lanes and another one for the values
+/// after them, as numpy's `fmax` and `fmin` have.
+fn reduce_contiguous_with(
+    values: &[f64],
+    pick: Pick,
+    tail: Pick,
+    finish: Finish,
+) -> Option<f64> {
     let (&first, rest) = values.split_first()?;
     // Every lane starts with the first value. The lanes then take every fourth value.
     let mut lanes = [first; LANES];
@@ -903,14 +1023,9 @@ fn reduce_contiguous(values: &[f64], pick: Pick, across: Pick) -> Option<f64> {
             *result = pick(*result, value);
         }
     }
-    let mut result = if lanes.iter().any(|lane| lane.is_nan()) {
-        f64::NAN
-    } else {
-        // Upper half onto lower half, then the two that are left.
-        across(across(lanes[0], lanes[2]), across(lanes[1], lanes[3]))
-    };
+    let mut result = finish(lanes);
     for &value in rest {
-        result = pick(result, value);
+        result = tail(result, value);
     }
     Some(result)
 }
@@ -960,7 +1075,7 @@ fn reduce_strided(values: &[f64], pick: Pick) -> Option<f64> {
 /// where numpy raises `ValueError`.
 #[must_use]
 pub fn max(values: &[f64]) -> Option<f64> {
-    reduce_contiguous(values, maximum, vector_max)
+    reduce_contiguous(values, maximum, finish_max)
 }
 
 /// Returns `values.min()` or `np.min(values)` of a one-dimensional array: NaN if a value
@@ -971,7 +1086,7 @@ pub fn max(values: &[f64]) -> Option<f64> {
 /// [`crate::njit::min`]. `None` for no values, where numpy raises `ValueError`.
 #[must_use]
 pub fn min(values: &[f64]) -> Option<f64> {
-    reduce_contiguous(values, minimum, vector_min)
+    reduce_contiguous(values, minimum, finish_min)
 }
 
 /// Returns `view.max()` of a one-dimensional view whose values are not next to each other
@@ -993,7 +1108,7 @@ pub fn min_strided(values: &[f64]) -> Option<f64> {
 }
 
 /// Returns the reduction along axis 0 of two dimensions in C order.
-fn reduce_axis0(values: &NdArray<f64>, pick: Pick, across: Pick) -> Vec<f64> {
+fn reduce_axis0(values: &NdArray<f64>, pick: Pick, across: Finish) -> Vec<f64> {
     let (rows, columns) = rows_and_columns(values);
     assert!(rows > 0, "zero-size array to reduction operation");
     if columns == 1 {
@@ -1011,7 +1126,7 @@ fn reduce_axis0(values: &NdArray<f64>, pick: Pick, across: Pick) -> Vec<f64> {
 }
 
 /// Returns the reduction along axis 1 of two dimensions in C order.
-fn reduce_axis1(values: &NdArray<f64>, pick: Pick, across: Pick) -> Vec<f64> {
+fn reduce_axis1(values: &NdArray<f64>, pick: Pick, across: Finish) -> Vec<f64> {
     let (rows, columns) = rows_and_columns(values);
     assert!(columns > 0, "zero-size array to reduction operation");
     let row = |row: &[f64]| reduce_contiguous(row, pick, across).expect("at least one column");
@@ -1036,7 +1151,7 @@ fn reduce_axis1(values: &NdArray<f64>, pick: Pick, across: Pick) -> Vec<f64> {
 /// `ValueError`.
 #[must_use]
 pub fn max_axis0(values: &NdArray<f64>) -> Vec<f64> {
-    reduce_axis0(values, maximum, vector_max)
+    reduce_axis0(values, maximum, finish_max)
 }
 
 /// Returns `values.min(axis=0)` of a two-dimensional numpy array in C order, see
@@ -1047,7 +1162,7 @@ pub fn max_axis0(values: &NdArray<f64>) -> Vec<f64> {
 /// If the array does not have two dimensions or has no rows.
 #[must_use]
 pub fn min_axis0(values: &NdArray<f64>) -> Vec<f64> {
-    reduce_axis0(values, minimum, vector_min)
+    reduce_axis0(values, minimum, finish_min)
 }
 
 /// Returns `values.max(axis=1)` (also `axis=-1`) of a two-dimensional numpy array in C
@@ -1059,7 +1174,7 @@ pub fn min_axis0(values: &NdArray<f64>) -> Vec<f64> {
 /// `ValueError`.
 #[must_use]
 pub fn max_axis1(values: &NdArray<f64>) -> Vec<f64> {
-    reduce_axis1(values, maximum, vector_max)
+    reduce_axis1(values, maximum, finish_max)
 }
 
 /// Returns `values.min(axis=1)` (also `axis=-1`) of a two-dimensional numpy array in C
@@ -1070,7 +1185,195 @@ pub fn max_axis1(values: &NdArray<f64>) -> Vec<f64> {
 /// If the array does not have two dimensions or has no columns.
 #[must_use]
 pub fn min_axis1(values: &NdArray<f64>) -> Vec<f64> {
-    reduce_axis1(values, minimum, vector_min)
+    reduce_axis1(values, minimum, finish_min)
+}
+
+/// The ufunc of a reduction along one axis, see [`reduce_axis`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AxisUfunc {
+    /// `np.add.reduce`, `values.sum(axis)`.
+    Add,
+    /// `np.maximum.reduce`, `values.max(axis)`: NaN wins.
+    Maximum,
+    /// `np.minimum.reduce`, `values.min(axis)`: NaN wins.
+    Minimum,
+    /// `np.fmax.reduce`: NaN only where all values are NaN.
+    Fmax,
+    /// `np.fmin.reduce`: NaN only where all values are NaN.
+    Fmin,
+}
+
+impl AxisUfunc {
+    /// The name numpy gives the ufunc in its messages.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Add => "add",
+            Self::Maximum => "maximum",
+            Self::Minimum => "minimum",
+            Self::Fmax => "fmax",
+            Self::Fmin => "fmin",
+        }
+    }
+
+    /// The operation of two values in numpy's vector code and in its scalar loops, and
+    /// the step that ends a vector reduction.
+    fn steps(self) -> (Pick, Pick, Finish) {
+        match self {
+            Self::Add => (|a, b| a + b, |a, b| a + b, |lanes| lanes[0]),
+            Self::Maximum => (maximum, maximum, finish_max),
+            Self::Minimum => (minimum, minimum, finish_min),
+            Self::Fmax => (vector_fmax, fmax, finish_fmax),
+            Self::Fmin => (vector_fmin, fmin, finish_fmin),
+        }
+    }
+}
+
+/// Why [`reduce_axis`] gives no result.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AxisReduceError {
+    /// The array does not have two dimensions, `strides` not one stride per dimension, or
+    /// `axis` is not 0 or 1 (numpy raises `AxisError` for the last).
+    Shape(String),
+    /// numpy's `ValueError("zero-size array to reduction operation <name> which has no
+    /// identity")`: a reduction without identity along an axis of no elements.
+    NoIdentity(&'static str),
+    /// The reduced axis is the one numpy walks innermost and holds more than
+    /// [`BUFFER_SIZE`] values: numpy may then add it in chunks of its buffer, which is not
+    /// ported.
+    LongInnerAxis(usize),
+}
+
+impl std::fmt::Display for AxisReduceError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Shape(text) => f.write_str(text),
+            Self::NoIdentity(name) => write!(
+                f,
+                "zero-size array to reduction operation {name} which has no identity"
+            ),
+            Self::LongInnerAxis(length) => write!(
+                f,
+                "a reduction along an inner axis of {length} values (more than {BUFFER_SIZE})"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for AxisReduceError {}
+
+/// Returns `ufunc.reduce(values, axis=axis)` of a two-dimensional float64 array of any
+/// layout, e.g. `values.sum(axis=0)` of a block of a DataFrame or of its transpose.
+///
+/// `values` holds the elements in the order of the index, `strides` is `a.strides` of the
+/// numpy array in bytes. Which axis numpy walks innermost decides the result
+/// (`npyiter_find_best_axis_ordering`, without turning negative strides around):
+///
+/// - An axis of one element is dropped, so one row or one column is reduced like a
+///   one-dimensional array ([`sum`], [`max`] or [`max_strided`] and their kin).
+/// - Otherwise the axis with the smaller stride (in absolute value) is the inner one, the
+///   last axis of equal strides. If that is the reduced axis, each result is the
+///   reduction of its values like a one-dimensional array: [`sum`] (pairwise), the
+///   vector code of [`max`] if the values are next to each other in memory (a stride of 8
+///   bytes), else the eight running results of [`max_strided`].
+/// - If the reduced axis is the outer one, numpy goes through it from its first index and
+///   applies the ufunc element by element: `0.0 + x0 + x1 + ...` for `add` (its identity
+///   first), `ufunc(ufunc(x0, x1), x2)...` for the others, of two zeros of different
+///   sign for `fmax` and `fmin` the one [`fmax_arrays`] gives at that place of the row.
+///
+/// The sum of an empty axis is `0.0`; the reduction of no values without an identity is
+/// [`AxisReduceError::NoIdentity`].
+///
+/// # Errors
+///
+/// [`AxisReduceError`].
+pub fn reduce_axis(
+    values: &NdArray<f64>,
+    strides: &[isize],
+    axis: usize,
+    ufunc: AxisUfunc,
+) -> Result<Vec<f64>, AxisReduceError> {
+    let &[rows, columns] = values.shape() else {
+        return Err(AxisReduceError::Shape(format!(
+            "expected two dimensions, found shape {:?}",
+            values.shape()
+        )));
+    };
+    let &[row_stride, column_stride] = strides else {
+        return Err(AxisReduceError::Shape(format!(
+            "{} strides for two dimensions",
+            strides.len()
+        )));
+    };
+    if axis > 1 {
+        return Err(AxisReduceError::Shape(format!(
+            "axis {axis} is out of bounds for array of dimension 2"
+        )));
+    }
+    let (reduced, kept, reduced_stride, kept_stride) = if axis == 0 {
+        (rows, columns, row_stride, column_stride)
+    } else {
+        (columns, rows, column_stride, row_stride)
+    };
+    // The value at place `i` of the reduced axis for result `j`.
+    let data = values.as_slice();
+    let at = |i: usize, j: usize| {
+        if axis == 0 {
+            data[i * columns + j]
+        } else {
+            data[j * columns + i]
+        }
+    };
+    if kept == 0 {
+        return Ok(Vec::new());
+    }
+    if reduced == 0 {
+        return match ufunc {
+            AxisUfunc::Add => Ok(vec![0.0; kept]),
+            other => Err(AxisReduceError::NoIdentity(other.name())),
+        };
+    }
+    let (vector, scalar, finish) = ufunc.steps();
+    let lane = |j: usize| (0..reduced).map(|i| at(i, j)).collect::<Vec<f64>>();
+    let one_dimension = |values: &[f64], stride: isize| -> Option<f64> {
+        match ufunc {
+            AxisUfunc::Add => Some(sum(values)),
+            _ if stride == 8 || values.len() == 1 => {
+                reduce_contiguous_with(values, vector, scalar, finish)
+            }
+            _ => reduce_strided(values, vector),
+        }
+    };
+    let inner_is_reduced = kept == 1
+        || (reduced > 1
+            && if axis == 0 {
+                reduced_stride.unsigned_abs() < kept_stride.unsigned_abs()
+            } else {
+                reduced_stride.unsigned_abs() <= kept_stride.unsigned_abs()
+            });
+    if inner_is_reduced {
+        if kept > 1 && reduced > BUFFER_SIZE && ufunc == AxisUfunc::Add {
+            return Err(AxisReduceError::LongInnerAxis(reduced));
+        }
+        return Ok((0..kept)
+            .map(|j| one_dimension(&lane(j), reduced_stride).unwrap_or(f64::NAN))
+            .collect());
+    }
+    let mut results: Vec<f64> = match ufunc {
+        AxisUfunc::Add => vec![0.0; kept],
+        _ => (0..kept).map(|j| at(0, j)).collect(),
+    };
+    let first = usize::from(ufunc != AxisUfunc::Add);
+    for i in first..reduced {
+        for (j, result) in results.iter_mut().enumerate() {
+            *result = if vector_element(j, kept) {
+                vector(*result, at(i, j))
+            } else {
+                scalar(*result, at(i, j))
+            };
+        }
+    }
+    Ok(results)
 }
 
 /// Returns one element of `x ** y` or `np.power(x, y)` of a numpy array and a scalar

@@ -1,0 +1,5159 @@
+{
+ "format": "eos-golden/3",
+ "case": "numeric/numpy_reduce_axis",
+ "function": "parity.targets.numeric:numpy_reduce_axis",
+ "description": "add, maximum, minimum, fmax and fmin reduced along one axis of two-dimensional float64 arrays in C and Fortran order, views with a step of either sign and their transposes. numpy walks the axis with the smaller stride innermost: reduced there, each result is the reduction of a one-dimensional array (pairwise for add, the vector or the strided loop for the others); reduced in the outer axis, the rows are combined one after the other, for add from 0.0. An axis of one element is dropped. The values hold 1e16, 1 and -1e16 (whose sum shows the order), zeros of both signs and NaN.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [12, 12], "zlib": "eNpjaHhgXnnY0ZmBVjQYfLCnGQ2x5zDNaFq7f5QepUcwDQCeUeQx"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAIkAAAAAAAAAiQAAAAAAAACJAAAAAAAAAIkAAAAAAAAAiQAAAAAAAACJAAAAAAAAAIkAAAAAAAAAiQAAAAAAAACJAAAAAAAAAIkAAAAAAAAAiQAAAAAAAACJA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FDAIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FDAIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FDAIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FD"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HDAIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HDAIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HDAIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HD"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AMDQ0zWlekMAAAAAAAAoQADA0NM1pXrDAAAAAAAAKEAAAAAAAAAoQAAAAAAAAChAAAAAAAAAKEAAAAAAAAAoQAAAAAAAAChAAAAAAAAAKEAAAAAAAAAoQAAAAAAAAChA"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AIDgN3nDQUMAAAAAAADwPwCA4Dd5w0HDAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "F", "zlib": "eNpjaHhgXnnY0ZmBVjQYfLCnGQ2x5zDNaFq7f5QepUcwDQCeUeQx"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAIEAAAAAAAAAgQAAAAAAAACBAAAAAAAAAIEAAAAAAAAAgQAAAAAAAACBAAAAAAAAAIEAAAAAAAAAgQAAAAAAAACBAAAAAAAAAIEAAAAAAAAAgQAAAAAAAACBA"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "F", "zlib": "eNpjaHhgXnnY0ZkBDD7YM0D4h+F8SulR80fNHzV/1HwcNABUOOQx"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [6, 12], "order": "strided", "strides": [192, 8], "zlib": "eNpjaHhgXnnY0ZmBtvRhmtFg8MF+lB4YGgCnfo75"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AIDgN3nDQUMAgOA3ecNBwwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "strided", "strides": [-96, 8], "zlib": "eNpjYACBD/YMo/QoPUpTn254YF552PEwzWj6uN+ZVjQAKy/kMQ=="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AIDgN3nDQcMAAAAAAADwPwCA4Dd5w0FD"}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [12, 6], "order": "strided", "strides": [96, 16], "zlib": "eNpjaHhgXnnY0ZmBWBoMPtgTTUP0HSaaJtX8UXpAaQCeOXIZ"}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FDAIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FD"}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HDAIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HD"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [12, 4], "order": "strided", "strides": [8, 288], "zlib": "eNpjaHhgXnnY0ZkBDD7YY9Cj8jSVBwDyelKx"}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AIDgN3nDQUMAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [1, 12], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [12, 1], "order": "strided", "strides": [96, 8], "b64": "AIDgN3nDQUMAAAAAAADwPwCA4Dd5w0HDAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [12, 1], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [8, 3], "order": "strided", "strides": [96, 8], "b64": "AIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FDAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HDAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAFEAAAAAAAAAUQAAAAAAAABRA"}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FD"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HD"}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AMDQ0zWlWkMAAAAAAAAIQADA0NM1pVrDAAAAAAAACEAAAAAAAAAIQAAAAAAAAAhAAAAAAAAACEAAAAAAAAAIQA=="}},
+  "s27": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AIDgN3nDQUMAAAAAAADwPwCA4Dd5w0HDAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [3, 8], "order": "strided", "strides": [8, 96], "b64": "AIDgN3nDQUMAAAAAAADwPwCA4Dd5w0HDAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwCA4Dd5w0FDAAAAAAAA8D8AgOA3ecNBwwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AgOA3ecNBQwAAAAAAAPA/AIDgN3nDQcMAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s29": {"$nd": {"dtype": "<f8", "shape": [6, 2], "order": "F", "b64": "AIDgN3nDQUMAgOA3ecNBQwAAAAAAAPA/AAAAAAAA8D8AgOA3ecNBwwCA4Dd5w0HDAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s30": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AIDgN3nDQUMAgOA3ecNBQw=="}},
+  "s31": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AIDgN3nDQcMAgOA3ecNBww=="}},
+  "s32": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AIDgN3nDQUMAAAAAAADwPwCA4Dd5w0HDAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s33": {"$nd": {"dtype": "<f8", "shape": [12, 12], "zlib": "eNq1k9sNADAIAm90Ru8EVpHWHxPjA1Dhaio8YZwmLjO/wzvF0dm0v9vPnSNTp60uv+oJ95vuyb3rLX495kPIY6oXyz+Xy+MA8QongQ=="}},
+  "s34": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s35": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACA"}},
+  "s36": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACA"}},
+  "s37": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAA"}},
+  "s38": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "F", "zlib": "eNq1k9sNADAIAm90Ru8EVpHWHxPjA1Dhaio8YZwmLjO/wzvF0dm0v9vPnSNTp60uv+oJ95vuyb3rLX495kPIY6oXyz+Xy+MA8QongQ=="}},
+  "s39": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACA"}},
+  "s40": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "F", "zlib": "eNqtk9EJAEAIQt/ojn4TRJ3aT5BRqAVfoaU+ZUo4Jn7tv/JWibfCeYQ6Yu677iXUveW3zLvG9EF4ofK/tXRSeDcj/gBZNyeB"}},
+  "s41": {"$nd": {"dtype": "<f8", "shape": [6, 12], "order": "strided", "strides": [192, 8], "zlib": "eNpjYMALGnDQDFQSJ6SOXNBAJs1AwB0NZIYPtcwl1Xxy44+BWHUAS4oUAQ=="}},
+  "s42": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s43": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s44": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAA"}},
+  "s45": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA"}},
+  "s46": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "strided", "strides": [-96, 8], "zlib": "eNq1kkkOACAIA+fpfbqJN43GssiFhKUUKEwTq4dzfM9zqXf7o7gy52LidvF+1bn7RPmqyKfKn0/zFbxfFYdkf5eusjqg6V8069DVuQYhRieB"}},
+  "s47": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACA"}},
+  "s48": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA"}},
+  "s49": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA"}},
+  "s50": {"$nd": {"dtype": "<f8", "shape": [12, 6], "order": "strided", "strides": [96, 16], "zlib": "eNpjYMAKGnDwGxjwq28g0Rxc5jGQqI6Q+dTyDwOZ4sS6j1J3MZDof3L5cAAARWwSAQ=="}},
+  "s51": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s52": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACA"}},
+  "s53": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s54": {"$nd": {"dtype": "<f8", "shape": [12, 4], "order": "strided", "strides": [8, 288], "zlib": "eNpjYMALGnDwG4hUj0sfsTQDkXxCgFzzGig0n6C/AEF4C4E="}},
+  "s55": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIA="}},
+  "s56": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA="}},
+  "s57": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACA"}},
+  "s58": {"$nd": {"dtype": "<f8", "shape": [1, 12], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA"}},
+  "s59": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA"}},
+  "s60": {"$nd": {"dtype": "<f8", "shape": [12, 1], "order": "strided", "strides": [96, 8], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA"}},
+  "s61": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA"}},
+  "s62": {"$nd": {"dtype": "<f8", "shape": [12, 1], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA"}},
+  "s63": {"$nd": {"dtype": "<f8", "shape": [8, 3], "order": "strided", "strides": [96, 8], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAA"}},
+  "s64": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s65": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAA"}},
+  "s66": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s67": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s68": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s69": {"$nd": {"dtype": "<f8", "shape": [3, 8], "order": "strided", "strides": [8, 96], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s70": {"$nd": {"dtype": "<f8", "shape": [6, 2], "order": "F", "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACA"}},
+  "s71": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s72": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAIAAAAAAAAAAgA=="}},
+  "s73": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACA"}},
+  "s74": {"$nd": {"dtype": "<f8", "shape": [12, 12], "zlib": "eNpjYACBH/UMNKU/2GOnCckTS9Pa/bgAIXmigQN2Gm6+A2U0rcNnqNMcDthpQvLE0kM9f9Eu/QMA2u6SJQ=="}},
+  "s75": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}},
+  "s76": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAACEAAAAAAAAAIQAAAAAAAAAhAAAAAAAAA+H8AAAAAAAAIQAAAAAAAAAhAAAAAAAAACEAAAAAAAAAIQAAAAAAAAAhAAAAAAAAACEAAAAAAAAAIQAAAAAAAAAhA"}},
+  "s77": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s78": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPh/AAAAAAAAAAAAAAAAAAAAQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAAhAAAAAAAAA+H8AAAAAAADwPwAAAAAAAAAA"}},
+  "s79": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "F", "zlib": "eNpjYACBH/UMNKU/2GOnCckTS9Pa/bgAIXmigQN2Gm6+A2U0rcNnqNMcDthpQvLE0kM9f9Eu/QMA2u6SJQ=="}},
+  "s80": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "F", "zlib": "eNpjYACBH/VgiuGDPQMKHw4cUMXRaQ40eZg5MDBczKc1PRr+o+aPLPMB/66SJQ=="}},
+  "s81": {"$nd": {"dtype": "<f8", "shape": [6, 12], "order": "strided", "strides": [192, 8], "zlib": "eNpjYACBH/UMQ5pmcMBOE5Inlqa1+zkcsNOE5ImlP9hjp2Hm45InTAMAv1JL/w=="}},
+  "s82": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}},
+  "s83": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAABAAAAAAAAA+H8AAAAAAAAIQAAAAAAAAPA/"}},
+  "s84": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "strided", "strides": [-96, 8], "zlib": "eNpjYMAHftQzUAV8sMdOw8zHJU8sDTOHVjSHA3aakDyxNK3dP9RpBgfsNCF5omkap39ah8/QzV8ANkuSJQ=="}},
+  "s85": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAPh/AAAAAAAACEAAAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAAAQAAAAAAAAAAAAAAAAAAA+H8AAAAAAADwPwAAAAAAAPh/"}},
+  "s86": {"$nd": {"dtype": "<f8", "shape": [12, 6], "order": "strided", "strides": [96, 16], "zlib": "eNpjYACBH/UMJNEf7EmjSTWfZOBAGk2qe2hNcziQRtM6vogHAIAcRiE="}},
+  "s87": {"$nd": {"dtype": "<f8", "shape": [12, 4], "order": "strided", "strides": [8, 288], "zlib": "eNpjYACBH/UMKADGR6cplSdE09r+wScPAGATNjQ="}},
+  "s88": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8="}},
+  "s89": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAAAAAAAAAAAAAPh/AAAAAAAA+H8="}},
+  "s90": {"$nd": {"dtype": "<f8", "shape": [1, 12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s91": {"$nd": {"dtype": "<f8", "shape": [12, 1], "order": "strided", "strides": [96, 8], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPh/AAAAAAAAAAAAAAAAAAAAQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAAhAAAAAAAAA+H8AAAAAAADwPwAAAAAAAAAA"}},
+  "s92": {"$nd": {"dtype": "<f8", "shape": [12, 1], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s93": {"$nd": {"dtype": "<f8", "shape": [8, 3], "order": "strided", "strides": [96, 8], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}},
+  "s94": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}},
+  "s95": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABA"}},
+  "s96": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA+H8AAAAAAAAIQAAAAAAAAPh/AAAAAAAAAAAAAAAAAAAYQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fw=="}},
+  "s97": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPh/AAAAAAAAAAAAAAAAAAAAQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fw=="}},
+  "s98": {"$nd": {"dtype": "<f8", "shape": [3, 8], "order": "strided", "strides": [8, 96], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPh/AAAAAAAAAAAAAAAAAAAAQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA8D8AAAAAAAD4fwAAAAAAAAAAAAAAAAAAAEAAAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPA/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAABAAAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}},
+  "s99": {"$nd": {"dtype": "<f8", "shape": [6, 2], "order": "F", "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPA/AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPh/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAEAAAAAAAAD4fwAAAAAAAPh/"}},
+  "s100": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAD4fw=="}},
+  "s101": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPh/AAAAAAAAAAAAAAAAAAAAQAAAAAAAAPh/"}},
+  "s102": {"$nd": {"dtype": "<f8", "shape": [12, 12], "b64": "SSDrI4dvScB1Oha3/qPKv5KSAXqPe+NAgI76czz1JED9HysnkMsswHvhnoy5qnW+D1NHLZeLUUENEgty57wQv/PxeN/kyz6+PwDdS3U8lD+m3vZflt6mvi3TYgWtfyFBaP5TqC7SPEGYGLo4sawXQXLFFc+85RxAfnYgGph+jT+VnCbhwq+5P9/BRqTUBQg/FTS/GHoCYr9OT7v/X8b0viYGg2mcIVjBPUYJJ5e8uT6umqqCpPCGQNLvSpB/yszA8CPNRGaU1T6co+EHkeyywI1bW9azeTbBCx4Q9r/RYUFkpUthgAHxwNaa/KqbkiHBXBm6Rqy2bj+8mExd7yNhwXpyYgXAwMDAGEq14AR2XkE+24TBF0rWPqyJYE4SV3m+WgGgxHsghL9oq5XS5ohiPohSuz3syHI+k5xtWjZtTj5aU6KOx2GowFLDFdGF2uq+VXSZIqmGxr5E4FRwIanUPlQ1GGCPS7C/Xg0gwDGdCcC7HiaoRtZ4viVd07W8xgfATqriijM2kEEQDvfMHgocvlrEEpuj+fXA4edUP8ZWuj7mKNTvA6/DQPug1JlmS+NAX8MNDHLGUT7A8GQAnbD3vu8r+ZusaqQ+wvRC/cwS1r7MXFQw629WPsAvAFkoFStBazHmtvY5N0Dscg572eg/PhSpa32tqbLAmDUPZDm8lkGBoSdJVxetPixSS96o5y8+rLqK0WY26T+EqUCjJ3BAvw7aSJyJGZNBc/w5Np8jEUEj3S+43IY5v+r+7V7arlvBkoEblrcJ1z4O21gpnqqFPm9MuOu5psA+Sk4QTj8Uub8bDLLNrizBP/fN0UPKVPrA3zBkNExQ8cCJI55aLU9qQAC5l6nWO6S/ZivaXbWisMDcOrdBAksOwLlrZJVufaBBKsHqf0Ocjb+PdjuKc7AKwZMUFLrrO3pAZlFz7rh5/sCDDMSnFFF2vxSptDiP+U3AJ2s0qwhiXL8pbv1AmMZiP85681d9RxlBwKyE107DU77mrij7dlYIvtqhRkyPUiZBblITTb7ccMAxLYwJJpFRQLXv/zV+I94+dGwnXWDkccFyqgYJQe+Dvg+urKhFWFVAAMlpo/9hUr/bNq1zXKLOQERl0BDGr1Q/8azko/dF+j9DshFGhluCPofECtndgyO/A4nj9ZIumz6rDv7NpydnwLvxMZ7iGBlAyFaN+wACUr9xZVjMDuFiQQdoBXNViHjBaSwFMgf10L6A4GelI/OoP3CGjzyxOXJAIBA7Tdca07/8doOAGbEwQJy5UMuCOWZBy8bkQgjLQr7h3uDSQHdNviZTOyadP5k+SvK/pQ51iL+NHNiy9NLfPsm7z4A1bHg+OODZK4EZ+L60iXP5BE1CvoozUUe6B/I/t7/Q8Oj4YMBN/HJE2k4ZwWgCyOsVGyzBWfs3oNT5VMGgodIt4Bl6wO6OCK+YyO5AZLx81lacuMABqNNzf1C5vp/k7XppwCbBaBvHEZlIUcE7EtIDTsVNPoYwY7Wgl/E/oBJXUyyNpT9VatGyc6hGwdYxF+QiUdm/"}},
+  "s103": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "HVtHq7SzjkEBpHD/4wAEQYaE3T0lWDbBcPR3lVh1lEHAZrSqb8JiQcr9Sxyb23nBAEgd0xcXosCGSmV1LBxhwTA99OM1sJFBHGj4wfODX0EWn0d92dBJwQdcJg3pKaFB"}},
+  "s104": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "TqriijM2kEGYGLo4sawXQe6OCK+YyO5AmDUPZDm8lkFxZVjMDuFiQfug1JlmS+NAD1NHLZeLUUHbNq1zXKLOQA7aSJyJGZNBGEq14AR2XkGumqqCpPCGQLlrZJVufaBB"}},
+  "s105": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "Wfs3oNT5VMGPdjuKc7AKwY1bW9azeTbBdGwnXWDkccFkpUthgAHxwAdoBXNViHjBaBvHEZlIUcG8mExd7yNhwSYGg2mcIVjBZivaXbWisMBVatGyc6hGwer+7V7arlvB"}},
+  "s106": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "L2FKLnbiU0FXqOwh4/9OwRKruSHEr1dB6hrfKkZuqMB4mKBX5mmQQSyZe1nXFaRBxQ2JStp3oEFGnDWFyX0oQdVgthmT4HHBtAsQryTYT8EoP9wwyGE0wVJnb2vZG2rB"}},
+  "s107": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "D1NHLZeLUUFo/lOoLtI8QQseEPa/0WFBROBUcCGp1D5OquKKMzaQQZg1D2Q5vJZBuWtklW59oEHaoUZMj1ImQds2rXNcos5AnLlQy4I5ZkGKM1FHugfyP+6OCK+YyO5A"}},
+  "s108": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "SSDrI4dvScAmBoNpnCFYwbyYTF3vI2HBWlOijsdhqMBaxBKbo/n1wOr+7V7arlvB983RQ8pU+sCPdjuKc7AKwXRsJ11g5HHBB2gFc1WIeMFoAsjrFRsswVn7N6DU+VTB"}},
+  "s109": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "F", "b64": "SSDrI4dvScB1Oha3/qPKv5KSAXqPe+NAgI76czz1JED9HysnkMsswHvhnoy5qnW+D1NHLZeLUUENEgty57wQv/PxeN/kyz6+PwDdS3U8lD+m3vZflt6mvi3TYgWtfyFBaP5TqC7SPEGYGLo4sawXQXLFFc+85RxAfnYgGph+jT+VnCbhwq+5P9/BRqTUBQg/FTS/GHoCYr9OT7v/X8b0viYGg2mcIVjBPUYJJ5e8uT6umqqCpPCGQNLvSpB/yszA8CPNRGaU1T6co+EHkeyywI1bW9azeTbBCx4Q9r/RYUFkpUthgAHxwNaa/KqbkiHBXBm6Rqy2bj+8mExd7yNhwXpyYgXAwMDAGEq14AR2XkE+24TBF0rWPqyJYE4SV3m+WgGgxHsghL9oq5XS5ohiPohSuz3syHI+k5xtWjZtTj5aU6KOx2GowFLDFdGF2uq+VXSZIqmGxr5E4FRwIanUPlQ1GGCPS7C/Xg0gwDGdCcC7HiaoRtZ4viVd07W8xgfATqriijM2kEEQDvfMHgocvlrEEpuj+fXA4edUP8ZWuj7mKNTvA6/DQPug1JlmS+NAX8MNDHLGUT7A8GQAnbD3vu8r+ZusaqQ+wvRC/cwS1r7MXFQw629WPsAvAFkoFStBazHmtvY5N0Dscg572eg/PhSpa32tqbLAmDUPZDm8lkGBoSdJVxetPixSS96o5y8+rLqK0WY26T+EqUCjJ3BAvw7aSJyJGZNBc/w5Np8jEUEj3S+43IY5v+r+7V7arlvBkoEblrcJ1z4O21gpnqqFPm9MuOu5psA+Sk4QTj8Uub8bDLLNrizBP/fN0UPKVPrA3zBkNExQ8cCJI55aLU9qQAC5l6nWO6S/ZivaXbWisMDcOrdBAksOwLlrZJVufaBBKsHqf0Ocjb+PdjuKc7AKwZMUFLrrO3pAZlFz7rh5/sCDDMSnFFF2vxSptDiP+U3AJ2s0qwhiXL8pbv1AmMZiP85681d9RxlBwKyE107DU77mrij7dlYIvtqhRkyPUiZBblITTb7ccMAxLYwJJpFRQLXv/zV+I94+dGwnXWDkccFyqgYJQe+Dvg+urKhFWFVAAMlpo/9hUr/bNq1zXKLOQERl0BDGr1Q/8azko/dF+j9DshFGhluCPofECtndgyO/A4nj9ZIumz6rDv7NpydnwLvxMZ7iGBlAyFaN+wACUr9xZVjMDuFiQQdoBXNViHjBaSwFMgf10L6A4GelI/OoP3CGjzyxOXJAIBA7Tdca07/8doOAGbEwQJy5UMuCOWZBy8bkQgjLQr7h3uDSQHdNviZTOyadP5k+SvK/pQ51iL+NHNiy9NLfPsm7z4A1bHg+OODZK4EZ+L60iXP5BE1CvoozUUe6B/I/t7/Q8Oj4YMBN/HJE2k4ZwWgCyOsVGyzBWfs3oNT5VMGgodIt4Bl6wO6OCK+YyO5AZLx81lacuMABqNNzf1C5vp/k7XppwCbBaBvHEZlIUcE7EtIDTsVNPoYwY7Wgl/E/oBJXUyyNpT9VatGyc6hGwdYxF+QiUdm/"}},
+  "s110": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "F", "b64": "SSDrI4dvScBo/lOoLtI8QfAjzURmlNU+WgGgxHsghL9OquKKMzaQQWsx5rb2OTdAkoEblrcJ1z4qwep/Q5yNv25SE02+3HDAA4nj9ZIumz7LxuRCCMtCvln7N6DU+VTBdToWt/6jyr+YGLo4sawXQZyj4QeR7LLAaKuV0uaIYj4QDvfMHgocvuxyDnvZ6D8+DttYKZ6qhT6PdjuKc7AKwTEtjAkmkVFAqw7+zacnZ8Dh3uDSQHdNvqCh0i3gGXrAkpIBeo9740ByxRXPvOUcQI1bW9azeTbBiFK7PezIcj5axBKbo/n1wBSpa32tqbLAb0y467mmwD6TFBS66zt6QLXv/zV+I94+u/ExnuIYGUAmUzsmnT+ZPu6OCK+YyO5AgI76czz1JEB+diAamH6NPwseEPa/0WFBk5xtWjZtTj7h51Q/xla6Ppg1D2Q5vJZBSk4QTj8Uub9mUXPuuHn+wHRsJ11g5HHByFaN+wACUr9K8r+lDnWIv2S8fNZWnLjA/R8rJ5DLLMCVnCbhwq+5P2SlS2GAAfHAWlOijsdhqMDmKNTvA6/DQIGhJ0lXF60+Gwyyza4swT+DDMSnFFF2v3KqBglB74O+cWVYzA7hYkGNHNiy9NLfPgGo03N/ULm+e+GejLmqdb7fwUak1AUIP9aa/KqbkiHBUsMV0YXa6r77oNSZZkvjQCxSS96o5y8+983RQ8pU+sAUqbQ4j/lNwA+urKhFWFVAB2gFc1WIeMHJu8+ANWx4Pp/k7XppwCbBD1NHLZeLUUEVNL8YegJiv1wZukastm4/VXSZIqmGxr5fww0McsZRPqy6itFmNuk/3zBkNExQ8cAnazSrCGJcvwDJaaP/YVK/aSwFMgf10L444NkrgRn4vmgbxxGZSFHBDRILcue8EL9OT7v/X8b0vryYTF3vI2HBROBUcCGp1D7A8GQAnbD3voSpQKMncEC/iSOeWi1PakApbv1AmMZiP9s2rXNcos5AgOBnpSPzqD+0iXP5BE1CvjsS0gNOxU0+8/F43+TLPr4mBoNpnCFYwXpyYgXAwMDAVDUYYI9LsL/vK/mbrGqkPg7aSJyJGZNBALmXqdY7pL/OevNXfUcZQURl0BDGr1Q/cIaPPLE5ckCKM1FHugfyP4YwY7Wgl/E/PwDdS3U8lD89Rgknl7y5PhhKteAEdl5BXg0gwDGdCcDC9EL9zBLWvnP8OTafIxFBZivaXbWisMDArITXTsNTvvGs5KP3Rfo/IBA7Tdca07+3v9Dw6PhgwKASV1MsjaU/pt72X5bepr6umqqCpPCGQD7bhMEXStY+ux4mqEbWeL7MXFQw629WPiPdL7jchjm/3Dq3QQJLDsDmrij7dlYIvkOyEUaGW4I+/HaDgBmxMEBN/HJE2k4ZwVVq0bJzqEbBLdNiBa1/IUHS70qQf8rMwKyJYE4SV3m+JV3TtbzGB8DALwBZKBUrQer+7V7arlvBuWtklW59oEHaoUZMj1ImQYfECtndgyO/nLlQy4I5ZkFoAsjrFRsswdYxF+QiUdm/"}},
+  "s111": {"$nd": {"dtype": "<f8", "shape": [6, 12], "order": "strided", "strides": [192, 8], "b64": "SSDrI4dvScB1Oha3/qPKv5KSAXqPe+NAgI76czz1JED9HysnkMsswHvhnoy5qnW+D1NHLZeLUUENEgty57wQv/PxeN/kyz6+PwDdS3U8lD+m3vZflt6mvi3TYgWtfyFB8CPNRGaU1T6co+EHkeyywI1bW9azeTbBCx4Q9r/RYUFkpUthgAHxwNaa/KqbkiHBXBm6Rqy2bj+8mExd7yNhwXpyYgXAwMDAGEq14AR2XkE+24TBF0rWPqyJYE4SV3m+TqriijM2kEEQDvfMHgocvlrEEpuj+fXA4edUP8ZWuj7mKNTvA6/DQPug1JlmS+NAX8MNDHLGUT7A8GQAnbD3vu8r+ZusaqQ+wvRC/cwS1r7MXFQw629WPsAvAFkoFStBkoEblrcJ1z4O21gpnqqFPm9MuOu5psA+Sk4QTj8Uub8bDLLNrizBP/fN0UPKVPrA3zBkNExQ8cCJI55aLU9qQAC5l6nWO6S/ZivaXbWisMDcOrdBAksOwLlrZJVufaBBblITTb7ccMAxLYwJJpFRQLXv/zV+I94+dGwnXWDkccFyqgYJQe+Dvg+urKhFWFVAAMlpo/9hUr/bNq1zXKLOQERl0BDGr1Q/8azko/dF+j9DshFGhluCPofECtndgyO/y8bkQgjLQr7h3uDSQHdNviZTOyadP5k+SvK/pQ51iL+NHNiy9NLfPsm7z4A1bHg+OODZK4EZ+L60iXP5BE1CvoozUUe6B/I/t7/Q8Oj4YMBN/HJE2k4ZwWgCyOsVGyzB"}},
+  "s112": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "TqriijM2kEExLYwJJpFRQJKSAXqPe+NACx4Q9r/RYUHmKNTvA6/DQPug1JlmS+NAD1NHLZeLUUHbNq1zXKLOQIozUUe6B/I/GEq14AR2XkE+24TBF0rWPrlrZJVufaBB"}},
+  "s113": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "blITTb7ccMCco+EHkeyywI1bW9azeTbBdGwnXWDkccFkpUthgAHxwNaa/KqbkiHB3zBkNExQ8cC8mExd7yNhwXpyYgXAwMDAZivaXbWisMBN/HJE2k4ZwWgCyOsVGyzB"}},
+  "s114": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "D1NHLZeLUUELHhD2v9FhQU6q4oozNpBBuWtklW59oEHbNq1zXKLOQIozUUe6B/I/"}},
+  "s115": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "SSDrI4dvScC8mExd7yNhwVrEEpuj+fXA983RQ8pU+sB0bCddYORxwWgCyOsVGyzB"}},
+  "s116": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "strided", "strides": [-96, 8], "b64": "Wfs3oNT5VMGgodIt4Bl6wO6OCK+YyO5AZLx81lacuMABqNNzf1C5vp/k7XppwCbBaBvHEZlIUcE7EtIDTsVNPoYwY7Wgl/E/oBJXUyyNpT9VatGyc6hGwdYxF+QiUdm/y8bkQgjLQr7h3uDSQHdNviZTOyadP5k+SvK/pQ51iL+NHNiy9NLfPsm7z4A1bHg+OODZK4EZ+L60iXP5BE1CvoozUUe6B/I/t7/Q8Oj4YMBN/HJE2k4ZwWgCyOsVGyzBA4nj9ZIumz6rDv7NpydnwLvxMZ7iGBlAyFaN+wACUr9xZVjMDuFiQQdoBXNViHjBaSwFMgf10L6A4GelI/OoP3CGjzyxOXJAIBA7Tdca07/8doOAGbEwQJy5UMuCOWZBblITTb7ccMAxLYwJJpFRQLXv/zV+I94+dGwnXWDkccFyqgYJQe+Dvg+urKhFWFVAAMlpo/9hUr/bNq1zXKLOQERl0BDGr1Q/8azko/dF+j9DshFGhluCPofECtndgyO/KsHqf0Ocjb+PdjuKc7AKwZMUFLrrO3pAZlFz7rh5/sCDDMSnFFF2vxSptDiP+U3AJ2s0qwhiXL8pbv1AmMZiP85681d9RxlBwKyE107DU77mrij7dlYIvtqhRkyPUiZBkoEblrcJ1z4O21gpnqqFPm9MuOu5psA+Sk4QTj8Uub8bDLLNrizBP/fN0UPKVPrA3zBkNExQ8cCJI55aLU9qQAC5l6nWO6S/ZivaXbWisMDcOrdBAksOwLlrZJVufaBBazHmtvY5N0Dscg572eg/PhSpa32tqbLAmDUPZDm8lkGBoSdJVxetPixSS96o5y8+rLqK0WY26T+EqUCjJ3BAvw7aSJyJGZNBc/w5Np8jEUEj3S+43IY5v+r+7V7arlvBTqriijM2kEEQDvfMHgocvlrEEpuj+fXA4edUP8ZWuj7mKNTvA6/DQPug1JlmS+NAX8MNDHLGUT7A8GQAnbD3vu8r+ZusaqQ+wvRC/cwS1r7MXFQw629WPsAvAFkoFStBWgGgxHsghL9oq5XS5ohiPohSuz3syHI+k5xtWjZtTj5aU6KOx2GowFLDFdGF2uq+VXSZIqmGxr5E4FRwIanUPlQ1GGCPS7C/Xg0gwDGdCcC7HiaoRtZ4viVd07W8xgfA8CPNRGaU1T6co+EHkeyywI1bW9azeTbBCx4Q9r/RYUFkpUthgAHxwNaa/KqbkiHBXBm6Rqy2bj+8mExd7yNhwXpyYgXAwMDAGEq14AR2XkE+24TBF0rWPqyJYE4SV3m+aP5TqC7SPEGYGLo4sawXQXLFFc+85RxAfnYgGph+jT+VnCbhwq+5P9/BRqTUBQg/FTS/GHoCYr9OT7v/X8b0viYGg2mcIVjBPUYJJ5e8uT6umqqCpPCGQNLvSpB/yszASSDrI4dvScB1Oha3/qPKv5KSAXqPe+NAgI76czz1JED9HysnkMsswHvhnoy5qnW+D1NHLZeLUUENEgty57wQv/PxeN/kyz6+PwDdS3U8lD+m3vZflt6mvi3TYgWtfyFB"}},
+  "s117": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "7o4Ir5jI7kCKM1FHugfyP5y5UMuCOWZB2zatc1yizkDaoUZMj1ImQblrZJVufaBBmDUPZDm8lkFOquKKMzaQQUTgVHAhqdQ+Cx4Q9r/RYUFo/lOoLtI8QQ9TRy2Xi1FB"}},
+  "s118": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "Wfs3oNT5VMFoAsjrFRsswQdoBXNViHjBdGwnXWDkccGPdjuKc7AKwffN0UPKVPrA6v7tXtquW8FaxBKbo/n1wFpToo7HYajAvJhMXe8jYcEmBoNpnCFYwUkg6yOHb0nA"}},
+  "s119": {"$nd": {"dtype": "<f8", "shape": [12, 6], "order": "strided", "strides": [96, 16], "b64": "SSDrI4dvScCSkgF6j3vjQP0fKyeQyyzAD1NHLZeLUUHz8Xjf5Ms+vqbe9l+W3qa+aP5TqC7SPEFyxRXPvOUcQJWcJuHCr7k/FTS/GHoCYr8mBoNpnCFYwa6aqoKk8IZA8CPNRGaU1T6NW1vWs3k2wWSlS2GAAfHAXBm6Rqy2bj96cmIFwMDAwD7bhMEXStY+WgGgxHsghL+IUrs97MhyPlpToo7HYajAVXSZIqmGxr5UNRhgj0uwv7seJqhG1ni+TqriijM2kEFaxBKbo/n1wOYo1O8Dr8NAX8MNDHLGUT7vK/mbrGqkPsxcVDDrb1Y+azHmtvY5N0AUqWt9ramywIGhJ0lXF60+rLqK0WY26T8O2kiciRmTQSPdL7jchjm/koEblrcJ1z5vTLjruabAPhsMss2uLME/3zBkNExQ8cAAuZep1jukv9w6t0ECSw7AKsHqf0Ocjb+TFBS66zt6QIMMxKcUUXa/J2s0qwhiXL/OevNXfUcZQeauKPt2Vgi+blITTb7ccMC17/81fiPePnKqBglB74O+AMlpo/9hUr9EZdAQxq9UP0OyEUaGW4I+A4nj9ZIumz678TGe4hgZQHFlWMwO4WJBaSwFMgf10L5who88sTlyQPx2g4AZsTBAy8bkQgjLQr4mUzsmnT+ZPo0c2LL00t8+OODZK4EZ+L6KM1FHugfyP038ckTaThnBWfs3oNT5VMHujgivmMjuQAGo03N/ULm+aBvHEZlIUcGGMGO1oJfxP1Vq0bJzqEbB"}},
+  "s120": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "TqriijM2kEHujgivmMjuQHFlWMwO4WJBD1NHLZeLUUEO2kiciRmTQa6aqoKk8IZA"}},
+  "s121": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "Wfs3oNT5VMGNW1vWs3k2wWSlS2GAAfHAaBvHEZlIUcEmBoNpnCFYwVVq0bJzqEbB"}},
+  "s122": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "D1NHLZeLUUFo/lOoLtI8QVwZukastm4/iFK7PezIcj5OquKKMzaQQQ7aSJyJGZNBGwyyza4swT/OevNXfUcZQURl0BDGr1Q/cWVYzA7hYkGKM1FHugfyP+6OCK+YyO5A"}},
+  "s123": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "SSDrI4dvScAmBoNpnCFYwY1bW9azeTbBWlOijsdhqMBaxBKbo/n1wBSpa32tqbLA3zBkNExQ8cAqwep/Q5yNv25SE02+3HDAaSwFMgf10L5N/HJE2k4ZwVn7N6DU+VTB"}},
+  "s124": {"$nd": {"dtype": "<f8", "shape": [12, 4], "order": "strided", "strides": [8, 288], "b64": "SSDrI4dvScBaAaDEeyCEv5KBG5a3Cdc+A4nj9ZIumz51Oha3/qPKv2irldLmiGI+DttYKZ6qhT6rDv7NpydnwJKSAXqPe+NAiFK7PezIcj5vTLjruabAPrvxMZ7iGBlAgI76czz1JECTnG1aNm1OPkpOEE4/FLm/yFaN+wACUr/9HysnkMsswFpToo7HYajAGwyyza4swT9xZVjMDuFiQXvhnoy5qnW+UsMV0YXa6r73zdFDylT6wAdoBXNViHjBD1NHLZeLUUFVdJkiqYbGvt8wZDRMUPHAaSwFMgf10L4NEgty57wQv0TgVHAhqdQ+iSOeWi1PakCA4GelI/OoP/PxeN/kyz6+VDUYYI9LsL8AuZep1jukv3CGjzyxOXJAPwDdS3U8lD9eDSDAMZ0JwGYr2l21orDAIBA7Tdca07+m3vZflt6mvrseJqhG1ni+3Dq3QQJLDsD8doOAGbEwQC3TYgWtfyFBJV3TtbzGB8C5a2SVbn2gQZy5UMuCOWZB"}},
+  "s125": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "D1NHLZeLUUFE4FRwIanUPrlrZJVufaBBnLlQy4I5ZkE="}},
+  "s126": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "SSDrI4dvScBaU6KOx2GowPfN0UPKVPrAB2gFc1WIeME="}},
+  "s127": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "koEblrcJ1z4O21gpnqqFPpKSAXqPe+NAgI76czz1JEBxZVjMDuFiQXvhnoy5qnW+D1NHLZeLUUGJI55aLU9qQHCGjzyxOXJAPwDdS3U8lD/8doOAGbEwQLlrZJVufaBB"}},
+  "s128": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "SSDrI4dvScCrDv7NpydnwIhSuz3syHI+Sk4QTj8Uub9aU6KOx2GowAdoBXNViHjB3zBkNExQ8cANEgty57wQv1Q1GGCPS7C/ZivaXbWisMDcOrdBAksOwCVd07W8xgfA"}},
+  "s129": {"$nd": {"dtype": "<f8", "shape": [1, 12], "b64": "WgGgxHsghL9oq5XS5ohiPohSuz3syHI+k5xtWjZtTj5aU6KOx2GowFLDFdGF2uq+VXSZIqmGxr5E4FRwIanUPlQ1GGCPS7C/Xg0gwDGdCcC7HiaoRtZ4viVd07W8xgfA"}},
+  "s130": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "WgGgxHsghL9oq5XS5ohiPohSuz3syHI+k5xtWjZtTj5aU6KOx2GowFLDFdGF2uq+VXSZIqmGxr5E4FRwIanUPlQ1GGCPS7C/Xg0gwDGdCcC7HiaoRtZ4viVd07W8xgfA"}},
+  "s131": {"$nd": {"dtype": "<f8", "shape": [12, 1], "order": "strided", "strides": [96, 8], "b64": "e+GejLmqdb7fwUak1AUIP9aa/KqbkiHBUsMV0YXa6r77oNSZZkvjQCxSS96o5y8+983RQ8pU+sAUqbQ4j/lNwA+urKhFWFVAB2gFc1WIeMHJu8+ANWx4Pp/k7XppwCbB"}},
+  "s132": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "e+GejLmqdb7fwUak1AUIP9aa/KqbkiHBUsMV0YXa6r77oNSZZkvjQCxSS96o5y8+983RQ8pU+sAUqbQ4j/lNwA+urKhFWFVAB2gFc1WIeMHJu8+ANWx4Pp/k7XppwCbB"}},
+  "s133": {"$nd": {"dtype": "<f8", "shape": [12, 1], "b64": "WgGgxHsghL9oq5XS5ohiPohSuz3syHI+k5xtWjZtTj5aU6KOx2GowFLDFdGF2uq+VXSZIqmGxr5E4FRwIanUPlQ1GGCPS7C/Xg0gwDGdCcC7HiaoRtZ4viVd07W8xgfA"}},
+  "s134": {"$nd": {"dtype": "<f8", "shape": [8, 3], "order": "strided", "strides": [96, 8], "b64": "SSDrI4dvScB1Oha3/qPKv5KSAXqPe+NAaP5TqC7SPEGYGLo4sawXQXLFFc+85RxA8CPNRGaU1T6co+EHkeyywI1bW9azeTbBWgGgxHsghL9oq5XS5ohiPohSuz3syHI+TqriijM2kEEQDvfMHgocvlrEEpuj+fXAazHmtvY5N0Dscg572eg/PhSpa32tqbLAkoEblrcJ1z4O21gpnqqFPm9MuOu5psA+KsHqf0Ocjb+PdjuKc7AKwZMUFLrrO3pA"}},
+  "s135": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "b8DW1nupkEEn3bm0iBEEQWfvjklwTjfB"}},
+  "s136": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "TqriijM2kEGYGLo4sawXQZKSAXqPe+NA"}},
+  "s137": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "SSDrI4dvScCPdjuKc7AKwY1bW9azeTbB"}},
+  "s138": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "BOo47yx140Aq3PgXsV5BQd/mYmegjDbB1y3wvW0ghL+d5fshtTCQQfqitIZzkrLAUTehvjQF4D4FsPqxVaMKwQ=="}},
+  "s139": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "kpIBeo9740Bo/lOoLtI8QfAjzURmlNU+iFK7PezIcj5OquKKMzaQQWsx5rb2OTdAkoEblrcJ1z6TFBS66zt6QA=="}},
+  "s140": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "SSDrI4dvScByxRXPvOUcQI1bW9azeTbBWgGgxHsghL9axBKbo/n1wBSpa32tqbLADttYKZ6qhT6PdjuKc7AKwQ=="}},
+  "s141": {"$nd": {"dtype": "<f8", "shape": [3, 8], "order": "strided", "strides": [8, 96], "b64": "SSDrI4dvScBo/lOoLtI8QfAjzURmlNU+WgGgxHsghL9OquKKMzaQQWsx5rb2OTdAkoEblrcJ1z4qwep/Q5yNv3U6Frf+o8q/mBi6OLGsF0Gco+EHkeyywGirldLmiGI+EA73zB4KHL7scg572eg/Pg7bWCmeqoU+j3Y7inOwCsGSkgF6j3vjQHLFFc+85RxAjVtb1rN5NsGIUrs97MhyPlrEEpuj+fXAFKlrfa2pssBvTLjruabAPpMUFLrrO3pA"}},
+  "s142": {"$nd": {"dtype": "<f8", "shape": [6, 2], "order": "F", "b64": "SSDrI4dvScB1Oha3/qPKv2j+U6gu0jxBmBi6OLGsF0HwI81EZpTVPpyj4QeR7LLAWgGgxHsghL9oq5XS5ohiPk6q4oozNpBBEA73zB4KHL5rMea29jk3QOxyDnvZ6D8+"}},
+  "s143": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "TqriijM2kEGYGLo4sawXQQ=="}},
+  "s144": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "SSDrI4dvScCco+EHkeyywA=="}},
+  "s145": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "dToWt/6jyr9o/lOoLtI8QfAjzURmlNU+aKuV0uaIYj5OquKKMzaQQWsx5rb2OTdA"}},
+  "s146": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "SSDrI4dvScCYGLo4sawXQZyj4QeR7LLAWgGgxHsghL8QDvfMHgocvuxyDnvZ6D8+"}},
+  "s147": {"$nd": {"dtype": "<f8", "shape": [80, 7], "zlib": "eNq9llEOgDAIQ3v0Ht3EP42J0j7cz7I5BkJLJ53Dus7S8/79u6Dzb/dM75/6/bqm9tN4p3F6mOc0DhoHaf2nfrVUD9q/SxykfPuKq5ZvKvFN+dNSHlpcpPHQeaN5TPd7mjdb9q0u0ryl8P5XfxbEN8N1o/XVMN//7lsK7Vsep3pA9/tWl1zaq8x7mhd6GIqXWm/Xa0sX035A44J6l6rEX4sriheUrgrmI63303fLlq4Y4m/9/weCW46B"}},
+  "s148": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIA="}},
+  "s149": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIA="}},
+  "s150": {"$nd": {"dtype": "<f8", "shape": [80], "zlib": "eNpjYCAKNODgExLHpY6BSH0MJOoj130MVOaT639i+eSKMxDprgYy44dU+QYA1GgUgQ=="}},
+  "s151": {"$nd": {"dtype": "<f8", "shape": [80], "zlib": "eNpjYACDBgbsNAOF4rgAseaQq49U80j1P7nuINedDCSqIzXcqB2PRLsbAHgVFAE="}},
+  "s152": {"$nd": {"dtype": "<f8", "shape": [80, 7], "order": "F", "zlib": "eNq9llEOgDAIQ3v0Ht3EP42J0j7cz7I5BkJLJ53Dus7S8/79u6Dzb/dM75/6/bqm9tN4p3F6mOc0DhoHaf2nfrVUD9q/SxykfPuKq5ZvKvFN+dNSHlpcpPHQeaN5TPd7mjdb9q0u0ryl8P5XfxbEN8N1o/XVMN//7lsK7Vsep3pA9/tWl1zaq8x7mhd6GIqXWm/Xa0sX035A44J6l6rEX4sriheUrgrmI63303fLlq4Y4m/9/weCW46B"}},
+  "s153": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s154": {"$nd": {"dtype": "<f8", "shape": [40, 7], "order": "strided", "strides": [16, 640], "zlib": "eNq9lVEOgDAIQ3t0jm7inzoj9HXyswQS1rXQSWeUrqe0zt/raubf6vq4t4ujhn3pu6a4KL8pPgvqleKf6pbSwcUniMedz934qP4V2ptp7NLdxUd9x9271N66vjOdQ+pvFZ6HtL9R36bz0+VBcF//+r8efQ7OcUcB"}},
+  "s155": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIA="}},
+  "s156": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYMAKGtBocsWJ1UcsINZ+Qu5gINMcDD4AJBoKgQ=="}}
+ },
+ "calls": [
+  {
+   "label": "ordered, C order, axis 0, add",
+   "args": {
+    "values": {"$shared": "s0"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "ordered, C order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s0"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "ordered, C order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s0"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "ordered, C order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s0"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "ordered, C order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s0"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "ordered, C order, axis 1, add",
+   "args": {
+    "values": {"$shared": "s0"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "ordered, C order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s0"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, C order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s0"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, C order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s0"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, C order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s0"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, Fortran order, axis 0, add",
+   "args": {
+    "values": {"$shared": "s6"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s7"}
+  },
+  {
+   "label": "ordered, Fortran order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s6"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "ordered, Fortran order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s6"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "ordered, Fortran order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s6"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "ordered, Fortran order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s6"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "ordered, Fortran order, axis 1, add",
+   "args": {
+    "values": {"$shared": "s6"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "ordered, Fortran order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s6"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, Fortran order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s6"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, Fortran order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s6"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, Fortran order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s6"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s8"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "ordered, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s8"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s8"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s8"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s8"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s8"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "ordered, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s8"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "ordered, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s8"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "ordered, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s8"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "ordered, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s8"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "ordered, every second row, axis 0, add",
+   "args": {
+    "values": {"$shared": "s9"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAEEAAAAAAAAAQQAAAAAAAABBAAAAAAAAAEEAAAAAAAAAQQAAAAAAAABBAAAAAAAAAEEAAAAAAAAAQQAAAAAAAABBAAAAAAAAAEEAAAAAAAAAQQAAAAAAAABBA"}}
+  },
+  {
+   "label": "ordered, every second row, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s9"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "ordered, every second row, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s9"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "ordered, every second row, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s9"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "ordered, every second row, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s9"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "ordered, every second row, axis 1, add",
+   "args": {
+    "values": {"$shared": "s9"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AMDQ0zWlekMAwNDTNaV6wwAAAAAAAChAAAAAAAAAKEAAAAAAAAAoQAAAAAAAAChA"}}
+  },
+  {
+   "label": "ordered, every second row, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s9"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s10"}
+  },
+  {
+   "label": "ordered, every second row, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s9"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s10"}
+  },
+  {
+   "label": "ordered, every second row, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s9"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s10"}
+  },
+  {
+   "label": "ordered, every second row, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s9"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s10"}
+  },
+  {
+   "label": "ordered, rows reversed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s11"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s7"}
+  },
+  {
+   "label": "ordered, rows reversed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s11"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "ordered, rows reversed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s11"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "ordered, rows reversed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s11"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "ordered, rows reversed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s11"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "ordered, rows reversed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s11"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAKEAAAAAAAAAoQAAAAAAAAChAAAAAAAAAKEAAAAAAAAAoQAAAAAAAAChAAAAAAAAAKEAAAAAAAAAoQAAAAAAAAChAAMDQ0zWlesMAAAAAAAAoQADA0NM1pXpD"}}
+  },
+  {
+   "label": "ordered, rows reversed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s11"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s12"}
+  },
+  {
+   "label": "ordered, rows reversed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s11"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s12"}
+  },
+  {
+   "label": "ordered, rows reversed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s11"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s12"}
+  },
+  {
+   "label": "ordered, rows reversed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s11"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s12"}
+  },
+  {
+   "label": "ordered, every second column, axis 0, add",
+   "args": {
+    "values": {"$shared": "s13"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAIkAAAAAAAAAiQAAAAAAAACJAAAAAAAAAIkAAAAAAAAAiQAAAAAAAACJA"}}
+  },
+  {
+   "label": "ordered, every second column, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s13"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s14"}
+  },
+  {
+   "label": "ordered, every second column, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s13"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s15"}
+  },
+  {
+   "label": "ordered, every second column, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s13"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s14"}
+  },
+  {
+   "label": "ordered, every second column, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s13"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s15"}
+  },
+  {
+   "label": "ordered, every second column, axis 1, add",
+   "args": {
+    "values": {"$shared": "s13"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AMDQ0zWlakMAAAAAAAAYQADA0NM1pWrDAAAAAAAAGEAAAAAAAAAYQAAAAAAAABhAAAAAAAAAGEAAAAAAAAAYQAAAAAAAABhAAAAAAAAAGEAAAAAAAAAYQAAAAAAAABhA"}}
+  },
+  {
+   "label": "ordered, every second column, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s13"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, every second column, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s13"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, every second column, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s13"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, every second column, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s13"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, every third row, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s16"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AMDQ0zWlekMAAAAAAAAoQAAAAAAAAChAAAAAAAAAKEA="}}
+  },
+  {
+   "label": "ordered, every third row, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s16"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s17"}
+  },
+  {
+   "label": "ordered, every third row, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s16"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s17"}
+  },
+  {
+   "label": "ordered, every third row, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s16"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s17"}
+  },
+  {
+   "label": "ordered, every third row, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s16"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s17"}
+  },
+  {
+   "label": "ordered, every third row, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s16"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "ordered, every third row, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s16"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "ordered, every third row, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s16"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s18"}
+  },
+  {
+   "label": "ordered, every third row, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s16"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "ordered, every third row, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s16"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s18"}
+  },
+  {
+   "label": "ordered, one row, axis 0, add",
+   "args": {
+    "values": {"$shared": "s19"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s18"}
+  },
+  {
+   "label": "ordered, one row, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s19"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s18"}
+  },
+  {
+   "label": "ordered, one row, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s19"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s18"}
+  },
+  {
+   "label": "ordered, one row, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s19"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s18"}
+  },
+  {
+   "label": "ordered, one row, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s19"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s18"}
+  },
+  {
+   "label": "ordered, one row, axis 1, add",
+   "args": {
+    "values": {"$shared": "s19"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAKEA="}}
+  },
+  {
+   "label": "ordered, one row, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s19"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "ordered, one row, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s19"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "ordered, one row, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s19"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "ordered, one row, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s19"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "ordered, one column, axis 0, add",
+   "args": {
+    "values": {"$shared": "s20"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAIEA="}}
+  },
+  {
+   "label": "ordered, one column, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s20"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+  },
+  {
+   "label": "ordered, one column, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s20"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+  },
+  {
+   "label": "ordered, one column, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s20"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+  },
+  {
+   "label": "ordered, one column, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s20"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+  },
+  {
+   "label": "ordered, one column, axis 1, add",
+   "args": {
+    "values": {"$shared": "s20"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, one column, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s20"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, one column, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s20"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, one column, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s20"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, one column, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s20"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "ordered, one row, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s21"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAKEA="}}
+  },
+  {
+   "label": "ordered, one row, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s21"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "ordered, one row, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s21"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "ordered, one row, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s21"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "ordered, one row, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s21"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "ordered, one row, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s21"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s18"}
+  },
+  {
+   "label": "ordered, one row, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s21"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s18"}
+  },
+  {
+   "label": "ordered, one row, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s21"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s18"}
+  },
+  {
+   "label": "ordered, one row, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s21"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s18"}
+  },
+  {
+   "label": "ordered, one row, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s21"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s18"}
+  },
+  {
+   "label": "ordered, 8 x 3, axis 0, add",
+   "args": {
+    "values": {"$shared": "s22"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s23"}
+  },
+  {
+   "label": "ordered, 8 x 3, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s22"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s24"}
+  },
+  {
+   "label": "ordered, 8 x 3, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s22"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s25"}
+  },
+  {
+   "label": "ordered, 8 x 3, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s22"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s24"}
+  },
+  {
+   "label": "ordered, 8 x 3, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s22"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s25"}
+  },
+  {
+   "label": "ordered, 8 x 3, axis 1, add",
+   "args": {
+    "values": {"$shared": "s22"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s26"}
+  },
+  {
+   "label": "ordered, 8 x 3, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s22"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s27"}
+  },
+  {
+   "label": "ordered, 8 x 3, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s22"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s27"}
+  },
+  {
+   "label": "ordered, 8 x 3, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s22"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s27"}
+  },
+  {
+   "label": "ordered, 8 x 3, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s22"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s27"}
+  },
+  {
+   "label": "ordered, 8 x 3, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s28"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s26"}
+  },
+  {
+   "label": "ordered, 8 x 3, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s28"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s27"}
+  },
+  {
+   "label": "ordered, 8 x 3, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s28"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s27"}
+  },
+  {
+   "label": "ordered, 8 x 3, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s28"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s27"}
+  },
+  {
+   "label": "ordered, 8 x 3, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s28"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s27"}
+  },
+  {
+   "label": "ordered, 8 x 3, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s28"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s23"}
+  },
+  {
+   "label": "ordered, 8 x 3, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s28"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s24"}
+  },
+  {
+   "label": "ordered, 8 x 3, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s28"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s25"}
+  },
+  {
+   "label": "ordered, 8 x 3, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s28"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s24"}
+  },
+  {
+   "label": "ordered, 8 x 3, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s28"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s25"}
+  },
+  {
+   "label": "ordered, 6 x 2 of Fortran order, axis 0, add",
+   "args": {
+    "values": {"$shared": "s29"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAACEAAAAAAAAAIQA=="}}
+  },
+  {
+   "label": "ordered, 6 x 2 of Fortran order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s29"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s30"}
+  },
+  {
+   "label": "ordered, 6 x 2 of Fortran order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s29"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s31"}
+  },
+  {
+   "label": "ordered, 6 x 2 of Fortran order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s29"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s30"}
+  },
+  {
+   "label": "ordered, 6 x 2 of Fortran order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s29"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s31"}
+  },
+  {
+   "label": "ordered, 6 x 2 of Fortran order, axis 1, add",
+   "args": {
+    "values": {"$shared": "s29"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AIDgN3nDUUMAAAAAAAAAQACA4Dd5w1HDAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABA"}}
+  },
+  {
+   "label": "ordered, 6 x 2 of Fortran order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s29"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s32"}
+  },
+  {
+   "label": "ordered, 6 x 2 of Fortran order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s29"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s32"}
+  },
+  {
+   "label": "ordered, 6 x 2 of Fortran order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s29"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s32"}
+  },
+  {
+   "label": "ordered, 6 x 2 of Fortran order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s29"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s32"}
+  },
+  {
+   "label": "signed, C order, axis 0, add",
+   "args": {
+    "values": {"$shared": "s33"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, C order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s33"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s35"}
+  },
+  {
+   "label": "signed, C order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s33"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s35"}
+  },
+  {
+   "label": "signed, C order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s33"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s35"}
+  },
+  {
+   "label": "signed, C order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s33"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s35"}
+  },
+  {
+   "label": "signed, C order, axis 1, add",
+   "args": {
+    "values": {"$shared": "s33"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, C order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s33"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s36"}
+  },
+  {
+   "label": "signed, C order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s33"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s36"}
+  },
+  {
+   "label": "signed, C order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s33"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s37"}
+  },
+  {
+   "label": "signed, C order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s33"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s37"}
+  },
+  {
+   "label": "signed, Fortran order, axis 0, add",
+   "args": {
+    "values": {"$shared": "s38"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, Fortran order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s38"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s35"}
+  },
+  {
+   "label": "signed, Fortran order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s38"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s35"}
+  },
+  {
+   "label": "signed, Fortran order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s38"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s39"}
+  },
+  {
+   "label": "signed, Fortran order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s38"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s39"}
+  },
+  {
+   "label": "signed, Fortran order, axis 1, add",
+   "args": {
+    "values": {"$shared": "s38"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, Fortran order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s38"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s36"}
+  },
+  {
+   "label": "signed, Fortran order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s38"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s36"}
+  },
+  {
+   "label": "signed, Fortran order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s38"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s36"}
+  },
+  {
+   "label": "signed, Fortran order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s38"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s36"}
+  },
+  {
+   "label": "signed, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s40"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s40"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s36"}
+  },
+  {
+   "label": "signed, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s40"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s36"}
+  },
+  {
+   "label": "signed, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s40"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s37"}
+  },
+  {
+   "label": "signed, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s40"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s37"}
+  },
+  {
+   "label": "signed, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s40"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s40"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s35"}
+  },
+  {
+   "label": "signed, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s40"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s35"}
+  },
+  {
+   "label": "signed, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s40"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s35"}
+  },
+  {
+   "label": "signed, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s40"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s35"}
+  },
+  {
+   "label": "signed, every second row, axis 0, add",
+   "args": {
+    "values": {"$shared": "s41"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, every second row, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s41"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s42"}
+  },
+  {
+   "label": "signed, every second row, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s41"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s42"}
+  },
+  {
+   "label": "signed, every second row, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s41"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s42"}
+  },
+  {
+   "label": "signed, every second row, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s41"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s42"}
+  },
+  {
+   "label": "signed, every second row, axis 1, add",
+   "args": {
+    "values": {"$shared": "s41"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s43"}
+  },
+  {
+   "label": "signed, every second row, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s41"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s44"}
+  },
+  {
+   "label": "signed, every second row, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s41"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s44"}
+  },
+  {
+   "label": "signed, every second row, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s41"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s45"}
+  },
+  {
+   "label": "signed, every second row, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s41"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s45"}
+  },
+  {
+   "label": "signed, rows reversed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s46"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, rows reversed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s46"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s47"}
+  },
+  {
+   "label": "signed, rows reversed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s46"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s47"}
+  },
+  {
+   "label": "signed, rows reversed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s46"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s47"}
+  },
+  {
+   "label": "signed, rows reversed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s46"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s47"}
+  },
+  {
+   "label": "signed, rows reversed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s46"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, rows reversed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s46"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s48"}
+  },
+  {
+   "label": "signed, rows reversed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s46"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s48"}
+  },
+  {
+   "label": "signed, rows reversed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s46"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s49"}
+  },
+  {
+   "label": "signed, rows reversed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s46"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s49"}
+  },
+  {
+   "label": "signed, every second column, axis 0, add",
+   "args": {
+    "values": {"$shared": "s50"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s43"}
+  },
+  {
+   "label": "signed, every second column, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s50"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s51"}
+  },
+  {
+   "label": "signed, every second column, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s50"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s51"}
+  },
+  {
+   "label": "signed, every second column, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s50"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s52"}
+  },
+  {
+   "label": "signed, every second column, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s50"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s52"}
+  },
+  {
+   "label": "signed, every second column, axis 1, add",
+   "args": {
+    "values": {"$shared": "s50"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, every second column, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s50"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s53"}
+  },
+  {
+   "label": "signed, every second column, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s50"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s53"}
+  },
+  {
+   "label": "signed, every second column, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s50"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s53"}
+  },
+  {
+   "label": "signed, every second column, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s50"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s53"}
+  },
+  {
+   "label": "signed, every third row, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s54"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+  },
+  {
+   "label": "signed, every third row, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s54"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s55"}
+  },
+  {
+   "label": "signed, every third row, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s54"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s55"}
+  },
+  {
+   "label": "signed, every third row, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s54"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s56"}
+  },
+  {
+   "label": "signed, every third row, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s54"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s56"}
+  },
+  {
+   "label": "signed, every third row, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s54"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, every third row, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s54"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s57"}
+  },
+  {
+   "label": "signed, every third row, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s54"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s57"}
+  },
+  {
+   "label": "signed, every third row, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s54"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s57"}
+  },
+  {
+   "label": "signed, every third row, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s54"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s57"}
+  },
+  {
+   "label": "signed, one row, axis 0, add",
+   "args": {
+    "values": {"$shared": "s58"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, one row, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s58"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s59"}
+  },
+  {
+   "label": "signed, one row, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s58"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s59"}
+  },
+  {
+   "label": "signed, one row, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s58"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s59"}
+  },
+  {
+   "label": "signed, one row, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s58"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s59"}
+  },
+  {
+   "label": "signed, one row, axis 1, add",
+   "args": {
+    "values": {"$shared": "s58"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "signed, one row, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s58"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+  },
+  {
+   "label": "signed, one row, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s58"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+  },
+  {
+   "label": "signed, one row, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s58"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "signed, one row, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s58"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "signed, one column, axis 0, add",
+   "args": {
+    "values": {"$shared": "s60"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "signed, one column, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s60"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+  },
+  {
+   "label": "signed, one column, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s60"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+  },
+  {
+   "label": "signed, one column, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s60"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+  },
+  {
+   "label": "signed, one column, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s60"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+  },
+  {
+   "label": "signed, one column, axis 1, add",
+   "args": {
+    "values": {"$shared": "s60"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, one column, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s60"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s61"}
+  },
+  {
+   "label": "signed, one column, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s60"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s61"}
+  },
+  {
+   "label": "signed, one column, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s60"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s61"}
+  },
+  {
+   "label": "signed, one column, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s60"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s61"}
+  },
+  {
+   "label": "signed, one row, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s62"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "signed, one row, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s62"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+  },
+  {
+   "label": "signed, one row, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s62"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+  },
+  {
+   "label": "signed, one row, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s62"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "signed, one row, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s62"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "signed, one row, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s62"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s34"}
+  },
+  {
+   "label": "signed, one row, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s62"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s59"}
+  },
+  {
+   "label": "signed, one row, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s62"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s59"}
+  },
+  {
+   "label": "signed, one row, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s62"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s59"}
+  },
+  {
+   "label": "signed, one row, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s62"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s59"}
+  },
+  {
+   "label": "signed, 8 x 3, axis 0, add",
+   "args": {
+    "values": {"$shared": "s63"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s64"}
+  },
+  {
+   "label": "signed, 8 x 3, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s63"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s65"}
+  },
+  {
+   "label": "signed, 8 x 3, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s63"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s65"}
+  },
+  {
+   "label": "signed, 8 x 3, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s63"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s64"}
+  },
+  {
+   "label": "signed, 8 x 3, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s63"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s64"}
+  },
+  {
+   "label": "signed, 8 x 3, axis 1, add",
+   "args": {
+    "values": {"$shared": "s63"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s66"}
+  },
+  {
+   "label": "signed, 8 x 3, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s63"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s67"}
+  },
+  {
+   "label": "signed, 8 x 3, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s63"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s67"}
+  },
+  {
+   "label": "signed, 8 x 3, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s63"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s68"}
+  },
+  {
+   "label": "signed, 8 x 3, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s63"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s68"}
+  },
+  {
+   "label": "signed, 8 x 3, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s69"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s66"}
+  },
+  {
+   "label": "signed, 8 x 3, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s69"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s67"}
+  },
+  {
+   "label": "signed, 8 x 3, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s69"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s67"}
+  },
+  {
+   "label": "signed, 8 x 3, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s69"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s68"}
+  },
+  {
+   "label": "signed, 8 x 3, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s69"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s68"}
+  },
+  {
+   "label": "signed, 8 x 3, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s69"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s64"}
+  },
+  {
+   "label": "signed, 8 x 3, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s69"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s65"}
+  },
+  {
+   "label": "signed, 8 x 3, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s69"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s65"}
+  },
+  {
+   "label": "signed, 8 x 3, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s69"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s64"}
+  },
+  {
+   "label": "signed, 8 x 3, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s69"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s64"}
+  },
+  {
+   "label": "signed, 6 x 2 of Fortran order, axis 0, add",
+   "args": {
+    "values": {"$shared": "s70"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s71"}
+  },
+  {
+   "label": "signed, 6 x 2 of Fortran order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s70"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s72"}
+  },
+  {
+   "label": "signed, 6 x 2 of Fortran order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s70"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s72"}
+  },
+  {
+   "label": "signed, 6 x 2 of Fortran order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s70"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s71"}
+  },
+  {
+   "label": "signed, 6 x 2 of Fortran order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s70"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s71"}
+  },
+  {
+   "label": "signed, 6 x 2 of Fortran order, axis 1, add",
+   "args": {
+    "values": {"$shared": "s70"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s43"}
+  },
+  {
+   "label": "signed, 6 x 2 of Fortran order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s70"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s73"}
+  },
+  {
+   "label": "signed, 6 x 2 of Fortran order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s70"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s73"}
+  },
+  {
+   "label": "signed, 6 x 2 of Fortran order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s70"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s73"}
+  },
+  {
+   "label": "signed, 6 x 2 of Fortran order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s70"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s73"}
+  },
+  {
+   "label": "holes, C order, axis 0, add",
+   "args": {
+    "values": {"$shared": "s74"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, C order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s74"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, C order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s74"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, C order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s74"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s76"}
+  },
+  {
+   "label": "holes, C order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s74"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, C order, axis 1, add",
+   "args": {
+    "values": {"$shared": "s74"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, C order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s74"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, C order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s74"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, C order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s74"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, C order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s74"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, Fortran order, axis 0, add",
+   "args": {
+    "values": {"$shared": "s79"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, Fortran order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s79"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, Fortran order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s79"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, Fortran order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s79"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s76"}
+  },
+  {
+   "label": "holes, Fortran order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s79"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, Fortran order, axis 1, add",
+   "args": {
+    "values": {"$shared": "s79"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, Fortran order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s79"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, Fortran order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s79"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, Fortran order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s79"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, Fortran order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s79"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s80"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s80"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s80"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s80"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s80"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s80"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s80"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s80"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s80"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s76"}
+  },
+  {
+   "label": "holes, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s80"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, every second row, axis 0, add",
+   "args": {
+    "values": {"$shared": "s81"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, every second row, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s81"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, every second row, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s81"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, every second row, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s81"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s76"}
+  },
+  {
+   "label": "holes, every second row, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s81"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+  },
+  {
+   "label": "holes, every second row, axis 1, add",
+   "args": {
+    "values": {"$shared": "s81"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s82"}
+  },
+  {
+   "label": "holes, every second row, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s81"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s82"}
+  },
+  {
+   "label": "holes, every second row, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s81"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s82"}
+  },
+  {
+   "label": "holes, every second row, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s81"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s83"}
+  },
+  {
+   "label": "holes, every second row, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s81"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s83"}
+  },
+  {
+   "label": "holes, rows reversed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s84"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, rows reversed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s84"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, rows reversed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s84"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, rows reversed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s84"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s76"}
+  },
+  {
+   "label": "holes, rows reversed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s84"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, rows reversed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s84"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, rows reversed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s84"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, rows reversed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s84"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, rows reversed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s84"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s85"}
+  },
+  {
+   "label": "holes, rows reversed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s84"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s85"}
+  },
+  {
+   "label": "holes, every second column, axis 0, add",
+   "args": {
+    "values": {"$shared": "s86"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s82"}
+  },
+  {
+   "label": "holes, every second column, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s86"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s82"}
+  },
+  {
+   "label": "holes, every second column, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s86"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s82"}
+  },
+  {
+   "label": "holes, every second column, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s86"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAACEAAAAAAAAAIQAAAAAAAAAhAAAAAAAAACEAAAAAAAAAIQAAAAAAAAAhA"}}
+  },
+  {
+   "label": "holes, every second column, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s86"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s43"}
+  },
+  {
+   "label": "holes, every second column, axis 1, add",
+   "args": {
+    "values": {"$shared": "s86"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA+H8AAAAAAAAYQAAAAAAAAPh/AAAAAAAAAAAAAAAAAAAoQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAADJAAAAAAAAA+H8AAAAAAAAYQAAAAAAAAAAA"}}
+  },
+  {
+   "label": "holes, every second column, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s86"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, every second column, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s86"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, every second column, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s86"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, every second column, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s86"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, every third row, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s87"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s88"}
+  },
+  {
+   "label": "holes, every third row, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s87"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s88"}
+  },
+  {
+   "label": "holes, every third row, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s87"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s88"}
+  },
+  {
+   "label": "holes, every third row, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s87"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s89"}
+  },
+  {
+   "label": "holes, every third row, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s87"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s89"}
+  },
+  {
+   "label": "holes, every third row, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s87"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, every third row, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s87"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, every third row, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s87"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s75"}
+  },
+  {
+   "label": "holes, every third row, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s87"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, every third row, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s87"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, one row, axis 0, add",
+   "args": {
+    "values": {"$shared": "s90"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, one row, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s90"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, one row, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s90"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, one row, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s90"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, one row, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s90"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, one row, axis 1, add",
+   "args": {
+    "values": {"$shared": "s90"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+  },
+  {
+   "label": "holes, one row, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s90"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+  },
+  {
+   "label": "holes, one row, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s90"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+  },
+  {
+   "label": "holes, one row, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s90"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "holes, one row, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s90"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "holes, one column, axis 0, add",
+   "args": {
+    "values": {"$shared": "s91"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+  },
+  {
+   "label": "holes, one column, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s91"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+  },
+  {
+   "label": "holes, one column, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s91"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+  },
+  {
+   "label": "holes, one column, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s91"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAACEA="}}
+  },
+  {
+   "label": "holes, one column, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s91"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "holes, one column, axis 1, add",
+   "args": {
+    "values": {"$shared": "s91"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, one column, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s91"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, one column, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s91"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, one column, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s91"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, one column, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s91"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s78"}
+  },
+  {
+   "label": "holes, one row, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s92"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+  },
+  {
+   "label": "holes, one row, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s92"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+  },
+  {
+   "label": "holes, one row, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s92"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+  },
+  {
+   "label": "holes, one row, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s92"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "holes, one row, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s92"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "holes, one row, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s92"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, one row, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s92"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, one row, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s92"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, one row, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s92"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, one row, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s92"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s77"}
+  },
+  {
+   "label": "holes, 8 x 3, axis 0, add",
+   "args": {
+    "values": {"$shared": "s93"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s94"}
+  },
+  {
+   "label": "holes, 8 x 3, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s93"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s94"}
+  },
+  {
+   "label": "holes, 8 x 3, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s93"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s94"}
+  },
+  {
+   "label": "holes, 8 x 3, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s93"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s95"}
+  },
+  {
+   "label": "holes, 8 x 3, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s93"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s64"}
+  },
+  {
+   "label": "holes, 8 x 3, axis 1, add",
+   "args": {
+    "values": {"$shared": "s93"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s96"}
+  },
+  {
+   "label": "holes, 8 x 3, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s93"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s97"}
+  },
+  {
+   "label": "holes, 8 x 3, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s93"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s97"}
+  },
+  {
+   "label": "holes, 8 x 3, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s93"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s97"}
+  },
+  {
+   "label": "holes, 8 x 3, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s93"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s97"}
+  },
+  {
+   "label": "holes, 8 x 3, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s98"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s96"}
+  },
+  {
+   "label": "holes, 8 x 3, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s98"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s97"}
+  },
+  {
+   "label": "holes, 8 x 3, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s98"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s97"}
+  },
+  {
+   "label": "holes, 8 x 3, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s98"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s97"}
+  },
+  {
+   "label": "holes, 8 x 3, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s98"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s97"}
+  },
+  {
+   "label": "holes, 8 x 3, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s98"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s94"}
+  },
+  {
+   "label": "holes, 8 x 3, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s98"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s94"}
+  },
+  {
+   "label": "holes, 8 x 3, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s98"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s94"}
+  },
+  {
+   "label": "holes, 8 x 3, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s98"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s95"}
+  },
+  {
+   "label": "holes, 8 x 3, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s98"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s64"}
+  },
+  {
+   "label": "holes, 6 x 2 of Fortran order, axis 0, add",
+   "args": {
+    "values": {"$shared": "s99"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s100"}
+  },
+  {
+   "label": "holes, 6 x 2 of Fortran order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s99"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s100"}
+  },
+  {
+   "label": "holes, 6 x 2 of Fortran order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s99"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s100"}
+  },
+  {
+   "label": "holes, 6 x 2 of Fortran order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s99"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAEAAAAAAAAAAQA=="}}
+  },
+  {
+   "label": "holes, 6 x 2 of Fortran order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s99"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s71"}
+  },
+  {
+   "label": "holes, 6 x 2 of Fortran order, axis 1, add",
+   "args": {
+    "values": {"$shared": "s99"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAAAAQAAAAAAAAPh/AAAAAAAAAAAAAAAAAAAQQAAAAAAAAPh/"}}
+  },
+  {
+   "label": "holes, 6 x 2 of Fortran order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s99"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s101"}
+  },
+  {
+   "label": "holes, 6 x 2 of Fortran order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s99"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s101"}
+  },
+  {
+   "label": "holes, 6 x 2 of Fortran order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s99"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s101"}
+  },
+  {
+   "label": "holes, 6 x 2 of Fortran order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s99"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s101"}
+  },
+  {
+   "label": "rough, C order, axis 0, add",
+   "args": {
+    "values": {"$shared": "s102"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s103"}
+  },
+  {
+   "label": "rough, C order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s102"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s104"}
+  },
+  {
+   "label": "rough, C order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s102"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s105"}
+  },
+  {
+   "label": "rough, C order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s102"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s104"}
+  },
+  {
+   "label": "rough, C order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s102"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s105"}
+  },
+  {
+   "label": "rough, C order, axis 1, add",
+   "args": {
+    "values": {"$shared": "s102"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s106"}
+  },
+  {
+   "label": "rough, C order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s102"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s107"}
+  },
+  {
+   "label": "rough, C order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s102"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s108"}
+  },
+  {
+   "label": "rough, C order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s102"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s107"}
+  },
+  {
+   "label": "rough, C order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s102"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s108"}
+  },
+  {
+   "label": "rough, Fortran order, axis 0, add",
+   "args": {
+    "values": {"$shared": "s109"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "HVtHq7SzjkEBpHD/4wAEQYWE3T0lWDbBbvR3lVh1lEHAZrSqb8JiQcr9Sxyb23nBAFAd0xcXosCGSmV1LBxhwS899OM1sJFBHWj4wfODX0EWn0d92dBJwQdcJg3pKaFB"}}
+  },
+  {
+   "label": "rough, Fortran order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s109"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s104"}
+  },
+  {
+   "label": "rough, Fortran order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s109"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s105"}
+  },
+  {
+   "label": "rough, Fortran order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s109"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s104"}
+  },
+  {
+   "label": "rough, Fortran order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s109"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s105"}
+  },
+  {
+   "label": "rough, Fortran order, axis 1, add",
+   "args": {
+    "values": {"$shared": "s109"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "L2FKLnbiU0FVqOwh4/9OwRKruSHEr1dB6hrfKkZuqMB4mKBX5mmQQSyZe1nXFaRBxQ2JStp3oEFGnDWFyX0oQdVgthmT4HHBuAsQryTYT8EoP9wwyGE0wVJnb2vZG2rB"}}
+  },
+  {
+   "label": "rough, Fortran order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s109"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s107"}
+  },
+  {
+   "label": "rough, Fortran order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s109"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s108"}
+  },
+  {
+   "label": "rough, Fortran order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s109"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s107"}
+  },
+  {
+   "label": "rough, Fortran order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s109"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s108"}
+  },
+  {
+   "label": "rough, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s110"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s106"}
+  },
+  {
+   "label": "rough, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s110"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s107"}
+  },
+  {
+   "label": "rough, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s110"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s108"}
+  },
+  {
+   "label": "rough, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s110"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s107"}
+  },
+  {
+   "label": "rough, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s110"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s108"}
+  },
+  {
+   "label": "rough, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s110"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s103"}
+  },
+  {
+   "label": "rough, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s110"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s104"}
+  },
+  {
+   "label": "rough, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s110"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s105"}
+  },
+  {
+   "label": "rough, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s110"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s104"}
+  },
+  {
+   "label": "rough, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s110"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s105"}
+  },
+  {
+   "label": "rough, every second row, axis 0, add",
+   "args": {
+    "values": {"$shared": "s111"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "s+A2iC42kEGxbba3gaaywBPbO5RxPTfBd0xveP/2YcEWZmk0CBntwMdErMfTpyPBUW2g/FVGUUEdCAN3LBxhwe9KIa00wMDAvoHnq7pxXkGw2/Jp6U4ZwTPz1lTojaBB"}}
+  },
+  {
+   "label": "rough, every second row, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s111"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s112"}
+  },
+  {
+   "label": "rough, every second row, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s111"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s113"}
+  },
+  {
+   "label": "rough, every second row, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s111"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s112"}
+  },
+  {
+   "label": "rough, every second row, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s111"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s113"}
+  },
+  {
+   "label": "rough, every second row, axis 1, add",
+   "args": {
+    "values": {"$shared": "s111"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "L2FKLnbiU0ESq7khxK9XQXiYoFfmaZBBxQ2JStp3oEHVYLYZk+BxwSg/3DDIYTTB"}}
+  },
+  {
+   "label": "rough, every second row, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s111"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s114"}
+  },
+  {
+   "label": "rough, every second row, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s111"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s115"}
+  },
+  {
+   "label": "rough, every second row, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s111"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s114"}
+  },
+  {
+   "label": "rough, every second row, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s111"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s115"}
+  },
+  {
+   "label": "rough, rows reversed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s116"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "HVtHq7SzjkEBpHD/4wAEQYWE3T0lWDbBbvR3lVh1lEG+ZrSqb8JiQcv9Sxyb23nBAEgd0xcXosCFSmV1LBxhwTA99OM1sJFBHGj4wfODX0EWn0d92dBJwQdcJg3pKaFB"}}
+  },
+  {
+   "label": "rough, rows reversed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s116"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s104"}
+  },
+  {
+   "label": "rough, rows reversed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s116"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s105"}
+  },
+  {
+   "label": "rough, rows reversed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s116"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s104"}
+  },
+  {
+   "label": "rough, rows reversed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s116"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s105"}
+  },
+  {
+   "label": "rough, rows reversed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s116"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "Umdva9kbasEoP9wwyGE0wbQLEK8k2E/B1WC2GZPgccFGnDWFyX0oQcUNiUrad6BBLJl7WdcVpEF4mKBX5mmQQeoa3ypGbqjAEqu5IcSvV0FXqOwh4/9OwS9hSi524lNB"}}
+  },
+  {
+   "label": "rough, rows reversed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s116"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s117"}
+  },
+  {
+   "label": "rough, rows reversed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s116"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s118"}
+  },
+  {
+   "label": "rough, rows reversed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s116"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s117"}
+  },
+  {
+   "label": "rough, rows reversed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s116"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s118"}
+  },
+  {
+   "label": "rough, every second column, axis 0, add",
+   "args": {
+    "values": {"$shared": "s119"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "HVtHq7SzjkGGhN09JVg2wcBmtKpvwmJBAEgd0xcXosAwPfTjNbCRQRafR33Z0EnB"}}
+  },
+  {
+   "label": "rough, every second column, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s119"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s120"}
+  },
+  {
+   "label": "rough, every second column, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s119"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s121"}
+  },
+  {
+   "label": "rough, every second column, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s119"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s120"}
+  },
+  {
+   "label": "rough, every second column, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s119"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s121"}
+  },
+  {
+   "label": "rough, every second column, axis 1, add",
+   "args": {
+    "values": {"$shared": "s119"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "dbwF+32yUUGCOKZlV+xQwex1hFtNqzfBAuE6Lu1hqMBpZBuaUjGQQTQmoVU/GZNBn7ipRodQ8cBTeLk8DE4ZQfz+G7K93HDA8BulHjbhYkEAW4jC1U4ZwSaf1QmLrGjB"}}
+  },
+  {
+   "label": "rough, every second column, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s119"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s122"}
+  },
+  {
+   "label": "rough, every second column, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s119"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s123"}
+  },
+  {
+   "label": "rough, every second column, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s119"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s122"}
+  },
+  {
+   "label": "rough, every second column, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s119"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s123"}
+  },
+  {
+   "label": "rough, every third row, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s124"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "L2FKLnbiU0HqGt8qRm6owMUNiUrad6BBtAsQryTYT8E="}}
+  },
+  {
+   "label": "rough, every third row, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s124"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s125"}
+  },
+  {
+   "label": "rough, every third row, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s124"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s126"}
+  },
+  {
+   "label": "rough, every third row, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s124"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s125"}
+  },
+  {
+   "label": "rough, every third row, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s124"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s126"}
+  },
+  {
+   "label": "rough, every third row, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s124"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "vigu+shwScDaoELNUC5nwGLTGkFYfONAUUbQ5YPCJECNpHHnht9iQVhHST2qonjBFKZ1/FVGUUEvz0URvFBqQHFL4qQKOHJAXBFSYDCmsMAMwJ9Wcs8pQPkqLWmG8qFB"}}
+  },
+  {
+   "label": "rough, every third row, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s124"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s127"}
+  },
+  {
+   "label": "rough, every third row, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s124"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s128"}
+  },
+  {
+   "label": "rough, every third row, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s124"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s127"}
+  },
+  {
+   "label": "rough, every third row, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s124"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s128"}
+  },
+  {
+   "label": "rough, one row, axis 0, add",
+   "args": {
+    "values": {"$shared": "s129"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s130"}
+  },
+  {
+   "label": "rough, one row, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s129"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s130"}
+  },
+  {
+   "label": "rough, one row, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s129"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s130"}
+  },
+  {
+   "label": "rough, one row, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s129"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s130"}
+  },
+  {
+   "label": "rough, one row, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s129"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s130"}
+  },
+  {
+   "label": "rough, one row, axis 1, add",
+   "args": {
+    "values": {"$shared": "s129"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "6hrfKkZuqMA="}}
+  },
+  {
+   "label": "rough, one row, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s129"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ROBUcCGp1D4="}}
+  },
+  {
+   "label": "rough, one row, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s129"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "WlOijsdhqMA="}}
+  },
+  {
+   "label": "rough, one row, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s129"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ROBUcCGp1D4="}}
+  },
+  {
+   "label": "rough, one row, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s129"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "WlOijsdhqMA="}}
+  },
+  {
+   "label": "rough, one column, axis 0, add",
+   "args": {
+    "values": {"$shared": "s131"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "yv1LHJvbecE="}}
+  },
+  {
+   "label": "rough, one column, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s131"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+6DUmWZL40A="}}
+  },
+  {
+   "label": "rough, one column, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s131"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "B2gFc1WIeME="}}
+  },
+  {
+   "label": "rough, one column, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s131"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+6DUmWZL40A="}}
+  },
+  {
+   "label": "rough, one column, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s131"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "B2gFc1WIeME="}}
+  },
+  {
+   "label": "rough, one column, axis 1, add",
+   "args": {
+    "values": {"$shared": "s131"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s132"}
+  },
+  {
+   "label": "rough, one column, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s131"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s132"}
+  },
+  {
+   "label": "rough, one column, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s131"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s132"}
+  },
+  {
+   "label": "rough, one column, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s131"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s132"}
+  },
+  {
+   "label": "rough, one column, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s131"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s132"}
+  },
+  {
+   "label": "rough, one row, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s133"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "6hrfKkZuqMA="}}
+  },
+  {
+   "label": "rough, one row, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s133"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ROBUcCGp1D4="}}
+  },
+  {
+   "label": "rough, one row, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s133"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "WlOijsdhqMA="}}
+  },
+  {
+   "label": "rough, one row, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s133"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ROBUcCGp1D4="}}
+  },
+  {
+   "label": "rough, one row, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s133"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "WlOijsdhqMA="}}
+  },
+  {
+   "label": "rough, one row, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s133"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s130"}
+  },
+  {
+   "label": "rough, one row, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s133"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s130"}
+  },
+  {
+   "label": "rough, one row, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s133"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s130"}
+  },
+  {
+   "label": "rough, one row, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s133"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s130"}
+  },
+  {
+   "label": "rough, one row, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s133"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s130"}
+  },
+  {
+   "label": "rough, 8 x 3, axis 0, add",
+   "args": {
+    "values": {"$shared": "s134"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s135"}
+  },
+  {
+   "label": "rough, 8 x 3, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s134"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s136"}
+  },
+  {
+   "label": "rough, 8 x 3, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s134"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s137"}
+  },
+  {
+   "label": "rough, 8 x 3, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s134"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s136"}
+  },
+  {
+   "label": "rough, 8 x 3, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s134"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s137"}
+  },
+  {
+   "label": "rough, 8 x 3, axis 1, add",
+   "args": {
+    "values": {"$shared": "s134"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s138"}
+  },
+  {
+   "label": "rough, 8 x 3, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s134"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s139"}
+  },
+  {
+   "label": "rough, 8 x 3, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s134"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s140"}
+  },
+  {
+   "label": "rough, 8 x 3, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s134"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s139"}
+  },
+  {
+   "label": "rough, 8 x 3, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s134"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s140"}
+  },
+  {
+   "label": "rough, 8 x 3, transposed, axis 0, add",
+   "args": {
+    "values": {"$shared": "s141"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s138"}
+  },
+  {
+   "label": "rough, 8 x 3, transposed, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s141"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s139"}
+  },
+  {
+   "label": "rough, 8 x 3, transposed, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s141"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s140"}
+  },
+  {
+   "label": "rough, 8 x 3, transposed, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s141"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s139"}
+  },
+  {
+   "label": "rough, 8 x 3, transposed, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s141"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s140"}
+  },
+  {
+   "label": "rough, 8 x 3, transposed, axis 1, add",
+   "args": {
+    "values": {"$shared": "s141"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s135"}
+  },
+  {
+   "label": "rough, 8 x 3, transposed, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s141"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s136"}
+  },
+  {
+   "label": "rough, 8 x 3, transposed, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s141"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s137"}
+  },
+  {
+   "label": "rough, 8 x 3, transposed, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s141"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s136"}
+  },
+  {
+   "label": "rough, 8 x 3, transposed, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s141"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s137"}
+  },
+  {
+   "label": "rough, 6 x 2 of Fortran order, axis 0, add",
+   "args": {
+    "values": {"$shared": "s142"},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "II3l1nupkEEGn3of/mAXQQ=="}}
+  },
+  {
+   "label": "rough, 6 x 2 of Fortran order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s142"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s143"}
+  },
+  {
+   "label": "rough, 6 x 2 of Fortran order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s142"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s144"}
+  },
+  {
+   "label": "rough, 6 x 2 of Fortran order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s142"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s143"}
+  },
+  {
+   "label": "rough, 6 x 2 of Fortran order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s142"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s144"}
+  },
+  {
+   "label": "rough, 6 x 2 of Fortran order, axis 1, add",
+   "args": {
+    "values": {"$shared": "s142"},
+    "axis": 1,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "gzaiIiuKScBHQkF7rV5BQQNSiweR7LLAtUxmIncghL9OquKKMzaQQUQaBrf2OTdA"}}
+  },
+  {
+   "label": "rough, 6 x 2 of Fortran order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s142"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s145"}
+  },
+  {
+   "label": "rough, 6 x 2 of Fortran order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s142"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s146"}
+  },
+  {
+   "label": "rough, 6 x 2 of Fortran order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s142"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s145"}
+  },
+  {
+   "label": "rough, 6 x 2 of Fortran order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s142"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s146"}
+  },
+  {
+   "label": "80 x 7 zeros, C order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s147"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s148"}
+  },
+  {
+   "label": "80 x 7 zeros, C order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s147"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s148"}
+  },
+  {
+   "label": "80 x 7 zeros, C order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s147"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s149"}
+  },
+  {
+   "label": "80 x 7 zeros, C order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s147"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s149"}
+  },
+  {
+   "label": "80 x 7 zeros, C order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s147"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s150"}
+  },
+  {
+   "label": "80 x 7 zeros, C order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s147"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s150"}
+  },
+  {
+   "label": "80 x 7 zeros, C order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s147"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s151"}
+  },
+  {
+   "label": "80 x 7 zeros, C order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s147"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s151"}
+  },
+  {
+   "label": "80 x 7 zeros, Fortran order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s152"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s148"}
+  },
+  {
+   "label": "80 x 7 zeros, Fortran order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s152"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s148"}
+  },
+  {
+   "label": "80 x 7 zeros, Fortran order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s152"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s153"}
+  },
+  {
+   "label": "80 x 7 zeros, Fortran order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s152"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s153"}
+  },
+  {
+   "label": "80 x 7 zeros, Fortran order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s152"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s150"}
+  },
+  {
+   "label": "80 x 7 zeros, Fortran order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s152"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s150"}
+  },
+  {
+   "label": "80 x 7 zeros, Fortran order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s152"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s150"}
+  },
+  {
+   "label": "80 x 7 zeros, Fortran order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s152"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s150"}
+  },
+  {
+   "label": "80 x 7 zeros, every second row of Fortran order, axis 0, maximum",
+   "args": {
+    "values": {"$shared": "s154"},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s155"}
+  },
+  {
+   "label": "80 x 7 zeros, every second row of Fortran order, axis 0, minimum",
+   "args": {
+    "values": {"$shared": "s154"},
+    "axis": 0,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s155"}
+  },
+  {
+   "label": "80 x 7 zeros, every second row of Fortran order, axis 0, fmax",
+   "args": {
+    "values": {"$shared": "s154"},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s155"}
+  },
+  {
+   "label": "80 x 7 zeros, every second row of Fortran order, axis 0, fmin",
+   "args": {
+    "values": {"$shared": "s154"},
+    "axis": 0,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s155"}
+  },
+  {
+   "label": "80 x 7 zeros, every second row of Fortran order, axis 1, maximum",
+   "args": {
+    "values": {"$shared": "s154"},
+    "axis": 1,
+    "ufunc": "maximum"
+   },
+   "result": {"$shared": "s156"}
+  },
+  {
+   "label": "80 x 7 zeros, every second row of Fortran order, axis 1, minimum",
+   "args": {
+    "values": {"$shared": "s154"},
+    "axis": 1,
+    "ufunc": "minimum"
+   },
+   "result": {"$shared": "s156"}
+  },
+  {
+   "label": "80 x 7 zeros, every second row of Fortran order, axis 1, fmax",
+   "args": {
+    "values": {"$shared": "s154"},
+    "axis": 1,
+    "ufunc": "fmax"
+   },
+   "result": {"$shared": "s156"}
+  },
+  {
+   "label": "80 x 7 zeros, every second row of Fortran order, axis 1, fmin",
+   "args": {
+    "values": {"$shared": "s154"},
+    "axis": 1,
+    "ufunc": "fmin"
+   },
+   "result": {"$shared": "s156"}
+  },
+  {
+   "label": "no rows, axis 0, add",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$shared": "s64"}
+  },
+  {
+   "label": "no rows, axis 0, maximum",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "zero-size array to reduction operation maximum which has no identity"
+   }
+  },
+  {
+   "label": "no rows, axis 0, fmax",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "zero-size array to reduction operation fmax which has no identity"
+   }
+  },
+  {
+   "label": "no columns, axis 0, add",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [3, 0], "b64": ""}},
+    "axis": 0,
+    "ufunc": "add"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "no columns, axis 0, maximum",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [3, 0], "b64": ""}},
+    "axis": 0,
+    "ufunc": "maximum"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "no columns, axis 0, fmax",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [3, 0], "b64": ""}},
+    "axis": 0,
+    "ufunc": "fmax"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  }
+ ]
+}
