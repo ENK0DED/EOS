@@ -24,7 +24,7 @@ from typing import Any, Optional, Union
 
 import pendulum
 from pendulum.tz.timezone import FixedTimezone
-from pydantic import AwareDatetime, BaseModel, ValidationError, field_validator
+from pydantic import AwareDatetime, BaseModel, ValidationError, field_serializer, field_validator
 from pydantic_extra_types import pendulum_dt
 
 from akkudoktoreos.config.config import GeneralSettings
@@ -125,6 +125,33 @@ class AnyField(BaseModel):
     x: Any
 
 
+# The calls of ``CountField``'s serializer since ``dumps`` began.
+_SERIALIZER_CALLS: list[None] = []
+
+
+class CountField(BaseModel):
+    """A plain field serializer that counts its calls: each dump calls it once."""
+
+    x: datetime.datetime
+
+    @field_serializer("x")
+    def count(self, value: datetime.datetime) -> int:
+        """Return how often the serializer ran since ``dumps`` began."""
+        _SERIALIZER_CALLS.append(None)
+        return len(_SERIALIZER_CALLS)
+
+
+class Secret(BaseModel):
+    """A field serializer that replaces any value: the dump never sees the value."""
+
+    x: Any
+
+    @field_serializer("x")
+    def mask(self, value: Any) -> str:
+        """Return ``masked``."""
+        return "masked"
+
+
 class NestedField(BaseModel):
     """A model-typed field: a model instance with date fields is an input."""
 
@@ -191,6 +218,8 @@ MODELS: dict[str, type[BaseModel]] = {
         ZoneKeyField,
         AnyField,
         NestedField,
+        CountField,
+        Secret,
     )
 }
 
@@ -233,9 +262,11 @@ def dumps(ctx: dict[str, Any], model: str, data: Any) -> dict[str, Any]:
     """Validate ``data``, then dump in mode json and as JSON text, each with its error.
 
     ``python_json`` is ``model_dump(mode="json")``, ``json`` is ``model_dump_json()``; an
-    error is ``["raises", class, message]``.
+    error is ``["raises", class, message]``. The calls of ``CountField``'s serializer are
+    counted from 0 for each call of ``dumps``.
     """
     cls = MODELS[model]
+    _SERIALIZER_CALLS.clear()
     with _context(ctx):
         instance = cls.model_validate(decode(data, MODELS, ENUMS))
         outcome: dict[str, Any] = {}
@@ -605,6 +636,16 @@ def _instance_case() -> Case:
         ("DatetimeField", "instance", encode(utc)),
         ("DateTimeField", "instance", encode(berlin)),
         ("DatetimeField", "instance of another model", encode(berlin)),
+        # The JSON of the error writes the input with Secret's serializer.
+        (
+            "DatetimeField",
+            "instance with a field serializer",
+            {
+                "x": encode(
+                    Secret(x=pendulum.Duration(days=999999999, seconds=86399, microseconds=999999))
+                )
+            },
+        ),
     ]
     for kind in ("python", "strict"):
         for model, label, data in calls:
@@ -827,12 +868,25 @@ def record() -> list[Case]:
         any_objects = [
             *_objects(),
             *_model_objects("AnyField"),
-            # A failure inside a list.
+            # A failure inside a list, and two failures in one list: the first in the order
+            # of the dump is raised.
             ("list pendulum days limit", [limit]),
+            ("list bytes and pendulum days limit", [b"\xff", limit]),
         ]
         for label, value in any_objects:
             any_dumps.call(f"AnyField object {label}", UTC_CTX, "AnyField", {"x": encode(value)})
         cases.append(any_dumps)
+        serializer_dumps = Case(
+            "pydantic/time/field_serializer/dumps",
+            dumps,
+            "A plain field serializer that counts its calls: each dump calls it once.",
+        )
+        serializer_dumps.call("CountField UTC date", UTC_CTX, "CountField", {"x": "2024-01-01"})
+        # A control the replay compares: the validation fails before any dump.
+        serializer_dumps.call(
+            "CountField UTC not a date", UTC_CTX, "CountField", {"x": "not a date"}
+        )
+        cases.append(serializer_dumps)
         cases.append(_instance_case())
         for function in (validate_timezone_override, validate_timezone):
             zones = Case(

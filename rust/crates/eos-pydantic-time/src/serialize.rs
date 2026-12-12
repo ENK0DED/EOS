@@ -7,9 +7,17 @@
 //! raises instead ([`crate::objects::json_failure`]): a `ValueError` for a duration
 //! subclass beyond 999999999 days, a `PanicException` for an offset that speedate cannot
 //! write. These functions look for such a value first, in the order pydantic-core writes
-//! the values, and otherwise return what `eos-pydantic` returns. A model that also holds
-//! a value `eos-pydantic` cannot write before the failing one reports the failure of
-//! this crate, where pydantic-core reports the earlier value.
+//! the values, and otherwise return what `eos-pydantic` returns. The scan is a stopgap
+//! until `eos-pydantic` serializes the objects of this crate in its own dump, and it
+//! differs from pydantic-core in three ways (each with its recorded case, see "What the
+//! rebase round must close" in `rust/PORTING.md`):
+//!
+//! - the JSON dumps run `model_dump` for the scan and then dump again, so a field
+//!   serializer runs twice;
+//! - a value `eos-pydantic` cannot write before the failing one is not reported: the
+//!   failure of this crate wins, where pydantic-core reports the earlier value;
+//! - the error JSON scans the attributes of a model input, not what its field serializers
+//!   write.
 
 use eos_pydantic::errors::ValidationError;
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};

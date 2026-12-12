@@ -1126,6 +1126,27 @@
     "python_json": ["raises", "ValueError", "duration_days_too_large"],
     "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: ValueError: duration_days_too_large"]
    }
+  },
+  {
+   "label": "AnyField object list bytes and pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {"$bytes": "/w=="},
+      ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+     ]
+    }
+   },
+   "result": {
+    "python_json": ["raises", "UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid utf-8"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+   }
   }
  ]
 }

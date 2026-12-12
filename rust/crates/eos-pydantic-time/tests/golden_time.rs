@@ -3,11 +3,13 @@
 
 mod common;
 
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, OnceLock};
 
 use common::Registry;
 use eos_parity::Error;
 use eos_pydantic::schema::{Field, ModelBuilder, Type};
+use eos_pydantic::value::{ModelInstance, Value};
 use eos_pydantic_time as pt;
 
 /// A model of two zone names, `x` required, checked by the field validator `check`.
@@ -72,6 +74,20 @@ fn registry() -> &'static Registry {
                 .field("x", Type::Any, Field::required())
                 .build(),
             nested,
+            // `CountField`: a plain serializer that returns how often it ran.
+            ModelBuilder::new("CountField")
+                .field("x", pt::datetime(), Field::required())
+                .field_serializer(&["x"], "count", |_: &ModelInstance, _: &Value| {
+                    Value::from(common::SERIALIZER_CALLS.fetch_add(1, Ordering::SeqCst) + 1)
+                })
+                .build(),
+            // `Secret`: a serializer that replaces any value with "masked".
+            ModelBuilder::new("Secret")
+                .field("x", Type::Any, Field::required())
+                .field_serializer(&["x"], "mask", |_: &ModelInstance, _: &Value| {
+                    Value::Str("masked".into())
+                })
+                .build(),
         ];
         registry.add(&classes.iter().collect::<Vec<&Arc<_>>>());
         registry
@@ -131,6 +147,11 @@ fn zone_key_field() -> Result<(), Error> {
 #[test]
 fn nested_field() -> Result<(), Error> {
     common::replay_validate("pydantic/time/nested_field/validate", registry())
+}
+
+#[test]
+fn field_serializer_dumps() -> Result<(), Error> {
+    common::replay_dumps("pydantic/time/field_serializer/dumps", registry())
 }
 
 #[test]

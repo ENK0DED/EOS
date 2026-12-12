@@ -7,6 +7,7 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
 
 use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
 use eos_pydantic::errors::ValidationError;
@@ -51,9 +52,36 @@ pub struct Skip {
     pub reason: SkipReason,
 }
 
+const SERIALIZER_TWICE: &str = "rebase round: pt::serialize dumps the model once to scan for \
+    the failures of date objects and once more to write it, so a field serializer runs twice";
+const FIRST_FAILURE: &str = "rebase round: pt::serialize scans for the failures of date \
+    objects before the dump, so one of them wins over an earlier failure of another value";
+const RAW_ATTRIBUTES: &str = "rebase round: pt::serialize::error_json scans the attributes of \
+    a model input, not what its field serializers write";
+
 /// Every call the replays skip, with the reason. A replay fails if it skips a call this
 /// list does not name, or does not skip one it names.
 pub const SKIPS: &[Skip] = &[
+    Skip {
+        case: "pydantic/time/field_serializer/dumps",
+        label: "CountField UTC date",
+        reason: SkipReason::RebaseRound(SERIALIZER_TWICE),
+    },
+    Skip {
+        case: "pydantic/time/any_field/dumps",
+        label: "AnyField object list bytes and pendulum days limit",
+        reason: SkipReason::RebaseRound(FIRST_FAILURE),
+    },
+    Skip {
+        case: "pydantic/time/nested_field/validate",
+        label: "DatetimeField UTC python instance with a field serializer",
+        reason: SkipReason::RebaseRound(RAW_ATTRIBUTES),
+    },
+    Skip {
+        case: "pydantic/time/nested_field/validate",
+        label: "DatetimeField UTC strict instance with a field serializer",
+        reason: SkipReason::RebaseRound(RAW_ATTRIBUTES),
+    },
     Skip {
         case: "pydantic/time/any_field/dumps",
         label: "AnyField object pendulum years beyond the days",
@@ -65,6 +93,10 @@ pub const SKIPS: &[Skip] = &[
         reason: SkipReason::NoRustForm(WIDE_DAYS),
     },
 ];
+
+/// The calls of the counting field serializer of `CountField` since the replay of a call
+/// of `dumps` began (`_SERIALIZER_CALLS` of the target).
+pub static SERIALIZER_CALLS: AtomicI64 = AtomicI64::new(0);
 
 /// The replay of one case: its report and the calls it skipped by [`SKIPS`].
 struct Replay {
@@ -914,6 +946,7 @@ pub fn replay_dumps(name: &str, registry: &Registry) -> Result<(), Error> {
                 continue;
             }
         };
+        SERIALIZER_CALLS.store(0, Ordering::SeqCst);
         let outcome = with_context(context(call)?, || -> Result<Golden, Raised> {
             let instance = match model::model_validate(class, &data, None) {
                 Ok(instance) => instance,

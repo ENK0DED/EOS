@@ -6847,7 +6847,8 @@ pydantic-core (`src/core.rs`, `src/objects.rs`):
   callers use `pt::serialize::error_json`, `model_dump_json` and `model_dump_json_mode`
   instead of the functions of `eos-pydantic` (`objects::json_failure` names the failure).
   A failure inside a list is found too (`any_field/dumps` `object list pendulum days
-  limit`).
+  limit`). The check is a scan before the dump; its three differences are listed under
+  "What the rebase round must close" below.
 - `TzInfo.fromutc(dt)` is `dt.__add__(self.utcoffset(None))`: the standard library adds to
   the fields (`datetime(2024, 2, 29, 1, 0, tzinfo=TzInfo(3600))`, fold 0), pendulum's and
   pydantic_extra_types' `DateTime` add with `add(seconds=..)` and give a naive
@@ -6994,3 +6995,27 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
 - Error types of pydantic-core that `eos-pydantic` has no template for (`datetime_type`,
   `datetime_parsing`, `date_parsing`, `datetime_from_date_parsing`, `timezone_aware`,
   `datetime_object_invalid`) are built in `src/core.rs` from `ErrorKind::custom`.
+
+### What the rebase round must close
+
+`pt::serialize` is a stopgap: `eos-pydantic` cannot serialize the objects of this crate in
+its own dump yet, so the crate scans a value for failures before the dump. Once
+`eos-pydantic` has a serializer hook for `ExtType`, the dump is one traversal and
+`pt::serialize` goes away. These differences remain until then. Each has its recorded case,
+which `SKIPS` in `tests/common/mod.rs` skips with the reason given there:
+
+- Field serializers run twice in `model_dump_json` and `model_dump(mode="json")`:
+  `pydantic/time/field_serializer/dumps` `CountField UTC date` (Python `{"x": 1}` and
+  `{"x":2}` for the two dumps in a row, Rust `2` and `4`).
+- The first failure of a dump can change: a date failure wins over an earlier failure of
+  another value. `pydantic/time/any_field/dumps` `object list bytes and pendulum days
+  limit` (Python `UnicodeDecodeError` and `Error serializing to JSON: invalid utf-8 sequence
+  of 1 bytes from index 0`, Rust `ValueError: duration_days_too_large` in both).
+- `ValidationError.json` scans the attributes of a model input, not what its field
+  serializers write: `pydantic/time/nested_field/validate` `DatetimeField UTC python
+  instance with a field serializer` and `strict` (Python writes `{"x": "masked"}`, Rust
+  raises `Error serializing ValidationError to JSON: ValueError:
+  duration_days_too_large`).
+- EOS's `Time` in a container is dumped by inference (`list[Time]`), and a validated
+  duration keeps its mark of `to_iso8601_string()` wherever it is written; see the two
+  stopgaps under "Left out" above. Neither has a recorded case.

@@ -700,6 +700,54 @@
    }
   },
   {
+   "label": "DatetimeField UTC python instance with a field serializer",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "model",
+      "Secret",
+      {
+       "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+      },
+      ["x"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": [
+        "model",
+        "Secret",
+        {
+         "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+        },
+        ["x"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Secret(x=Duration(weeks=142857142, days=6)), input_type=Secret]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":{\"x\":\"masked\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
    "label": "NestedField UTC strict instance in x",
    "args": {
     "ctx": {
@@ -1321,6 +1369,54 @@
      ],
      "str": "1 validation error for DatetimeField\n  Input should be a valid dictionary or instance of DatetimeField [type=model_type, input_value=DateTimeField(x=DateTime(...urope/Berlin')), y=None), input_type=DateTimeField]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
      "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of DatetimeField\",\"input\":{\"x\":\"2024-10-27T02:30:00+01:00\",\"y\":null},\"ctx\":{\"class_name\":\"DatetimeField\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict instance with a field serializer",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "model",
+      "Secret",
+      {
+       "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+      },
+      ["x"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": [
+        "model",
+        "Secret",
+        {
+         "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+        },
+        ["x"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Secret(x=Duration(weeks=142857142, days=6)), input_type=Secret]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":{\"x\":\"masked\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
     }
    }
   }
