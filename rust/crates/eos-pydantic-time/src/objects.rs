@@ -205,6 +205,7 @@ impl ExtObject for DateTimeObject {
         }
     }
 
+    /// `==`; a comparison that raises is `false` here, see [`try_py_eq`].
     fn equals(&self, other: &dyn ExtObject) -> bool {
         other
             .as_any()
@@ -317,6 +318,86 @@ pub fn time_eq(a: &Time, b: &Time) -> PyResult<bool> {
         return datetimeutil::eos_eq(b, &Input::Time(a.clone()));
     }
     time_eq_plain(a, b)
+}
+
+/// `x == y` where a comparison of date objects may raise (`datetime.__eq__` calls
+/// `utcoffset()`, which raises for a zone of 24 hours or more): models compare as
+/// `BaseModel.__eq__` does (class, private attributes, extra, then the fields in order),
+/// lists and tuples item by item, date objects of this crate with their own `__eq__`;
+/// everything else is `eos_pydantic::value::py_eq`.
+///
+/// # Errors
+///
+/// The first error of a comparison, as Python raises it.
+pub fn try_py_eq(x: &Value, y: &Value) -> PyResult<bool> {
+    match (x, y) {
+        (Value::Ext(a), Value::Ext(b)) => {
+            ext_eq(a.0.as_any(), b.0.as_any()).unwrap_or_else(|| Ok(a.0.equals(b.0.as_ref())))
+        }
+        (Value::Model(a), Value::Model(b)) => {
+            let same = Arc::ptr_eq(&a.class, &b.class)
+                && pairs_eq(a.private.as_deref(), b.private.as_deref())?
+                && pairs_eq(
+                    Some(a.extra.as_deref().unwrap_or_default()),
+                    Some(b.extra.as_deref().unwrap_or_default()),
+                )?;
+            if !same {
+                return Ok(false);
+            }
+            pairs_eq(Some(&a.dict), Some(&b.dict))
+        }
+        (Value::List(a), Value::List(b)) | (Value::Tuple(a), Value::Tuple(b)) => {
+            if a.len() != b.len() {
+                return Ok(false);
+            }
+            for (p, q) in a.iter().zip(b) {
+                if !try_py_eq(p, q)? {
+                    return Ok(false);
+                }
+            }
+            Ok(true)
+        }
+        _ => Ok(eos_pydantic::value::py_eq(x, y)),
+    }
+}
+
+/// `dict == dict` of attribute pairs: the same keys, values compared in the order of `p`.
+fn pairs_eq(p: Option<&[(String, Value)]>, q: Option<&[(String, Value)]>) -> PyResult<bool> {
+    let (p, q) = match (p, q) {
+        (None, None) => return Ok(true),
+        (Some(p), Some(q)) => (p, q),
+        _ => return Ok(false),
+    };
+    if p.len() != q.len() {
+        return Ok(false);
+    }
+    for (key, value) in p {
+        let Some((_, other)) = q.iter().find(|(k, _)| k == key) else {
+            return Ok(false);
+        };
+        if !try_py_eq(value, other)? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// `==` of two date objects of this crate whose comparison may raise; `None` for the
+/// others.
+fn ext_eq(a: &dyn Any, b: &dyn Any) -> Option<PyResult<bool>> {
+    if let (Some(x), Some(y)) = (
+        a.downcast_ref::<DateTimeObject>(),
+        b.downcast_ref::<DateTimeObject>(),
+    ) {
+        return Some(x.0.eq(&y.0));
+    }
+    if let (Some(x), Some(y)) = (
+        a.downcast_ref::<TimeObject>(),
+        b.downcast_ref::<TimeObject>(),
+    ) {
+        return Some(time_eq(&x.0, &y.0));
+    }
+    None
 }
 
 /// `pytime_as_time`: the speedate value of a time, `None` where `tzinfo.utcoffset()`
