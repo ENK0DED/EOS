@@ -1415,27 +1415,28 @@ fn cannot_apply(constraint: &str, schema: &CoreSchema) -> PyErrorValue {
     )
 }
 
-/// Returns an int of a constraint, converted as pydantic-core's int schema converts it
-/// (`ge=0.0` becomes `0`).
+/// Returns an int of a constraint, converted as pydantic-core's int schema converts it: by
+/// lax int validation (`ge=0.0` and `gt="1"` become ints; `gt=1.5`, a float beyond `i64`
+/// and a str that is no int fail).
 fn constraint_int(bound: &Value, key: &str) -> Result<Int, PyErrorValue> {
-    match bound {
-        Value::Int(int) => Ok(int.clone()),
-        Value::Bool(b) => Ok(Int::Small(i64::from(*b))),
-        Value::Float(float) if float.is_finite() && float.fract() == 0.0 => {
-            Ok(crate::value::int_of_whole_float(*float))
-        }
-        _ => Err(schema_error(
+    crate::validate::lax_int(bound).ok_or_else(|| {
+        schema_error(
             "int",
             &format!("ValueError: '{key}' must be coercible to an integer"),
-        )),
-    }
+        )
+    })
 }
 
-/// Returns a float of a constraint.
+/// Returns a float of a constraint (`float(bound)`).
 fn constraint_float(bound: &Value) -> Result<f64, PyErrorValue> {
     match bound {
         Value::Float(float) => Ok(*float),
-        Value::Int(int) => Ok(int.to_f64().unwrap_or(f64::INFINITY)),
+        Value::Int(int) => int
+            .to_f64()
+            .filter(|float| float.is_finite())
+            .ok_or_else(|| {
+                schema_error("float", "OverflowError: int too large to convert to float")
+            }),
         Value::Bool(b) => Ok(f64::from(u8::from(*b))),
         other => Err(schema_error(
             "float",
@@ -1818,6 +1819,16 @@ fn safe_repr(bound: &Value) -> Value {
     }
 }
 
+/// The `PydanticKnownError` of a validator of `_validators.py` for `value` (the bound in
+/// its context through `_safe_repr`); the `TypeError` of a context that is no `Number`
+/// turns into the validator's own `TypeError`, as its `except TypeError` catches it.
+fn known_error(type_name: &str, key: &str, bound: &Value, value: &Value) -> Result<Value, FnError> {
+    match crate::errors::ErrorKind::known_number(type_name, key, safe_repr(bound)) {
+        Ok(kind) => Err(FnError::Known(Box::new(kind))),
+        Err(_) => Err(unable_to_apply(key, value)),
+    }
+}
+
 /// `TypeError: Unable to apply constraint '{key}' to supplied value {value}` of the
 /// validators of `_validators.py`.
 fn unable_to_apply(key: &str, value: &Value) -> FnError {
@@ -1855,10 +1866,7 @@ fn python_constraint(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyEr
         let bound = bound.clone();
         let func: ValidatorFn = Arc::new(move |value: &Value, _| match py_compare(value, &bound) {
             Ok(Some(ordering)) if holds(ordering) => Ok(value.clone()),
-            Ok(_) => Err(FnError::Known(Box::new(crate::errors::ErrorKind::new(
-                type_name,
-                vec![(key, safe_repr(&bound))],
-            )))),
+            Ok(_) => known_error(type_name, key, &bound, value),
             Err(Unorderable) => Err(unable_to_apply(key, value)),
         });
         func
@@ -1890,10 +1898,7 @@ fn python_constraint(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyEr
                 "multiple_of_validator",
                 Arc::new(move |value: &Value, _| match py_mod_truthy(value, &bound) {
                     Ok(false) => Ok(value.clone()),
-                    Ok(true) => Err(FnError::Known(Box::new(crate::errors::ErrorKind::new(
-                        "multiple_of",
-                        vec![("multiple_of", safe_repr(&bound))],
-                    )))),
+                    Ok(true) => known_error("multiple_of", "multiple_of", &bound, value),
                     Err(ModError::Type) => Err(unable_to_apply("multiple_of", value)),
                     Err(ModError::Raised(error)) => Err(FnError::Other(error)),
                 }),
@@ -2065,10 +2070,16 @@ fn py_mod_truthy(value: &Value, bound: &Value) -> Result<bool, ModError> {
         Value::Bool(b) => Some(num_bigint::BigInt::from(u8::from(*b))),
         _ => None,
     };
+    // `float(int)` of an operand: `OverflowError` for an int beyond the floats.
     let float = |v: &Value| match v {
-        Value::Float(f) => Some(*f),
-        Value::Int(int) => int.to_f64(),
-        Value::Bool(b) => Some(f64::from(u8::from(*b))),
+        Value::Float(f) => Some(Ok(*f)),
+        Value::Int(int) => Some(int.to_f64().filter(|f| f.is_finite()).ok_or_else(|| {
+            ModError::Raised(PyErrorValue {
+                class: "OverflowError".into(),
+                message: "int too large to convert to float".into(),
+            })
+        })),
+        Value::Bool(b) => Some(Ok(f64::from(u8::from(*b)))),
         _ => None,
     };
     if let (Some(a), Some(b)) = (int(value), int(bound)) {
@@ -2080,19 +2091,20 @@ fn py_mod_truthy(value: &Value, bound: &Value) -> Result<bool, ModError> {
         }
         return Ok(!num_traits::Zero::is_zero(&(a % b)));
     }
-    match (float(value), float(bound)) {
-        (Some(_), Some(0.0)) => Err(ModError::Raised(PyErrorValue {
+    let (Some(a), Some(b)) = (float(value), float(bound)) else {
+        return Err(ModError::Type);
+    };
+    let (a, b) = (a?, b?);
+    if b == 0.0 {
+        return Err(ModError::Raised(PyErrorValue {
             class: "ZeroDivisionError".into(),
             message: "float modulo by zero".into(),
-        })),
-        // `fmod` and Python's `%` differ in sign only, so they are zero together; a NaN
-        // result is true.
-        (Some(a), Some(b)) => {
-            let rest = a % b;
-            Ok(rest != 0.0 || rest.is_nan())
-        }
-        _ => Err(ModError::Type),
+        }));
     }
+    // `fmod` and Python's `%` differ in sign only, so they are zero together; a NaN
+    // result is true.
+    let rest = a % b;
+    Ok(rest != 0.0 || rest.is_nan())
 }
 
 /// `PydanticUserError` with the link pydantic appends to its message

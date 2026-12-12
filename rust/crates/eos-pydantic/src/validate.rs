@@ -1099,6 +1099,14 @@ fn int_as_bool(int: i64, input: Input<'_>) -> ValResult<bool> {
     }
 }
 
+/// The int of `value` as lax int validation takes it (`Int`'s `FromPyObject` of
+/// pydantic-core, which converts the bounds of an int schema), `None` where it fails.
+pub(crate) fn lax_int(value: &Value) -> Option<Int> {
+    validate_int(Input::Py(value), false)
+        .ok()
+        .map(|(int, _)| int)
+}
+
 /// `validate_int`.
 fn validate_int(input: Input<'_>, strict: bool) -> ValResult<(Int, Exactness)> {
     match input {

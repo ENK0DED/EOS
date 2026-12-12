@@ -4555,6 +4555,16 @@ that was made to the port, and the first call that then failed.
   error pydantic raises, for every constraint on every type of the case. Cases
   `pydantic/features/constraints/validate` (`le` reported as `lt` fails call 124 and two
   cases of models) and `constrained`.
+- **Numeric bounds at declaration and in `_validators.py`**: an int schema takes a bound
+  by lax int validation (`gt="1"`, `ge=" 2_0 "` and `gt=1.0` are ints; `gt=1.5`, a float
+  beyond `i64` such as `1e30` and `"x"` raise the `SchemaError` "must be coercible to an
+  integer"); a float schema takes `float(bound)`, an int beyond the floats raising the
+  `SchemaError` of `OverflowError`. In an after validator `%` of an int beyond the floats
+  and a float raises `OverflowError` as it is. The context of a known error is a
+  `Number`: a bool shows as `1` (the context keeps `True`), an int beyond `i64` as a
+  float with Rust's `{}` (`9223372036854776000`), an int beyond the floats is a
+  `TypeError` that the validator turns into "Unable to apply constraint". Case
+  `constrained` (calls from "int gt='1'" on).
 - **Literal and enum lookup** (`LiteralLookup`): bools, ints and strs looked up apart, an
   int beyond i64 raising `int_parsing_size` where the literal holds ints, `use_enum_values`,
   `StrEnum` against `str, Enum` and plain enums. Cases `literal_enum/validate`,

@@ -71197,6 +71197,583 @@
    }
   },
   {
+   "label": "int gt='1'",
+   "args": {
+    "annotation": "int",
+    "constraint": "gt",
+    "bound": "1",
+    "inputs": ["list", 1, 2]
+   },
+   "result": {
+    "results": [
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "greater_than",
+         "loc": ["tuple", "x"],
+         "msg": "Input should be greater than 1",
+         "input": 1,
+         "ctx": {
+          "gt": 1
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Input should be greater than 1 [type=greater_than, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+       "json": {
+        "ok": "[{\"type\":\"greater_than\",\"loc\":[\"x\"],\"msg\":\"Input should be greater than 1\",\"input\":1,\"ctx\":{\"gt\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+       }
+      }
+     },
+     {
+      "ok": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "int ge=' 2_0 '",
+   "args": {
+    "annotation": "int",
+    "constraint": "ge",
+    "bound": " 2_0 ",
+    "inputs": ["list", 19, 20]
+   },
+   "result": {
+    "results": [
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "greater_than_equal",
+         "loc": ["tuple", "x"],
+         "msg": "Input should be greater than or equal to 20",
+         "input": 19,
+         "ctx": {
+          "ge": 20
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Input should be greater than or equal to 20 [type=greater_than_equal, input_value=19, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+       "json": {
+        "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"x\"],\"msg\":\"Input should be greater than or equal to 20\",\"input\":19,\"ctx\":{\"ge\":20},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+       }
+      }
+     },
+     {
+      "ok": 20
+     }
+    ]
+   }
+  },
+  {
+   "label": "int lt='x'",
+   "args": {
+    "annotation": "int",
+    "constraint": "lt",
+    "bound": "x",
+    "inputs": ["list"]
+   },
+   "result": {
+    "declaration": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'lt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "int gt=1e+30",
+   "args": {
+    "annotation": "int",
+    "constraint": "gt",
+    "bound": {"$f64": "46293e5939a08cea", "repr": "1e+30"},
+    "inputs": ["list"]
+   },
+   "result": {
+    "declaration": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "int gt=10000000000.0",
+   "args": {
+    "annotation": "int",
+    "constraint": "gt",
+    "bound": {"$f64": "4202a05f20000000", "repr": "10000000000.0"},
+    "inputs": ["list", 10000000000, 10000000001]
+   },
+   "result": {
+    "results": [
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "greater_than",
+         "loc": ["tuple", "x"],
+         "msg": "Input should be greater than 10000000000",
+         "input": 10000000000,
+         "ctx": {
+          "gt": 10000000000
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Input should be greater than 10000000000 [type=greater_than, input_value=10000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+       "json": {
+        "ok": "[{\"type\":\"greater_than\",\"loc\":[\"x\"],\"msg\":\"Input should be greater than 10000000000\",\"input\":10000000000,\"ctx\":{\"gt\":10000000000},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+       }
+      }
+     },
+     {
+      "ok": 10000000001
+     }
+    ]
+   }
+  },
+  {
+   "label": "int le=9.3e+18",
+   "args": {
+    "annotation": "int",
+    "constraint": "le",
+    "bound": {"$f64": "43e02207973f6440", "repr": "9.3e+18"},
+    "inputs": ["list"]
+   },
+   "result": {
+    "declaration": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'le' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "int gt=1.0",
+   "args": {
+    "annotation": "int",
+    "constraint": "gt",
+    "bound": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "inputs": ["list", 1, 2]
+   },
+   "result": {
+    "results": [
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "greater_than",
+         "loc": ["tuple", "x"],
+         "msg": "Input should be greater than 1",
+         "input": 1,
+         "ctx": {
+          "gt": 1
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Input should be greater than 1 [type=greater_than, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+       "json": {
+        "ok": "[{\"type\":\"greater_than\",\"loc\":[\"x\"],\"msg\":\"Input should be greater than 1\",\"input\":1,\"ctx\":{\"gt\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+       }
+      }
+     },
+     {
+      "ok": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "int multiple_of='3'",
+   "args": {
+    "annotation": "int",
+    "constraint": "multiple_of",
+    "bound": "3",
+    "inputs": ["list", 6, 7]
+   },
+   "result": {
+    "results": [
+     {
+      "ok": 6
+     },
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "multiple_of",
+         "loc": ["tuple", "x"],
+         "msg": "Input should be a multiple of 3",
+         "input": 7,
+         "ctx": {
+          "multiple_of": 3
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Input should be a multiple of 3 [type=multiple_of, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+       "json": {
+        "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"x\"],\"msg\":\"Input should be a multiple of 3\",\"input\":7,\"ctx\":{\"multiple_of\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "float gt=10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "args": {
+    "annotation": "float",
+    "constraint": "gt",
+    "bound": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "inputs": ["list"]
+   },
+   "result": {
+    "declaration": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"float\" validator:\n  OverflowError: int too large to convert to float"]
+   }
+  },
+  {
+   "label": "float lt=-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "args": {
+    "annotation": "float",
+    "constraint": "lt",
+    "bound": ["int", "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "inputs": ["list"]
+   },
+   "result": {
+    "declaration": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"float\" validator:\n  OverflowError: int too large to convert to float"]
+   }
+  },
+  {
+   "label": "float ge=True",
+   "args": {
+    "annotation": "float",
+    "constraint": "ge",
+    "bound": true,
+    "inputs": [
+     "list",
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
+   },
+   "result": {
+    "results": [
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "greater_than_equal",
+         "loc": ["tuple", "x"],
+         "msg": "Input should be greater than or equal to 1",
+         "input": {"$f64": "3fe0000000000000", "repr": "0.5"},
+         "ctx": {
+          "ge": {"$f64": "3ff0000000000000", "repr": "1.0"}
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+       "json": {
+        "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"x\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0.5,\"ctx\":{\"ge\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+       }
+      }
+     },
+     {
+      "ok": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     }
+    ]
+   }
+  },
+  {
+   "label": "Any multiple_of=2.0",
+   "args": {
+    "annotation": "Any",
+    "constraint": "multiple_of",
+    "bound": {"$f64": "4000000000000000", "repr": "2.0"},
+    "inputs": [
+     "list",
+     ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+     4,
+     3
+    ]
+   },
+   "result": {
+    "results": [
+     {
+      "raised": ["OverflowError", "int too large to convert to float"]
+     },
+     {
+      "ok": 4
+     },
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "multiple_of",
+         "loc": ["tuple", "x"],
+         "msg": "Input should be a multiple of 2",
+         "input": 3,
+         "ctx": {
+          "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Input should be a multiple of 2 [type=multiple_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+       "json": {
+        "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"x\"],\"msg\":\"Input should be a multiple of 2\",\"input\":3,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "Any multiple_of=10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "args": {
+    "annotation": "Any",
+    "constraint": "multiple_of",
+    "bound": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "inputs": [
+     "list",
+     {"$f64": "4004000000000000", "repr": "2.5"},
+     4
+    ]
+   },
+   "result": {
+    "results": [
+     {
+      "raised": ["OverflowError", "int too large to convert to float"]
+     },
+     {
+      "raised": ["TypeError", "Unable to apply constraint 'multiple_of' to supplied value 4"]
+     }
+    ]
+   }
+  },
+  {
+   "label": "Any gt=9007199254740992.0",
+   "args": {
+    "annotation": "Any",
+    "constraint": "gt",
+    "bound": {"$f64": "4340000000000000", "repr": "9007199254740992.0"},
+    "inputs": ["list", 9007199254740993, 9007199254740992]
+   },
+   "result": {
+    "results": [
+     {
+      "ok": 9007199254740993
+     },
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "greater_than",
+         "loc": ["tuple", "x"],
+         "msg": "Input should be greater than 9007199254740992",
+         "input": 9007199254740992,
+         "ctx": {
+          "gt": {"$f64": "4340000000000000", "repr": "9007199254740992.0"}
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Input should be greater than 9007199254740992 [type=greater_than, input_value=9007199254740992, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+       "json": {
+        "ok": "[{\"type\":\"greater_than\",\"loc\":[\"x\"],\"msg\":\"Input should be greater than 9007199254740992\",\"input\":9007199254740992,\"ctx\":{\"gt\":9007199254740992.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "Any gt=True",
+   "args": {
+    "annotation": "Any",
+    "constraint": "gt",
+    "bound": true,
+    "inputs": ["list", 0, 2]
+   },
+   "result": {
+    "results": [
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "greater_than",
+         "loc": ["tuple", "x"],
+         "msg": "Input should be greater than 1",
+         "input": 0,
+         "ctx": {
+          "gt": true
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Input should be greater than 1 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+       "json": {
+        "ok": "[{\"type\":\"greater_than\",\"loc\":[\"x\"],\"msg\":\"Input should be greater than 1\",\"input\":0,\"ctx\":{\"gt\":true},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+       }
+      }
+     },
+     {
+      "ok": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "Any gt=9223372036854775808",
+   "args": {
+    "annotation": "Any",
+    "constraint": "gt",
+    "bound": ["int", "9223372036854775808"],
+    "inputs": [
+     "list",
+     0,
+     ["int", "18446744073709551616"]
+    ]
+   },
+   "result": {
+    "results": [
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "greater_than",
+         "loc": ["tuple", "x"],
+         "msg": "Input should be greater than 9223372036854776000",
+         "input": 0,
+         "ctx": {
+          "gt": ["int", "9223372036854775808"]
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Input should be greater than 9223372036854776000 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+       "json": {
+        "ok": "[{\"type\":\"greater_than\",\"loc\":[\"x\"],\"msg\":\"Input should be greater than 9223372036854776000\",\"input\":0,\"ctx\":{\"gt\":9223372036854775808},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+       }
+      }
+     },
+     {
+      "ok": ["int", "18446744073709551616"]
+     }
+    ]
+   }
+  },
+  {
+   "label": "Any gt=10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "args": {
+    "annotation": "Any",
+    "constraint": "gt",
+    "bound": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "inputs": ["list", 5]
+   },
+   "result": {
+    "results": [
+     {
+      "raised": ["TypeError", "Unable to apply constraint 'gt' to supplied value 5"]
+     }
+    ]
+   }
+  },
+  {
+   "label": "Any lt=-18446744073709551616",
+   "args": {
+    "annotation": "Any",
+    "constraint": "lt",
+    "bound": ["int", "-18446744073709551616"],
+    "inputs": ["list", 0]
+   },
+   "result": {
+    "results": [
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "less_than",
+         "loc": ["tuple", "x"],
+         "msg": "Input should be less than -18446744073709552000",
+         "input": 0,
+         "ctx": {
+          "lt": ["int", "-18446744073709551616"]
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/less_than"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Input should be less than -18446744073709552000 [type=less_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than",
+       "json": {
+        "ok": "[{\"type\":\"less_than\",\"loc\":[\"x\"],\"msg\":\"Input should be less than -18446744073709552000\",\"input\":0,\"ctx\":{\"lt\":-18446744073709551616},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than\"}]"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "Any multiple_of=18446744073709551616",
+   "args": {
+    "annotation": "Any",
+    "constraint": "multiple_of",
+    "bound": ["int", "18446744073709551616"],
+    "inputs": ["list", 3]
+   },
+   "result": {
+    "results": [
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "multiple_of",
+         "loc": ["tuple", "x"],
+         "msg": "Input should be a multiple of 18446744073709552000",
+         "input": 3,
+         "ctx": {
+          "multiple_of": ["int", "18446744073709551616"]
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Input should be a multiple of 18446744073709552000 [type=multiple_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+       "json": {
+        "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"x\"],\"msg\":\"Input should be a multiple of 18446744073709552000\",\"input\":3,\"ctx\":{\"multiple_of\":18446744073709551616},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
    "label": "str pattern='('",
    "args": {
     "annotation": "str",

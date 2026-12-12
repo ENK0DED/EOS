@@ -2789,6 +2789,27 @@ def record() -> list[Case]:
             f"int {declared}={declared_bound!r}", "int", declared, declared_bound, encode([])
         )
     constraint_matrix.call("float gt='a'", "float", "gt", "a", encode([]))
+    # The bounds of an int schema convert as lax int validation does; a float schema's bound
+    # is `float(bound)`; `%` of a huge int and a float raises OverflowError; the context of
+    # a known error shows a bool as an int and an int beyond i64 as a float.
+    numeric_bounds: list[tuple[str, str, Any, list[Any]]] = [
+        ("int", "gt", "1", [1, 2]), ("int", "ge", " 2_0 ", [19, 20]), ("int", "lt", "x", []),
+        ("int", "gt", 1e30, []), ("int", "gt", 1e10, [10**10, 10**10 + 1]),
+        ("int", "le", 9.3e18, []), ("int", "gt", 1.0, [1, 2]), ("int", "multiple_of", "3", [6, 7]),
+        ("float", "gt", 10**400, []), ("float", "lt", -(10**400), []), ("float", "ge", True, [0.5, 1.0]),
+        ("Any", "multiple_of", 2.0, [10**400, 4, 3]), ("Any", "multiple_of", 10**400, [2.5, 4]),
+        ("Any", "gt", 9007199254740992.0, [9007199254740993, 9007199254740992]),
+        ("Any", "gt", True, [0, 2]), ("Any", "gt", 2**63, [0, 2**64]), ("Any", "gt", 10**400, [5]),
+        ("Any", "lt", -(2**64), [0]), ("Any", "multiple_of", 2**64, [3]),
+    ]  # fmt: skip
+    for bound_type, bound_key, bound_value, bound_inputs in numeric_bounds:
+        constraint_matrix.call(
+            f"{bound_type} {bound_key}={bound_value!r}",
+            bound_type,
+            bound_key,
+            encode(bound_value),
+            encode(bound_inputs),
+        )
     constraint_matrix.call("str pattern='('", "str", "pattern", "(", encode([]))
     for constrained_type in ("int", "float", "Any"):
         constraint_matrix.call(

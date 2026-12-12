@@ -288,6 +288,40 @@ impl ErrorKind {
         }
     }
 
+    /// `PydanticKnownError(type_name, {key: bound})` of a validator of `_validators.py`:
+    /// the context's `Number` is the bound as an `i64` (a bool as 0 or 1), else as an `f64`
+    /// (an int beyond `i64` shown with Rust's `{}`), else a str; `ctx` keeps the bound.
+    ///
+    /// # Errors
+    ///
+    /// `TypeError` for a bound that is none of these (an int too large for a float).
+    pub fn known_number(type_name: &str, key: &str, bound: Value) -> Result<Self, PyErrorValue> {
+        let shown = match &bound {
+            Value::Bool(b) => Some(i64::from(*b).to_string()),
+            Value::Int(int) if int.as_i64().is_none() => match int.to_f64() {
+                Some(float) if float.is_finite() => Some(format!("{float}")),
+                _ => {
+                    return Err(PyErrorValue {
+                        class: "TypeError".into(),
+                        message: format!("'{key}' context value must be a Number"),
+                    });
+                }
+            },
+            Value::Int(_) | Value::Float(_) | Value::Str(_) => None,
+            _ => {
+                return Err(PyErrorValue {
+                    class: "TypeError".into(),
+                    message: format!("'{key}' context value must be a Number"),
+                });
+            }
+        };
+        let mut kind = Self::new(type_name, vec![(key, bound)]);
+        if let Some(text) = shown {
+            kind.hidden.push((key.to_owned(), text));
+        }
+        Ok(kind)
+    }
+
     /// Returns an error of a known type without context.
     #[must_use]
     pub fn simple(type_name: &str) -> Self {
