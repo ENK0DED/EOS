@@ -1,0 +1,2935 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/control/ppbc_power_profile_status/validate",
+ "function": "parity.emplanmodels:validate",
+ "description": "PPBCPowerProfileStatus of core/emplan.py: the minimal and the full input in every kind and both processes, then each field replaced by valid and invalid values of its type, an extra key, inputs that are no dict, and inputs of the model's own.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "minimal UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "sequence_container_status": ["list"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[])",
+     "fields_set": ["sequence_container_status"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": ["list"]
+      },
+      ["sequence_container_status"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "sequence_container_status": ["list"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[])",
+     "fields_set": ["sequence_container_status"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": ["list"]
+      },
+      ["sequence_container_status"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"sequence_container_status\": []}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[])",
+     "fields_set": ["sequence_container_status"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": ["list"]
+      },
+      ["sequence_container_status"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"sequence_container_status\": []}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[])",
+     "fields_set": ["sequence_container_status"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": ["list"]
+      },
+      ["sequence_container_status"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "sequence_container_status": ["list"]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[])",
+     "fields_set": ["sequence_container_status"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": ["list"]
+      },
+      ["sequence_container_status"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "sequence_container_status": ["list"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[])",
+     "fields_set": ["sequence_container_status"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": ["list"]
+      },
+      ["sequence_container_status"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "sequence_container_status": ["list"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[])",
+     "fields_set": ["sequence_container_status"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": ["list"]
+      },
+      ["sequence_container_status"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"sequence_container_status\": []}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[])",
+     "fields_set": ["sequence_container_status"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": ["list"]
+      },
+      ["sequence_container_status"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"sequence_container_status\": []}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[])",
+     "fields_set": ["sequence_container_status"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": ["list"]
+      },
+      ["sequence_container_status"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "sequence_container_status": ["list"]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[])",
+     "fields_set": ["sequence_container_status"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": ["list"]
+      },
+      ["sequence_container_status"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": []}"
+    }
+   }
+  },
+  {
+   "label": "full UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "sequence_container_status", 0, "status"],
+       "msg": "Input should be an instance of PPBCPowerSequenceStatus",
+       "input": "EXECUTING",
+       "ctx": {
+        "class": "PPBCPowerSequenceStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\nsequence_container_status.0.status\n  Input should be an instance of PPBCPowerSequenceStatus [type=is_instance_of, input_value='EXECUTING', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"sequence_container_status\",0,\"status\"],\"msg\":\"Input should be an instance of PPBCPowerSequenceStatus\",\"input\":\"EXECUTING\",\"ctx\":{\"class\":\"PPBCPowerSequenceStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"PT12M30S\", \"status\": \"EXECUTING\"}]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"PT12M30S\", \"status\": \"EXECUTING\"}]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "sequence_container_status", 0, "status"],
+       "msg": "Input should be an instance of PPBCPowerSequenceStatus",
+       "input": "EXECUTING",
+       "ctx": {
+        "class": "PPBCPowerSequenceStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\nsequence_container_status.0.status\n  Input should be an instance of PPBCPowerSequenceStatus [type=is_instance_of, input_value='EXECUTING', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"sequence_container_status\",0,\"status\"],\"msg\":\"Input should be an instance of PPBCPowerSequenceStatus\",\"input\":\"EXECUTING\",\"ctx\":{\"class\":\"PPBCPowerSequenceStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"PT12M30S\", \"status\": \"EXECUTING\"}]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"PT12M30S\", \"status\": \"EXECUTING\"}]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "type missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "type None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ],
+     "type": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'PPBCPowerProfileStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'PPBCPowerProfileStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\ntype\n  Input should be 'PPBCPowerProfileStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'PPBCPowerProfileStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'PPBCPowerProfileStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ],
+     "type": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'PPBCPowerProfileStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'PPBCPowerProfileStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "sequence_container_status", 0, "status"],
+       "msg": "Input should be an instance of PPBCPowerSequenceStatus",
+       "input": "EXECUTING",
+       "ctx": {
+        "class": "PPBCPowerSequenceStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PPBCPowerProfileStatus\ntype\n  Input should be 'PPBCPowerProfileStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error\nsequence_container_status.0.status\n  Input should be an instance of PPBCPowerSequenceStatus [type=is_instance_of, input_value='EXECUTING', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'PPBCPowerProfileStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'PPBCPowerProfileStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"is_instance_of\",\"loc\":[\"sequence_container_status\",0,\"status\"],\"msg\":\"Input should be an instance of PPBCPowerSequenceStatus\",\"input\":\"EXECUTING\",\"ctx\":{\"class\":\"PPBCPowerSequenceStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "type None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"PT12M30S\", \"status\": \"EXECUTING\"}], \"type\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'PPBCPowerProfileStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'PPBCPowerProfileStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\ntype\n  Input should be 'PPBCPowerProfileStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'PPBCPowerProfileStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'PPBCPowerProfileStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"PT12M30S\", \"status\": \"EXECUTING\"}], \"type\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'PPBCPowerProfileStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'PPBCPowerProfileStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\ntype\n  Input should be 'PPBCPowerProfileStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'PPBCPowerProfileStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'PPBCPowerProfileStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type own tag UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ],
+     "type": "PPBCPowerProfileStatus"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "type other tag UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ],
+     "type": "Other"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'PPBCPowerProfileStatus'",
+       "input": "Other",
+       "ctx": {
+        "expected": "'PPBCPowerProfileStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\ntype\n  Input should be 'PPBCPowerProfileStatus' [type=literal_error, input_value='Other', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'PPBCPowerProfileStatus'\",\"input\":\"Other\",\"ctx\":{\"expected\":\"'PPBCPowerProfileStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ],
+     "type": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'PPBCPowerProfileStatus'",
+       "input": 1,
+       "ctx": {
+        "expected": "'PPBCPowerProfileStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\ntype\n  Input should be 'PPBCPowerProfileStatus' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'PPBCPowerProfileStatus'\",\"input\":1,\"ctx\":{\"expected\":\"'PPBCPowerProfileStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ],
+     "type": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'PPBCPowerProfileStatus'",
+       "input": 1,
+       "ctx": {
+        "expected": "'PPBCPowerProfileStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "sequence_container_status", 0, "status"],
+       "msg": "Input should be an instance of PPBCPowerSequenceStatus",
+       "input": "EXECUTING",
+       "ctx": {
+        "class": "PPBCPowerSequenceStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PPBCPowerProfileStatus\ntype\n  Input should be 'PPBCPowerProfileStatus' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error\nsequence_container_status.0.status\n  Input should be an instance of PPBCPowerSequenceStatus [type=is_instance_of, input_value='EXECUTING', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'PPBCPowerProfileStatus'\",\"input\":1,\"ctx\":{\"expected\":\"'PPBCPowerProfileStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"is_instance_of\",\"loc\":[\"sequence_container_status\",0,\"status\"],\"msg\":\"Input should be an instance of PPBCPowerSequenceStatus\",\"input\":\"EXECUTING\",\"ctx\":{\"class\":\"PPBCPowerSequenceStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "type int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"PT12M30S\", \"status\": \"EXECUTING\"}], \"type\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'PPBCPowerProfileStatus'",
+       "input": 1,
+       "ctx": {
+        "expected": "'PPBCPowerProfileStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\ntype\n  Input should be 'PPBCPowerProfileStatus' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'PPBCPowerProfileStatus'\",\"input\":1,\"ctx\":{\"expected\":\"'PPBCPowerProfileStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"PT12M30S\", \"status\": \"EXECUTING\"}], \"type\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'PPBCPowerProfileStatus'",
+       "input": 1,
+       "ctx": {
+        "expected": "'PPBCPowerProfileStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\ntype\n  Input should be 'PPBCPowerProfileStatus' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'PPBCPowerProfileStatus'\",\"input\":1,\"ctx\":{\"expected\":\"'PPBCPowerProfileStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "sequence_container_status missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "sequence_container_status"],
+       "msg": "Field required",
+       "input": {
+        "type": "PPBCPowerProfileStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\nsequence_container_status\n  Field required [type=missing, input_value={'type': 'PPBCPowerProfileStatus'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"sequence_container_status\"],\"msg\":\"Field required\",\"input\":{\"type\":\"PPBCPowerProfileStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "sequence_container_status None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "sequence_container_status"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\nsequence_container_status\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"sequence_container_status\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "sequence_container_status None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "sequence_container_status"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\nsequence_container_status\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"sequence_container_status\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "sequence_container_status None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "sequence_container_status"],
+       "msg": "Input should be a valid array",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\nsequence_container_status\n  Input should be a valid array [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"sequence_container_status\"],\"msg\":\"Input should be a valid array\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "sequence_container_status None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "sequence_container_status"],
+       "msg": "Input should be a valid array",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\nsequence_container_status\n  Input should be a valid array [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"sequence_container_status\"],\"msg\":\"Input should be a valid array\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "sequence_container_status empty UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": ["list"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": ["list"]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": ["list"]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": []}"
+    }
+   }
+  },
+  {
+   "label": "sequence_container_status not a list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "sequence_container_status"],
+       "msg": "Input should be a valid list",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\nsequence_container_status\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"sequence_container_status\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "sequence_container_status bad item UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": ["list", 5]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "sequence_container_status", 0],
+       "msg": "Input should be a valid dictionary or instance of PPBCPowerSequenceContainerStatus",
+       "input": 5,
+       "ctx": {
+        "class_name": "PPBCPowerSequenceContainerStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\nsequence_container_status.0\n  Input should be a valid dictionary or instance of PPBCPowerSequenceContainerStatus [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"sequence_container_status\",0],\"msg\":\"Input should be a valid dictionary or instance of PPBCPowerSequenceContainerStatus\",\"input\":5,\"ctx\":{\"class_name\":\"PPBCPowerSequenceContainerStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "sequence_container_status tuple UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": [
+      "tuple",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "sequence_container_status twice UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      },
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING'), PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ],
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       },
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       },
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"},{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}, {\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "sequence_container_status item instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": [
+      "list",
+      [
+       "model",
+       "PPBCPowerSequenceContainerStatus",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       },
+       ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+       null
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ],
+     "unknown": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"PT12M30S\", \"status\": \"EXECUTING\"}], \"unknown\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "sequence_container_status"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\nsequence_container_status\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"sequence_container_status\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "all None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": {
+     "type": null,
+     "sequence_container_status": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'PPBCPowerProfileStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'PPBCPowerProfileStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      },
+      {
+       "type": "list_type",
+       "loc": ["tuple", "sequence_container_status"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "2 validation errors for PPBCPowerProfileStatus\ntype\n  Input should be 'PPBCPowerProfileStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error\nsequence_container_status\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'PPBCPowerProfileStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'PPBCPowerProfileStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"list_type\",\"loc\":[\"sequence_container_status\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PPBCPowerProfileStatus",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "PPBCPowerProfileStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\n  Input should be a valid dictionary or instance of PPBCPowerProfileStatus [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PPBCPowerProfileStatus\",\"input\":[1],\"ctx\":{\"class_name\":\"PPBCPowerProfileStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "[1]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "PPBCPowerProfileStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"PPBCPowerProfileStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PPBCPowerProfileStatus",
+       "input": "x",
+       "ctx": {
+        "class_name": "PPBCPowerProfileStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\n  Input should be a valid dictionary or instance of PPBCPowerProfileStatus [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PPBCPowerProfileStatus\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PPBCPowerProfileStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "PPBCPowerProfileStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PPBCPowerProfileStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PPBCPowerProfileStatus",
+       "input": null,
+       "ctx": {
+        "class_name": "PPBCPowerProfileStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\n  Input should be a valid dictionary or instance of PPBCPowerProfileStatus [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PPBCPowerProfileStatus\",\"input\":null,\"ctx\":{\"class_name\":\"PPBCPowerProfileStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "null",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "PPBCPowerProfileStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"PPBCPowerProfileStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": 5,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PPBCPowerProfileStatus",
+       "input": 5,
+       "ctx": {
+        "class_name": "PPBCPowerProfileStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\n  Input should be a valid dictionary or instance of PPBCPowerProfileStatus [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PPBCPowerProfileStatus\",\"input\":5,\"ctx\":{\"class_name\":\"PPBCPowerProfileStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": "5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerProfileStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": 5,
+       "ctx": {
+        "class_name": "PPBCPowerProfileStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerProfileStatus\n  Input should be an object [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":5,\"ctx\":{\"class_name\":\"PPBCPowerProfileStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": [
+     "model",
+     "PPBCPowerProfileStatus",
+     {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       [
+        "model",
+        "PPBCPowerSequenceContainerStatus",
+        {
+         "power_profile_id": "dishwasher",
+         "sequence_container_id": "wash",
+         "selected_sequence_id": "seq-eco",
+         "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+         "status": "EXECUTING"
+        },
+        ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+        null
+       ]
+      ]
+     },
+     ["sequence_container_status", "type"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  },
+  {
+   "label": "instance UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerProfileStatus",
+    "data": [
+     "model",
+     "PPBCPowerProfileStatus",
+     {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       [
+        "model",
+        "PPBCPowerSequenceContainerStatus",
+        {
+         "power_profile_id": "dishwasher",
+         "sequence_container_id": "wash",
+         "selected_sequence_id": "seq-eco",
+         "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+         "status": "EXECUTING"
+        },
+        ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+        null
+       ]
+      ]
+     },
+     ["sequence_container_status", "type"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')])",
+     "fields_set": ["sequence_container_status", "type"],
+     "value": [
+      "model",
+      "PPBCPowerProfileStatus",
+      {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        [
+         "model",
+         "PPBCPowerSequenceContainerStatus",
+         {
+          "power_profile_id": "dishwasher",
+          "sequence_container_id": "wash",
+          "selected_sequence_id": "seq-eco",
+          "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+          "status": "EXECUTING"
+         },
+         ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+         null
+        ]
+       ]
+      },
+      ["sequence_container_status", "type"],
+      null
+     ],
+     "dump": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "type": "PPBCPowerProfileStatus",
+      "sequence_container_status": [
+       "list",
+       {
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "selected_sequence_id": "seq-eco",
+        "progress": "PT12M30S",
+        "status": "EXECUTING"
+       }
+      ]
+     },
+     "dump_json": "{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}",
+     "eos_dump_json": "{\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}"
+    }
+   }
+  }
+ ]
+}

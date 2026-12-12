@@ -4,23 +4,12 @@
 
 use eos_coremodel::pydantic::pydantic_base_model;
 use eos_pydantic::schema::{Config, Extra, Field, Type};
-use eos_pydantic::value::Value;
 
 use super::enums::{
     commodity, commodity_quantity, control_type, currency, instruction_status,
     reception_status_values, role_type,
 };
-use super::{date_time, described, duration, literal, model_class};
-
-/// `Field(..., json_schema_extra={"description": text})`.
-fn required(text: &str) -> Field {
-    described(Field::required(), text)
-}
-
-/// `Field(None, json_schema_extra={"description": text})`.
-fn none(text: &str) -> Field {
-    described(Field::default(Value::None), text)
-}
+use super::{date_time, duration, literal, model_class, none, required};
 
 const QUANTITY: &str = "The power quantity the value refers to.";
 

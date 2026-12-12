@@ -9,10 +9,20 @@
 //!
 //! - [`enums`]: the ten `StrEnum` classes.
 //! - [`values`]: the S2 basic values, `ResourceManagerDetails` and the power forecast.
+//! - [`instruction`]: `BaseInstruction`, the abstract base of the instructions, and
+//!   `duration()`.
+//! - [`pebc`], [`ppbc`], [`ombc`], [`frbc`], [`ddbc`]: the classes of the five control
+//!   types of S2.
 //! - [`ids`]: the random source of the instruction ids (`uuid.uuid4()`), an input.
 
+pub mod ddbc;
 pub mod enums;
+pub mod frbc;
 pub mod ids;
+pub mod instruction;
+pub mod ombc;
+pub mod pebc;
+pub mod ppbc;
 pub mod values;
 
 use std::sync::Arc;
@@ -28,6 +38,16 @@ pub const MODULE: &str = "akkudoktoreos.core.emplan";
 /// `json_schema_extra={"description": text}`, the form every field of the module uses.
 pub(crate) fn described(field: Field, text: &str) -> Field {
     field.json_schema_extra(schema_extra(vec![("description", Value::from(text))]))
+}
+
+/// `Field(..., json_schema_extra={"description": text})`.
+pub(crate) fn required(text: &str) -> Field {
+    described(Field::required(), text)
+}
+
+/// `Field(None, json_schema_extra={"description": text})`.
+pub(crate) fn none(text: &str) -> Field {
+    described(Field::default(Value::None), text)
 }
 
 /// A `json_schema_extra` dict of the given entries.

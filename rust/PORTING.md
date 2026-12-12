@@ -7979,17 +7979,19 @@ Requests for eos-pydantic:
 ## The energy management plan (`eos-emplan`)
 
 `akkudoktoreos/core/emplan.py`, module `eos_emplan::emplan` (one submodule per part:
-`enums`, `ids`, `values`). Built on `eos-coremodel` (`PydanticBaseModel`, its dumps, the
+`enums`, `values`, `instruction`, `pebc`, `ppbc`, `ombc`, `frbc`, `ddbc`, `ids`). Built on `eos-coremodel` (`PydanticBaseModel`, its dumps, the
 hints of the descriptions), `eos-pydantic` (validation), `eos-pydantic-time` (the
 `pendulum_dt.DateTime` and `pendulum_dt.Duration` fields) and `eos-time` (clock and zones
 of a call).
 
-Ported so far: the ten enums and the fourteen leaf value models (`PowerValue` to
-`PowerForecast`, everything above `BaseInstruction`).
+Ported so far: the ten enums, the fourteen leaf value models (`PowerValue` to
+`PowerForecast`), `BaseInstruction` and the 48 classes of the five control types (PEBC,
+PPBC, OMBC, FRBC, DDBC) with `duration()`.
 
-Recorded by `parity/targets/emplanleaf.py` (golden `parity/golden/emplan/leaf`, 17 cases,
-1,996 calls) with the helpers of `parity/emplanmodels.py`; replayed by
-`crates/eos-emplan/tests/golden_leaf.rs`. Values cross in the form of
+Recorded with the helpers of `parity/emplanmodels.py` by `parity/targets/emplanleaf.py`
+(golden `parity/golden/emplan/leaf`, 17 cases, 1,996 calls; replayed by
+`crates/eos-emplan/tests/golden_leaf.rs`) and `parity/targets/emplancontrol.py`
+(`emplan/control`, 53 cases, 6,445 calls; `tests/golden_control.rs`). Values cross in the form of
 `parity/pydantictimecodec.py`, decoded and encoded by `eos-pydantic-time/tests/common`.
 Every call runs in its own context: a frozen clock, a local zone (UTC or
 Europe/Berlin), the bundled zone data, and the counted UUIDs below. No case uses a
@@ -8005,7 +8007,11 @@ ten option sets of `model_dump` (python and `mode="json"`), `model_dump_json`, a
 `PydanticBaseModel` overrides with and without computed fields. `describe`: every field
 (`FieldInfo` attributes, annotation, metadata, discriminator), the computed fields, the
 config, the validators and the abstract methods of each model. `enum_members`: name and
-value of every member in order.
+value of every member in order. For the instruction classes in addition the inputs of
+`accept_resource_id` (`input resource_id ...`, `input id ...`, inputs that are no dict);
+`base_instruction/validate` (the abstract class), `instruction/duration`,
+`instruction/validate_input_after` (the dict of the caller) and `instruction/real_uuid`
+(the system `uuid4`, by its shape). The dump case of `control` dumps the full inputs only.
 
 ### Rules, each with the case that proves it
 
@@ -8034,16 +8040,48 @@ value of every member in order.
   validator returned (`resource_manager_details/validate` "instance UTC python").
 - The descriptions are the `description` keys of `json_schema_extra`, the computed field
   descriptions their docstrings (`describe`).
+- Subclasses (`OMBCSystemDescription` of `OMBCSystemDefinition`, the `...Description`
+  classes of FRBC and DDBC, every instruction class of `BaseInstruction`): pydantic puts
+  the fields of the base class first; the port builds the subclass with the base's fields
+  in that order (`instruction::instruction_model` for the instructions) (`describe`).
+- Bounds keep the type the reference writes: `ge=0.0, le=1.0` of OMBC (`Ge(ge=0.0)`),
+  `ge=0, le=1` of FRBC and DDBC (`Ge(ge=0)`) (`describe` "OMBCStatus", "FRBCInstruction").
+- `accept_resource_id` (before): an input that is no dict raises what `values.pop(
+  "resource_id", None)` raises: `TypeError` for a list ("pop expected at most 1 argument, got
+  2") and a set, `AttributeError` "'<type>' object has no attribute 'pop'" otherwise
+  (`ombc_instruction/validate` "not a dict list UTC python", "input set UTC python",
+  "input other model UTC python"); an instance of the class itself skips it ("instance UTC
+  python"). A true `resource_id` (by Python's truth: `0`, `""`, `None` are false) makes the
+  id `f"{resource_id}@{uuid4()}"` with `str()` of the value unless `id` is true ("input int
+  resource_id", "input list resource_id", "input zero resource_id", "input resource_id and
+  empty id"); `id=5` beside it stays and fails as `string_type` ("input resource_id and
+  int id").
+- `resource_id` (computed) is the part of `id` before the last `@`, `""` without `id`
+  ("input id with two at", "input id without at"); it is in the dumps and the `repr`.
+- `BaseInstruction` is abstract: a valid input in every kind raises `TypeError: Can't
+  instantiate abstract class BaseInstruction without an implementation for abstract method
+  'duration'` after the validation; an invalid one gives the `ValidationError`, a list the
+  `TypeError` of `accept_resource_id` (`base_instruction/validate`).
+  `instruction::refuse_abstract` gives that result for a validation of the class.
+- `duration()`: `None` except for `PEBCInstruction`, which sums each envelope from
+  `Duration(seconds=0)` through `Duration.__add__` (`total_seconds()` of both, so years are
+  365 and months 30 days and the sum has neither) and returns the longest, the first of
+  equal ones (`instruction/duration` "months and years", "fractions", "negative element",
+  "weeks").
+- `FRBCInstruction._reject_bool_threshold` (before) refuses a bool as `value_error` in
+  python and JSON; `ge=0` and `allow_inf_nan=False` follow (`frbc_instruction/validate`
+  "input threshold true UTC json", "peak_shaving_threshold_w nan UTC python").
 
 ### Factories
 
 - `_uuid` of every `PydanticBaseModel` keeps its system randomness (`eos-coremodel`); it
   is in no outcome.
-- `uuid4()` of `core/emplan.py` (the instruction ids, from `BaseInstruction` on) is
+- `uuid4()` of `core/emplan.py` (the instruction ids of `accept_resource_id`) is
   `emplan::ids::uuid4`: the source set by `with_uuid_source` on the thread, else the
   system `uuid4` of `eos-coremodel`. The recorder replaces `emplan.uuid` with a counter
   (`00000000-0000-4000-8000-{n:012x}` from 1, reset per call, `counted_uuids`); the replay
-  runs every call in `with_counted_uuids`. No leaf model calls it.
+  runs every call in `with_counted_uuids`. `instruction/real_uuid` runs without it and
+  compares the shape of the id.
 - `to_datetime()` and the clock come from the `eos-time` context of the call.
 
 ### Left out, and what other crates need
@@ -8056,6 +8094,28 @@ value of every member in order.
   `from` as used, pydantic-core reports it as `extra_forbidden`. The seven JSON calls
   that give both keys are skipped (`BOTH_KEYS_JSON` in `tests/golden_leaf.rs`).
   `// WAITING: eos-pydantic`.
+- **Strict JSON after a before model validator.** pydantic-core validates what
+  `accept_resource_id` returns with the rules of the JSON input; `eos-pydantic` with those
+  of Python input, so in strict mode the enum `commodity_quantity` of `PEBCInstruction`
+  wants a member (`is_instance_of`). The 16 strict JSON calls of
+  `pebc_instruction/validate` are skipped (`STRICT_JSON_AFTER_BEFORE`); the other
+  instruction classes have no enum below them. `// WAITING: eos-pydantic`.
+- **A subclass instance where the base class is declared.** pydantic returns an
+  `OMBCSystemDescription` given to `OMBCSystemDefinition` as it is (also the FRBC and DDBC
+  pairs); `eos-pydantic` has no inheritance and refuses it. Four calls skipped
+  (`SUBCLASS_INSTANCE`). `// WAITING: eos-pydantic`.
+- **`AllowInfNan` in `FieldInfo.metadata`.** `eos-pydantic` writes
+  `_PydanticGeneralMetadata(allow_inf_nan=False)` where pydantic writes
+  `AllowInfNan(allow_inf_nan=False)`; pinned for `FRBCInstruction.peak_shaving_threshold_w`
+  (`DIFFERENCES`). `// WAITING: eos-pydantic`.
+- **`Duration + Duration`.** `eos-time` has no `Duration.__add__`; `instruction::
+  add_durations` builds the sum of pendulum from `total_seconds()` and `Duration::new`.
+  `// WAITING: eos-time`.
+- **The dict of the caller.** Python's `accept_resource_id` pops `resource_id` from the
+  dict given to `model_validate` and writes `id` into it; the port validates a copy and
+  leaves the input as it was. `instruction/validate_input_after` compares the input after
+  the call where Python left it unchanged and skips it where Python changed it. No caller
+  in EOS reads the dict afterwards (`optimization/solution.py` passes keywords).
 
 ### Deliberate changes and the case that failed
 
@@ -8067,3 +8127,13 @@ value of every member in order.
 | `PowerMeasurement.type` default `PowerMeasurements` | `power_measurement/validate`, `describe`, `dump` |
 | `Currency.EUR` with the value `Eur` | `enum_members`, `resource_manager_details/validate`, `dump` |
 | A description without its full stop | `describe` |
+| `accept_resource_id` replaces a given `id` | the validate cases of the 7 instruction classes, `validate_input_after` |
+| The id as `{resource_id}-{uuid}` | the 7 instruction validate cases, `real_uuid`, `validate_input_after` |
+| `resource_id` up to the first `@` | the 7 instruction validate cases, `real_uuid` |
+| `int` 0 counted as true | the 7 instruction validate cases |
+| Another message of `set.pop` | the 7 instruction validate cases |
+| The sum of durations as `pendulum.Duration` | `instruction/duration` |
+| `FRBCInstruction` takes bools | `frbc_instruction/validate` |
+| `BaseInstruction` not refused | `base_instruction/validate` |
+| `OMBCStatus` with `ge=0` instead of `ge=0.0` | `describe` |
+| `PEBCInstruction.duration()` keeps the last of equal envelopes | none: equal sums are the same value, no case can tell them apart |

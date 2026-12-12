@@ -1,0 +1,239 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/control/base_instruction/validate",
+ "function": "parity.emplanmodels:validate",
+ "description": "BaseInstruction of core/emplan.py, an abstract class: a valid input in every kind raises the TypeError of ABC after the validation, an invalid one the ValidationError, an input that is no dict the error of accept_resource_id.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "valid python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "resource_id": "battery1"
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Can't instantiate abstract class BaseInstruction without an implementation for abstract method 'duration'"
+   }
+  },
+  {
+   "label": "valid strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "resource_id": "battery1"
+    },
+    "kind": "strict"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Can't instantiate abstract class BaseInstruction without an implementation for abstract method 'duration'"
+   }
+  },
+  {
+   "label": "valid init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "resource_id": "battery1"
+    },
+    "kind": "init"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Can't instantiate abstract class BaseInstruction without an implementation for abstract method 'duration'"
+   }
+  },
+  {
+   "label": "valid json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": "{\"execution_time\": \"2024-10-27T00:00:00+02:00\"}",
+    "kind": "json"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Can't instantiate abstract class BaseInstruction without an implementation for abstract method 'duration'"
+   }
+  },
+  {
+   "label": "valid json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": "{\"execution_time\": \"2024-10-27T00:00:00+02:00\"}",
+    "kind": "json_strict"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Can't instantiate abstract class BaseInstruction without an implementation for abstract method 'duration'"
+   }
+  },
+  {
+   "label": "invalid python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": {
+     "execution_time": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "BaseInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "execution_time"],
+       "msg": "Value error, Unable to parse string [x]",
+       "input": "x",
+       "ctx": {
+        "error": ["exception", "ParserError", "Unable to parse string [x]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for BaseInstruction\nexecution_time\n  Value error, Unable to parse string [x] [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"execution_time\"],\"msg\":\"Value error, Unable to parse string [x]\",\"input\":\"x\",\"ctx\":{\"error\":\"Unable to parse string [x]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "invalid json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": "{\"abnormal_condition\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "BaseInstruction",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "execution_time"],
+       "msg": "Field required",
+       "input": {
+        "abnormal_condition": "x"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "bool_parsing",
+       "loc": ["tuple", "abnormal_condition"],
+       "msg": "Input should be a valid boolean, unable to interpret input",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/bool_parsing"
+      }
+     ],
+     "str": "2 validation errors for BaseInstruction\nexecution_time\n  Field required [type=missing, input_value={'abnormal_condition': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nabnormal_condition\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"execution_time\"],\"msg\":\"Field required\",\"input\":{\"abnormal_condition\":\"x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"bool_parsing\",\"loc\":[\"abnormal_condition\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "list python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "pop expected at most 1 argument, got 2"
+   }
+  },
+  {
+   "label": "str json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'str' object has no attribute 'pop'"
+   }
+  }
+ ]
+}

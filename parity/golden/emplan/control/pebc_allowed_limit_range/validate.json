@@ -1,0 +1,4526 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/control/pebc_allowed_limit_range/validate",
+ "function": "parity.emplanmodels:validate",
+ "description": "PEBCAllowedLimitRange of core/emplan.py: the minimal and the full input in every kind and both processes, then each field replaced by valid and invalid values of its type, an extra key, inputs that are no dict, and inputs of the model's own.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "minimal UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=False)",
+     "fields_set": ["commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": false
+      },
+      ["commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":false}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": false}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be an instance of PEBCPowerEnvelopeLimitType",
+       "input": "UPPER_LIMIT",
+       "ctx": {
+        "class": "PEBCPowerEnvelopeLimitType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nlimit_type\n  Input should be an instance of PEBCPowerEnvelopeLimitType [type=is_instance_of, input_value='UPPER_LIMIT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be an instance of PEBCPowerEnvelopeLimitType\",\"input\":\"UPPER_LIMIT\",\"ctx\":{\"class\":\"PEBCPowerEnvelopeLimitType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=False)",
+     "fields_set": ["commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": false
+      },
+      ["commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":false}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": false}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=False)",
+     "fields_set": ["commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": false
+      },
+      ["commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":false}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": false}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     }
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=False)",
+     "fields_set": ["commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": false
+      },
+      ["commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":false}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": false}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=False)",
+     "fields_set": ["commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": false
+      },
+      ["commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":false}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": false}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be an instance of PEBCPowerEnvelopeLimitType",
+       "input": "UPPER_LIMIT",
+       "ctx": {
+        "class": "PEBCPowerEnvelopeLimitType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nlimit_type\n  Input should be an instance of PEBCPowerEnvelopeLimitType [type=is_instance_of, input_value='UPPER_LIMIT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be an instance of PEBCPowerEnvelopeLimitType\",\"input\":\"UPPER_LIMIT\",\"ctx\":{\"class\":\"PEBCPowerEnvelopeLimitType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=False)",
+     "fields_set": ["commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": false
+      },
+      ["commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":false}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": false}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=False)",
+     "fields_set": ["commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": false
+      },
+      ["commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":false}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": false}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     }
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=False)",
+     "fields_set": ["commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": false
+      },
+      ["commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":false}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": false}"
+    }
+   }
+  },
+  {
+   "label": "full UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "full UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be an instance of PEBCPowerEnvelopeLimitType",
+       "input": "UPPER_LIMIT",
+       "ctx": {
+        "class": "PEBCPowerEnvelopeLimitType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nlimit_type\n  Input should be an instance of PEBCPowerEnvelopeLimitType [type=is_instance_of, input_value='UPPER_LIMIT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be an instance of PEBCPowerEnvelopeLimitType\",\"input\":\"UPPER_LIMIT\",\"ctx\":{\"class\":\"PEBCPowerEnvelopeLimitType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "full UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be an instance of PEBCPowerEnvelopeLimitType",
+       "input": "UPPER_LIMIT",
+       "ctx": {
+        "class": "PEBCPowerEnvelopeLimitType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nlimit_type\n  Input should be an instance of PEBCPowerEnvelopeLimitType [type=is_instance_of, input_value='UPPER_LIMIT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be an instance of PEBCPowerEnvelopeLimitType\",\"input\":\"UPPER_LIMIT\",\"ctx\":{\"class\":\"PEBCPowerEnvelopeLimitType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Field required",
+       "input": {
+        "limit_type": "UPPER_LIMIT",
+        "range_boundary": {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        "abnormal_condition_only": true
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\ncommodity_quantity\n  Field required [type=missing, input_value={'limit_type': 'UPPER_LIM...l_condition_only': True}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Field required\",\"input\":{\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "commodity_quantity": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "commodity_quantity": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": null,
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be an instance of PEBCPowerEnvelopeLimitType",
+       "input": "UPPER_LIMIT",
+       "ctx": {
+        "class": "PEBCPowerEnvelopeLimitType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nlimit_type\n  Input should be an instance of PEBCPowerEnvelopeLimitType [type=is_instance_of, input_value='UPPER_LIMIT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":null,\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be an instance of PEBCPowerEnvelopeLimitType\",\"input\":\"UPPER_LIMIT\",\"ctx\":{\"class\":\"PEBCPowerEnvelopeLimitType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true, \"commodity_quantity\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true, \"commodity_quantity\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity member UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "commodity_quantity": ["enum", "CommodityQuantity", "CURRENCY"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='CURRENCY', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "CURRENCY",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "CURRENCY",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "CURRENCY",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"CURRENCY\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"CURRENCY\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "commodity_quantity": "CURRENCY"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='CURRENCY', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "CURRENCY",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "CURRENCY",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "CURRENCY",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"CURRENCY\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"CURRENCY\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "commodity_quantity": "CURRENCY"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "CURRENCY",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be an instance of PEBCPowerEnvelopeLimitType",
+       "input": "UPPER_LIMIT",
+       "ctx": {
+        "class": "PEBCPowerEnvelopeLimitType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='CURRENCY', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nlimit_type\n  Input should be an instance of PEBCPowerEnvelopeLimitType [type=is_instance_of, input_value='UPPER_LIMIT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"CURRENCY\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be an instance of PEBCPowerEnvelopeLimitType\",\"input\":\"UPPER_LIMIT\",\"ctx\":{\"class\":\"PEBCPowerEnvelopeLimitType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true, \"commodity_quantity\": \"CURRENCY\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='CURRENCY', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "CURRENCY",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "CURRENCY",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "CURRENCY",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"CURRENCY\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"CURRENCY\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true, \"commodity_quantity\": \"CURRENCY\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='CURRENCY', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "CURRENCY",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "CURRENCY",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "CURRENCY",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"CURRENCY\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"CURRENCY\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity lower UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "commodity_quantity": "currency"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": "currency",
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value='currency', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":\"currency\",\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity bad UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "commodity_quantity": "BAD"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": "BAD",
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value='BAD', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":\"BAD\",\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "commodity_quantity": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":1,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "commodity_quantity": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": 1,
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be an instance of PEBCPowerEnvelopeLimitType",
+       "input": "UPPER_LIMIT",
+       "ctx": {
+        "class": "PEBCPowerEnvelopeLimitType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nlimit_type\n  Input should be an instance of PEBCPowerEnvelopeLimitType [type=is_instance_of, input_value='UPPER_LIMIT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":1,\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be an instance of PEBCPowerEnvelopeLimitType\",\"input\":\"UPPER_LIMIT\",\"ctx\":{\"class\":\"PEBCPowerEnvelopeLimitType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true, \"commodity_quantity\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":1,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true, \"commodity_quantity\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":1,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "limit_type missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Field required",
+       "input": {
+        "commodity_quantity": "ELECTRIC.POWER.L1",
+        "range_boundary": {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        "abnormal_condition_only": true
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nlimit_type\n  Field required [type=missing, input_value={'commodity_quantity': 'E...l_condition_only': True}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"limit_type\"],\"msg\":\"Field required\",\"input\":{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "limit_type None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "limit_type": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'",
+       "input": null,
+       "ctx": {
+        "expected": "'UPPER_LIMIT' or 'LOWER_LIMIT'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nlimit_type\n  Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'\",\"input\":null,\"ctx\":{\"expected\":\"'UPPER_LIMIT' or 'LOWER_LIMIT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "limit_type None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "limit_type": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be an instance of PEBCPowerEnvelopeLimitType",
+       "input": null,
+       "ctx": {
+        "class": "PEBCPowerEnvelopeLimitType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nlimit_type\n  Input should be an instance of PEBCPowerEnvelopeLimitType [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be an instance of PEBCPowerEnvelopeLimitType\",\"input\":null,\"ctx\":{\"class\":\"PEBCPowerEnvelopeLimitType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "limit_type None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true, \"limit_type\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'",
+       "input": null,
+       "ctx": {
+        "expected": "'UPPER_LIMIT' or 'LOWER_LIMIT'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nlimit_type\n  Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'\",\"input\":null,\"ctx\":{\"expected\":\"'UPPER_LIMIT' or 'LOWER_LIMIT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "limit_type None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true, \"limit_type\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'",
+       "input": null,
+       "ctx": {
+        "expected": "'UPPER_LIMIT' or 'LOWER_LIMIT'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nlimit_type\n  Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'\",\"input\":null,\"ctx\":{\"expected\":\"'UPPER_LIMIT' or 'LOWER_LIMIT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "limit_type member UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "limit_type": ["enum", "PEBCPowerEnvelopeLimitType", "LOWER_LIMIT"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='LOWER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "LOWER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "LOWER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "LOWER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"LOWER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"LOWER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "limit_type value UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "limit_type": "LOWER_LIMIT"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='LOWER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "LOWER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "LOWER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "LOWER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"LOWER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"LOWER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "limit_type value UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "limit_type": "LOWER_LIMIT"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be an instance of PEBCPowerEnvelopeLimitType",
+       "input": "LOWER_LIMIT",
+       "ctx": {
+        "class": "PEBCPowerEnvelopeLimitType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nlimit_type\n  Input should be an instance of PEBCPowerEnvelopeLimitType [type=is_instance_of, input_value='LOWER_LIMIT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be an instance of PEBCPowerEnvelopeLimitType\",\"input\":\"LOWER_LIMIT\",\"ctx\":{\"class\":\"PEBCPowerEnvelopeLimitType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "limit_type value UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true, \"limit_type\": \"LOWER_LIMIT\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='LOWER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "LOWER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "LOWER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "LOWER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"LOWER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"LOWER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "limit_type value UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true, \"limit_type\": \"LOWER_LIMIT\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='LOWER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "LOWER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "LOWER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "LOWER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"LOWER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"LOWER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "limit_type lower UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "limit_type": "lower_limit"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'",
+       "input": "lower_limit",
+       "ctx": {
+        "expected": "'UPPER_LIMIT' or 'LOWER_LIMIT'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nlimit_type\n  Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT' [type=enum, input_value='lower_limit', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'\",\"input\":\"lower_limit\",\"ctx\":{\"expected\":\"'UPPER_LIMIT' or 'LOWER_LIMIT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "limit_type bad UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "limit_type": "BAD"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'",
+       "input": "BAD",
+       "ctx": {
+        "expected": "'UPPER_LIMIT' or 'LOWER_LIMIT'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nlimit_type\n  Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT' [type=enum, input_value='BAD', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'\",\"input\":\"BAD\",\"ctx\":{\"expected\":\"'UPPER_LIMIT' or 'LOWER_LIMIT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "limit_type int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "limit_type": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'",
+       "input": 1,
+       "ctx": {
+        "expected": "'UPPER_LIMIT' or 'LOWER_LIMIT'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nlimit_type\n  Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'\",\"input\":1,\"ctx\":{\"expected\":\"'UPPER_LIMIT' or 'LOWER_LIMIT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "limit_type int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "limit_type": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be an instance of PEBCPowerEnvelopeLimitType",
+       "input": 1,
+       "ctx": {
+        "class": "PEBCPowerEnvelopeLimitType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nlimit_type\n  Input should be an instance of PEBCPowerEnvelopeLimitType [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be an instance of PEBCPowerEnvelopeLimitType\",\"input\":1,\"ctx\":{\"class\":\"PEBCPowerEnvelopeLimitType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "limit_type int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true, \"limit_type\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'",
+       "input": 1,
+       "ctx": {
+        "expected": "'UPPER_LIMIT' or 'LOWER_LIMIT'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nlimit_type\n  Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'\",\"input\":1,\"ctx\":{\"expected\":\"'UPPER_LIMIT' or 'LOWER_LIMIT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "limit_type int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true, \"limit_type\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'",
+       "input": 1,
+       "ctx": {
+        "expected": "'UPPER_LIMIT' or 'LOWER_LIMIT'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nlimit_type\n  Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'\",\"input\":1,\"ctx\":{\"expected\":\"'UPPER_LIMIT' or 'LOWER_LIMIT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "range_boundary missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "abnormal_condition_only": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "range_boundary"],
+       "msg": "Field required",
+       "input": {
+        "commodity_quantity": "ELECTRIC.POWER.L1",
+        "limit_type": "UPPER_LIMIT",
+        "abnormal_condition_only": true
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nrange_boundary\n  Field required [type=missing, input_value={'commodity_quantity': 'E...l_condition_only': True}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"range_boundary\"],\"msg\":\"Field required\",\"input\":{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"abnormal_condition_only\":true},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "range_boundary None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "abnormal_condition_only": true,
+     "range_boundary": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "range_boundary"],
+       "msg": "Input should be a valid dictionary or instance of NumberRange",
+       "input": null,
+       "ctx": {
+        "class_name": "NumberRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nrange_boundary\n  Input should be a valid dictionary or instance of NumberRange [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"range_boundary\"],\"msg\":\"Input should be a valid dictionary or instance of NumberRange\",\"input\":null,\"ctx\":{\"class_name\":\"NumberRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "range_boundary None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "abnormal_condition_only": true,
+     "range_boundary": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be an instance of PEBCPowerEnvelopeLimitType",
+       "input": "UPPER_LIMIT",
+       "ctx": {
+        "class": "PEBCPowerEnvelopeLimitType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "model_type",
+       "loc": ["tuple", "range_boundary"],
+       "msg": "Input should be a valid dictionary or instance of NumberRange",
+       "input": null,
+       "ctx": {
+        "class_name": "NumberRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "3 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nlimit_type\n  Input should be an instance of PEBCPowerEnvelopeLimitType [type=is_instance_of, input_value='UPPER_LIMIT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nrange_boundary\n  Input should be a valid dictionary or instance of NumberRange [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be an instance of PEBCPowerEnvelopeLimitType\",\"input\":\"UPPER_LIMIT\",\"ctx\":{\"class\":\"PEBCPowerEnvelopeLimitType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"model_type\",\"loc\":[\"range_boundary\"],\"msg\":\"Input should be a valid dictionary or instance of NumberRange\",\"input\":null,\"ctx\":{\"class_name\":\"NumberRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "range_boundary None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"abnormal_condition_only\": true, \"range_boundary\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "range_boundary"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "NumberRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nrange_boundary\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"range_boundary\"],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"NumberRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "range_boundary None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"abnormal_condition_only\": true, \"range_boundary\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "range_boundary"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "NumberRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nrange_boundary\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"range_boundary\"],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"NumberRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "range_boundary empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "abnormal_condition_only": true,
+     "range_boundary": {}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "range_boundary", "start_of_range"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "range_boundary", "end_of_range"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for PEBCAllowedLimitRange\nrange_boundary.start_of_range\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nrange_boundary.end_of_range\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"range_boundary\",\"start_of_range\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"range_boundary\",\"end_of_range\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "range_boundary not a dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "abnormal_condition_only": true,
+     "range_boundary": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "range_boundary"],
+       "msg": "Input should be a valid dictionary or instance of NumberRange",
+       "input": "x",
+       "ctx": {
+        "class_name": "NumberRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nrange_boundary\n  Input should be a valid dictionary or instance of NumberRange [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"range_boundary\"],\"msg\":\"Input should be a valid dictionary or instance of NumberRange\",\"input\":\"x\",\"ctx\":{\"class_name\":\"NumberRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "range_boundary instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "abnormal_condition_only": true,
+     "range_boundary": [
+      "model",
+      "NumberRange",
+      {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      ["end_of_range", "start_of_range"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "abnormal_condition_only missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=False)",
+     "fields_set": ["commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": false
+      },
+      ["commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":false}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": false}"
+    }
+   }
+  },
+  {
+   "label": "abnormal_condition_only None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=None)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": null
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": null
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": null
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":null}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": null}"
+    }
+   }
+  },
+  {
+   "label": "abnormal_condition_only None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be an instance of PEBCPowerEnvelopeLimitType",
+       "input": "UPPER_LIMIT",
+       "ctx": {
+        "class": "PEBCPowerEnvelopeLimitType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nlimit_type\n  Input should be an instance of PEBCPowerEnvelopeLimitType [type=is_instance_of, input_value='UPPER_LIMIT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be an instance of PEBCPowerEnvelopeLimitType\",\"input\":\"UPPER_LIMIT\",\"ctx\":{\"class\":\"PEBCPowerEnvelopeLimitType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "abnormal_condition_only None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=None)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": null
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": null
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": null
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":null}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": null}"
+    }
+   }
+  },
+  {
+   "label": "abnormal_condition_only None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=None)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": null
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": null
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": null
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":null}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": null}"
+    }
+   }
+  },
+  {
+   "label": "abnormal_condition_only int 1 UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "abnormal_condition_only int 2 UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "bool_parsing",
+       "loc": ["tuple", "abnormal_condition_only"],
+       "msg": "Input should be a valid boolean, unable to interpret input",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/bool_parsing"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nabnormal_condition_only\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing",
+     "json": "[{\"type\":\"bool_parsing\",\"loc\":[\"abnormal_condition_only\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "abnormal_condition_only str yes UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": "yes"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "abnormal_condition_only str off UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": "off"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=False)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": false
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":false}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": false}"
+    }
+   }
+  },
+  {
+   "label": "abnormal_condition_only float 0.0 UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=False)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": false
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": false
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":false}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": false}"
+    }
+   }
+  },
+  {
+   "label": "abnormal_condition_only str x UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "bool_parsing",
+       "loc": ["tuple", "abnormal_condition_only"],
+       "msg": "Input should be a valid boolean, unable to interpret input",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/bool_parsing"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\nabnormal_condition_only\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing",
+     "json": "[{\"type\":\"bool_parsing\",\"loc\":[\"abnormal_condition_only\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "UPPER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true,
+     "unknown": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true, \"unknown\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "range_boundary"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "3 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nlimit_type\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nrange_boundary\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"limit_type\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"range_boundary\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "all None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": null,
+     "limit_type": null,
+     "range_boundary": null,
+     "abnormal_condition_only": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      },
+      {
+       "type": "enum",
+       "loc": ["tuple", "limit_type"],
+       "msg": "Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'",
+       "input": null,
+       "ctx": {
+        "expected": "'UPPER_LIMIT' or 'LOWER_LIMIT'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      },
+      {
+       "type": "model_type",
+       "loc": ["tuple", "range_boundary"],
+       "msg": "Input should be a valid dictionary or instance of NumberRange",
+       "input": null,
+       "ctx": {
+        "class_name": "NumberRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "3 validation errors for PEBCAllowedLimitRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum\nlimit_type\n  Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum\nrange_boundary\n  Input should be a valid dictionary or instance of NumberRange [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"},{\"type\":\"enum\",\"loc\":[\"limit_type\"],\"msg\":\"Input should be 'UPPER_LIMIT' or 'LOWER_LIMIT'\",\"input\":null,\"ctx\":{\"expected\":\"'UPPER_LIMIT' or 'LOWER_LIMIT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"},{\"type\":\"model_type\",\"loc\":[\"range_boundary\"],\"msg\":\"Input should be a valid dictionary or instance of NumberRange\",\"input\":null,\"ctx\":{\"class_name\":\"NumberRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PEBCAllowedLimitRange",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "PEBCAllowedLimitRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\n  Input should be a valid dictionary or instance of PEBCAllowedLimitRange [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PEBCAllowedLimitRange\",\"input\":[1],\"ctx\":{\"class_name\":\"PEBCAllowedLimitRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "[1]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "PEBCAllowedLimitRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"PEBCAllowedLimitRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PEBCAllowedLimitRange",
+       "input": "x",
+       "ctx": {
+        "class_name": "PEBCAllowedLimitRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\n  Input should be a valid dictionary or instance of PEBCAllowedLimitRange [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PEBCAllowedLimitRange\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PEBCAllowedLimitRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "PEBCAllowedLimitRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PEBCAllowedLimitRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PEBCAllowedLimitRange",
+       "input": null,
+       "ctx": {
+        "class_name": "PEBCAllowedLimitRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\n  Input should be a valid dictionary or instance of PEBCAllowedLimitRange [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PEBCAllowedLimitRange\",\"input\":null,\"ctx\":{\"class_name\":\"PEBCAllowedLimitRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "null",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "PEBCAllowedLimitRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"PEBCAllowedLimitRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": 5,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PEBCAllowedLimitRange",
+       "input": 5,
+       "ctx": {
+        "class_name": "PEBCAllowedLimitRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\n  Input should be a valid dictionary or instance of PEBCAllowedLimitRange [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PEBCAllowedLimitRange\",\"input\":5,\"ctx\":{\"class_name\":\"PEBCAllowedLimitRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCAllowedLimitRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": 5,
+       "ctx": {
+        "class_name": "PEBCAllowedLimitRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCAllowedLimitRange\n  Input should be an object [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":5,\"ctx\":{\"class_name\":\"PEBCAllowedLimitRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": [
+     "model",
+     "PEBCAllowedLimitRange",
+     {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": [
+       "model",
+       "NumberRange",
+       {
+        "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+        "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+       },
+       ["end_of_range", "start_of_range"],
+       null
+      ],
+      "abnormal_condition_only": true
+     },
+     ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "instance UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": [
+     "model",
+     "PEBCAllowedLimitRange",
+     {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": [
+       "model",
+       "NumberRange",
+       {
+        "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+        "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+       },
+       ["end_of_range", "start_of_range"],
+       null
+      ],
+      "abnormal_condition_only": true
+     },
+     ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='UPPER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "UPPER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "UPPER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"UPPER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"UPPER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "input lower limit UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "limit_type": "LOWER_LIMIT",
+     "range_boundary": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+     },
+     "abnormal_condition_only": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='LOWER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "LOWER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "LOWER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "LOWER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"LOWER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"LOWER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  },
+  {
+   "label": "input lower limit UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCAllowedLimitRange",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"LOWER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCAllowedLimitRange(commodity_quantity='ELECTRIC.POWER.L1', limit_type='LOWER_LIMIT', range_boundary=NumberRange(start_of_range=0.0, end_of_range=11000.0), abnormal_condition_only=True)",
+     "fields_set": ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+     "value": [
+      "model",
+      "PEBCAllowedLimitRange",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "limit_type": "LOWER_LIMIT",
+       "range_boundary": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "abnormal_condition_only": true
+      },
+      ["abnormal_condition_only", "commodity_quantity", "limit_type", "range_boundary"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "LOWER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "limit_type": "LOWER_LIMIT",
+      "range_boundary": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+      },
+      "abnormal_condition_only": true
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"limit_type\":\"LOWER_LIMIT\",\"range_boundary\":{\"start_of_range\":0.0,\"end_of_range\":11000.0},\"abnormal_condition_only\":true}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"limit_type\": \"LOWER_LIMIT\", \"range_boundary\": {\"start_of_range\": 0.0, \"end_of_range\": 11000.0}, \"abnormal_condition_only\": true}"
+    }
+   }
+  }
+ ]
+}

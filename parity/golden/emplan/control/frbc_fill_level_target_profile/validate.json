@@ -1,0 +1,5841 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/control/frbc_fill_level_target_profile/validate",
+ "function": "parity.emplanmodels:validate",
+ "description": "FRBCFillLevelTargetProfile of core/emplan.py: the minimal and the full input in every kind and both processes, then each field replaced by valid and invalid values of its type, an extra key, inputs that are no dict, and inputs of the model's own.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "minimal UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": ["list"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": ["list"]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": ["list"]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": ["list"]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": ["list"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": ["list"]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": ["list"]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": ["list"]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"start_time\": \"2024-10-27T00:00:00+02:00\", \"elements\": []}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": ["list"]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": ["list"]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": ["list"]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"start_time\": \"2024-10-27T00:00:00+02:00\", \"elements\": []}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": ["list"]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": ["list"]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": ["list"]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": ["list"]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": ["list"]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": ["list"]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": ["list"]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": ["list"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": ["list"]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": ["list"]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": ["list"]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": ["list"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": ["list"]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": ["list"]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": ["list"]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"start_time\": \"2024-10-27T00:00:00+02:00\", \"elements\": []}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": ["list"]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": ["list"]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": ["list"]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"start_time\": \"2024-10-27T00:00:00+02:00\", \"elements\": []}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": ["list"]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": ["list"]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": ["list"]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": ["list"]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": ["list"]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": ["list"]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": ["list"]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": []}"
+    }
+   }
+  },
+  {
+   "label": "full UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"start_time\": \"2024-10-27T00:00:00+02:00\", \"elements\": [{\"duration\": \"PT4H\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"start_time\": \"2024-10-27T00:00:00+02:00\", \"elements\": [{\"duration\": \"PT4H\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"start_time\": \"2024-10-27T00:00:00+02:00\", \"elements\": [{\"duration\": \"PT4H\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"start_time\": \"2024-10-27T00:00:00+02:00\", \"elements\": [{\"duration\": \"PT4H\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "start_time"],
+       "msg": "Field required",
+       "input": {
+        "elements": [
+         "list",
+         {
+          "duration": "PT4H",
+          "fill_level_range": {
+           "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+           "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+          }
+         }
+        ]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nstart_time\n  Field required [type=missing, input_value={'elements': [{'duration'... 'end_of_range': 1.0}}]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"start_time\"],\"msg\":\"Field required\",\"input\":{\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_time missing Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "start_time"],
+       "msg": "Field required",
+       "input": {
+        "elements": [
+         "list",
+         {
+          "duration": "PT4H",
+          "fill_level_range": {
+           "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+           "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+          }
+         }
+        ]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nstart_time\n  Field required [type=missing, input_value={'elements': [{'duration'... 'end_of_range': 1.0}}]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"start_time\"],\"msg\":\"Field required\",\"input\":{\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_time None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "start_time"],
+       "msg": "value is not a valid datetime",
+       "input": null
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nstart_time\n  value is not a valid datetime [type=value_error, input_value=None, input_type=NoneType]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"start_time\"],\"msg\":\"value is not a valid datetime\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_time None Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "start_time"],
+       "msg": "value is not a valid datetime",
+       "input": null
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nstart_time\n  value is not a valid datetime [type=value_error, input_value=None, input_type=NoneType]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"start_time\"],\"msg\":\"value is not a valid datetime\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_time None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "start_time"],
+       "msg": "value is not a valid datetime",
+       "input": null
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nstart_time\n  value is not a valid datetime [type=value_error, input_value=None, input_type=NoneType]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"start_time\"],\"msg\":\"value is not a valid datetime\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_time None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"elements\": [{\"duration\": \"PT4H\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}], \"start_time\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "start_time"],
+       "msg": "value is not a valid datetime",
+       "input": null
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nstart_time\n  value is not a valid datetime [type=value_error, input_value=None, input_type=NoneType]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"start_time\"],\"msg\":\"value is not a valid datetime\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_time None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"elements\": [{\"duration\": \"PT4H\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}], \"start_time\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "start_time"],
+       "msg": "value is not a valid datetime",
+       "input": null
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nstart_time\n  value is not a valid datetime [type=value_error, input_value=None, input_type=NoneType]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"start_time\"],\"msg\":\"value is not a valid datetime\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_time Z text UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T00:00:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T00:00:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 00:00:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time Z text Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T00:00:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T00:00:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 00:00:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time naive text UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "2024-03-31T02:30:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 3, 31, 2, 30, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 3, 31, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 3, 31, 2, 30, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-03-31T02:30:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-03-31T02:30:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-03-31 02:30:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time naive text Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "2024-03-31T02:30:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 3, 31, 2, 30, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 3, 31, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 3, 31, 2, 30, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-03-31T02:30:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-03-31T02:30:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-03-31 02:30:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time offset text in the fold UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T02:30:00+01:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T02:30:00+01:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 02:30:00+01:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time offset text in the fold Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T02:30:00+01:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T02:30:00+01:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 02:30:00+01:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time micro UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "2024-06-15T12:00:00.123456+05:45"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 6, 15, 12, 0, 0, 123456, tzinfo=FixedTimezone(20700, name=\"+05:45\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 123456],
+        0,
+        ["FixedTimezone", 20700, "+05:45"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 6, 15, 12, 0, 0, 123456],
+       0,
+       ["FixedTimezone", 20700, "+05:45"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-06-15T12:00:00.123456+05:45",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-06-15T12:00:00.123456+05:45\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-06-15 12:00:00.123456+05:45\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time micro Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "2024-06-15T12:00:00.123456+05:45"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 6, 15, 12, 0, 0, 123456, tzinfo=FixedTimezone(20700, name=\"+05:45\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 123456],
+        0,
+        ["FixedTimezone", 20700, "+05:45"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 6, 15, 12, 0, 0, 123456],
+       0,
+       ["FixedTimezone", 20700, "+05:45"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-06-15T12:00:00.123456+05:45",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-06-15T12:00:00.123456+05:45\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-06-15 12:00:00.123456+05:45\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time timestamp UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": 1704067200
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T00:00:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T00:00:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 00:00:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time timestamp Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": 1704067200
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T00:00:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T00:00:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 00:00:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time timestamp UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": 1704067200
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "start_time"],
+       "msg": "value is not a valid datetime",
+       "input": 1704067200
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nstart_time\n  value is not a valid datetime [type=value_error, input_value=1704067200, input_type=int]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"start_time\"],\"msg\":\"value is not a valid datetime\",\"input\":1704067200,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_time timestamp UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"elements\": [{\"duration\": \"PT4H\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}], \"start_time\": 1704067200}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T00:00:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T00:00:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 00:00:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time timestamp UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"elements\": [{\"duration\": \"PT4H\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}], \"start_time\": 1704067200}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "start_time"],
+       "msg": "value is not a valid datetime",
+       "input": 1704067200
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nstart_time\n  value is not a valid datetime [type=value_error, input_value=1704067200, input_type=int]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"start_time\"],\"msg\":\"value is not a valid datetime\",\"input\":1704067200,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_time float timestamp UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": {"$f64": "41d9648020200000", "repr": "1704067200.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 500000],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T00:00:00.500000Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T00:00:00.500000Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 00:00:00.500000+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time float timestamp Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": {"$f64": "41d9648020200000", "repr": "1704067200.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 500000],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T00:00:00.500000Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T00:00:00.500000Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 00:00:00.500000+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time pendulum text UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "2024-01-01 12:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T12:00:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T12:00:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 12:00:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time pendulum text Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "2024-01-01 12:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T12:00:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T12:00:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 12:00:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time bad text UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "soon"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "start_time"],
+       "msg": "Value error, Unable to parse string [soon]",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ParserError", "Unable to parse string [soon]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nstart_time\n  Value error, Unable to parse string [soon] [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"start_time\"],\"msg\":\"Value error, Unable to parse string [soon]\",\"input\":\"soon\",\"ctx\":{\"error\":\"Unable to parse string [soon]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_time bad text Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "soon"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "start_time"],
+       "msg": "Value error, Unable to parse string [soon]",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ParserError", "Unable to parse string [soon]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nstart_time\n  Value error, Unable to parse string [soon] [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"start_time\"],\"msg\":\"Value error, Unable to parse string [soon]\",\"input\":\"soon\",\"ctx\":{\"error\":\"Unable to parse string [soon]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_time date text UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "2024-01-01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T00:00:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T00:00:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 00:00:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time date text Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": "2024-01-01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T00:00:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T00:00:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 00:00:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time Berlin object fold 1 UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T02:30:00+01:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T02:30:00+01:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 02:30:00+01:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time Berlin object fold 1 Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T02:30:00+01:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T02:30:00+01:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 02:30:00+01:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time naive object UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T12:00:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T12:00:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 12:00:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time naive object Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T12:00:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T12:00:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 12:00:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time stdlib UTC object UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T12:00:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T12:00:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 12:00:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time stdlib UTC object Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-01-01T12:00:00Z",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-01-01T12:00:00Z\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-01-01 12:00:00+00:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "start_time int list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": ["list", 2024]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "start_time"],
+       "msg": "value is not a valid datetime",
+       "input": ["list", 2024]
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nstart_time\n  value is not a valid datetime [type=value_error, input_value=[2024], input_type=list]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"start_time\"],\"msg\":\"value is not a valid datetime\",\"input\":[2024],\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_time int list Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "start_time": ["list", 2024]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "start_time"],
+       "msg": "value is not a valid datetime",
+       "input": ["list", 2024]
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nstart_time\n  value is not a valid datetime [type=value_error, input_value=[2024], input_type=list]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"start_time\"],\"msg\":\"value is not a valid datetime\",\"input\":[2024],\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "elements missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "elements"],
+       "msg": "Field required",
+       "input": {
+        "start_time": "2024-10-27T00:00:00+02:00"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nelements\n  Field required [type=missing, input_value={'start_time': '2024-10-27T00:00:00+02:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"elements\"],\"msg\":\"Field required\",\"input\":{\"start_time\":\"2024-10-27T00:00:00+02:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "elements None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "elements"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nelements\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"elements\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "elements None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "elements"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nelements\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"elements\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "elements None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"start_time\": \"2024-10-27T00:00:00+02:00\", \"elements\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "elements"],
+       "msg": "Input should be a valid array",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nelements\n  Input should be a valid array [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"elements\"],\"msg\":\"Input should be a valid array\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "elements None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"start_time\": \"2024-10-27T00:00:00+02:00\", \"elements\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "elements"],
+       "msg": "Input should be a valid array",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nelements\n  Input should be a valid array [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"elements\"],\"msg\":\"Input should be a valid array\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "elements empty UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": ["list"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": ["list"]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": ["list"]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": ["list"]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": []}"
+    }
+   }
+  },
+  {
+   "label": "elements not a list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "elements"],
+       "msg": "Input should be a valid list",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nelements\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"elements\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "elements bad item UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": ["list", 5]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "elements", 0],
+       "msg": "Input should be a valid dictionary or instance of FRBCFillLevelTargetProfileElement",
+       "input": 5,
+       "ctx": {
+        "class_name": "FRBCFillLevelTargetProfileElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\nelements.0\n  Input should be a valid dictionary or instance of FRBCFillLevelTargetProfileElement [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"elements\",0],\"msg\":\"Input should be a valid dictionary or instance of FRBCFillLevelTargetProfileElement\",\"input\":5,\"ctx\":{\"class_name\":\"FRBCFillLevelTargetProfileElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "elements tuple UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": [
+      "tuple",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "elements twice UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      },
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0)), FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ],
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       },
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}},{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}, {\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "elements item instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": [
+      "list",
+      [
+       "model",
+       "FRBCFillLevelTargetProfileElement",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": [
+         "model",
+         "NumberRange",
+         {
+          "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+          "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+         },
+         ["end_of_range", "start_of_range"],
+         null
+        ]
+       },
+       ["duration", "fill_level_range"],
+       null
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": "2024-10-27T00:00:00+02:00",
+     "elements": [
+      "list",
+      {
+       "duration": "PT4H",
+       "fill_level_range": {
+        "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      }
+     ],
+     "unknown": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "{\"start_time\": \"2024-10-27T00:00:00+02:00\", \"elements\": [{\"duration\": \"PT4H\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}], \"unknown\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "start_time"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "elements"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for FRBCFillLevelTargetProfile\nstart_time\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nelements\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"start_time\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"elements\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "all None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": {
+     "start_time": null,
+     "elements": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "start_time"],
+       "msg": "value is not a valid datetime",
+       "input": null
+      },
+      {
+       "type": "list_type",
+       "loc": ["tuple", "elements"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "2 validation errors for FRBCFillLevelTargetProfile\nstart_time\n  value is not a valid datetime [type=value_error, input_value=None, input_type=NoneType]\nelements\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"start_time\"],\"msg\":\"value is not a valid datetime\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"list_type\",\"loc\":[\"elements\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCFillLevelTargetProfile",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "FRBCFillLevelTargetProfile"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\n  Input should be a valid dictionary or instance of FRBCFillLevelTargetProfile [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCFillLevelTargetProfile\",\"input\":[1],\"ctx\":{\"class_name\":\"FRBCFillLevelTargetProfile\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "[1]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "FRBCFillLevelTargetProfile"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"FRBCFillLevelTargetProfile\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCFillLevelTargetProfile",
+       "input": "x",
+       "ctx": {
+        "class_name": "FRBCFillLevelTargetProfile"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\n  Input should be a valid dictionary or instance of FRBCFillLevelTargetProfile [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCFillLevelTargetProfile\",\"input\":\"x\",\"ctx\":{\"class_name\":\"FRBCFillLevelTargetProfile\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "FRBCFillLevelTargetProfile"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"FRBCFillLevelTargetProfile\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCFillLevelTargetProfile",
+       "input": null,
+       "ctx": {
+        "class_name": "FRBCFillLevelTargetProfile"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\n  Input should be a valid dictionary or instance of FRBCFillLevelTargetProfile [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCFillLevelTargetProfile\",\"input\":null,\"ctx\":{\"class_name\":\"FRBCFillLevelTargetProfile\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "null",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "FRBCFillLevelTargetProfile"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"FRBCFillLevelTargetProfile\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": 5,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCFillLevelTargetProfile",
+       "input": 5,
+       "ctx": {
+        "class_name": "FRBCFillLevelTargetProfile"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\n  Input should be a valid dictionary or instance of FRBCFillLevelTargetProfile [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCFillLevelTargetProfile\",\"input\":5,\"ctx\":{\"class_name\":\"FRBCFillLevelTargetProfile\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": "5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCFillLevelTargetProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": 5,
+       "ctx": {
+        "class_name": "FRBCFillLevelTargetProfile"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCFillLevelTargetProfile\n  Input should be an object [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":5,\"ctx\":{\"class_name\":\"FRBCFillLevelTargetProfile\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": [
+     "model",
+     "FRBCFillLevelTargetProfile",
+     {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       [
+        "model",
+        "FRBCFillLevelTargetProfileElement",
+        {
+         "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+         "fill_level_range": [
+          "model",
+          "NumberRange",
+          {
+           "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+           "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+          },
+          ["end_of_range", "start_of_range"],
+          null
+         ]
+        },
+        ["duration", "fill_level_range"],
+        null
+       ]
+      ]
+     },
+     ["elements", "start_time"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  },
+  {
+   "label": "instance UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCFillLevelTargetProfile",
+    "data": [
+     "model",
+     "FRBCFillLevelTargetProfile",
+     {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       [
+        "model",
+        "FRBCFillLevelTargetProfileElement",
+        {
+         "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+         "fill_level_range": [
+          "model",
+          "NumberRange",
+          {
+           "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+           "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+          },
+          ["end_of_range", "start_of_range"],
+          null
+         ]
+        },
+        ["duration", "fill_level_range"],
+        null
+       ]
+      ]
+     },
+     ["elements", "start_time"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCFillLevelTargetProfile(start_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), elements=[FRBCFillLevelTargetProfileElement(duration=Duration(hours=4), fill_level_range=NumberRange(start_of_range=0.8, end_of_range=1.0))])",
+     "fields_set": ["elements", "start_time"],
+     "value": [
+      "model",
+      "FRBCFillLevelTargetProfile",
+      {
+       "start_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "elements": [
+        "list",
+        [
+         "model",
+         "FRBCFillLevelTargetProfileElement",
+         {
+          "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+          "fill_level_range": [
+           "model",
+           "NumberRange",
+           {
+            "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+            "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+           },
+           ["end_of_range", "start_of_range"],
+           null
+          ]
+         },
+         ["duration", "fill_level_range"],
+         null
+        ]
+       ]
+      },
+      ["elements", "start_time"],
+      null
+     ],
+     "dump": {
+      "start_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_python_json": {
+      "start_time": "2024-10-27T00:00:00+02:00",
+      "elements": [
+       "list",
+       {
+        "duration": "PT4H",
+        "fill_level_range": {
+         "start_of_range": {"$f64": "3fe999999999999a", "repr": "0.8"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       }
+      ]
+     },
+     "dump_json": "{\"start_time\":\"2024-10-27T00:00:00+02:00\",\"elements\":[{\"duration\":\"PT4H\",\"fill_level_range\":{\"start_of_range\":0.8,\"end_of_range\":1.0}}]}",
+     "eos_dump_json": "{\"start_time\": \"2024-10-27 00:00:00+02:00\", \"elements\": [{\"duration\": \"4 hours\", \"fill_level_range\": {\"start_of_range\": 0.8, \"end_of_range\": 1.0}}]}"
+    }
+   }
+  }
+ ]
+}

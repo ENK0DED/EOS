@@ -428,5 +428,11 @@ TARGETS = {
             "parity.targets.emplanleaf",
             "the enums and leaf value models of akkudoktoreos.core.emplan",
         ),
+        Target(
+            "emplan_control",
+            "emplan/control",
+            "parity.targets.emplancontrol",
+            "BaseInstruction and the five control types of akkudoktoreos.core.emplan",
+        ),
     )
 }

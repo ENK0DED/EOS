@@ -1,0 +1,3299 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/control/frbc_leakage_behaviour_element/validate",
+ "function": "parity.emplanmodels:validate",
+ "description": "FRBCLeakageBehaviourElement of core/emplan.py: the minimal and the full input in every kind and both processes, then each field replaced by valid and invalid values of its type, an extra key, inputs that are no dict, and inputs of the model's own.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "minimal UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1.5e-06)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1.5e-6}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1.5e-06)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1.5e-6}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1.5e-06)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1.5e-6}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1.5e-06)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1.5e-6}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1.5e-06)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1.5e-6}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1.5e-06)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1.5e-6}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1.5e-06)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1.5e-6}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1.5e-06)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1.5e-6}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1.5e-06)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1.5e-6}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1.5e-06)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3eb92a737110e454", "repr": "1.5e-06"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1.5e-6}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.5e-06}"
+    }
+   }
+  },
+  {
+   "label": "full UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "full UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "full UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "fill_level_range missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "fill_level_range"],
+       "msg": "Field required",
+       "input": {
+        "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nfill_level_range\n  Field required [type=missing, input_value={'leakage_rate': -0.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"fill_level_range\"],\"msg\":\"Field required\",\"input\":{\"leakage_rate\":-0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "fill_level_range None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"},
+     "fill_level_range": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "fill_level_range"],
+       "msg": "Input should be a valid dictionary or instance of NumberRange",
+       "input": null,
+       "ctx": {
+        "class_name": "NumberRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nfill_level_range\n  Input should be a valid dictionary or instance of NumberRange [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"fill_level_range\"],\"msg\":\"Input should be a valid dictionary or instance of NumberRange\",\"input\":null,\"ctx\":{\"class_name\":\"NumberRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "fill_level_range None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"},
+     "fill_level_range": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "fill_level_range"],
+       "msg": "Input should be a valid dictionary or instance of NumberRange",
+       "input": null,
+       "ctx": {
+        "class_name": "NumberRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nfill_level_range\n  Input should be a valid dictionary or instance of NumberRange [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"fill_level_range\"],\"msg\":\"Input should be a valid dictionary or instance of NumberRange\",\"input\":null,\"ctx\":{\"class_name\":\"NumberRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "fill_level_range None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"leakage_rate\": -0.0, \"fill_level_range\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "fill_level_range"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "NumberRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nfill_level_range\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"fill_level_range\"],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"NumberRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "fill_level_range None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"leakage_rate\": -0.0, \"fill_level_range\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "fill_level_range"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "NumberRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nfill_level_range\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"fill_level_range\"],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"NumberRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "fill_level_range empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"},
+     "fill_level_range": {}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "fill_level_range", "start_of_range"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "fill_level_range", "end_of_range"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for FRBCLeakageBehaviourElement\nfill_level_range.start_of_range\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nfill_level_range.end_of_range\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"fill_level_range\",\"start_of_range\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"fill_level_range\",\"end_of_range\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "fill_level_range not a dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"},
+     "fill_level_range": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "fill_level_range"],
+       "msg": "Input should be a valid dictionary or instance of NumberRange",
+       "input": "x",
+       "ctx": {
+        "class_name": "NumberRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nfill_level_range\n  Input should be a valid dictionary or instance of NumberRange [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"fill_level_range\"],\"msg\":\"Input should be a valid dictionary or instance of NumberRange\",\"input\":\"x\",\"ctx\":{\"class_name\":\"NumberRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "fill_level_range instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"},
+     "fill_level_range": [
+      "model",
+      "NumberRange",
+      {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["end_of_range", "start_of_range"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "leakage_rate"],
+       "msg": "Field required",
+       "input": {
+        "fill_level_range": {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nleakage_rate\n  Field required [type=missing, input_value={'fill_level_range': {'st...0, 'end_of_range': 1.0}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"leakage_rate\"],\"msg\":\"Field required\",\"input\":{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0}},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "leakage_rate"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nleakage_rate\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"leakage_rate\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "leakage_rate"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nleakage_rate\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"leakage_rate\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "leakage_rate"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nleakage_rate\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"leakage_rate\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "leakage_rate"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nleakage_rate\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"leakage_rate\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=3.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":3.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 3.0}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": 3
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=3.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":3.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 3.0}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=3.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":3.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 3.0}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 3}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=3.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":3.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 3.0}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate negative zero UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate nan UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=nan)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":null}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": NaN}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=inf)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":null}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": Infinity}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate -inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "fff0000000000000", "repr": "-inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-inf)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":null}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -Infinity}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate str number UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": "2.5"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=2.5)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "4004000000000000", "repr": "2.5"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":2.5}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 2.5}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate str number UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": "2.5"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "leakage_rate"],
+       "msg": "Input should be a valid number",
+       "input": "2.5",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nleakage_rate\n  Input should be a valid number [type=float_type, input_value='2.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"leakage_rate\"],\"msg\":\"Input should be a valid number\",\"input\":\"2.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate str number UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": \"2.5\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=2.5)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "4004000000000000", "repr": "2.5"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":2.5}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 2.5}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate str number UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": \"2.5\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "leakage_rate"],
+       "msg": "Input should be a valid number",
+       "input": "2.5",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nleakage_rate\n  Input should be a valid number [type=float_type, input_value='2.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"leakage_rate\"],\"msg\":\"Input should be a valid number\",\"input\":\"2.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate str inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": "-Infinity"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-inf)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":null}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -Infinity}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate bool UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.0}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate bool UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "leakage_rate"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nleakage_rate\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"leakage_rate\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate bool UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.0}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate bool UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "leakage_rate"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nleakage_rate\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"leakage_rate\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate int beyond 64 bits UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": ["int", "1180591620717411303424"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1.1805916207174113e+21)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1.1805916207174113e+21}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1.1805916207174113e+21}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate full mantissa UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=1234.5678901234567)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":1234.5678901234567}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": 1234.5678901234567}"
+    }
+   }
+  },
+  {
+   "label": "leakage_rate str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "leakage_rate"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\nleakage_rate\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"leakage_rate\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"},
+     "unknown": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0, \"unknown\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "fill_level_range"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "leakage_rate"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for FRBCLeakageBehaviourElement\nfill_level_range\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nleakage_rate\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"fill_level_range\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"leakage_rate\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "all None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": {
+     "fill_level_range": null,
+     "leakage_rate": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "fill_level_range"],
+       "msg": "Input should be a valid dictionary or instance of NumberRange",
+       "input": null,
+       "ctx": {
+        "class_name": "NumberRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "leakage_rate"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "2 validation errors for FRBCLeakageBehaviourElement\nfill_level_range\n  Input should be a valid dictionary or instance of NumberRange [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\nleakage_rate\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"fill_level_range\"],\"msg\":\"Input should be a valid dictionary or instance of NumberRange\",\"input\":null,\"ctx\":{\"class_name\":\"NumberRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"float_type\",\"loc\":[\"leakage_rate\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCLeakageBehaviourElement",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "FRBCLeakageBehaviourElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\n  Input should be a valid dictionary or instance of FRBCLeakageBehaviourElement [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCLeakageBehaviourElement\",\"input\":[1],\"ctx\":{\"class_name\":\"FRBCLeakageBehaviourElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "[1]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "FRBCLeakageBehaviourElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"FRBCLeakageBehaviourElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCLeakageBehaviourElement",
+       "input": "x",
+       "ctx": {
+        "class_name": "FRBCLeakageBehaviourElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\n  Input should be a valid dictionary or instance of FRBCLeakageBehaviourElement [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCLeakageBehaviourElement\",\"input\":\"x\",\"ctx\":{\"class_name\":\"FRBCLeakageBehaviourElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "FRBCLeakageBehaviourElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"FRBCLeakageBehaviourElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCLeakageBehaviourElement",
+       "input": null,
+       "ctx": {
+        "class_name": "FRBCLeakageBehaviourElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\n  Input should be a valid dictionary or instance of FRBCLeakageBehaviourElement [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCLeakageBehaviourElement\",\"input\":null,\"ctx\":{\"class_name\":\"FRBCLeakageBehaviourElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "null",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "FRBCLeakageBehaviourElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"FRBCLeakageBehaviourElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": 5,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCLeakageBehaviourElement",
+       "input": 5,
+       "ctx": {
+        "class_name": "FRBCLeakageBehaviourElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\n  Input should be a valid dictionary or instance of FRBCLeakageBehaviourElement [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCLeakageBehaviourElement\",\"input\":5,\"ctx\":{\"class_name\":\"FRBCLeakageBehaviourElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": "5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCLeakageBehaviourElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": 5,
+       "ctx": {
+        "class_name": "FRBCLeakageBehaviourElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCLeakageBehaviourElement\n  Input should be an object [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":5,\"ctx\":{\"class_name\":\"FRBCLeakageBehaviourElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": [
+     "model",
+     "FRBCLeakageBehaviourElement",
+     {
+      "fill_level_range": [
+       "model",
+       "NumberRange",
+       {
+        "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["end_of_range", "start_of_range"],
+       null
+      ],
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     ["fill_level_range", "leakage_rate"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "instance UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCLeakageBehaviourElement",
+    "data": [
+     "model",
+     "FRBCLeakageBehaviourElement",
+     {
+      "fill_level_range": [
+       "model",
+       "NumberRange",
+       {
+        "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+        "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["end_of_range", "start_of_range"],
+       null
+      ],
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     ["fill_level_range", "leakage_rate"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCLeakageBehaviourElement(fill_level_range=NumberRange(start_of_range=0.0, end_of_range=1.0), leakage_rate=-0.0)",
+     "fields_set": ["fill_level_range", "leakage_rate"],
+     "value": [
+      "model",
+      "FRBCLeakageBehaviourElement",
+      {
+       "fill_level_range": [
+        "model",
+        "NumberRange",
+        {
+         "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+         "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        },
+        ["end_of_range", "start_of_range"],
+        null
+       ],
+       "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["fill_level_range", "leakage_rate"],
+      null
+     ],
+     "dump": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "fill_level_range": {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "leakage_rate": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"fill_level_range\":{\"start_of_range\":0.0,\"end_of_range\":1.0},\"leakage_rate\":-0.0}",
+     "eos_dump_json": "{\"fill_level_range\": {\"start_of_range\": 0.0, \"end_of_range\": 1.0}, \"leakage_rate\": -0.0}"
+    }
+   }
+  }
+ ]
+}

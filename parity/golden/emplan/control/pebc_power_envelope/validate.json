@@ -1,0 +1,4859 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/control/pebc_power_envelope/validate",
+ "function": "parity.emplanmodels:validate",
+ "description": "PEBCPowerEnvelope of core/emplan.py: the minimal and the full input in every kind and both processes, then each field replaced by valid and invalid values of its type, an extra key, inputs that are no dict, and inputs of the model's own.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "minimal UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      }
+     ]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      }
+     ]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "id missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "id"],
+       "msg": "Field required",
+       "input": {
+        "commodity_quantity": "ELECTRIC.POWER.L1",
+        "power_envelope_elements": [
+         "list",
+         {
+          "duration": "PT15M",
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         {
+          "duration": "PT45M",
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         }
+        ]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\nid\n  Field required [type=missing, input_value={'commodity_quantity': 'E...5, 'lower_limit': 0.0}]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"id\"],\"msg\":\"Field required\",\"input\":{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "id None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "id": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "id None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "id": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "id None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}], \"id\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "id None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}], \"id\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "id empty UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "id": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "id int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "id": 5
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "id int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "id": 5
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "id int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}], \"id\": 5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "id int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}], \"id\": 5}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "id float UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "id": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "id bytes UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "id": {"$bytes": "YWI="}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='ab', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "ab",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "ab",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "ab",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"ab\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"ab\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "id bool UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "id": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "id bool UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "id": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "id bool UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}], \"id\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "id bool UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}], \"id\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "id list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "id": ["list", "a"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "id unicode UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "id": "W\u00e4rme@\u20ac"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='W\u00e4rme@\u20ac', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "W\u00e4rme@\u20ac",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "W\u00e4rme@\u20ac",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "W\u00e4rme@\u20ac",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"W\u00e4rme@\u20ac\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"W\\u00e4rme@\\u20ac\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Field required",
+       "input": {
+        "id": "env-l1",
+        "power_envelope_elements": [
+         "list",
+         {
+          "duration": "PT15M",
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         {
+          "duration": "PT45M",
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         }
+        ]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Field required [type=missing, input_value={'id': 'env-l1', 'power_e...5, 'lower_limit': 0.0}]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Field required\",\"input\":{\"id\":\"env-l1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "commodity_quantity": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "commodity_quantity": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": null,
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":null,\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}], \"commodity_quantity\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}], \"commodity_quantity\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity member UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "commodity_quantity": ["enum", "CommodityQuantity", "CURRENCY"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='CURRENCY', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "CURRENCY",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "CURRENCY",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "CURRENCY",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"CURRENCY\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"CURRENCY\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "commodity_quantity": "CURRENCY"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='CURRENCY', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "CURRENCY",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "CURRENCY",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "CURRENCY",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"CURRENCY\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"CURRENCY\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "commodity_quantity": "CURRENCY"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "CURRENCY",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='CURRENCY', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"CURRENCY\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}], \"commodity_quantity\": \"CURRENCY\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='CURRENCY', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "CURRENCY",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "CURRENCY",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "CURRENCY",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"CURRENCY\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"CURRENCY\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}], \"commodity_quantity\": \"CURRENCY\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='CURRENCY', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "CURRENCY",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "CURRENCY",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "CURRENCY",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"CURRENCY\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"CURRENCY\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity lower UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "commodity_quantity": "currency"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": "currency",
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value='currency', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":\"currency\",\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity bad UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "commodity_quantity": "BAD"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": "BAD",
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value='BAD', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":\"BAD\",\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "commodity_quantity": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":1,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "commodity_quantity": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": 1,
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":1,\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}], \"commodity_quantity\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":1,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}], \"commodity_quantity\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":1,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_envelope_elements missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "power_envelope_elements"],
+       "msg": "Field required",
+       "input": {
+        "id": "env-l1",
+        "commodity_quantity": "ELECTRIC.POWER.L1"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\npower_envelope_elements\n  Field required [type=missing, input_value={'id': 'env-l1', 'commodi...y': 'ELECTRIC.POWER.L1'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"power_envelope_elements\"],\"msg\":\"Field required\",\"input\":{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_envelope_elements None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "power_envelope_elements"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\npower_envelope_elements\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"power_envelope_elements\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_envelope_elements None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "list_type",
+       "loc": ["tuple", "power_envelope_elements"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "2 validation errors for PEBCPowerEnvelope\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\npower_envelope_elements\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"list_type\",\"loc\":[\"power_envelope_elements\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_envelope_elements None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "power_envelope_elements"],
+       "msg": "Input should be a valid array",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\npower_envelope_elements\n  Input should be a valid array [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"power_envelope_elements\"],\"msg\":\"Input should be a valid array\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_envelope_elements None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "power_envelope_elements"],
+       "msg": "Input should be a valid array",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\npower_envelope_elements\n  Input should be a valid array [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"power_envelope_elements\"],\"msg\":\"Input should be a valid array\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_envelope_elements empty UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": ["list"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_short",
+       "loc": ["tuple", "power_envelope_elements"],
+       "msg": "List should have at least 1 item after validation, not 0",
+       "input": ["list"],
+       "ctx": {
+        "field_type": "List",
+        "min_length": 1,
+        "actual_length": 0
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_short"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\npower_envelope_elements\n  List should have at least 1 item after validation, not 0 [type=too_short, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+     "json": "[{\"type\":\"too_short\",\"loc\":[\"power_envelope_elements\"],\"msg\":\"List should have at least 1 item after validation, not 0\",\"input\":[],\"ctx\":{\"field_type\":\"List\",\"min_length\":1,\"actual_length\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_envelope_elements not a list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "power_envelope_elements"],
+       "msg": "Input should be a valid list",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\npower_envelope_elements\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"power_envelope_elements\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_envelope_elements bad item UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": ["list", 5]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "power_envelope_elements", 0],
+       "msg": "Input should be a valid dictionary or instance of PEBCPowerEnvelopeElement",
+       "input": 5,
+       "ctx": {
+        "class_name": "PEBCPowerEnvelopeElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\npower_envelope_elements.0\n  Input should be a valid dictionary or instance of PEBCPowerEnvelopeElement [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"power_envelope_elements\",0],\"msg\":\"Input should be a valid dictionary or instance of PEBCPowerEnvelopeElement\",\"input\":5,\"ctx\":{\"class_name\":\"PEBCPowerEnvelopeElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_envelope_elements tuple UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "tuple",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "power_envelope_elements twice UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}"
+    }
+   }
+  },
+  {
+   "label": "power_envelope_elements item instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      [
+       "model",
+       "PEBCPowerEnvelopeElement",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       ["duration", "lower_limit", "upper_limit"],
+       null
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}]}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": "env-l1",
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "power_envelope_elements": [
+      "list",
+      {
+       "duration": "PT15M",
+       "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+       "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+      },
+      {
+       "duration": "PT45M",
+       "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+       "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     "unknown": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}], \"unknown\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "id"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "power_envelope_elements"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "3 validation errors for PEBCPowerEnvelope\nid\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\ncommodity_quantity\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npower_envelope_elements\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"id\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"power_envelope_elements\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "all None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": {
+     "id": null,
+     "commodity_quantity": null,
+     "power_envelope_elements": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      },
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      },
+      {
+       "type": "list_type",
+       "loc": ["tuple", "power_envelope_elements"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "3 validation errors for PEBCPowerEnvelope\nid\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum\npower_envelope_elements\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"},{\"type\":\"list_type\",\"loc\":[\"power_envelope_elements\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PEBCPowerEnvelope",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "PEBCPowerEnvelope"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\n  Input should be a valid dictionary or instance of PEBCPowerEnvelope [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PEBCPowerEnvelope\",\"input\":[1],\"ctx\":{\"class_name\":\"PEBCPowerEnvelope\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "[1]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "PEBCPowerEnvelope"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"PEBCPowerEnvelope\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PEBCPowerEnvelope",
+       "input": "x",
+       "ctx": {
+        "class_name": "PEBCPowerEnvelope"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\n  Input should be a valid dictionary or instance of PEBCPowerEnvelope [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PEBCPowerEnvelope\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PEBCPowerEnvelope\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "PEBCPowerEnvelope"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PEBCPowerEnvelope\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PEBCPowerEnvelope",
+       "input": null,
+       "ctx": {
+        "class_name": "PEBCPowerEnvelope"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\n  Input should be a valid dictionary or instance of PEBCPowerEnvelope [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PEBCPowerEnvelope\",\"input\":null,\"ctx\":{\"class_name\":\"PEBCPowerEnvelope\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "null",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "PEBCPowerEnvelope"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"PEBCPowerEnvelope\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": 5,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PEBCPowerEnvelope",
+       "input": 5,
+       "ctx": {
+        "class_name": "PEBCPowerEnvelope"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\n  Input should be a valid dictionary or instance of PEBCPowerEnvelope [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PEBCPowerEnvelope\",\"input\":5,\"ctx\":{\"class_name\":\"PEBCPowerEnvelope\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": "5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PEBCPowerEnvelope",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": 5,
+       "ctx": {
+        "class_name": "PEBCPowerEnvelope"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PEBCPowerEnvelope\n  Input should be an object [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":5,\"ctx\":{\"class_name\":\"PEBCPowerEnvelope\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": [
+     "model",
+     "PEBCPowerEnvelope",
+     {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       [
+        "model",
+        "PEBCPowerEnvelopeElement",
+        {
+         "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+         "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+         "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+        },
+        ["duration", "lower_limit", "upper_limit"],
+        null
+       ],
+       [
+        "model",
+        "PEBCPowerEnvelopeElement",
+        {
+         "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+         "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        ["duration", "lower_limit", "upper_limit"],
+        null
+       ]
+      ]
+     },
+     ["commodity_quantity", "id", "power_envelope_elements"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  },
+  {
+   "label": "instance UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCPowerEnvelope",
+    "data": [
+     "model",
+     "PEBCPowerEnvelope",
+     {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       [
+        "model",
+        "PEBCPowerEnvelopeElement",
+        {
+         "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+         "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+         "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+        },
+        ["duration", "lower_limit", "upper_limit"],
+        null
+       ],
+       [
+        "model",
+        "PEBCPowerEnvelopeElement",
+        {
+         "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+         "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        ["duration", "lower_limit", "upper_limit"],
+        null
+       ]
+      ]
+     },
+     ["commodity_quantity", "id", "power_envelope_elements"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PEBCPowerEnvelope(id='env-l1', commodity_quantity='ELECTRIC.POWER.L1', power_envelope_elements=[PEBCPowerEnvelopeElement(duration=Duration(minutes=15), upper_limit=4200.0, lower_limit=-4200.0), PEBCPowerEnvelopeElement(duration=Duration(minutes=45), upper_limit=3000.5, lower_limit=0.0)])",
+     "fields_set": ["commodity_quantity", "id", "power_envelope_elements"],
+     "value": [
+      "model",
+      "PEBCPowerEnvelope",
+      {
+       "id": "env-l1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+          "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+          "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PEBCPowerEnvelopeElement",
+         {
+          "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+          "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+          "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+         },
+         ["duration", "lower_limit", "upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["commodity_quantity", "id", "power_envelope_elements"],
+      null
+     ],
+     "dump": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_python_json": {
+      "id": "env-l1",
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "power_envelope_elements": [
+       "list",
+       {
+        "duration": "PT15M",
+        "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+        "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+       },
+       {
+        "duration": "PT45M",
+        "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+        "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+       }
+      ]
+     },
+     "dump_json": "{\"id\":\"env-l1\",\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"power_envelope_elements\":[{\"duration\":\"PT15M\",\"upper_limit\":4200.0,\"lower_limit\":-4200.0},{\"duration\":\"PT45M\",\"upper_limit\":3000.5,\"lower_limit\":0.0}]}",
+     "eos_dump_json": "{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"15 minutes\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"45 minutes\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}"
+    }
+   }
+  }
+ ]
+}

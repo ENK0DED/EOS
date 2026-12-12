@@ -1,0 +1,2670 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/control/frbc_storage_status/validate",
+ "function": "parity.emplanmodels:validate",
+ "description": "FRBCStorageStatus of core/emplan.py: the minimal and the full input in every kind and both processes, then each field replaced by valid and invalid values of its type, an extra key, inputs that are no dict, and inputs of the model's own.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "minimal UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.0)",
+     "fields_set": ["present_fill_level"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["present_fill_level"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.0}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.0)",
+     "fields_set": ["present_fill_level"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["present_fill_level"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.0}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"present_fill_level\": 0.0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.0)",
+     "fields_set": ["present_fill_level"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["present_fill_level"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.0}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"present_fill_level\": 0.0}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.0)",
+     "fields_set": ["present_fill_level"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["present_fill_level"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.0}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.0)",
+     "fields_set": ["present_fill_level"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["present_fill_level"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.0}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.0)",
+     "fields_set": ["present_fill_level"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["present_fill_level"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.0}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.0)",
+     "fields_set": ["present_fill_level"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["present_fill_level"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.0}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"present_fill_level\": 0.0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.0)",
+     "fields_set": ["present_fill_level"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["present_fill_level"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.0}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"present_fill_level\": 0.0}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.0)",
+     "fields_set": ["present_fill_level"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["present_fill_level"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.0}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.0)",
+     "fields_set": ["present_fill_level"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["present_fill_level"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.0}"
+    }
+   }
+  },
+  {
+   "label": "full UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "full UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "full UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "type missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "type None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"},
+     "type": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCStorageStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'FRBCStorageStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\ntype\n  Input should be 'FRBCStorageStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCStorageStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'FRBCStorageStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"},
+     "type": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCStorageStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'FRBCStorageStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\ntype\n  Input should be 'FRBCStorageStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCStorageStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'FRBCStorageStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"present_fill_level\": 0.4321, \"type\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCStorageStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'FRBCStorageStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\ntype\n  Input should be 'FRBCStorageStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCStorageStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'FRBCStorageStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"present_fill_level\": 0.4321, \"type\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCStorageStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'FRBCStorageStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\ntype\n  Input should be 'FRBCStorageStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCStorageStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'FRBCStorageStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type own tag UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"},
+     "type": "FRBCStorageStatus"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "type other tag UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"},
+     "type": "Other"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCStorageStatus'",
+       "input": "Other",
+       "ctx": {
+        "expected": "'FRBCStorageStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\ntype\n  Input should be 'FRBCStorageStatus' [type=literal_error, input_value='Other', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCStorageStatus'\",\"input\":\"Other\",\"ctx\":{\"expected\":\"'FRBCStorageStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"},
+     "type": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCStorageStatus'",
+       "input": 1,
+       "ctx": {
+        "expected": "'FRBCStorageStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\ntype\n  Input should be 'FRBCStorageStatus' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCStorageStatus'\",\"input\":1,\"ctx\":{\"expected\":\"'FRBCStorageStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"},
+     "type": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCStorageStatus'",
+       "input": 1,
+       "ctx": {
+        "expected": "'FRBCStorageStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\ntype\n  Input should be 'FRBCStorageStatus' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCStorageStatus'\",\"input\":1,\"ctx\":{\"expected\":\"'FRBCStorageStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"present_fill_level\": 0.4321, \"type\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCStorageStatus'",
+       "input": 1,
+       "ctx": {
+        "expected": "'FRBCStorageStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\ntype\n  Input should be 'FRBCStorageStatus' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCStorageStatus'\",\"input\":1,\"ctx\":{\"expected\":\"'FRBCStorageStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"present_fill_level\": 0.4321, \"type\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCStorageStatus'",
+       "input": 1,
+       "ctx": {
+        "expected": "'FRBCStorageStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\ntype\n  Input should be 'FRBCStorageStatus' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCStorageStatus'\",\"input\":1,\"ctx\":{\"expected\":\"'FRBCStorageStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "present_fill_level"],
+       "msg": "Field required",
+       "input": {
+        "type": "FRBCStorageStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\npresent_fill_level\n  Field required [type=missing, input_value={'type': 'FRBCStorageStatus'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"present_fill_level\"],\"msg\":\"Field required\",\"input\":{\"type\":\"FRBCStorageStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "present_fill_level"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\npresent_fill_level\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"present_fill_level\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "present_fill_level"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\npresent_fill_level\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"present_fill_level\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "present_fill_level"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\npresent_fill_level\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"present_fill_level\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "present_fill_level"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\npresent_fill_level\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"present_fill_level\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=3.0)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":3.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 3.0}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": 3
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=3.0)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":3.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 3.0}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=3.0)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":3.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 3.0}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 3}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=3.0)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":3.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 3.0}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level negative zero UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=-0.0)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":-0.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level nan UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=nan)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":null}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": NaN}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=inf)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":null}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": Infinity}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level -inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "fff0000000000000", "repr": "-inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=-inf)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":null}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": -Infinity}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level str number UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": "2.5"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=2.5)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "4004000000000000", "repr": "2.5"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":2.5}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 2.5}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level str number UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": "2.5"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "present_fill_level"],
+       "msg": "Input should be a valid number",
+       "input": "2.5",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\npresent_fill_level\n  Input should be a valid number [type=float_type, input_value='2.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"present_fill_level\"],\"msg\":\"Input should be a valid number\",\"input\":\"2.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level str number UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": \"2.5\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=2.5)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "4004000000000000", "repr": "2.5"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":2.5}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 2.5}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level str number UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": \"2.5\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "present_fill_level"],
+       "msg": "Input should be a valid number",
+       "input": "2.5",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\npresent_fill_level\n  Input should be a valid number [type=float_type, input_value='2.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"present_fill_level\"],\"msg\":\"Input should be a valid number\",\"input\":\"2.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level str inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": "-Infinity"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=-inf)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":null}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": -Infinity}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level bool UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=1.0)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":1.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 1.0}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level bool UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "present_fill_level"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\npresent_fill_level\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"present_fill_level\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level bool UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=1.0)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":1.0}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 1.0}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level bool UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "present_fill_level"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\npresent_fill_level\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"present_fill_level\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level int beyond 64 bits UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": ["int", "1180591620717411303424"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=1.1805916207174113e+21)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":1.1805916207174113e+21}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 1.1805916207174113e+21}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level full mantissa UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=1234.5678901234567)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":1234.5678901234567}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 1234.5678901234567}"
+    }
+   }
+  },
+  {
+   "label": "present_fill_level str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "present_fill_level"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\npresent_fill_level\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"present_fill_level\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"},
+     "unknown": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321, \"unknown\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "present_fill_level"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\npresent_fill_level\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"present_fill_level\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "all None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": {
+     "type": null,
+     "present_fill_level": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCStorageStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'FRBCStorageStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "present_fill_level"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "2 validation errors for FRBCStorageStatus\ntype\n  Input should be 'FRBCStorageStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error\npresent_fill_level\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCStorageStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'FRBCStorageStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"float_type\",\"loc\":[\"present_fill_level\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCStorageStatus",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "FRBCStorageStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\n  Input should be a valid dictionary or instance of FRBCStorageStatus [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCStorageStatus\",\"input\":[1],\"ctx\":{\"class_name\":\"FRBCStorageStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "[1]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "FRBCStorageStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"FRBCStorageStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCStorageStatus",
+       "input": "x",
+       "ctx": {
+        "class_name": "FRBCStorageStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\n  Input should be a valid dictionary or instance of FRBCStorageStatus [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCStorageStatus\",\"input\":\"x\",\"ctx\":{\"class_name\":\"FRBCStorageStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "FRBCStorageStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"FRBCStorageStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCStorageStatus",
+       "input": null,
+       "ctx": {
+        "class_name": "FRBCStorageStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\n  Input should be a valid dictionary or instance of FRBCStorageStatus [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCStorageStatus\",\"input\":null,\"ctx\":{\"class_name\":\"FRBCStorageStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "null",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "FRBCStorageStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"FRBCStorageStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": 5,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCStorageStatus",
+       "input": 5,
+       "ctx": {
+        "class_name": "FRBCStorageStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\n  Input should be a valid dictionary or instance of FRBCStorageStatus [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCStorageStatus\",\"input\":5,\"ctx\":{\"class_name\":\"FRBCStorageStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": "5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCStorageStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": 5,
+       "ctx": {
+        "class_name": "FRBCStorageStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCStorageStatus\n  Input should be an object [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":5,\"ctx\":{\"class_name\":\"FRBCStorageStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": [
+     "model",
+     "FRBCStorageStatus",
+     {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     ["present_fill_level", "type"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  },
+  {
+   "label": "instance UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCStorageStatus",
+    "data": [
+     "model",
+     "FRBCStorageStatus",
+     {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     ["present_fill_level", "type"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321)",
+     "fields_set": ["present_fill_level", "type"],
+     "value": [
+      "model",
+      "FRBCStorageStatus",
+      {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      },
+      ["present_fill_level", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_python_json": {
+      "type": "FRBCStorageStatus",
+      "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+     },
+     "dump_json": "{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}",
+     "eos_dump_json": "{\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}"
+    }
+   }
+  }
+ ]
+}

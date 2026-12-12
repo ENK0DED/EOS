@@ -18,7 +18,7 @@ use eos_parity::{Call, Case, Error, Map, Mismatch, Report, Value as Golden, comp
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::schema::{Config, Default, Extra, ModelClass};
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
-use eos_pydantic::value::{EnumClass, Value};
+use eos_pydantic::value::{EnumClass, Value, py_set};
 use eos_pydantic_time::objects;
 use eos_pydantic_time::serialize as pt_serialize;
 use eos_time::context::with_context;
@@ -29,7 +29,20 @@ pub use pt::{NoRustForm, encode};
 /// `pt::decode`, with the `pendulum_dt.Duration` values of a model instance marked as
 /// the values of their field: in Python the instance holds what the field validator
 /// returned, whose JSON text is `to_iso8601_string()` (`PT0.500S`, not `PT0.5S`).
+///
+/// A `frozenset` at the top (an input of `accept_resource_id`), which `pt::decode` has no
+/// form of, is decoded here.
 pub fn decode(golden: &Golden, registry: &pt::Registry) -> Result<Value, NoRustForm> {
+    if let Golden::List(items) = golden
+        && let Some((Golden::Str(tag), items)) = items.split_first()
+        && tag == "frozenset"
+    {
+        let items = items
+            .iter()
+            .map(|item| pt::decode(item, registry))
+            .collect::<Result<Vec<_>, _>>()?;
+        return Ok(Value::FrozenSet(py_set(items)));
+    }
     pt::decode(golden, registry).map(mark_field_durations)
 }
 

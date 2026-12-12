@@ -1,0 +1,5555 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/control/frbc_timer_status/validate",
+ "function": "parity.emplanmodels:validate",
+ "description": "FRBCTimerStatus of core/emplan.py: the minimal and the full input in every kind and both processes, then each field replaced by valid and invalid values of its type, an extra key, inputs that are no dict, and inputs of the model's own.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "minimal UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T03:00:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T03:00:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T03:00:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 03:00:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T03:00:00+01:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T03:00:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T03:00:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 03:00:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T03:00:00+01:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T03:00:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T03:00:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 03:00:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T03:00:00+01:00\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T03:00:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T03:00:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 03:00:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T03:00:00+01:00"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T03:00:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T03:00:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 03:00:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T03:00:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T03:00:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T03:00:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 03:00:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T03:00:00+01:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T03:00:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T03:00:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 03:00:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T03:00:00+01:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T03:00:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T03:00:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 03:00:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T03:00:00+01:00\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T03:00:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T03:00:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 03:00:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T03:00:00+01:00"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T03:00:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T03:00:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 03:00:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "type missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "type None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "type": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCTimerStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'FRBCTimerStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntype\n  Input should be 'FRBCTimerStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCTimerStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'FRBCTimerStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "type": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCTimerStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'FRBCTimerStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntype\n  Input should be 'FRBCTimerStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCTimerStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'FRBCTimerStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"type\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCTimerStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'FRBCTimerStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntype\n  Input should be 'FRBCTimerStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCTimerStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'FRBCTimerStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"type\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCTimerStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'FRBCTimerStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntype\n  Input should be 'FRBCTimerStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCTimerStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'FRBCTimerStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type own tag UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "type": "FRBCTimerStatus"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "type other tag UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "type": "Other"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCTimerStatus'",
+       "input": "Other",
+       "ctx": {
+        "expected": "'FRBCTimerStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntype\n  Input should be 'FRBCTimerStatus' [type=literal_error, input_value='Other', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCTimerStatus'\",\"input\":\"Other\",\"ctx\":{\"expected\":\"'FRBCTimerStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "type": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCTimerStatus'",
+       "input": 1,
+       "ctx": {
+        "expected": "'FRBCTimerStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntype\n  Input should be 'FRBCTimerStatus' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCTimerStatus'\",\"input\":1,\"ctx\":{\"expected\":\"'FRBCTimerStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "type": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCTimerStatus'",
+       "input": 1,
+       "ctx": {
+        "expected": "'FRBCTimerStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntype\n  Input should be 'FRBCTimerStatus' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCTimerStatus'\",\"input\":1,\"ctx\":{\"expected\":\"'FRBCTimerStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"type\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCTimerStatus'",
+       "input": 1,
+       "ctx": {
+        "expected": "'FRBCTimerStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntype\n  Input should be 'FRBCTimerStatus' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCTimerStatus'\",\"input\":1,\"ctx\":{\"expected\":\"'FRBCTimerStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "type int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"type\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCTimerStatus'",
+       "input": 1,
+       "ctx": {
+        "expected": "'FRBCTimerStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntype\n  Input should be 'FRBCTimerStatus' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCTimerStatus'\",\"input\":1,\"ctx\":{\"expected\":\"'FRBCTimerStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Field required",
+       "input": {
+        "type": "FRBCTimerStatus",
+        "timer_id": "min_on",
+        "finished_at": "2024-10-27T02:30:00+02:00"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Field required [type=missing, input_value={'type': 'FRBCTimerStatus...4-10-27T02:30:00+02:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"actuator_id\"],\"msg\":\"Field required\",\"input\":{\"type\":\"FRBCTimerStatus\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "actuator_id": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "actuator_id": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"actuator_id\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"actuator_id\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id empty UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "actuator_id": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "actuator_id int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "actuator_id": 5
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "actuator_id": 5
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"actuator_id\": 5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"actuator_id\": 5}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id float UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "actuator_id": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id bytes UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "actuator_id": {"$bytes": "YWI="}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='ab', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "ab",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "ab",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "ab",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"ab\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"ab\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "actuator_id bool UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "actuator_id": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id bool UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "actuator_id": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id bool UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"actuator_id\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id bool UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"actuator_id\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "actuator_id": ["list", "a"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nactuator_id\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "actuator_id unicode UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "actuator_id": "W\u00e4rme@\u20ac"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='W\u00e4rme@\u20ac', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "W\u00e4rme@\u20ac",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "W\u00e4rme@\u20ac",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "W\u00e4rme@\u20ac",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"W\u00e4rme@\u20ac\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"W\\u00e4rme@\\u20ac\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "timer_id missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "finished_at": "2024-10-27T02:30:00+02:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Field required",
+       "input": {
+        "type": "FRBCTimerStatus",
+        "actuator_id": "inverter",
+        "finished_at": "2024-10-27T02:30:00+02:00"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Field required [type=missing, input_value={'type': 'FRBCTimerStatus...4-10-27T02:30:00+02:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"timer_id\"],\"msg\":\"Field required\",\"input\":{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "timer_id": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "timer_id": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"timer_id\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"timer_id\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id empty UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "timer_id": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "timer_id int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "timer_id": 5
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "timer_id": 5
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"timer_id\": 5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"timer_id\": 5}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id float UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "timer_id": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id bytes UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "timer_id": {"$bytes": "YWI="}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='ab', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "ab",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "ab",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "ab",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"ab\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"ab\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "timer_id bool UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "timer_id": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id bool UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "timer_id": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id bool UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"timer_id\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id bool UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"timer_id\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "timer_id": ["list", "a"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\ntimer_id\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "timer_id unicode UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "timer_id": "W\u00e4rme@\u20ac"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='W\u00e4rme@\u20ac', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "W\u00e4rme@\u20ac",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "W\u00e4rme@\u20ac",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "W\u00e4rme@\u20ac",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"W\u00e4rme@\u20ac\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"W\\u00e4rme@\\u20ac\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "finished_at"],
+       "msg": "Field required",
+       "input": {
+        "type": "FRBCTimerStatus",
+        "actuator_id": "inverter",
+        "timer_id": "min_on"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nfinished_at\n  Field required [type=missing, input_value={'type': 'FRBCTimerStatus...', 'timer_id': 'min_on'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"finished_at\"],\"msg\":\"Field required\",\"input\":{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "finished_at missing Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "finished_at"],
+       "msg": "Field required",
+       "input": {
+        "type": "FRBCTimerStatus",
+        "actuator_id": "inverter",
+        "timer_id": "min_on"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nfinished_at\n  Field required [type=missing, input_value={'type': 'FRBCTimerStatus...', 'timer_id': 'min_on'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"finished_at\"],\"msg\":\"Field required\",\"input\":{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "finished_at None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "finished_at"],
+       "msg": "value is not a valid datetime",
+       "input": null
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nfinished_at\n  value is not a valid datetime [type=value_error, input_value=None, input_type=NoneType]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"finished_at\"],\"msg\":\"value is not a valid datetime\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "finished_at None Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "finished_at"],
+       "msg": "value is not a valid datetime",
+       "input": null
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nfinished_at\n  value is not a valid datetime [type=value_error, input_value=None, input_type=NoneType]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"finished_at\"],\"msg\":\"value is not a valid datetime\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "finished_at None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "finished_at"],
+       "msg": "value is not a valid datetime",
+       "input": null
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nfinished_at\n  value is not a valid datetime [type=value_error, input_value=None, input_type=NoneType]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"finished_at\"],\"msg\":\"value is not a valid datetime\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "finished_at None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "finished_at"],
+       "msg": "value is not a valid datetime",
+       "input": null
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nfinished_at\n  value is not a valid datetime [type=value_error, input_value=None, input_type=NoneType]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"finished_at\"],\"msg\":\"value is not a valid datetime\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "finished_at None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "finished_at"],
+       "msg": "value is not a valid datetime",
+       "input": null
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nfinished_at\n  value is not a valid datetime [type=value_error, input_value=None, input_type=NoneType]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"finished_at\"],\"msg\":\"value is not a valid datetime\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "finished_at Z text UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T00:00:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T00:00:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 00:00:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at Z text Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T00:00:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T00:00:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 00:00:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at naive text UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-03-31T02:30:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 3, 31, 2, 30, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 3, 31, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 3, 31, 2, 30, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-03-31T02:30:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-03-31T02:30:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-03-31 02:30:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at naive text Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-03-31T02:30:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 3, 31, 2, 30, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 3, 31, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 3, 31, 2, 30, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-03-31T02:30:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-03-31T02:30:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-03-31 02:30:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at offset text in the fold UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at offset text in the fold Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at micro UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-06-15T12:00:00.123456+05:45"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 6, 15, 12, 0, 0, 123456, tzinfo=FixedTimezone(20700, name=\"+05:45\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 123456],
+        0,
+        ["FixedTimezone", 20700, "+05:45"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 6, 15, 12, 0, 0, 123456],
+       0,
+       ["FixedTimezone", 20700, "+05:45"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-06-15T12:00:00.123456+05:45"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-06-15T12:00:00.123456+05:45\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-06-15 12:00:00.123456+05:45\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at micro Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-06-15T12:00:00.123456+05:45"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 6, 15, 12, 0, 0, 123456, tzinfo=FixedTimezone(20700, name=\"+05:45\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 123456],
+        0,
+        ["FixedTimezone", 20700, "+05:45"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 6, 15, 12, 0, 0, 123456],
+       0,
+       ["FixedTimezone", 20700, "+05:45"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-06-15T12:00:00.123456+05:45"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-06-15T12:00:00.123456+05:45\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-06-15 12:00:00.123456+05:45\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at timestamp UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": 1704067200
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T00:00:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T00:00:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 00:00:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at timestamp Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": 1704067200
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T00:00:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T00:00:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 00:00:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at timestamp UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": 1704067200
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "finished_at"],
+       "msg": "value is not a valid datetime",
+       "input": 1704067200
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nfinished_at\n  value is not a valid datetime [type=value_error, input_value=1704067200, input_type=int]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"finished_at\"],\"msg\":\"value is not a valid datetime\",\"input\":1704067200,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "finished_at timestamp UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": 1704067200}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T00:00:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T00:00:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 00:00:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at timestamp UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": 1704067200}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "finished_at"],
+       "msg": "value is not a valid datetime",
+       "input": 1704067200
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nfinished_at\n  value is not a valid datetime [type=value_error, input_value=1704067200, input_type=int]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"finished_at\"],\"msg\":\"value is not a valid datetime\",\"input\":1704067200,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "finished_at float timestamp UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": {"$f64": "41d9648020200000", "repr": "1704067200.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 500000],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T00:00:00.500000Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T00:00:00.500000Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 00:00:00.500000+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at float timestamp Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": {"$f64": "41d9648020200000", "repr": "1704067200.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 500000],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T00:00:00.500000Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T00:00:00.500000Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 00:00:00.500000+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at pendulum text UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-01-01 12:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T12:00:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T12:00:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 12:00:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at pendulum text Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-01-01 12:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T12:00:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T12:00:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 12:00:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at bad text UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "soon"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "finished_at"],
+       "msg": "Value error, Unable to parse string [soon]",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ParserError", "Unable to parse string [soon]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nfinished_at\n  Value error, Unable to parse string [soon] [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"finished_at\"],\"msg\":\"Value error, Unable to parse string [soon]\",\"input\":\"soon\",\"ctx\":{\"error\":\"Unable to parse string [soon]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "finished_at bad text Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "soon"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "finished_at"],
+       "msg": "Value error, Unable to parse string [soon]",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ParserError", "Unable to parse string [soon]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nfinished_at\n  Value error, Unable to parse string [soon] [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"finished_at\"],\"msg\":\"Value error, Unable to parse string [soon]\",\"input\":\"soon\",\"ctx\":{\"error\":\"Unable to parse string [soon]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "finished_at date text UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-01-01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T00:00:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T00:00:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 00:00:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at date text Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-01-01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T00:00:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T00:00:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 00:00:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at Berlin object fold 1 UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at Berlin object fold 1 Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+01:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+01:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at naive object UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T12:00:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T12:00:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 12:00:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at naive object Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T12:00:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T12:00:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 12:00:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at stdlib UTC object UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T12:00:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T12:00:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 12:00:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at stdlib UTC object Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-01-01T12:00:00Z"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-01-01T12:00:00Z\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-01-01 12:00:00+00:00\"}"
+    }
+   }
+  },
+  {
+   "label": "finished_at int list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": ["list", 2024]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "finished_at"],
+       "msg": "value is not a valid datetime",
+       "input": ["list", 2024]
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nfinished_at\n  value is not a valid datetime [type=value_error, input_value=[2024], input_type=list]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"finished_at\"],\"msg\":\"value is not a valid datetime\",\"input\":[2024],\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "finished_at int list Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": ["list", 2024]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "finished_at"],
+       "msg": "value is not a valid datetime",
+       "input": ["list", 2024]
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\nfinished_at\n  value is not a valid datetime [type=value_error, input_value=[2024], input_type=list]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"finished_at\"],\"msg\":\"value is not a valid datetime\",\"input\":[2024],\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00",
+     "unknown": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\", \"unknown\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "finished_at"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "3 validation errors for FRBCTimerStatus\nactuator_id\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\ntimer_id\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nfinished_at\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"actuator_id\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"timer_id\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"finished_at\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "all None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": {
+     "type": null,
+     "actuator_id": null,
+     "timer_id": null,
+     "finished_at": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 4,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "type"],
+       "msg": "Input should be 'FRBCTimerStatus'",
+       "input": null,
+       "ctx": {
+        "expected": "'FRBCTimerStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      },
+      {
+       "type": "string_type",
+       "loc": ["tuple", "actuator_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      },
+      {
+       "type": "string_type",
+       "loc": ["tuple", "timer_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "finished_at"],
+       "msg": "value is not a valid datetime",
+       "input": null
+      }
+     ],
+     "str": "4 validation errors for FRBCTimerStatus\ntype\n  Input should be 'FRBCTimerStatus' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error\nactuator_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\ntimer_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nfinished_at\n  value is not a valid datetime [type=value_error, input_value=None, input_type=NoneType]",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"type\"],\"msg\":\"Input should be 'FRBCTimerStatus'\",\"input\":null,\"ctx\":{\"expected\":\"'FRBCTimerStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"string_type\",\"loc\":[\"actuator_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"string_type\",\"loc\":[\"timer_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"value_error\",\"loc\":[\"finished_at\"],\"msg\":\"value is not a valid datetime\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCTimerStatus",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "FRBCTimerStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\n  Input should be a valid dictionary or instance of FRBCTimerStatus [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCTimerStatus\",\"input\":[1],\"ctx\":{\"class_name\":\"FRBCTimerStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "[1]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "FRBCTimerStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"FRBCTimerStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCTimerStatus",
+       "input": "x",
+       "ctx": {
+        "class_name": "FRBCTimerStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\n  Input should be a valid dictionary or instance of FRBCTimerStatus [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCTimerStatus\",\"input\":\"x\",\"ctx\":{\"class_name\":\"FRBCTimerStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "FRBCTimerStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"FRBCTimerStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCTimerStatus",
+       "input": null,
+       "ctx": {
+        "class_name": "FRBCTimerStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\n  Input should be a valid dictionary or instance of FRBCTimerStatus [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCTimerStatus\",\"input\":null,\"ctx\":{\"class_name\":\"FRBCTimerStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "null",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "FRBCTimerStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"FRBCTimerStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": 5,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of FRBCTimerStatus",
+       "input": 5,
+       "ctx": {
+        "class_name": "FRBCTimerStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\n  Input should be a valid dictionary or instance of FRBCTimerStatus [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of FRBCTimerStatus\",\"input\":5,\"ctx\":{\"class_name\":\"FRBCTimerStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": "5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCTimerStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": 5,
+       "ctx": {
+        "class_name": "FRBCTimerStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for FRBCTimerStatus\n  Input should be an object [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":5,\"ctx\":{\"class_name\":\"FRBCTimerStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": [
+     "model",
+     "FRBCTimerStatus",
+     {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     ["actuator_id", "finished_at", "timer_id", "type"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "instance UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCTimerStatus",
+    "data": [
+     "model",
+     "FRBCTimerStatus",
+     {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     ["actuator_id", "finished_at", "timer_id", "type"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")))",
+     "fields_set": ["actuator_id", "finished_at", "timer_id", "type"],
+     "value": [
+      "model",
+      "FRBCTimerStatus",
+      {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      },
+      ["actuator_id", "finished_at", "timer_id", "type"],
+      null
+     ],
+     "dump": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     "dump_python_json": {
+      "type": "FRBCTimerStatus",
+      "actuator_id": "inverter",
+      "timer_id": "min_on",
+      "finished_at": "2024-10-27T02:30:00+02:00"
+     },
+     "dump_json": "{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}",
+     "eos_dump_json": "{\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,5853 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/control/describe",
+ "function": "parity.emplanmodels:describe",
+ "description": "model_fields, model_computed_fields, the configuration, the validators and the abstract methods of each model, as pydantic holds them.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "BaseInstruction",
+   "args": {
+    "model": "BaseInstruction"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of the instruction in the ResourceManager scope. If not provided and a `resource_id` is passed at instantiation, this will be auto-generated as `{resource_id}@{UUID}`."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "execution_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time of the instruction execution."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates if this is an instruction for abnormal conditions. Defaults to False."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "resource_id",
+      "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "json_schema_extra": null,
+      "repr": true,
+      "return_type": "<class 'str'>"
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [
+     ["accept_resource_id", "before"]
+    ],
+    "abstract": ["duration"]
+   }
+  },
+  {
+   "label": "PEBCAllowedLimitRange",
+   "args": {
+    "model": "PEBCAllowedLimitRange"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "commodity_quantity",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Type of power quantity this range applies to."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<enum 'CommodityQuantity'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "limit_type",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Whether this range applies to the upper or lower power envelope limit."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<enum 'PEBCPowerEnvelopeLimitType'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "range_boundary",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Range of values the CEM can choose for the power envelope."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition_only",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates if this range can only be used during an abnormal condition."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[bool]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PEBCPowerConstraints",
+   "args": {
+    "model": "PEBCPowerConstraints"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of this PowerConstraints set."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "valid_from",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timestamp when these constraints become valid."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "valid_until",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optional end time of validity for these constraints."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.DateTime]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "consequence_type",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The type of consequence when limiting power."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<enum 'PEBCPowerEnvelopeConsequenceType'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "allowed_limit_ranges",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of allowed power envelope limit ranges. Must contain at least one UPPER_LIMIT and one LOWER_LIMIT."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PEBCAllowedLimitRange]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PEBCEnergyConstraints",
+   "args": {
+    "model": "PEBCEnergyConstraints"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of this EnergyConstraints object."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "valid_from",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time for which this constraint is valid."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "valid_until",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "End time for which this constraint is valid."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "upper_average_power",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Maximum average power over the given time period. Used to derive maximum energy content."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "lower_average_power",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Minimum average power over the given time period. Used to derive minimum energy content."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "commodity_quantity",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The commodity or type of power to which this applies."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<enum 'CommodityQuantity'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PEBCPowerEnvelopeElement",
+   "args": {
+    "model": "PEBCPowerEnvelopeElement"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "duration",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Duration of this power envelope element."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.Duration'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "upper_limit",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Upper power limit for the given commodity_quantity. Shall match PEBC.AllowedLimitRange with limit_type UPPER_LIMIT."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "lower_limit",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Lower power limit for the given commodity_quantity. Shall match PEBC.AllowedLimitRange with limit_type LOWER_LIMIT."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PEBCPowerEnvelope",
+   "args": {
+    "model": "PEBCPowerEnvelope"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of this PEBC.PowerEnvelope, scoped to the ResourceManager."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "commodity_quantity",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Type of power quantity the envelope applies to."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<enum 'CommodityQuantity'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_envelope_elements",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Chronologically ordered list of PowerEnvelopeElements. Defines how power should be constrained over time."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PEBCPowerEnvelopeElement]",
+      "metadata": ["MinLen(min_length=1)"],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PEBCInstruction",
+   "args": {
+    "model": "PEBCInstruction"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of the instruction in the ResourceManager scope. If not provided and a `resource_id` is passed at instantiation, this will be auto-generated as `{resource_id}@{UUID}`."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "execution_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time of the instruction execution."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates if this is an instruction for abnormal conditions. Defaults to False."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "type",
+      "required": false,
+      "default": "PEBCInstruction",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['PEBCInstruction']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_constraints_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the associated PEBC.PowerConstraints."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_envelopes",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of PowerEnvelopes to follow. One per CommodityQuantity, max one per type."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PEBCPowerEnvelope]",
+      "metadata": ["MinLen(min_length=1)"],
+      "discriminator": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "resource_id",
+      "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "json_schema_extra": null,
+      "repr": true,
+      "return_type": "<class 'str'>"
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [
+     ["accept_resource_id", "before"]
+    ],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PPBCPowerSequenceElement",
+   "args": {
+    "model": "PPBCPowerSequenceElement"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "duration",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Duration of the sequence element."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.Duration'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_values",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Forecasted power values for the duration, one per CommodityQuantity."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PowerForecastValue]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PPBCPowerSequence",
+   "args": {
+    "model": "PPBCPowerSequence"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of the PowerSequence within its container."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "elements",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Ordered list of sequence elements representing power behavior."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PPBCPowerSequenceElement]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "is_interruptible",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates whether this sequence can be interrupted."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "max_pause_before",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Maximum allowed pause before this sequence starts after the previous one."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.Duration]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition_only",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "True if sequence is only applicable in abnormal conditions."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PPBCPowerSequenceContainer",
+   "args": {
+    "model": "PPBCPowerSequenceContainer"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of the PowerSequenceContainer within its parent PowerProfileDefinition."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_sequences",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of alternative PowerSequences. One will be selected by the CEM."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PPBCPowerSequence]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PPBCPowerProfileDefinition",
+   "args": {
+    "model": "PPBCPowerProfileDefinition"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of the PowerProfileDefinition within the ResourceManager session."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "start_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Earliest possible start time of the first PowerSequence."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "end_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Latest time the last PowerSequence must be completed."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_sequences_containers",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of containers for alternative power sequences, in chronological order."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PPBCPowerSequenceContainer]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PPBCPowerSequenceContainerStatus",
+   "args": {
+    "model": "PPBCPowerSequenceContainerStatus"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "power_profile_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the related PowerProfileDefinition."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "sequence_container_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the PowerSequenceContainer being reported on."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "selected_sequence_id",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the selected PowerSequence, if any."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "progress",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Elapsed time since the selected sequence started, if applicable."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.Duration]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "status",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Status of the selected PowerSequence."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<enum 'PPBCPowerSequenceStatus'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PPBCPowerProfileStatus",
+   "args": {
+    "model": "PPBCPowerProfileStatus"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "type",
+      "required": false,
+      "default": "PPBCPowerProfileStatus",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['PPBCPowerProfileStatus']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "sequence_container_status",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Status list for all sequence containers in the PowerProfileDefinition."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PPBCPowerSequenceContainerStatus]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PPBCScheduleInstruction",
+   "args": {
+    "model": "PPBCScheduleInstruction"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of the instruction in the ResourceManager scope. If not provided and a `resource_id` is passed at instantiation, this will be auto-generated as `{resource_id}@{UUID}`."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "execution_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time of the instruction execution."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates if this is an instruction for abnormal conditions. Defaults to False."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "type",
+      "required": false,
+      "default": "PPBCScheduleInstruction",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['PPBCScheduleInstruction']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_profile_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the PowerProfileDefinition being scheduled."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "sequence_container_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the container with the selected sequence."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_sequence_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the selected PowerSequence."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "resource_id",
+      "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "json_schema_extra": null,
+      "repr": true,
+      "return_type": "<class 'str'>"
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [
+     ["accept_resource_id", "before"]
+    ],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PPBCStartInterruptionInstruction",
+   "args": {
+    "model": "PPBCStartInterruptionInstruction"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of the instruction in the ResourceManager scope. If not provided and a `resource_id` is passed at instantiation, this will be auto-generated as `{resource_id}@{UUID}`."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "execution_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time of the instruction execution."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates if this is an instruction for abnormal conditions. Defaults to False."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "type",
+      "required": false,
+      "default": "PPBCStartInterruptionInstruction",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['PPBCStartInterruptionInstruction']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_profile_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the PowerProfileDefinition whose sequence is being interrupted."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "sequence_container_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the container containing the sequence."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_sequence_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the PowerSequence to be interrupted."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "resource_id",
+      "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "json_schema_extra": null,
+      "repr": true,
+      "return_type": "<class 'str'>"
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [
+     ["accept_resource_id", "before"]
+    ],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PPBCEndInterruptionInstruction",
+   "args": {
+    "model": "PPBCEndInterruptionInstruction"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of the instruction in the ResourceManager scope. If not provided and a `resource_id` is passed at instantiation, this will be auto-generated as `{resource_id}@{UUID}`."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "execution_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time of the instruction execution."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates if this is an instruction for abnormal conditions. Defaults to False."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "type",
+      "required": false,
+      "default": "PPBCEndInterruptionInstruction",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['PPBCEndInterruptionInstruction']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_profile_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the PowerProfileDefinition related to the ended interruption."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "sequence_container_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the container containing the sequence."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_sequence_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the PowerSequence for which the interruption ends."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "resource_id",
+      "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "json_schema_extra": null,
+      "repr": true,
+      "return_type": "<class 'str'>"
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [
+     ["accept_resource_id", "before"]
+    ],
+    "abstract": []
+   }
+  },
+  {
+   "label": "OMBCOperationMode",
+   "args": {
+    "model": "OMBCOperationMode"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique ID of the OperationMode within the ResourceManager session."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "diagnostic_label",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Human-readable label for diagnostics (not for HMI)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_ranges",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of power consumption or production ranges mapped to operation_mode_factor 0 to 1."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PowerRange]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "running_costs",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Estimated additional costs per second, excluding commodity cost. Represents uncertainty."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[akkudoktoreos.core.emplan.NumberRange]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition_only",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "True if this mode can only be used during an abnormal condition."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "OMBCStatus",
+   "args": {
+    "model": "OMBCStatus"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "type",
+      "required": false,
+      "default": "OMBCStatus",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['OMBCStatus']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "active_operation_mode_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the currently active operation mode."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_mode_factor",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Factor with which the operation mode is configured (between 0 and 1)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": ["Ge(ge=0.0)", "Le(le=1.0)"],
+      "discriminator": null
+     },
+     {
+      "name": "previous_operation_mode_id",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the previously active operation mode, if known."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "transition_timestamp",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timestamp of transition to the active operation mode, if applicable."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.DateTime]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "OMBCTimerStatus",
+   "args": {
+    "model": "OMBCTimerStatus"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "type",
+      "required": false,
+      "default": "OMBCTimerStatus",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['OMBCTimerStatus']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "timer_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the timer this status refers to."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "finished_at",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates when the Timer will be finished. If the DateTime is in the future, the timer is not yet finished. If the DateTime is in the past, the timer is finished. If the timer was never started, the value can be an arbitrary DateTimeStamp in the past."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "OMBCSystemDefinition",
+   "args": {
+    "model": "OMBCSystemDefinition"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "valid_from",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time from which this system description is valid. Must be in the past or present if immediately applicable."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_modes",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of operation modes available for the CEM to coordinate device behavior."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.OMBCOperationMode]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "transitions",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Possible transitions between operation modes."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.Transition]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "timers",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timers specifying constraints for when transitions can occur."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.Timer]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "OMBCSystemDescription",
+   "args": {
+    "model": "OMBCSystemDescription"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "valid_from",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time from which this system description is valid. Must be in the past or present if immediately applicable."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_modes",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of operation modes available for the CEM to coordinate device behavior."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.OMBCOperationMode]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "transitions",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Possible transitions between operation modes."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.Transition]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "timers",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timers specifying constraints for when transitions can occur."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.Timer]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "status",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Current status information, including the active operation mode and transition details."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.OMBCStatus'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "OMBCInstruction",
+   "args": {
+    "model": "OMBCInstruction"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of the instruction in the ResourceManager scope. If not provided and a `resource_id` is passed at instantiation, this will be auto-generated as `{resource_id}@{UUID}`."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "execution_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time of the instruction execution."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates if this is an instruction for abnormal conditions. Defaults to False."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "type",
+      "required": false,
+      "default": "OMBCInstruction",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['OMBCInstruction']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_mode_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the OMBC.OperationMode to activate."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_mode_factor",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Factor with which the operation mode is configured (0 to 1)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": ["Ge(ge=0.0)", "Le(le=1.0)"],
+      "discriminator": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "resource_id",
+      "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "json_schema_extra": null,
+      "repr": true,
+      "return_type": "<class 'str'>"
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [
+     ["accept_resource_id", "before"]
+    ],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCOperationModeElement",
+   "args": {
+    "model": "FRBCOperationModeElement"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "fill_level_range",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Fill level range for this element."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "fill_rate",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Change in fill level per second for this mode."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_ranges",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Power produced/consumed per commodity."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PowerRange]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "running_costs",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Additional costs per second (excluding commodity cost)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[akkudoktoreos.core.emplan.NumberRange]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCOperationMode",
+   "args": {
+    "model": "FRBCOperationMode"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique ID of the operation mode within the actuator."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "diagnostic_label",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Human-readable label for diagnostics."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "elements",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Properties of the mode depending on fill level."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.FRBCOperationModeElement]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition_only",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "True if mode is for abnormal conditions only."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCActuatorStatus",
+   "args": {
+    "model": "FRBCActuatorStatus"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "type",
+      "required": false,
+      "default": "FRBCActuatorStatus",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['FRBCActuatorStatus']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "active_operation_mode_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Currently active operation mode ID."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_mode_factor",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Factor with which the mode is configured (0 to 1)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": ["Ge(ge=0)", "Le(le=1)"],
+      "discriminator": null
+     },
+     {
+      "name": "previous_operation_mode_id",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Previously active operation mode ID."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "transition_timestamp",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timestamp of the last transition between modes."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.DateTime]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCActuatorDefinition",
+   "args": {
+    "model": "FRBCActuatorDefinition"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique actuator ID within the ResourceManager session."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "diagnostic_label",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Human-readable actuator description for diagnostics."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "supported_commodities",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of supported commodity IDs."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_modes",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Operation modes provided by this actuator."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.FRBCOperationMode]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "transitions",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Allowed transitions between operation modes."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.Transition]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "timers",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timers associated with this actuator."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.Timer]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCActuatorDescription",
+   "args": {
+    "model": "FRBCActuatorDescription"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique actuator ID within the ResourceManager session."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "diagnostic_label",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Human-readable actuator description for diagnostics."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "supported_commodities",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of supported commodity IDs."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_modes",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Operation modes provided by this actuator."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.FRBCOperationMode]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "transitions",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Allowed transitions between operation modes."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.Transition]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "timers",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timers associated with this actuator."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.Timer]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "status",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Current status of the actuator."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.FRBCActuatorStatus'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCEnergyStatus",
+   "args": {
+    "model": "FRBCEnergyStatus"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "type",
+      "required": false,
+      "default": "FRBCEnergyStatus",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['FRBCEnergyStatus']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "import_total",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Total cumulative imported energy from the energy meter start."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[akkudoktoreos.core.emplan.EnergyMeasurement]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "export_total",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Total cumulative exported energy from the energy meter start."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[akkudoktoreos.core.emplan.EnergyMeasurement]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCStorageStatus",
+   "args": {
+    "model": "FRBCStorageStatus"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "type",
+      "required": false,
+      "default": "FRBCStorageStatus",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['FRBCStorageStatus']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "present_fill_level",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Current fill level of the storage."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCTimerStatus",
+   "args": {
+    "model": "FRBCTimerStatus"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "type",
+      "required": false,
+      "default": "FRBCTimerStatus",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['FRBCTimerStatus']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "actuator_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the actuator the timer belongs to."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "timer_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the timer this status refers to."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "finished_at",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates when the Timer will be finished. If the DateTime is in the future, the timer is not yet finished. If the DateTime is in the past, the timer is finished. If the timer was never started, the value can be an arbitrary DateTimeStamp in the past."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCLeakageBehaviourElement",
+   "args": {
+    "model": "FRBCLeakageBehaviourElement"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "fill_level_range",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Applicable fill level range for this element."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "leakage_rate",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Rate of fill level decrease per second due to leakage."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCLeakageBehaviour",
+   "args": {
+    "model": "FRBCLeakageBehaviour"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "valid_from",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start of validity for this leakage behaviour."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "elements",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Contiguous elements modeling leakage."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.FRBCLeakageBehaviourElement]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCUsageForecastElement",
+   "args": {
+    "model": "FRBCUsageForecastElement"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "duration",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "How long the given usage rate is valid."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.Duration'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "usage_rate_upper_limit",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "100% probability upper limit."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "usage_rate_upper_95PPR",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "95% probability upper limit."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "usage_rate_upper_68PPR",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "68% probability upper limit."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "usage_rate_expected",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Most likely usage rate."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "usage_rate_lower_68PPR",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "68% probability lower limit."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "usage_rate_lower_95PPR",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "95% probability lower limit."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "usage_rate_lower_limit",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "100% probability lower limit."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCUsageForecast",
+   "args": {
+    "model": "FRBCUsageForecast"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "start_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time of the forecast."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "elements",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Chronological forecast profile elements."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.FRBCUsageForecastElement]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCFillLevelTargetProfileElement",
+   "args": {
+    "model": "FRBCFillLevelTargetProfileElement"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "duration",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Duration this target applies for."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.Duration'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "fill_level_range",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Target fill level range for the duration."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCFillLevelTargetProfile",
+   "args": {
+    "model": "FRBCFillLevelTargetProfile"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "start_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time of the fill level target profile."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "elements",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Chronological list of target ranges."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.FRBCFillLevelTargetProfileElement]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCStorageDefinition",
+   "args": {
+    "model": "FRBCStorageDefinition"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "diagnostic_label",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Diagnostic description of the storage."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "fill_level_label",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Description of fill level units (e.g. \u00b0C, %)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "fill_level_range",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Range in which fill level should remain."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "leakage_behaviour",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Details of buffer leakage behaviour."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[akkudoktoreos.core.emplan.FRBCLeakageBehaviour]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCStorageDescription",
+   "args": {
+    "model": "FRBCStorageDescription"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "diagnostic_label",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Diagnostic description of the storage."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "fill_level_label",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Description of fill level units (e.g. \u00b0C, %)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "fill_level_range",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Range in which fill level should remain."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "leakage_behaviour",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Details of buffer leakage behaviour."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[akkudoktoreos.core.emplan.FRBCLeakageBehaviour]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "status",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Current storage status."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.FRBCStorageStatus'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "provides_leakage_behaviour",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "True if leakage behaviour can be provided."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "provides_fill_level_target_profile",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "True if fill level target profile can be provided."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "provides_usage_forecast",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "True if usage forecast can be provided."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCInstruction",
+   "args": {
+    "model": "FRBCInstruction"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of the instruction in the ResourceManager scope. If not provided and a `resource_id` is passed at instantiation, this will be auto-generated as `{resource_id}@{UUID}`."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "execution_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time of the instruction execution."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates if this is an instruction for abnormal conditions. Defaults to False."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "type",
+      "required": false,
+      "default": "FRBCInstruction",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['FRBCInstruction']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "actuator_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the actuator this instruction belongs to."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_mode_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the operation mode to activate."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_mode_factor",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Factor for the operation mode configuration (0 to 1)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": ["Ge(ge=0)", "Le(le=1)"],
+      "discriminator": null
+     },
+     {
+      "name": "peak_shaving_threshold_w",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Grid import power [W] the site should not exceed while this instruction is active. Charging from the grid is reduced to stay within it, and where the operation mode holds the battery, the battery still discharges to cover the import above it (threshold peak shaving). Where the mode already discharges for the local load, it changes nothing. None means no threshold.",
+       "examples": ["list", null, 8000]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": ["Ge(ge=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "resource_id",
+      "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "json_schema_extra": null,
+      "repr": true,
+      "return_type": "<class 'str'>"
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     [
+      "_reject_bool_threshold",
+      ["peak_shaving_threshold_w"],
+      "before"
+     ]
+    ],
+    "model_validators": [
+     ["accept_resource_id", "before"]
+    ],
+    "abstract": []
+   }
+  },
+  {
+   "label": "FRBCSystemDescription",
+   "args": {
+    "model": "FRBCSystemDescription"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "valid_from",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Time this system description becomes valid."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "actuators",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of all actuators."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.FRBCActuatorDescription]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "storage",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Details of the storage."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.FRBCStorageDescription'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "DDBCOperationMode",
+   "args": {
+    "model": "DDBCOperationMode"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the operation mode. Must be unique within the actuator description."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "diagnostic_label",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Human-readable name/description for diagnostics (not for HMI)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_ranges",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Power ranges associated with this operation mode. At least one per CommodityQuantity."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PowerRange]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "supply_range",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Supply rate that can match the demand rate, mapped from factor 0 to 1."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "running_costs",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Additional cost per second (excluding commodity cost). Represents uncertainty, not linked to factor."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition_only",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Whether this operation mode may only be used during abnormal conditions."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[bool]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "DDBCActuatorStatus",
+   "args": {
+    "model": "DDBCActuatorStatus"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "type",
+      "required": false,
+      "default": "DDBCActuatorStatus",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['DDBCActuatorStatus']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "active_operation_mode_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Currently active operation mode ID."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_mode_factor",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Factor with which the operation mode is configured (0 to 1)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": ["Ge(ge=0)", "Le(le=1)"],
+      "discriminator": null
+     },
+     {
+      "name": "previous_operation_mode_id",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Previously active operation mode ID. Required unless this is the first mode."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "transition_timestamp",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timestamp of transition to the active operation mode."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.DateTime]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "DDBCActuatorDefinition",
+   "args": {
+    "model": "DDBCActuatorDefinition"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of this actuator. Must be unique in the ResourceManager scope during the session."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "diagnostic_label",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Human-readable name/description for diagnostics (not for HMI)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "supported_commodities",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Commodities supported by this actuator. Must include at least one."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_modes",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of available operation modes for this actuator. Must include at least one."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.DDBCOperationMode]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "transitions",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of transitions between operation modes. Must include at least one."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.Transition]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "timers",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of timers associated with transitions. Can be empty."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.Timer]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "DDBCActuatorDescription",
+   "args": {
+    "model": "DDBCActuatorDescription"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of this actuator. Must be unique in the ResourceManager scope during the session."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "diagnostic_label",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Human-readable name/description for diagnostics (not for HMI)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "supported_commodities",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Commodities supported by this actuator. Must include at least one."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_modes",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of available operation modes for this actuator. Must include at least one."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.DDBCOperationMode]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "transitions",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of transitions between operation modes. Must include at least one."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.Transition]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "timers",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of timers associated with transitions. Can be empty."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.Timer]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "status",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Present status of this actuator."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.DDBCActuatorStatus'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "DDBCSystemDescription",
+   "args": {
+    "model": "DDBCSystemDescription"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "valid_from",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Moment this DDBC.SystemDescription starts to be valid. If immediately valid, it should be now or in the past."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "actuators",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of all available actuators in the system. Shall contain at least one DDBC.ActuatorAggregated."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.DDBCActuatorDescription]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "present_demand_rate",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Present demand rate that needs to be satisfied by the system."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "provides_average_demand_rate_forecast",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates whether a demand rate forecast is provided through DDBC.AverageDemandRateForecast."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "DDBCInstruction",
+   "args": {
+    "model": "DDBCInstruction"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique identifier of the instruction in the ResourceManager scope. If not provided and a `resource_id` is passed at instantiation, this will be auto-generated as `{resource_id}@{UUID}`."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "execution_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time of the instruction execution."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates if this is an instruction for abnormal conditions. Defaults to False."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "type",
+      "required": false,
+      "default": "DDBCInstruction",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['DDBCInstruction']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "actuator_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the actuator this instruction belongs to."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_mode_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the DDBC.OperationMode to apply."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "operation_mode_factor",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Factor with which the operation mode should be applied (0 to 1)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": ["Ge(ge=0)", "Le(le=1)"],
+      "discriminator": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "resource_id",
+      "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "json_schema_extra": null,
+      "repr": true,
+      "return_type": "<class 'str'>"
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [
+     ["accept_resource_id", "before"]
+    ],
+    "abstract": []
+   }
+  },
+  {
+   "label": "DDBCAverageDemandRateForecastElement",
+   "args": {
+    "model": "DDBCAverageDemandRateForecastElement"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "duration",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Duration of this forecast element."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.Duration'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "demand_rate_upper_limit",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "100% upper limit of demand rate range."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "demand_rate_upper_95PPR",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "95% upper limit of demand rate range."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "demand_rate_upper_68PPR",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "68% upper limit of demand rate range."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "demand_rate_expected",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Expected demand rate (fill level increase/decrease per second)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "demand_rate_lower_68PPR",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "68% lower limit of demand rate range."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "demand_rate_lower_95PPR",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "95% lower limit of demand rate range."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "demand_rate_lower_limit",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "100% lower limit of demand rate range."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "DDBCAverageDemandRateForecast",
+   "args": {
+    "model": "DDBCAverageDemandRateForecast"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "start_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time of the average demand rate forecast profile."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "elements",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of forecast elements in chronological order."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.DDBCAverageDemandRateForecastElement]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  }
+ ]
+}

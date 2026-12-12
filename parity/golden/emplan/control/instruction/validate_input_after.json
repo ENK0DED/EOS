@@ -1,0 +1,308 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/control/instruction/validate_input_after",
+ "function": "parity.emplanmodels:validate_input_after",
+ "description": "accept_resource_id changes the dict of the caller: model_validate(data) pops resource_id from data and writes the new id into it.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "resource_id",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "OMBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "operation_mode_id": "heat",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "resource_id": "heatpump"
+    }
+   },
+   "result": {
+    "ok": {
+     "repr": "OMBCInstruction(id='heatpump@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='heatpump')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "heatpump@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "heatpump@00000000-0000-4000-8000-000000000001",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "heatpump"
+     },
+     "dump_python_json": {
+      "id": "heatpump@00000000-0000-4000-8000-000000000001",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "heatpump"
+     },
+     "dump_json": "{\"id\":\"heatpump@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"heatpump\"}",
+     "eos_dump_json": "{\"id\": \"heatpump@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"heatpump\"}"
+    },
+    "input_after": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "operation_mode_id": "heat",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "id": "heatpump@00000000-0000-4000-8000-000000000001"
+    }
+   }
+  },
+  {
+   "label": "resource_id and id",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "OMBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "operation_mode_id": "heat",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "resource_id": "heatpump",
+     "id": "given"
+    }
+   },
+   "result": {
+    "ok": {
+     "repr": "OMBCInstruction(id='given', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='given')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "given",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "given",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "given"
+     },
+     "dump_python_json": {
+      "id": "given",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "given"
+     },
+     "dump_json": "{\"id\":\"given\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"given\"}",
+     "eos_dump_json": "{\"id\": \"given\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"given\"}"
+    },
+    "input_after": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "operation_mode_id": "heat",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "id": "given"
+    }
+   }
+  },
+  {
+   "label": "no resource_id",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "OMBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "operation_mode_id": "heat",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "ok": {
+     "repr": "OMBCInstruction(id=None, execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='')",
+     "fields_set": ["execution_time", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": null,
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": null,
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": ""
+     },
+     "dump_python_json": {
+      "id": null,
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": ""
+     },
+     "dump_json": "{\"id\":null,\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"\"}",
+     "eos_dump_json": "{\"id\": null, \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"\"}"
+    },
+    "input_after": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "operation_mode_id": "heat",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   }
+  },
+  {
+   "label": "resource_id and invalid",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "OMBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "operation_mode_id": "heat",
+     "operation_mode_factor": 2,
+     "resource_id": "heatpump"
+    }
+   },
+   "result": {
+    "error": {
+     "title": "OMBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "operation_mode_factor"],
+       "msg": "Input should be less than or equal to 1",
+       "input": 2,
+       "ctx": {
+        "le": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for OMBCInstruction\noperation_mode_factor\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"operation_mode_factor\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":2,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+    },
+    "input_after": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "operation_mode_id": "heat",
+     "operation_mode_factor": 2,
+     "id": "heatpump@00000000-0000-4000-8000-000000000001"
+    }
+   }
+  }
+ ]
+}

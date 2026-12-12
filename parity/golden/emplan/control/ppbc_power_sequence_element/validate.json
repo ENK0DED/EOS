@@ -1,0 +1,4480 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/control/ppbc_power_sequence_element/validate",
+ "function": "parity.emplanmodels:validate",
+ "description": "PPBCPowerSequenceElement of core/emplan.py: the minimal and the full input in every kind and both processes, then each field replaced by valid and invalid values of its type, an extra key, inputs that are no dict, and inputs of the model's own.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "minimal UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": ["list"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": ["list"]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": ["list"]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": ["list"]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": ["list"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": ["list"]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": ["list"]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": ["list"]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"duration\": \"PT30M\", \"power_values\": []}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": ["list"]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": ["list"]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": ["list"]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"duration\": \"PT30M\", \"power_values\": []}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": ["list"]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": ["list"]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": ["list"]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": ["list"]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": ["list"]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": ["list"]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": ["list"]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": ["list"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": ["list"]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": ["list"]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": ["list"]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": ["list"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": ["list"]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": ["list"]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": ["list"]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"duration\": \"PT30M\", \"power_values\": []}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": ["list"]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": ["list"]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": ["list"]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"duration\": \"PT30M\", \"power_values\": []}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": ["list"]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": ["list"]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": ["list"]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": []}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": ["list"]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": ["list"]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": ["list"]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": ["list"]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": []}"
+    }
+   }
+  },
+  {
+   "label": "full UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "power_values", 0, "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "HEAT.THERMAL_POWER",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\npower_values.0.commodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='HEAT.THERMAL_POWER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"power_values\",0,\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"HEAT.THERMAL_POWER\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"duration\": \"PT30M\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"duration\": \"PT30M\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "power_values", 0, "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "HEAT.THERMAL_POWER",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\npower_values.0.commodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='HEAT.THERMAL_POWER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"power_values\",0,\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"HEAT.THERMAL_POWER\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"duration\": \"PT30M\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"duration\": \"PT30M\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ]
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "duration missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "duration"],
+       "msg": "Field required",
+       "input": {
+        "power_values": [
+         "list",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         }
+        ]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  Field required [type=missing, input_value={'power_values': [{'value... 'HEAT.THERMAL_POWER'}]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"duration\"],\"msg\":\"Field required\",\"input\":{\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration missing Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "duration"],
+       "msg": "Field required",
+       "input": {
+        "power_values": [
+         "list",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         }
+        ]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  Field required [type=missing, input_value={'power_values': [{'value... 'HEAT.THERMAL_POWER'}]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"duration\"],\"msg\":\"Field required\",\"input\":{\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Assertion failed, ",
+       "input": null,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  Assertion failed,  [type=assertion_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"duration\"],\"msg\":\"Assertion failed, \",\"input\":null,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration None Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Assertion failed, ",
+       "input": null,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  Assertion failed,  [type=assertion_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"duration\"],\"msg\":\"Assertion failed, \",\"input\":null,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Assertion failed, ",
+       "input": null,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "power_values", 0, "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "HEAT.THERMAL_POWER",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PPBCPowerSequenceElement\nduration\n  Assertion failed,  [type=assertion_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error\npower_values.0.commodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='HEAT.THERMAL_POWER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"duration\"],\"msg\":\"Assertion failed, \",\"input\":null,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"},{\"type\":\"is_instance_of\",\"loc\":[\"power_values\",0,\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"HEAT.THERMAL_POWER\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}], \"duration\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Assertion failed, ",
+       "input": null,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  Assertion failed,  [type=assertion_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"duration\"],\"msg\":\"Assertion failed, \",\"input\":null,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}], \"duration\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Assertion failed, ",
+       "input": null,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  Assertion failed,  [type=assertion_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"duration\"],\"msg\":\"Assertion failed, \",\"input\":null,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration iso UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": "PT1H30M"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(hours=1, minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 5400, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 5400, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT1H30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT1H30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"1 hour 30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "duration iso Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": "PT1H30M"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(hours=1, minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 5400, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 5400, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT1H30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT1H30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"1 hour 30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "duration months UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": "P1M"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(months=1), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 30, 0, 0, 0, 1],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 30, 0, 0, 0, 1],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "P1M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"P1M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"1 month\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "duration months Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": "P1M"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(months=1), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 30, 0, 0, 0, 1],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 30, 0, 0, 0, 1],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "P1M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"P1M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"1 month\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "duration negative UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": "-PT15M"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=-15), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", -1, 85500, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", -1, 85500, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "-PT15M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"-PT15M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"-15 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "duration negative Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": "-PT15M"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=-15), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", -1, 85500, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", -1, 85500, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "-PT15M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"-PT15M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"-15 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "duration zero UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": "PT0S"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "P0D",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"P0D\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"0 microseconds\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "duration zero Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": "PT0S"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "P0D",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"P0D\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"0 microseconds\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "duration int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": 3600
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Assertion failed, ",
+       "input": 3600,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  Assertion failed,  [type=assertion_error, input_value=3600, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"duration\"],\"msg\":\"Assertion failed, \",\"input\":3600,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration int Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": 3600
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Assertion failed, ",
+       "input": 3600,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  Assertion failed,  [type=assertion_error, input_value=3600, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"duration\"],\"msg\":\"Assertion failed, \",\"input\":3600,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": 3600
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Assertion failed, ",
+       "input": 3600,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "power_values", 0, "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "HEAT.THERMAL_POWER",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PPBCPowerSequenceElement\nduration\n  Assertion failed,  [type=assertion_error, input_value=3600, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error\npower_values.0.commodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='HEAT.THERMAL_POWER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"duration\"],\"msg\":\"Assertion failed, \",\"input\":3600,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"},{\"type\":\"is_instance_of\",\"loc\":[\"power_values\",0,\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"HEAT.THERMAL_POWER\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}], \"duration\": 3600}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Assertion failed, ",
+       "input": 3600,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  Assertion failed,  [type=assertion_error, input_value=3600, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"duration\"],\"msg\":\"Assertion failed, \",\"input\":3600,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}], \"duration\": 3600}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Assertion failed, ",
+       "input": 3600,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  Assertion failed,  [type=assertion_error, input_value=3600, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"duration\"],\"msg\":\"Assertion failed, \",\"input\":3600,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration float UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Assertion failed, ",
+       "input": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  Assertion failed,  [type=assertion_error, input_value=0.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"duration\"],\"msg\":\"Assertion failed, \",\"input\":0.5,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration float Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Assertion failed, ",
+       "input": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  Assertion failed,  [type=assertion_error, input_value=0.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"duration\"],\"msg\":\"Assertion failed, \",\"input\":0.5,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration bad text UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": "an hour"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "duration"],
+       "msg": "value is not a valid duration",
+       "input": "an hour"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  value is not a valid duration [type=value_error, input_value='an hour', input_type=str]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"duration\"],\"msg\":\"value is not a valid duration\",\"input\":\"an hour\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration bad text Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": "an hour"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "duration"],
+       "msg": "value is not a valid duration",
+       "input": "an hour"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\nduration\n  value is not a valid duration [type=value_error, input_value='an hour', input_type=str]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"duration\"],\"msg\":\"value is not a valid duration\",\"input\":\"an hour\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "duration timedelta UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": ["duration", "timedelta", 0, 300, 3, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=5, microseconds=3), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 300, 3, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 300, 3, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT5M0.000003S",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT5M0.000003S\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"5 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "duration timedelta Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": ["duration", "timedelta", 0, 300, 3, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=5, microseconds=3), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 300, 3, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 300, 3, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT5M0.000003S",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT5M0.000003S\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"5 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "duration pendulum UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": ["duration", "pendulum", 0, 79200, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(hours=22), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 79200, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 79200, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT22H",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT22H\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"22 hours\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "duration pendulum Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "duration": ["duration", "pendulum", 0, 79200, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(hours=22), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 79200, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 79200, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT22H",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT22H\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"22 hours\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "power_values missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "power_values"],
+       "msg": "Field required",
+       "input": {
+        "duration": "PT30M"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\npower_values\n  Field required [type=missing, input_value={'duration': 'PT30M'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"power_values\"],\"msg\":\"Field required\",\"input\":{\"duration\":\"PT30M\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_values None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "power_values"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\npower_values\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"power_values\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_values None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "power_values"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\npower_values\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"power_values\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_values None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"duration\": \"PT30M\", \"power_values\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "power_values"],
+       "msg": "Input should be a valid array",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\npower_values\n  Input should be a valid array [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"power_values\"],\"msg\":\"Input should be a valid array\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_values None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"duration\": \"PT30M\", \"power_values\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "power_values"],
+       "msg": "Input should be a valid array",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\npower_values\n  Input should be a valid array [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"power_values\"],\"msg\":\"Input should be a valid array\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_values empty UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": ["list"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": ["list"]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": ["list"]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": ["list"]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": []}"
+    }
+   }
+  },
+  {
+   "label": "power_values not a list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "power_values"],
+       "msg": "Input should be a valid list",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\npower_values\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"power_values\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_values bad item UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": ["list", 5]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "power_values", 0],
+       "msg": "Input should be a valid dictionary or instance of PowerForecastValue",
+       "input": 5,
+       "ctx": {
+        "class_name": "PowerForecastValue"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\npower_values.0\n  Input should be a valid dictionary or instance of PowerForecastValue [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"power_values\",0],\"msg\":\"Input should be a valid dictionary or instance of PowerForecastValue\",\"input\":5,\"ctx\":{\"class_name\":\"PowerForecastValue\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "power_values tuple UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": [
+      "tuple",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "power_values twice UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      },
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER'), PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ],
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       },
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       },
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"},{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}, {\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "power_values item instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": [
+      "list",
+      [
+       "model",
+       "PowerForecastValue",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       },
+       ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+       null
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": "PT30M",
+     "power_values": [
+      "list",
+      {
+       "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+       "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+       "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+       "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+       "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+       "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+       "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "HEAT.THERMAL_POWER"
+      }
+     ],
+     "unknown": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "{\"duration\": \"PT30M\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}], \"unknown\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "duration"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "power_values"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for PPBCPowerSequenceElement\nduration\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npower_values\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"duration\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"power_values\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "all None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": {
+     "duration": null,
+     "power_values": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Assertion failed, ",
+       "input": null,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      },
+      {
+       "type": "list_type",
+       "loc": ["tuple", "power_values"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "2 validation errors for PPBCPowerSequenceElement\nduration\n  Assertion failed,  [type=assertion_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error\npower_values\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"duration\"],\"msg\":\"Assertion failed, \",\"input\":null,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"},{\"type\":\"list_type\",\"loc\":[\"power_values\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PPBCPowerSequenceElement",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "PPBCPowerSequenceElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\n  Input should be a valid dictionary or instance of PPBCPowerSequenceElement [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PPBCPowerSequenceElement\",\"input\":[1],\"ctx\":{\"class_name\":\"PPBCPowerSequenceElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "[1]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "PPBCPowerSequenceElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"PPBCPowerSequenceElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PPBCPowerSequenceElement",
+       "input": "x",
+       "ctx": {
+        "class_name": "PPBCPowerSequenceElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\n  Input should be a valid dictionary or instance of PPBCPowerSequenceElement [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PPBCPowerSequenceElement\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PPBCPowerSequenceElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "PPBCPowerSequenceElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PPBCPowerSequenceElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PPBCPowerSequenceElement",
+       "input": null,
+       "ctx": {
+        "class_name": "PPBCPowerSequenceElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\n  Input should be a valid dictionary or instance of PPBCPowerSequenceElement [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PPBCPowerSequenceElement\",\"input\":null,\"ctx\":{\"class_name\":\"PPBCPowerSequenceElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "null",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "PPBCPowerSequenceElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"PPBCPowerSequenceElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": 5,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PPBCPowerSequenceElement",
+       "input": 5,
+       "ctx": {
+        "class_name": "PPBCPowerSequenceElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\n  Input should be a valid dictionary or instance of PPBCPowerSequenceElement [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PPBCPowerSequenceElement\",\"input\":5,\"ctx\":{\"class_name\":\"PPBCPowerSequenceElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": "5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PPBCPowerSequenceElement",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": 5,
+       "ctx": {
+        "class_name": "PPBCPowerSequenceElement"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PPBCPowerSequenceElement\n  Input should be an object [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":5,\"ctx\":{\"class_name\":\"PPBCPowerSequenceElement\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": [
+     "model",
+     "PPBCPowerSequenceElement",
+     {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       [
+        "model",
+        "PowerForecastValue",
+        {
+         "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+         "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+         "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+         "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+         "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+         "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+         "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+         "commodity_quantity": "HEAT.THERMAL_POWER"
+        },
+        ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+        null
+       ]
+      ]
+     },
+     ["duration", "power_values"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  },
+  {
+   "label": "instance UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PPBCPowerSequenceElement",
+    "data": [
+     "model",
+     "PPBCPowerSequenceElement",
+     {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       [
+        "model",
+        "PowerForecastValue",
+        {
+         "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+         "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+         "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+         "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+         "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+         "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+         "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+         "commodity_quantity": "HEAT.THERMAL_POWER"
+        },
+        ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+        null
+       ]
+      ]
+     },
+     ["duration", "power_values"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PPBCPowerSequenceElement(duration=Duration(minutes=30), power_values=[PowerForecastValue(value_upper_limit=4100.0, value_upper_95PPR=3950.25, value_upper_68PPR=3600.125, value_expected=3333.3333333333335, value_lower_68PPR=3000.0, value_lower_95PPR=2800.5, value_lower_limit=-0.0, commodity_quantity='HEAT.THERMAL_POWER')])",
+     "fields_set": ["duration", "power_values"],
+     "value": [
+      "model",
+      "PPBCPowerSequenceElement",
+      {
+       "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+       "power_values": [
+        "list",
+        [
+         "model",
+         "PowerForecastValue",
+         {
+          "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+          "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+          "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+          "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+          "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+          "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+          "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+          "commodity_quantity": "HEAT.THERMAL_POWER"
+         },
+         ["commodity_quantity", "value_expected", "value_lower_68PPR", "value_lower_95PPR", "value_lower_limit", "value_upper_68PPR", "value_upper_95PPR", "value_upper_limit"],
+         null
+        ]
+       ]
+      },
+      ["duration", "power_values"],
+      null
+     ],
+     "dump": {
+      "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_python_json": {
+      "duration": "PT30M",
+      "power_values": [
+       "list",
+       {
+        "value_upper_limit": {"$f64": "40b0040000000000", "repr": "4100.0"},
+        "value_upper_95PPR": {"$f64": "40aedc8000000000", "repr": "3950.25"},
+        "value_upper_68PPR": {"$f64": "40ac204000000000", "repr": "3600.125"},
+        "value_expected": {"$f64": "40aa0aaaaaaaaaab", "repr": "3333.3333333333335"},
+        "value_lower_68PPR": {"$f64": "40a7700000000000", "repr": "3000.0"},
+        "value_lower_95PPR": {"$f64": "40a5e10000000000", "repr": "2800.5"},
+        "value_lower_limit": {"$f64": "8000000000000000", "repr": "-0.0"},
+        "commodity_quantity": "HEAT.THERMAL_POWER"
+       }
+      ]
+     },
+     "dump_json": "{\"duration\":\"PT30M\",\"power_values\":[{\"value_upper_limit\":4100.0,\"value_upper_95PPR\":3950.25,\"value_upper_68PPR\":3600.125,\"value_expected\":3333.3333333333335,\"value_lower_68PPR\":3000.0,\"value_lower_95PPR\":2800.5,\"value_lower_limit\":-0.0,\"commodity_quantity\":\"HEAT.THERMAL_POWER\"}]}",
+     "eos_dump_json": "{\"duration\": \"30 minutes\", \"power_values\": [{\"value_upper_limit\": 4100.0, \"value_upper_95PPR\": 3950.25, \"value_upper_68PPR\": 3600.125, \"value_expected\": 3333.3333333333335, \"value_lower_68PPR\": 3000.0, \"value_lower_95PPR\": 2800.5, \"value_lower_limit\": -0.0, \"commodity_quantity\": \"HEAT.THERMAL_POWER\"}]}"
+    }
+   }
+  }
+ ]
+}
