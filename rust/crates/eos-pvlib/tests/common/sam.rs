@@ -62,6 +62,12 @@ pub fn cec_database(device_type: &str) -> SamDatabase {
         .expect("the files are SAM libraries")
 }
 
+/// Returns a text as `_text_bytes` of the target writes it: the number of its UTF-8 bytes,
+/// a colon and the bytes.
+fn text_bytes(text: &str) -> Vec<u8> {
+    [text.len().to_string().as_bytes(), b":", text.as_bytes()].concat()
+}
+
 /// Returns a value as `_cell` of the target writes it, with the index of its type.
 fn cell(value: &SamValue) -> (usize, Vec<u8>) {
     match value {
@@ -83,11 +89,13 @@ fn cell(value: &SamValue) -> (usize, Vec<u8>) {
                 .collect();
             (2, format!("f{hex}\n").into_bytes())
         }
-        SamValue::Str(text) => (4, format!("s{text}\n").into_bytes()),
+        SamValue::Str(text) => (4, [b"s", text_bytes(text).as_slice(), b"\n"].concat()),
     }
 }
 
-/// Returns the digest of a database as `_digest` of the target computes it.
+/// Returns the digest of a database as `_digest` of the target computes it. Texts are
+/// written after their length and the dtypes are part of it, so that two databases with
+/// other names, texts or dtypes have other digests.
 pub fn digest(database: &SamDatabase) -> Value {
     use sha2::{Digest, Sha256};
     let parameters = database.parameters();
@@ -100,7 +108,16 @@ pub fn digest(database: &SamDatabase) -> Value {
             kinds[row][kind] += 1;
         }
     }
-    let names = hex(&Sha256::digest(database.names().join("\n").as_bytes()));
+    let mut names = Sha256::new();
+    for name in database.names() {
+        names.update(text_bytes(name));
+        names.update(b"\n");
+    }
+    let mut dtypes = Sha256::new();
+    for model in database.models() {
+        dtypes.update(model.dtype().name().as_bytes());
+        dtypes.update(b"\n");
+    }
     Value::map([
         (
             "parameters",
@@ -110,7 +127,8 @@ pub fn digest(database: &SamDatabase) -> Value {
             "count",
             Value::Int(i64::try_from(database.len()).expect("a small count")),
         ),
-        ("names", Value::Str(names)),
+        ("names", Value::Str(hex(&names.finalize()))),
+        ("dtypes", Value::Str(hex(&dtypes.finalize()))),
         (
             "rows",
             Value::list(rows.into_iter().map(|row| Value::Str(hex(&row.finalize())))),
