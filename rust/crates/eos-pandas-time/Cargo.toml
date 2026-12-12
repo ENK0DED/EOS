@@ -1,0 +1,19 @@
+[package]
+name = "eos-pandas-time"
+description = "pandas 3.1.1 date and time types as EOS uses them: Timestamp, Timedelta, offsets, datetime arrays, to_datetime and date_range"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-numeric.workspace = true
+eos-time.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true

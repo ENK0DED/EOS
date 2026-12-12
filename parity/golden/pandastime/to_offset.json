@@ -1,0 +1,1298 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandastime/to_offset",
+ "function": "parity.targets.pandastime:to_offset",
+ "description": "to_offset of the frequency strings EOS uses and the errors of others.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "'1h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1h"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Hour",
+    "n": 1,
+    "repr": "<Hour>",
+    "freqstr": "h",
+    "nanos": 3600000000000
+   }
+  },
+  {
+   "label": "'15min'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "15min"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Minute",
+    "n": 15,
+    "repr": "<15 * Minutes>",
+    "freqstr": "15min",
+    "nanos": 900000000000
+   }
+  },
+  {
+   "label": "'5min'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "5min"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Minute",
+    "n": 5,
+    "repr": "<5 * Minutes>",
+    "freqstr": "5min",
+    "nanos": 300000000000
+   }
+  },
+  {
+   "label": "'60min'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "60min"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Minute",
+    "n": 60,
+    "repr": "<60 * Minutes>",
+    "freqstr": "60min",
+    "nanos": 3600000000000
+   }
+  },
+  {
+   "label": "'1s'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1s"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Second",
+    "n": 1,
+    "repr": "<Second>",
+    "freqstr": "s",
+    "nanos": 1000000000
+   }
+  },
+  {
+   "label": "'30s'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "30s"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Second",
+    "n": 30,
+    "repr": "<30 * Seconds>",
+    "freqstr": "30s",
+    "nanos": 30000000000
+   }
+  },
+  {
+   "label": "'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "D"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Day",
+    "n": 1,
+    "repr": "<Day>",
+    "freqstr": "D",
+    "nanos": 86400000000000
+   }
+  },
+  {
+   "label": "'1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1D"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Day",
+    "n": 1,
+    "repr": "<Day>",
+    "freqstr": "D",
+    "nanos": 86400000000000
+   }
+  },
+  {
+   "label": "'2D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "2D"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Day",
+    "n": 2,
+    "repr": "<2 * Days>",
+    "freqstr": "2D",
+    "nanos": 172800000000000
+   }
+  },
+  {
+   "label": "'1d'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1d"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Day",
+    "n": 1,
+    "repr": "<Day>",
+    "freqstr": "D",
+    "nanos": 86400000000000
+   }
+  },
+  {
+   "label": "'h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "h"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Hour",
+    "n": 1,
+    "repr": "<Hour>",
+    "freqstr": "h",
+    "nanos": 3600000000000
+   }
+  },
+  {
+   "label": "'min'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "min"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Minute",
+    "n": 1,
+    "repr": "<Minute>",
+    "freqstr": "min",
+    "nanos": 60000000000
+   }
+  },
+  {
+   "label": "'s'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "s"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Second",
+    "n": 1,
+    "repr": "<Second>",
+    "freqstr": "s",
+    "nanos": 1000000000
+   }
+  },
+  {
+   "label": "'ms'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "ms"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Milli",
+    "n": 1,
+    "repr": "<Milli>",
+    "freqstr": "ms",
+    "nanos": 1000000
+   }
+  },
+  {
+   "label": "'us'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "us"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Micro",
+    "n": 1,
+    "repr": "<Micro>",
+    "freqstr": "us",
+    "nanos": 1000
+   }
+  },
+  {
+   "label": "'ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "ns"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Nano",
+    "n": 1,
+    "repr": "<Nano>",
+    "freqstr": "ns",
+    "nanos": 1
+   }
+  },
+  {
+   "label": "'Min'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "Min"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Minute",
+    "n": 1,
+    "repr": "<Minute>",
+    "freqstr": "min",
+    "nanos": 60000000000
+   }
+  },
+  {
+   "label": "'MIN'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "MIN"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Minute",
+    "n": 1,
+    "repr": "<Minute>",
+    "freqstr": "min",
+    "nanos": 60000000000
+   }
+  },
+  {
+   "label": "'US'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "US"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Micro",
+    "n": 1,
+    "repr": "<Micro>",
+    "freqstr": "us",
+    "nanos": 1000
+   }
+  },
+  {
+   "label": "'NS'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "NS"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Nano",
+    "n": 1,
+    "repr": "<Nano>",
+    "freqstr": "ns",
+    "nanos": 1
+   }
+  },
+  {
+   "label": "'1h30min'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1h30min"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Minute",
+    "n": 90,
+    "repr": "<90 * Minutes>",
+    "freqstr": "90min",
+    "nanos": 5400000000000
+   }
+  },
+  {
+   "label": "'-1h30min'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "-1h30min"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Minute",
+    "n": -90,
+    "repr": "<-90 * Minutes>",
+    "freqstr": "-90min",
+    "nanos": -5400000000000
+   }
+  },
+  {
+   "label": "'1D1h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1D1h"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Hour",
+    "n": 25,
+    "repr": "<25 * Hours>",
+    "freqstr": "25h",
+    "nanos": 90000000000000
+   }
+  },
+  {
+   "label": "'24h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "24h"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Hour",
+    "n": 24,
+    "repr": "<24 * Hours>",
+    "freqstr": "24h",
+    "nanos": 86400000000000
+   }
+  },
+  {
+   "label": "'48h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "48h"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Hour",
+    "n": 48,
+    "repr": "<48 * Hours>",
+    "freqstr": "48h",
+    "nanos": 172800000000000
+   }
+  },
+  {
+   "label": "'1.5h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1.5h"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Minute",
+    "n": 90,
+    "repr": "<90 * Minutes>",
+    "freqstr": "90min",
+    "nanos": 5400000000000
+   }
+  },
+  {
+   "label": "'1.5D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1.5D"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Hour",
+    "n": 36,
+    "repr": "<36 * Hours>",
+    "freqstr": "36h",
+    "nanos": 129600000000000
+   }
+  },
+  {
+   "label": "'2.0D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "2.0D"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Day",
+    "n": 2,
+    "repr": "<2 * Days>",
+    "freqstr": "2D",
+    "nanos": 172800000000000
+   }
+  },
+  {
+   "label": "'0.5min'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "0.5min"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Second",
+    "n": 30,
+    "repr": "<30 * Seconds>",
+    "freqstr": "30s",
+    "nanos": 30000000000
+   }
+  },
+  {
+   "label": "'1.5ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1.5ns"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 1.5ns. Failed to parse with error message: ValueError('Could not convert to integer offset at any resolution')"
+   }
+  },
+  {
+   "label": "'1e3s'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1e3s"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 1e3s. Failed to parse with error message: ValueError('Invalid frequency: e.')"
+   }
+  },
+  {
+   "label": "'+3s'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "+3s"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Second",
+    "n": 3,
+    "repr": "<3 * Seconds>",
+    "freqstr": "3s",
+    "nanos": 3000000000
+   }
+  },
+  {
+   "label": "'-3s'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "-3s"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Second",
+    "n": -3,
+    "repr": "<-3 * Seconds>",
+    "freqstr": "-3s",
+    "nanos": -3000000000
+   }
+  },
+  {
+   "label": "'- 3s'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "- 3s"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: - 3s. Failed to parse with error message: ValueError('separator must be spaces')"
+   }
+  },
+  {
+   "label": "'3 s'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "3 s"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Second",
+    "n": 3,
+    "repr": "<3 * Seconds>",
+    "freqstr": "3s",
+    "nanos": 3000000000
+   }
+  },
+  {
+   "label": "' 3s'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": " 3s"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Second",
+    "n": 3,
+    "repr": "<3 * Seconds>",
+    "freqstr": "3s",
+    "nanos": 3000000000
+   }
+  },
+  {
+   "label": "'3s '",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "3s "
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Second",
+    "n": 3,
+    "repr": "<3 * Seconds>",
+    "freqstr": "3s",
+    "nanos": 3000000000
+   }
+  },
+  {
+   "label": "'H'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "H"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: H. Failed to parse with error message: ValueError('Invalid frequency: H. Did you mean h?') Did you mean h?"
+   }
+  },
+  {
+   "label": "'T'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "T"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: T. Failed to parse with error message: ValueError('Invalid frequency: T. Did you mean min?') Did you mean min?"
+   }
+  },
+  {
+   "label": "'S'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "S"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: S. Failed to parse with error message: ValueError('Invalid frequency: S. Did you mean s?') Did you mean s?"
+   }
+  },
+  {
+   "label": "'L'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "L"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: L. Failed to parse with error message: ValueError('Invalid frequency: L. Did you mean ms?') Did you mean ms?"
+   }
+  },
+  {
+   "label": "'U'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "U"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: U. Failed to parse with error message: ValueError('Invalid frequency: U. Did you mean us?') Did you mean us?"
+   }
+  },
+  {
+   "label": "'N'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "N"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: N. Failed to parse with error message: ValueError('Invalid frequency: N. Did you mean ns?') Did you mean ns?"
+   }
+  },
+  {
+   "label": "'m'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "m"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: m. Failed to parse with error message: ValueError(\"'m' is no longer supported for offsets. Please use 'ME' instead.\")"
+   }
+  },
+  {
+   "label": "'M'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "M"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: M. Failed to parse with error message: ValueError(\"'M' is no longer supported for offsets. Please use 'ME' instead.\")"
+   }
+  },
+  {
+   "label": "'Y'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "Y"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: Y. Failed to parse with error message: ValueError(\"'Y' is no longer supported for offsets. Please use 'YE' instead.\")"
+   }
+  },
+  {
+   "label": "'Q'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "Q"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: Q. Failed to parse with error message: ValueError(\"'Q' is no longer supported for offsets. Please use 'QE' instead.\")"
+   }
+  },
+  {
+   "label": "'BM'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "BM"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: BM. Failed to parse with error message: ValueError(\"'BM' is no longer supported for offsets. Please use 'BME' instead.\")"
+   }
+  },
+  {
+   "label": "'sec'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "sec"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: sec. Failed to parse with error message: ValueError(\"Invalid frequency: sec. Failed to parse with error message: KeyError('sec').\")"
+   }
+  },
+  {
+   "label": "'e'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "e"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: e. Failed to parse with error message: ValueError('Invalid frequency: e.')"
+   }
+  },
+  {
+   "label": "'h-x'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "h-x"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: h-x. Failed to parse with error message: ValueError(\"Invalid frequency: h-x. Failed to parse with error message: ValueError('Bad freq suffix x').\")"
+   }
+  },
+  {
+   "label": "'D-x'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "D-x"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: D-x. Failed to parse with error message: ValueError(\"Invalid frequency: D-x. Failed to parse with error message: ValueError('Bad freq suffix x').\")"
+   }
+  },
+  {
+   "label": "'h-a-b'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "h-a-b"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: h-a-b. Failed to parse with error message: ValueError(\"Invalid frequency: h-a-b. Failed to parse with error message: TypeError('_from_name() takes at most 1 positional argument (2 given)').\")"
+   }
+  },
+  {
+   "label": "'2D-'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "2D-"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 2D-. Failed to parse with error message: ValueError('last element must be blank')"
+   }
+  },
+  {
+   "label": "'h1'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "h1"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: h1. Failed to parse with error message: ValueError('last element must be blank')"
+   }
+  },
+  {
+   "label": "''",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": ""
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: ."
+   }
+  },
+  {
+   "label": "' '",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": " "
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency:  ."
+   }
+  },
+  {
+   "label": "'1'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 1. Failed to parse with error message: ValueError('last element must be blank')"
+   }
+  },
+  {
+   "label": "'-'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "-"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: -. Failed to parse with error message: ValueError('last element must be blank')"
+   }
+  },
+  {
+   "label": "'5-'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "5-"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 5-. Failed to parse with error message: ValueError('last element must be blank')"
+   }
+  },
+  {
+   "label": "'0h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "0h"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Hour",
+    "n": 0,
+    "repr": "<0 * Hours>",
+    "freqstr": "0h",
+    "nanos": 0
+   }
+  },
+  {
+   "label": "'0D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "0D"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Day",
+    "n": 0,
+    "repr": "<0 * Days>",
+    "freqstr": "0D",
+    "nanos": 0
+   }
+  },
+  {
+   "label": "'99999999999999999999h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "99999999999999999999h"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "'4000000000000000000h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "4000000000000000000h"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Hour",
+    "n": 4000000000000000000,
+    "repr": "<4000000000000000000 * Hours>",
+    "freqstr": "4000000000000000000h",
+    "nanos": {
+     "kind": "bigint",
+     "text": "14400000000000000000000000000000"
+    }
+   }
+  },
+  {
+   "label": "'200000000000000000D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "200000000000000000D"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Day",
+    "n": 200000000000000000,
+    "repr": "<200000000000000000 * Days>",
+    "freqstr": "200000000000000000D",
+    "nanos": {
+     "kind": "bigint",
+     "text": "17280000000000000000000000000000"
+    }
+   }
+  },
+  {
+   "label": "'1h-'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1h-"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 1h-. Failed to parse with error message: ValueError('last element must be blank')"
+   }
+  },
+  {
+   "label": "'1h,30min'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1h,30min"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 1h,30min. Failed to parse with error message: ValueError('separator must be spaces')"
+   }
+  },
+  {
+   "label": "'1h 30 min'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1h 30 min"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Minute",
+    "n": 90,
+    "repr": "<90 * Minutes>",
+    "freqstr": "90min",
+    "nanos": 5400000000000
+   }
+  },
+  {
+   "label": "'1.h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1.h"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Hour",
+    "n": 1,
+    "repr": "<Hour>",
+    "freqstr": "h",
+    "nanos": 3600000000000
+   }
+  },
+  {
+   "label": "'.5h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": ".5h"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Minute",
+    "n": 30,
+    "repr": "<30 * Minutes>",
+    "freqstr": "30min",
+    "nanos": 1800000000000
+   }
+  },
+  {
+   "label": "'3hours'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "3hours"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 3hours. Failed to parse with error message: ValueError('Invalid frequency: hours.')"
+   }
+  },
+  {
+   "label": "'1D-1h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1D-1h"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 1D-1h. Failed to parse with error message: ValueError(\"Invalid frequency: D-1h. Failed to parse with error message: ValueError('Bad freq suffix 1h').\")"
+   }
+  },
+  {
+   "label": "'1h1h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1h1h"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Hour",
+    "n": 2,
+    "repr": "<2 * Hours>",
+    "freqstr": "2h",
+    "nanos": 7200000000000
+   }
+  },
+  {
+   "label": "'1s1ms'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1s1ms"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Milli",
+    "n": 1001,
+    "repr": "<1001 * Millis>",
+    "freqstr": "1001ms",
+    "nanos": 1001000000
+   }
+  },
+  {
+   "label": "'1ms1us1ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1ms1us1ns"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Nano",
+    "n": 1001001,
+    "repr": "<1001001 * Nanos>",
+    "freqstr": "1001001ns",
+    "nanos": 1001001
+   }
+  },
+  {
+   "label": "'100000000000D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "100000000000D"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Day",
+    "n": 100000000000,
+    "repr": "<100000000000 * Days>",
+    "freqstr": "100000000000D",
+    "nanos": {
+     "kind": "bigint",
+     "text": "8640000000000000000000000"
+    }
+   }
+  }
+ ]
+}

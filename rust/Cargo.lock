@@ -172,6 +172,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-pandas-time"
+version = "0.0.0"
+dependencies = [
+ "eos-numeric",
+ "eos-parity",
+ "eos-time",
+]
+
+[[package]]
 name = "eos-parity"
 version = "0.0.0"
 dependencies = [

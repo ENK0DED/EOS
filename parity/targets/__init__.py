@@ -221,5 +221,11 @@ TARGETS = {
             "parity.targets.appliancescheduling",
             "akkudoktoreos.devices.appliancescheduling",
         ),
+        Target(
+            "pandastime",
+            "pandastime",
+            "parity.targets.pandastime",
+            "pandas Timestamp, Timedelta, NaT, to_offset and their arithmetic as EOS uses them",
+        ),
     )
 }

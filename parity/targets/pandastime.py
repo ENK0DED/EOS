@@ -1,0 +1,1176 @@
+"""Golden cases of the pandas date and time scalars as EOS uses them.
+
+``Timestamp``, ``Timedelta``, the offsets of fixed length, ``Day`` and
+``DateOffset(days=n)``, ``to_offset``, and their arithmetic (pandas 3.1.1).
+
+The codec does not carry date-times, so every case calls a wrapper of this module that
+takes descriptors (plain dicts, see ``decode``) and returns one (see ``encode``). The
+descriptors of ``datetime``, ``date`` and zones are those of the ``datetimeutil`` target;
+this module adds ``Timestamp``, ``Timedelta``, ``NaT`` and offsets:
+
+- ``{"kind": "Timestamp", "input": ..., "kwargs": {...}, "as_unit": "s"}``: the value of
+  ``pd.Timestamp(input, **kwargs)``, then ``as_unit`` where given;
+- ``{"kind": "Timedelta", "input": ..., "unit": ..., "kwargs": {...}}``;
+- ``{"kind": "NaT"}``, and ``{"kind": "bigint", "text": "..."}`` for an int beyond 64 bits;
+- ``{"kind": "offset", "freq": "15min"}`` (``to_offset``) and
+  ``{"kind": "DateOffset", "n": 1, "days": 2}``.
+
+A result ``Timestamp`` is recorded with its value, unit, zone, fold, fields and text
+forms, each attribute that raises as the exception it raises; a ``Timedelta`` likewise.
+
+Every call gets the context of the ``datetimeutil`` target (frozen clock, bundled zone
+data, ``TZ=UTC``). pandas reads its clock through the C type ``datetime.datetime``,
+which the recorder cannot patch: ``timestamp_now`` records the body of
+``Timestamp.now`` (``Timestamp(datetime.now(tz))``) with the frozen clock, and strings
+that read the clock (``"now"``, ``"today"``, times without a date) have no cases.
+"""
+
+import datetime
+import importlib.metadata
+import zoneinfo
+from typing import Any, Callable
+
+import numpy as np
+import pandas as pd
+from dateutil import tz as dateutil_tz  # type: ignore[import-untyped]
+from pandas._libs.tslibs.timezones import maybe_get_tz  # type: ignore[import-not-found]
+from pandas.tseries.frequencies import to_offset as pd_to_offset
+
+from parity.case import Case
+from parity.targets import datetimeutil as dtu_target
+
+VERSIONS = {"pandas": "3.1.1", "numpy": "2.4.6", "tzdata": "2026.3"}
+
+SEED = 20261212
+
+
+# ---------------------------------------------------------------- descriptors
+
+
+def decode(desc: Any) -> Any:
+    """Build the Python value of an input descriptor."""
+    if isinstance(desc, list):
+        return [decode(item) for item in desc]
+    if isinstance(desc, dict) and "kind" not in desc:
+        return {key: decode(value) for key, value in desc.items()}
+    if not isinstance(desc, dict):
+        return desc
+    kind = desc["kind"]
+    if kind == "Timestamp":
+        ts = pd.Timestamp(decode(desc["input"]), **decode(desc.get("kwargs", {})))
+        if "as_unit" in desc:
+            ts = ts.as_unit(desc["as_unit"])
+        return ts
+    if kind == "Timedelta":
+        kwargs = decode(desc.get("kwargs", {}))
+        if "input" in desc:
+            return pd.Timedelta(decode(desc["input"]), unit=desc.get("unit"), **kwargs)
+        return pd.Timedelta(unit=desc.get("unit"), **kwargs)
+    if kind == "NaT":
+        return pd.NaT
+    if kind == "bigint":
+        return int(desc["text"])
+    if kind == "offset":
+        return pd_to_offset(desc["freq"])
+    if kind == "DateOffset":
+        return pd.DateOffset(n=desc.get("n", 1), days=desc["days"])
+    return dtu_target.decode(desc)
+
+
+def _encode_tz(tz: Any) -> Any:
+    if isinstance(tz, dateutil_tz.tzoffset):
+        offset = tz.utcoffset(None)
+        return {
+            "type": "tzoffset",
+            "name": tz.tzname(None),
+            "offset": int(offset.total_seconds()),
+        }
+    node = dtu_target._encode_tz(tz)
+    if isinstance(tz, datetime.timezone) and node is not None:
+        node["utc_singleton"] = tz is datetime.timezone.utc
+    return node
+
+
+def _raised(error: BaseException) -> dict[str, Any]:
+    node: dict[str, Any] = {"type": type(error).__name__, "message": str(error)}
+    if error.__cause__ is not None:
+        node["cause"] = _raised(error.__cause__)
+    return node
+
+
+def _safe(function: Callable[[], Any]) -> Any:
+    """The value of ``function()``, or ``{"raises": ...}`` with the exception chain."""
+    try:
+        return encode(function())
+    except Exception as error:  # noqa: BLE001 - every exception is a result here
+        return {"raises": _raised(error)}
+
+
+def _encode_timestamp(ts: pd.Timestamp) -> dict[str, Any]:
+    return {
+        "kind": "Timestamp",
+        "value": int(ts._value),  # type: ignore[attr-defined]
+        "unit": ts.unit,
+        "tz": _encode_tz(ts.tzinfo),
+        "fold": ts.fold,
+        "fields": [
+            ts.year,
+            ts.month,
+            ts.day,
+            ts.hour,
+            ts.minute,
+            ts.second,
+            ts.microsecond,
+            ts.nanosecond,
+        ],
+        "weekday": ts.weekday(),
+        "repr": _safe(lambda: repr(ts)),
+        "str": _safe(lambda: str(ts)),
+        "isoformat": _safe(ts.isoformat),
+        "timestamp": _safe(ts.timestamp),
+        "utcoffset": _safe(ts.utcoffset),
+    }
+
+
+def _encode_timedelta(td: pd.Timedelta) -> dict[str, Any]:
+    c = td.components
+    return {
+        "kind": "Timedelta",
+        "value": int(td._value),  # type: ignore[attr-defined]
+        "unit": td.unit,
+        "components": [
+            c.days,
+            c.hours,
+            c.minutes,
+            c.seconds,
+            c.milliseconds,
+            c.microseconds,
+            c.nanoseconds,
+        ],
+        "days": td.days,
+        "seconds": td.seconds,
+        "microseconds": td.microseconds,
+        "nanoseconds": td.nanoseconds,
+        "repr": repr(td),
+        "str": str(td),
+        "isoformat": td.isoformat(),
+        "total_seconds": td.total_seconds(),
+        "ns": _safe(lambda: td.value),
+    }
+
+
+def _encode_offset(offset: Any) -> dict[str, Any]:
+    return {
+        "kind": "offset",
+        "class": type(offset).__name__,
+        "n": offset.n,
+        "repr": repr(offset),
+        "freqstr": offset.freqstr,
+        "nanos": _safe(lambda: offset.nanos),
+    }
+
+
+def encode(value: Any) -> Any:
+    """Return the descriptor of a result."""
+    if value is pd.NaT:
+        return {"kind": "NaT"}
+    if isinstance(value, pd.Timestamp):
+        return _encode_timestamp(value)
+    if isinstance(value, pd.Timedelta):
+        return _encode_timedelta(value)
+    if isinstance(value, pd.DateOffset) or hasattr(value, "rule_code"):
+        return _encode_offset(value)
+    if isinstance(value, (np.integer, np.floating, np.bool_)):
+        return value.item()
+    if isinstance(value, int) and not isinstance(value, bool) and not -(2**63) <= value < 2**63:
+        return {"kind": "bigint", "text": str(value)}
+    if isinstance(value, datetime.tzinfo):
+        return {"kind": "zone", "tz": _encode_tz(value)}
+    if isinstance(value, datetime.datetime):
+        node = dtu_target.encode(value)
+        node["tz"] = _encode_tz(value.tzinfo)
+        return node
+    return dtu_target.encode(value)
+
+
+# ---------------------------------------------------------------- wrappers
+
+
+def _call(ctx: dict[str, Any], function: Callable[[], Any]) -> Any:
+    with dtu_target._context(ctx):
+        return encode(function())
+
+
+def timestamp(ctx: dict[str, Any], ts_input: Any, kwargs: dict[str, Any]) -> Any:
+    """``pd.Timestamp(ts_input, **kwargs)``."""
+    return _call(ctx, lambda: pd.Timestamp(decode(ts_input), **decode(kwargs)))
+
+
+def timestamp_now(ctx: dict[str, Any], tz: Any) -> Any:
+    """``Timestamp.now(tz)``: its body ``Timestamp(datetime.now(tz))``, frozen clock."""
+
+    def run() -> Any:
+        zone = decode(tz)
+        if isinstance(zone, str):
+            zone = maybe_get_tz(zone)
+        return pd.Timestamp(dtu_target._FrozenDatetime.now(zone))
+
+    return _call(ctx, run)
+
+
+def timestamp_method(ctx: dict[str, Any], ts: Any, method: str, args: list[Any]) -> Any:
+    """``ts.<method>(*args)`` (a dict as the last argument: keyword arguments)."""
+
+    def run() -> Any:
+        value = decode(ts)
+        arguments = decode(args)
+        kwargs: dict[str, Any] = {}
+        if arguments and isinstance(arguments[-1], dict):
+            kwargs = arguments.pop()
+        return getattr(value, method)(*arguments, **kwargs)
+
+    return _call(ctx, run)
+
+
+def timedelta(ctx: dict[str, Any], td_input: Any, unit: Any, kwargs: dict[str, Any]) -> Any:
+    """``pd.Timedelta(td_input, unit=unit, **kwargs)`` (no input: keywords only)."""
+
+    def run() -> Any:
+        if isinstance(td_input, dict) and td_input.get("kind") == "no_input":
+            return pd.Timedelta(unit=unit, **decode(kwargs))
+        return pd.Timedelta(decode(td_input), unit=unit, **decode(kwargs))
+
+    return _call(ctx, run)
+
+
+def timedelta_method(ctx: dict[str, Any], td: Any, method: str, args: list[Any]) -> Any:
+    """``td.<method>(*args)``."""
+    return _call(ctx, lambda: getattr(decode(td), method)(*decode(args)))
+
+
+def to_offset(ctx: dict[str, Any], freq: Any) -> Any:
+    """``pandas.tseries.frequencies.to_offset(freq)``."""
+    return _call(ctx, lambda: pd_to_offset(decode(freq)))
+
+
+_BINARY: dict[str, Callable[[Any, Any], Any]] = {
+    "add": lambda a, b: a + b,
+    "sub": lambda a, b: a - b,
+    "mul": lambda a, b: a * b,
+    "truediv": lambda a, b: a / b,
+    "floordiv": lambda a, b: a // b,
+    "eq": lambda a, b: a == b,
+    "ne": lambda a, b: a != b,
+    "lt": lambda a, b: a < b,
+    "le": lambda a, b: a <= b,
+    "gt": lambda a, b: a > b,
+    "ge": lambda a, b: a >= b,
+    "hash_eq": lambda a, b: hash(a) == hash(b),
+}
+
+
+def binary(ctx: dict[str, Any], left: Any, op: str, right: Any) -> Any:
+    """``left <op> right``; ``hash_eq`` is ``hash(left) == hash(right)``."""
+    return _call(ctx, lambda: _BINARY[op](decode(left), decode(right)))
+
+
+_UNARY: dict[str, Callable[[Any], Any]] = {
+    "neg": lambda a: -a,
+    "abs": lambda a: abs(a),
+}
+
+
+def unary(ctx: dict[str, Any], value: Any, op: str) -> Any:
+    """``-value`` or ``abs(value)``."""
+    return _call(ctx, lambda: _UNARY[op](decode(value)))
+
+
+# ---------------------------------------------------------------- inputs
+
+
+def _ts(value: Any, as_unit: str | None = None, **kwargs: Any) -> dict[str, Any]:
+    node: dict[str, Any] = {"kind": "Timestamp", "input": value, "kwargs": kwargs}
+    if as_unit is not None:
+        node["as_unit"] = as_unit
+    return node
+
+
+def _td(value: Any = None, unit: str | None = None, **kwargs: Any) -> dict[str, Any]:
+    node: dict[str, Any] = {"kind": "Timedelta", "kwargs": kwargs}
+    if value is not None:
+        node["input"] = value
+    if unit is not None:
+        node["unit"] = unit
+    return node
+
+
+def _dt(*fields: int, tz: Any = None, fold: int = 0, cls: str = "stdlib") -> dict[str, Any]:
+    return {"kind": "datetime", "class": cls, "fields": list(fields), "fold": fold, "tz": tz}
+
+
+def _zi(key: str) -> dict[str, Any]:
+    return {"type": "ZoneInfo", "key": key}
+
+
+def _fixed(seconds: int) -> dict[str, Any]:
+    return {"type": "timezone", "offset_us": seconds * 1_000_000, "name": None}
+
+
+NAT = {"kind": "NaT"}
+CTX = dtu_target._ctx()
+
+ISO_STRINGS = [
+    "2024-01-01",
+    "2024-06-15T10:20:30",
+    "2024-06-15 10:20:30.5",
+    "2024-06-15T10:20:30.123",
+    "2024-06-15T10:20:30.1234",
+    "2024-06-15T10:20:30.123456",
+    "2024-06-15T10:20:30.1234567",
+    "2024-06-15T10:20:30.123456789",
+    "2024-06-15T10:20:30.1234567891",
+    "2024-06-15T10:20:30.123456789123",
+    "2024-06-15T10:20:30.123456789123456",
+    "2024-06-15T10:20:30.123456789123456789",
+    "2024-06-15T10:20:30Z",
+    "2024-06-15T10:20:30.5Z",
+    "2024-06-15T10:20:30+01:00",
+    "2024-06-15T10:20:30-05:30",
+    "2024-06-15T10:20:30+0100",
+    "2024-06-15T10:20:30+01",
+    "2024-06-15T10:20:30+1",
+    "2024-06-15T10:20:30 +01:00",
+    "2024-06-15T10:20:30+00:00",
+    "2024-06-15T10:20:30-00:00",
+    "2024-06-15T10:20:30+23:59",
+    "2024-06-15T10:20:30+24:00",
+    "2024-06-15T10:20:30+01:60",
+    "2024-06-15T10",
+    "2024-06-15T10:20",
+    "2024-06-15T1",
+    "2024-06-15 10:20Z",
+    "2024-06-15T10Z",
+    "20240615",
+    "20240615T102030",
+    "2024061510",
+    "2024-06",
+    "2024",
+    "202406",
+    "2024/06/15",
+    "2024.06.15",
+    "2024 06 15",
+    "2024\\06\\15",
+    "2024-6-5",
+    "2024-06-15T",
+    "  2024-06-15  ",
+    "2024-06-15T10:20:30   ",
+    "-2024-06-15",
+    "-0001-01-01",
+    "0001-01-01",
+    "9999-12-31T23:59:59.999999",
+    "1677-09-21T00:12:43.145224193",
+    "1677-09-21T00:12:43.145224192",
+    "2262-04-11T23:47:16.854775807",
+    "2262-04-11T23:47:16.854775808",
+    "1677-09-21",
+    "2263-01-01",
+    "2263-01-01T00:00:00.000000001",
+    "10000-01-01",
+    "20000-01-01",
+    "294277-01-01",
+    "-290308-12-21T19:59:05.224193",
+    "-290308-12-21T19:59:05.224192",
+    "294247-01-10T04:00:54.775807",
+    "294247-01-10T04:00:54.775808",
+    "294247-01-10T04:00:54.775807-01:00",
+    "-290308-12-21T19:59:05.224193+01:00",
+    "2024-02-29",
+    "2023-02-29",
+    "2024-13-01",
+    "2024-00-10",
+    "2024-04-31",
+    "2024-06-15T24:00",
+    "2024-06-15T23:60",
+    "2024-06-15T23:59:60",
+    "NaT",
+    "nat",
+    "NaN",
+    "nan",
+    "NAT",
+    "",
+]
+
+FALLBACK_STRINGS = [
+    "06/15/2024",
+    "15/06/2024",
+    "6/15/2024",
+    "06/5/2024",
+    "6/5/2024",
+    "06/2024",
+    "13/13/2024",
+    "02/30/2024",
+    "06.15.2024",
+    "Jun 15 2024",
+    "15 June 2024 10:20",
+    "June 2024",
+    "JUN 2024",
+    "Jun-2024",
+    "2024-Jun-15",
+    "Saturday, June 15, 2024",
+    "2024-06-15T10:20:30 UTC",
+    "2024-06-15 10:20:30 GMT",
+    "2024-06-15 10:20:30 EST",
+    "2024-06-15 10:20:30 +0530",
+    "2024-06-15 10:20:30.123456789 +01:00 junk",
+    "2024-06-15T10:20:30.5000 PM",
+    "1Q2024",
+    "2024Q1",
+    "2024-Q3",
+    "Q3-2024",
+    "4Q24",
+    "24Q4",
+    "2024Q5",
+    "1e3",
+    "999",
+    "12",
+    "a",
+    "M",
+    "abc",
+    "not a date",
+    "- 2024",
+    "-06-15",
+    "June 15 20000",
+    "15 June 2024 10:20:30.123456789",
+    "15 June 2024 10:20:30.1234567",
+    "15 June 2024 10:20:30.1200",
+    "15 June 2024 10:20:30.120000",
+    "Monday",
+]
+
+ZONES = ["Europe/Berlin", "UTC", "Australia/Lord_Howe", "America/New_York", "Asia/Kolkata"]
+
+
+def _timestamp_case() -> Case:
+    case = dtu_target._case(
+        "pandastime/timestamp",
+        timestamp,
+        "pd.Timestamp from strings (ISO 8601 and the dateutil fallback), numbers with "
+        "units, datetimes and dates, with tz, fold and nanosecond.",
+    )
+    for s in ISO_STRINGS + FALLBACK_STRINGS:
+        case.call(f"str {s!r}", CTX, s, {})
+    for s in [
+        "2024-06-15T10:20:30",
+        "2024-10-27T02:30:00",
+        "2024-03-31T02:30:00",
+        "2024-06-15T10:20:30+01:00",
+        "2024-06-15T10:20:30Z",
+        "2024-06-15",
+    ]:
+        for zone in ZONES + ["+01:00", "UTC+05:30", "utc"]:
+            case.call(f"str {s!r} tz {zone}", CTX, s, {"tz": zone})
+    case.call("str tz None aware", CTX, "2024-06-15T10:20:30Z", {"tz": None})
+    case.call("str tz int", CTX, "2024-06-15T10:20:30", {"tz": 3600})
+    case.call("str nanosecond", CTX, "2024-06-15", {"nanosecond": 5})
+    case.call("str fold", CTX, "2024-06-15", {"fold": 1})
+    units = [None, "ns", "us", "ms", "s", "m", "h", "D", "W", "M", "Y"]
+    ints = [
+        0,
+        1,
+        -1,
+        1_718_446_830,
+        1_718_446_830_123,
+        1_718_446_830_123_456,
+        1_718_446_830_123_456_789,
+        2**63 - 1,
+        -(2**63) + 1,
+        -(2**63),
+        10**15,
+        106751,
+        106752,
+        54,
+        2**31,
+    ]
+    for unit in units:
+        for value in ints:
+            kwargs = {} if unit is None else {"unit": unit}
+            case.call(f"int {value} unit {unit}", CTX, value, kwargs)
+    floats = [
+        0.0,
+        1.5,
+        -1.5,
+        1718446830.123456,
+        1718446830.5,
+        0.1,
+        1e18,
+        9.3e18,
+        -9.3e18,
+        float("inf"),
+        float("-inf"),
+        float("nan"),
+        2.0,
+        1e-10,
+        106751.5,
+        1718446830123.4567,
+    ]
+    for unit in units:
+        for f in floats:
+            kwargs = {} if unit is None else {"unit": unit}
+            case.call(f"float {f} unit {unit}", CTX, f, kwargs)
+    case.call("int tz", CTX, 1_718_446_830, {"unit": "s", "tz": "Europe/Berlin"})
+    case.call("int unit x", CTX, 5, {"unit": "x"})
+    datetimes = [
+        _dt(2024, 6, 15, 10, 20, 30, 123456),
+        _dt(2024, 6, 15, 10, 20, 30, 123456, tz=_zi("Europe/Berlin")),
+        _dt(2024, 10, 27, 2, 30, tz=_zi("Europe/Berlin")),
+        _dt(2024, 10, 27, 2, 30, tz=_zi("Europe/Berlin"), fold=1),
+        _dt(2024, 3, 31, 2, 30, tz=_zi("Europe/Berlin")),
+        _dt(2024, 6, 15, 10, tz=_fixed(3600)),
+        _dt(2024, 6, 15, 10, tz=_fixed(0)),
+        _dt(2024, 6, 15, 10, tz={"type": "Timezone", "key": "Europe/Berlin"}, cls="pendulum"),
+        _dt(1, 1, 1),
+        _dt(9999, 12, 31, 23, 59, 59, 999999),
+        _dt(1, 1, 1, tz=_fixed(3600)),
+        _dt(9999, 12, 31, 23, tz=_fixed(-3600)),
+        _dt(2024, 10, 27, 2, 30, fold=1),
+    ]
+    for i, d in enumerate(datetimes):
+        case.call(f"datetime {i}", CTX, d, {})
+        for tz_name in ["Europe/Berlin", "UTC", None]:
+            case.call(f"datetime {i} tz {tz_name}", CTX, d, {"tz": tz_name})
+        case.call(f"datetime {i} nanosecond", CTX, d, {"nanosecond": 7})
+        case.call(f"datetime {i} fold 1", CTX, d, {"fold": 1})
+        case.call(f"datetime {i} fold 2", CTX, d, {"fold": 2})
+    for d in [
+        {"kind": "date", "class": "stdlib", "fields": [2024, 6, 15]},
+        {"kind": "date", "class": "stdlib", "fields": [1, 1, 1]},
+    ]:
+        case.call(f"date {d['fields']}", CTX, d, {})
+        case.call(f"date {d['fields']} tz", CTX, d, {"tz": "Europe/Berlin"})
+    case.call("None", CTX, None, {})
+    case.call("NaT", CTX, NAT, {})
+    case.call("Timestamp", CTX, _ts("2024-06-15T10:20:30.123456789"), {})
+    case.call("Timestamp tz aware", CTX, _ts("2024-06-15T10:20:30Z"), {"tz": "UTC"})
+    case.call("nanosecond 1000", CTX, _dt(2024, 6, 15), {"nanosecond": 1000})
+    return case
+
+
+def _now_case() -> Case:
+    case = dtu_target._case(
+        "pandastime/timestamp_now",
+        timestamp_now,
+        "Timestamp.now(tz): its body Timestamp(datetime.now(tz)) with the frozen clock.",
+    )
+    for zone in [
+        None,
+        "UTC",
+        "Europe/Berlin",
+        "+01:00",
+        {"kind": "zone", "tz": _zi("Asia/Tokyo")},
+        {"kind": "zone", "tz": _fixed(-7200)},
+    ]:
+        case.call(f"tz {zone}", CTX, zone)
+    for now in [0, -1, 1_729_990_800_000_000, 1_729_987_200_000_000, 253_402_300_799_999_999]:
+        case.call(f"now {now}", dtu_target._ctx(now=now), "Europe/Berlin")
+    return case
+
+
+BASE_TIMESTAMPS = [
+    _ts("2024-06-15T10:20:30.123456789"),
+    _ts("2024-06-15T10:20:30.123456"),
+    _ts("2024-06-15T10:20:30"),
+    _ts("2024-06-15T10:20:30", as_unit="s"),
+    _ts("2024-06-15T10:20:30.5", as_unit="ms"),
+    _ts("2024-06-15T10:20:30.123456789", tz="Europe/Berlin"),
+    _ts("2024-10-27T00:30:00Z", tz="Europe/Berlin"),
+    _ts("2024-10-27T01:30:00Z", tz="Europe/Berlin"),
+    _ts("2024-03-31T00:30:00Z", tz="Europe/Berlin"),
+    _ts("2024-04-07T01:45:00+11:00", tz="Australia/Lord_Howe"),
+    _ts("2024-10-06T02:15:00+10:30", tz="Australia/Lord_Howe"),
+    _ts("2024-06-15T10:20:30+01:00"),
+    _ts("2024-06-15T10:20:30Z"),
+    _ts("1677-09-21T00:12:43.145224193"),
+    _ts("2262-04-11T23:47:16.854775807"),
+    _ts("-290308-12-21T19:59:05.224193"),
+    _ts("294247-01-10T04:00:54.775807"),
+    _ts("0001-01-01"),
+    _ts("9999-12-31T23:59:59.999999"),
+    _ts("1970-01-01"),
+    _ts("1969-12-31T23:59:59.999999999"),
+    _ts("2024-02-29T12:00:00", tz="America/New_York"),
+    _ts("10000-06-15T10:20:30"),
+    _ts("0100-06-15T10:20:30", tz="UTC"),
+    _ts("2024-06-15T10:20:30", tz="Asia/Kolkata"),
+]
+
+
+def _method_case() -> Case:
+    case = dtu_target._case(
+        "pandastime/timestamp_method",
+        timestamp_method,
+        "Timestamp methods: tz_convert, tz_localize, floor/ceil/round, normalize, as_unit, "
+        "strftime, to_pydatetime, date, timestamp, isoformat, the fields.",
+    )
+    freqs = [
+        "1h",
+        "15min",
+        "5min",
+        "30s",
+        "1s",
+        "D",
+        "2D",
+        "ms",
+        "us",
+        "ns",
+        "3h",
+        "7min",
+        "1min",
+        "13s",
+        "0h",
+        "1.5h",
+        "h-x",
+        "48h",
+        "1D",
+    ]
+    methods: list[tuple[str, list[Any]]] = [
+        ("tz_convert", ["UTC"]),
+        ("tz_convert", ["Europe/Berlin"]),
+        ("tz_convert", ["Australia/Lord_Howe"]),
+        ("tz_convert", ["Asia/Tokyo"]),
+        ("tz_convert", ["+05:00"]),
+        ("tz_convert", [None]),
+        ("tz_localize", ["UTC"]),
+        ("tz_localize", ["Europe/Berlin"]),
+        ("tz_localize", ["Australia/Lord_Howe"]),
+        ("tz_localize", [None]),
+        ("tz_localize", ["Asia/Tokyo"]),
+        ("tz_localize", ["Europe/Berlin", {"ambiguous": True}]),
+        ("tz_localize", ["Europe/Berlin", {"ambiguous": False}]),
+        ("tz_localize", ["Europe/Berlin", {"ambiguous": "NaT"}]),
+        ("tz_localize", ["Europe/Berlin", {"ambiguous": "infer"}]),
+        ("tz_localize", ["Europe/Berlin", {"nonexistent": "shift_forward"}]),
+        ("tz_localize", ["Europe/Berlin", {"nonexistent": "shift_backward"}]),
+        ("tz_localize", ["Europe/Berlin", {"nonexistent": "NaT"}]),
+        ("tz_localize", ["Europe/Berlin", {"nonexistent": "bad"}]),
+        ("normalize", []),
+        ("as_unit", ["s"]),
+        ("as_unit", ["ms"]),
+        ("as_unit", ["us"]),
+        ("as_unit", ["ns"]),
+        ("as_unit", ["D"]),
+        ("as_unit", ["xyz"]),
+        ("as_unit", ["s", False]),
+        ("strftime", ["%Y-%m-%d %H:%M:%S.%f %z %Z"]),
+        ("strftime", ["%a %b %j %U %w %%"]),
+        ("strftime", ["%Y"]),
+        ("isoformat", []),
+        ("isoformat", [" "]),
+        ("isoformat", ["T", "seconds"]),
+        ("isoformat", ["T", "milliseconds"]),
+        ("isoformat", ["T", "nanoseconds"]),
+        ("isoformat", ["T", "hours"]),
+        ("isoformat", ["T", "minutes"]),
+        ("isoformat", ["T", "microseconds"]),
+        ("isoformat", ["T", "bad"]),
+        ("to_pydatetime", []),
+        ("date", []),
+        ("timestamp", []),
+        ("weekday", []),
+        ("utcoffset", []),
+        ("dst", []),
+        ("tzname", []),
+    ]
+    for i, ts in enumerate(BASE_TIMESTAMPS):
+        for method, args in methods:
+            case.call(f"{i} {method} {args}", CTX, ts, method, args)
+        for freq in freqs:
+            for method in ("floor", "ceil", "round"):
+                case.call(f"{i} {method} {freq}", CTX, ts, method, [freq])
+    for value in [
+        "2024-06-15T10:30:00",
+        "2024-06-15T11:30:00",
+        "2024-06-15T10:30:00.5",
+        "2024-06-15T10:30:01.5",
+    ]:
+        for method in ("round", "floor", "ceil"):
+            for freq in ("1h", "1s", "2s"):
+                case.call(f"half {value} {method} {freq}", CTX, _ts(value), method, [freq])
+    berlin = _ts("2024-10-27T02:30:00")
+    for method in ("floor", "ceil", "round"):
+        dst_options: tuple[dict[str, Any], ...] = (
+            {},
+            {"ambiguous": True},
+            {"ambiguous": False},
+            {"ambiguous": "NaT"},
+            {"nonexistent": "shift_forward"},
+        )
+        for kwargs in dst_options:
+            local = _ts("2024-10-27T00:30:00Z", tz="Europe/Berlin")
+            case.call(f"dst {method} {kwargs}", CTX, local, method, ["1h", kwargs])
+    for wall in [
+        "2024-10-27T02:30:00",
+        "2024-03-31T02:30:00",
+        "2024-04-07T01:45:00",
+        "2024-10-06T02:15:00",
+    ]:
+        zone = (
+            "Europe/Berlin"
+            if wall.startswith("2024-10-27") or wall.startswith("2024-03")
+            else "Australia/Lord_Howe"
+        )
+        options: tuple[dict[str, Any], ...] = (
+            {},
+            {"ambiguous": True},
+            {"ambiguous": False},
+            {"ambiguous": "NaT"},
+            {"nonexistent": "shift_forward"},
+            {"nonexistent": "shift_backward"},
+            {"nonexistent": "NaT"},
+            {"nonexistent": "raise"},
+            {"ambiguous": "raise"},
+            {"ambiguous": [True]},
+        )
+        for kwargs in options:
+            case.call(
+                f"localize {wall} {zone} {kwargs}", CTX, _ts(wall), "tz_localize", [zone, kwargs]
+            )
+    case.call("localize berlin", CTX, berlin, "tz_localize", ["Europe/Berlin"])
+    return case
+
+
+def _timedelta_case() -> Case:
+    case = dtu_target._case(
+        "pandastime/timedelta",
+        timedelta,
+        "pd.Timedelta from keywords, strings, ints and floats with units, timedeltas and offsets.",
+    )
+    no_input = {"kind": "no_input"}
+    kwargs_list: list[dict[str, Any]] = [
+        {"days": 1},
+        {"hours": 1},
+        {"minutes": 15},
+        {"seconds": 30},
+        {"milliseconds": 5},
+        {"microseconds": 7},
+        {"nanoseconds": 9},
+        {"nanoseconds": 9000},
+        {"weeks": 2, "days": 3},
+        {"days": 1.5},
+        {"hours": -1.25},
+        {"days": 106751},
+        {"days": 106752},
+        {"days": 106751, "hours": 23, "minutes": 47, "seconds": 16, "nanoseconds": 854775807},
+        {"days": 10**9},
+        {"days": 10**14},
+        {"days": 10**15},
+        {"days": 10**17},
+        {"seconds": {"kind": "bigint", "text": str(2**63)}},
+        {"days": 1e300},
+        {"days": float("inf")},
+        {"days": float("nan")},
+        {"microseconds": 0.5},
+        {"milliseconds": 1.0000001},
+        {"days": -106752},
+        {"minutes": 60 * 24 * 106751 + 1},
+        {"foo": 1},
+        {},
+        {"days": True},
+    ]
+    for kwargs in kwargs_list:
+        case.call(f"kwargs {kwargs}", CTX, no_input, None, kwargs)
+    case.call("kwargs unit Y", CTX, no_input, "Y", {"days": 1})
+    strings = [
+        "1 days",
+        "1 day",
+        "1d",
+        "1D",
+        "-1 days",
+        "1 days 02:03:04",
+        "1 days, 02:03:04",
+        "-1 days +02:03:04",
+        "02:03:04",
+        "02:03:04.5",
+        "02:03:04.123456789",
+        "02:03",
+        "-02:03:04",
+        "1h",
+        "1h30m",
+        "1.5h",
+        "1 hour 30 minutes",
+        "15min",
+        "15 min",
+        "15m",
+        "30s",
+        "30sec",
+        "5ms",
+        "5us",
+        "5ns",
+        "5µs",
+        "1W",
+        "1 w",
+        "P1DT2H3M4S",
+        "P1DT2H3M4.5S",
+        "P1DT2H3M4.123456789S",
+        "-P1D",
+        "PT0S",
+        "P1W",
+        "PT1H",
+        "PT15M",
+        "P1Y",
+        "P",
+        "PX",
+        "1.5",
+        "1",
+        "-1",
+        "1 days 1 days",
+        "1y",
+        "1M",
+        "1Y",
+        "abc",
+        "",
+        "NaT",
+        "nan",
+        "1 d -2",
+        "--1d",
+        "1d-",
+        "1:2:3:4",
+        "1:2:3.4.5",
+        "1.2.3",
+        ".5s",
+        "5.s",
+        "1e5ns",
+        "1 days 25:00:00",
+        "106751 days 23:47:16.854775807",
+        "106751 days 23:47:16.854775808",
+        "-106752 days +00:12:43.145224193",
+        "-106752 days +00:12:43.145224192",
+        "9223372036854775807ns",
+        "9223372036854775808ns",
+        "1 nanosecond",
+        "2 nanos",
+        "1.0000001s",
+        "0.1234567s",
+        "1 MS",
+        "1 H",
+        "1 S",
+        "1 NS",
+        "1.5D",
+        "99999999999999999999:00:00",
+    ]
+    for s in strings:
+        case.call(f"str {s!r}", CTX, s, None, {})
+    case.call("str unit", CTX, "1 days", "s", {})
+    units = [
+        None,
+        "ns",
+        "us",
+        "ms",
+        "s",
+        "m",
+        "min",
+        "h",
+        "H",
+        "D",
+        "d",
+        "W",
+        "w",
+        "T",
+        "minutes",
+        "Y",
+        "M",
+        "y",
+        "seconds",
+        "S",
+        "MS",
+        "bad",
+    ]
+    values: list[Any] = [
+        0,
+        1,
+        -1,
+        90,
+        2**62,
+        2**63 - 1,
+        -(2**63) + 1,
+        -(2**63),
+        1.5,
+        -1.5,
+        0.1,
+        1e300,
+        float("inf"),
+        float("nan"),
+        2.0,
+        1e18,
+        9.3e18,
+        1e-9,
+        106751.99,
+        0.000001,
+    ]
+    for unit in units:
+        for value in values:
+            case.call(f"{value!r} unit {unit}", CTX, value, unit, {})
+    deltas = [
+        {"kind": "duration", "class": "timedelta", "days": 1, "seconds": 5, "microseconds": 6},
+        {"kind": "duration", "class": "timedelta", "days": -1},
+        {"kind": "duration", "class": "timedelta", "days": 999999999, "seconds": 86399},
+        {"kind": "duration", "class": "timedelta", "days": 106751},
+        {"kind": "duration", "class": "timedelta", "days": -999999999},
+    ]
+    for d in deltas:
+        case.call(f"timedelta {d}", CTX, d, None, {})
+    for freq in ["1h", "15min", "D", "5s", "3ms", "7us", "11ns", "2D"]:
+        case.call(f"offset {freq}", CTX, {"kind": "offset", "freq": freq}, None, {})
+    case.call("None", CTX, None, None, {})
+    case.call("NaT", CTX, NAT, None, {})
+    case.call("Timedelta", CTX, _td("1 days"), None, {})
+    return case
+
+
+BASE_TIMEDELTAS = [
+    _td("1 days 02:03:04.123456789"),
+    _td("1 days 02:03:04.123456"),
+    _td(days=1),
+    _td(hours=1),
+    _td(minutes=15),
+    _td(seconds=30),
+    _td(-1, "s"),
+    _td("-1 days +23:59:59.999999999"),
+    _td(0),
+    _td(2**63 - 1),
+    _td(-(2**63) + 1),
+    _td(days=10**14),
+    _td(days=-(10**14)),
+    _td(1500, "ms"),
+    _td(90, "s"),
+    # The quotient of total_seconds rounds to the next or the same whole second.
+    _td(8589934591999999999),
+    _td(8589934591000000001),
+    _td(milliseconds=4503599627370495999),
+    _td(milliseconds=4503599627370495001),
+]
+
+
+def _timedelta_method_case() -> Case:
+    case = dtu_target._case(
+        "pandastime/timedelta_method",
+        timedelta_method,
+        "Timedelta methods: total_seconds, as_unit, floor/ceil/round, isoformat, to_pytimedelta.",
+    )
+    for i, td in enumerate(BASE_TIMEDELTAS):
+        for method, args in [
+            ("total_seconds", []),
+            ("isoformat", []),
+            ("as_unit", ["s"]),
+            ("as_unit", ["ms"]),
+            ("as_unit", ["us"]),
+            ("as_unit", ["ns"]),
+            ("as_unit", ["s", False]),
+            ("as_unit", ["D"]),
+            ("to_pytimedelta", []),
+        ]:
+            case.call(f"{i} {method} {args}", CTX, td, method, args)
+        for freq in ["1h", "15min", "s", "D", "ms", "ns", "7min"]:
+            for method in ("floor", "ceil", "round"):
+                case.call(f"{i} {method} {freq}", CTX, td, method, [freq])
+    return case
+
+
+def _offset_case() -> Case:
+    case = dtu_target._case(
+        "pandastime/to_offset",
+        to_offset,
+        "to_offset of the frequency strings EOS uses and the errors of others.",
+    )
+    freqs = [
+        "1h",
+        "15min",
+        "5min",
+        "60min",
+        "1s",
+        "30s",
+        "D",
+        "1D",
+        "2D",
+        "1d",
+        "h",
+        "min",
+        "s",
+        "ms",
+        "us",
+        "ns",
+        "Min",
+        "MIN",
+        "US",
+        "NS",
+        "1h30min",
+        "-1h30min",
+        "1D1h",
+        "24h",
+        "48h",
+        "1.5h",
+        "1.5D",
+        "2.0D",
+        "0.5min",
+        "1.5ns",
+        "1e3s",
+        "+3s",
+        "-3s",
+        "- 3s",
+        "3 s",
+        " 3s",
+        "3s ",
+        "H",
+        "T",
+        "S",
+        "L",
+        "U",
+        "N",
+        "m",
+        "M",
+        "Y",
+        "Q",
+        "BM",
+        "sec",
+        "e",
+        "h-x",
+        "D-x",
+        "h-a-b",
+        "2D-",
+        "h1",
+        "",
+        " ",
+        "1",
+        "-",
+        "5-",
+        "0h",
+        "0D",
+        "99999999999999999999h",
+        "4000000000000000000h",
+        "200000000000000000D",
+        "1h-",
+        "1h,30min",
+        "1h 30 min",
+        "1.h",
+        ".5h",
+        "3hours",
+        "1D-1h",
+        "1h1h",
+        "1s1ms",
+        "1ms1us1ns",
+        "100000000000D",
+    ]
+    for f in freqs:
+        case.call(f"{f!r}", CTX, f)
+    return case
+
+
+def _binary_case() -> Case:
+    case = dtu_target._case(
+        "pandastime/binary",
+        binary,
+        "Arithmetic and comparison of Timestamp, Timedelta, NaT and offsets.",
+    )
+    ts_values = BASE_TIMESTAMPS[:14] + [_ts("2024-06-15T10:20:30.123456789", tz="UTC")]
+    td_values = BASE_TIMEDELTAS[:12]
+    offsets: list[dict[str, Any]] = [
+        {"kind": "offset", "freq": f} for f in ["1h", "15min", "D", "2D", "1s", "ns"]
+    ]
+    offsets += [
+        {"kind": "DateOffset", "days": 1},
+        {"kind": "DateOffset", "days": -3},
+        {"kind": "DateOffset", "n": 2, "days": 5},
+        {"kind": "DateOffset", "days": 10**6},
+    ]
+    for i, ts in enumerate(ts_values):
+        for j, td in enumerate(td_values):
+            case.call(f"ts{i} add td{j}", CTX, ts, "add", td)
+            case.call(f"ts{i} sub td{j}", CTX, ts, "sub", td)
+        for j, off in enumerate(offsets):
+            case.call(f"ts{i} add off{j}", CTX, ts, "add", off)
+            case.call(f"ts{i} sub off{j}", CTX, ts, "sub", off)
+        for j, other in enumerate(ts_values):
+            for op in ("sub", "eq", "lt", "ge", "hash_eq"):
+                case.call(f"ts{i} {op} ts{j}", CTX, ts, op, other)
+        case.call(f"ts{i} add NaT", CTX, ts, "add", NAT)
+        case.call(f"ts{i} eq NaT", CTX, ts, "eq", NAT)
+        case.call(f"ts{i} ne NaT", CTX, ts, "ne", NAT)
+        case.call(f"ts{i} lt NaT", CTX, ts, "lt", NAT)
+    for i, a in enumerate(td_values):
+        for j, b in enumerate(td_values):
+            for op in ("add", "sub", "truediv", "floordiv", "eq", "lt", "le", "gt", "hash_eq"):
+                case.call(f"td{i} {op} td{j}", CTX, a, op, b)
+        for k in [
+            0,
+            1,
+            -1,
+            2,
+            3,
+            1000,
+            2**62,
+            1.5,
+            -0.5,
+            0.0,
+            1e300,
+            float("inf"),
+            float("nan"),
+            2.0,
+            1e-300,
+            1e20,
+        ]:
+            for op in ("mul", "truediv", "floordiv"):
+                case.call(f"td{i} {op} {k!r}", CTX, a, op, k)
+        case.call(f"td{i} add NaT", CTX, a, "add", NAT)
+        case.call(f"td{i} truediv NaT", CTX, a, "truediv", NAT)
+        case.call(f"td{i} eq NaT", CTX, a, "eq", NAT)
+        case.call(f"td{i} ne NaT", CTX, a, "ne", NAT)
+    near = [
+        _ts("2262-04-11T23:47:16.854775807"),
+        _ts("1677-09-21T00:12:43.145224193"),
+        _ts("294247-01-10T04:00:54.775807"),
+        _ts("-290308-12-21T19:59:05.224193"),
+        _ts(-(2**62), unit="ns"),
+        _ts(2**62, unit="ns"),
+    ]
+    for i, a in enumerate(near):
+        for j, b in enumerate(near):
+            case.call(f"near{i} sub near{j}", CTX, a, "sub", b)
+        for td in [_td(1, "ns"), _td(-1, "ns"), _td(1, "us"), _td(days=1), _td(days=-1)]:
+            case.call(f"near{i} add {td}", CTX, a, "add", td)
+            case.call(f"near{i} sub {td}", CTX, a, "sub", td)
+    return case
+
+
+def _unary_case() -> Case:
+    case = dtu_target._case("pandastime/unary", unary, "-td and abs(td), and -offset.")
+    for i, td in enumerate(BASE_TIMEDELTAS):
+        case.call(f"neg td{i}", CTX, td, "neg")
+        case.call(f"abs td{i}", CTX, td, "abs")
+    for f in ["1h", "15min", "D", "2D"]:
+        case.call(f"neg {f}", CTX, {"kind": "offset", "freq": f}, "neg")
+    case.call("neg DateOffset", CTX, {"kind": "DateOffset", "days": 2}, "neg")
+    return case
+
+
+def _check_versions() -> None:
+    for name, version in VERSIONS.items():
+        installed = importlib.metadata.version(name)
+        if installed != version:
+            raise RuntimeError(f"{name} {installed} is installed, the cases need {version}")
+
+
+def record() -> list[Case]:
+    """Record the cases of the pandas date and time scalars."""
+    _check_versions()
+    with dtu_target._bundled_zone_data(), dtu_target._frozen_clock():
+        if zoneinfo.ZoneInfo("UTC") is not zoneinfo.ZoneInfo("UTC"):
+            raise RuntimeError("the ZoneInfo cache is off: zone identity checks would differ")
+        return [
+            _timestamp_case(),
+            _now_case(),
+            _method_case(),
+            _timedelta_case(),
+            _timedelta_method_case(),
+            _offset_case(),
+            _binary_case(),
+            _unary_case(),
+        ]
