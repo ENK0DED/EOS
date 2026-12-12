@@ -796,7 +796,70 @@ pub fn midnight(date: &Date) -> DateTime {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use eos_time::error::Kind;
     use eos_time::timedelta::TimeDelta;
+    use eos_time::tz;
+
+    /// A date-time of the standard library on 2024-01-01 in a fresh `FixedTimezone`.
+    fn fixed_datetime(offset: i64) -> Value {
+        let n = Naive::date(2024, 1, 1);
+        from_datetime(DateTime::new(
+            n,
+            0,
+            Some(tz::fixed(offset, None)),
+            DtClass::Stdlib,
+        ))
+    }
+
+    /// `time_richcompare` drops the microseconds of the offsets: `time(12,
+    /// tzinfo=timezone(timedelta(microseconds=500000))) == time(12, tzinfo=UTC)` is `True`.
+    #[test]
+    fn plain_times_compare_without_the_microseconds_of_their_offsets() {
+        let half = TimeDelta::from_microseconds(500_000).expect("half a second");
+        let zone = |offset| Some(tz::std_timezone(offset, None));
+        let time = |offset| Time::new(12, 0, 0, 0, zone(offset), TimeClass::Stdlib);
+        let (a, b) = (
+            time(half).expect("a time"),
+            time(TimeDelta::ZERO).expect("a time"),
+        );
+        assert_eq!(time_eq(&a, &b).ok(), Some(true));
+        assert_eq!(try_py_eq(&from_time(a), &from_time(b)).ok(), Some(true));
+    }
+
+    /// `[a] == [b]` of date-times in two zones of 24 hours: `utcoffset()` raises, in a list
+    /// and in a tuple as on its own.
+    #[test]
+    fn the_items_of_lists_and_tuples_compare_fallibly() {
+        let message = "offset must be a timedelta strictly between -timedelta(hours=24) and \
+                       timedelta(hours=24).";
+        for wrap in [Value::List, Value::Tuple] {
+            let outcome = try_py_eq(
+                &wrap(vec![fixed_datetime(86_400)]),
+                &wrap(vec![fixed_datetime(86_400)]),
+            );
+            let error = outcome.expect_err("utcoffset() raises");
+            assert_eq!(
+                (error.kind, error.message.as_str()),
+                (Kind::ValueError, message)
+            );
+        }
+    }
+
+    /// speedate's panic for an offset of 833 hours: its first byte wraps past ASCII.
+    #[test]
+    fn json_failure_gives_the_panic_of_speedate() {
+        let Value::Ext(object) = fixed_datetime(3_000_000) else {
+            panic!("a date-time is an object of this crate");
+        };
+        assert_eq!(
+            json_failure(object.0.as_ref()),
+            Some(JsonFailure::Panic(
+                "called `Result::unwrap()` on an `Err` value: Utf8Error { valid_up_to: 1, \
+                 error_len: Some(1) }"
+                    .into()
+            ))
+        );
+    }
 
     /// The fields of a `Duration` are public, so one may hold `i64::MIN`. Python's
     /// integers have no bounds: `-(2**63) // 1000` is `-9223372036854776` and `% 1000` is
