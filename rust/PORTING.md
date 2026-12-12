@@ -1817,10 +1817,13 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
   constraint is kept and the next field validated, the first one is returned
   (`InitError`, whose `loc` and `Failure` give pydantic's entry: `value_error` with
   "Value error, " and the message, or `greater_than_equal`/`less_than_equal`). Any other
-  exception leaves at once, earlier failures discarded. The model validator runs only
-  when every field passed [`time_window` `month_and_duration`, `month_and_day`,
-  `value_and_month`, `duration_infinite`, `duration_infinite_month`,
-  `duration_bad_then_infinite`].
+  exception leaves at once, earlier failures discarded: a pendulum `start_time` 08:00
+  with the standard library's `timezone(+01:00)` is the `ValueError` "Invalid time
+  value: 08:00:00+01:00" alone, and with `duration=float("inf")` the `OverflowError`
+  "cannot convert float infinity to integer". The model validator runs only when every
+  field passed [`time_window` `month_and_duration`, `month_and_day`, `value_and_month`,
+  `duration_infinite`, `duration_infinite_month`, `duration_bad_and_month_0`,
+  `start_offset_zone`, `start_offset_zone_then_infinite`].
 - **Defaults are not validated**: `duration` without a value is `Duration(0)` of
   `pydantic_extra_types`; an explicit `None` goes through `to_duration` and fails
   ("Unsupported input type: <class 'NoneType'>") [`duration_none`, `daily`].
@@ -1947,9 +1950,8 @@ sum, the place of windows that do not apply, -0.0 of `get_value_for_datetime`, N
 `sys.version`, "PT0S", the month restriction, -0.0 as a value, Babel's title-case,
 upper-case, C/POSIX, aliases, `ZZ` and likely subtags, the order of the runtime checks,
 the text of an `Interval`, the stdlib `AttributeError`, the fold of pendulum times, the
-microseconds of the floor and the extra look-back day each failed a case. Two changes
-are equivalent for every input the types express: keeping a non-`ValueError` of a field
-after an earlier `ValueError` (no field before `duration` can fail, and none after it
-raises anything but `ValueError`), and taking the first instead of the last remaining
-part as Babel's variant (with more than one part left the identifier is refused either
-way).
+microseconds of the floor and the extra look-back day each failed a case. Keeping a
+non-`ValueError` of a field after an earlier `ValueError` (S13) fails
+`start_offset_zone_then_infinite`. One change is equivalent for every input the types
+express: taking the first instead of the last remaining part as Babel's variant (with
+more than one part left the identifier is refused either way).

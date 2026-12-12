@@ -2443,7 +2443,7 @@
    }
   },
   {
-   "label": "duration_bad_then_infinite",
+   "label": "duration_bad_and_month_0",
    "args": {
     "ctx": {
      "local": "UTC",
@@ -2466,6 +2466,59 @@
     "loc": ["duration"],
     "type": "value_error",
     "msg": "Value error, Invalid time string format 'xx'"
+   }
+  },
+  {
+   "label": "start_offset_zone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "pendulum",
+      "fields": [8, 0],
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000
+      }
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": ["start_time"],
+    "type": "value_error",
+    "msg": "Value error, Invalid time value: 08:00:00+01:00"
+   }
+  },
+  {
+   "label": "start_offset_zone_then_infinite",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "pendulum",
+      "fields": [8, 0],
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000
+      }
+     },
+     "duration": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "day_names": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
    }
   },
   {

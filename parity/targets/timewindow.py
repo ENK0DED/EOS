@@ -497,7 +497,28 @@ def _constructor_case() -> Case:
         ("duration_infinite", {**start, "duration": float("inf")}, None),
         ("duration_too_large", {**start, "duration": 1e300}, None),
         ("duration_infinite_month", {**start, "duration": float("inf"), "month": 13}, None),
-        ("duration_bad_then_infinite", {**start, "duration": "xx", "month": 0}, None),
+        ("duration_bad_and_month_0", {**start, "duration": "xx", "month": 0}, None),
+        # A ValueError of start_time is kept; an OverflowError of duration after it leaves
+        # at once and discards it.
+        (
+            "start_offset_zone",
+            {
+                "start_time": _time(
+                    (8, 0), "pendulum", {"type": "timezone", "offset_us": 3_600_000_000}
+                )
+            },
+            None,
+        ),
+        (
+            "start_offset_zone_then_infinite",
+            {
+                "start_time": _time(
+                    (8, 0), "pendulum", {"type": "timezone", "offset_us": 3_600_000_000}
+                ),
+                "duration": float("inf"),
+            },
+            None,
+        ),
         ("start_aware_stdlib", {"start_time": _time((8, 0), "stdlib", UTC)}, None),
         ("start_aware_eos", {"start_time": _time((8, 0), "eos", BERLIN)}, None),
         ("end_aware", {**start, "end_time": _time((9, 0), "pendulum", BERLIN)}, None),
