@@ -1,0 +1,176 @@
+{
+ "format": "eos-golden/3",
+ "case": "settings/sources/pyset/set_order",
+ "function": "parity.targets.settingssources:set_order",
+ "description": "The order of a set of str and of an intersection: small and resized tables, linear probing, collisions, the smaller set walked first.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "empty",
+   "args": {
+    "items": [],
+    "other": []
+   },
+   "result": {
+    "items": [],
+    "other": [],
+    "both": []
+   }
+  },
+  {
+   "label": "one",
+   "args": {
+    "items": ["a"],
+    "other": ["a"]
+   },
+   "result": {
+    "items": ["a"],
+    "other": ["a"],
+    "both": ["a"]
+   }
+  },
+  {
+   "label": "field names",
+   "args": {
+    "items": ["the_alias", "aliased"],
+    "other": ["aliased", "the_alias", "o1"]
+   },
+   "result": {
+    "items": ["the_alias", "aliased"],
+    "other": ["the_alias", "aliased", "o1"],
+    "both": ["the_alias", "aliased"]
+   }
+  },
+  {
+   "label": "five",
+   "args": {
+    "items": ["w0", "w1", "w2", "w3", "w4"],
+    "other": ["w2", "w3"]
+   },
+   "result": {
+    "items": ["w4", "w1", "w3", "w0", "w2"],
+    "other": ["w2", "w3"],
+    "both": ["w2", "w3"]
+   }
+  },
+  {
+   "label": "resized",
+   "args": {
+    "items": ["w0", "w1", "w2", "w3", "w4", "w5"],
+    "other": ["w0", "w3", "w6", "w9", "w12", "w15", "w18", "w21", "w24", "w27", "w30", "w33", "w36", "w39"]
+   },
+   "result": {
+    "items": ["w4", "w1", "w3", "w0", "w2", "w5"],
+    "other": ["w36", "w21", "w39", "w15", "w9", "w12", "w3", "w0", "w18", "w24", "w27", "w6", "w30", "w33"],
+    "both": ["w0", "w3"]
+   }
+  },
+  {
+   "label": "forty",
+   "args": {
+    "items": ["w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39"],
+    "other": ["w39", "w38", "w37", "w36", "w35", "w34", "w33"]
+   },
+   "result": {
+    "items": ["w4", "w1", "w16", "w11", "w31", "w3", "w24", "w27", "w6", "w38", "w7", "w29", "w23", "w26", "w30", "w20", "w25", "w36", "w17", "w21", "w34", "w37", "w39", "w15", "w0", "w13", "w14", "w32", "w33", "w8", "w22", "w9", "w12", "w18", "w19", "w2", "w5", "w10", "w28", "w35"],
+    "other": ["w36", "w34", "w37", "w39", "w33", "w38", "w35"],
+    "both": ["w36", "w34", "w39", "w37", "w35", "w38", "w33"]
+   }
+  },
+  {
+   "label": "letters",
+   "args": {
+    "items": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"],
+    "other": ["f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t"]
+   },
+   "result": {
+    "items": ["z", "r", "a", "v", "o", "j", "f", "x", "g", "k", "p", "d", "y", "n", "b", "m", "q", "u", "s", "h", "t", "i", "c", "e", "w", "l"],
+    "other": ["q", "f", "n", "s", "r", "g", "h", "p", "t", "k", "i", "m", "o", "j", "l"],
+    "both": ["q", "f", "s", "n", "r", "g", "h", "t", "k", "i", "j", "m", "o", "p", "l"]
+   }
+  },
+  {
+   "label": "duplicates",
+   "args": {
+    "items": ["a", "b", "a", "c", "b"],
+    "other": ["c", "a"]
+   },
+   "result": {
+    "items": ["c", "a", "b"],
+    "other": ["c", "a"],
+    "both": ["c", "a"]
+   }
+  },
+  {
+   "label": "other larger",
+   "args": {
+    "items": ["w0", "w1", "w2"],
+    "other": ["w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "w18", "w19", "w20", "w21", "w22", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30", "w31", "w32", "w33", "w34", "w35", "w36", "w37", "w38", "w39"]
+   },
+   "result": {
+    "items": ["w0", "w1", "w2"],
+    "other": ["w4", "w1", "w16", "w11", "w31", "w3", "w24", "w27", "w6", "w38", "w7", "w29", "w23", "w26", "w30", "w20", "w25", "w36", "w17", "w21", "w34", "w37", "w39", "w15", "w0", "w13", "w14", "w32", "w33", "w8", "w22", "w9", "w12", "w18", "w19", "w2", "w5", "w10", "w28", "w35"],
+    "both": ["w0", "w1", "w2"]
+   }
+  },
+  {
+   "label": "equal sizes, colliding",
+   "args": {
+    "items": ["k443", "k622"],
+    "other": ["k622", "k443"]
+   },
+   "result": {
+    "items": ["k443", "k622"],
+    "other": ["k622", "k443"],
+    "both": ["k622", "k443"]
+   }
+  },
+  {
+   "label": "unicode",
+   "args": {
+    "items": ["\u00e9", "\u20ac", "\ud83d\ude00", "a", "a\u00e9"],
+    "other": ["\ud83d\ude00", "\u20ac"]
+   },
+   "result": {
+    "items": ["a\u00e9", "\u00e9", "\ud83d\ude00", "a", "\u20ac"],
+    "other": ["\ud83d\ude00", "\u20ac"],
+    "both": ["\ud83d\ude00", "\u20ac"]
+   }
+  }
+ ]
+}

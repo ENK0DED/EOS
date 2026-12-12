@@ -688,3 +688,30 @@ fn str_hash() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+#[test]
+fn set_order() -> Result<(), Error> {
+    let strings = |value: &Golden| -> Result<Vec<String>, Error> {
+        value
+            .as_list()?
+            .iter()
+            .map(|item| item.as_str().map(str::to_owned))
+            .collect()
+    };
+    let listed =
+        |set: &pyset::StrSet| Golden::List(set.iter().map(|s| Golden::Str(s.to_owned())).collect());
+    let mut report = Report::new();
+    for call in &Case::load("settings/sources/pyset/set_order")?.calls {
+        let items = strings(call.arg("items")?)?;
+        let other = strings(call.arg("other")?)?;
+        let first = pyset::StrSet::from_items(items.iter().map(String::as_str));
+        let second = pyset::StrSet::from_items(other.iter().map(String::as_str));
+        report.add(call.compare_result(Golden::map([
+            ("items", listed(&first)),
+            ("other", listed(&second)),
+            ("both", listed(&first.intersection(&second))),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}

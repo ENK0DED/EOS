@@ -434,6 +434,12 @@ def str_hash(text: str) -> int:
     return hash(text)
 
 
+def set_order(items: list[str], other: list[str]) -> dict[str, list[str]]:
+    """The iteration order of ``set(items)``, of ``set(other)`` and of their intersection."""
+    first, second = set(items), set(other)
+    return {"items": list(first), "other": list(second), "both": list(first & second)}
+
+
 # --------------------------------------------------------------------------------------
 # The calls
 # --------------------------------------------------------------------------------------
@@ -717,6 +723,7 @@ def _json_files(case: Case) -> None:
         ("invalid continuation", b'{"text": "\xc3\x28"}'),
         ("truncated utf-8", b'{"text": "\xe2\x82'),
         ("crlf", b'{"number":\r\n2,\r"text": "a"}'),
+        ("cr before an error", b'{"number": 1,\r\r\n"text": }'),
         ("control character", b'{"text": "a\tb"}'),
         ("escapes", b'{"text": "\\u00e9\\ud83d\\ude00\\n"}'),
         ("bad escape", b'{"text": "\\x"}'),
@@ -864,4 +871,26 @@ def record() -> list[Case]:
     )
     for text in HASHED_TEXTS:
         hashes.call(repr(text), text)
-    return [builds, json_builds, json_loads, hashes]
+    orders = Case(
+        "settings/sources/pyset/set_order",
+        set_order,
+        "The order of a set of str and of an intersection: small and resized tables, "
+        "linear probing, collisions, the smaller set walked first.",
+    )
+    words = [f"w{i}" for i in range(40)]
+    letters = [chr(c) for c in range(ord("a"), ord("z") + 1)]
+    for label, items, other in [
+        ("empty", [], []),
+        ("one", ["a"], ["a"]),
+        ("field names", ["the_alias", "aliased"], ["aliased", "the_alias", "o1"]),
+        ("five", words[:5], words[2:4]),
+        ("resized", words[:6], words[:40:3]),
+        ("forty", words, words[::-1][:7]),
+        ("letters", letters, letters[5:20]),
+        ("duplicates", ["a", "b", "a", "c", "b"], ["c", "a"]),
+        ("other larger", words[:3], words),
+        ("equal sizes, colliding", ["k443", "k622"], ["k622", "k443"]),
+        ("unicode", ["é", "€", "😀", "a", "aé"], ["😀", "€"]),
+    ]:
+        orders.call(label, items, other)
+    return [builds, json_builds, json_loads, hashes, orders]

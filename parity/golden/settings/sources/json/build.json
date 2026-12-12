@@ -545,6 +545,23 @@
    }
   },
   {
+   "label": "FromJson file cr before an error",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiAxLA0NCiJ0ZXh0IjogfQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 3 column 9 (char 23)"
+   }
+  },
+  {
    "label": "FromJson file control character",
    "args": {
     "settings": "FromJson",
