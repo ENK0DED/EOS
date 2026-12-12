@@ -1,0 +1,908 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/time/equal",
+ "function": "parity.targets.pydantictime:equal",
+ "description": "Two inputs validated with one model and compared with ==: EOS's Time compares aware times in UTC on today's date.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "TimeField summer '12:00 Europe/Berlin' '10:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00 Europe/Berlin"
+    },
+    "second": {
+     "x": "10:00 UTC"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField summer '12:00 Europe/Berlin' '11:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00 Europe/Berlin"
+    },
+    "second": {
+     "x": "11:00 UTC"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField summer '12:00 Europe/Berlin' '12:00 Europe/London'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00 Europe/Berlin"
+    },
+    "second": {
+     "x": "12:00 Europe/London"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField summer '13:00 Europe/Berlin' '12:00 Europe/London'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "13:00 Europe/Berlin"
+    },
+    "second": {
+     "x": "12:00 Europe/London"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField summer '00:30 Europe/Berlin' '22:30 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "00:30 Europe/Berlin"
+    },
+    "second": {
+     "x": "22:30 UTC"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField summer '00:30 Europe/Berlin' '23:30 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "00:30 Europe/Berlin"
+    },
+    "second": {
+     "x": "23:30 UTC"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField summer '23:30 America/New_York' '03:30 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "23:30 America/New_York"
+    },
+    "second": {
+     "x": "03:30 UTC"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField summer '23:30 America/New_York' '04:30 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "23:30 America/New_York"
+    },
+    "second": {
+     "x": "04:30 UTC"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField summer '12:00' '12:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00"
+    },
+    "second": {
+     "x": "12:00 UTC"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField summer '12:00:00.000001 UTC' '12:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00:00.000001 UTC"
+    },
+    "second": {
+     "x": "12:00 UTC"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField summer naive objects",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    },
+    "second": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField summer naive and pendulum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    },
+    "second": {
+     "x": [
+      "time",
+      "pendulum",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField summer naive and text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    },
+    "second": {
+     "x": "11:22"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField winter '12:00 Europe/Berlin' '10:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1705314030123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00 Europe/Berlin"
+    },
+    "second": {
+     "x": "10:00 UTC"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField winter '12:00 Europe/Berlin' '11:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1705314030123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00 Europe/Berlin"
+    },
+    "second": {
+     "x": "11:00 UTC"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField winter '12:00 Europe/Berlin' '12:00 Europe/London'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1705314030123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00 Europe/Berlin"
+    },
+    "second": {
+     "x": "12:00 Europe/London"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField winter '13:00 Europe/Berlin' '12:00 Europe/London'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1705314030123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "13:00 Europe/Berlin"
+    },
+    "second": {
+     "x": "12:00 Europe/London"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField winter '00:30 Europe/Berlin' '22:30 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1705314030123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "00:30 Europe/Berlin"
+    },
+    "second": {
+     "x": "22:30 UTC"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField winter '00:30 Europe/Berlin' '23:30 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1705314030123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "00:30 Europe/Berlin"
+    },
+    "second": {
+     "x": "23:30 UTC"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField winter '23:30 America/New_York' '03:30 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1705314030123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "23:30 America/New_York"
+    },
+    "second": {
+     "x": "03:30 UTC"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField winter '23:30 America/New_York' '04:30 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1705314030123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "23:30 America/New_York"
+    },
+    "second": {
+     "x": "04:30 UTC"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField winter '12:00' '12:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1705314030123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00"
+    },
+    "second": {
+     "x": "12:00 UTC"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField winter '12:00:00.000001 UTC' '12:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1705314030123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00:00.000001 UTC"
+    },
+    "second": {
+     "x": "12:00 UTC"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField winter naive objects",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1705314030123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    },
+    "second": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField winter naive and pendulum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1705314030123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    },
+    "second": {
+     "x": [
+      "time",
+      "pendulum",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField winter naive and text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1705314030123456
+    },
+    "model": "TimeField",
+    "first": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    },
+    "second": {
+     "x": "11:22"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField summer Berlin '12:00 Europe/Berlin' '10:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00 Europe/Berlin"
+    },
+    "second": {
+     "x": "10:00 UTC"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField summer Berlin '12:00 Europe/Berlin' '11:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00 Europe/Berlin"
+    },
+    "second": {
+     "x": "11:00 UTC"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField summer Berlin '12:00 Europe/Berlin' '12:00 Europe/London'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00 Europe/Berlin"
+    },
+    "second": {
+     "x": "12:00 Europe/London"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField summer Berlin '13:00 Europe/Berlin' '12:00 Europe/London'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "13:00 Europe/Berlin"
+    },
+    "second": {
+     "x": "12:00 Europe/London"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField summer Berlin '00:30 Europe/Berlin' '22:30 UTC'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "00:30 Europe/Berlin"
+    },
+    "second": {
+     "x": "22:30 UTC"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField summer Berlin '00:30 Europe/Berlin' '23:30 UTC'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "00:30 Europe/Berlin"
+    },
+    "second": {
+     "x": "23:30 UTC"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField summer Berlin '23:30 America/New_York' '03:30 UTC'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "23:30 America/New_York"
+    },
+    "second": {
+     "x": "03:30 UTC"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField summer Berlin '23:30 America/New_York' '04:30 UTC'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "23:30 America/New_York"
+    },
+    "second": {
+     "x": "04:30 UTC"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField summer Berlin '12:00' '12:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00"
+    },
+    "second": {
+     "x": "12:00 UTC"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField summer Berlin '12:00:00.000001 UTC' '12:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "first": {
+     "x": "12:00:00.000001 UTC"
+    },
+    "second": {
+     "x": "12:00 UTC"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "TimeField summer Berlin naive objects",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "first": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    },
+    "second": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField summer Berlin naive and pendulum",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "first": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    },
+    "second": {
+     "x": [
+      "time",
+      "pendulum",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "TimeField summer Berlin naive and text",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "first": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    },
+    "second": {
+     "x": "11:22"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "DateTimeField +24:00 objects",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateTimeField",
+    "first": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    },
+    "second": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "DateTimeField offsets",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateTimeField",
+    "first": {
+     "x": "2024-01-01T01:00:00+01:00"
+    },
+    "second": {
+     "x": "2024-01-01T00:00:00Z"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "DatetimeField +24:00 objects",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "first": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    },
+    "second": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "DatetimeField offsets",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "first": {
+     "x": "2024-01-01T01:00:00+01:00"
+    },
+    "second": {
+     "x": "2024-01-01T00:00:00Z"
+    }
+   },
+   "result": true
+  }
+ ]
+}

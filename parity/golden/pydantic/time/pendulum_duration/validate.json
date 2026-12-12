@@ -1613,6 +1613,388 @@
    }
   },
   {
+   "label": "DurationField UTC python str #44 '-2024-01-01/2024-01-03'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-01-01/2024-01-03"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P2D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python str #45 '-2024-02-28/2024-03-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-02-28/2024-03-01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P2D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python str #46 '-2023-02-28/2023-03-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2023-02-28/2023-03-01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P1D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P1D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python str #47 '-2024-12-31T23:00:00/2025-01-01T01:30:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-12-31T23:00:00/2025-01-01T01:30:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(hours=-2, minutes=-30), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 77400, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 77400, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-PT2H30M",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-PT2H30M\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python str #48 '--2024-01-01/2024-01-03'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "--2024-01-01/2024-01-03"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P2D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python str #49 '-PT1H/2024-01-01T00:00:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-PT1H/2024-01-01T00:00:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(hours=-1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 82800, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 82800, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-PT1H",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-PT1H\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python str #50 '-2024-01-31/P1M'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-01-31/P1M"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": "-2024-01-31/P1M"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value='-2024-01-31/P1M', input_type=str]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"-2024-01-31/P1M\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python str #51 '-2024-01-31/2024-03-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-01-31/2024-03-01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(months=-1, days=-1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -31, 0, 0, 0, -1],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -31, 0, 0, 0, -1],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P1M1D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P1M1D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python str #52 '-2023-01-15T10:00:00/2024-03-01T00:00:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2023-01-15T10:00:00/2024-03-01T00:00:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(years=-1, months=-1, weeks=-2, days=0, hours=-14), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -410, 36000, 0, -1, -1],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -410, 36000, 0, -1, -1],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P1Y1M14DT14H",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P1Y1M14DT14H\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python str #53 '-2024-03-31/2024-02-29'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-03-31/2024-02-29"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(months=1, days=2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 32, 0, 0, 0, 1],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 32, 0, 0, 0, 1],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "P1M2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"P1M2D\",\"y\":null}"
+    }
+   }
+  },
+  {
    "label": "DurationField UTC python object stdlib naive",
    "args": {
     "ctx": {
@@ -2799,6 +3181,45 @@
    }
   },
   {
+   "label": "DurationField UTC python object timedelta max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(weeks=142857142, days=6), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 999999999, 86399, 999999, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 999999999, 86399, 999999, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "P1000000000D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"P1000000000D\",\"y\":null}"
+    }
+   }
+  },
+  {
    "label": "DurationField UTC python object pendulum zero",
    "args": {
     "ctx": {
@@ -2990,6 +3411,453 @@
       "y": null
      },
      "dump_json": "{\"x\":\"P14DT1.000007S\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object pendulum signed parts",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 86398, 999998, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(seconds=-1, microseconds=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 86398, 999998, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 86398, 999998, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-PT1.000002S",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-PT1.000002S\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object pendulum extreme",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(years=758085372892173354, months=-9223372036854775808, weeks=4, days=1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 0, 0, 758085372892173354, -9223372036854775808],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 0, 0, 758085372892173354, -9223372036854775808],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P758085372892173354Y9223372036854775808M29D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P758085372892173354Y9223372036854775808M29D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000000000; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "DurationField UTC python object stdlib +59.5 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 59500000, null]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["timezone", 59500000, null]
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=datetime.datetime(2024, 1..., microseconds=500000))), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"2024-01-01T00:00:00+00:01\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object stdlib fixed 100 h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 360000, "+100:00"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 360000, "+100:00"]
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=datetime.datetime(2024, 2...360000, name=\"+100:00\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"2024-02-29T00:00:00+:0:00\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object stdlib fixed above i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 2147483648, "+596523:14"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 2147483648, "+596523:14"]
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=datetime.datetime(2024, 2...648, name=\"+596523:14\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"2024-02-29T00:00:00+43:14\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object stdlib fixed below i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", -2147483649, "-596523:14"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", -2147483649, "-596523:14"]
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=datetime.datetime(2024, 2...649, name=\"-596523:14\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"2024-02-29T00:00:00-43:14\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object int enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Hour", "NOON"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["enum", "Hour", "NOON"],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=<Hour.NOON: 12>, input_type=Hour]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":12,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object str enum time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Text", "TIME"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Text", "TIME"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Text.TIME: '12:34'>, input_type=Text]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"12:34\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object str enum stamp",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Text", "STAMP"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Text", "STAMP"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Text.STAMP: '2024-01-01T00:00:00Z'>, input_type=Text]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object str mixin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Label", "DAY"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Label", "DAY"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Label.DAY: '2024-01-01'>, input_type=Label]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"2024-01-01\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object plain enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Plain", "NOON"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["enum", "Plain", "NOON"],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=<Plain.NOON: 12>, input_type=Plain]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":12,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
     }
    }
   },
@@ -4651,6 +5519,398 @@
    }
   },
   {
+   "label": "DurationField Berlin python str #44 '-2024-01-01/2024-01-03'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-01-01/2024-01-03"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P2D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python str #45 '-2024-02-28/2024-03-01'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-02-28/2024-03-01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P2D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python str #46 '-2023-02-28/2023-03-01'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2023-02-28/2023-03-01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P1D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P1D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python str #47 '-2024-12-31T23:00:00/2025-01-01T01:30:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-12-31T23:00:00/2025-01-01T01:30:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(hours=-2, minutes=-30), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 77400, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 77400, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-PT2H30M",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-PT2H30M\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python str #48 '--2024-01-01/2024-01-03'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "--2024-01-01/2024-01-03"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P2D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python str #49 '-PT1H/2024-01-01T00:00:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-PT1H/2024-01-01T00:00:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(hours=-1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 82800, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 82800, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-PT1H",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-PT1H\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python str #50 '-2024-01-31/P1M'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-01-31/P1M"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": "-2024-01-31/P1M"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value='-2024-01-31/P1M', input_type=str]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"-2024-01-31/P1M\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python str #51 '-2024-01-31/2024-03-01'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-01-31/2024-03-01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(months=-1, days=-1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -31, 0, 0, 0, -1],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -31, 0, 0, 0, -1],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P1M1D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P1M1D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python str #52 '-2023-01-15T10:00:00/2024-03-01T00:00:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2023-01-15T10:00:00/2024-03-01T00:00:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(years=-1, months=-1, weeks=-2, days=0, hours=-14), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -410, 36000, 0, -1, -1],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -410, 36000, 0, -1, -1],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P1Y1M14DT14H",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P1Y1M14DT14H\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python str #53 '-2024-03-31/2024-02-29'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-03-31/2024-02-29"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(months=1, days=2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 32, 0, 0, 0, 1],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 32, 0, 0, 0, 1],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "P1M2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"P1M2D\",\"y\":null}"
+    }
+   }
+  },
+  {
    "label": "DurationField Berlin python object stdlib naive",
    "args": {
     "ctx": {
@@ -5863,6 +7123,46 @@
    }
   },
   {
+   "label": "DurationField Berlin python object timedelta max",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(weeks=142857142, days=6), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 999999999, 86399, 999999, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 999999999, 86399, 999999, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "P1000000000D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"P1000000000D\",\"y\":null}"
+    }
+   }
+  },
+  {
    "label": "DurationField Berlin python object pendulum zero",
    "args": {
     "ctx": {
@@ -6059,6 +7359,465 @@
       "y": null
      },
      "dump_json": "{\"x\":\"P14DT1.000007S\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object pendulum signed parts",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 86398, 999998, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(seconds=-1, microseconds=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 86398, 999998, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 86398, 999998, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-PT1.000002S",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-PT1.000002S\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object pendulum extreme",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(years=758085372892173354, months=-9223372036854775808, weeks=4, days=1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 0, 0, 758085372892173354, -9223372036854775808],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 0, 0, 758085372892173354, -9223372036854775808],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P758085372892173354Y9223372036854775808M29D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P758085372892173354Y9223372036854775808M29D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000000000; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "DurationField Berlin python object stdlib +59.5 s",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 59500000, null]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["timezone", 59500000, null]
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=datetime.datetime(2024, 1..., microseconds=500000))), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"2024-01-01T00:00:00+00:01\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object stdlib fixed 100 h",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 360000, "+100:00"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 360000, "+100:00"]
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=datetime.datetime(2024, 2...360000, name=\"+100:00\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"2024-02-29T00:00:00+:0:00\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object stdlib fixed above i32",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 2147483648, "+596523:14"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 2147483648, "+596523:14"]
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=datetime.datetime(2024, 2...648, name=\"+596523:14\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"2024-02-29T00:00:00+43:14\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object stdlib fixed below i32",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", -2147483649, "-596523:14"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", -2147483649, "-596523:14"]
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=datetime.datetime(2024, 2...649, name=\"-596523:14\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"2024-02-29T00:00:00-43:14\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object int enum",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Hour", "NOON"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["enum", "Hour", "NOON"],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=<Hour.NOON: 12>, input_type=Hour]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":12,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object str enum time",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Text", "TIME"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Text", "TIME"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Text.TIME: '12:34'>, input_type=Text]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"12:34\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object str enum stamp",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Text", "STAMP"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Text", "STAMP"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Text.STAMP: '2024-01-01T00:00:00Z'>, input_type=Text]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object str mixin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Label", "DAY"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Label", "DAY"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Label.DAY: '2024-01-01'>, input_type=Label]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"2024-01-01\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object plain enum",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Plain", "NOON"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["enum", "Plain", "NOON"],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=<Plain.NOON: 12>, input_type=Plain]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":12,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
     }
    }
   },
@@ -7295,6 +9054,111 @@
    }
   },
   {
+   "label": "DurationField UTC python number #34 253402300799000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": 253402300799000
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": 253402300799000,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=253402300799000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":253402300799000,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python number #35 253402300799999",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": 253402300799999
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": 253402300799999,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=253402300799999, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":253402300799999,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python number #36 253402300800000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": 253402300800000
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": 253402300800000,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=253402300800000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":253402300800000,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
    "label": "DurationField UTC python other #0 None",
    "args": {
     "ctx": {
@@ -7540,6 +9404,195 @@
      ],
      "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=b'', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
      "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python other #7 (12, 34, 56, 123456, b'x')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "tuple",
+      12,
+      34,
+      56,
+      123456,
+      {"$bytes": "eA=="}
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "tuple",
+        12,
+        34,
+        56,
+        123456,
+        {"$bytes": "eA=="}
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=(12, 34, 56, 123456, b'x'), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":[12,34,56,123456,\"x\"],\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python other #8 (12, 34)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["tuple", 12, 34]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["tuple", 12, 34],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=(12, 34), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":[12,34],\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python other #9 ()",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["tuple"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["tuple"],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=(), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":[],\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python other #10 (25, 0)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["tuple", 25, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["tuple", 25, 0],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=(25, 0), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":[25,0],\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python other #11 (12, 34, 56, 123456, 'Europe/Berlin', 1)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["tuple", 12, 34, 56, 123456, "Europe/Berlin", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["tuple", 12, 34, 56, 123456, "Europe/Berlin", 1],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=(12, 34, 56, 123456, 'Europe/Berlin', 1), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":[12,34,56,123456,\"Europe/Berlin\",1],\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
     }
    }
   },
@@ -8069,6 +10122,123 @@
      ],
      "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value='1:00:00', input_type=str]",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"1:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict str #15 '-2024-02-28/2024-03-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-02-28/2024-03-01"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P2D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict str #16 '--2024-01-01/2024-01-03'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "--2024-01-01/2024-01-03"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P2D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict str #17 '-2024-01-31/2024-03-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-2024-01-31/2024-03-01"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(months=-1, days=-1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -31, 0, 0, 0, -1],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -31, 0, 0, 0, -1],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P1M1D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P1M1D\",\"y\":null}"
     }
    }
   },
@@ -9259,6 +11429,45 @@
    }
   },
   {
+   "label": "DurationField UTC strict object timedelta max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(weeks=142857142, days=6), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 999999999, 86399, 999999, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 999999999, 86399, 999999, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "P1000000000D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"P1000000000D\",\"y\":null}"
+    }
+   }
+  },
+  {
    "label": "DurationField UTC strict object pendulum zero",
    "args": {
     "ctx": {
@@ -9450,6 +11659,453 @@
       "y": null
      },
      "dump_json": "{\"x\":\"P14DT1.000007S\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object pendulum signed parts",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 86398, 999998, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(seconds=-1, microseconds=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 86398, 999998, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 86398, 999998, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-PT1.000002S",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-PT1.000002S\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object pendulum extreme",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(years=758085372892173354, months=-9223372036854775808, weeks=4, days=1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 0, 0, 758085372892173354, -9223372036854775808],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 0, 0, 758085372892173354, -9223372036854775808],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P758085372892173354Y9223372036854775808M29D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P758085372892173354Y9223372036854775808M29D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000000000; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "DurationField UTC strict object stdlib +59.5 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 59500000, null]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["timezone", 59500000, null]
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=datetime.datetime(2024, 1..., microseconds=500000))), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"2024-01-01T00:00:00+00:01\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object stdlib fixed 100 h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 360000, "+100:00"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 360000, "+100:00"]
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=datetime.datetime(2024, 2...360000, name=\"+100:00\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"2024-02-29T00:00:00+:0:00\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object stdlib fixed above i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 2147483648, "+596523:14"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 2147483648, "+596523:14"]
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=datetime.datetime(2024, 2...648, name=\"+596523:14\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"2024-02-29T00:00:00+43:14\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object stdlib fixed below i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", -2147483649, "-596523:14"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", -2147483649, "-596523:14"]
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=datetime.datetime(2024, 2...649, name=\"-596523:14\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"2024-02-29T00:00:00-43:14\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object int enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Hour", "NOON"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["enum", "Hour", "NOON"],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=<Hour.NOON: 12>, input_type=Hour]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":12,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object str enum time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Text", "TIME"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Text", "TIME"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Text.TIME: '12:34'>, input_type=Text]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"12:34\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object str enum stamp",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Text", "STAMP"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Text", "STAMP"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Text.STAMP: '2024-01-01T00:00:00Z'>, input_type=Text]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object str mixin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Label", "DAY"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Label", "DAY"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Label.DAY: '2024-01-01'>, input_type=Label]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"2024-01-01\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object plain enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Plain", "NOON"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["enum", "Plain", "NOON"],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=<Plain.NOON: 12>, input_type=Plain]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":12,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
     }
    }
   },
@@ -9806,6 +12462,479 @@
      ],
      "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
      "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":true,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict number #9 253402300800000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": 253402300800000
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": 253402300800000,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=253402300800000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":253402300800000,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict other #0 None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": null,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":null,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict other #1 []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["list"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["list"],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":[],\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict other #2 [12, 30]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["list", 12, 30]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["list", 12, 30],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=[12, 30], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":[12,30],\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict other #3 {}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": {}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": {},
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":{},\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict other #4 {'hour': 1}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": {
+      "hour": 1
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": {
+        "hour": 1
+       },
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value={'hour': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":{\"hour\":1},\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict other #5 b'2024-01-01T00:00:00Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": {"$bytes": "MjAyNC0wMS0wMVQwMDowMDowMFo="}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": {"$bytes": "MjAyNC0wMS0wMVQwMDowMDowMFo="},
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=b'2024-01-01T00:00:00Z', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"2024-01-01T00:00:00Z\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict other #6 b''",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": {"$bytes": ""}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": {"$bytes": ""},
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=b'', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":\"\",\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict other #7 (12, 34, 56, 123456, b'x')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "tuple",
+      12,
+      34,
+      56,
+      123456,
+      {"$bytes": "eA=="}
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": [
+        "tuple",
+        12,
+        34,
+        56,
+        123456,
+        {"$bytes": "eA=="}
+       ],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=(12, 34, 56, 123456, b'x'), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":[12,34,56,123456,\"x\"],\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict other #8 (12, 34)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["tuple", 12, 34]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["tuple", 12, 34],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=(12, 34), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":[12,34],\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict other #9 ()",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["tuple"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["tuple"],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=(), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":[],\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict other #10 (25, 0)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["tuple", 25, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["tuple", 25, 0],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=(25, 0), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":[25,0],\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict other #11 (12, 34, 56, 123456, 'Europe/Berlin', 1)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["tuple", 12, 34, 56, 123456, "Europe/Berlin", 1]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": ["tuple", 12, 34, 56, 123456, "Europe/Berlin", 1],
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=(12, 34, 56, 123456, 'Europe/Berlin', 1), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":[12,34,56,123456,\"Europe/Berlin\",1],\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
     }
    }
   },
@@ -11294,6 +14423,368 @@
    }
   },
   {
+   "label": "DurationField UTC json str #44 '-2024-01-01/2024-01-03'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": \"-2024-01-01/2024-01-03\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P2D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json str #45 '-2024-02-28/2024-03-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": \"-2024-02-28/2024-03-01\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P2D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json str #46 '-2023-02-28/2023-03-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": \"-2023-02-28/2023-03-01\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P1D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P1D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json str #47 '-2024-12-31T23:00:00/2025-01-01T01:30:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": \"-2024-12-31T23:00:00/2025-01-01T01:30:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(hours=-2, minutes=-30), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 77400, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 77400, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-PT2H30M",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-PT2H30M\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json str #48 '--2024-01-01/2024-01-03'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": \"--2024-01-01/2024-01-03\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P2D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json str #49 '-PT1H/2024-01-01T00:00:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": \"-PT1H/2024-01-01T00:00:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(hours=-1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -1, 82800, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -1, 82800, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-PT1H",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-PT1H\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json str #50 '-2024-01-31/P1M'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": \"-2024-01-31/P1M\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": "-2024-01-31/P1M"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value='-2024-01-31/P1M', input_type=str]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"-2024-01-31/P1M\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json str #51 '-2024-01-31/2024-03-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": \"-2024-01-31/2024-03-01\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(months=-1, days=-1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -31, 0, 0, 0, -1],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -31, 0, 0, 0, -1],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P1M1D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P1M1D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json str #52 '-2023-01-15T10:00:00/2024-03-01T00:00:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": \"-2023-01-15T10:00:00/2024-03-01T00:00:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(years=-1, months=-1, weeks=-2, days=0, hours=-14), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -410, 36000, 0, -1, -1],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -410, 36000, 0, -1, -1],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P1Y1M14DT14H",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P1Y1M14DT14H\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json str #53 '-2024-03-31/2024-02-29'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": \"-2024-03-31/2024-02-29\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(months=1, days=2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 32, 0, 0, 0, 1],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 32, 0, 0, 0, 1],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "P1M2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"P1M2D\",\"y\":null}"
+    }
+   }
+  },
+  {
    "label": "DurationField UTC json number #0 0",
    "args": {
     "ctx": {
@@ -12416,6 +15907,105 @@
    }
   },
   {
+   "label": "DurationField UTC json number #34 253402300799000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": 253402300799000}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": 253402300799000,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=253402300799000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":253402300799000,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json number #35 253402300799999",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": 253402300799999}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": 253402300799999,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=253402300799999, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":253402300799999,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json number #36 253402300800000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": 253402300800000}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": 253402300800000,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=253402300800000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":253402300800000,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
    "label": "DurationField UTC json other null",
    "args": {
     "ctx": {
@@ -13080,6 +16670,117 @@
    }
   },
   {
+   "label": "DurationField UTC json_strict str #15 '-2024-02-28/2024-03-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": \"-2024-02-28/2024-03-01\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P2D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json_strict str #16 '--2024-01-01/2024-01-03'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": \"--2024-01-01/2024-01-03\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(days=-2), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -2, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P2D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P2D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json_strict str #17 '-2024-01-31/2024-03-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": \"-2024-01-31/2024-03-01\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(months=-1, days=-1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", -31, 0, 0, 0, -1],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", -31, 0, 0, 0, -1],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "-P1M1D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"-P1M1D\",\"y\":null}"
+    }
+   }
+  },
+  {
    "label": "DurationField UTC json_strict number #0 0",
    "args": {
     "ctx": {
@@ -13373,6 +17074,39 @@
      ],
      "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
      "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":true,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC json_strict number #9 253402300800000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": "{\"x\": 253402300800000}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "x"],
+       "msg": "Assertion failed, ",
+       "input": 253402300800000,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  Assertion failed,  [type=assertion_error, input_value=253402300800000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"x\"],\"msg\":\"Assertion failed, \",\"input\":253402300800000,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
     }
    }
   },

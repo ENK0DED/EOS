@@ -3874,6 +3874,280 @@
      "equal": true
     }
    }
+  },
+  {
+   "label": "DateTimeField UTC object +24:00",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateTimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 2, 30, 0, 987654],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "DatetimeField UTC object +24:00",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 2, 30, 0, 987654],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 10, 27, 2, 30, 0, 987654, tzinfo=FixedTimezone(86400, name=\"+24:00\")), y=None)",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 10, 27, 2, 30, 0, 987654],
+         0,
+         ["FixedTimezone", 86400, "+24:00"]
+        ],
+        "y": null
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 10, 27, 2, 30, 0, 987654],
+        0,
+        ["FixedTimezone", 86400, "+24:00"]
+       ],
+       "y": null
+      },
+      "dump_python_json": {
+       "x": "2024-10-27T02:30:00.987654+24:00",
+       "y": null
+      },
+      "dump_json": "{\"x\":\"2024-10-27T02:30:00.987654+24:00\",\"y\":null}"
+     },
+     "equal": true
+    },
+    "json": {
+     "error": {
+      "title": "DatetimeField",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "datetime_from_date_parsing",
+        "loc": ["tuple", "x"],
+        "msg": "Input should be a valid datetime or date, unexpected extra characters at the end of the input",
+        "input": "2024-10-27T02:30:00.987654+24:00",
+        "ctx": {
+         "error": "unexpected extra characters at the end of the input"
+        },
+        "url": "https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing"
+       }
+      ],
+      "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime or date, unexpected extra characters at the end of the input [type=datetime_from_date_parsing, input_value='2024-10-27T02:30:00.987654+24:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
+      "json": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime or date, unexpected extra characters at the end of the input\",\"input\":\"2024-10-27T02:30:00.987654+24:00\",\"ctx\":{\"error\":\"unexpected extra characters at the end of the input\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC object naive eos time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "TimeField(x=Time(11, 22, 0, 0, tzinfo=UTC), y=None)",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [11, 22, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": null
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "11:22:00.000000 UTC",
+       "y": null
+      },
+      "dump_python_json": {
+       "x": "11:22:00.000000 UTC",
+       "y": null
+      },
+      "dump_json": "{\"x\":\"11:22:00.000000 UTC\",\"y\":null}"
+     },
+     "equal": false
+    },
+    "json": {
+     "ok": {
+      "repr": "TimeField(x=Time(11, 22, 0, 0, tzinfo=UTC), y=None)",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [11, 22, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": null
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "11:22:00.000000 UTC",
+       "y": null
+      },
+      "dump_python_json": {
+       "x": "11:22:00.000000 UTC",
+       "y": null
+      },
+      "dump_json": "{\"x\":\"11:22:00.000000 UTC\",\"y\":null}"
+     },
+     "equal": false
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin object naive eos time",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "time",
+      "eos",
+      [11, 22, 0, 0],
+      0,
+      null
+     ]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "TimeField(x=Time(11, 22, 0, 0, tzinfo=Europe/Berlin), y=None)",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [11, 22, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "y": null
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "11:22:00.000000 Europe/Berlin",
+       "y": null
+      },
+      "dump_python_json": {
+       "x": "11:22:00.000000 Europe/Berlin",
+       "y": null
+      },
+      "dump_json": "{\"x\":\"11:22:00.000000 Europe/Berlin\",\"y\":null}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "TimeField(x=Time(11, 22, 0, 0, tzinfo=Europe/Berlin), y=None)",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [11, 22, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "y": null
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "11:22:00.000000 Europe/Berlin",
+       "y": null
+      },
+      "dump_python_json": {
+       "x": "11:22:00.000000 Europe/Berlin",
+       "y": null
+      },
+      "dump_json": "{\"x\":\"11:22:00.000000 Europe/Berlin\",\"y\":null}"
+     },
+     "equal": true
+    }
+   }
   }
  ]
 }

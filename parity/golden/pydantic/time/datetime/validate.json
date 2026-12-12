@@ -3853,6 +3853,210 @@
    }
   },
   {
+   "label": "DatetimeField UTC python str #92 '0001-01-01T00:00:00+00:01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "0001-01-01T00:00:00+00:01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(1, 1, 1, 0, 0, tzinfo=TzInfo(60)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [1, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 60]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [1, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 60]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "0001-01-01T00:00:00+00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"0001-01-01T00:00:00+00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python str #93 '9999-12-31T23:59:59-00:01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "9999-12-31T23:59:59-00:01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(9999, 12, 31, 23, 59, 59, tzinfo=TzInfo(-60)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [9999, 12, 31, 23, 59, 59, 0],
+        0,
+        ["TzInfo", -60]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [9999, 12, 31, 23, 59, 59, 0],
+       0,
+       ["TzInfo", -60]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "9999-12-31T23:59:59-00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"9999-12-31T23:59:59-00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python str #94 '0001-01-01T00:00:00-00:01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "0001-01-01T00:00:00-00:01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(1, 1, 1, 0, 0, tzinfo=TzInfo(-60)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [1, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", -60]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [1, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", -60]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "0001-01-01T00:00:00-00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"0001-01-01T00:00:00-00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python str #95 '9999-12-31T23:59:59.999999+00:01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "9999-12-31T23:59:59.999999+00:01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(9999, 12, 31, 23, 59, 59, 999999, tzinfo=TzInfo(60)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [9999, 12, 31, 23, 59, 59, 999999],
+        0,
+        ["TzInfo", 60]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [9999, 12, 31, 23, 59, 59, 999999],
+       0,
+       ["TzInfo", 60]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "9999-12-31T23:59:59.999999+00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"9999-12-31T23:59:59.999999+00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
    "label": "DatetimeField UTC python object stdlib naive",
    "args": {
     "ctx": {
@@ -5189,6 +5393,38 @@
    }
   },
   {
+   "label": "DatetimeField UTC python object timedelta max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=datetime.timedelta(days=9...99, microseconds=999999), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"P2739726Y9DT23H59M59.999999S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
    "label": "DatetimeField UTC python object pendulum zero",
    "args": {
     "ctx": {
@@ -5345,6 +5581,536 @@
      ],
      "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(weeks=2, days=0,...conds=1, microseconds=7), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
      "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"P14DT1.000007S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python object pendulum signed parts",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 86398, 999998, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "pendulum", -1, 86398, 999998, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(seconds=-1, microseconds=-2), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"-PT1.000002S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python object pendulum extreme",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(years=7580853728...775808, weeks=4, days=1), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"-P1D\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python object pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Error serializing ValidationError to JSON: ValueError: duration_days_too_large"
+   }
+  },
+  {
+   "label": "DatetimeField UTC python object stdlib +59.5 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 59500000, null]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=59, microseconds=500000))), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["timezone", 59500000, null]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["timezone", 59500000, null]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-01-01T00:00:00+00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-01-01T00:00:00+00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python object stdlib fixed 100 h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 360000, "+100:00"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 2, 29, 0, 0, tzinfo=FixedTimezone(360000, name=\"+100:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 360000, "+100:00"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 2, 29, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 360000, "+100:00"]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-02-29T00:00:00+:0:00",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-02-29T00:00:00+:0:00\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python object stdlib fixed above i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 2147483648, "+596523:14"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 2, 29, 0, 0, tzinfo=FixedTimezone(2147483648, name=\"+596523:14\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 2147483648, "+596523:14"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 2, 29, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 2147483648, "+596523:14"]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-02-29T00:00:00+43:14",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-02-29T00:00:00+43:14\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python object stdlib fixed below i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", -2147483649, "-596523:14"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 2, 29, 0, 0, tzinfo=FixedTimezone(-2147483649, name=\"-596523:14\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", -2147483649, "-596523:14"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 2, 29, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", -2147483649, "-596523:14"]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-02-29T00:00:00-43:14",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-02-29T00:00:00-43:14\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python object int enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Hour", "NOON"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(1970, 1, 1, 0, 0, 12, tzinfo=TzInfo(0)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [1970, 1, 1, 0, 0, 12, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [1970, 1, 1, 0, 0, 12, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "1970-01-01T00:00:12Z",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"1970-01-01T00:00:12Z\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python object str enum time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Text", "TIME"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_from_date_parsing",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime or date, input is too short",
+       "input": ["enum", "Text", "TIME"],
+       "ctx": {
+        "error": "input is too short"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime or date, input is too short [type=datetime_from_date_parsing, input_value=<Text.TIME: '12:34'>, input_type=Text]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
+     "json": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime or date, input is too short\",\"input\":\"12:34\",\"ctx\":{\"error\":\"input is too short\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python object str enum stamp",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Text", "STAMP"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-01-01T00:00:00Z",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-01-01T00:00:00Z\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python object str mixin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Label", "DAY"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        null
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       null
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-01-01T00:00:00",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-01-01T00:00:00\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python object plain enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Plain", "NOON"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["enum", "Plain", "NOON"],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=<Plain.NOON: 12>, input_type=Plain]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":12,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
     }
    }
   },
@@ -9291,6 +10057,214 @@
    }
   },
   {
+   "label": "DatetimeField Berlin python str #92 '0001-01-01T00:00:00+00:01'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "0001-01-01T00:00:00+00:01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(1, 1, 1, 0, 0, tzinfo=TzInfo(60)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [1, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 60]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [1, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 60]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "0001-01-01T00:00:00+00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"0001-01-01T00:00:00+00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python str #93 '9999-12-31T23:59:59-00:01'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "9999-12-31T23:59:59-00:01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(9999, 12, 31, 23, 59, 59, tzinfo=TzInfo(-60)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [9999, 12, 31, 23, 59, 59, 0],
+        0,
+        ["TzInfo", -60]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [9999, 12, 31, 23, 59, 59, 0],
+       0,
+       ["TzInfo", -60]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "9999-12-31T23:59:59-00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"9999-12-31T23:59:59-00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python str #94 '0001-01-01T00:00:00-00:01'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "0001-01-01T00:00:00-00:01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(1, 1, 1, 0, 0, tzinfo=TzInfo(-60)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [1, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", -60]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [1, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", -60]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "0001-01-01T00:00:00-00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"0001-01-01T00:00:00-00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python str #95 '9999-12-31T23:59:59.999999+00:01'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "9999-12-31T23:59:59.999999+00:01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(9999, 12, 31, 23, 59, 59, 999999, tzinfo=TzInfo(60)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [9999, 12, 31, 23, 59, 59, 999999],
+        0,
+        ["TzInfo", 60]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [9999, 12, 31, 23, 59, 59, 999999],
+       0,
+       ["TzInfo", 60]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "9999-12-31T23:59:59.999999+00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"9999-12-31T23:59:59.999999+00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
    "label": "DatetimeField Berlin python object stdlib naive",
    "args": {
     "ctx": {
@@ -10653,6 +11627,39 @@
    }
   },
   {
+   "label": "DatetimeField Berlin python object timedelta max",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=datetime.timedelta(days=9...99, microseconds=999999), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"P2739726Y9DT23H59M59.999999S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
    "label": "DatetimeField Berlin python object pendulum zero",
    "args": {
     "ctx": {
@@ -10814,6 +11821,548 @@
      ],
      "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(weeks=2, days=0,...conds=1, microseconds=7), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
      "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"P14DT1.000007S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python object pendulum signed parts",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 86398, 999998, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "pendulum", -1, 86398, 999998, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(seconds=-1, microseconds=-2), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"-PT1.000002S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python object pendulum extreme",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(years=7580853728...775808, weeks=4, days=1), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"-P1D\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python object pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Error serializing ValidationError to JSON: ValueError: duration_days_too_large"
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python object stdlib +59.5 s",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 59500000, null]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=59, microseconds=500000))), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["timezone", 59500000, null]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["timezone", 59500000, null]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-01-01T00:00:00+00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-01-01T00:00:00+00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python object stdlib fixed 100 h",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 360000, "+100:00"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 2, 29, 0, 0, tzinfo=FixedTimezone(360000, name=\"+100:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 360000, "+100:00"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 2, 29, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 360000, "+100:00"]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-02-29T00:00:00+:0:00",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-02-29T00:00:00+:0:00\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python object stdlib fixed above i32",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 2147483648, "+596523:14"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 2, 29, 0, 0, tzinfo=FixedTimezone(2147483648, name=\"+596523:14\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 2147483648, "+596523:14"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 2, 29, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 2147483648, "+596523:14"]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-02-29T00:00:00+43:14",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-02-29T00:00:00+43:14\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python object stdlib fixed below i32",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", -2147483649, "-596523:14"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 2, 29, 0, 0, tzinfo=FixedTimezone(-2147483649, name=\"-596523:14\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", -2147483649, "-596523:14"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 2, 29, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", -2147483649, "-596523:14"]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-02-29T00:00:00-43:14",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-02-29T00:00:00-43:14\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python object int enum",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Hour", "NOON"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(1970, 1, 1, 0, 0, 12, tzinfo=TzInfo(0)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [1970, 1, 1, 0, 0, 12, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [1970, 1, 1, 0, 0, 12, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "1970-01-01T00:00:12Z",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"1970-01-01T00:00:12Z\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python object str enum time",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Text", "TIME"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_from_date_parsing",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime or date, input is too short",
+       "input": ["enum", "Text", "TIME"],
+       "ctx": {
+        "error": "input is too short"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime or date, input is too short [type=datetime_from_date_parsing, input_value=<Text.TIME: '12:34'>, input_type=Text]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
+     "json": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime or date, input is too short\",\"input\":\"12:34\",\"ctx\":{\"error\":\"input is too short\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python object str enum stamp",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Text", "STAMP"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-01-01T00:00:00Z",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-01-01T00:00:00Z\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python object str mixin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Label", "DAY"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        null
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       null
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-01-01T00:00:00",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-01-01T00:00:00\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python object plain enum",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Plain", "NOON"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["enum", "Plain", "NOON"],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=<Plain.NOON: 12>, input_type=Plain]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":12,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
     }
    }
   },
@@ -12409,6 +13958,143 @@
    }
   },
   {
+   "label": "DatetimeField UTC python number #34 253402300799000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": 253402300799000
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(9999, 12, 31, 23, 59, 59, tzinfo=TzInfo(0)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [9999, 12, 31, 23, 59, 59, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [9999, 12, 31, 23, 59, 59, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "9999-12-31T23:59:59Z",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"9999-12-31T23:59:59Z\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python number #35 253402300799999",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": 253402300799999
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(9999, 12, 31, 23, 59, 59, 999000, tzinfo=TzInfo(0)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [9999, 12, 31, 23, 59, 59, 999000],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [9999, 12, 31, 23, 59, 59, 999000],
+       0,
+       ["TzInfo", 0]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "9999-12-31T23:59:59.999000Z",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"9999-12-31T23:59:59.999000Z\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python number #36 253402300800000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": 253402300800000
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_parsing",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime, dates after 9999 are not supported as unix timestamps",
+       "input": 253402300800000,
+       "ctx": {
+        "error": "dates after 9999 are not supported as unix timestamps"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_parsing"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime, dates after 9999 are not supported as unix timestamps [type=datetime_parsing, input_value=253402300800000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_parsing",
+     "json": "[{\"type\":\"datetime_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime, dates after 9999 are not supported as unix timestamps\",\"input\":253402300800000,\"ctx\":{\"error\":\"dates after 9999 are not supported as unix timestamps\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_parsing\"}]"
+    }
+   }
+  },
+  {
    "label": "DatetimeField UTC python other #0 None",
    "args": {
     "ctx": {
@@ -12655,6 +14341,180 @@
      ],
      "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime or date, input is too short [type=datetime_from_date_parsing, input_value=b'', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
      "json": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime or date, input is too short\",\"input\":\"\",\"ctx\":{\"error\":\"input is too short\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python other #7 (12, 34, 56, 123456, b'x')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "tuple",
+      12,
+      34,
+      56,
+      123456,
+      {"$bytes": "eA=="}
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": [
+        "tuple",
+        12,
+        34,
+        56,
+        123456,
+        {"$bytes": "eA=="}
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=(12, 34, 56, 123456, b'x'), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":[12,34,56,123456,\"x\"],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python other #8 (12, 34)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["tuple", 12, 34]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["tuple", 12, 34],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=(12, 34), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":[12,34],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python other #9 ()",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["tuple"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["tuple"],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=(), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python other #10 (25, 0)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["tuple", 25, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["tuple", 25, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=(25, 0), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":[25,0],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python other #11 (12, 34, 56, 123456, 'Europe/Berlin', 1)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["tuple", 12, 34, 56, 123456, "Europe/Berlin", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["tuple", 12, 34, 56, 123456, "Europe/Berlin", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=(12, 34, 56, 123456, 'Europe/Berlin', 1), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":[12,34,56,123456,\"Europe/Berlin\",1],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
     }
    }
   },
@@ -13647,6 +15507,38 @@
      ],
      "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value='\u0662\u0660\u0662\u0664-01-01T00:00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
      "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"\u0662\u0660\u0662\u0664-01-01T00:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict str #31 '9999-12-31T23:59:59-00:01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "9999-12-31T23:59:59-00:01"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": "9999-12-31T23:59:59-00:01",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value='9999-12-31T23:59:59-00:01', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"9999-12-31T23:59:59-00:01\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
     }
    }
   },
@@ -14942,6 +16834,38 @@
    }
   },
   {
+   "label": "DatetimeField UTC strict object timedelta max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=datetime.timedelta(days=9...99, microseconds=999999), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"P2739726Y9DT23H59M59.999999S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
    "label": "DatetimeField UTC strict object pendulum zero",
    "args": {
     "ctx": {
@@ -15098,6 +17022,476 @@
      ],
      "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(weeks=2, days=0,...conds=1, microseconds=7), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
      "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"P14DT1.000007S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object pendulum signed parts",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 86398, 999998, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "pendulum", -1, 86398, 999998, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(seconds=-1, microseconds=-2), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"-PT1.000002S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object pendulum extreme",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(years=7580853728...775808, weeks=4, days=1), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"-P1D\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Error serializing ValidationError to JSON: ValueError: duration_days_too_large"
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object stdlib +59.5 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 59500000, null]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=59, microseconds=500000))), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["timezone", 59500000, null]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["timezone", 59500000, null]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-01-01T00:00:00+00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-01-01T00:00:00+00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object stdlib fixed 100 h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 360000, "+100:00"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 2, 29, 0, 0, tzinfo=FixedTimezone(360000, name=\"+100:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 360000, "+100:00"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 2, 29, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 360000, "+100:00"]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-02-29T00:00:00+:0:00",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-02-29T00:00:00+:0:00\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object stdlib fixed above i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 2147483648, "+596523:14"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 2, 29, 0, 0, tzinfo=FixedTimezone(2147483648, name=\"+596523:14\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 2147483648, "+596523:14"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 2, 29, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 2147483648, "+596523:14"]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-02-29T00:00:00+43:14",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-02-29T00:00:00+43:14\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object stdlib fixed below i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", -2147483649, "-596523:14"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 2, 29, 0, 0, tzinfo=FixedTimezone(-2147483649, name=\"-596523:14\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", -2147483649, "-596523:14"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 2, 29, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", -2147483649, "-596523:14"]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-02-29T00:00:00-43:14",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-02-29T00:00:00-43:14\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object int enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Hour", "NOON"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["enum", "Hour", "NOON"],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=<Hour.NOON: 12>, input_type=Hour]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":12,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object str enum time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Text", "TIME"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["enum", "Text", "TIME"],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=<Text.TIME: '12:34'>, input_type=Text]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"12:34\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object str enum stamp",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Text", "STAMP"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["enum", "Text", "STAMP"],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=<Text.STAMP: '2024-01-01T00:00:00Z'>, input_type=Text]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object str mixin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Label", "DAY"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["enum", "Label", "DAY"],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=<Label.DAY: '2024-01-01'>, input_type=Label]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object plain enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Plain", "NOON"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["enum", "Plain", "NOON"],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=<Plain.NOON: 12>, input_type=Plain]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":12,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
     }
    }
   },
@@ -15424,6 +17818,440 @@
      ],
      "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
      "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict number #9 253402300800000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": 253402300800000
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": 253402300800000,
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=253402300800000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":253402300800000,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict other #0 None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict other #1 []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["list"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict other #2 [12, 30]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["list", 12, 30]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["list", 12, 30],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=[12, 30], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":[12,30],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict other #3 {}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": {}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict other #4 {'hour': 1}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": {
+      "hour": 1
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": {
+        "hour": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value={'hour': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":{\"hour\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict other #5 b'2024-01-01T00:00:00Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": {"$bytes": "MjAyNC0wMS0wMVQwMDowMDowMFo="}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": {"$bytes": "MjAyNC0wMS0wMVQwMDowMDowMFo="},
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=b'2024-01-01T00:00:00Z', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict other #6 b''",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": {"$bytes": ""}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": {"$bytes": ""},
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=b'', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict other #7 (12, 34, 56, 123456, b'x')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "tuple",
+      12,
+      34,
+      56,
+      123456,
+      {"$bytes": "eA=="}
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": [
+        "tuple",
+        12,
+        34,
+        56,
+        123456,
+        {"$bytes": "eA=="}
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=(12, 34, 56, 123456, b'x'), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":[12,34,56,123456,\"x\"],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict other #8 (12, 34)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["tuple", 12, 34]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["tuple", 12, 34],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=(12, 34), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":[12,34],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict other #9 ()",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["tuple"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["tuple"],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=(), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict other #10 (25, 0)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["tuple", 25, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["tuple", 25, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=(25, 0), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":[25,0],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict other #11 (12, 34, 56, 123456, 'Europe/Berlin', 1)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["tuple", 12, 34, 56, 123456, "Europe/Berlin", 1]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["tuple", 12, 34, 56, 123456, "Europe/Berlin", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=(12, 34, 56, 123456, 'Europe/Berlin', 1), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":[12,34,56,123456,\"Europe/Berlin\",1],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
     }
    }
   },
@@ -19056,6 +21884,202 @@
    }
   },
   {
+   "label": "DatetimeField UTC json str #92 '0001-01-01T00:00:00+00:01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": "{\"x\": \"0001-01-01T00:00:00+00:01\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(1, 1, 1, 0, 0, tzinfo=TzInfo(60)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [1, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 60]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [1, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 60]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "0001-01-01T00:00:00+00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"0001-01-01T00:00:00+00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC json str #93 '9999-12-31T23:59:59-00:01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": "{\"x\": \"9999-12-31T23:59:59-00:01\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(9999, 12, 31, 23, 59, 59, tzinfo=TzInfo(-60)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [9999, 12, 31, 23, 59, 59, 0],
+        0,
+        ["TzInfo", -60]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [9999, 12, 31, 23, 59, 59, 0],
+       0,
+       ["TzInfo", -60]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "9999-12-31T23:59:59-00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"9999-12-31T23:59:59-00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC json str #94 '0001-01-01T00:00:00-00:01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": "{\"x\": \"0001-01-01T00:00:00-00:01\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(1, 1, 1, 0, 0, tzinfo=TzInfo(-60)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [1, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", -60]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [1, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", -60]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "0001-01-01T00:00:00-00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"0001-01-01T00:00:00-00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC json str #95 '9999-12-31T23:59:59.999999+00:01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": "{\"x\": \"9999-12-31T23:59:59.999999+00:01\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(9999, 12, 31, 23, 59, 59, 999999, tzinfo=TzInfo(60)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [9999, 12, 31, 23, 59, 59, 999999],
+        0,
+        ["TzInfo", 60]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [9999, 12, 31, 23, 59, 59, 999999],
+       0,
+       ["TzInfo", 60]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "9999-12-31T23:59:59.999999+00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"9999-12-31T23:59:59.999999+00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
    "label": "DatetimeField UTC json number #0 0",
    "args": {
     "ctx": {
@@ -20534,6 +23558,137 @@
    }
   },
   {
+   "label": "DatetimeField UTC json number #34 253402300799000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": "{\"x\": 253402300799000}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(9999, 12, 31, 23, 59, 59, tzinfo=TzInfo(0)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [9999, 12, 31, 23, 59, 59, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [9999, 12, 31, 23, 59, 59, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "9999-12-31T23:59:59Z",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"9999-12-31T23:59:59Z\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC json number #35 253402300799999",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": "{\"x\": 253402300799999}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(9999, 12, 31, 23, 59, 59, 999000, tzinfo=TzInfo(0)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [9999, 12, 31, 23, 59, 59, 999000],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [9999, 12, 31, 23, 59, 59, 999000],
+       0,
+       ["TzInfo", 0]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "9999-12-31T23:59:59.999000Z",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"9999-12-31T23:59:59.999000Z\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC json number #36 253402300800000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": "{\"x\": 253402300800000}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_parsing",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime, dates after 9999 are not supported as unix timestamps",
+       "input": 253402300800000,
+       "ctx": {
+        "error": "dates after 9999 are not supported as unix timestamps"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_parsing"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime, dates after 9999 are not supported as unix timestamps [type=datetime_parsing, input_value=253402300800000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_parsing",
+     "json": "[{\"type\":\"datetime_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime, dates after 9999 are not supported as unix timestamps\",\"input\":253402300800000,\"ctx\":{\"error\":\"dates after 9999 are not supported as unix timestamps\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_parsing\"}]"
+    }
+   }
+  },
+  {
    "label": "DatetimeField UTC json other null",
    "args": {
     "ctx": {
@@ -21918,6 +25073,55 @@
    }
   },
   {
+   "label": "DatetimeField UTC json_strict str #31 '9999-12-31T23:59:59-00:01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": "{\"x\": \"9999-12-31T23:59:59-00:01\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(9999, 12, 31, 23, 59, 59, tzinfo=TzInfo(-60)), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [9999, 12, 31, 23, 59, 59, 0],
+        0,
+        ["TzInfo", -60]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [9999, 12, 31, 23, 59, 59, 0],
+       0,
+       ["TzInfo", -60]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "9999-12-31T23:59:59-00:01",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"9999-12-31T23:59:59-00:01\",\"y\":null}"
+    }
+   }
+  },
+  {
    "label": "DatetimeField UTC json_strict number #0 0",
    "args": {
     "ctx": {
@@ -22184,6 +25388,36 @@
      ],
      "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
      "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC json_strict number #9 253402300800000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": "{\"x\": 253402300800000}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": 253402300800000,
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=253402300800000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":253402300800000,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
     }
    }
   },

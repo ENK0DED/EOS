@@ -10,6 +10,22 @@ use eos_parity::Error;
 use eos_pydantic::schema::{Field, ModelBuilder, Type};
 use eos_pydantic_time as pt;
 
+/// A model of two zone names, `x` required, checked by the field validator `check`.
+fn zone_model(
+    name: &str,
+    validator: eos_pydantic::schema::FieldValidatorFn,
+) -> Arc<eos_pydantic::schema::ModelClass> {
+    ModelBuilder::new(name)
+        .field("x", Type::optional(Type::Str), Field::required())
+        .field(
+            "y",
+            Type::optional(Type::Str),
+            Field::default(eos_pydantic::value::Value::None),
+        )
+        .field_validator(&["x", "y"], "check", validator)
+        .build()
+}
+
 fn registry() -> &'static Registry {
     static REGISTRY: OnceLock<Registry> = OnceLock::new();
     REGISTRY.get_or_init(|| {
@@ -33,6 +49,18 @@ fn registry() -> &'static Registry {
             model("DatetimeField", pt::datetime).build(),
             model("AwareField", pt::aware_datetime).build(),
             model("UTCField", pt::utc_datetime).build(),
+            model("IntOrDatetimeField", || {
+                Type::Union(vec![Type::Int, pt::datetime()])
+            })
+            .build(),
+            zone_model(
+                "ZoneOverrideField",
+                pt::zones::timezone_override_validator(),
+            ),
+            zone_model("ZoneKeyField", pt::zones::zoneinfo_key_validator()),
+            ModelBuilder::new("AnyField")
+                .field("x", Type::Any, Field::required())
+                .build(),
         ];
         registry.add(&classes.iter().collect::<Vec<&Arc<_>>>());
         registry
@@ -72,6 +100,31 @@ fn aware_datetime() -> Result<(), Error> {
 #[test]
 fn utc_datetime() -> Result<(), Error> {
     common::replay_validate("pydantic/time/utc_datetime/validate", registry())
+}
+
+#[test]
+fn int_or_datetime() -> Result<(), Error> {
+    common::replay_validate("pydantic/time/int_or_datetime/validate", registry())
+}
+
+#[test]
+fn zone_override_field() -> Result<(), Error> {
+    common::replay_validate("pydantic/time/zone_override_field/validate", registry())
+}
+
+#[test]
+fn zone_key_field() -> Result<(), Error> {
+    common::replay_validate("pydantic/time/zone_key_field/validate", registry())
+}
+
+#[test]
+fn equal() -> Result<(), Error> {
+    common::replay_equal("pydantic/time/equal", registry())
+}
+
+#[test]
+fn any_field_dumps() -> Result<(), Error> {
+    common::replay_dumps("pydantic/time/any_field/dumps", registry())
 }
 
 #[test]

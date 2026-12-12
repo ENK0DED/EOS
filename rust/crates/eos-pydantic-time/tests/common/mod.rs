@@ -13,11 +13,13 @@ use eos_pydantic::errors::ValidationError;
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::schema::ModelClass;
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
-use eos_pydantic::value::{Dict, Int, ModelInstance, Value, py_eq, py_set};
+use eos_pydantic::value::{Dict, EnumClass, EnumKind, Int, ModelInstance, Value, py_set};
 use eos_pydantic_time::objects::{
     DateObject, DateTimeObject, DurationObject, TimeObject, ZoneObject, from_date, from_datetime,
-    from_duration, from_time, from_zone,
+    from_duration, from_time, from_zone, try_py_eq,
 };
+use eos_pydantic_time::serialize as pt_serialize;
+use eos_pydantic_time::value::exception;
 use eos_time::context::{Clock, Context, Environ, with_context};
 use eos_time::datetime::{Date, DateClass, DateTime, DtClass, Naive, Time, TimeClass};
 use eos_time::duration::{DurClass, Duration};
@@ -30,10 +32,40 @@ use num_bigint::BigInt;
 const START: i64 = 1_718_446_830_123_456;
 
 /// The classes a case names.
-#[derive(Default)]
 pub struct Registry {
     /// The model classes by name.
     pub models: HashMap<String, Arc<ModelClass>>,
+    /// The enum classes by name (`ENUMS` of `parity/targets/pydantictime.py`).
+    pub enums: HashMap<String, Arc<EnumClass>>,
+}
+
+impl Default for Registry {
+    fn default() -> Self {
+        let enums = [
+            EnumClass::new("Hour", EnumKind::IntMixin, vec![("NOON", Value::from(12))]),
+            EnumClass::new(
+                "Text",
+                EnumKind::StrEnum,
+                vec![
+                    ("TIME", Value::from("12:34")),
+                    ("STAMP", Value::from("2024-01-01T00:00:00Z")),
+                ],
+            ),
+            EnumClass::new(
+                "Label",
+                EnumKind::StrMixin,
+                vec![("DAY", Value::from("2024-01-01"))],
+            ),
+            EnumClass::new("Plain", EnumKind::Plain, vec![("NOON", Value::from(12))]),
+        ];
+        Self {
+            models: HashMap::new(),
+            enums: enums
+                .into_iter()
+                .map(|class| (class.name.clone(), class))
+                .collect(),
+        }
+    }
 }
 
 impl Registry {
@@ -71,6 +103,14 @@ impl eos_numeric::PyException for Raised {
     }
 }
 
+/// The error of a dump or of `ValidationError.json()` as the exception Python raises.
+fn serialization_raised(error: &SerializationError) -> Raised {
+    Raised {
+        class: error.class,
+        message: error.message.clone(),
+    }
+}
+
 fn raised(error: &eos_pydantic::value::PyErrorValue) -> Raised {
     let class = match error.class.as_str() {
         "ValueError" => "ValueError",
@@ -78,6 +118,7 @@ fn raised(error: &eos_pydantic::value::PyErrorValue) -> Raised {
         "AttributeError" => "AttributeError",
         "AssertionError" => "AssertionError",
         "OSError" => "OSError",
+        "OverflowError" => "OverflowError",
         "NotImplementedError" => "NotImplementedError",
         _ => "Exception",
     };
@@ -279,6 +320,7 @@ pub fn decode(golden: &Golden, registry: &Registry) -> Value {
                 "int" => Value::Int(Int::from_big(
                     str_of(&items[0]).parse::<BigInt>().expect("an int"),
                 )),
+                "enum" => registry.enums[str_of(&items[0])].member(str_of(&items[1])),
                 "list" => Value::List(all(items)),
                 "tuple" => Value::Tuple(all(items)),
                 "set" => Value::Set(py_set(all(items))),
@@ -548,8 +590,8 @@ pub fn encode(value: &Value) -> Golden {
 /// # Errors
 ///
 /// The `ValueError` of `json()`.
-pub fn error_outcome(error: &ValidationError) -> Result<Golden, eos_pydantic::errors::JsonError> {
-    let json = error.json()?;
+pub fn error_outcome(error: &ValidationError) -> Result<Golden, SerializationError> {
+    let json = pt_serialize::error_json(error)?;
     Ok(Golden::map([
         ("title", Golden::Str(error.title.clone())),
         (
@@ -573,8 +615,8 @@ pub fn instance_outcome(instance: &Value) -> Result<Golden, SerializationError> 
     };
     let options = DumpOptions::default();
     let dump = serialize::model_dump(instance, &options)?;
-    let dump_python_json = serialize::model_dump_json_mode(instance, &options)?;
-    let dump_json = serialize::model_dump_json(instance, &options, None)?;
+    let dump_python_json = pt_serialize::model_dump_json_mode(instance, &options)?;
+    let dump_json = pt_serialize::model_dump_json(instance, &options, None)?;
     Ok(Golden::map([
         ("repr", Golden::Str(instance.repr())),
         (
@@ -599,16 +641,10 @@ fn validation_outcome(result: Result<Value, ModelError>) -> Result<Golden, Raise
     match result {
         Ok(instance) => instance_outcome(&instance)
             .map(|outcome| Golden::map([("ok", outcome)]))
-            .map_err(|e| Raised {
-                class: "PydanticSerializationError",
-                message: e.to_string(),
-            }),
+            .map_err(|e| serialization_raised(&e)),
         Err(ModelError::Validation(error)) => error_outcome(&error)
             .map(|outcome| Golden::map([("error", outcome)]))
-            .map_err(|e| Raised {
-                class: "ValueError",
-                message: e.to_string(),
-            }),
+            .map_err(|e| serialization_raised(&e)),
         Err(ModelError::Raised(error)) => Err(raised(&error)),
     }
 }
@@ -661,7 +697,7 @@ pub fn replay_round_trip(name: &str, registry: &Registry) -> Result<(), Error> {
             let first = model::model_validate(class, &data, None).expect("valid data");
             let options = DumpOptions::default();
             let python = serialize::model_dump(&first, &options).expect("a dump");
-            let json = serialize::model_dump_json(&first, &options, None).expect("a dump");
+            let json = pt_serialize::model_dump_json(&first, &options, None).expect("a dump");
             let mut out = Map::new();
             for (key, again) in [
                 ("python", model::model_validate(class, &python, None)),
@@ -671,25 +707,97 @@ pub fn replay_round_trip(name: &str, registry: &Registry) -> Result<(), Error> {
                     Ok(instance) => Golden::map([
                         (
                             "ok",
-                            instance_outcome(&instance).map_err(|e| Raised {
-                                class: "PydanticSerializationError",
-                                message: e.to_string(),
-                            })?,
+                            instance_outcome(&instance).map_err(|e| serialization_raised(&e))?,
                         ),
-                        ("equal", Golden::Bool(py_eq(&instance, &first))),
+                        (
+                            "equal",
+                            Golden::Bool(
+                                try_py_eq(&instance, &first).map_err(|e| raised(&exception(&e)))?,
+                            ),
+                        ),
                     ]),
                     Err(ModelError::Validation(error)) => Golden::map([(
                         "error",
-                        error_outcome(&error).map_err(|e| Raised {
-                            class: "ValueError",
-                            message: e.to_string(),
-                        })?,
+                        error_outcome(&error).map_err(|e| serialization_raised(&e))?,
                     )]),
                     Err(ModelError::Raised(error)) => return Err(raised(&error)),
                 };
                 out.insert(key.to_owned(), entry);
             }
             Ok(Golden::Map(out))
+        });
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays a case of `dumps(ctx, model, data)`: `model_dump(mode="json")` and
+/// `model_dump_json()` of the validated data, each with its error as
+/// `["raises", class, message]`.
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_dumps(name: &str, registry: &Registry) -> Result<(), Error> {
+    let raises = |error: &SerializationError| {
+        Golden::List(vec![
+            Golden::Str("raises".into()),
+            Golden::Str(error.class.into()),
+            Golden::Str(error.message.clone()),
+        ])
+    };
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let class = registry.model(str_arg(call, "model")?);
+        let data = decode(call.arg("data")?, registry);
+        let outcome = with_context(context(call)?, || -> Result<Golden, Raised> {
+            let instance = match model::model_validate(class, &data, None) {
+                Ok(instance) => instance,
+                Err(ModelError::Raised(error)) => return Err(raised(&error)),
+                Err(ModelError::Validation(error)) => {
+                    return Err(Raised {
+                        class: "ValidationError",
+                        message: error.to_string(),
+                    });
+                }
+            };
+            let options = DumpOptions::default();
+            let python_json = pt_serialize::model_dump_json_mode(&instance, &options)
+                .map_or_else(|e| raises(&e), |dump| encode(&dump));
+            let json = pt_serialize::model_dump_json(&instance, &options, None)
+                .map_or_else(|e| raises(&e), Golden::Str);
+            Ok(Golden::map([("python_json", python_json), ("json", json)]))
+        });
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays a case of `equal(ctx, model, first, second)`: both inputs validated and the
+/// instances compared with `==`, which may raise.
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_equal(name: &str, registry: &Registry) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let class = registry.model(str_arg(call, "model")?);
+        let first = decode(call.arg("first")?, registry);
+        let second = decode(call.arg("second")?, registry);
+        let outcome = with_context(context(call)?, || -> Result<bool, Raised> {
+            let validated = |data: &Value| match model::model_validate(class, data, None) {
+                Ok(instance) => Ok(instance),
+                Err(ModelError::Raised(error)) => Err(raised(&error)),
+                Err(ModelError::Validation(error)) => Err(Raised {
+                    class: "ValidationError",
+                    message: error.to_string(),
+                }),
+            };
+            let (a, b) = (validated(&first)?, validated(&second)?);
+            try_py_eq(&a, &b).map_err(|e| raised(&exception(&e)))
         });
         report.add(call.compare_outcome(outcome));
     }

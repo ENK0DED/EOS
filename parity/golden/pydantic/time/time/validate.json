@@ -2489,6 +2489,41 @@
    }
   },
   {
+   "label": "TimeField UTC python object timedelta max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 999999999 days, 23:59:59.999999",
+       "input": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 999999999 days, 23:59:59.999999"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 999999999 days, 23:59:59.999999 [type=value_error, input_value=datetime.timedelta(days=9...99, microseconds=999999), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 999999999 days, 23:59:59.999999\",\"input\":\"P2739726Y9DT23H59M59.999999S\",\"ctx\":{\"error\":\"Invalid time value: 999999999 days, 23:59:59.999999\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "TimeField UTC python object pendulum zero",
    "args": {
     "ctx": {
@@ -2660,6 +2695,497 @@
      ],
      "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2 weeks 1 second [type=value_error, input_value=Duration(weeks=2, days=0,...conds=1, microseconds=7), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2 weeks 1 second\",\"input\":\"P14DT1.000007S\",\"ctx\":{\"error\":\"Invalid time value: 2 weeks 1 second\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object pendulum signed parts",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 86398, 999998, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: -1 second",
+       "input": ["duration", "pendulum", -1, 86398, 999998, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: -1 second"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: -1 second [type=value_error, input_value=Duration(seconds=-1, microseconds=-2), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: -1 second\",\"input\":\"-PT1.000002S\",\"ctx\":{\"error\":\"Invalid time value: -1 second\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object pendulum extreme",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day",
+       "input": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day [type=value_error, input_value=Duration(years=7580853728...775808, weeks=4, days=1), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day\",\"input\":\"-P1D\",\"ctx\":{\"error\":\"Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Error serializing ValidationError to JSON: ValueError: duration_days_too_large"
+   }
+  },
+  {
+   "label": "TimeField UTC python object stdlib +59.5 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 59500000, null]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["timezone", 59500000, null]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 2024-01-01 00:00:00+00:00:59.500000"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000 [type=value_error, input_value=datetime.datetime(2024, 1..., microseconds=500000))), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000\",\"input\":\"2024-01-01T00:00:00+00:01\",\"ctx\":{\"error\":\"Invalid time value: 2024-01-01 00:00:00+00:00:59.500000\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object stdlib fixed 100 h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 360000, "+100:00"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 360000, "+100:00"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24). [type=value_error, input_value=datetime.datetime(2024, 2...360000, name=\"+100:00\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\",\"input\":\"2024-02-29T00:00:00+:0:00\",\"ctx\":{\"error\":\"offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object stdlib fixed above i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 2147483648, "+596523:14"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 2147483648, "+596523:14"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24). [type=value_error, input_value=datetime.datetime(2024, 2...648, name=\"+596523:14\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\",\"input\":\"2024-02-29T00:00:00+43:14\",\"ctx\":{\"error\":\"offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object stdlib fixed below i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", -2147483649, "-596523:14"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", -2147483649, "-596523:14"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24). [type=value_error, input_value=datetime.datetime(2024, 2...649, name=\"-596523:14\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\",\"input\":\"2024-02-29T00:00:00-43:14\",\"ctx\":{\"error\":\"offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object int enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Hour", "NOON"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "12:00:00.000000 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:00:00.000000 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:00:00.000000 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object str enum time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Text", "TIME"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(12, 34, 0, 0, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [12, 34, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "12:34:00.000000 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:34:00.000000 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:34:00.000000 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object str enum stamp",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Text", "STAMP"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(0, 0, 0, 0, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "00:00:00.000000 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "00:00:00.000000 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"00:00:00.000000 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object str mixin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Label", "DAY"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(0, 0, 0, 0, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "00:00:00.000000 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "00:00:00.000000 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"00:00:00.000000 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object plain enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Plain", "NOON"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: Plain.NOON",
+       "input": ["enum", "Plain", "NOON"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: Plain.NOON"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: Plain.NOON [type=value_error, input_value=<Plain.NOON: 12>, input_type=Plain]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: Plain.NOON\",\"input\":12,\"ctx\":{\"error\":\"Invalid time value: Plain.NOON\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -5203,6 +5729,42 @@
    }
   },
   {
+   "label": "TimeField Berlin python object timedelta max",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 999999999 days, 23:59:59.999999",
+       "input": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 999999999 days, 23:59:59.999999"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 999999999 days, 23:59:59.999999 [type=value_error, input_value=datetime.timedelta(days=9...99, microseconds=999999), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 999999999 days, 23:59:59.999999\",\"input\":\"P2739726Y9DT23H59M59.999999S\",\"ctx\":{\"error\":\"Invalid time value: 999999999 days, 23:59:59.999999\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "TimeField Berlin python object pendulum zero",
    "args": {
     "ctx": {
@@ -5379,6 +5941,509 @@
      ],
      "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2 weeks 1 second [type=value_error, input_value=Duration(weeks=2, days=0,...conds=1, microseconds=7), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2 weeks 1 second\",\"input\":\"P14DT1.000007S\",\"ctx\":{\"error\":\"Invalid time value: 2 weeks 1 second\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object pendulum signed parts",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 86398, 999998, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: -1 second",
+       "input": ["duration", "pendulum", -1, 86398, 999998, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: -1 second"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: -1 second [type=value_error, input_value=Duration(seconds=-1, microseconds=-2), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: -1 second\",\"input\":\"-PT1.000002S\",\"ctx\":{\"error\":\"Invalid time value: -1 second\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object pendulum extreme",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day",
+       "input": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day [type=value_error, input_value=Duration(years=7580853728...775808, weeks=4, days=1), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day\",\"input\":\"-P1D\",\"ctx\":{\"error\":\"Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Error serializing ValidationError to JSON: ValueError: duration_days_too_large"
+   }
+  },
+  {
+   "label": "TimeField Berlin python object stdlib +59.5 s",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 59500000, null]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["timezone", 59500000, null]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 2024-01-01 00:00:00+00:00:59.500000"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000 [type=value_error, input_value=datetime.datetime(2024, 1..., microseconds=500000))), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000\",\"input\":\"2024-01-01T00:00:00+00:01\",\"ctx\":{\"error\":\"Invalid time value: 2024-01-01 00:00:00+00:00:59.500000\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object stdlib fixed 100 h",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 360000, "+100:00"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 360000, "+100:00"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24). [type=value_error, input_value=datetime.datetime(2024, 2...360000, name=\"+100:00\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\",\"input\":\"2024-02-29T00:00:00+:0:00\",\"ctx\":{\"error\":\"offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object stdlib fixed above i32",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 2147483648, "+596523:14"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 2147483648, "+596523:14"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24). [type=value_error, input_value=datetime.datetime(2024, 2...648, name=\"+596523:14\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\",\"input\":\"2024-02-29T00:00:00+43:14\",\"ctx\":{\"error\":\"offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object stdlib fixed below i32",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", -2147483649, "-596523:14"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", -2147483649, "-596523:14"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24). [type=value_error, input_value=datetime.datetime(2024, 2...649, name=\"-596523:14\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\",\"input\":\"2024-02-29T00:00:00-43:14\",\"ctx\":{\"error\":\"offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object int enum",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Hour", "NOON"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=Europe/Berlin), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [12, 0, 0, 0],
+        0,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "12:00:00.000000 Europe/Berlin",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:00:00.000000 Europe/Berlin",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:00:00.000000 Europe/Berlin\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object str enum time",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Text", "TIME"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(12, 34, 0, 0, tzinfo=Europe/Berlin), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [12, 34, 0, 0],
+        0,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "12:34:00.000000 Europe/Berlin",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:34:00.000000 Europe/Berlin",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:34:00.000000 Europe/Berlin\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object str enum stamp",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Text", "STAMP"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(1, 0, 0, 0, tzinfo=Europe/Berlin), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [1, 0, 0, 0],
+        0,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "01:00:00.000000 Europe/Berlin",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "01:00:00.000000 Europe/Berlin",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"01:00:00.000000 Europe/Berlin\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object str mixin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Label", "DAY"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(0, 0, 0, 0, tzinfo=Europe/Berlin), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [0, 0, 0, 0],
+        0,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "00:00:00.000000 Europe/Berlin",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "00:00:00.000000 Europe/Berlin",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"00:00:00.000000 Europe/Berlin\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object plain enum",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Plain", "NOON"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: Plain.NOON",
+       "input": ["enum", "Plain", "NOON"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: Plain.NOON"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: Plain.NOON [type=value_error, input_value=<Plain.NOON: 12>, input_type=Plain]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: Plain.NOON\",\"input\":12,\"ctx\":{\"error\":\"Invalid time value: Plain.NOON\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -6685,6 +7750,111 @@
    }
   },
   {
+   "label": "TimeField UTC python number #34 253402300799000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": 253402300799000
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 253402300799000",
+       "input": 253402300799000,
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 253402300799000"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 253402300799000 [type=value_error, input_value=253402300799000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 253402300799000\",\"input\":253402300799000,\"ctx\":{\"error\":\"Invalid time value: 253402300799000\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python number #35 253402300799999",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": 253402300799999
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 253402300799999",
+       "input": 253402300799999,
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 253402300799999"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 253402300799999 [type=value_error, input_value=253402300799999, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 253402300799999\",\"input\":253402300799999,\"ctx\":{\"error\":\"Invalid time value: 253402300799999\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python number #36 253402300800000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": 253402300800000
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 253402300800000",
+       "input": 253402300800000,
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 253402300800000"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 253402300800000 [type=value_error, input_value=253402300800000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 253402300800000\",\"input\":253402300800000,\"ctx\":{\"error\":\"Invalid time value: 253402300800000\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "TimeField UTC python other #0 None",
    "args": {
     "ctx": {
@@ -6930,6 +8100,218 @@
      ],
      "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: b'' [type=value_error, input_value=b'', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: b''\",\"input\":\"\",\"ctx\":{\"error\":\"Invalid time value: b''\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python other #7 (12, 34, 56, 123456, b'x')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "tuple",
+      12,
+      34,
+      56,
+      123456,
+      {"$bytes": "eA=="}
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(12, 34, 56, 123456, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [12, 34, 56, 123456],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "12:34:56.123456 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:34:56.123456 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:34:56.123456 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python other #8 (12, 34)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["tuple", 12, 34]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(12, 34, 0, 0, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [12, 34, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "12:34:00.000000 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:34:00.000000 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:34:00.000000 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python other #9 ()",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["tuple"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: ()",
+       "input": ["tuple"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: ()"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: () [type=value_error, input_value=(), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: ()\",\"input\":[],\"ctx\":{\"error\":\"Invalid time value: ()\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python other #10 (25, 0)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["tuple", 25, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: (25, 0)",
+       "input": ["tuple", 25, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: (25, 0)"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: (25, 0) [type=value_error, input_value=(25, 0), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: (25, 0)\",\"input\":[25,0],\"ctx\":{\"error\":\"Invalid time value: (25, 0)\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python other #11 (12, 34, 56, 123456, 'Europe/Berlin', 1)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["tuple", 12, 34, 56, 123456, "Europe/Berlin", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(12, 34, 56, 123456, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [12, 34, 56, 123456],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "12:34:56.123456 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:34:56.123456 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:34:56.123456 UTC\",\"y\":null}"
     }
    }
   },
@@ -8612,6 +9994,41 @@
    }
   },
   {
+   "label": "TimeField UTC strict object timedelta max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 999999999 days, 23:59:59.999999",
+       "input": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 999999999 days, 23:59:59.999999"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 999999999 days, 23:59:59.999999 [type=value_error, input_value=datetime.timedelta(days=9...99, microseconds=999999), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 999999999 days, 23:59:59.999999\",\"input\":\"P2739726Y9DT23H59M59.999999S\",\"ctx\":{\"error\":\"Invalid time value: 999999999 days, 23:59:59.999999\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "TimeField UTC strict object pendulum zero",
    "args": {
     "ctx": {
@@ -8783,6 +10200,497 @@
      ],
      "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2 weeks 1 second [type=value_error, input_value=Duration(weeks=2, days=0,...conds=1, microseconds=7), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2 weeks 1 second\",\"input\":\"P14DT1.000007S\",\"ctx\":{\"error\":\"Invalid time value: 2 weeks 1 second\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object pendulum signed parts",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 86398, 999998, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: -1 second",
+       "input": ["duration", "pendulum", -1, 86398, 999998, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: -1 second"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: -1 second [type=value_error, input_value=Duration(seconds=-1, microseconds=-2), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: -1 second\",\"input\":\"-PT1.000002S\",\"ctx\":{\"error\":\"Invalid time value: -1 second\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object pendulum extreme",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day",
+       "input": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day [type=value_error, input_value=Duration(years=7580853728...775808, weeks=4, days=1), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day\",\"input\":\"-P1D\",\"ctx\":{\"error\":\"Invalid time value: 758085372892173354 years -9223372036854775808 months 4 weeks 1 day\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Error serializing ValidationError to JSON: ValueError: duration_days_too_large"
+   }
+  },
+  {
+   "label": "TimeField UTC strict object stdlib +59.5 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 59500000, null]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["timezone", 59500000, null]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 2024-01-01 00:00:00+00:00:59.500000"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000 [type=value_error, input_value=datetime.datetime(2024, 1..., microseconds=500000))), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000\",\"input\":\"2024-01-01T00:00:00+00:01\",\"ctx\":{\"error\":\"Invalid time value: 2024-01-01 00:00:00+00:00:59.500000\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object stdlib fixed 100 h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 360000, "+100:00"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 360000, "+100:00"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24). [type=value_error, input_value=datetime.datetime(2024, 2...360000, name=\"+100:00\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\",\"input\":\"2024-02-29T00:00:00+:0:00\",\"ctx\":{\"error\":\"offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object stdlib fixed above i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 2147483648, "+596523:14"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 2147483648, "+596523:14"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24). [type=value_error, input_value=datetime.datetime(2024, 2...648, name=\"+596523:14\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\",\"input\":\"2024-02-29T00:00:00+43:14\",\"ctx\":{\"error\":\"offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object stdlib fixed below i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", -2147483649, "-596523:14"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 2, 29, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", -2147483649, "-596523:14"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24). [type=value_error, input_value=datetime.datetime(2024, 2...649, name=\"-596523:14\")), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\",\"input\":\"2024-02-29T00:00:00-43:14\",\"ctx\":{\"error\":\"offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object int enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Hour", "NOON"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "12:00:00.000000 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:00:00.000000 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:00:00.000000 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object str enum time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Text", "TIME"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(12, 34, 0, 0, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [12, 34, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "12:34:00.000000 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:34:00.000000 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:34:00.000000 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object str enum stamp",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Text", "STAMP"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(0, 0, 0, 0, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "00:00:00.000000 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "00:00:00.000000 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"00:00:00.000000 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object str mixin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Label", "DAY"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(0, 0, 0, 0, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "00:00:00.000000 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "00:00:00.000000 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"00:00:00.000000 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object plain enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Plain", "NOON"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: Plain.NOON",
+       "input": ["enum", "Plain", "NOON"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: Plain.NOON"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: Plain.NOON [type=value_error, input_value=<Plain.NOON: 12>, input_type=Plain]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: Plain.NOON\",\"input\":12,\"ctx\":{\"error\":\"Invalid time value: Plain.NOON\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -9159,6 +11067,502 @@
       "y": null
      },
      "dump_json": "{\"x\":\"01:00:00.000000 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict number #9 253402300800000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": 253402300800000
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 253402300800000",
+       "input": 253402300800000,
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 253402300800000"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 253402300800000 [type=value_error, input_value=253402300800000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 253402300800000\",\"input\":253402300800000,\"ctx\":{\"error\":\"Invalid time value: 253402300800000\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict other #0 None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Time value cannot be None",
+       "input": null,
+       "ctx": {
+        "error": ["exception", "ValueError", "Time value cannot be None"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Time value cannot be None [type=value_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Time value cannot be None\",\"input\":null,\"ctx\":{\"error\":\"Time value cannot be None\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict other #1 []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["list"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: []",
+       "input": ["list"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: []"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: [] [type=value_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: []\",\"input\":[],\"ctx\":{\"error\":\"Invalid time value: []\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict other #2 [12, 30]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["list", 12, 30]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: [12, 30]",
+       "input": ["list", 12, 30],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: [12, 30]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: [12, 30] [type=value_error, input_value=[12, 30], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: [12, 30]\",\"input\":[12,30],\"ctx\":{\"error\":\"Invalid time value: [12, 30]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict other #3 {}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": {}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: {}",
+       "input": {},
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: {}"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: {} [type=value_error, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: {}\",\"input\":{},\"ctx\":{\"error\":\"Invalid time value: {}\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict other #4 {'hour': 1}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": {
+      "hour": 1
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: {'hour': 1}",
+       "input": {
+        "hour": 1
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: {'hour': 1}"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: {'hour': 1} [type=value_error, input_value={'hour': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: {'hour': 1}\",\"input\":{\"hour\":1},\"ctx\":{\"error\":\"Invalid time value: {'hour': 1}\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict other #5 b'2024-01-01T00:00:00Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": {"$bytes": "MjAyNC0wMS0wMVQwMDowMDowMFo="}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: b'2024-01-01T00:00:00Z'",
+       "input": {"$bytes": "MjAyNC0wMS0wMVQwMDowMDowMFo="},
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: b'2024-01-01T00:00:00Z'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: b'2024-01-01T00:00:00Z' [type=value_error, input_value=b'2024-01-01T00:00:00Z', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: b'2024-01-01T00:00:00Z'\",\"input\":\"2024-01-01T00:00:00Z\",\"ctx\":{\"error\":\"Invalid time value: b'2024-01-01T00:00:00Z'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict other #6 b''",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": {"$bytes": ""}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: b''",
+       "input": {"$bytes": ""},
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: b''"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: b'' [type=value_error, input_value=b'', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: b''\",\"input\":\"\",\"ctx\":{\"error\":\"Invalid time value: b''\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict other #7 (12, 34, 56, 123456, b'x')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "tuple",
+      12,
+      34,
+      56,
+      123456,
+      {"$bytes": "eA=="}
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(12, 34, 56, 123456, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [12, 34, 56, 123456],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "12:34:56.123456 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:34:56.123456 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:34:56.123456 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict other #8 (12, 34)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["tuple", 12, 34]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(12, 34, 0, 0, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [12, 34, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "12:34:00.000000 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:34:00.000000 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:34:00.000000 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict other #9 ()",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["tuple"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: ()",
+       "input": ["tuple"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: ()"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: () [type=value_error, input_value=(), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: ()\",\"input\":[],\"ctx\":{\"error\":\"Invalid time value: ()\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict other #10 (25, 0)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["tuple", 25, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: (25, 0)",
+       "input": ["tuple", 25, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: (25, 0)"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: (25, 0) [type=value_error, input_value=(25, 0), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: (25, 0)\",\"input\":[25,0],\"ctx\":{\"error\":\"Invalid time value: (25, 0)\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict other #11 (12, 34, 56, 123456, 'Europe/Berlin', 1)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["tuple", 12, 34, 56, 123456, "Europe/Berlin", 1]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "TimeField(x=Time(12, 34, 56, 123456, tzinfo=UTC), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
+      {
+       "x": [
+        "time",
+        "eos",
+        [12, 34, 56, 123456],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "12:34:56.123456 UTC",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:34:56.123456 UTC",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:34:56.123456 UTC\",\"y\":null}"
     }
    }
   },
@@ -11509,6 +13913,105 @@
    }
   },
   {
+   "label": "TimeField UTC json number #34 253402300799000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": "{\"x\": 253402300799000}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 253402300799000",
+       "input": 253402300799000,
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 253402300799000"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 253402300799000 [type=value_error, input_value=253402300799000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 253402300799000\",\"input\":253402300799000,\"ctx\":{\"error\":\"Invalid time value: 253402300799000\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC json number #35 253402300799999",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": "{\"x\": 253402300799999}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 253402300799999",
+       "input": 253402300799999,
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 253402300799999"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 253402300799999 [type=value_error, input_value=253402300799999, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 253402300799999\",\"input\":253402300799999,\"ctx\":{\"error\":\"Invalid time value: 253402300799999\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC json number #36 253402300800000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": "{\"x\": 253402300800000}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 253402300800000",
+       "input": 253402300800000,
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 253402300800000"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 253402300800000 [type=value_error, input_value=253402300800000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 253402300800000\",\"input\":253402300800000,\"ctx\":{\"error\":\"Invalid time value: 253402300800000\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "TimeField UTC json other null",
    "args": {
     "ctx": {
@@ -12407,6 +14910,39 @@
       "y": null
      },
      "dump_json": "{\"x\":\"01:00:00.000000 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC json_strict number #9 253402300800000",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": "{\"x\": 253402300800000}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 253402300800000",
+       "input": 253402300800000,
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 253402300800000"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 253402300800000 [type=value_error, input_value=253402300800000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 253402300800000\",\"input\":253402300800000,\"ctx\":{\"error\":\"Invalid time value: 253402300800000\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
