@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "objective/objective/terminal_credit_many",
  "function": "parity.targets.objective:terminal_credit_many",
- "description": "Objective.terminal_credit_many of random final states of one, two and three dimensions, with fewer columns than batteries (numpy broadcasts one column).",
+ "description": "Objective.terminal_credit_many of random final states of one, two and three dimensions, with fewer columns than batteries (numpy broadcasts one column, and to one battery any number).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -43,7 +43,12 @@
   "s0": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA="}},
   "s1": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
   "s2": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
-  "s3": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+  "s3": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAABwl0AAAAAAAHCXQAAAAAAAcJdAAAAAAABwl0A="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Gg2MhJ5V/j8aDYyEnlX+Pw=="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "v7GT+xFZ/z+/sZP7EVn/Pw=="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "B1FztkX79r8HUXO2Rfv2vw=="}}
  },
  "calls": [
   {
@@ -83,6 +88,24 @@
    "result": {"$shared": "s2"}
   },
   {
+   "label": "house: none, no column",
+   "args": {
+    "problem": "house",
+    "settings": "none",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "house: none, two columns",
+   "args": {
+    "problem": "house",
+    "settings": "none",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
    "label": "house: fixed, one",
    "args": {
     "problem": "house",
@@ -117,6 +140,24 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "3yfP4p40t0Dj1599ftGqQCkoutQyYLZA8McKMPCapEA="}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "aIRhgdhc6z9zdTGNYe3bP1ow4fFNOuo/KzQ5KORt0z8="}}
+  },
+  {
+   "label": "house: fixed, no column",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "house: fixed, two columns",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "jahycVYZvT+NqHJxVhm9Pw=="}}
   },
   {
    "label": "house: auto, one",
@@ -155,6 +196,24 @@
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "B5jcw5YA6D8sQ2DXfUrqP4H+EM4ROfI/AAAAAAAAAAA="}}
   },
   {
+   "label": "house: auto, no column",
+   "args": {
+    "problem": "house",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "house: auto, two columns",
+   "args": {
+    "problem": "house",
+    "settings": "auto",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "D5sbBp1dyj8PmxsGnV3KPw=="}}
+  },
+  {
    "label": "house: mode, one",
    "args": {
     "problem": "house",
@@ -189,6 +248,24 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "XwfOvYoGu0AewvMSCG++QPgXiyU2Rr5AERhwEuyQsEA="}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "2mGqMHDy7T8+zpk4jB3xP+yzZNDkA/E/hRaeZtzM4D8="}}
+  },
+  {
+   "label": "house: mode, no column",
+   "args": {
+    "problem": "house",
+    "settings": "mode",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "house: mode, two columns",
+   "args": {
+    "problem": "house",
+    "settings": "mode",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "YuEAmry9uj9i4QCavL26Pw=="}}
   },
   {
    "label": "house+tail: auto, one",
@@ -227,6 +304,24 @@
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "A0xXGL+/wD/LkqdnMhTxP53Q4RHw0fc/JD0Frx778j8="}}
   },
   {
+   "label": "house+tail: auto, no column",
+   "args": {
+    "problem": "house+tail",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "house+tail: auto, two columns",
+   "args": {
+    "problem": "house+tail",
+    "settings": "auto",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "6uyaxctoyT/q7JrFy2jJPw=="}}
+  },
+  {
    "label": "house+tail: lookahead, one",
    "args": {
     "problem": "house+tail",
@@ -261,6 +356,24 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "u72uCFUpokC8l8h8rx6pQIMEef9svpJAZgwZKefwn0A="}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "OAcYMAE4AEComsvEVc8AQMvyQh/g7f4/Z9S9bZMIAEA="}}
+  },
+  {
+   "label": "house+tail: lookahead, no column",
+   "args": {
+    "problem": "house+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "house+tail: lookahead, two columns",
+   "args": {
+    "problem": "house+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$shared": "s6"}
   },
   {
    "label": "house+tail: estimates, one",
@@ -299,6 +412,24 @@
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "XfoxNsPR+j8u7dnX/v79P+fg8I6uwfw/RTpn4s/n+z8="}}
   },
   {
+   "label": "house+tail: estimates, no column",
+   "args": {
+    "problem": "house+tail",
+    "settings": "estimates",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "fhi3wjcF9j9+GLfCNwX2Pw=="}}
+  },
+  {
+   "label": "house+tail: estimates, two columns",
+   "args": {
+    "problem": "house+tail",
+    "settings": "estimates",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "PeJx95Ut9z894nH3lS33Pw=="}}
+  },
+  {
    "label": "house+tail: exportzero, one",
    "args": {
     "problem": "house+tail",
@@ -333,6 +464,24 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "/ZUk7WRgukCNBm/nfAjBQCdIhvDAg8BA82z5f3Sit0A="}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "UqWHrhwoA0AqsJCk+nMEQJH41dU5RwRA99M7IsexAkA="}}
+  },
+  {
+   "label": "house+tail: exportzero, no column",
+   "args": {
+    "problem": "house+tail",
+    "settings": "exportzero",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "house+tail: exportzero, two columns",
+   "args": {
+    "problem": "house+tail",
+    "settings": "exportzero",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$shared": "s6"}
   },
   {
    "label": "many: targets, one",
@@ -371,6 +520,30 @@
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "QEdhM/+xwj+8frG5JSHnP5vOhHymGfE/VuJnawehkb8="}}
   },
   {
+   "label": "many: targets, no column",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (3,) "
+   }
+  },
+  {
+   "label": "many: targets, two columns",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,2) (3,) "
+   }
+  },
+  {
    "label": "many+tail: lookahead, one",
    "args": {
     "problem": "many+tail",
@@ -405,6 +578,30 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "eRNeEDTIu0AhqjXoMGLAQLKuWFyVTK9ALkGBBaehskA="}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "m0PDQ02BCEDG30YTDSQJQJOQAMB0rgVAPVec9RWfBkA="}}
+  },
+  {
+   "label": "many+tail: lookahead, no column",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (3,) "
+   }
+  },
+  {
+   "label": "many+tail: lookahead, two columns",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,2) (3,) "
+   }
   },
   {
    "label": "many+tail: exportzero, one",
@@ -443,6 +640,30 @@
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "BK2l78xiAEBRkScRPScEQKlXSL3DMANA4p9wknbWAkA="}}
   },
   {
+   "label": "many+tail: exportzero, no column",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (3,) "
+   }
+  },
+  {
+   "label": "many+tail: exportzero, two columns",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,2) (3,) "
+   }
+  },
+  {
    "label": "quarter: targets, one",
    "args": {
     "problem": "quarter",
@@ -477,6 +698,27 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "NOAlB9qiwEDgNx6R3JW+QIaa9Kcu4LFAbSwdeIVQdUA="}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "9CjlZ7IOCUCGT8CVm9wGQBzMV5KL8/g/hwlXeJOxwL8="}}
+  },
+  {
+   "label": "quarter: targets, no column",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (2,) "
+   }
+  },
+  {
+   "label": "quarter: targets, two columns",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "PbK6kN8/1T89srqQ3z/VPw=="}}
   },
   {
    "label": "quarter: thermal, one",
@@ -515,6 +757,27 @@
    "result": {"$shared": "s2"}
   },
   {
+   "label": "quarter: thermal, no column",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (2,) "
+   }
+  },
+  {
+   "label": "quarter: thermal, two columns",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
    "label": "heated: thermal, one",
    "args": {
     "problem": "heated",
@@ -549,6 +812,24 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "o4b8ne5ccEDR9+iOwZGkQNusvFHwiLlA8EeDtFLrvkA="}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+  },
+  {
+   "label": "heated: thermal, no column",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "heated: thermal, two columns",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$shared": "s3"}
   },
   {
    "label": "heated+tail: lookahead, one",
@@ -587,6 +868,24 @@
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "wpjUcgy39D/ggBI8G1rxP4AmJPA9yPQ/EEsMiO0X8D8="}}
   },
   {
+   "label": "heated+tail: lookahead, no column",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "BH88Of1v6z8Efzw5/W/rPw=="}}
+  },
+  {
+   "label": "heated+tail: lookahead, two columns",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "PfxnF/LQ7T89/GcX8tDtPw=="}}
+  },
+  {
    "label": "pvonly: targets, one",
    "args": {
     "problem": "pvonly",
@@ -602,7 +901,7 @@
     "settings": "targets",
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [7, 1], "b64": "gD8QwEv85ECluAsUW3PkQP1jaesmkeFAF3V7xkrl2EAgnbA/YLTeQBxR8m7jV91A5zHNoCNhxkA="}}
    },
-   "result": {"$shared": "s3"}
+   "result": {"$shared": "s7"}
   },
   {
    "label": "pvonly: targets, three",
@@ -621,6 +920,24 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "hQgp1HkfuECaZJff/e2aQND4uIM3JJ5A1LHsDQn8g0A="}}
    },
    "result": {"$shared": "s2"}
+  },
+  {
+   "label": "pvonly: targets, no column",
+   "args": {
+    "problem": "pvonly",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "pvonly: targets, two columns",
+   "args": {
+    "problem": "pvonly",
+    "settings": "targets",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$shared": "s3"}
   },
   {
    "label": "rough: targets, one",
@@ -659,6 +976,30 @@
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "muzk1Zm7mL/yZ4jUJYoIQOYQZxHwlgpA8XhrokiY8D8="}}
   },
   {
+   "label": "rough: targets, no column",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (3,) "
+   }
+  },
+  {
+   "label": "rough: targets, two columns",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,2) (3,) "
+   }
+  },
+  {
    "label": "rough+tail: lookahead, one",
    "args": {
     "problem": "rough+tail",
@@ -693,6 +1034,30 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "qAgNUhdfskDriAWZbu9oQGJvf8U3qqZAjlKEiA9SiEA="}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "pMFT/Avo6D/6vnmxMRjgPy1pXfGRkeU/+r55sTEY4D8="}}
+  },
+  {
+   "label": "rough+tail: lookahead, no column",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (3,) "
+   }
+  },
+  {
+   "label": "rough+tail: lookahead, two columns",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,2) (3,) "
+   }
   },
   {
    "label": "uneven: auto, one",
@@ -731,6 +1096,27 @@
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "M7keqdrkyD/42DfVn/jJP4tsTGqdN9Q/pEvH4F+mzD8="}}
   },
   {
+   "label": "uneven: auto, no column",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (2,) "
+   }
+  },
+  {
+   "label": "uneven: auto, two columns",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "mpeYYv2ItT+al5hi/Yi1Pw=="}}
+  },
+  {
    "label": "uneven+tail: lookahead, one",
    "args": {
     "problem": "uneven+tail",
@@ -765,6 +1151,27 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "sPvkr1xIwUAL7GtwbXuGQJ2LJ+pkD7FA31sSvtUfrEA="}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "ypMi/7z83D+u3iYi6HXHP9E2s8gfCNY/nkxGjex31D8="}}
+  },
+  {
+   "label": "uneven+tail: lookahead, no column",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (2,) "
+   }
+  },
+  {
+   "label": "uneven+tail: lookahead, two columns",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ce0jM2GszD9x7SMzYazMPw=="}}
   },
   {
    "label": "derated: auto, one",
@@ -803,6 +1210,24 @@
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "4fYl/TfNyj/h9iX9N83KP4ConvoPNb4/4+3DUYvRhD8="}}
   },
   {
+   "label": "derated: auto, no column",
+   "args": {
+    "problem": "derated",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "derated: auto, two columns",
+   "args": {
+    "problem": "derated",
+    "settings": "auto",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "4fYl/TfNyj/h9iX9N83KPw=="}}
+  },
+  {
    "label": "derated+tail: lookahead, one",
    "args": {
     "problem": "derated+tail",
@@ -837,6 +1262,24 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "EGQP+PXYvED6poCTgfu6QC9qvnApkKhA1Cwbot8Xr0A="}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "B1FztkX79r8HUXO2Rfv2vwdRc7ZF+/a/B1FztkX79r8="}}
+  },
+  {
+   "label": "derated+tail: lookahead, no column",
+   "args": {
+    "problem": "derated+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s8"}
+  },
+  {
+   "label": "derated+tail: lookahead, two columns",
+   "args": {
+    "problem": "derated+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$shared": "s8"}
   },
   {
    "label": "hollow: targets, one",
@@ -875,6 +1318,27 @@
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "TM64ewmV+D+wY2Gi00ONPzmEaRQwJfI/mO8EMNS99z8="}}
   },
   {
+   "label": "hollow: targets, no column",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (2,) "
+   }
+  },
+  {
+   "label": "hollow: targets, two columns",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "vRKSgP2wzz+9EpKA/bDPPw=="}}
+  },
+  {
    "label": "small: fixed, one",
    "args": {
     "problem": "small",
@@ -909,6 +1373,24 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "xLh/SFSTvED11B0B9cvAQKR/B5er2rxA5qWaxcrvpkA="}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "a9OdRFIg9D8v2dADFKn3P4rEtHORUvQ/yuCri5wn4D8="}}
+  },
+  {
+   "label": "small: fixed, no column",
+   "args": {
+    "problem": "small",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "small: fixed, two columns",
+   "args": {
+    "problem": "small",
+    "settings": "fixed",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "wNRkJOmB0D/A1GQk6YHQPw=="}}
   },
   {
    "label": "moment: targets, one",
@@ -947,6 +1429,24 @@
    "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "rVMIb0h9Zj81twNQ4V3ZP7VtOUlQKd8/g+SbYhPT4T8="}}
   },
   {
+   "label": "moment: targets, no column",
+   "args": {
+    "problem": "moment",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "moment: targets, two columns",
+   "args": {
+    "problem": "moment",
+    "settings": "targets",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "eo9Vj+amwj96j1WP5qbCPw=="}}
+  },
+  {
    "label": "flat: default, one",
    "args": {
     "problem": "flat",
@@ -962,7 +1462,7 @@
     "settings": "default",
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [7, 2], "b64": "gCA9NjPn2kDJtIDU0grEQL3MqP7rJJ1AVaxpiIhs2UDJDRkG4jjoQI5hBejhWd5AaT9Kq+yT6UCgJFT2Vh/OQIWUahu7ed5AGeluxxZA7kC9OZbc4EbnQLve9YpQ1spAb4tckuB500A3uyAeY2TeQA=="}}
    },
-   "result": {"$shared": "s3"}
+   "result": {"$shared": "s7"}
   },
   {
    "label": "flat: default, three",
@@ -981,6 +1481,27 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "Py+jOcyYskBCCkq0UjK6QIgn0cdnyLVABTOhno5CvUA="}}
    },
    "result": {"$shared": "s2"}
+  },
+  {
+   "label": "flat: default, no column",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (2,) "
+   }
+  },
+  {
+   "label": "flat: default, two columns",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$shared": "s3"}
   },
   {
    "label": "nothing: default, one",
@@ -1017,6 +1538,24 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "dB0aN74tk0CJBZk2bM+3QPi5gD32U8FAe95UDHa5kUA="}}
    },
    "result": {"$shared": "s2"}
+  },
+  {
+   "label": "nothing: default, no column",
+   "args": {
+    "problem": "nothing",
+    "settings": "default",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "nothing: default, two columns",
+   "args": {
+    "problem": "nothing",
+    "settings": "default",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$shared": "s3"}
   }
  ]
 }

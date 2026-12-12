@@ -473,7 +473,8 @@ def _accessor_cases(rng: np.random.Generator) -> list[Case]:
     many = case(
         terminal_credit_many,
         "Objective.terminal_credit_many of random final states of one, two and three "
-        "dimensions, with fewer columns than batteries (numpy broadcasts one column).",
+        "dimensions, with fewer columns than batteries (numpy broadcasts one column, and to "
+        "one battery any number).",
     )
     heat = case(heat_value_per_wh_of_device, "The method Objective.heat_value_per_wh.")
     shortfall = case(
@@ -515,6 +516,10 @@ def _accessor_cases(rng: np.random.Generator) -> list[Case]:
         many.call(
             f"{label}, one column", problem_name, settings_name, rng.uniform(0.0, 9000.0, (4, 1))
         )
+        # A last axis of no or two values: of one battery it broadcasts (no value sums to
+        # 0), of more the error of numpy.
+        many.call(f"{label}, no column", problem_name, settings_name, np.zeros((2, 0)))
+        many.call(f"{label}, two columns", problem_name, settings_name, np.full((2, 2), 1500.0))
         prices.call(label, problem_name, settings_name)
         reserve.call(label, problem_name, settings_name)
         if (problem_name, settings_name) in _CURVES:

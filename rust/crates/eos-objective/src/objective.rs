@@ -1716,7 +1716,8 @@ impl<'a> Objective<'a> {
 
     /// Returns the credit of the battery energy for many final states, as
     /// [`Self::terminal_credit`], with numpy: final states of shape `(..., storages)` give
-    /// one credit per leading index. A last axis of one value broadcasts to the batteries.
+    /// one credit per leading index. A last axis of one value broadcasts to the batteries,
+    /// and one battery to a last axis of any length (of none the credit of no energy).
     ///
     /// Port of `objective.py:Objective.terminal_credit_many`.
     ///
@@ -1739,21 +1740,25 @@ impl<'a> Objective<'a> {
         if batteries == 0 {
             return Ok(NdArray::try_filled(leading, 0.0)?);
         }
+        // `final_soc_wh[..., :batteries] - columns[:, k]`: numpy broadcasts an axis of length
+        // 1 on either side, so one battery takes a last axis of any length, 0 included.
         let taken = py::min(width, batteries);
-        if taken != batteries && taken != 1 {
+        if taken != batteries && taken != 1 && batteries != 1 {
             let mut sliced = leading.to_vec();
             sliced.push(taken);
             return Err(Error::value(format!(
                 "operands could not be broadcast together with shapes {} ({batteries},) ",
-                eos_numeric::pyfmt::shape_repr(&sliced)
+                compact_shape(&sliced)
             )));
         }
+        let length = if taken == 1 { batteries } else { taken };
         let values = final_soc_wh.as_slice();
         let mut energy = Vec::with_capacity(rows);
-        let mut terms = vec![0.0; batteries];
+        let mut terms = vec![0.0; length];
         for row in 0..rows {
-            for (battery, term) in terms.iter_mut().enumerate() {
-                let soc = values[row * width + if taken == 1 { 0 } else { battery }];
+            for (position, term) in terms.iter_mut().enumerate() {
+                let soc = values[row * width + if taken == 1 { 0 } else { position }];
+                let battery = if batteries == 1 { 0 } else { position };
                 *term = (soc - self.battery_columns[[battery, B_MIN_SOC_WH]])
                     * self.battery_columns[[battery, B_DISCHARGING_EFFICIENCY]]
                     * self.battery_columns[[battery, B_REFERENCE_EFFICIENCY]];
