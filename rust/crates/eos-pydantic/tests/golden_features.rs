@@ -1420,6 +1420,33 @@ fn assignment() -> Result<(), Error> {
 }
 
 #[test]
+fn class_attributes() -> Result<(), Error> {
+    let module = "parity.targets.pydanticfeatures";
+    let declared = |name: &str| match name {
+        "IntField" => ModelBuilder::new("IntField").module(module).doc("``int``."),
+        "Nested" => ModelBuilder::new("Nested")
+            .module(module)
+            .qualname("Holder.Nested")
+            .doc("A model nested in a class.\n\nIts docstring has two paragraphs.\n"),
+        _ => ModelBuilder::new(name).module(module),
+    };
+    let text = |text: Option<&str>| text.map_or(Golden::Null, |text| Golden::Str(text.to_owned()));
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/class_attributes")?.calls {
+        let class = declared(common::str_arg(call, "model")?)
+            .field("x", Type::Int, Field::required())
+            .build();
+        report.add(call.compare_result(Golden::map([
+            ("module", text(class.module.as_deref())),
+            ("qualname", text(Some(class.qualified_name()))),
+            ("doc", text(class.doc.as_deref())),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
 fn core_validate_assignment() -> Result<(), Error> {
     common::replay_assign_with(
         "pydantic/features/validate_assignment",

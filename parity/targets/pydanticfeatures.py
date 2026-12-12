@@ -1026,6 +1026,30 @@ def assign(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
     return outcome
 
 
+class Holder:
+    """A plain class holding a model, for ``__qualname__``."""
+
+    class Nested(BaseModel):
+        """A model nested in a class.
+
+        Its docstring has two paragraphs.
+        """
+
+        x: int
+
+
+UNDOCUMENTED = create_model("Undocumented", x=(int, ...))
+CLASSES: dict[str, type[BaseModel]] = {
+    "IntField": IntField, "Nested": Holder.Nested, "Undocumented": UNDOCUMENTED,
+}  # fmt: skip
+
+
+def class_attributes(model: str) -> dict[str, Any]:
+    """Return ``__module__``, ``__qualname__`` and ``__doc__`` of the class ``model``."""
+    cls = CLASSES[model]
+    return {"module": cls.__module__, "qualname": cls.__qualname__, "doc": cls.__doc__}
+
+
 def validate_assignment(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
     """Validate ``data``, then ``__pydantic_validator__.validate_assignment`` of ``field``."""
     instance = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
@@ -1906,6 +1930,15 @@ def record() -> list[Case]:
             attribute, encode(assigned),
         )  # fmt: skip
     cases.append(core_assignment)
+    attributes = Case(
+        "pydantic/features/class_attributes",
+        class_attributes,
+        "__module__, __qualname__ and __doc__ of a class, a class nested in another and a "
+        "class of create_model without a docstring.",
+    )
+    for name in CLASSES:
+        attributes.call(name, name)
+    cases.append(attributes)
 
     dumps = Case(
         "pydantic/features/dump",

@@ -790,6 +790,13 @@ pub struct ModelField {
 pub struct ModelClass {
     /// The class name.
     pub name: String,
+    /// `__module__`, `None` where the declaration does not state it.
+    pub module: Option<String>,
+    /// `__qualname__` where it differs from the name (a class nested in another).
+    pub qualname: Option<String>,
+    /// `__doc__`: the docstring as Python 3.13 stores it (the indentation its lines share
+    /// removed), `None` for a class without one.
+    pub doc: Option<String>,
     /// `model_config`.
     pub config: Config,
     /// Whether the class is a `RootModel` (one field `root`).
@@ -815,6 +822,12 @@ impl fmt::Debug for ModelClass {
 }
 
 impl ModelClass {
+    /// `__qualname__`: the qualified name, the name unless it was declared.
+    #[must_use]
+    pub fn qualified_name(&self) -> &str {
+        self.qualname.as_deref().unwrap_or(&self.name)
+    }
+
     /// Returns the field of the given name.
     #[must_use]
     pub fn field(&self, name: &str) -> Option<&ModelField> {
@@ -825,6 +838,9 @@ impl ModelClass {
 /// Builds a [`ModelClass`] in the order of the Python class body.
 pub struct ModelBuilder {
     name: String,
+    module: Option<String>,
+    qualname: Option<String>,
+    doc: Option<String>,
     config: Config,
     root: bool,
     fields: Vec<(String, Type, Field)>,
@@ -841,6 +857,9 @@ impl ModelBuilder {
     pub fn new(name: &str) -> Self {
         Self {
             name: name.to_owned(),
+            module: None,
+            qualname: None,
+            doc: None,
             config: Config::default(),
             root: false,
             fields: Vec::new(),
@@ -859,6 +878,27 @@ impl ModelBuilder {
         builder.root = true;
         builder.fields.push(("root".to_owned(), root, field));
         builder
+    }
+
+    /// The module the class statement stands in (`__module__`).
+    #[must_use]
+    pub fn module(mut self, module: &str) -> Self {
+        self.module = Some(module.to_owned());
+        self
+    }
+
+    /// `__qualname__`, for a class nested in another (`Outer.Inner`).
+    #[must_use]
+    pub fn qualname(mut self, qualname: &str) -> Self {
+        self.qualname = Some(qualname.to_owned());
+        self
+    }
+
+    /// The docstring of the class as Python 3.13 stores it (`__doc__`).
+    #[must_use]
+    pub fn doc(mut self, doc: &str) -> Self {
+        self.doc = Some(doc.to_owned());
+        self
     }
 
     /// `model_config = ConfigDict(...)`.
@@ -1052,6 +1092,9 @@ impl ModelBuilder {
             .collect::<Result<_, PyErrorValue>>()?;
         Ok(Arc::new(ModelClass {
             name: self.name,
+            module: self.module,
+            qualname: self.qualname,
+            doc: self.doc,
             config: self.config,
             root: self.root,
             fields,
