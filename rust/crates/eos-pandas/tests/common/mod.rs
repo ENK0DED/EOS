@@ -4,8 +4,8 @@
 #![allow(dead_code)]
 
 use eos_pandas::index::Labels;
-use eos_pandas::{Column, DataFrame, Dtype, Index, Scalar, Series};
-use eos_parity::{Array, DType, Error, Map, Value};
+use eos_pandas::{Column, DataFrame, Dtype, Error as PandasError, Index, Scalar, Series};
+use eos_parity::{Array, Call, Case, DType, Error, Map, Report, Value};
 
 /// Returns the entry `key` of a plain form.
 pub fn entry<'a>(map: &'a Map, key: &str) -> Result<&'a Value, Error> {
@@ -229,4 +229,41 @@ pub fn index_of_list(value: &Value) -> Result<Index, Error> {
         eos_pandas::series::infer_column(labels),
         Scalar::None,
     ))
+}
+
+/// The outcome of one replayed call.
+pub type Outcome = Result<Value, PandasError>;
+
+/// Replays every call of a case with `run` and compares the outcome.
+pub fn replay(name: &str, run: impl Fn(&Call) -> Result<Outcome, Error>) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let outcome = run(call)?;
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Returns a bool argument.
+pub fn flag(call: &Call, name: &str) -> Result<bool, Error> {
+    call.arg(name)?.as_bool()
+}
+
+/// Returns an optional scalar argument (`None` for Python `None`).
+pub fn optional(call: &Call, name: &str) -> Result<Option<Scalar>, Error> {
+    Ok(match scalar(call.arg(name)?)? {
+        Scalar::None => None,
+        other => Some(other),
+    })
+}
+
+/// Returns a scalar result as a case value.
+pub fn of_scalar(result: Result<Scalar, PandasError>) -> Outcome {
+    result.map(|s| scalar_value(&s))
+}
+
+/// Returns a Series result as a case value.
+pub fn of_series(result: Result<Series, PandasError>) -> Outcome {
+    result.map(|s| series_value(&s))
 }

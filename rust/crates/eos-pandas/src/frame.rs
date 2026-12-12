@@ -3,7 +3,7 @@
 
 use eos_numeric::{NdArray, np};
 
-use crate::column::Column;
+use crate::column::{Column, Dtype};
 use crate::error::Error;
 use crate::index::{Index, Labels, same_label};
 use crate::scalar::Scalar;
@@ -254,7 +254,8 @@ impl DataFrame {
 }
 
 /// Returns `pd.concat(series, axis=1, join=join)`: one column per Series, labelled by
-/// its name (by its position if no Series has a name).
+/// its name, an unnamed Series by the count of the unnamed ones before it (`["x", 0]`,
+/// dtype object), a `RangeIndex` if no Series has a name.
 ///
 /// Equal indexes are kept. Otherwise `join="outer"` takes the union of the indexes in
 /// the order they come (the labels of the first, then the new labels of the next ones,
@@ -264,7 +265,9 @@ impl DataFrame {
 ///
 /// # Errors
 ///
-/// [`Error::NotPorted`] for indexes that are not unique or of different dtypes.
+/// `ValueError("No objects to concatenate")`; [`Error::NotPorted`] for indexes that are
+/// not unique or of different dtypes, and for `DatetimeIndex` that differ (their union
+/// and intersection keep or infer the `freq`, which needs the offsets of part 2).
 pub fn concat_axis1(series: &[Series], inner: bool) -> Result<DataFrame, Error> {
     let Some(first) = series.first() else {
         return Err(Error::Value("No objects to concatenate".to_owned()));
@@ -276,6 +279,13 @@ pub fn concat_axis1(series: &[Series], inner: bool) -> Result<DataFrame, Error> 
             if !s.index.is_unique() || !index.is_unique() || s.index.dtype() != index.dtype() {
                 return Err(Error::NotPorted(
                     "concat of indexes that are not unique or differ in dtype".to_owned(),
+                ));
+            }
+            if matches!(index.dtype(), Dtype::Datetime64(_)) {
+                // `DatetimeIndex` unions and intersects sorted and keeps or infers the
+                // `freq` (`DatetimeTimedeltaMixin._union`): offsets are not ported.
+                return Err(Error::NotPorted(
+                    "concat of DatetimeIndex that differ".to_owned(),
                 ));
             }
             let a = index.column();
@@ -302,8 +312,20 @@ pub fn concat_axis1(series: &[Series], inner: bool) -> Result<DataFrame, Error> 
     for s in series {
         data.push(s.reindex(&index, false, None, None)?.values);
     }
-    let names: Vec<Scalar> = series.iter().map(|s| s.name.clone()).collect();
-    let columns = if names.iter().all(|n| matches!(n, Scalar::None)) {
+    // `_Concatenator._get_concat_axis`: an unnamed Series is named by the count of the
+    // unnamed ones before it.
+    let mut unnamed = 0_i64;
+    let names: Vec<Scalar> = series
+        .iter()
+        .map(|s| match &s.name {
+            Scalar::None => {
+                unnamed += 1;
+                Scalar::Int(unnamed - 1)
+            }
+            name => name.clone(),
+        })
+        .collect();
+    let columns = if series.iter().all(|s| matches!(s.name, Scalar::None)) {
         Index::range(
             0,
             i64::try_from(series.len()).unwrap_or(i64::MAX),

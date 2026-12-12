@@ -191,5 +191,17 @@ TARGETS = {
             "parity.targets.pandasseries",
             "pandas.Series as the reference uses it: reductions, selection, alignment, missing values",
         ),
+        Target(
+            "pandas_frame",
+            "pandas/frame",
+            "parity.targets.pandasframe",
+            "pandas.DataFrame as the reference uses it: row reductions, checks, concat",
+        ),
+        Target(
+            "pandas_groupby",
+            "pandas/groupby",
+            "parity.targets.pandasgroupby",
+            "Series.groupby and Series.rolling as the reference uses them",
+        ),
     )
 }

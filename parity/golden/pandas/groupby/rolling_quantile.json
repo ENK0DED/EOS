@@ -1,0 +1,7001 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandas/groupby/rolling_quantile",
+ "function": "parity.targets.pandasgroupby:rolling_quantile",
+ "description": "Series.rolling(window, min_periods).quantile(q) keeps the window in a skip list and interpolates vlow + (vhigh - vlow) * fraction; NaN below min_periods.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [200], "zlib": "eNoVy3041AcAB/BLZ9MQWrfdTQp1ch7viqVw0dARGnPpJid0zfvLtV3euprXSCMnVt7ZIu+N5SXPhRgb4jQb4UzrhF48FB6m/b5/ff76kEgS10GdYiqpKE1I0SNkHqvnGBBKN6aLjQmFjTtmzQg1Q+0MLQjFOny+JSF3qqzFipCU+4R0FN/tA4dj+NssrjngP+RJWPjRuTQXfLNen5P482vlHvhlegtsfG+OKQefki44gz/Q1u6Ln/SSHIBvs9vpPP6qS2YQft2l0VD8b+o0IvG1p/0u4I+pVQrwb9i+icF3ijK/hE8ui72C/2CkIxH/gvy2VHxDc9d0fNk50XX8wpvjWfinftPKwVdd4+Xh9zJqbuNfOb1ciG+ZZlmKv9Qq/Am/aqG7At9fQ7kaX8PFvQ7/SXzePfyM2qkmfAcpvQX/vWrwA/z7RxvE+BGRq534jFLrHvx/JAl9+D+Sf+/Hdz+oNoSvdI49gt+Vkz+KH9czM4ZvvsqYxH+lGz6N/7NX0zN8n6sbMnxqq+08/tB8yiv81F2Di/i2Jyhv8dfjOKv492qK1/GDp2Sb+PtUDeVKiD/B5MsTauZEtCgQil1KSEqE3A8l9iqEJPHWazsIiwQHJBRCpkkAjUYofSHy2YVf0l2+B5+zMq+N/7GuqQ7+H6cEDPzE1HZ9fKsWsjH+uzmWGX6NeqY5Ps959BC+ZpyGFf5f1X5M/MzJCjt8lsobe3w5pjkLvzU89gR+VHGHG77+sIIH/r9yrmz8fDPRaXxP/3FvfBWRli9+zyOeP77wXTUP//P9y4H4i2zLUPzKFGEE/tnmbj6++pySAH/kM/cY/HSnvHj8L2KnLuP/V0VPxG+aCErBD9vekIa/32Y1A18aZp2Fn1eUIMI/OdSXi/+RnNpt/A5TdiF+jF9+Cf6B7Jly/IUuRgV++duwKvwzOk21+J+wNxrwB5Ntm/CT76c04zNfDLThr9EoYvx6FqcTPzCmuBt/b5WsF3/8qUE/frYy/zG+s3WLBF8+jDSK315oP4b/7eP0CXyjLRIp/qwJ7Rl+0VkfGb7XjfI5fLWu+Zf4fcsmi/jf0wXL+Ic921fwl5PI6/jVv7I28QNmf9hSSvzdtFEyofTP4xoKhMLr0X6KhJqOdyu2E4pJT1+rEXKblcwphKRIq1gqYZFeaIc6/kyBwh78W4Mu2vgeJBEdX9lkXBf/ka+WPn58Fs8I36Kz2hT/9dLSQfw7+ywP4XO/Eh7BpyV12+APNynZ4V+VfWmPb0fNO46/4TjljP/LRbobfkhlkDs+fbzeE39ScdUL/+YRa29815AELr5CQZ8f/sMBVR7+xfeegfimxvkh+HPcmXD80kwGH//rjrDv8HcuNUbj9+/diMNP8rC9jG+dmJKAv9I4kIxf+3xnGv75TzkZ+FqOxZn4fwtk2fhZFQa5+E5jUbfwtyq2FOC3HSaV4POD7cvxDfLT7+A/7x++i1+wSa3FZxv5NJRS/weK3HGc"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNo9k3k0VAscxyVbytprkkaWEsJTmZLR3K00Uk1EmkKWLHmR5WAKoexRyFKWELKmhFHKvXfulcYSJXv1RCgq4tkm23vnvHP4/vM73/P943s+v3O+JqMKZgLMnFT+tDvwhfqfcIHPW9fJ2huEVW5Eaf/jjfhP8dF71Nx9PKH/JQipHHIa0A93xDc2+yPcHDpZKXxKTo7TC4q0u8fq0S6ha5L4Lh0UaTx4XsXVTYpBFKE1MqwIPzL10b+OnG/WjD20p9KntXOB7wfZS3bNT3nHpA027jOXwrLtGkT8WjZBnHMBg+9/7gMUh8fXlwnWEKoyYS562hH4T3agiCGyC64/4bXvjC4KaiUcE0/XUsWNjZiSY/wmyEQmXWyaTgKdy1e2zjpPAB+KhQOsn4vCzOrmULmYKdyFrbJYmrUGi7FLvMrOCWas8ARFDLCiXLdi4//o7IyPx1Y5Jyosx0qDaNB7oZpcsd5gvEA3Knp8igCtXqobe7G24tfDJTp/c0hCcltALGUiiZGjy5rUz7Inrw9zr8rBFozbGwd3HHw8CwcURJtGjdsgPap30QDGbkLPrfajcv0cQzxGzPnuIAet+DGufiwulVioaB6xbR2HU9XK6Y/YMWDVy1sAU/4jL1LNK457Y4Cwluu2WNIeg+u0BmtrpycAo8+ytX9Z5q5yrNyOo3yOZKQk4jGcId+8mEZQ4XzZKspZbCW3ddI10FCrRU8I3y8J64nGJEpT360N5gKfWAfXOt134enMO81bth3BvalciTTECEGOtMV/XthLvjMqkz+9BQFs3iAWr3iOuAk2pNA/J0vK6qs89zr0GuImA671pm9RpUb/SXl+Is9K5kvs3C8vMt3grBKUjAIr/a/0H+StN5/AmY5ux3VEmRhclr0/W70ILQ5vafHN7gGIf8TecU7awykpgx4aMeqYVuBXh0LRO1hZh+byNMVzlUOpSCbeHdgMnm9tzGvpEwdsvtc390peIFfyt+7aMWlUGrziZYSbGk3scAb0jSYf+0QIepYZ9Nq9KxboWhex59KlHohiElLFizPG3IzUKrs9urChr2fYeQfopAxyue/NVhpR1X+uZu09Z8RPsOF5GM2NuGLFXc77dQ6bNry7JV4axmf6ndMcTufAk8uzLJyaAHzb8Ntvv1QluNJflxedUBupBcXJkT6lPnxcZJfR4KTzGZ6SJv/Y64c/gRrjni7DtINEn0X5FyX2TmxBH9UWTKtCVv5PZ1Q1xEEhVMW+q46C90bR8T5WJhAecrmzET4KOLjfKwR3phCU475sQvcLrvHrordprhfKSqH/kgaaiKaZcu9QwTY45ndPd6LSIYTTxvn8YmQ76app2Kvol8cQMfuQEaFcSVT6jw6s6RMne/1Dza0VFwhMWfm+i7A2MJufPdyhaAaczGbtfRidjSqGFC8t1gSTc/Mt+RkXHSERtfLI9qoEOLyTqifxSBYsHmb/cK7XAcsg98Sxy8IkmPDdPD3Km/ekhEbvmOMTzNCPXcEKG2CDm6ZPqXK6JG1kv1uVSRujaFNc31I7yTtfHSrabHgS6i6bG+LMqyEByRUhtn+MoXXSMe22CbW4ri1q+aDoGWZIDEOaIQfAcJHdvq3sJGjlz48L5BRtZ4ugB6Ilm5n6kejlwznMwsRqnL5nKkp/8gNUlyXeNjc3ir1eMnoceJjPO4WZ3nJRagezWhoMKPgR0PKZoMT2jj8scFQ5W5DxgkHBR4vhlDyUgWzuUpHeDtj9Pj0pkcpDx80W7NFWIyhFrdXve3U5fC1lnLM0YwdfkFpvuSB7l2cahN3Oa5WEJ45Hc/OrtgNldTIj6bJBq3tVyBzNMVFeJC4eHWnXDPMA7ZKZHzoeCYHentkaJ32HcWZAEo13MYlIYz+MSCADIdG9DT/CQ50Z1zzp8h/5Z0BOmJat2DN5RKrXW2REVpzcZpFfL0H1QiauWClo+lhD5wuoo03NTrDeoOdQ6Ln3vDfyintuevgim68FGtx4+w5qqFC7emHQEEudao3dP7tudSeZxoXB0kuHsL6a/IXQLVzi047YIbObIbABbpD1GbOHBPk2f48o8KE+BwkTvmAd8B9hZPXs"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBD/YMENDAgJXP4QAV348mj0sczRw4vR87H6Yerm8/dv0wgM6HuQOX+zH4+3G4k4C9cHcyEOcPuDoc4YPhngM41DMQ6T80+zgOAADLxTYx"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPh/AAAAAAAACEAAAAAAAAAAQAAAAAAAAPh/AAAAAAAAFEAAAAAAAAD4fw=="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fw=="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8H8AAAAAAADwPwAAAAAAAPD/AAAAAAAAAEAAAAAAAADwfwAAAAAAAPB/"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPh/AAAAAAAAAEAAAAAAAAD4fwAAAAAAAPh/"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}},
+  "s9": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AwAAAAAAAAABAAAAAAAAAAIAAAAAAAAABQAAAAAAAAAEAAAAAAAAAA=="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAACEAAAAAAAADwPwAAAAAAAABAAAAAAAAAFEAAAAAAAAAQQA=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fw=="}}
+ },
+ "calls": [
+  {
+   "label": "rough float64 of 200 with NaN, window 1, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 1,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 1, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 1,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 1, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 1,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 1, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 1,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 1, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 1,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 3, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNqN030s1HEYAPAjbyV3R3WTaaFRKtNQlzt3XCt3Sx1GKJm3omtULKdonLeW0pCOvN5JeVsqhE5+r8rJrVpvYrWT13lZ6pbl6mitrV9/fG+/1fefzz/fPS97nodC+f20mZQ/CmasA7RwIF6f/CJe05ONEVKAf4RrVOI9HXIWTmhQoox7w6AiGT/s4kUWHKwRUtCEeSk46KxX2HKkqhUF9aMy1+wMtIBtJufNW7QGGKg9LSfOdVse4lzkZ1rhbK+ngFZhssDCuYT8TpXEMv8rAkrWD5mvKIqbJsMZCGFWrtnb76k4Rih3EWrca6Jw0KzJjvOWvCDOkH0ZlMbZgYG2zc07+hWU6vng0VUu3+o9etHhTEFH9igGyh6h95wMvsn5V92Jk5VWqqVy0vkdNKxuzhm6BH8Qeq04Vh2Hgu7xfVk4onPDQQXwhPXHRbqeG56KNVbKYjSENnZl8fMZnJAs/2P32jrzwC8IP0Z0YLsxH+a1yHbJHBshqXQ8cXO+I+ycPhXdYHztr2Rxjs4+UQ2visX/d540w4GngkiE01V1oS9h8AqXIch8gBbsg0Vsh/Z3iYPwxFRoWN1uFg6aol39MMdDhIEueJatL6TyEELNz29CxLaIS5bfaCt7XHM8FCVU7Bsa9Cz3wkDVQffHNoQ5wRTILmqwl4GARifcaPB2kmKgQinrM5U7oGfqy9SR7ulNOGi7eGbUQG2q57BYEhhuo8P8ZUK325dkkE1m0/KSIgMHzX1r62p2h+5N2OKTUPzplCEOeq/Zg/VmUYkxL+9vtbV0wUEb1xWol1/jKGHa9bbMiLWfoF5q/uuIoh4E1CUCCq5t7CLdi1N75fyG4k4EtG+ZfTd9rxIFrXnWz2Qgvt7aGLvD9ZXdHAYy08ST1kGEkd8PacxKUT3nA3RR0HO2T6yFebCOXoaCtvTSpivoF0jv1bpqRi7YuIQlnZZt9j87ifDTSjzQEyUYqLFb/1yu5DiH0GI4yWiaboqDfjkXYr0lOdzHdfz0hOTIKxS0v83hfOy4J0xIVpdacUsnWd+BETIRZs0IHOWjjjYTKLUrub8AaczSdg=="}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 3, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNqN030w23cYAHBK2Xkrolq59ra6DEOL0QanebsVNaMqN1xs9FDMa1Zv5+UIw1RqrBxTJENJq/GSq8Vb8nvx0ky0phMve5FMMRVl1Jq0pDcxP8t2l+uefz733H3v+zzP97mvhoYy5Lka+w5ZN2PLACKsXTsevTHwOZQQJDHb3FXjP+cQW4VppG6mLYzad6GhMmHS/DU/hIeJjjU8DaHJ5RL/wigYkcXrPeK364pHsCJM+C1YSfi37AwU8R7JEhe3sKbPlm+ANDP0KVV/kzK8N4rv4hWt8TEwhn3gqrUTtl1iDPAJvnVk9jwO8VGtCK1Z8gRgPF/LM1FR3TzqZEZRA60UnXig+mEEwTMJkBa/JXqZzoEQoaTB9YnGSzDztN+Gc8M/lqGeYDzal4gn3LEfubKXiNOnqnmZ59+BZvblSNfe/ZBedGAofn7PuRDBNU9TIfgQunl0MH8CQoy0TKZ379qUW+TP25Lg3tR30uItU+FOidr99fRP9UfOZvClnQytyPqPwdQbFdxYFZM9J74Sb1vCpH1n9mWCC8clMo0Dvfl/e2w0bcP0AQ1stHuPLlsPhxHV1febpbXoB0iA9/Ww98/qY/mieovvqQwBDisQswbrBDgyCe7sdczn86vaNIuWC/nq7gldGRbO6gXC/3efulIYjJ7OwumS9c+UdvyBP8ty6WfmZOIMs7JRDRkj/IWloOAmV1v48jAmhasiF/wpUMGlQPlyg54ClxDIwsNkzzCsWD5k5ASYUdi0UgMnoFlik+Nu2IRXV9+wdMu1jeoFIrY8ZiRWf2MPDV2YmXJTsVLqViWwkuFYWuWj18Nf8DPyr9CKW3UAusnjAINBHSA8vqYVb1UI0TFzd1QN9C1YN8L1QX5V7ns6hNmLHdz7IEYNNqJtGQWnT6SL+3Y9VtSx8tLIDHa+KDB6nSaHjGfJw9Xdh2DE2bS8AApaCiXJC30aN9E4dO4dxU5vIow45sPcM9njjG1dzGXCOdY1ze4blng6Ib7iWeImNGXoWKs0uPSI6LO15xAuhzoyKeNC86HOh3aST8LY6z5dJ0xOwl202h2lhUfpc4ofOeBmZRFq6D4HNCDlHRa64QkdXdTJT8rvAXkRttmpKv6iVcHIjbZR+87Tek1erRUtAGLb2Ke66V+3ALd/bWrP+oALIpb9nl2ttLfx6vERm0H8KNP8gjlwDp9YYPfF4QnmeURM7A+UkKxuXtBKAEcgNMXBDtvhvEd2hIFn9XHaL/yJY2S3GPqWP9HhqnkNjfmK8GpRj7xtXAw+9VsUWPWg1P5X2a2nTO+3V6FAHd8UgxQRYK9NwoIxBRCiV+ZNF6XFyVGmPz/wwiOaTVG1l41l0BAFjrvYt0rUq9TSVOYlHMfGGSGZ+B09aMAID4MJiXdZ9TCZmHfFc3yl40uwIS0Lmz8OEhDV9TXX27ydZ3EbWh1gpyr9s0BEWaBwCWhr1wYx/xLhL5AL2+c="}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 3, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNqN0WtMU2cYB/BqgJplFC1bUSkDcVicNCRa6Cg7ty5YxhBkuFJF0DS02EzlEqTMiUUpAwJeloEugjRSZFyVjTKS2XNOi2MVtSDjMpGs2+wIMh1CBhRxsGXJHj+cpdneL7/8kzd5nv/7slh/n0Ud6x8bcwcyZ82nrfL6ktafrvnST9hTn/HrIywsxj2w85eMn3folbTH0OGKcNEHJLjqU5t6mMehTy4FZWq8ESt4oe1PpXYyFQHf5Yh9I5K8KVC777jzuycRKLjJp1gdvq2EBnt3ZUekCEmMaazPJa85SQ86slLgv6Ca+ZdqRdAfrXWrKNBdH3c2CkvLpn+3YvIbITHZCf4001P6NSPPtD3WUxNdH64jkhHwrK/z9beuLRBguMY8HtjrQtjlXqqLTi3J9EJwh6RNUY6BphtnUBl33ALe3Oo0m+dmUPC/9uYTDWtNvL1u+6ZlCMWCYDO5a/XlluL7ZVTYUsbSnsGdNNN70e3c9zdI0f13pcnfWJQ0064qNLM3boAEA/ryZ7m2Tyygu/kypSY+zFNGEe2GSENIE9mst9vzDPdRsLraeURQHkK1D4euzPGy3PZI7+8z2h1s9P/+Z3ftiW8Pj1ag+KSIW3GdhUPmxepMlsoYShMd3Pn9kVHKR3rUcddfZGVaIO9aMT7dR81FXdxwjkPQkGdXFhJo/nl08uVnxyK9OzF38yvX9eS25tpo0OONaOesKsXiSO54GKDYQoHy/C/mNwnYGDhWKqEdCbWoXnd0pI9454W8+DyFVfiQZip4eignrj6bvD3fkVO0+BoBZoZGjW08ZkQ8dj+oKQnstIJj+UVJqRufv5AKDLysXr0NBRMNCduvlhlI0LVkb6g5pMTB5gnFY1VvGKYf4YevaVuLYed/TbpUmmO53iKSDLtsVmYWPYrUmGIHkaZXKx3LQz0WyOlfFXneiUrEweNVX+rSXvmNFKaRe640dVNglHUCD9W96fadr3i2+Ml2fEyCN+vYgy7XFMW0zn5LzKN3Yu9RcWfUAUMY5EVl0N7Gmq8RkEdPNRPVRhKR+o0GcTaj07ufHyT7o/HC6mnt8vwBAow7QZ019r9EzMSXdTWYNqOguz0PVMkeDLexMDAnyyBIzJugQc/ttx7ri1RIYZaEO25LwZhqi7emeXVzpTMF8vWhual4eiN/6vadDIKZ/Qo/Ep8euIczdbdXbcznJznLb1NiWlz3I3UQX2zY/8Oj9TYc8l9fhrRm"}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 3, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNpjYACBH/UMUNomT5ch7HvUwczXH0/oyWk4fvlqxdbrJ3iAAU0djE4vfn70RvgVe4/vy285xCPoK+f0ZzsLvdinkK325q2t+ME/iVJgOmJeGpeS0Fw7GM147oy2Mf9cuynfzbK0CgUdogu8UeiIr21vw94n7I+T22V6nFHVMedCiRMyfXjLwZ4DOUcdTK2vLdwLpPsuvQHT67Sz9DwTGB1h9L32DDBd8P6hoND523tx+QcXPV/bXfZ1loHDgQULFRV27LGH0SHPZSdG3vi6z4S95N2hnrkHpeKkHB8ZTLC94eT/6o/KJ0e7heGscebhTjD6T2Auh6VquNP1IP+4oP+fbGF08qH8t+JLXziuuoZK1xz+WWq2YuuBvBDuvsSw544BJULOKUg0IXeXL7wUz2HB6oRL/t+GArbphhvtfsw2iZk5aYOdCxdz/1o5pf07xI5cfnDO1AlGH4TSPjE1mrKMdvthdIqqZGDv+YMOuYckE5DpKyL7XmwvzDnw48qJpyAal/1f0p8p3a5V2vfd2tf28KbLdophdpv3S0Q5wmiTQAhdouf38LSu7z5c5qx5/NY6coaQPbHx+YrZRaNi0y97BtUaB9vOyw6ZJix9SkB6OyuE1vnNofVFeNO+kF3762zFBA7OmpL8IMMt0QlGT2gQTcwE0in13eHXvaX3K822OWSqNMtRFUo/v+ENpnHZf+h5+Sv2SBUHEZcnglsOLNovc6zg3+ftRgce1/J07n31zG7nn4g1artlHCJaJf5qINEeK3lb2Ccy2VfJBjq9ODvNDkZfMNv+j1Fs7/4VforqTEj0oiMH1M8ek3BUOTFl0/apdk4wesVXdbVtQHqBpNaxqzP6DsLoNRw6uqcabx6sOJpWsn7d1YNv9Eu0HOS87WB0gs49ln2HPe32az220imJdSg/HfLtza4uRxi9tGEzF4h+ODNZXX69hr2M3LRoFR6fAx8Ov+lYrbP44JGM5f52FWyON/pTPbjVFx/MNfYU+l/J5qjT4Tb9j/y8A0xnjC9y/PZwyLLft7AnVs4JRkd49oDpM04qvmYfJu3bWuKw1nCKsX2eyNO1tV/6HHCFs0qQY7XXj8UO+l80Lh/qverwf4IcCi0etlE6Zuo5+7URMg1/Z56zTynsCNvIV+RYGD4lFETfPToZTD9pzlnhNUnO7lGRCKdOqZzdoWjD53/tzBw8t53/5bxvleO9xmty6R8RdNwKzjPVeyIdJf4aFskUscJpXO485WC6q3xluj2MTlhUUs2seXB/mOxZfWnjMgevta+yHEzLHP5Z+c92BNLdOU4nFn/kdYLRZlNMhdOeZDplCBTklxzLdMpq0J9RAaTfvZWq5F6c4Ph5v9PVxeEFTr1XdxxciESn8eQ/6TPA7S6vVxyviq0rHZsf7JhWCqRn86zYw25T6Xjs8e/kne2HHAC4fIay"}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 3, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNpjYACBH/UMUFr+jkH1LlU9Rxgdtqh19YN1wvsZ0NTB6M1MQYKC5Tft0WmWyznd+ibZexknH0+7Isa3f9qa/0nlz6NtDU028oVqL7JDp+fHn2ApPSvqgE6XR1U9vvTG1O5NRDWLpZOWIzrtau3O9fb4KQd0+tZKpqroHayO6HRn/MTKiAV1trj8g4v+sCnk7eoaE4dluu0d7z4ftIfRXHJV3WIfJtui033Cj1Vs1n1zrFrW4dX+LsYJndbP3HNb/uh3Wxj9e9PpF7Hn3jmi09OUNlitiei0jxa8HvxX+60jOk3I3Vc8j5dztXE54ZLnWD3tAnPdVjt0ulBmK8dMJ2sndPqC9VqhUEknOxgtYKywo8D5mAM6vXWKXfpRr/N7Z5lHyjpM2WuHy37HtfPN5quu2Luy5ezZkvk37A5+YrtQ7p/giE5Pnfo4V71TdR8uc2RX8Pfn2InbExufDs9NhLrXMzhc42w1zM6+gUGLedRvOdDjui/TWmnz9dxr+7Y8iNrJPCPVCZ2uCNv6b/H7qH1fH6TOTAxd4IhO47L/8OKOCXvaNB1kNY57H1v6xg6d/m28V/vHF0UHdDqsbONXRXV2+5vtVvvv+c2xg9Et9XlXTzp62qm/zyj0WlSwF0af+rqhsOGHnGPnzxvXJ8o6O6HT6RqWN6VKF9vCaJaAW7Nb5Tcf3CcvPzeNSdvu25L5T69IBWDQ33+dXTI7I8mBRWlD2+UtExzR6ZVPI16nHtWxh9H2E14FzmovPODecPtanQSPIzpt8sIsc4vHRdu4bQ2spy39Ha6v/f6k/JeSEzpdNWVTfazI272WB586aNRb2LewGJSci5jsgCuc1y0TlIr9tsLByvBzu/HHWxh00D6v3jTZy/YwOmT7j1Wxk8oc0WlbJ/FrCnzKdjD6XcDvhL3nrB2mKp0rfbVtgyM6XTv1Xfnfr/GOXjX7+haf44LTuNyZ4fniskZzrj2Mjp/ifuvKGgb7mRFLWyccqnZAp8ubNWPZtgs5wWi54CVHOWQKMOi4ZTIvT51OcTwjJGXYlVvihE5P+3yu2+wbJ0533VHpfhLQVe+ITv9YEnP3hcRxBwB7eZIY"}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 3, min_periods 1, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNplxW1Q03UcAHAhcATuAayFNC+gA0Hl8ACdbOwJxa2oKSfpzAgQhehAlBNI5GDKg5LrgGgiiIwHE8SWyYM24//0Ix24E09FgqsbIcyYJrriYjjm+erfi+8+bz4Kq/8OO56EFOCL+XezbAMnKPq/GdazvPaNJP1KU2F8f6sAwd3qjZmjXBZR+jIwK5sporowA1tZWYDgT+JUzlTTVRKeyOKv3JjExAMscz56uxsFD2KXZ0auqyTCaxMZTeFBLivYTcvnBUhML79mUvtW/0vAM1WBS5db3PCSyinlyax38bl/1ofW1OAk/P4yQ/vyiVICfrzC6+FiEaLoWyOUtuiWNAQ/buk/6ivbKRoPasCKRRsoeM/TuZBEzRmX+375Riz3+52sCj6k6T8xRcGFk5yBL5PbRfDRD4xF3lXe8bmWc36mpUYKzpNd4PRx9+Afu5/vLh8/9f9/KOPe2H8+k4THb7tXM+mIQnAFPuP/5wLH5dXDhTY/Yx25i/3o9MLzQwj+a3Rbh0/SCwIu35f90XpPOS7T6zbpQrowrXY6d011CB5+7HF6p+e3LutHw17Nc/Pwz0eGO+6YGeLPntw0TXhnIPjdnHXVjbwYGdv99rAilRDBrzeX3MoZOy3mKsr6SE0Cni0M7v0tdwyfebxb1bFZgOAF9hU/l8dkU/D52IZVNSwZQW979Z+S4NWK6f9asViwidkr0fii/Mv5RsJjrXDadmA3SW9IGB+LbYyj4OadPz1arQrFl2GBaWODXAKennO2UxKqpeBKreA5S3zb5aJ7RZM3Zt9H8N5C65SbmeHyRKE6aW+Ag9quU0Z9f0qHBZRdci4ZShG84iEv0usHjoReL82pe3bQHcGvdMcIRheMFP/rD6/yfCMQvOttjdn5AJH0xd/1lKW89QwbZFU/SKkdIOARKVhyW9d1PJaySMPKNksqPDYcGVHVS9s8u9+RR1dhB7e2yjvrrhHwW07hj8e2Gkl4y50hPpfYJrHvC9xz8dwNEZewXpJpOzD61MVPbF5nSJfndjjSsBGhNIPpk+zgNJBw/SB7tolTIqL3b7a2Kt5bouCH83Rrth+xEPLi+hjyi3oK7hk19LRCfUBEz5w47DHLYSD4i692+Yfl75VGTufNqD+9T8KHeoKPZkzH4vDmhM5SlnMLbjZccKhX9VNwPsFvmcTTpOZ0L4XR/qb4NYvlQGg="}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 3, min_periods 1, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNpVx3k0lAkAAPAVpXXFmNC8vJUnCoWoweqbb+YVsiLMWzzaVAq5wxB5OdY5k2WxJMw0CiWJF5Pru6hG40g5210zKwkjcmRG6K1rWvvX7/1sxzXOiCEnzKKuLfdqsR3WqneXmAGTMZmCLp+ZpqtooKsAP7vq/VeFlX9YGCONqWoxDauGaQzOpIhNsTIejVLL0sdUNx0pzgnsUfsKuTfr+PgpHkIJ1EyBY9IlTGJ5c/0uh1UnrNxWzvHuIDng/62MUiU/pGgD/iNT8pXiGSQeT9i31X+ETNuZlAeklbIAX0yn8puTeibERwJlGALtC6mVw4DEzoJeglTaO5g5NxWnskWyFm7E/fKXZln6nYhGOh4a59zxrBDWIRJ3nC81YYzWIaCxmtU7Gh5kXQp10V15TILzOi6C1sGwMGVn72JkDSoRDW6Z7mafwViHHGZMi/8zQ/WdjtWjUfJeS+Jp88pRcv++vObo41rowKY1wqn9PzGSv+lJGl53yJ0bZo3jIR1o9u6WhG5Uord2CKN21ZIbyY7N8wLA26AjHJp/BfzIV266QmUf7zn1IlIuWY4Sznat1ZwYJwe/v43jLaehuMn50/mx2WhFydThttfOEN74hMxtdgL0tLGv0XswChI+Zkp7F/2MRNzM4vhtMcS6+zf+kjZG2XRgUxYyoiEQffdNW2hD9Ze0GdyLeIRtcJAhmvbCJEqpv3Ga8/HDGtu7UjOvjcH+WsO0rFUdBuNL5Z0E8BE54pOj8kSot2hPWyiTCxC5/PKWQi5ApWCP640TICi3Qip5LAnaad10YWKRAXW6Gc+1HBEB7ZonzmYCIsBz4hlvUM4FS+eXV1tnemJia37wyVW7AgzSbu01I2+IJxsNEHH0KgFJVoghPv0xgCxV/jC96hPpaLlZIys2GlCMua5aHPUcGhl1dSsx18ecn+mEc7bIQd66rHA80ASxwtNEM3d0j5XKuueIfHGrkgmM96iMpyuYwHcFB2ItFUtIWqmpdIpiNkk52r5ffvF78FO6Xopn4E5QkT5vXhFqg0gsfc0MyrtliLaeHOiz2GKO0CKXqysCyqUzX6Z7LUBRCefjU8p2wAyV104KLTtgr4D8MpJuEsrQGbq/VRf7xGkloAF1yLVc1+icId/IsgFl5hMvVoypYpHdkfyGVdWTqyYWlfCY6Smu0leaGFUepD7Lq92GSRykxTl5EIRosDjJjj1LAAg37q8s1wdhEtvtWOuGWB3WL/R1Bo+Vh0nV3tQmMcCArI9Bs2ifonHBmm70Xb1XpuZQIDb0eY+Igw57mm5bDtHEiOl21XtVNLHq+ILlNZN2M4ZW3tQgsznJqq1PahAFStx2ngUJrKoO7Tmb+RCOu6h/PWKLf0lnMW/4HCBlfNhf0OUWBjb0GXq3rRSAxaUqhLMLqWC/XIlNWVYpLLGi/RfZyN9L4Xt/lzyKOcFBJGZ8uJ63Zj37ssbzAy2klyy1k2rwMVJQosGv27tZxyXq+L3ycI+pbXadcKrh8nAAZrTk1dxpADZ9LPKXWXAkt1MtfBnzjmSjy2r58awv4Jf3ctQl5RRk3OE9V/epKvDWmTmtD0sDuKNVUTT1z+gFkw1Ft8dZtj9Moi477MMVwnthQxkKEfFNRCXaRGebrZkScgn35wsbkkR8X6jMmLIIbfXA/E81TJLlcqSl1p5WY8we4FHJdQzXJiUShgQGPSgvwqjkuPPWXRNVqUgxLYaY0IWAEg/OdNKPLYyD/dMbdqhFXiOXVqFD9XeX4vbcQyebKiPW/JzY6zHiwQEJeubFfOgM+C+eUEhV"}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 3, min_periods 1, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNplx3k01HkAAPC0aUo5Gu1EsSgix/NWmMzs/I7pybBypB3KufMc2a0cT8YqUcYxj9K+pYuIkVzJLlKZ3/c3M9aOI2QdpV5DZr2aso5duYpd77Xf/pj96/M+HJWBzwLwlY1d+zZnFuCyivjeqBnxeSm3LKNmtE6fnKCorhqVOUm6HUoFZmUWEn397If1q97uSmQ33bSWNfwR/nKvgEeu6z+eY+/4PQHV+EkeOUDTIc8umUZFa7Ok0Mu1//D4rwJZ0K916PpOvtoAyj+arPx9wgmBmummR9rbZJDQtoOxTv52BKouR/f6+lmGDBlcSdoxFzH9PyMDTD/UFGsA6L08ZW9g3gxhbta6byR0E2hftN2dl1cngTKL0WTq6TpJWNabIJBsjlXYZWVP/i1FuS0WrrFeO0h1zwk2DC7yZdJz400/bMH9WNCL+krzr+rmcKh9tPi5Sds8iyJcH3FFySfUvbyznlEbIEShjS0XEDfqcwm0dY9SLJ6dRqCi1ExvYnYUYY7oib87XMYacJfztTK12BupZS/1Di3hRni5XiPtCIgZL6R2fRBKT22Ovy42dgf3W4ZawoeTQHC4Hd1yp5g4uPZGdfrTbGC7FL50uO8Aqe5j5h3qN4ZsJOgR2+9XCY9UtykfiWrz6CWgxh2JM1T5jxIoV3csZ34qTDb5ZXDnRt9R0mv4XMWmVd140Z62mm4Av1PiXGJRSVQJursTSp4i0IIC5QlLoQW4M2C1MkuLAaCgRiPzdQb4TBlTL2RQ0LXJiWeTEAoa0tMh6lZQkKA3bV3DWn4y+gMHzpNVe4/bCK8ZOeIfNceZY07UnLvTaHPRmd+OD+Ug2CvH1a/B4Gmc1EZJriuIZu5seHJiCOiyTyoe7XCUqpvEbVoRTR0Fsy5XDPN0cBJ+ZmXOizS6hLzavHjKWbsBLR+1SmFoi9AXBQnLQ7WGWEohMTZjZYjlbpHF18TLSeg6a6ZyJsJfovCrHzMO2A2g3MSf35lZUlDocBaDVHgVIYLUk4MduPsnaZ4JAVK7MVJdy6ljcR5lsUTnu/q4tIUvcGiUlcvw9lMi1jqfZ4UZJg1S6HBimm/g9vefBCYmNyLX2iBQ7xIvh1vZJQR0fqm7vPAYD4NWjQe8jWizRQWDRvYbavVQ9NIb3+tZcZK71Y6MgXm5VP2Or52jGzl9rMrPcxXL/TIJfMi9NM0uF28Mmpz/S2rw1j8Ju2DicGllM4C6SMcxq9R9aNYt26GegHQsaWCrNc+3FKuq2LI9eO4qVqpZvc1tbyYBbS2m9M3Pq4C6xd3tdBp5AD0EPC5EGvej8As80yMVhQ9ZUBqpqsILRASLvW3IVGcXMunzPozoYWIpBZP85XehONTjDLgo6tHCpz2zm8obdyFQldd4++77+ohBkeomx2RCyr3w0dB8t2cDtWtQaFxMiaV3wjgJ1XRofytIi2ClxDCoz+X+qLr89D3B65up7OkkroFVfCAWUmGk6uwKx9W/LeU0/XzvY0xd+V89Oc5zixj3PxUPyt+nGd6SFrnePquzvB/QSXrxCAjDFsqDXrw2kGPw/wKhmyEn"}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 3, min_periods 1, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNpVxXk4VAkAAPAQJtQyWTmnWFdM7tFuzLtSOXI2a0jEsq4dGoyGjZq+tqgQrUK+juGzaKkokTUz740GK0e5Uu06QjSOLpbNtZN6m37//BxfqnvM8T2FnBzA/kyIttA+etsa79n9WMT4myYzkjE8PbNDLt1NBU3galVdc5NCmd+0dhR7SaHhcaI2f1dZYVjcqKiX3gU6zhY/hQ5+vqvNPH8ncYy/5SfDiUnqJmwhSHNlnyuhCnrEywC+VFuLqfVXl4HsWdtIkxgVyI/p8sU+M6cmvV8FCgJItZRGKQOY8ZCFrL7+DpaGMkQQxa6Hy5Oc0TGx8g3TSDOnQCkYvy8lfGXmq0EVYvsz3uvS+ZuZtAc8j9wnV12qRnjK++njvbGpKD4n8LojvT8Fdbb1ey/NtIKumu7RGY+0gNBrXN0tNXUgPm1UJ8u3d4ZvI8+aEqZdxjQDNOHnFpnUXsRdvKD/Fga4dNmA7XQEf8EzivCdAR157OUe4LX8loofLDw0ualoDL7e8+VJ9f/G25ZUodE0xYwg71HYg0XcGbLqs+fuPd53cgqw61eui6QVULucGtkKpxSQPvs//+p5Io+wuR0HCd/KImtIQxvsm0MwiwmNlFYHfT6B4fGI92Iff+kWUy7HsgKYy7c5kHf+FuCgIHOunKQnqFG73znQRkHwsU/vPZC0VUcKEOCHGGh4prdjUJRQI3D1Xar8seoYBjrX1TTy4RoXmY1pGnZCC9kL1qZatQILe8WFXZKnw17oPUvW48/auVLrKzsBXW/gtkB9P4xv4/lxlpnb4INtrvy5zKnlRat4/tJL5+1LYlVwWHR05IdxVbBsaNLON5cIZioX9gvZZsKBvcZlVyS3M0xP52nbwDTHp0E8DSs4rkO0pZGwBIplHIwTKt+DawySIOrpTijCZm2GnuRq2Y+T5wkm0xsr+bRawVGqmjJ2KTt4IHx3EIKfyfk6KEJyyLGz9McuWgK9fHshRe8SbPDp0V6XlYNrK7YfNagA80zJKHHREBLu4lCfv5I8yhbL++pDqg7DKnfQAoF2A3PpXbUVOpSsdJonfgHcW/ApM/xDG/I5qb5ovGrH0vW/yGdJgz/reCJjrRcB/Ie21UtSajxBiZuukfSqC+6jRq0N6rB+U3Zl9QUAwS+ZMTK8K/mahklDd24Ghl9GIG9rPv4ESxCFsm7e6MYmzFkmEMkFwA8k963l1zsBApOhHWSWP8R+QPtnovYMjF/Eua3w4cG8YKPNN41BbdJFP32lvejr+onU38mF2P3wYncgQQ7uPfejo6JRIRZl7URcTpSDyam7cxY2X0GlW6wfEeYdoUiQz03zJyH4Pk5pK7cg+q62r8/zq1hQuWW2NRitOlKePJ0BBezJKjoVkQVR1frvzkYXQxFJpc372L9B+l7wEee5Qsh82rhTmN4NLWeSvniTd4XWgQttYLmPNmcxrw0MiUn1rtgQC8fQs7//8N+iX1cePsEocT5PAp7Hqq4jx5MAoZ/l6CJgCzndbX+/k38d7jveQwp78/mAknUtR+p8YfVFy1jtWNn/jxF5FKXU6QLKt1Jco441YA93fbwZotSyS8NA/MAC1hGZrZjAW6fVXMv6MORcLo6EKIehpR3u+bDkswykqfDNegTfNpuyMXQ4AglXZh5iNUQgkRzz3ATJU5OaiYqFgfA7AdJdSGci6d01GHfVoUqHhjMsZGHDZ53JOf7ysOanBxpPLFgPcjBnMUEcZ5cInxiouRgvOV+ppE7ePhFuGJoPvpcihP4D043tOw=="}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 3, min_periods 1, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNplxW1Qk3UAAHDDobgzBKxJtDGdcoymKcfCYD0v/4fjBsvTqcBNcGAcrwEFd+BqEONOxpgrw3i5QL15bCIEI4RNrdseRA6X0CbF4k0zPOCYBpPibcphfXrq7r/fl1/c00Cxmzx+l/3oUOmPIe8C+KRmZftU585e6p6ZjCcRlen/73XC3182gcHTRvI1B/l5ltdqrVkOhm9vQ8c/6bK5FCScf8M3kdeMwmvTfqKV2N7E4WXJ8ulf599D5yWltCjiHQAfKxDSF6yDOPxkm5c85bY3gFenXfxccrUcgS9TPjmqyn6bpF7sTlhoL+Pj8C0HVNWupT6Mmh4s1zAWaxH4Czun933QuQrkLdUiles0AX8w1/yQPbCGUK93DzmldheAb+B0RXdI1FiK/9jJDd4CgO8PmzablxdRwR9+5o8TmhFHvFVGr6IT8Eyg9zMyTpHSjAOHQzlmC7VPe8Pw5nITCl/ENPk0EgICflhgCEh8i0Cp/SJ23y6MuYfDm+rQ7AHRA0vT4VMsvM6CwgvTc4/s9xaSwKCN1Ia0WtoqbbZi7Tja9/eWYdmxMwC+vn66IFQdQhoc3FfLjE9JVuuOr/PRXRh8qv2+zvZ4K/ogn6duZPIBPD7HD9B8vwmnHt2mDM/LG/eYEacw3vkylswVcHrGCkZJ41TyD5u/zSTgP0syvdI9TyZXpjIbP0q8CuDntr8oiXy9B+vXVdeYq8JweBbX+uG9a/Mo/HqEhede3oPDJ529sbIndCs2oYrufXz0Mkpdqfjkt/sgHg19nlMkai60UA+udBVVuIOB+sX42EVWDAGfzY2aCCrRIdQ08eQlJbunj2Szr2R58dBVvXbWEST2eO2lTX8pJx2ncbqqRow1AL5tVvJn5sB+jBqreXa8SVV0R1jxcLQ8cDuA5zsjc41xvyCpNyu8h6KO4WOGtRnZSw4BL6/rVkjfWLBE9c3iXMX7WCXtULFdUotTd7b4B0lXWz2ODl9SRfw16fEJUvRVFmsEo0645f5O+s1ZAI8Qu0Z3++5FqV3i9TMWuwCv59hLnt3sAvBf1LtkGytpQFRGXtDZ6f+9eKTapDfuRQ39O5xNfmVITrxzhHuuAINPqxNOOjo2YY2Sa8qau6U4vOxcmHTLrQCCOvikfsCHWehxagvz6eBQBvg5ICj8fEExAd+wZNdErm4D8Jdjr5f7bsSQj/ZpZsTnFQDerT/9uzPQiv8LX5PtvQ=="}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 24, min_periods 12, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 24,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNpjYACBH/UMNKJX7N3J79daemio0lJP33Gv/cF4EJ1ubOG4+rP8EJxeoOv30XhewqGhSrcpFfRsbXp4EJ12crvYf/+30SFS6TD+R93f3xcMWTrm1dHTN7mS6UY/eRYesdjCimq031Sr93x2pw6i0+UXy+/veqF8iFxaqn7l3z8764Ysbd7ltVFGUJdi+thf63XVLscPkEtLzHm5wEP+z0FKad6bhSwvBNgPDRQNAGncTUA="}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 24, min_periods 12, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 24,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNpjYACBH/UMNKLv7Pgrs2e51KFlRefTP+5pOvh4ffDB+f01B6uqODbHLC0+qNRV5Wlclnqw7pdCeiav7cF3ghFPG8+ZHlS8Po+j3kf/oInHWdXQp4oHpZ6+4177g/HgrB23BQ1tfh9gXH6Tm6P904FPqh8lmR4uhNN+N67+O7hEFU6n7plxP33z4/0LThjNFeG4AqeTbBecu5pfCqdh6qpEZhQcTXq7/5LuZV+px/X794VL6km4lhOki7MtE1t2N8NpmHhXsmwfo6cChvrIZ/5Zwnbl+1+/bTrCFvsWg07c+bzh5+ttB75J+yauM7uGQVvU8LSIRl+E87fs7rVzF7p9ICv4cO9W3ysHbM7dXxUzSeMgjL6hOH1vla0BnIaph9F3/GyYU+amYdC45HGJy54s+yh0fCKcholvSFtbJOFUhUHD5Pdz23cY/0uA05Hz2pY51r3YD6O1rp5izYl6sB9dHJ0+YrxwMXfgBzj9TVzulE7uBTgdw/O0mifwwv5Xp0wdndfV7iNENxXVij4/t3OfZvWzxOWskzDoTGulzddzr+GkI9hPqStNVdwPo79YTpfs53Pc3yN4qGh10XEM+sen65Yusw7C6WMrbjPuat6Ok+bt/mKxutD9wByhN6m+XZh05QUV0xyuG/tx0TB1yy7Nz5s+U+dgxdnPfUtmtMLpZf2rYvNqyxB0wLE1UnULCdKr2BrXrC7bDafDVcueJ3WegNM55rNLL1Q8wknnSa8qXsqNSUcJ/gvsC94Fp0Pc9Lbx/Fh+UCtLeqNVwuYDF04cD0/uTMRJz1g5pZdp4s79xKpbfSaOvXzSsv2ZXvN/c7+9sw9GH4pa+b1z5XI4ncnJcu/9nAd70cVv2p9vOLRi+T6VzAvRkdVb9656/3KDqvCCvR917eZvDd4Np2HyErc7v/3+fnMfzF4YH0bD1H2z1o22tJ0E14eL/jxlsbp/ydX9MPpD5Hww/eD2bS1kesO6tjhr8Qf7+04p+plbOe2rTfkO5qPTgpvn6YDUN/jPkU0od9gHAACqMv8="}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 24, min_periods 12, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 24,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNq1zX0s1HEcB/CjksxjN6dc5aRz1zxtHqLW98dp7Q6nrRiHRV06hFEcoaLE6CozDz1QHo4Kp2lcD+b3OyrdtMk8rIXNRKKH4dY/15Jaf3x+tq+Zv7p/Xnu/39/P7xiMfz99LuM/yWQWdbbVc7vbP8V+9Lgq1byx6vncbB+iwXNYfUHL5GOm5ps6PYV73IrO6+0GZVrZCMucNsjcm+l11IzaOJykcPNMJMEqjw3GWY06MvXnaPtsXiBZqfojzZyNQrDLJJyllvsGVKrew8ytSkdKGvl72f3nEHjjh8GXrnku8bRkeiCqREeC3+UTTc63FQhyk71u9FC1jpQn/Uk88vwsgh0y7kOLO0YhzFMkbsv4kPZes44W3y/PqLOsBCFIesFaydtTgEx2ZStYi2XIb77fIENcTfcgvF/PzcVGp29NZ5Lg8VgXb97urlV5h6DBsoMVQUFWlxNxvYEDdA9CL5sMT4twDKBSrz1xjvyVQwvvOFlJ7EbxMVqVcIqXEXeQVihNEDtvElK1lXXGnCTpqh2sqJhO5hVzaedK8vKPGbFoDf3S7rKaX5IpTtmuWWIlWk9/L1uz4DprStBas6+G+4jExf8PtDB82yeK0aCUXdu+akf1qFDGKQ+azyGi3/Up+yc2E7Djjml2HI3ZzqJA6CdC2qZ2ShwpXJYot6P7+mHqfJh6WbkQuWrnLcSfDaxPJXHj+PtHbeVKBEKP3y/lLTu5R7Io15wAr6m4Fa8nh85WfSglwSsmporBE6VoVqJ/Nm7NJiDj78AokVzS4zKkwXt9702Gf2EyEphFvw5/9gpBTt9yuKnecoLEvbTk4BxaSyHPuX0JHaJBRNnZ3ZMZOhGQ6zY12wg9CknIeL+Weikn4kFVJwLhDs/I3+Y9x9yB2N8z48fP9fGFDC6Ki9QNHSv+Zvuw3XP5vpXagV7pSQcChH2tezzHlAvHRlQMX/z7+A5eTDmwdVwb7hsfMDfMz0+mM8hRmb4QBIto886MqRxaFwnI5d1XXBXtsfQ9+BfsNMuh"}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 24, min_periods 12, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 24,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNpjYACBH/UMtKL//vmq8fqa/SH2Fbcc4q/YC53Znxt5+aK9l5yc5OO+c/adS/aECZeftA9YtrNOIorZYf1M7fNT5/2zn/zs8YJfHd/sJ6RbPN337I39/PgTLKVnRR3eFJlZ8p0QdlBtW5K7/JCgw9LnqtqeuUfhfHRxGH3Cdqr19/2H4DS6PIxunrhNarbUCYfCYzcmRkuTT4vaVZ7X3s7suKtKNJ1JV8MRxkenT4R92p7Uw+z4NdBp9uGdr+H0Fs/417uQaEvOhuL2Je/gdGm8yb8NVQj+702nX8See+cYp17A9u7zVwy6T/ixis26b0TTVzyPl3O1cTnBzCVERwteD/6r/RYnfUt9UoqQxVUMWsBYYUeB8zGHhueKPPWcR3DSt2YrJ/SePwjna8WkY6Vh5sHoo5+9tCvDGR1x0cZbG8W0rjERpM/naHfOlDHBSR/8xHah3D8BQ3zyk/K83NQcOE3InBQvxc+NykaOF/e+6Zvx66rDlsKQN0c7L+OkzaKOPdJj1sBJu55eGnv9mIQjIRqX/hzTp9wZjuoODFOe+x9VloTTroITZ3MWRTlE8V6yXrJO1JFYel2qWdjlJ5IE6Z9nrBYrl7U73rzO7Pknu91x/nmhRQprmDFo/QlC96O2MTs6PFhluKeRzfFIyZGY772YtFD1I41cNXYM+sg/JvVW3WsOMBqXOlzqC38cMOQSKHJUkzp27tTyYjidsoLzTPWeSAyaQf7PQpubMRg0LvW4aHT7uq7GVO30W+34pPGaXPrHVY6LdWYJXWBYDacNZYx4knj4nNDpc8Lnfqz9xOu0w+3EGr0bAhg011qXP1uRaLG1+81Of+GF0wBd0bSt"}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 24, min_periods 12, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 24,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNpjYACBH/UMNKLl7xhU71LVc6Q1/SaimsXSSWvQ0H3Cj1Vs1n1zrFrW4dX+LsZpqNKFMls5ZjpZDzn64Ce2C+X+CY7Uorc8iNrJPCPVaajSnT9vXJ8o6zxk6etrvz8p/6U0ZOipSudKX23b4EgrurxZM5Ztu5ATjJYLXnKUQ6YAJ31GSMqwK7eE6jQAp5rPcA=="}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 5, min_periods 5, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 5,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNpjYACBH/UMOGiPlxIBP/YFHmIgoA5GC58uc9q6wOoQjF6xdye/X2spQfqVTcTf+NMbD8BoqafvuNf+YDxIiFbkb07T127drznBm32WpiIG7b7tdINg52cMmlj/4KIbWziu/iw/dBBGL9D1+2g8L+EQIfqG4vS9VbYGB2H0ptfvVL17puGk25QKerY2PcRJU+oPdPqOnw1zyty0AzDaye1i//3fRocI0R77nkg8+C4Ap8P4H3V/f18Ap4m1/4jxwsXcgR/2uydl+uiwuu/TrH6WuJx1Epymtn9htJhH/ZYDPa77Mq2VNl/PvbbvybPwiMUWVocI0aU/eHY0m2QeRKe/WE6X7OdzJDqd7XS9cc1yps1BQjTDXoWEa4fF9sPoxJwZy+3Vph5Ep/2mWr3nszuFQZdfLL+/64XyIUL05rKXDxnvsWPQUvUr//7ZWUeQXuuQM/FtHhNO2rzLa6OMoC5BeoVoz72/lw8dgNGH+Tovx07Ysx+dJjac81wWuC+fuG3/sb/W66pdjh8gRIvtf7nScerivTA6/mfoR45pB3DSybzcIb8Fph/ARRPrTok5Lxd4yP856F412eRAxmScNO/NQpYXAuyHCNH6j/OfNERdOoCLJtZd93Yu+d0gufUgjAYAKtekHg=="}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 5, min_periods 5, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 5,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNpjYACBH/UMOOhlRefTP+5pOshAQB2M3vwk5aFxS9L+ul8K6Zm8tgcJ0a9sIv7Gn954wJvPXNg0kHcfjIaJK/I3p+lrt+7HRWtO8Gafpam434N/FtsXq0N2uOi0CIU/q+cx7oPRxPoHF32JYecitpt1+2F0YwvH1Z/lhw5i0E+3Vgo6BtveUJy+t8rWAM5n72RLnf64fC9MHEbDxLfs7rVzF7p9YNPrd6rePdMOwvjoNKX+QKd1fqX8Crnoth9G3/GzYU6Zm3YARseccQo+ciBpv8e+JxIPvgscgtEwcdmTZR+Fjk88ABOH8Ym13z0p00eH1X3f1KmPc9U7VeH02isa/76I5e+jtn9hND/TqZMe8fttxTzqtxzocd2Xaa20+XrutX38Tnn3zkibHITRpT94djSbZMJpmPgXy+mS/XyO+2F0RdjWf4vfRxHtXhYt68cfU8MPoNP3gjc8ko1Q28ewVyHh2mGx/TB+S33e1ZOOnnYwcTGfkoiDuo/gdGLOjOX2alMPwmiYuN9Uq/d8dqcOwmiWgFuzW+U3H9xc9vIh4z32QzD6ZllDYLTU74O4aP/5fkZLO+bvRadbrsroc6wRsIfR9hNeBc5qLzywfpWJ1ZXvxw/C6LUOORPf5jEdQhdfIdpz7+/lQwdgdNWUTfWxIm/3HubrvBw7Yc9+3di9IQtXbN+HThMbzofnsV/8/v3lvjyXBe7LJ27bD6Nh4jD6R5JC5LLZu2zRabH9L1c6Tl28F522dRK/psCnbBf/M/Qjx7QDe98F/E7Ye87a4YNPx9YlW5Tt1h7mfzFLoMaW6HxQNdnkQMbkg4X589X9S57uR6dZjU68bmlItUWna/OthG4fD7f/UBEmoVEU7aD/OP9JQ9SlAzA+jD6xSaky+bHlPhhNrLvmuC6v4/vrvO9eIofH8R+cdgAViIJb"}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 5, min_periods 5, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 5,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNpjYACBH/UMOOg37C9nyCwyPcBAQB2MZpx8PO2KGN9+QvQrm4i/8ac3HvDmMxc2DeTdN23N/6Ty59G25VFVjy+9MbWDicNomDiM1pzgzT5LU3H/Ud8C03DdvfYw+uq/CulvqR/s0GkP/llsX6wO2XXGT6yMWFBnS6x/cNFhu1VdC/yk9+OiG59urRR0DLblkqvqFvsw2RbG18/cc1v+6Hc4zd7Jljr9cfleGI0uvmV3r5270O0D05Q2WK2J6LQ/rPl4z54vH+ys7wvsyQpZRLE/0Glfprmrmm907IPROr9SfoVcdNuPTseccQo+ciAJTm+dYpd+1Ov8Xhhf9mTZR6HjEw/AxIm133HtfLP5qiv2otNTpz7OVe9U3Udt/8Lo7XNqjuVc67aD0WIe9VsO9Ljuy7RW2nw99xqc5nfKu3dG2uQgjP5iOV2yn89xf0XY1n+L30ftg9Ef/33z2y8zwY5Y+3sEDxWtLjq+H0bfC97wSDZCbZ+sxnHvY0vf2MH4N9ut9t/zm2MHo1vq866edPS0Y9irkHDtsNh+9fcZhV6LCvaK+ZREHNR9tB9Gw8RhdLqG5U2p0sW2MJol4NbsVvnNB2+WNQRGS/0+COPDaP/5fkZLO+bvhdH75OXnpjFp231bMv/pFakAu5arMvocawTsVz6NeJ16VAdOw8TtJ7wKnNVeeABGr19lYnXl+/GDMP4K0Z57fy8fOmDywixzi8dFW3S6asqm+liRt3tx0cSG80LWVeLuxm17D89jv/j9+8t9MHre2RPmYvvd7HHRtk7i1xT4lO1+JClELpu9yxZGw8TfBfxO2HvO2gFGe9Xs61t8jssRRn/w6di6ZIsy0emhMH++un/J0/3xU9xvXVnDYM9qdOJ1S0OqLYyuzbcSun083B6d/lARJqFRFO0Qt0zm5anTKY7ofPHaavOm8xcc0Gli3WW+33ze/X0JDjAaALNQdmI="}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 5, min_periods 5, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 5,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNpjYACBH/UMOOjNvzaJLRZTcmQgoA5Gb7/+2/1h3zl7dHrGvG9mwqIme/2vZH2feXaqHTp941fGnv2aXA4wWp9p7nxkmu3yoa7NTfKON/vvMKxGoh1ebDkRewOJ1rPhnyJ4wMHw6875lum/4TRz9OKjuQK/4DSx/sFFz/MonhWyScPhH2OhrVz3VnsYHWxT+jb6cYet65Oy+Grz147Mc9QOmDQEOuGia/8GHnsVHeh0+qLwp4vVjxwjf2Gn33HPFWZRf+d49L+v0emGh46u1yE0pf5Ap5/lTq0IObXSTlDw8jyNaAMnQrTmJjWBkO27HGD0lMVodIURmCbW/oPH8o71Twp2xEVT278wOqTh2Tw5v7MOMPrnXrarm33POugzQ+ibDgsE572MdMJF7wvyU85/FemUULI2cMXMyY5P3p8G08Ta31zd3rRhoZzDqsuBx7boP7TTOfQzP65H1GHnom2LEvHQJTsuq9z6+ttOenP60Y8+E+G08WHHfe1+dnZVky/clZwq5Gg+t3yr9wczJ1y0/Y+5czyA9DxJrWNXZ8w7+FKTOTPHRsHunejKzmtsbhh0/UUDHUXxMIdnQZ73jXhaHHHRTnvZOAyBtJRfXvKNGSr2pu+f+NbfZnB0Ciw+8fc6g+PkZ9vAfBhtUPBX1f0Og6Oacm+l5jExJ1y0lrkmmL4qn1UcZ95OdPpyOyN07FrmRQfl7XFyQVoXHFa833U4Eol+GWbAwiWW7YhOy7yPZwDRZ1bEgulpaem5dusNHDLUmbk28y1xnLRPIOhnCW7aYbeKwq8m4tOvjkXTgmPnE+0jdCzMvy0vcFgq1B77AUgnyf7c8AlICynuv21VyuYEow2alGbvmpCMQU+PElt6PyTZ6e2klpywzUVOpreufapqzoDTV3PvnCoC0sS6K+rLkSn73hY5wmgAxpJTpg=="}}
+   }
+  },
+  {
+   "label": "rough float64 of 200 with NaN, window 5, min_periods 5, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 5,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNpjYACBH/UMOGj5OwbVu1T1HBkIqIPRm5mCBAXLb9qj09PW/E8qfx5ta2iykS9Ue5EdOj0//gRL6VlRB1z0m4hqFksnLUdCtKu1O9fb46ccbq1kqoreweqIiybWP7joD5tC3q6uMXFYptve8e7zQXsYzSVX1S32YbJtn/BjFZt13xyrlnV4tb+LcSJE/950+kXsuXeOhOhowevBf7XfwmlK/YFOc6yedoG5bqtdocxWjplO1k6EaAFjhR0FzsccCNHE2n/wE9uFcv8ER1w0tf0Lo69xthpmZ99wwEVveRC1k3lGqhMh+uuD1JmJoQscYTSx9h9e3DFhT5umg6zGce9jS9/Y/Tbeq/3ji6IDITqsbONXRXV2+5vtVvvv+c2xg9Et9XlXTzp62p36uqGw4YecY+fPG9cnyjo7EaLTNSxvSpUutt0nLz83jUnb7tuS+U+vSAVg0N9/nV0yOyPJgUVpQ9vlLRMcCdErn0a8Tj2qY+/ecPtanQSPIyH6+trvT8p/KTkRoltYDErORUwmOn1ZGX5uN/54ywEXHbL9x6rYSWWOhOh3Ab8T9p6zdpiqdK701bYNjoTo2qnvyv9+jSc6PWR4vris0ZxrPzNiaeuEQ9UO6HR5s2Ys23YhJxgtF7zkKIdMAU76jJCUYVduCU6aWHfdUel+EtBV7wijAYZ6ZVI="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 1, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 1,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 1, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 1,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 1, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 1,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 1, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 1,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 1, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 1,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 3, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMKDRDA3b6w37SaEr1Y5hHCDQQR5NtbwN2awnpIxQ+cP4B7DSu8MSg0ezjOAAAWjM+yg=="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 3, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMKPQDewYUAOM/2M9AFICpg+uzx67uw3409ThoDHfgcB/RfCLtw6Ufp39xuZtI+R84aELhjst/DAcAwVQ1pQ=="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 3, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMKPQHewjN0ICfj4smVt2H/ajqcdE47WEgzb2E7CFoH7p6dEDIfALqYOGBThPUZ4/dOR/2AwB8xDAG"}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 3, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMKPQH+1kzQeCl/dkzIMDiYGIMAswOMD6E/mOPTsP0wczBRUPMe4ymHgEImYPqPpi9P3G6A8ZHtw+7OG77cOnD5Q9i1c8A80/uh9q3Hz188OvH9B/MPACPF76B"}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 3, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMKPQHe1SawwE7zYCDRtdPLM3QgEoTrY9Md5BqD1wfA5H+YCBRPcw9+ykLR4Q7AegGNvA="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 3, min_periods 1, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBD/YMENCAn/6wnzSaUv0Y5hECDTTyB7r5aICQPkLhA+cfwE7jCk8MGs0+jgMAE2Y9iw=="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 3, min_periods 1, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBD/ZgiuEClH4ApWEAxn+wn4EoAFP3AId5MPBhP5p6HDSGO3C4j2g+kfbh0o/Tv7jcTaT8Dxw0oXDH5T+GAwB/JTT1"}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 3, min_periods 1, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBD/ZgiuEBlIbxGRrw83HRxKr7sB9VPS4apz0MpLmXkD0E7UNXjw4ImU9AHSw80GmC+uyxO+fDfgBXtS9m"}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 3, min_periods 1, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBD/Znz4DAG3sGKH/WTBB4CRVncTAxBgFmBxgfQv+xR6dh+mDm4KIh5j1GU48AhMxBdR/M3p843QHjo9uHXRy3fbj04fIHsepngPkn90Pt248ePvj1Y/oPZh4ARwvCtg=="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 3, min_periods 1, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBD/YMeGkOB+w0Aw6akHm4aIYGVJpofWS6g1R74PoYiPQHA4nqYe7ZT1k4ItwJAOAXNmA="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 24, min_periods 12, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 24,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMNKE/7B+lSaEZDlCX5jgAAAMfWGA="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 24, min_periods 12, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 24,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMNKHhoIEBK7iwH7v8g/345YcrgPn3AwH6Ag4a0xwAU3ImkQ=="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 24, min_periods 12, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 24,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMNKE/2JNGP4DSDA2ofHR5dD6p9MgBAE6+JUw="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 24, min_periods 12, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 24,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMVKYz0kDgn/2FMyDwx97CGAR+28+YCQI/7aHq7CHqvkHVfbE3AKv7bL8ArO4jVN0HnLQB1FxcNCH9w50GAFf+Z0U="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 24, min_periods 12, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 24,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMNKE5HAYHzTDI6Q/2tKIBOpIoGg=="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 5, min_periods 5, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 5,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMeGmGBgj1Yf/gojFAA3E0te2lmn8OEEfD1aP7D809HAcApotMsA=="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 5, min_periods 5, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 5,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMeGmGBvz0h/2oNCH1uPThojH0EwIN5NE47SVkPgN+PiF/EBsOcHMYiPUPAPVNMPw="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 5, min_periods 5, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 5,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMeOkP9hCaoQGVTy0aZi5BmoE4cwjxiaVxuhMdNODgE/AHTnv3Y6cJmo/hLgAfbS24"}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 5, min_periods 5, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 5,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMOOhZM0GA0QGdPnsGBFjgNET8pz06DTHnA0HaxBgEHmPQhPThspeQO9DNJ9Y+Yt2Nah4DAyF1xKon1V0AokmHKg=="}}
+   }
+  },
+  {
+   "label": "ties and zeros of both signs, window 5, min_periods 5, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 60,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "window": 5,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 60,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpjYACBH/UMeGkOB+JoBhz0B3va0gwOxNG0dgdO9zGQqL6BWvYDAJRJOkw="}}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 1, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 1,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 1, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 1,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 1, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 1,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 1, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 1,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 1, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 1,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 3, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 3, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 3, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 3, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 3, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 3, min_periods 1, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 3, min_periods 1, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+D8AAAAAAAACQAAAAAAAAAJAAAAAAAAABkAAAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 3, min_periods 1, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAEAAAAAAAAAEQAAAAAAAAARAAAAAAAAADEAAAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 3, min_periods 1, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/ZmZmZmZmBkAzMzMzMzMHQDMzMzMzMwdAzczMzMzMEkAAAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 3, min_periods 1, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAACEAAAAAAAAAIQAAAAAAAAAhAAAAAAAAAFEAAAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 24, min_periods 12, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 24,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 24, min_periods 12, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 24,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 24, min_periods 12, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 24,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 24, min_periods 12, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 24,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 24, min_periods 12, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 24,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 5, min_periods 5, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 5,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 5, min_periods 5, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 5,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 5, min_periods 5, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 5,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 5, min_periods 5, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 5,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "NaN at both ends and inside, window 5, min_periods 5, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 5,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "all NaN, window 1, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 1,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 1, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 1,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 1, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 1,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 1, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 1,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 1, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 1,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 3, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 3, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 3, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 3, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 3, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 3, min_periods 1, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 3, min_periods 1, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 3, min_periods 1, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 3, min_periods 1, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 3, min_periods 1, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 24, min_periods 12, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 24,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 24, min_periods 12, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 24,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 24, min_periods 12, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 24,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 24, min_periods 12, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 24,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 24, min_periods 12, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 24,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 5, min_periods 5, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 5,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 5, min_periods 5, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 5,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 5, min_periods 5, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 5,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 5, min_periods 5, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 5,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "all NaN, window 5, min_periods 5, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "window": 5,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "empty, window 1, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 1,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 1, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 1,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 1, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 1,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 1, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 1,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 1, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 1,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 3, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 3, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 3, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 3, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 3, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 3, min_periods 1, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 3, min_periods 1, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 3, min_periods 1, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 3, min_periods 1, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 3, min_periods 1, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 24, min_periods 12, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 24,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 24, min_periods 12, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 24,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 24, min_periods 12, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 24,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 24, min_periods 12, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 24,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 24, min_periods 12, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 24,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 5, min_periods 5, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 5,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 5, min_periods 5, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 5,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 5, min_periods 5, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 5,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 5, min_periods 5, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 5,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, window 5, min_periods 5, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "window": 5,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "one value, window 1, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 1,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+   }
+  },
+  {
+   "label": "one value, window 1, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 1,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+   }
+  },
+  {
+   "label": "one value, window 1, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 1,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+   }
+  },
+  {
+   "label": "one value, window 1, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 1,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+   }
+  },
+  {
+   "label": "one value, window 1, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 1,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+   }
+  },
+  {
+   "label": "one value, window 3, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 3, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 3, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 3, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 3, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 3, min_periods 1, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+   }
+  },
+  {
+   "label": "one value, window 3, min_periods 1, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+   }
+  },
+  {
+   "label": "one value, window 3, min_periods 1, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+   }
+  },
+  {
+   "label": "one value, window 3, min_periods 1, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+   }
+  },
+  {
+   "label": "one value, window 3, min_periods 1, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+   }
+  },
+  {
+   "label": "one value, window 24, min_periods 12, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 24,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 24, min_periods 12, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 24,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 24, min_periods 12, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 24,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 24, min_periods 12, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 24,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 24, min_periods 12, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 24,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 5, min_periods 5, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 5,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 5, min_periods 5, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 5,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 5, min_periods 5, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 5,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 5, min_periods 5, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 5,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "one value, window 5, min_periods 5, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "window": 5,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "infinities, window 1, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 1,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s7"}
+   }
+  },
+  {
+   "label": "infinities, window 1, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 1,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s7"}
+   }
+  },
+  {
+   "label": "infinities, window 1, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 1,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s7"}
+   }
+  },
+  {
+   "label": "infinities, window 1, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 1,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s7"}
+   }
+  },
+  {
+   "label": "infinities, window 1, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 1,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s7"}
+   }
+  },
+  {
+   "label": "infinities, window 3, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 3, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 3, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 3, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 3, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 3, min_periods 1, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAQAAAAAAAAABA"}}
+   }
+  },
+  {
+   "label": "infinities, window 3, min_periods 1, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAA9D8AAAAAAAAAQAAAAAAAAABA"}}
+   }
+  },
+  {
+   "label": "infinities, window 3, min_periods 1, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+D8AAAAAAAAAQAAAAAAAAABA"}}
+   }
+  },
+  {
+   "label": "infinities, window 3, min_periods 1, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/ZmZmZmZm/j8AAAAAAAAAQAAAAAAAAABA"}}
+   }
+  },
+  {
+   "label": "infinities, window 3, min_periods 1, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABA"}}
+   }
+  },
+  {
+   "label": "infinities, window 24, min_periods 12, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 24,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 24, min_periods 12, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 24,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 24, min_periods 12, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 24,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 24, min_periods 12, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 24,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 24, min_periods 12, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 24,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 5, min_periods 5, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 5,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 5, min_periods 5, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 5,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 5, min_periods 5, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 5,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 5, min_periods 5, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 5,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "infinities, window 5, min_periods 5, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "window": 5,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "int64, window 1, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 1,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "int64, window 1, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 1,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "int64, window 1, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 1,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "int64, window 1, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 1,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "int64, window 1, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 1,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "int64, window 3, min_periods None, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAQA=="}}
+   }
+  },
+  {
+   "label": "int64, window 3, min_periods None, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPg/AAAAAAAA+D8AAAAAAAAIQA=="}}
+   }
+  },
+  {
+   "label": "int64, window 3, min_periods None, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAABAAAAAAAAAAEAAAAAAAAAQQA=="}}
+   }
+  },
+  {
+   "label": "int64, window 3, min_periods None, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAD4f2ZmZmZmZgZAmpmZmZmZEUAzMzMzMzMTQA=="}}
+   }
+  },
+  {
+   "label": "int64, window 3, min_periods None, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAAhAAAAAAAAAFEAAAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "int64, window 3, min_periods 1, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 3,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAACEAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAQA=="}}
+   }
+  },
+  {
+   "label": "int64, window 3, min_periods 1, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAACEAAAAAAAAD4PwAAAAAAAPg/AAAAAAAA+D8AAAAAAAAIQA=="}}
+   }
+  },
+  {
+   "label": "int64, window 3, min_periods 1, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 3,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAACEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAQQA=="}}
+   }
+  },
+  {
+   "label": "int64, window 3, min_periods 1, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 3,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAACEBmZmZmZmYGQGZmZmZmZgZAmpmZmZmZEUAzMzMzMzMTQA=="}}
+   }
+  },
+  {
+   "label": "int64, window 3, min_periods 1, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 3,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAACEAAAAAAAAAIQAAAAAAAAAhAAAAAAAAAFEAAAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "int64, window 24, min_periods 12, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 24,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s11"}
+   }
+  },
+  {
+   "label": "int64, window 24, min_periods 12, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 24,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s11"}
+   }
+  },
+  {
+   "label": "int64, window 24, min_periods 12, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 24,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s11"}
+   }
+  },
+  {
+   "label": "int64, window 24, min_periods 12, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 24,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s11"}
+   }
+  },
+  {
+   "label": "int64, window 24, min_periods 12, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 24,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s11"}
+   }
+  },
+  {
+   "label": "int64, window 5, min_periods 5, q=0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 5,
+    "q": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAADwPw=="}}
+   }
+  },
+  {
+   "label": "int64, window 5, min_periods 5, q=0.25",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 5,
+    "q": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAAAQA=="}}
+   }
+  },
+  {
+   "label": "int64, window 5, min_periods 5, q=0.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 5,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAAIQA=="}}
+   }
+  },
+  {
+   "label": "int64, window 5, min_periods 5, q=0.9",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 5,
+    "q": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H9mZmZmZmYSQA=="}}
+   }
+  },
+  {
+   "label": "int64, window 5, min_periods 5, q=1.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "window": 5,
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "min_periods": 5
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "random q",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "window": 24,
+    "q": {"$f64": "3fd5426f293c4130", "repr": "0.33217982317821093"},
+    "min_periods": 6
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s0"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [200], "zlib": "eNqNzHtMU2cYBvCaiaskQ6cWJSCS0Sw4a5mgTA9tKd5rqWVOorA2cpEKjijDtawFSjscVBwosE5tkUCppJs6QREl5ZzvO1MWRkC5ONi8bC3XDZlDIB2DDleTnZPlNE38/vnlfZ73e2m0l28mn/aK5jriJs4fTcdpBwyaatiGZ9tVaYcFSjytpE344ko6rnEe7b09sgqPjzzZubIxHFfJi7sSxRm4bWjQq0a5FXfw/sx/0BmOFz5sYJlTmbjt9TFeyY4BePGbYo7xuAV+mpWkYx64AG1NGyq/lKIwSj23wllqgS1+27aM6F35LeV207FEmLWptuPx5Hr46FjwRPRyDSB8wy464RQkuBlmXWDOlIkAX667WT3HACHPA7ZZexaCzT0/BNxxGXCuRBGWEgBsrfHW2LbNgHaOsaanqh2jauv/Wu1Q+gOqEwppuXj/RlKy9yp/5s1udf/3X97FTGbTqsIAVRp79tu+URMICivPbKk/Aqnyn9RZmlVyslebKvLqTsnI//wTM95BzpMwMTg1/E2XsPLDs1PCO1AiWVv60ilDMQMBcoyqZGlNH7rjXUD40DdSDAJjITELBHsReHM/WFbwmn+XKydmak7tJ+d+X0VLkoLQMcVfH6hHSMfb0z+aT+gHmpUS9V69kZS3PvUWjbGbFP4TiYq+inLLqY5My5vy0D2kb/vNl6ZxT2OEOn1jdUT4EezgCkvD2qJoUl9JxrKpMzvdJPY/mR/1uVgmJS19NP63AaRgIo7FEfmz1qM87SxrtSEdm5p7R4CMxmEJoFeZvwZiIZqyy5/dDQFUg2oP+2Y3TGKECqHwWaf/fWzaMRNjCl0KqHbUh8qSJFtAwXCZnzQKukn0nnxLts7qRCD4RZ6yKbf1MWB/H7FPw4mFhIlbs4avekWT7pntvfSdnokjCucXwv/pcxazX2e1A0L16roFFR+r8YVG7cYql0bzk7hDOjNp8NPumj/yUI8mHGxgby8yuvnAeu84X3sFEtIXi5S7+PGQXpvcob17A9h3W36yHqrHCFvKp4P6ONcAYUZ2yrof7QPYi/HAgl3ca8CTxB5xh144W/u+Zgil9zFBs2wYbcqKX9w900yKX5b4DX5e5THPiVlyu5KhQCPuPw1GxCqurQJpl54pQgmJnnpnSe5pa93z86jPr+9dHdppQJ1mPQdhZHJ1i7r7B7pMXGJ+VU+xAlW9YjqPmsPC31gxzkGUMMe7EeAIglG15yTXcMY2YPcCY721iya4/wKIcDDf"}}
+   }
+  },
+  {
+   "label": "min_periods above the window",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 2,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": 3
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "min_periods 3 must be <= window 2"
+   }
+  },
+  {
+   "label": "q above 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 2,
+    "q": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "min_periods": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "quantile value 1.5 not in [0, 1]"
+   }
+  },
+  {
+   "label": "q below 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 2,
+    "q": {"$f64": "bfe0000000000000", "repr": "-0.5"},
+    "min_periods": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "quantile value -0.5 not in [0, 1]"
+   }
+  },
+  {
+   "label": "window 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "window": 0,
+    "q": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "min_periods": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  }
+ ]
+}

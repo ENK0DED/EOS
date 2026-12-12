@@ -4,49 +4,13 @@
 mod common;
 
 use common::{
-    index, index_of_list, is_index, is_series, scalar, scalar_value, series, series_value,
+    flag, index, index_of_list, is_index, is_series, of_scalar, of_series, optional, replay,
+    scalar, scalar_value, series, series_value,
 };
 use eos_pandas::missing::InterpolateMethod;
 use eos_pandas::series::{BinaryOp, FillMethod, Keep, Located, Operand, WhereOther, infer_column};
-use eos_pandas::{Column, Dtype, Error as PandasError, Scalar, Series, nanops};
-use eos_parity::{Array, Call, Case, Error, Report, Value};
-
-/// The outcome of one replayed call.
-type Outcome = Result<Value, PandasError>;
-
-/// Replays every call of a case with `run` and compares the outcome.
-fn replay(name: &str, run: impl Fn(&Call) -> Result<Outcome, Error>) -> Result<(), Error> {
-    let mut report = Report::new();
-    for call in &Case::load(name)?.calls {
-        let outcome = run(call)?;
-        report.add(call.compare_outcome(outcome));
-    }
-    report.finish();
-    Ok(())
-}
-
-/// Returns a bool argument.
-fn flag(call: &Call, name: &str) -> Result<bool, Error> {
-    call.arg(name)?.as_bool()
-}
-
-/// Returns an optional scalar argument (`None` for Python `None`).
-fn optional(call: &Call, name: &str) -> Result<Option<Scalar>, Error> {
-    Ok(match scalar(call.arg(name)?)? {
-        Scalar::None => None,
-        other => Some(other),
-    })
-}
-
-/// Returns a scalar result as a case value.
-fn of_scalar(result: Result<Scalar, PandasError>) -> Outcome {
-    result.map(|s| scalar_value(&s))
-}
-
-/// Returns a Series result as a case value.
-fn of_series(result: Result<Series, PandasError>) -> Outcome {
-    result.map(|s| series_value(&s))
-}
+use eos_pandas::{Column, Dtype, Scalar, Series, nanops};
+use eos_parity::{Array, Call, Error, Value};
 
 /// The keep argument of `duplicated`.
 fn keep(call: &Call) -> Result<Keep, Error> {

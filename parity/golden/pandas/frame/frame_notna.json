@@ -1,0 +1,781 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandas/frame/frame_notna",
+ "function": "parity.targets.pandasframe:frame_notna",
+ "description": "DataFrame.notna() is a bool frame with the labels of the frame.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AADTT88moRgAKAHcoCehGABQL2hyKKEYAHhd9EMpoRg="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAD4fw=="}}
+ },
+ "calls": [
+  {
+   "label": "rough 40 x 12, NaN rows and cells",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 40,
+      "step": 1
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 12,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpz6ysOedZwziHkreSiO3Om77uy84VngHP5QZlfNzQS51TtX7Tc58Fb52u2DGDwo36yrNz+noDTjpHTThhX+vI6av/YkviT/chemPzx9wkv1ui62JkK1s+KNTN0hIlbfrxkPPmCqr2zxjMeyWf79s2fNl8x3vjUgTvvXDd/V7x28FjB8vR9gvEOMPVPtCe/uc0lANeffWCh3Q3/Dbae1QZmm45+2fvo/GmpXTLajt99UtzkdB4e3OrEdSetLsxRY4tQrHxb+L4vn9rPzXueeiDRUODTB4WH+zeH8Wptc3i27+Tv/2vUfzy3DRc6fWnNm4CD6zILNr7OL953vnaKimmWtNOPVLGtTaW37Ziiv37xmnTY4VXopliR3h12HNV5xjc3Mx6y/TfDmFtUc7/lKqb82ZdNnQDXy5UJ"}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "We9cBWqIIkFYGxOpEVASvgKfaK5MMWxBWSQPHjOvQUD7OmlHezcWwAAAAAAAAPh/h1n4Gmwvt8A08tpz/AquwRwEpn51/Oc/ayKsi5NtkEAnUboiiNpAPtfVS+U8g1ZCkUwnpxA2Gb8F9ry8h0h/v2EOVXcPwGG/mw0s53z4BkLI0e41RUDGQAAAAAAAAPh/n6Th3NEVNMAA28O2hLCtwH1nOjzzXSBAj4e//4jCyr5SZo4VKQKhwXVe7j9yZ6G9JaNbNHUQ6z9bojNyJraTQTqUSzF+7pfBJmy9ovIvdELq0eXe3Qvjv1Hr4OguAes+pLmKQlMCC8DVji5GThJQPjg2iby2OXNCP6aAbvUuPb+YfYXpUhcLwoD7d3A+mh5BdXZMpARKWr8NTUTQDmVJQa6YC4uJQPdBJJOgP/WuNT4="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "7yppOK66Bz4vhHS5egl4Pg9aL1MDqBVCpujBD06jvj0AAAAAAAD4fwAAAAAAAPh/W82xpn8LncDDe/1KztNXPVKYouuQIq2/nXIxsoa+nz3jFzJnIyFNPtJAeyikFpvBvFASiCWImEBlxCg5VWvLPsG95KLSLFnCZ9mk6CK20sD211KkENqhvgAAAAAAAPh/t9DGRmhk98CKLJ8SS4NaQlJGDXNIuMLAAYZi+E7/MsJ1BlnIxBtuvnCWk9j8qm1ChmbmdKvxZ8HOEEXCQ1PzP89rpwWqii9B5vTCvT/BREDyoa54kR0twiOzSDTJainAaI/Srg50hMKzmFkNuBJMvjQIFfPxBec+mEGuqgFucr3JNABjOxF1vdmGo1uPaTG/0afSOcJpUr7U/KSgmM/zQcNbjJfoeY6+6MseyMwWKMA="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "nQVxy7+63MCcWwRhlGWbQdnguLM7c+k9JbkgHxSmdz7aAKVdtXoswAAAAAAAAPh/lICtn7h8Kb45JftC2afCwNiI4ueIEP/BjiqvExf3QMHQS2vy5GCdQMiXlYO+deHArair3dCMez1mxu17vFwtwViiRAw9wTDCIUzej8aanMEpRi0O+w0GwmrUcZ4Gsqu+BBy9NmhIYcACc4NIaTAuwLwkYO2l5a09l84Bg0G0d77QtqUiKmbSvf9+WH/v1f1Bok/98s8Al0Ht7v4xy1OGv/nkA6ensQw+HeGBg+0YTr110OPagczwwcMUE63e3HE+twnbgucjasIAAAAAAAD4f/I2LkenSLa/Zx2eSVLCNEKPYwYTVJXBQVEaBHTxS2zBAAAAAAAA+H8x5QBzlKZAvmo2MB75GMBA1lz7AU05Yj0="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "Kfw3KlafEj4n0pB84PVKvYzrJ0LeTVk/XmFasNbjGEEvryErDwrwPwAAAAAAAPh/tN/PFFGJWz9E0lqPB+6MQICXT0FrQWxChmYkLlzcIz921xEKnpgYPsIydMEbIw8+gqD3K5neKT8VzNbRqdRKPoI2yOgwt9ZBrfHWALL0VL4/CPgZM4KsPlLo21TmbAa/mLZwOguAjr4QLxqDNumNPQAAAAAAAPh/njIEKztsI8Dqa2/Nx4raPwAAAAAAAPh/PjGo80C0HEAwVA0d/oMAPrlRYW9NliVBZMeDxlhixb/KrUgk3pH/v4XJvICOBH69x+ZTHwfLUL9+vCTtBC3KwMvu0S+SOQPCAAAAAAAA+H+4ZY4pCq6QP5NhvqK6GJFBNM6Bn1qtNkH8Fl4qUm6OwcFc6ELBi5tBLlFbZncaTsI="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "S/671PkL2z6WQh6ScNANwul6U6DYP5bAkIw7DL1kgcCAMMqn7igwQAAAAAAAAPh/7LAkqKasLz+ICL8CNCfBwXS6qLXvkILAygVqelmbdD+/ogdV3uDxP2iK61iZxUdAIyxSJ51A2T/RXZVFq6QRP/l0V8ciS1rBSA/AI7WajL7DfUu+upKBPU1+TNLootO98acfD4m+kD+SGQZfKxu7vweNr7R0LstAksBFkyidhUCmbgxaZeZ9vrrpKSg6weC/HlM2dqelBkJllhim8+65wGaiJudd26C9bwoilQzFvr7lkaFEOLl9wGp7X6jX1+O+AAAAAAAA+H/oemhcr5UgvmfoxCaCufxBmcCJCYas98DdDdY/nZUNv5ntYfdV0gm/fJIOTZsXID8cDz4B5VWSvyqtmnVE1xY/oD3/SppkBT4="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "/dGFc2kh88AxnsaKAIHBP4Q7uOeo32I9nXq4C8HUVD+EJss4o2WSQAAAAAAAAPh/bbrpQNRgvr7Fj9tk2jkUPlG+hYFhOkHBA2M64ILe6D7x0fJwCWGxQWNX/uUpeizBTxSk6SkC7T+YfwxszXVxQXRWz/H65BNAMx5ZGvW26j+fetbtMCnMQe02Q4aqKe8+520H5lnfLMGpv2kS5+k7v2+pyFt5zOFBzSlW8vTOosGSxDrbSVUCPoTRDWwH+htB/goRdLrxlMDaBKmxXPcBQAAAAAAAAPh/Dh/Wg/PHDz41AXq4Q3GmwSKd/NsRH1o/YUBJ2iWJGj4CfWWo2haFwRw+em3ehQPBmCC7z9hpTr+zVUqzKzLiwfEnJ4LRQ/RAdAT13rUurr7uVXqpBdlKQMsxprKWv7fB2ZnSmUXiO8E="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNrTNxX747004sCaxub6KuVH9i8WPA0RPil/YGWpTOeH7zsc+KdV75/h+NSBAQx+1Bs9S1HU2pW49797xwQn1YP7r848vG/enFRHmPx3+6bSlS/lHDY8ry0+seaw3derrX9PxDLYscyLNvt9MABujsSrddcNTxnB+TA6cNXlFSb28/bC+PZLd+Xlrt1l921v37Nfvy8dZHko0dO/YKbDkfxfkbueNhyYsCuV3X1msNOXd4cfv2P6cgCm789pmcz2DRW2PzivX+D2UjgQn+PJ6LdSdb/qdxXdPTnLHdUYpjxfXtN7EKY+r2jXDtWSM7adjw1kva8+szf2P69V+q/fPmXa1Px2EcdD2Tk7trL8/ry3w/HuhheNdgfPvBWXket/uA8AwleTMg=="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "5G5TolwVFb+dQgrEB24FPpq5c+e8HHhC7adqa6im9EBp1UBj2ZXoPgAAAAAAAPh/KoQP/K6kUz5Lwdu4NGXCwU0VXqS8F+u+95x4IHRbAkLz0pwM1OhYv0i2Q4vNlmFBDQ5DWCs1b70/JfhEQotoQNFOag6gr6dAoywzPxDOZL44XEzK89npQTsS7/sohdc+AAAAAAAA+H+H1MSn9JaRwUqGq2X8qTs9Yg6TQn3BtcGAGXt0aREhwD71PC2YzmVCpm8zBeXOc0AY7T65Rt5OPpLg6O2IGec9nrzRsbiFID9KrMySFWRvvsp/ITNJRFBACCijPFlpdj4IqJPxHLOEPwIyDL3/T7C+6DUJD/Jhkz9PXvvEgIR6PvOU1dvlW23C8JAvhMiB474LYDoAlbP+QCBA4spDa8S9Dqmd9UFroz0="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "MTejzybWt0C/Vwmbk2bKvey8P4+dmRs/GX5S6pOMc8Ip8hJyDgs8wgAAAAAAAPh/CntTfNLwFcErep9cKW60wIQzTYdaB6a/PXWvTY86ZEJcLZJoUJu6QQMPzAbzgjK/3JTziXtHRD18s7fUZingP0SCqz4G6Dy9mHhu4OZAycF7Mk3kSo7kwHZM9jvk28a9+Ku2YdzlMEED1ooI+pxfwSsxZ9M4C9lB7QEBExQCMD9N7ZD8DFFVv1RU+msfStFAtIxVlKCS9r8id/RtJWArwMhZF79PXbnAKYNuQlcs2L39VRqV4XzSQb0ZfCv1c71Bm3rZMCgS0r3n/hGxKzjwv2UtedEVRNvBCLOMprQ74EAP4mwicGXCveJMHmPkqUk9AAAAAAAA+H8UGEtKJCbJvr6mEQ2BudFBtCc/+Z43wkA="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "GVp1GH/BbUEUUDRevcbXviRZcm+jpjA+azYN93LZgMEiBny1spX9wAAAAAAAAPh/9mUAaSbMjD/uyo3FP0IwvmyC9d7y7WJCUypi0aShxb4KBCPqUPSdQQllq6hjPCpC2VGc9yWD9sBruNRUPVzRwG4WHKGC2C/AbI8C6nQZFr+S8KNT4mjVv4feQkN0oli+7GtTnUt5QEAMu+O+D5YNP9YwuMY8yKE95sXHZXRGDsJWzRN0oM8SPve2NP/69RBA6RUAqc1MVUEDmNbGSzr0v9sJw8z/1Kq+Uf97gS/+YMIewZxf+JEDPnm1Mxk6CEpBAAAAAAAA+H9+L4n4UE7EwH4hiTP2bka+/S6gSaAJhUCUfBu/7HzRQQAAAAAAAPh/BWRUcr+UIL6Otpmf5Ppzv+VmwNmijwPAYJiv17ANFb4="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "WHCZ2/bIvkG3fAWNpzpOwFEq+35geQZAjO++t8G4sL4B4/BkUqTIQQAAAAAAAPh/tEntj7bk4L7Xs+WYeHNKPxcpN8f2Qse/AlGlwcF81r/BJxI2wMBcQIfGLGlmh7TAf96CDr921UEHInSic3tfvYv1PmxR8c1BvP8kVapoOD99qmEhX1fsPlJcihRabTs/lw3ViVMUgD3wSZMbBHt+v2f7ppDNlzE+jCdT0DxxwcDh3NkBa2VtP29sq/7JuGRAAAAAAAAA+H/UGbu/kthkvbdthQ3l8gdB4roD9gBUxz8EzYJfg9LTQUZIE/oaM5tBbTc5LF2oDEHKPTOY8aVmwv+dKmXNR9m9N4KgaXWWscAAAAAAAAD4f8YwaanvBWZASzLgO1t8DEIuMLU6KIH1QQk41AkWyHJAcLEa6qk/870="}}
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 40,
+     "step": 1
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 12,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEAAQEBAAEBAAEBAQEBAAEAAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEAAQEBAQEBAQEBAQEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQAAAQEBAQEBAQEBAQEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQABAQEBAAEBAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEAAQEBAQEBAQEBAQEBAQEAAQEAAQEBAQEBAQEBAAEBAQEBAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAEBAQEBAQEBAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEAAQEBAQEBAQEBAQEBAQEBAQEBAQEAAQEBAQEBAQEBAQEBAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEAAQEBAAEBAQEAAQAAAQABAQEBAQEAAQEBAQEAAQEBAQEBAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEAAQEBAQEBAQEBAQEBAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAEBAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAEBAQEAAQEBAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEAAQEBAQEBAQEBAQEBAQEBAQEBAAEBAQEBAQEBAQABAQEBAQ=="}}
+     }
+    ]
+   }
+  },
+  {
+   "label": "12 columns where the order of the row sum shows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 12,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FD"}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s0"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s0"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s0"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s0"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s0"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s0"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s0"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s0"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s0"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HD"}}
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 12,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     }
+    ]
+   }
+  },
+  {
+   "label": "columns added one by one",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s1"}
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "mwQtPxXqwT/RIAPHiD+nvQnZiJtOLsvBeizt88DQEr4="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "zSkbIoo28L8rjfot9ROPvub+QnXPGuY/1mzw0AYxDMI="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "jgtBhBPU1sFHQa42TTMqPRUGQUwUHXa/OKGtesow5j8="}}
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s1"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQEBAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQEBAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQEBAQ=="}}
+     }
+    ]
+   }
+  },
+  {
+   "label": "NaN at both ends and inside",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["a", "b"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAAD4PwAAAAAAAPh/AAAAAAAAAsA="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAAAAQAAAAAAAAPh/AAAAAAAA+H8="}}
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 4,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAEAAQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAEAAA=="}}
+     }
+    ]
+   }
+  },
+  {
+   "label": "all NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["a", "b"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s2"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s2"}
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     }
+    ]
+   }
+  },
+  {
+   "label": "one column",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["a"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAAhA"}}
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}}
+     }
+    ]
+   }
+  },
+  {
+   "label": "no rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["a", "b"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    ]
+   }
+  },
+  {
+   "label": "zeros of both signs",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["a", "b"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACA"}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAA"}}
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     }
+    ]
+   }
+  },
+  {
+   "label": "infinities",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["a", "b"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8H8AAAAAAADwfwAAAAAAAPA/"}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8P8AAAAAAADwPwAAAAAAAPh/"}}
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEA"}}
+     }
+    ]
+   }
+  },
+  {
+   "label": "str index and labels",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": "k",
+      "dtype": "str",
+      "values": ["p", "q"]
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAAQQA=="}}
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": "k",
+     "dtype": "str",
+     "values": ["p", "q"]
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQE="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}}
+     }
+    ]
+   }
+  }
+ ]
+}

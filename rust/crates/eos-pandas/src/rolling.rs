@@ -15,12 +15,17 @@ use crate::series::Series;
 /// `idx = q * (nobs - 1)` the value there if `idx` is whole, else `vlow + (vhigh - vlow)
 /// * (idx - floor(idx))` (not numpy's `_lerp`).
 ///
+/// `q = 0` and `q = 1` are `roll_min` and `roll_max` instead (`Rolling.quantile`): of
+/// equal values (`0.0` and `-0.0`) the last one in the window is the result, where the
+/// skip list gives the first. An empty Series returns before q is checked. Infinities
+/// count as NaN (`_prep_values`).
+///
 /// # Errors
 ///
 /// `ValueError("window must be an integer 0 or greater")` (a negative window cannot be
 /// passed here), `ValueError("min_periods 3 must be <= window 2")`,
 /// `ValueError("quantile value 1.5 not in [0, 1]")` (text of pandas); [`Error::NotPorted`]
-/// for other dtypes than float64 and int64.
+/// for other dtypes than float64 and int64 and for a NaN `q`.
 pub fn quantile(
     series: &Series,
     window: usize,
@@ -33,12 +38,6 @@ pub fn quantile(
             "min_periods {min_periods} must be <= window {window}"
         )));
     }
-    if !(0.0..=1.0).contains(&q) {
-        return Err(Error::Value(format!(
-            "quantile value {} not in [0, 1]",
-            eos_numeric::pyfmt::float_repr(q)
-        )));
-    }
     let values = match &series.values {
         Column::Float64(_) | Column::Int64(_) => series.values.to_f64().unwrap_or_default(),
         other => {
@@ -48,13 +47,36 @@ pub fn quantile(
             )));
         }
     };
+    // `_prep_values`: infinities are NaN for the kernels.
+    let values: Vec<f64> = values
+        .into_iter()
+        .map(|x| if x.is_infinite() { f64::NAN } else { x })
+        .collect();
     let n = values.len();
+    // `_apply`: an empty Series returns before the kernel checks q.
+    if n == 0 {
+        return Ok(series.with_values(Column::Float64(Vec::new())));
+    }
+    if q == 0.0 || q == 1.0 {
+        // `Rolling.quantile` takes `roll_min` for 0 and `roll_max` for 1.
+        let output = roll_min_max(&values, window, min_periods.max(1), q == 1.0);
+        return Ok(series.with_values(Column::Float64(output)));
+    }
+    if q <= 0.0 || q >= 1.0 {
+        return Err(Error::Value(format!(
+            "quantile value {} not in [0, 1]",
+            eos_numeric::pyfmt::float_repr(q)
+        )));
+    }
+    if q.is_nan() {
+        // `roll_quantile` lets NaN through and casts `NaN * (nobs - 1)` to a C int.
+        return Err(Error::NotPorted("a rolling quantile of NaN".to_owned()));
+    }
     let mut skiplist: Vec<f64> = Vec::new();
     let mut output = Vec::with_capacity(n);
     let minp = min_periods.max(1);
     for i in 0..n {
         let start = (i + 1).saturating_sub(window);
-        let end = i + 1;
         let prev_start = i.saturating_sub(window);
         // The values that enter and leave the window (the bounds are monotonic).
         let val = values[i];
@@ -72,7 +94,6 @@ pub fn quantile(
                 }
             }
         }
-        let _ = end;
         let nobs = skiplist.len();
         output.push(if nobs >= minp {
             if nobs == 1 {
@@ -95,4 +116,68 @@ pub fn quantile(
         });
     }
     Ok(series.with_values(Column::Float64(output)))
+}
+
+/// `_roll_min_max` of `aggregations.pyx` for a fixed window (window `i` is
+/// `i + 1 - window..=i`): a deque of the positions of candidates, from which a new value
+/// removes the candidates it is not greater than (max: not less than), so of equal values
+/// the last one is the extreme; NaN below `minp` values present.
+fn roll_min_max(values: &[f64], window: usize, minp: usize, is_max: bool) -> Vec<f64> {
+    let n = values.len();
+    let mut candidates: std::collections::VecDeque<usize> = std::collections::VecDeque::new();
+    let mut output = Vec::with_capacity(n);
+    // `valid_start` reaches the position of the `minp`-th value present.
+    let mut valid_start = -isize::try_from(minp).unwrap_or(isize::MAX);
+    let is_nan_at = |p: isize| {
+        usize::try_from(p)
+            .ok()
+            .and_then(|p| values.get(p))
+            .is_some_and(|x| x.is_nan())
+    };
+    let mut last_end = 0;
+    for i in 0..n {
+        let this_start = (i + 1).saturating_sub(window);
+        let this_end = i + 1;
+        while candidates.front().is_some_and(|&front| front < this_start) {
+            candidates.pop_front();
+        }
+        for (k, &value) in values.iter().enumerate().take(this_end).skip(last_end) {
+            if value.is_nan() {
+                continue;
+            }
+            valid_start += 1;
+            while valid_start >= 0 && is_nan_at(valid_start) {
+                valid_start += 1;
+            }
+            while let Some(&back) = candidates.back() {
+                let dominated = if is_max {
+                    value >= values[back]
+                } else {
+                    value <= values[back]
+                };
+                if !dominated {
+                    break;
+                }
+                candidates.pop_back();
+            }
+            candidates.push_back(k);
+        }
+        let start = isize::try_from(this_start).unwrap_or(isize::MAX);
+        output.push(match candidates.front() {
+            Some(&front) if start <= valid_start && front >= this_start => values[front],
+            Some(_) if start <= valid_start => {
+                // `bisect_left(candidates, this_start, lo=1)`; a fixed window does not
+                // get here, as the candidates before the window left the deque above.
+                let at = candidates
+                    .iter()
+                    .skip(1)
+                    .position(|&c| c >= this_start)
+                    .map_or(candidates.len(), |p| p + 1);
+                candidates.get(at).map_or(f64::NAN, |&c| values[c])
+            }
+            _ => f64::NAN,
+        });
+        last_end = this_end;
+    }
+    output
 }

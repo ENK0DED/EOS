@@ -1,0 +1,2526 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandas/groupby/groupby_aggregate",
+ "function": "parity.targets.pandasgroupby:groupby_aggregate",
+ "description": "Series.groupby(keys).sum/mean/count/size(): sorted keys, missing keys left out; sum and mean of float64 add with Kahan's compensation in the order of the values (group_sum, group_mean), size counts NaN values, count does not.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [240], "zlib": "eNoVy21Ay3kAB/C/DFEoZ7RLVFrKKT0o1yhTbrEoqmvYsTHMFRXmGhVDJcpDaRR6boiSopBkFqNOhSEqWhdGCSkKyf2+rz6vPhSl8au3zjahshJk9KlE9rxivh1R29+a7UCUlY5540w0D/Wyn0lUWkskLKKwJa/cnUilPqbm4i8e6j0Pf/jMA974N8UaLv72VIYvvnO1YAl+x1dFIH7e1Hc8/BV8Jz4+PVG6Er+uonIVflwnbS3+nIk+6/H7fJNC8C/sbAjF//uC2WZ8y1bRVvxG47NS/COeHyPxfba47sSn5UXtxr/+SBWLv3XI8H349q5+ifi6dfJD+JnHmpLxl961OIpv9FWchl9te/4k/u7lPZn4rARWLn73Ndkp/IJ36nz8NWYjC/HNfAMu4D/ekXYR/2BRSxm+t5ZZjv/TaMN1/CtzS5T4mzb3VeHb5nrcwf9PE1ODf5z2by1+gIvxA3zDdbxH+LeOpjfgR99pa8R37bN9gf/eJrwV//Syspf4gv39OnyTa54d+A864t/j75tQ34XvuYj+Gf97NL8P/+L57O/4G1p0A/hWRvZ6OeQ/Z0uGEM2PbirXJyp9cyhDonCYhjOaSCkHHxhDzJLO0NCJbMe1DAZR+1YumICfo1ZMwuf3dlji/2LjZI1/b6nUFj92X+U0fPdymgP+l3auM/550yRXfPHCBjd882gzd/ynhSI2ftKLfC987uiPHHw9tisX/1p41CL8LdmqxfjTHuoH4r/S8+PhpzvLl+MHrWlagT9abrEK/85t8Rp82ZdCMf7vU3qC8bt4rFD8s/GyTfirr6ol+KbthlL8R78GROIn+qTtwP8jqmUX/o8CZix+2fOQePywUSUJ+FPm9B3E14Z5JOOnZcXI8Zc8qEnFH6FnfBJf5cTLxI8Upefgz0hpU+C/u2Wbj6/4HFaAv9K6rAh/HK+/BL9+r2cZ/t4r8Vfx2W/rKvC/MuhK/GIuvwo/ODJbjT+5QFeN39RsV4ufMlJyH3+hR7kGf0gY1YBfmclpxP/nfuJz/OmDNFr8N46Ml/hZqwU6/GVHFO34xrc6OvFrehy78PcwpT34s4Iqe/F74mjf8Qsvcwfw1745PCiX/ImMBhpR+2SBmT5Rdmi7yIBoPv9c/iiikmr+YEwUXjV0pROpze5RJsSsqaEqU/y2DP1J+CfqfS3xAyk5E3+kY5MN/u1VFtPwdySLp+PPrCp0wv/Q3e2Cf8aK5YYv/FM2G58Rp56D/7DM0At/v86fg+9lkrYAv39+y0L8S9uYi/E3ng0JwGc2FQfhvzDoW4Z/bLbHCny/jTFCfP2MGhH+zTojMf62n0HB+E4O6Rvx24Vt4fi5SbYS/L9UYRH4Y7tLt+PXTu6Pxo8L9NyF7xEbH4PfW1q3F7/o9dgE/PXj+QfxLeZnJ+E/k+pS8JPz7VLxfRq3nMAfbFCegV8xi8rBl2zgKPDt0hPP4L+ufXgOP2PApAifN11Qgm8kVJTi3z3ccQV/103HCny3TxE38D9ZVqrwzwXQ1PiiGG41/oTSw/fwH796Uo9/YJyZBp/jLXqCPxCR/wz/8pkPzfjhz1y0+DYjotrwW1mq1/jHQ/Tb8f1P+nbiG9SmfMSv+tHYjR9lb9GL7yIQf8PvPFT4A/+UspvKI1/Q5UYjZo23lA0jsu/7q0cQtfF7DEcRZXMv+RsTzb+9TB1LVJbQW8YThSEcpim+VUTIRPzm08UW+PKnvVb4i4Z72OAPZcX8hn8juMYeP+KEkRO+w70glzyT/wEJIPGj"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [240], "zlib": "eNpdVXs41IkaxiLSFotB0bitSEW5DZ35XUZSuebeikS7biUMuRyaadJN4zAGham1mA3rlEsS9bsNYZNQZl3WsA3KvVxCa+Kc5zwPf5zvn++P73m/6/O+n+bMzVfR/WLM0LMwY/nFLLZFU1DwUMUQO7y6y+3JvhBYsdPMYX+MF3hgItW4r3QQ2f2j2nkwfgxzveXhFsmVp+2oY2VyVBmA1P9shdEgaI44vZgBsbavjgZpH6Fe6vBp/6U7F9qILzRpLJyu24+Dr99KqtN0gEPNibauya/gTmH9HsS/nXpw9eYJMygGVVQo3c9X3YEN9dAuCeu04A08haRiLVWpjGe2Xlm5/DAYkUidW25L8UUm0S6iY4wMF4maVsqOLGHPm82mVqy5sE0juehXpghkqlDilnFZQFIWVrEYHgjZP3UL7pcrxtUf9pJJaq2ozSjjsuFwOb5Rh/U9xDUfGoVPYMPTyqIB5H6kirSB4hvg55nl84Gzseh4llDNM+gibUo+dMhIRgNg38sz3MVfg/ep0QtPqqXiCmJhzlbzDKhLoyZOXp0JRj+PTCElq4Ib+a9cizsQIdOE0YXZEVuXd2H6pr5t71/p4aZjNzIbz85BoZ+26L4/2w2Btlkj17o/YO40NYPskiIEmPlSnu+8gEH61U53nPnUmFRG2SgnGjb2Ps6t4T2myo1dJDi/cqEq4Jgo4JAAprjd9vOmBFORsDV+RD0d7RX1ZIhzxqGC6VAPzjAMX4l4EsMYmcGzpT/GJnhyQf8pn7ELZ34GHGNsoqP06IKRrVjfOtsUw/iDtgM20TS29+ui2RpfqsODvD1iPxnB5l1rvf42DYAwEeNLjtmUEmBZ0c+/ynuGsBjMhcjUHOIxm+501bAZnZydr5rwGYFfOTvxFvli0Ovh3+lr00aQrohcMs/1AEvBxBHW05u4xP/TNxV3DhL+hUa2CeHum3eRddXgoVpuaHr3ZQeybiP20ydGnknvF7Di+r1SXfUWgv3ZclCV3QyHmHHc7mpiiMbtFM3qlkKYzIk+jYy/JBSE0i9DBPHoUra9wTidwCOPU1anzO1wuE5gr+d3BDW9rb787gcTdIeN41zn3ASiipmJ9AcNICsT5blY+V48Uhj9DSt5G824Ia/4wbXT0N28t6TGxzDNPTBf6QjwHa3l6bS9z7Z6otHltyqppDtQF7PkmLl1HtwmEO29TKqCTzVv04nVOYg7pZcvWNgZgt9/OEXiFn5GyutdJfKvKtAQIyvFGvsttI1507NcoCzldijwhTfdglGKv2nsYmU245t8oFdHbY/nmKHuhu3m9iv/RL7e6E/SEOLgcb3DC6nn9kKKylG1fEcarvAoTeYWGEq05V9vKJBWhsUTF/JtV/cIlIzmMyzC9IiJfs67aof3EL1uLo4uaQUqmd7c5AwtkHQuE0jOUqStLpDr490uCPaSdrf5SjxwhzsZa9In6DTqYvc7/vmT6Ndcu0FQahl3Ai5lJ0ERcB51wrvpVhQ184R6EmeVSz16+yefdTs2IC4LMGDuz9zUC8o+5aROjy6kzBE5sxKTgM7Kc//AsWdQrr78lgo5IcqV9f0uzVCNdipdz5EYtqSlhNSoMIO0sM7oA9XbvBRQBf85CmXJGpcLSCr4c4ZPTVBasakdWIRiZas1qcVZxEEXM631zlLk2dXDKxSnl3BK8yOGHcwmHFa95lq1WchGHxveYaeYzoB8QNEfHYP980YwKzzXdSJkF81EpmuvkqIyJkcpeJ4o0w9ojbr7629vAOWu/LuYN5CDQ7yWMkvSAtYXZu+sNqQCHWWyf5OAcdSLlNQPDUUScO1HyQMhZx9tSPPR8TW1NIGVhbRWg0klIBMwW0tKTRb8fx8LxDHNnk8rYHp4xiPjZluax5ngz0vgRVRqPEQl3OgAcLI9ao9+gyc8JlfZe/jsf/VW6IryVPXAr9cThyNMn0FFKpfI2ZNT+M7dof06wiTBx7vHlJhSybTeWjtr9VUK2pc74Z8WvIhU+a3zfFuTAV7Kiw7EIQx7EjiJEjfpuHg9MFhx0nhTr6oaSy6Xxg4iHX3pp89JtyC5fYBbLc8HHHcMvLU14y2Vk9+QQD93HzhMlZoZkP4dkM/XL+dVeOP/UP6XY66CIvaLF+t5aSEKfnTHiwPoODDdI6/Amu/D2BTtv1ykd4LO5brdP2yNpY2Jp1+3d0mgjzrd5VZLRUBQ1FG5mRD9Tf5zrLLuyFr8CU9WWrcdwj0393ai5+tbt8/Y5p+pdTHUdlEYRe/Jkjoij64DnfdfWmLZOBxTEM80DW+Au6jhtk/fFxHh4fMvE1XI2AaOTG9byEl/QzQjwsoSizCBWlFjRfxbhDrTlJNm4P8GW58axrNkVYmd9lZlscP52LECImuJ5gIGqSfZVt1AiB2AX3ta/CrI9gjlfWuaBmqWCpI1WkwA11MTlJSSZXzud/9ni1NCQrvfKerrqRDqfwA/Zorb"}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [240], "zlib": "eNrtzrcRhEAQAMGDRzxaQ/6ZYtAOIVC147Q7KT1lzPljwZIVa/7ZsGXHngNHTpy5cOXGnQdPXuld/Md//Md//Mf/l/5vO4kKyQ=="}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [24], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAACQAAAAAAAAAKAAAAAAAAAAsAAAAAAAAADAAAAAAAAAANAAAAAAAAAA4AAAAAAAAADwAAAAAAAAAQAAAAAAAAABEAAAAAAAAAEgAAAAAAAAATAAAAAAAAABQAAAAAAAAAFQAAAAAAAAAWAAAAAAAAABcAAAAAAAAA"}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [240], "zlib": "eNpjYLjsf15toQTDkKWVHiaXDmW6sOjH4aFMH2DuFVo0hGn+qYqJQ5mOU9u2fijTa7d7/RvK9B+P+z6LhzDtfat49lCmZ2VzvBq6NAAk6JUP"}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AADTT88moRgAACLhY3WhGAAAcXL4w6EYAADAA40SohgAAA+VIWGiGAAAXia2r6IYAACtt0r+ohgAAPxI30yjGAAAS9pzm6MYAACaawjqoxg="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "AIDgN3nDQUMAAAAAAADwPwCA4Dd5w0HDAAAAAAAA8D8AAAAAAAAIQACA4Dd5w0FDAAAAAAAA8D8AgOA3ecNBwwAAAAAAAPA/AAAAAAAACEAAgOA3ecNBQwAAAAAAAPA/AIDgN3nDQcMAAAAAAADwPwAAAAAAAAhAAIDgN3nDQUMAAAAAAADwPwCA4Dd5w0HDAAAAAAAA8D8AAAAAAAAIQACA4Dd5w0FDAAAAAAAA8D8AgOA3ecNBwwAAAAAAAPA/AAAAAAAACEAAgOA3ecNBQwAAAAAAAPA/AIDgN3nDQcMAAAAAAADwPwAAAAAAAAhA"}},
+  "s7": {"$nd": {"dtype": "<i8", "shape": [30], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAA"}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAA"}},
+  "s9": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "CgAAAAAAAAAKAAAAAAAAAAoAAAAAAAAA"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPh/AAAAAAAAEEAAAAAAAAAUQA=="}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AgAAAAAAAAACAAAAAAAAAAEAAAAAAAAA"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAEEA="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAABEAAAAAAAAD4fwAAAAAAAARAAAAAAAAA8L8="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8L8AAAAAAAAEQA=="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAEEAAAAAAAAAAQA=="}},
+  "s16": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAEAAAAAAAAAQQA=="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAEAAAAAAAAAAQA=="}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPA/"}},
+  "s21": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAABAAAAAAAAAAIAAAAAAAAA"}},
+  "s22": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAABAAAAAAAAAA=="}},
+  "s23": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAABAAAAAAAAAA=="}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIA="}},
+  "s25": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAA="}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAIAAAAAAAAAAAA=="}},
+  "s27": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAACAAAAAAAAAA=="}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8H8AAAAAAADwPwAAAAAAAPD/AAAAAAAA8H8AAAAAAAD4fw=="}},
+  "s29": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAACAAAAAAAAAA=="}},
+  "s30": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQA=="}},
+  "s31": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA=="}},
+  "s32": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AgAAAAAAAAABAAAAAAAAAAIAAAAAAAAA"}},
+  "s33": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAEAAAAAAAAA"}},
+  "s34": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "BQAAAAAAAAAEAAAAAAAAAAUAAAAAAAAA"}},
+  "s35": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAAFAAAAAAAAAA=="}}
+ },
+ "calls": [
+  {
+   "label": "rough float64 by hour, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s2"}
+    },
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s3"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "BoyknLtFlcAIsb1iuzIgQbjE3ChhCvNAi24+CKadlUGCBv+lBhAUQla5k6CLpEFC8nPco+Lyg8LdMfOORWciwhuWcWpvRnjCrlKRoEY+EkIG2a61VU3YwfsM+CjAGmjCgEGkiMX7PEK8jhwZ4EZtwtgL2schYYzBzoWZWRl9gUKjlF2C2HnMQRnVLLZkJHJCeuahmBKTCEIzi1vGbSFzwqCRL68eZ3nCZB2Zin4ahUJAEiQ5r1LLQXNZLeL5UlTC"}}
+   }
+  },
+  {
+   "label": "rough float64 by hour, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s2"}
+    },
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s3"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "BoyknLtFZcBAG8lqxerpQPl1UiTI7MBAoovLOetKYUHJBTg+W9XhQb1b7AB5OgxCg7lgOQTrT8LIT7jkCHLtwUmrJ1WMa0PCoqfKSXXZ5EEG2a61VU2owWIKYLqZSDPCMwEdOtEvB0K8jhwZ4EY9wnoJSAYbtFbBfTyPwlv7S0IfhKjl3E+ZQTMvfYVZIEBC+1FOrduo00G8exgiRQFBwoB0jPJ+UkTCZB2Zin4aVUIAgjxPf0mYQXNZLeL5UiTC"}}
+   }
+  },
+  {
+   "label": "rough float64 by hour, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s2"}
+    },
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s3"}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [24], "b64": "CAAAAAAAAAAKAAAAAAAAAAkAAAAAAAAACgAAAAAAAAAJAAAAAAAAAAoAAAAAAAAACgAAAAAAAAAKAAAAAAAAAAoAAAAAAAAABwAAAAAAAAAIAAAAAAAAAAoAAAAAAAAACgAAAAAAAAAIAAAAAAAAAAoAAAAAAAAACgAAAAAAAAAJAAAAAAAAAAkAAAAAAAAACgAAAAAAAAAJAAAAAAAAAAoAAAAAAAAACAAAAAAAAAAJAAAAAAAAAAgAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "rough float64 by hour, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s2"}
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s3"}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [24], "b64": "CgAAAAAAAAAKAAAAAAAAAAoAAAAAAAAACgAAAAAAAAAKAAAAAAAAAAoAAAAAAAAACgAAAAAAAAAKAAAAAAAAAAoAAAAAAAAACgAAAAAAAAAKAAAAAAAAAAoAAAAAAAAACgAAAAAAAAAKAAAAAAAAAAoAAAAAAAAACgAAAAAAAAAKAAAAAAAAAAoAAAAAAAAACgAAAAAAAAAKAAAAAAAAAAoAAAAAAAAACgAAAAAAAAAKAAAAAAAAAAoAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "rough float64 by date, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s4"}
+    },
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s5"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "mHgWFQ9gCEIwIDMwFrNvQjRTtW1mX0jCFjyKKhPl2EGV2IstdkhHQuQlI9A9VlBCRwC8nmd3QEJXUKJ9bf2PwhtG4Pk1QmpCd3tnQU1FaMI="}}
+   }
+  },
+  {
+   "label": "rough float64 by date, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s4"}
+    },
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s5"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "gENaolSSwkEjAGuX4Q0nQiPieJ6ZPwDCbRSTqvYakkGb+nyV4e4AQgakGk7FugZC3NGFcn/z90H5aOqJ8kNHwivt6G/hGCNC4VHtt/F9IsI="}}
+   }
+  },
+  {
+   "label": "rough float64 by date, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s4"}
+    },
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s5"}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [10], "b64": "FQAAAAAAAAAWAAAAAAAAABgAAAAAAAAAFgAAAAAAAAAWAAAAAAAAABcAAAAAAAAAFgAAAAAAAAAWAAAAAAAAABYAAAAAAAAAFQAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "rough float64 by date, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s0"}
+     },
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s4"}
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s5"}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [10], "b64": "GAAAAAAAAAAYAAAAAAAAABgAAAAAAAAAGAAAAAAAAAAYAAAAAAAAABgAAAAAAAAAGAAAAAAAAAAYAAAAAAAAABgAAAAAAAAAGAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "magnitudes by 3 keys, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 30,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 30,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s7"}
+    },
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAIEAAAAAAAAAiQAAAAAAAACJA"}}
+   }
+  },
+  {
+   "label": "magnitudes by 3 keys, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 30,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 30,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s7"}
+    },
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "mpmZmZmZ6T/NzMzMzMzsP83MzMzMzOw/"}}
+   }
+  },
+  {
+   "label": "magnitudes by 3 keys, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 30,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 30,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s7"}
+    },
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s9"}
+   }
+  },
+  {
+   "label": "magnitudes by 3 keys, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 30,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 30,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s7"}
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s9"}
+   }
+  },
+  {
+   "label": "unsorted str keys, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s10"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["b", "a", "b", "c", "a"]
+    },
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b", "c"]
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAHEAAAAAAAADwPwAAAAAAABBA"}}
+   }
+  },
+  {
+   "label": "unsorted str keys, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s10"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["b", "a", "b", "c", "a"]
+    },
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b", "c"]
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAADEAAAAAAAADwPwAAAAAAABBA"}}
+   }
+  },
+  {
+   "label": "unsorted str keys, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s10"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["b", "a", "b", "c", "a"]
+    },
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b", "c"]
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AgAAAAAAAAABAAAAAAAAAAEAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "unsorted str keys, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s10"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["b", "a", "b", "c", "a"]
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b", "c"]
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s11"}
+   }
+  },
+  {
+   "label": "float keys with NaN, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s12"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s13"}
+    },
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$shared": "s14"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAEEAAAAAAAAAQQA=="}}
+   }
+  },
+  {
+   "label": "float keys with NaN, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s12"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s13"}
+    },
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$shared": "s14"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "float keys with NaN, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s12"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s13"}
+    },
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$shared": "s14"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "float keys with NaN, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s12"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s13"}
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$shared": "s14"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "bool keys, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}}
+    },
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s18"}
+   }
+  },
+  {
+   "label": "bool keys, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}}
+    },
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s19"}
+   }
+  },
+  {
+   "label": "bool keys, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}}
+    },
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "bool keys, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}}
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "all NaN in a group, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s20"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s21"}
+    },
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s16"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}}
+   }
+  },
+  {
+   "label": "all NaN in a group, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s20"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s21"}
+    },
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s16"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAADwPw=="}}
+   }
+  },
+  {
+   "label": "all NaN in a group, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s20"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s21"}
+    },
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s16"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s22"}
+   }
+  },
+  {
+   "label": "all NaN in a group, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s20"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s21"}
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s16"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s23"}
+   }
+  },
+  {
+   "label": "one value, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+   }
+  },
+  {
+   "label": "one value, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+   }
+  },
+  {
+   "label": "one value, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "one value, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "empty, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "zeros of both signs, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s24"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s25"}
+    },
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s22"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s26"}
+   }
+  },
+  {
+   "label": "zeros of both signs, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s24"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s25"}
+    },
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s22"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s26"}
+   }
+  },
+  {
+   "label": "zeros of both signs, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s24"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s25"}
+    },
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s22"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s27"}
+   }
+  },
+  {
+   "label": "zeros of both signs, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s24"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s25"}
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s22"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s27"}
+   }
+  },
+  {
+   "label": "infinities, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s28"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s29"}
+    },
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8H8AAAAAAAD4/wAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "infinities, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s28"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s29"}
+    },
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8H8AAAAAAAD4/wAAAAAAAPh/"}}
+   }
+  },
+  {
+   "label": "infinities, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s28"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s29"}
+    },
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AgAAAAAAAAACAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "infinities, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s28"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s29"}
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s11"}
+   }
+  },
+  {
+   "label": "int64 values, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s30"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s31"}
+    },
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "BAAAAAAAAAACAAAAAAAAAAAAAAAAAACA"}}
+   }
+  },
+  {
+   "label": "int64 values, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s30"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s31"}
+    },
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAEAAAAAAAAAAQAAAAAAAANBD"}}
+   }
+  },
+  {
+   "label": "int64 values, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s30"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s31"}
+    },
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s32"}
+   }
+  },
+  {
+   "label": "int64 values, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s30"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s31"}
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s32"}
+   }
+  },
+  {
+   "label": "named keys, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": "v",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": "hour",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s33"}
+    },
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": "v",
+    "index": {
+     "class": "Index",
+     "name": "hour",
+     "dtype": "int64",
+     "values": {"$shared": "s16"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "named keys, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": "v",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": "hour",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s33"}
+    },
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": "v",
+    "index": {
+     "class": "Index",
+     "name": "hour",
+     "dtype": "int64",
+     "values": {"$shared": "s16"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s19"}
+   }
+  },
+  {
+   "label": "named keys, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": "v",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": "hour",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s33"}
+    },
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": "v",
+    "index": {
+     "class": "Index",
+     "name": "hour",
+     "dtype": "int64",
+     "values": {"$shared": "s16"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s23"}
+   }
+  },
+  {
+   "label": "named keys, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": "v",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": "hour",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s33"}
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": "v",
+    "index": {
+     "class": "Index",
+     "name": "hour",
+     "dtype": "int64",
+     "values": {"$shared": "s16"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s23"}
+   }
+  },
+  {
+   "label": "an array of keys, sum",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "keys": {"$shared": "s34"},
+    "how": "sum"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s35"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s18"}
+   }
+  },
+  {
+   "label": "an array of keys, mean",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "keys": {"$shared": "s34"},
+    "how": "mean"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s35"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s19"}
+   }
+  },
+  {
+   "label": "an array of keys, count",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "keys": {"$shared": "s34"},
+    "how": "count"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s35"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "an array of keys, size",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "keys": {"$shared": "s34"},
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s35"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "keys of another length",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}}
+    },
+    "keys": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}},
+    "how": "sum"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grouper and axis must be same length"
+   }
+  }
+ ]
+}
