@@ -261,3 +261,14 @@ pub fn digests(value: &Value) -> Value {
         other => other.clone(),
     }
 }
+
+/// Returns the text `_long_text` of the target builds from the argument `parts`: each
+/// piece repeated its count of times, so that a case file does not hold the long text.
+pub fn long_text(call: &Call) -> Result<String, Error> {
+    let mut text = String::new();
+    for part in call.arg("parts")?.as_list()? {
+        let part = part.as_list()?;
+        text.push_str(&part[0].as_str()?.repeat(part[1].as_usize()?));
+    }
+    Ok(text)
+}

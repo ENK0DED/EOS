@@ -8,6 +8,8 @@
 
 mod tables;
 
+use crate::decimal::correctly_rounded;
+
 /// The `ValueError` of `float(text)`: the text is not a number.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FloatError(pub String);
@@ -89,6 +91,63 @@ fn number_length(bytes: &[u8]) -> usize {
         }
     }
     position
+}
+
+/// The most digits `_Py_dg_strtod` reads (`MAX_DIGITS`): of the mantissa from its first
+/// digit that is not zero, and of the fraction.
+const MAX_DIGITS: usize = 1_000_000_000;
+
+/// The largest absolute exponent `_Py_dg_strtod` keeps (`MAX_ABS_EXP`); a larger one, or
+/// one of more than 9 digits after leading zeros, becomes this one.
+const MAX_ABS_EXP: i64 = 1_100_000_000;
+
+/// Returns `_Py_dg_strtod` of a whole number that [`number_length`] accepted: the double
+/// nearest to it, `None` (a `ValueError`) for more than `max_digits` digits of mantissa or
+/// fraction ([`MAX_DIGITS`]; tests pass a small limit).
+fn dg_strtod(number: &[u8], max_digits: usize) -> Option<f64> {
+    let negative = number.first() == Some(&b'-');
+    let rest = number
+        .strip_prefix(b"-")
+        .or_else(|| number.strip_prefix(b"+"))
+        .unwrap_or(number);
+    let digits = |bytes: &[u8]| bytes.iter().take_while(|byte| byte.is_ascii_digit()).count();
+    let integer = &rest[..digits(rest)];
+    let mut rest = &rest[integer.len()..];
+    let mut fraction: &[u8] = &[];
+    if let Some(after) = rest.strip_prefix(b".") {
+        fraction = &after[..digits(after)];
+        rest = &after[fraction.len()..];
+    }
+    let leading = |bytes: &[u8]| bytes.iter().take_while(|&&byte| byte == b'0').count();
+    let significant_integer = integer.len() - leading(integer);
+    let ndigits = if significant_integer == 0 {
+        fraction.len() - leading(fraction)
+    } else {
+        significant_integer + fraction.len()
+    };
+    if ndigits > max_digits || fraction.len() > max_digits {
+        return None;
+    }
+    let mut exponent = 0;
+    if let Some(after) = rest.strip_prefix(b"e").or_else(|| rest.strip_prefix(b"E")) {
+        let exponent_negative = after.first() == Some(&b'-');
+        let after = after
+            .strip_prefix(b"-")
+            .or_else(|| after.strip_prefix(b"+"))
+            .unwrap_or(after);
+        let all = &after[..digits(after)];
+        let significant = &all[leading(all)..];
+        let value = if significant.len() > 9 {
+            MAX_ABS_EXP
+        } else {
+            significant
+                .iter()
+                .fold(0, |value, &digit| 10 * value + i64::from(digit - b'0'))
+                .min(MAX_ABS_EXP)
+        };
+        exponent = if exponent_negative { -value } else { value };
+    }
+    Some(correctly_rounded(negative, integer, fraction, exponent))
 }
 
 /// Returns the length and value of an infinity or a NaN at the start of `bytes` as
@@ -185,8 +244,7 @@ pub fn float(text: &str) -> Result<f64, FloatError> {
         if length != number.len() {
             return Err(invalid());
         }
-        let digits = std::str::from_utf8(number).expect("ASCII");
-        return digits.parse().map_err(|_| invalid());
+        return dg_strtod(number, MAX_DIGITS).ok_or_else(invalid);
     }
     match inf_or_nan(number) {
         Some((length, value)) if length == number.len() => Ok(value),
@@ -234,7 +292,7 @@ pub fn repr(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{decimal, float, is_printable, is_space, repr};
+    use super::{decimal, dg_strtod, float, is_printable, is_space, repr};
 
     #[test]
     fn tables_answer_for_their_edges() {
@@ -259,5 +317,20 @@ mod tests {
         assert_eq!(repr("A\u{200b}B"), "'A\\u200bB'");
         assert_eq!(repr("A\u{a0}B"), "'A\\xa0B'");
         assert_eq!(repr("~\u{7f}"), "'~\\x7f'");
+    }
+
+    #[test]
+    fn refuses_more_digits_than_the_limit() {
+        // _Py_dg_strtod counts the mantissa from its first digit that is not zero, and the
+        // whole fraction.
+        assert_eq!(dg_strtod(b"0001234", 4), Some(1234.0));
+        assert_eq!(dg_strtod(b"12345", 4), None);
+        assert_eq!(dg_strtod(b"0.0001", 4), Some(0.0001));
+        assert_eq!(dg_strtod(b"0.00001", 4), None);
+        assert_eq!(dg_strtod(b"12.34", 4), Some(12.34));
+        assert_eq!(dg_strtod(b"12.345", 4), None);
+        assert_eq!(dg_strtod(b"1e0000000000000000005", 4), Some(1e5));
+        assert_eq!(dg_strtod(b"1e1100000001", 4), Some(f64::INFINITY));
+        assert_eq!(dg_strtod(b"-1e-1100000001", 4), Some(-0.0));
     }
 }

@@ -128,6 +128,31 @@ fn parse_raw_sam_df_texts() -> Result<(), Error> {
     Ok(())
 }
 
+#[test]
+fn parse_raw_sam_df_long() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/pvsystem/_parse_raw_sam_df_long")?.calls {
+        let text = format!("Name,A\nUnits,\n[0],\nx,{}\n", common::long_text(call)?);
+        let database = SamDatabase::parse(&text).expect("a SAM library");
+        report.add(call.compare_result(contents(&database)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn get_model_by_a_long_rating() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/eos/_get_model_long")?.calls {
+        let (device_type, database) = device(call)?;
+        let spec = ModelSpec::Name(common::long_text(call)?);
+        let found = get_model(&spec, database, device_type).expect("a rating");
+        report.add(call.compare_result(found.map_or(Value::Null, |model| Value::from(model.name()))));
+    }
+    report.finish();
+    Ok(())
+}
+
 /// Bytes pandas reads at a time.
 const BLOCK: usize = 256 * 1024;
 

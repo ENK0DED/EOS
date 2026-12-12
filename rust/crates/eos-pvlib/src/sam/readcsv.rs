@@ -15,6 +15,7 @@
 use std::mem;
 
 use super::{SamError, Unsupported};
+use crate::decimal;
 
 /// Bytes the parser reads from its source at a time (`DEFAULT_CHUNKSIZE`).
 const BLOCK: usize = 256 * 1024;
@@ -523,23 +524,42 @@ fn fast_float_length(bytes: &[u8], leading_plus: bool) -> Option<usize> {
     Some(position)
 }
 
-/// Returns the correctly rounded value of a number `fast_float_length` accepted.
+/// Returns the value `fast_float` gives a number that `fast_float_length` accepted: the
+/// double nearest to it, ties to even, for any number of digits.
+///
+/// `fast_float` stops counting the exponent once it reaches `0x10000000`
+/// (`if (exp_number < 0x10000000) exp_number = 10 * exp_number + digit`): further digits
+/// of a longer exponent are read but no longer change it.
 fn correctly_rounded(number: &[u8]) -> f64 {
-    let text = std::str::from_utf8(number).expect("ASCII");
-    let (sign, text) = match text.as_bytes().first() {
-        Some(b'-') => ("-", &text[1..]),
-        Some(b'+') => ("", &text[1..]),
-        _ => ("", text),
-    };
-    let (mantissa, exponent) = text
-        .find(['e', 'E'])
-        .map_or((text, ""), |at| (&text[..at], &text[at..]));
-    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
-    let whole = if whole.is_empty() { "0" } else { whole };
-    let fraction = if fraction.is_empty() { "0" } else { fraction };
-    format!("{sign}{whole}.{fraction}{exponent}")
-        .parse()
-        .expect("a decimal number")
+    let negative = number.first() == Some(&b'-');
+    let rest = number
+        .strip_prefix(b"-")
+        .or_else(|| number.strip_prefix(b"+"))
+        .unwrap_or(number);
+    let integer = &rest[..count_digits(rest)];
+    let mut rest = &rest[integer.len()..];
+    let mut fraction: &[u8] = &[];
+    if let Some(after) = rest.strip_prefix(b".") {
+        fraction = &after[..count_digits(after)];
+        rest = &after[fraction.len()..];
+    }
+    let mut exponent: i64 = 0;
+    if let Some(after) = rest.strip_prefix(b"e").or_else(|| rest.strip_prefix(b"E")) {
+        let exponent_negative = after.first() == Some(&b'-');
+        let after = after
+            .strip_prefix(b"-")
+            .or_else(|| after.strip_prefix(b"+"))
+            .unwrap_or(after);
+        for &digit in &after[..count_digits(after)] {
+            if exponent < 0x1000_0000 {
+                exponent = 10 * exponent + i64::from(digit - b'0');
+            }
+        }
+        if exponent_negative {
+            exponent = -exponent;
+        }
+    }
+    decimal::correctly_rounded(negative, integer, fraction, exponent)
 }
 
 /// `try_parse_plain_double`: the whole token is a number, a leading plus allowed.

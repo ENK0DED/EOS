@@ -12,6 +12,7 @@
 pub mod atmosphere;
 pub mod chandrupatla;
 pub mod clearsky;
+mod decimal;
 pub mod iam;
 pub mod inverter;
 pub mod irradiance;

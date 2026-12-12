@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::array;
+use common::{array, long_text};
 use eos_parity::{Call, Case, Error, Report, Value};
 use eos_pvlib::pystr;
 use sha2::{Digest, Sha256};
@@ -42,6 +42,23 @@ fn float() -> Result<(), Error> {
                 Value::List(errors.into_iter().map(Value::Str).collect()),
             ),
         ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn float_of_long_texts() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/python/float_long")?.calls {
+        let text = long_text(call)?;
+        match pystr::float(&text) {
+            Ok(value) => report.add(call.compare_result(Value::Float(value))),
+            Err(error) => {
+                report.add(call.compare_raised("ValueError"));
+                assert_eq!(error.to_string(), common::message(call), "{}", call.place());
+            }
+        }
     }
     report.finish();
     Ok(())
