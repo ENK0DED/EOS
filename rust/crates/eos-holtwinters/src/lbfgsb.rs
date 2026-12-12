@@ -17,20 +17,24 @@
 //!   number, a signalling NaN on either side gives the quiet NaN of `x + y`, and of two
 //!   equal values (zeros of either sign) the second one is returned. The compiler was free
 //!   to swap the two arguments. The calls here have the order of the machine code of the
-//!   wheel (`_lbfgsb.cpython-313-x86_64-linux-gnu.so`), which differs from 17 of the 26
-//!   calls of the source:
-//!   `mainlb` (`fmax(fmax(|f|, |fold|), 1)`), `lnsrlb` (`fmin(u, x)`), `projgr`
-//!   (`fmax(|g|, sbgnrm)`), all four calls of `subsm`, `dcsrch` (`fmin(sty, stx)`,
-//!   `fmax(sty, stx)`) and `dcstep` (`fmax(fmax(|dx|, |dp|), |theta|)` and its form with
-//!   `dy`, `fmax(radicand, 0)`, `fmin(closer, stp + 0.66 * (sty - stp))` and its `fmax`,
+//!   wheel (`_lbfgsb.cpython-313-x86_64-linux-gnu.so`), which differs from 17 of the 30
+//!   calls of the source (`grep -oE 'f(min|max)\(' __lbfgsb.c`, nested calls counted
+//!   one by one):
+//!   `mainlb` (the inner call of `fmax(fmax(|f|, |fold|), 1)`), `lnsrlb` (`fmin(u, x)`),
+//!   `projgr` (`fmax(|g|, sbgnrm)`), all four calls of `subsm`, `dcsrch`
+//!   (`fmin(sty, stx)`, `fmax(sty, stx)`) and `dcstep` (the outer call of each of the
+//!   three `fmax(fmax(|dx|, |dp|), |theta|)` and of the one with `dy`,
+//!   `fmax(radicand, 0)`, `fmin(closer, stp + 0.66 * (sty - stp))` and its `fmax`,
 //!   `fmin(farther, stpmax)`). The order decides the sign of a zero at a bound that is a
-//!   zero of the other sign; for the arguments that are absolute values no input tells the
+//!   zero of the other sign (golden cases "subsm, ..." of `setulb_script` for the four
+//!   calls of `subsm`); for the arguments that are absolute values no input tells the
 //!   orders apart.
 //! - Nothing is fused: the extension module holds no FMA instruction.
 
 // The loops of the C code run over indices that address several arrays.
 #![allow(clippy::needless_range_loop)]
 
+use crate::error::NotPorted;
 use crate::openblas::{
     daxpy, ddot, dnrm2, dpotrf_upper, dscal, dtrtrs_upper, dtrtrs_upper_transposed,
 };
@@ -366,12 +370,14 @@ impl Lbfgsb {
     /// A bound that is infinite is no bound, as scipy's driver decides it
     /// (`_lbfgsb_py.py:_minimize_lbfgsb`). `maxcor` is the number of corrections kept.
     ///
+    /// # Errors
+    ///
+    /// [`NotPorted::Maxcor`] if `maxcor` is above [`crate::openblas::MAX_ROWS_MANY_SIDES`]:
+    /// the linear algebra is only ported up to that size; scipy runs with it.
+    ///
     /// # Panics
     ///
-    /// If `lower` and `upper` differ in length, or if `maxcor` is above
-    /// [`crate::openblas::MAX_ROWS_MANY_SIDES`]: the linear algebra is only ported up to
-    /// that size.
-    #[must_use]
+    /// If `lower` and `upper` differ in length.
     pub fn new(
         lower: &[f64],
         upper: &[f64],
@@ -379,13 +385,11 @@ impl Lbfgsb {
         factr: f64,
         pgtol: f64,
         maxls: i32,
-    ) -> Self {
+    ) -> Result<Self, NotPorted> {
         assert!(lower.len() == upper.len(), "bounds of different lengths");
-        assert!(
-            maxcor <= crate::openblas::MAX_ROWS_MANY_SIDES,
-            "L-BFGS-B with more than {} corrections is not ported",
-            crate::openblas::MAX_ROWS_MANY_SIDES
-        );
+        if maxcor > crate::openblas::MAX_ROWS_MANY_SIDES {
+            return Err(NotPorted::Maxcor { maxcor });
+        }
         let n = lower.len();
         let m = maxcor;
         let mut l = vec![0.0; n];
@@ -407,7 +411,7 @@ impl Lbfgsb {
                 (false, true) => BoundKind::Upper,
             };
         }
-        Self {
+        Ok(Self {
             n,
             m,
             l,
@@ -469,7 +473,7 @@ impl Lbfgsb {
             gdold: 0.0,
             dtd: 0.0,
             search: LineSearch::default(),
-        }
+        })
     }
 
     /// Returns what the caller has to do.
@@ -1662,11 +1666,15 @@ fn hpsolb(n: usize, t: &mut [f64], iorder: &mut [usize], iheap: usize) {
 /// reverse communication: `dcsrch` of Moré and Thuente.
 ///
 /// A start with wrong input sets the task to `Error` and leaves the saved state as it is;
-/// `lnsrlb` then goes on as if a trial step was asked. The one way to get there is a first
-/// step of 1 above `stpmax`: the subspace step ended a rounding error outside a bound. The
-/// trial point is then that step, and scipy's finite-difference gradient raises
-/// "`x0` violates bound constraints." there, before the old state is read (golden call
-/// "step that ends outside a bound").
+/// `lnsrlb` then goes on as if a trial step was asked, and the state of the line search
+/// before decides the steps after. With finite values the start is wrong where the first
+/// step of 1 lies above `stpmax`: the subspace step ended a rounding error outside a bound,
+/// and the trial point is that step. Through scipy's driver ([`crate::minimize`]) the
+/// finite-difference gradient raises "`x0` violates bound constraints." at that point,
+/// before the old state is read (golden call "step that ends outside a bound" of
+/// `minimize_lbfgsb`). A caller of [`Lbfgsb::setulb`] that answers there gets the steps of
+/// the old state: with finite answers (call "line search reset, finite answers" of
+/// `setulb_script`) or after a signalling NaN bound (call "line search with wrong input").
 #[allow(clippy::too_many_arguments)] // the parameters of the C function
 fn dcsrch(
     f: f64,

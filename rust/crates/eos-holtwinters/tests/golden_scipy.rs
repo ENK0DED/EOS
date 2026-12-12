@@ -2,6 +2,8 @@
 //! finite-difference gradient, the L-BFGS-B minimizer on test functions, and the solver
 //! driven call by call with chosen answers.
 
+use std::collections::BTreeMap;
+
 use eos_holtwinters::lbfgsb::{Lbfgsb, Task};
 use eos_holtwinters::minimize::{self, Options};
 use eos_holtwinters::numdiff;
@@ -105,33 +107,45 @@ fn minimize_lbfgsb() -> Result<(), Error> {
                 }
             }
         }
+        let x0 = call.arg("x0")?.to_f64s()?;
         let mut objectives = Vec::new();
+        let mut iterates = Vec::new();
         let result = minimize::minimize_lbfgsb(
             |x: &[f64]| function.value(x),
-            &call.arg("x0")?.to_f64s()?,
+            &x0,
             &call.arg("lower")?.to_f64s()?,
             &call.arg("upper")?.to_f64s()?,
             &options,
-            |_: &[f64], objective: f64| objectives.push(objective),
+            |x: &[f64], objective: f64| {
+                objectives.push(objective);
+                iterates.extend_from_slice(x);
+            },
         );
+        let iterations = objectives.len();
         let outcome = result.map(|result| {
-            Value::map([
+            // A result for variables that are all fixed has no `jac`, `nit` and `status`.
+            let mut fields = vec![
                 ("x", Value::from(result.x)),
                 ("fun", Value::from(result.fun)),
-                ("jac", Value::from(result.jac)),
-                (
-                    "nit",
-                    Value::from(i64::try_from(result.nit).expect("small")),
-                ),
-                (
-                    "nfev",
-                    Value::from(i64::try_from(result.nfev).expect("small")),
-                ),
-                ("status", Value::from(i64::from(result.status))),
+                ("nfev", Value::from(int(result.nfev))),
                 ("success", Value::from(result.success)),
                 ("message", Value::from(result.message.as_str())),
                 ("iteration_objectives", Value::from(objectives)),
-            ])
+                (
+                    "iterates",
+                    Value::from(Array::from_f64(&[iterations, x0.len()], &iterates)),
+                ),
+            ];
+            if let Some(jac) = result.jac {
+                fields.push(("jac", Value::from(jac)));
+            }
+            if let Some(nit) = result.nit {
+                fields.push(("nit", Value::from(int(nit))));
+            }
+            if let Some(status) = result.status {
+                fields.push(("status", Value::from(i64::from(status))));
+            }
+            Value::map(fields)
         });
         if let (Err(error), Some(raised)) = (&outcome, call.raised()) {
             assert_eq!(error.to_string(), raised.message, "{}", call.place());
@@ -147,6 +161,65 @@ fn int(count: usize) -> i64 {
     i64::try_from(count).expect("small")
 }
 
+/// The evaluations of `x * x` (summed) until `minimize` returns or raises, counted by the
+/// function itself: the first evaluations of scipy come before some of its checks.
+#[test]
+fn minimize_evaluations() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("holtwinters/scipy/minimize_evaluations")?.calls {
+        let mut options = Options::default();
+        for (key, value) in call.arg("options")?.as_map()? {
+            match key.as_str() {
+                "maxls" => options.maxls = i32::try_from(value.as_i64()?).expect("32 bits"),
+                other => panic!("{}: unknown option {other}", call.place()),
+            }
+        }
+        let mut evaluations = 0;
+        let result = minimize::minimize_lbfgsb(
+            |x: &[f64]| {
+                evaluations += 1;
+                x.iter().fold(0.0, |total, value| total + value * value)
+            },
+            &call.arg("x0")?.to_f64s()?,
+            &call.arg("lower")?.to_f64s()?,
+            &call.arg("upper")?.to_f64s()?,
+            &options,
+            |_: &[f64], _: f64| {},
+        );
+        let outcome = match result {
+            Ok(result) => result.message,
+            Err(error) => format!("{}: {error}", error.name()),
+        };
+        report.add(call.compare_outcome(Ok::<_, &str>(Value::map([
+            ("evaluations", Value::from(int(evaluations))),
+            ("outcome", Value::from(outcome.as_str())),
+        ]))));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Returns the overrides of a script by evaluation and component (-1 for the function
+/// value), or the message of the `ValueError` of `setulb_script` for a key given twice.
+fn script_overrides(rows: &[f64]) -> Result<BTreeMap<(usize, i64), f64>, String> {
+    let mut overrides = BTreeMap::new();
+    for row in rows.as_chunks::<3>().0 {
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            clippy::cast_precision_loss
+        )]
+        let key = (row[0] as usize, row[1] as i64);
+        if overrides.insert(key, row[2]).is_some() {
+            return Err(format!(
+                "override of evaluation {}, component {} given twice",
+                key.0, key.1
+            ));
+        }
+    }
+    Ok(overrides)
+}
+
 #[test]
 fn setulb_script() -> Result<(), Error> {
     let mut report = Report::new();
@@ -155,15 +228,18 @@ fn setulb_script() -> Result<(), Error> {
         let n = x0.len();
         let weights = call.arg("weights")?.to_f64s()?;
         let centers = call.arg("centers")?.to_f64s()?;
-        let overrides = call.arg("overrides")?.to_f64s()?;
-        let evaluations = call.arg("evaluations")?.as_usize()?;
-        let replaced = |evaluation: usize, component: i64| {
-            overrides.as_chunks::<3>().0.iter().find_map(|row| {
-                #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
-                let hit = row[0] == evaluation as f64 && row[1] as i64 == component;
-                hit.then_some(row[2])
-            })
+        let overrides = match script_overrides(&call.arg("overrides")?.to_f64s()?) {
+            Ok(overrides) => overrides,
+            Err(message) => {
+                let raised = call.raised().map(|raised| raised.message.as_str());
+                assert_eq!(raised, Some(message.as_str()), "{}", call.place());
+                report.add(call.compare_outcome(Err::<Value, _>("ValueError")));
+                continue;
+            }
         };
+        let evaluations = call.arg("evaluations")?.as_usize()?;
+        let replaced =
+            |evaluation: usize, component: i64| overrides.get(&(evaluation, component)).copied();
         let mut solver = Lbfgsb::new(
             &call.arg("lower")?.to_f64s()?,
             &call.arg("upper")?.to_f64s()?,
@@ -171,7 +247,8 @@ fn setulb_script() -> Result<(), Error> {
             call.arg("factr")?.as_f64()?,
             call.arg("pgtol")?.as_f64()?,
             i32::try_from(call.arg("maxls")?.as_i64()?).expect("32 bits"),
-        );
+        )
+        .expect("the scripts keep at most 10 corrections");
         let mut x = x0;
         let mut f = 0.0;
         let mut g = vec![0.0; n];

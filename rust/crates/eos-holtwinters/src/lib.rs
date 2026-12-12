@@ -38,4 +38,4 @@ pub mod rolling;
 pub mod smoothers;
 mod x87;
 
-pub use error::{Error, KeyError, MemoryError, ValueError};
+pub use error::{DataType, Error, Infinity, KeyError, MemoryError, NotPorted, ValueError};

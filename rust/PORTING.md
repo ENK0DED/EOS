@@ -705,30 +705,55 @@ What the port had to copy, each with the golden case that proves it:
   contiguous slices: with other strides `ddot` and `daxpy` of OpenBLAS round
   differently, `dgemv` with a strided `y` and `dnrm2` do not. `dpotrf` scales a row with
   the kernel that writes zeros for a factor of 0, not with the public `dscal`, so an
-  infinite diagonal gives zeros and stops at the next column. Cases:
+  infinite diagonal gives zeros in the rest of its row, even where the row is infinite or
+  NaN. The factorization goes on and stops only at a later pivot that is not positive:
+  `[[inf, 1], [0, 2]]` gives `inf, 0, sqrt(2)` and `info` 0, `[[inf, inf], [0, 0]]` gives
+  `inf, 0, 0` and `info` 2. Cases:
   `holtwinters/openblas/dgemv`, `dscal`, `dpotrf`.
 - **Read the machine code of a compiled extension, not only its source.** In scipy's
   `_lbfgsb` module `pow(x, 2.0)` is `x * x`, nothing is fused, and `fmax` and `fmin` are
   calls into glibc 2.43 (a quiet NaN loses; a signalling NaN on either side gives a
   quiet NaN, that of `x + y`; of two equal values the second is returned), for which the
-  compiler swapped the arguments of 17 of the 26 calls of the source (listed in
-  `lbfgsb.rs`). The swap decides the sign of a zero. Cases:
+  compiler swapped the arguments of 17 of the 30 calls of the source (nested calls
+  counted one by one; listed in `lbfgsb.rs`). The swap decides the sign of a zero. Cases:
   `holtwinters/scipy/minimize_lbfgsb`, calls "zeros of both signs ...", and
   `holtwinters/scipy/setulb_script`, which drives the C code with chosen answers into
   the paths no fit reaches (NaN in `fmin`, a signalling NaN, tied breakpoints, the clip
-  of the subspace step, a line search started with wrong input).
+  of the subspace step, each projection of `subsm` at a bound that is a zero, a line
+  search started with wrong input). The last one is reachable without NaN: a subspace
+  step that ends a rounding error outside a bound starts the line search with wrong
+  input, and `dcsrch` goes on with the state of the line search before. scipy's driver
+  never gets there (its finite-difference gradient raises at that point first, see
+  below); a caller of `setulb` that answers there does (call "line search reset, finite
+  answers").
 - **scipy clips the start with arrays of bounds**, numpy's loop `MIN(MAX(x, lo), hi)`
   that returns the bound for an equal value: a start of `-0.0` with a lower bound of 0
   becomes `+0.0`, while `np.clip` with scalar bounds keeps `-0.0`. **NaN bounds are no
   bounds** (`new_bounds_to_old` keeps only a bound that compares beyond the infinity),
   one pair of bounds holds for every variable, and the checks run in scipy's order
-  (`maxls` after the first evaluations). Case: `holtwinters/scipy/minimize_lbfgsb`.
+  (`maxls` and the kinds of bounds after the first evaluations, crossed bounds and
+  their number before). Cases: `holtwinters/scipy/minimize_lbfgsb`,
+  `holtwinters/scipy/minimize_evaluations` (the evaluations before each error).
+- **`minimize` takes variables fixed by equal bounds out of the problem** before
+  L-BFGS-B sees it (`lb == ub`, so `-0.0` and `0.0` or two equal infinities too). If all
+  are fixed (also: bounds and no variables), it evaluates once at the lower bounds and
+  returns a result without `jac`, `nit` and `status`, before any check of
+  `_minimize_lbfgsb`. Otherwise the free variables are minimized, the function and the
+  callback get the fixed values at their places, `jac` is NaN there. Case:
+  `holtwinters/scipy/minimize_lbfgsb`, calls "all fixed, ..." and "some fixed, ...".
 - **The horizon follows statsmodels' index rule.** For `steps` hours, `end = nobs +
   steps - 1`: below `-nobs` it is a `KeyError` (the end matches no location), below
   `nobs` a `ValueError` ("Prediction must have `end` after `start`."). The ints are
   Python's: no overflow, numpy's "Maximum allowed dimension exceeded" above `2**63 - 1`
   elements, "array is too big" above `2**63 - 1` bytes, then a `MemoryError` with
   numpy's size text. Case: `holtwinters/priceabc/predict_ets`.
+- **Out of memory, the port fails where the reference fails.** Every array of
+  `_predict` whose size depends on the history or the horizon is allocated fallibly, in
+  the reference's order and kept as long as there, also those the port does not need
+  (the trend `b`, `phi_h` of `int64`), and the memory of the list of numpy scalars the
+  reference builds is reserved (Python's `MemoryError` without a message). An infallible
+  `Vec` aborts the process instead. Test: `tests/memory_limit.rs` (limits of the address
+  space in a child process, the outcomes measured with Python).
 - **scipy hands `f` to the L-BFGS-B code by value.** After a failed line search the C
   code restores `x`, `f` and the gradient, but `f` does not come back: `result.fun` is
   the value of the last trial point, not of `result.x`. Cases: the calls that end

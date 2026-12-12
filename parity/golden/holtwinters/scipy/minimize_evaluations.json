@@ -1,0 +1,161 @@
+{
+ "format": "eos-golden/1",
+ "case": "holtwinters/scipy/minimize_evaluations",
+ "function": "parity.targets.holtwinters:minimize_evaluations",
+ "description": "How often minimize evaluates x * x before it raises or returns: the first evaluations come before the checks of _minimize_lbfgsb (maxls, kinds of bounds), none before the checks of minimize (crossed bounds, their number), one for all variables fixed by bounds.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "bounds 0 and 1, maxls 0",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "options": {
+     "maxls": 0
+    }
+   },
+   "result": {
+    "evaluations": 2,
+    "outcome": "ValueError: maxls must be positive."
+   }
+  },
+  {
+   "label": "lower bound inf and upper NaN",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8H8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "options": {}
+   },
+   "result": {
+    "evaluations": 2,
+    "outcome": "KeyError: (np.float64(inf), np.float64(inf))"
+   }
+  },
+  {
+   "label": "lower bound inf and upper NaN, maxls 0",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8H8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "options": {
+     "maxls": 0
+    }
+   },
+   "result": {
+    "evaluations": 2,
+    "outcome": "KeyError: (np.float64(inf), np.float64(inf))"
+   }
+  },
+  {
+   "label": "lower NaN and upper bound -inf",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8P8="}},
+    "options": {}
+   },
+   "result": {
+    "evaluations": 2,
+    "outcome": "KeyError: (np.float64(-inf), np.float64(-inf))"
+   }
+  },
+  {
+   "label": "lower bound above upper, maxls 0",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "options": {
+     "maxls": 0
+    }
+   },
+   "result": {
+    "evaluations": 0,
+    "outcome": "ValueError: An upper bound is less than the corresponding lower bound."
+   }
+  },
+  {
+   "label": "fixed at 1, maxls 0",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "options": {
+     "maxls": 0
+    }
+   },
+   "result": {
+    "evaluations": 1,
+    "outcome": "All independent variables were fixed by bounds."
+   }
+  },
+  {
+   "label": "bounds 0 and 1",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "options": {}
+   },
+   "result": {
+    "evaluations": 2,
+    "outcome": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL"
+   }
+  },
+  {
+   "label": "two pairs of bounds for one variable",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}},
+    "options": {
+     "maxls": 0
+    }
+   },
+   "result": {
+    "evaluations": 0,
+    "outcome": "ValueError: The number of bounds is not compatible with the length of `x0`."
+   }
+  },
+  {
+   "label": "second of 3 fixed, maxls 0",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADgPwAAAAAAAAAA"}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADgPwAAAAAAAPA/"}},
+    "options": {
+     "maxls": 0
+    }
+   },
+   "result": {
+    "evaluations": 3,
+    "outcome": "ValueError: maxls must be positive."
+   }
+  }
+ ]
+}

@@ -85,9 +85,13 @@ fn fit_trace() -> Result<(), Error> {
             ),
             ("optimum", Value::from(details.optimum.x.clone())),
             ("objective", Value::from(details.optimum.fun)),
-            ("nit", int(details.optimum.nit)),
+            // The fit has free variables: the result has `nit` and `status`.
+            ("nit", int(details.optimum.nit.expect("iterations"))),
             ("nfev", int(details.optimum.nfev)),
-            ("status", Value::from(i64::from(details.optimum.status))),
+            (
+                "status",
+                Value::from(i64::from(details.optimum.status.expect("a status"))),
+            ),
             ("message", Value::from(details.optimum.message.as_str())),
             (
                 "iteration_objectives",

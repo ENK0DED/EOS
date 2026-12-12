@@ -3,7 +3,8 @@
 use std::fmt;
 
 /// An exception the Python reference raises on this path: its class and, through
-/// `Display`, its message (`str(exception)`).
+/// `Display`, its message (`str(exception)`); or an input the port refuses although the
+/// reference computes a result for it ([`NotPorted`]).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Error {
     /// A `ValueError`.
@@ -12,16 +13,23 @@ pub enum Error {
     Key(KeyError),
     /// A `MemoryError` of numpy (`_ArrayMemoryError`, which shows itself as `MemoryError`).
     Memory(MemoryError),
+    /// Python's own `MemoryError`, without a message: the interpreter could not grow a list
+    /// or allocate an object.
+    OutOfMemory,
+    /// No exception of the reference: an input the port does not compute.
+    NotPorted(NotPorted),
 }
 
 impl Error {
-    /// Returns the name of the Python class of the exception.
+    /// Returns the name of the Python class of the exception, `"NotPorted"` for an input
+    /// the port does not compute (the reference raises nothing there).
     #[must_use]
     pub fn name(&self) -> &'static str {
         match self {
             Self::Value(_) => "ValueError",
             Self::Key(_) => "KeyError",
-            Self::Memory(_) => "MemoryError",
+            Self::Memory(_) | Self::OutOfMemory => "MemoryError",
+            Self::NotPorted(_) => "NotPorted",
         }
     }
 }
@@ -32,6 +40,8 @@ impl fmt::Display for Error {
             Self::Value(error) => error.fmt(formatter),
             Self::Key(error) => error.fmt(formatter),
             Self::Memory(error) => error.fmt(formatter),
+            Self::OutOfMemory => Ok(()),
+            Self::NotPorted(error) => error.fmt(formatter),
         }
     }
 }
@@ -55,6 +65,40 @@ impl From<MemoryError> for Error {
         Self::Memory(error)
     }
 }
+
+impl From<NotPorted> for Error {
+    fn from(error: NotPorted) -> Self {
+        Self::NotPorted(error)
+    }
+}
+
+/// An input for which the reference returns a result that the port does not compute.
+/// `Display` names the input and what the reference does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NotPorted {
+    /// L-BFGS-B with more corrections than [`crate::openblas::MAX_ROWS_MANY_SIDES`]: the
+    /// level 3 triangular solve of OpenBLAS is only ported for that many rows. scipy
+    /// minimizes with any positive `maxcor`.
+    Maxcor {
+        /// The number of corrections asked for.
+        maxcor: usize,
+    },
+}
+
+impl fmt::Display for NotPorted {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Maxcor { maxcor } => write!(
+                formatter,
+                "L-BFGS-B with maxcor={maxcor} is not ported: the port keeps at most {} \
+                 corrections, scipy minimizes with any positive number",
+                crate::openblas::MAX_ROWS_MANY_SIDES
+            ),
+        }
+    }
+}
+
+impl std::error::Error for NotPorted {}
 
 /// A `ValueError` that the Python reference raises on this path. `Display` gives the
 /// message of the Python exception.
@@ -149,33 +193,26 @@ impl std::error::Error for ValueError {}
 
 /// A `KeyError` that the Python reference raises on this path. `Display` gives
 /// `str(exception)`, which is the `repr` of the key.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum KeyError {
     /// statsmodels `get_prediction_index`: the end of the forecast lies before the data
     /// (`hours <= -2 * len(history)`).
     PredictionEnd,
-    /// scipy `_minimize_lbfgsb`: `bounds_map` has no kind of bounds for the pair. Each
-    /// bound is the value scipy looks up: the bound if it is infinite, else 1.
-    BoundKind {
-        /// The lower bound, `+inf` for the pair that fails.
-        lower: f64,
-        /// The upper bound, `-inf` for the pair that fails.
-        upper: f64,
-    },
+    /// scipy `_minimize_lbfgsb`: `bounds_map` has no kind of bounds for a pair whose two
+    /// bounds are the same infinity after NaN became no bound. Only two pairs get here: a
+    /// lower bound of inf with an upper bound of NaN (the key `(inf, inf)`), and an upper
+    /// bound of -inf with a lower bound of NaN (`(-inf, -inf)`). Every other pair with a
+    /// lower bound of inf or an upper bound of -inf is crossed or fixed before.
+    BoundKind(Infinity),
 }
 
-impl Eq for KeyError {}
-
-/// Returns how Python shows a key of `bounds_map`: `np.float64(inf)` for an infinite
-/// bound, `1` for a finite one.
-fn bound_key(bound: f64) -> &'static str {
-    if bound == f64::INFINITY {
-        "np.float64(inf)"
-    } else if bound == f64::NEG_INFINITY {
-        "np.float64(-inf)"
-    } else {
-        "1"
-    }
+/// The sign of an infinity.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Infinity {
+    /// `inf`.
+    Positive,
+    /// `-inf`.
+    Negative,
 }
 
 impl fmt::Display for KeyError {
@@ -185,8 +222,11 @@ impl fmt::Display for KeyError {
                 "'The `end` argument could not be matched to a location related to the index of \
                  the data.'",
             ),
-            Self::BoundKind { lower, upper } => {
-                write!(formatter, "({}, {})", bound_key(*lower), bound_key(*upper))
+            Self::BoundKind(Infinity::Positive) => {
+                formatter.write_str("(np.float64(inf), np.float64(inf))")
+            }
+            Self::BoundKind(Infinity::Negative) => {
+                formatter.write_str("(np.float64(-inf), np.float64(-inf))")
             }
         }
     }
@@ -194,11 +234,33 @@ impl fmt::Display for KeyError {
 
 impl std::error::Error for KeyError {}
 
-/// numpy's `_ArrayMemoryError`: an array of doubles that could not be allocated.
+/// numpy's `_ArrayMemoryError`: a one-dimensional array that could not be allocated.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MemoryError {
-    /// The length of the one-dimensional array of `float64`.
+    /// The length of the array.
     pub length: u64,
+    /// The type of its elements.
+    pub dtype: DataType,
+}
+
+/// The type of the elements of a numpy array, all of 8 bytes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DataType {
+    /// `float64`.
+    Float64,
+    /// `int64`.
+    Int64,
+}
+
+impl DataType {
+    /// Returns numpy's name of the type.
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Float64 => "float64",
+            Self::Int64 => "int64",
+        }
+    }
 }
 
 /// Returns `_ArrayMemoryError._size_to_string(num_bytes)` of numpy: the size in binary
@@ -243,9 +305,10 @@ impl fmt::Display for MemoryError {
         let bytes = self.length.saturating_mul(8);
         write!(
             formatter,
-            "Unable to allocate {} for an array with shape ({},) and data type float64",
+            "Unable to allocate {} for an array with shape ({},) and data type {}",
             size_to_string(bytes),
-            self.length
+            self.length,
+            self.dtype.name()
         )
     }
 }
@@ -254,7 +317,7 @@ impl std::error::Error for MemoryError {}
 
 #[cfg(test)]
 mod tests {
-    use super::{MemoryError, size_to_string};
+    use super::{DataType, Infinity, KeyError, MemoryError, size_to_string};
 
     /// The sizes as numpy 2.4.6 shows them (`_ArrayMemoryError._size_to_string`).
     #[test]
@@ -279,11 +342,37 @@ mod tests {
         }
         assert_eq!(
             MemoryError {
-                length: 1_152_921_504_606_846_975
+                length: 1_152_921_504_606_846_975,
+                dtype: DataType::Float64,
             }
             .to_string(),
             "Unable to allocate 8.00 EiB for an array with shape (1152921504606846975,) and data \
              type float64"
+        );
+        assert_eq!(
+            MemoryError {
+                length: 5_000_001,
+                dtype: DataType::Int64,
+            }
+            .to_string(),
+            "Unable to allocate 38.1 MiB for an array with shape (5000001,) and data type int64"
+        );
+    }
+
+    /// Every value of the error types equals itself (found by the review: a key with a NaN
+    /// did not, although the type claimed `Eq`).
+    #[test]
+    fn errors_equal_themselves() {
+        for error in [
+            KeyError::PredictionEnd,
+            KeyError::BoundKind(Infinity::Positive),
+            KeyError::BoundKind(Infinity::Negative),
+        ] {
+            assert_eq!(error, error);
+        }
+        assert_eq!(
+            KeyError::BoundKind(Infinity::Negative).to_string(),
+            "(np.float64(-inf), np.float64(-inf))"
         );
     }
 }

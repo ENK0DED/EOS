@@ -5,12 +5,16 @@
 //! differentiated with [`crate::numdiff::approx_derivative`], and its value and gradient
 //! are cached for the last point. Golden cases: `holtwinters/scipy/minimize_lbfgsb`.
 //!
-//! Not ported: variables fixed by equal bounds (scipy takes them out of the problem
-//! before it starts), a gradient of the caller, the options `disp` and `iprint`, and
-//! options of other types than here (`eps` as an array; scipy refuses a `maxls` beyond
-//! 32 bits and a negative `maxcor` with errors of its C interface).
+//! Variables fixed by equal bounds are taken out of the problem as `minimize` does
+//! (`_minimize.py:minimize`, `_optimize_result_for_equal_bounds`, `_Remove_From_Func`,
+//! `_add_to_array`).
+//!
+//! Not ported: a gradient of the caller, the options `disp` and `iprint`, options of
+//! other types than here (`eps` as an array; scipy refuses a `maxls` beyond 32 bits and a
+//! negative `maxcor` with errors of its C interface), and more than 10 corrections
+//! ([`crate::error::NotPorted::Maxcor`]).
 
-use crate::error::{Error, KeyError, ValueError};
+use crate::error::{Error, Infinity, KeyError, ValueError};
 use crate::lbfgsb::{Lbfgsb, Message, Task};
 use crate::numdiff::approx_derivative;
 
@@ -18,7 +22,7 @@ use crate::numdiff::approx_derivative;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Options {
     /// Number of corrections kept for the limited memory matrix. 0 is an error of the C
-    /// code (`ERROR: M <= 0`), above 10 is not ported.
+    /// code (`ERROR: M <= 0`), above 10 is not ported ([`crate::error::NotPorted`]).
     pub maxcor: usize,
     /// Stop when `(f_k - f_{k+1}) / max(|f_k|, |f_{k+1}|, 1) <= ftol`.
     pub ftol: f64,
@@ -50,6 +54,9 @@ impl Default for Options {
 }
 
 /// The fields of scipy's `OptimizeResult` that do not depend on the inverse Hessian.
+///
+/// When all variables are fixed by their bounds, scipy does not minimize and its result
+/// has no `jac`, `nit` and `status`: those are `None` then, and only then.
 #[derive(Clone, Debug, PartialEq)]
 pub struct OptimizeResult {
     /// The solution.
@@ -57,17 +64,17 @@ pub struct OptimizeResult {
     /// The function value of the last evaluation. After a failed line search this is not
     /// the value at `x`: scipy restores `x` and `jac` but not the value.
     pub fun: f64,
-    /// The finite-difference gradient that belongs to `x`.
-    pub jac: Vec<f64>,
+    /// The finite-difference gradient that belongs to `x`, NaN for a fixed variable.
+    pub jac: Option<Vec<f64>>,
     /// Number of function evaluations, those of the gradients included.
     pub nfev: usize,
     /// Number of iterations.
-    pub nit: usize,
+    pub nit: Option<usize>,
     /// 0 for convergence, 1 for the limit of evaluations or iterations, 2 otherwise.
-    pub status: i32,
+    pub status: Option<i32>,
     /// Why the minimizer stopped.
     pub message: String,
-    /// Whether `status` is 0.
+    /// Whether the minimizer converged (all variables fixed count as converged).
     pub success: bool,
 }
 
@@ -173,12 +180,19 @@ impl<'a, F: FnMut(&[f64]) -> f64> ScalarFunction<'a, F> {
 ///
 /// - Empty slices are `bounds=None`; one pair holds for every variable.
 /// - A lower bound of -inf and an upper bound of inf are no bound (scipy's `None`), and so
-///   is NaN on either side. A lower bound of inf or an upper bound of -inf is a value: with
-///   the other bound equal, the variable is fixed (not ported); with a NaN on the other
-///   side, scipy has no kind of bounds for it and raises a [`KeyError`].
+///   is NaN on either side. A lower bound of inf or an upper bound of -inf is a value:
+///   with a NaN on the other side, scipy has no kind of bounds for it and raises a
+///   [`KeyError`].
+/// - A variable whose bounds are equal (`==`, so also `-0.0` and `0.0`, or two equal
+///   infinities) is fixed at its lower bound: `fun` gets the fixed values at their places,
+///   the others are minimized. The result has the fixed values in `x` and NaN in `jac`.
+///   If all variables are fixed, or there are bounds and no variables, `fun` is evaluated
+///   once at the lower bounds and the result has no `jac`, `nit` and `status`; none of the
+///   checks of `_minimize_lbfgsb` (4 and 5 below) runs then.
 /// - `x0` is clipped into the bounds like numpy clips an array with arrays of bounds.
 ///
-/// `callback` is called after each iteration with the iterate and its function value.
+/// `callback` is called after each iteration with the iterate (fixed variables included)
+/// and its function value.
 ///
 /// # Errors
 ///
@@ -192,15 +206,16 @@ impl<'a, F: FnMut(&[f64]) -> f64> ScalarFunction<'a, F> {
 ///    a NaN on the other side,
 /// 5. [`ValueError::MaxlsNotPositive`] for `options.maxls < 1`,
 ///
-/// and [`ValueError::BoundsViolated`] if the solver leaves the bounds during the run.
+/// then [`crate::error::NotPorted::Maxcor`] for `options.maxcor` above 10, where scipy
+/// minimizes, and [`ValueError::BoundsViolated`] if the solver leaves the bounds during
+/// the run. Checks 3 to 5 come after the first evaluations: `fun` is called once and once
+/// more per free variable before them.
 ///
 /// # Panics
 ///
-/// If `lower` and `upper` differ in length (scipy's pairs cannot), if a lower bound equals
-/// its upper bound or there are bounds but no variables (scipy then takes fixed variables
-/// out of the problem, which is not ported), or if `options.maxcor` is above 10.
+/// If `lower` and `upper` differ in length (scipy's pairs cannot).
 pub fn minimize_lbfgsb<F, C>(
-    fun: F,
+    mut fun: F,
     x0: &[f64],
     lower: &[f64],
     upper: &[f64],
@@ -223,27 +238,108 @@ where
     if lower.iter().zip(upper).any(|(low, high)| high < low) {
         return Err(ValueError::UpperBelowLower.into());
     }
-    let bounded = !lower.is_empty();
     let pairs = lower.len();
-    let (lower, upper): (Vec<f64>, Vec<f64>) = if !bounded {
-        (vec![f64::NEG_INFINITY; n], vec![f64::INFINITY; n])
-    } else if pairs == n {
+    if pairs == 0 {
+        let free = (vec![f64::NEG_INFINITY; n], vec![f64::INFINITY; n]);
+        return minimize_free(fun, x0, &free.0, &free.1, false, options, callback);
+    }
+    let (lower, upper): (Vec<f64>, Vec<f64>) = if pairs == n {
         (lower.to_vec(), upper.to_vec())
     } else if pairs == 1 {
         (vec![lower[0]; n], vec![upper[0]; n])
     } else {
         return Err(ValueError::BoundsCount.into());
     };
+
+    // `minimize`: variables with equal bounds are fixed (`bounds.lb == bounds.ub`).
     #[allow(clippy::float_cmp)]
-    let fixed = lower.iter().zip(&upper).any(|(low, high)| low == high);
-    assert!(
-        !bounded || (n > 0 && !fixed),
-        "variables fixed by equal bounds are not ported"
-    );
+    let fixed: Vec<bool> = lower
+        .iter()
+        .zip(&upper)
+        .map(|(low, high)| low == high)
+        .collect();
+    if fixed.iter().all(|&is_fixed| is_fixed) {
+        // `_optimize_result_for_equal_bounds`: one evaluation at the lower bounds.
+        let value = fun(&lower);
+        return Ok(OptimizeResult {
+            x: lower,
+            fun: value,
+            jac: None,
+            nfev: 1,
+            nit: None,
+            status: None,
+            message: "All independent variables were fixed by bounds.".to_owned(),
+            success: true,
+        });
+    }
+    if !fixed.contains(&true) {
+        return minimize_free(fun, x0, &lower, &upper, true, options, callback);
+    }
+
+    // `_Remove_From_Func`: the free variables are minimized, the function and the callback
+    // get the fixed values (the lower bounds) at their places.
+    let free = |values: &[f64]| -> Vec<f64> {
+        values
+            .iter()
+            .zip(&fixed)
+            .filter(|&(_, &is_fixed)| !is_fixed)
+            .map(|(&value, _)| value)
+            .collect()
+    };
+    // `_add_to_array`: the free values at their places, `filler` at the fixed ones.
+    let insert = |into: &mut [f64], values: &[f64]| {
+        let places = (0..n).filter(|&i| !fixed[i]);
+        for (i, &value) in places.zip(values) {
+            into[i] = value;
+        }
+    };
+    let mut point = lower.clone();
+    let mut iterate = lower.clone();
+    let reduced = minimize_free(
+        |x: &[f64]| {
+            insert(&mut point, x);
+            fun(&point)
+        },
+        &free(x0),
+        &free(&lower),
+        &free(&upper),
+        true,
+        options,
+        |x: &[f64], value: f64| {
+            insert(&mut iterate, x);
+            callback(&iterate, value);
+        },
+    )?;
+    let mut x = lower.clone();
+    insert(&mut x, &reduced.x);
+    let jac = reduced.jac.map(|gradient| {
+        let mut jac = vec![f64::NAN; n];
+        insert(&mut jac, &gradient);
+        jac
+    });
+    Ok(OptimizeResult { x, jac, ..reduced })
+}
+
+/// `_minimize_lbfgsb` for variables none of which is fixed. `lower` and `upper` have one
+/// bound per variable; `bounded` is whether `minimize` got bounds.
+fn minimize_free<F, C>(
+    fun: F,
+    x0: &[f64],
+    lower: &[f64],
+    upper: &[f64],
+    bounded: bool,
+    options: &Options,
+    mut callback: C,
+) -> Result<OptimizeResult, Error>
+where
+    F: FnMut(&[f64]) -> f64,
+    C: FnMut(&[f64], f64),
+{
+    let n = x0.len();
     // `new_bounds_to_old` keeps a lower bound above -inf and an upper bound below inf, the
     // others (NaN among them) become None, which `old_bound_to_new` makes infinite again.
     // `_minimize_lbfgsb` would refuse a lower bound above its upper bound now, which the
-    // check above already excludes.
+    // check of `minimize` already excludes.
     let lower: Vec<f64> = lower
         .iter()
         .map(|&low| {
@@ -272,13 +368,16 @@ where
         x0.to_vec()
     };
     let mut function = ScalarFunction::new(fun, &x, &lower, &upper, options.eps)?;
-    // `bounds_map` knows no pair with a lower bound of inf or an upper bound of -inf.
-    if let Some(i) = (0..n).find(|&i| lower[i] == f64::INFINITY || upper[i] == f64::NEG_INFINITY) {
-        return Err(KeyError::BoundKind {
-            lower: lower[i],
-            upper: upper[i],
+    // `bounds_map` knows no pair with a lower bound of inf or an upper bound of -inf. The
+    // other bound is the same infinity: a finite one or the other infinity would be
+    // crossed, the same infinity fixed, so only a NaN that became no bound is left.
+    for i in 0..n {
+        if lower[i] == f64::INFINITY {
+            return Err(KeyError::BoundKind(Infinity::Positive).into());
         }
-        .into());
+        if upper[i] == f64::NEG_INFINITY {
+            return Err(KeyError::BoundKind(Infinity::Negative).into());
+        }
     }
     if options.maxls <= 0 {
         return Err(ValueError::MaxlsNotPositive.into());
@@ -292,7 +391,7 @@ where
         factr,
         options.gtol,
         options.maxls,
-    );
+    )?;
     let mut f = 0.0;
     let mut g = vec![0.0; n];
     let mut n_iterations = 0;
@@ -326,11 +425,52 @@ where
     Ok(OptimizeResult {
         x,
         fun: f,
-        jac: g,
+        jac: Some(g),
         nfev: function.nfev,
-        nit: n_iterations,
-        status,
+        nit: Some(n_iterations),
+        status: Some(status),
         message: format!("{}: {}", solver.task().name(), solver.message().text()),
         success: status == 0,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Options, minimize_lbfgsb};
+    use crate::error::{Error, NotPorted, ValueError};
+
+    fn square(x: &[f64]) -> f64 {
+        x.iter().fold(0.0, |total, value| total + value * value)
+    }
+
+    /// More than 10 corrections are not ported: an error, not a panic. scipy converges for
+    /// `x * x` from 0 with `maxcor=11` in two evaluations. Where scipy raises or does not
+    /// minimize, the port does the same.
+    #[test]
+    fn more_than_ten_corrections_are_refused() {
+        let options = Options {
+            maxcor: 11,
+            ..Options::default()
+        };
+        let refused = minimize_lbfgsb(square, &[0.0], &[], &[], &options, |_, _| {});
+        assert_eq!(
+            refused,
+            Err(Error::NotPorted(NotPorted::Maxcor { maxcor: 11 }))
+        );
+        assert_eq!(
+            refused.expect_err("refused").to_string(),
+            "L-BFGS-B with maxcor=11 is not ported: the port keeps at most 10 corrections, \
+             scipy minimizes with any positive number"
+        );
+        let crossed = minimize_lbfgsb(square, &[0.0], &[1.0], &[0.0], &options, |_, _| {});
+        assert_eq!(crossed, Err(Error::Value(ValueError::UpperBelowLower)));
+        let fixed = minimize_lbfgsb(square, &[0.0], &[1.0], &[1.0], &options, |_, _| {});
+        assert_eq!(fixed.map(|result| result.x), Ok(vec![1.0]));
+        let options = Options {
+            maxls: 0,
+            ..options
+        };
+        let maxls = minimize_lbfgsb(square, &[0.0], &[], &[], &options, |_, _| {});
+        assert_eq!(maxls, Err(Error::Value(ValueError::MaxlsNotPositive)));
+    }
 }

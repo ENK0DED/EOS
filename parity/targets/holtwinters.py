@@ -22,6 +22,8 @@ The functions of the reference are methods that only use ``_cap_outliers`` of ``
 they are called on ``_Provider``, a plain class that borrows them.
 """
 
+import contextlib
+import io
 import json
 import math
 from pathlib import Path
@@ -276,39 +278,91 @@ def minimize_lbfgsb(
     The bounds are the pairs ``(lower[i], upper[i])``; a lower bound of -inf and an upper
     bound of inf are passed as ``None``, every other value (NaN, the other infinity) as it
     is. Empty bounds are ``bounds=None``. ``options`` holds further options of the method
-    besides ``maxfun`` and ``maxiter``. Returns the result and the objective after each
-    iteration.
+    besides ``maxfun`` and ``maxiter``. Returns the result, and the objective and the point
+    the callback gets after each iteration.
     """
     fun = _test_function(function, weights, centers, coupling)
-    bounds = [
-        (None if low == -math.inf else low, None if high == math.inf else high)
-        for low, high in zip(lower.tolist(), upper.tolist(), strict=True)
-    ]
     objectives: list[float] = []
+    iterates: list[np.ndarray] = []
 
     def callback(intermediate_result: scipy.optimize.OptimizeResult) -> None:
         objectives.append(float(intermediate_result.fun))
+        iterates.append(np.array(intermediate_result.x))
 
-    result = scipy.optimize.minimize(
-        fun,
-        x0,
-        method="L-BFGS-B",
-        bounds=bounds or None,
-        callback=callback,
-        # The stubs type the options as a TypedDict; these are the same keys.
-        options=cast(Any, {"maxfun": maxfun, "maxiter": maxiter, **(options or {})}),
-    )
-    return {
-        "x": result.x,
-        "fun": float(result.fun),
-        "jac": result.jac,
-        "nit": int(result.nit),
-        "nfev": int(result.nfev),
-        "status": int(result.status),
-        "success": bool(result.success),
-        "message": str(result.message),
-        "iteration_objectives": np.array(objectives),
+    # With variables fixed by equal bounds and others free, `minimize` prints the
+    # callback (`_Patch_Callback_Equal_Variables`); the text is not part of the result.
+    with contextlib.redirect_stdout(io.StringIO()):
+        result = scipy.optimize.minimize(
+            fun,
+            x0,
+            method="L-BFGS-B",
+            bounds=_bounds(lower, upper),
+            callback=callback,
+            # The stubs type the options as a TypedDict; these are the same keys.
+            options=cast(Any, {"maxfun": maxfun, "maxiter": maxiter, **(options or {})}),
+        )
+    # With all variables fixed, `minimize` returns a result without `jac`, `nit` and
+    # `status`; only the fields the result has are recorded.
+    fields: dict[str, Callable[[Any], Any]] = {
+        "x": np.array,
+        "fun": float,
+        "jac": np.array,
+        "nit": int,
+        "nfev": int,
+        "status": int,
+        "success": bool,
+        "message": str,
     }
+    outcome = {name: convert(result[name]) for name, convert in fields.items() if name in result}
+    outcome["iteration_objectives"] = np.array(objectives)
+    outcome["iterates"] = np.array(iterates).reshape(len(iterates), len(x0))
+    return outcome
+
+
+def _bounds(
+    lower: np.ndarray, upper: np.ndarray
+) -> Optional[list[tuple[Optional[float], Optional[float]]]]:
+    """Return the ``bounds`` of ``minimize`` for the pairs ``(lower[i], upper[i])``.
+
+    A lower bound of -inf and an upper bound of inf are ``None``, every other value (NaN,
+    the other infinity) is passed as it is. No pairs are ``bounds=None``.
+    """
+    pairs = [
+        (None if low == -math.inf else low, None if high == math.inf else high)
+        for low, high in zip(lower.tolist(), upper.tolist(), strict=True)
+    ]
+    return pairs or None
+
+
+def minimize_evaluations(
+    x0: np.ndarray, lower: np.ndarray, upper: np.ndarray, options: dict[str, Any]
+) -> dict[str, Any]:
+    """Count the evaluations of ``x * x`` (summed) by L-BFGS-B until it returns or raises.
+
+    The bounds are those of ``minimize_lbfgsb``. Returns the number of evaluations and the
+    outcome: the message of the result, or ``"<class>: <message>"`` of the exception.
+    """
+    square = _test_function("quadratic", np.ones(len(x0)), np.zeros(len(x0)), 0.0)
+    evaluations = 0
+
+    def counted(x: np.ndarray) -> float:
+        nonlocal evaluations
+        evaluations += 1
+        return square(x)
+
+    try:
+        result = scipy.optimize.minimize(
+            counted,
+            x0,
+            method="L-BFGS-B",
+            bounds=_bounds(lower, upper),
+            # The stubs type the options as a TypedDict; these are the same keys.
+            options=cast(Any, options),
+        )
+        outcome = str(result.message)
+    except Exception as error:  # noqa: BLE001 - the exception is the recorded outcome
+        outcome = f"{type(error).__name__}: {error}"
+    return {"evaluations": evaluations, "outcome": outcome}
 
 
 def setulb_script(
@@ -333,7 +387,7 @@ def setulb_script(
     the C code meets values that no smooth function gives. The run ends after
     ``evaluations`` answers (a request after the last one is recorded, not answered) or
     when the C code asks for neither an evaluation nor a new iteration. An infinite bound
-    is no bound.
+    is no bound. Two rows for the same evaluation and component raise a ``ValueError``.
 
     Returns the task and message codes and the point after each call, the answers in
     order, and the point at the end.
@@ -355,7 +409,12 @@ def setulb_script(
         ]
     w = weights.tolist()
     c = centers.tolist()
-    replaced = {(int(row[0]), int(row[1])): float(row[2]) for row in overrides}
+    replaced: dict[tuple[int, int], float] = {}
+    for row in overrides:
+        key = (int(row[0]), int(row[1]))
+        if key in replaced:
+            raise ValueError(f"override of evaluation {key[0]}, component {key[1]} given twice")
+        replaced[key] = float(row[2])
     x = np.array(x0, dtype=np.float64)
     f = 0.0
     g = np.zeros(n)
@@ -568,6 +627,33 @@ def _blas_cases() -> list[Case]:
     dot.call("empty vectors", x[:5], y[:5], np.array([0, 5, 0]))
     dot.call("10001 and 10000 values, cancelling", cancelling, np.ones(20001), long_lengths)
 
+    # NaN and infinities alone, times zero, against each other, in the blocks of 16 and
+    # in the rest (found by the review: the cases had finite values only).
+    pieces = [
+        ([math.inf], [2.0]),
+        ([math.inf], [0.0]),
+        ([math.nan], [1.0]),
+        ([math.inf, -math.inf], [1.0, 1.0]),
+        ([1.0, math.inf, 2.0], [0.5, -1.5, 0.25]),
+    ]
+    rough = np.random.default_rng(SEED + 11)
+    for count, place, value, in_y in (
+        (16, 3, math.inf, False),
+        (17, 16, -math.inf, False),
+        (33, 20, math.nan, False),
+        (33, 5, math.inf, True),
+        (32, 31, -math.inf, True),
+    ):
+        left = _rough(rough, count)
+        right = _rough(rough, count)
+        (right if in_y else left)[place] = value
+        pieces.append((left.tolist(), right.tolist()))
+    not_finite_x = np.concatenate([left for left, _ in pieces])
+    not_finite_y = np.concatenate([right for _, right in pieces])
+    piece_lengths = np.array([len(left) for left, _ in pieces])
+    ddot.call("NaN and infinities", not_finite_x, not_finite_y, piece_lengths)
+    dot.call("NaN and infinities", not_finite_x, not_finite_y, piece_lengths)
+
     short = np.array(_SHORT_LENGTHS)
     short_total = int(short.sum())
     daxpy = Case(
@@ -670,6 +756,44 @@ def _blas_cases() -> list[Case]:
             y_values,
             shapes,
             alphas if incy == 1 else -alphas,
+            incy,
+        )
+    # NaN and infinities in the matrix, in x and in y (found by the review: the cases had
+    # finite values only). Each entry: rows, columns and the places (column-major index of
+    # the matrix, or "x" and "y" with an index) that are not finite.
+    rough = np.random.default_rng(SEED + 12)
+    not_finite_shapes = []
+    a_parts, x_parts, y_parts = [], [], []
+    for rows, columns, places in (
+        (1, 1, [("a", 0, math.inf)]),
+        (2, 1, [("a", 0, math.inf), ("x", 0, 0.0)]),
+        (4, 2, [("a", 1, math.inf), ("a", 2, -math.inf)]),
+        (5, 3, [("x", 4, math.nan)]),
+        (3, 2, [("y", 1, math.inf)]),
+        (8, 3, [("a", 9, -math.inf)]),
+        (9, 2, [("a", 17, math.inf), ("y", 0, -math.inf)]),
+        (13, 4, [("a", 30, math.nan), ("x", 2, math.inf)]),
+    ):
+        matrix = _rough(rough, rows * columns)
+        vector = _rough(rough, rows)
+        start = _rough(rough, columns)
+        for where, index, value in places:
+            {"a": matrix, "x": vector, "y": start}[where][index] = value
+        if (rows, columns) == (1, 1):
+            vector[0] = start[0] = 1.0
+        not_finite_shapes.append((rows, columns))
+        a_parts.append(matrix)
+        x_parts.append(vector)
+        y_parts.append(start)
+    signs = np.where(np.arange(len(not_finite_shapes)) % 2 == 0, 1.0, -1.0)
+    for incy in (1, 3):
+        dgemv.call(
+            f"NaN and infinities, y with stride {incy}",
+            np.concatenate(a_parts),
+            np.concatenate(x_parts),
+            np.concatenate(y_parts),
+            np.array(not_finite_shapes),
+            signs if incy == 1 else -signs,
             incy,
         )
     return [ddot, dot, daxpy, dnrm2, dscal, dgemv]
@@ -779,6 +903,36 @@ def _lapack_cases() -> list[Case]:
             _rough(rng, 15).reshape(5, 3),
             1,
         )
+
+    # Infinities on and above the diagonal and in the right hand side (found by the review:
+    # the cases had NaN, no infinity). The matrices and right hand sides come from their
+    # own generator, so the cases after these keep their values.
+    infinite = np.random.default_rng(SEED + 13)
+    infinities: tuple[tuple[int, int, float], ...]
+    for size, infinities, sides in (
+        (1, ((0, 0, math.inf),), 1),
+        (3, ((1, 1, math.inf),), 1),
+        (3, ((0, 2, -math.inf),), 1),
+        (5, ((4, 4, -math.inf), (0, 3, math.inf)), 1),
+        (9, ((2, 2, math.inf),), 1),
+        (4, ((3, 3, math.inf),), 3),
+        (4, ((0, 1, -math.inf),), 3),
+        (6, (), 2),
+    ):
+        matrix = np.triu(infinite.standard_normal((size, size))) + 2.0 * np.eye(size)
+        for row, column, value in infinities:
+            matrix[row, column] = value
+        right = _rough(infinite, size * sides).reshape(size, sides)
+        if not infinities:
+            right[size // 2, 1] = math.inf
+        for trans in (0, 1) if sides == 1 else (1,):
+            dtrtrs.call(
+                f"{size} rows, infinities {infinities or 'in b'}, {sides} right hand sides, "
+                f"trans {trans}",
+                matrix,
+                right[:, 0].copy() if sides == 1 else right,
+                trans,
+            )
 
     # Up to the largest size the port solves in one block (MAX_ROWS_ONE_SIDE).
     for size in range(25, 41):
@@ -1303,6 +1457,17 @@ def _scipy_cases() -> list[Case]:
         15000,
     )
     _driver_calls(minimize, rng)
+    _fixed_variable_calls(minimize)
+
+    evaluations = Case(
+        "holtwinters/scipy/minimize_evaluations",
+        minimize_evaluations,
+        "How often minimize evaluates x * x before it raises or returns: the first "
+        "evaluations come before the checks of _minimize_lbfgsb (maxls, kinds of bounds), "
+        "none before the checks of minimize (crossed bounds, their number), one for all "
+        "variables fixed by bounds.",
+    )
+    _evaluation_calls(evaluations)
 
     script = Case(
         "holtwinters/scipy/setulb_script",
@@ -1313,7 +1478,125 @@ def _scipy_cases() -> list[Case]:
     )
     for label, arguments in _setulb_scripts().items():
         script.call(label, **arguments)
-    return [grad, minimize, script]
+    duplicate = _script([1.0], [-inf], [inf], [1.0], [0.0], [(0, 0, 2.0), (0, 0, 0.0)])
+    script.call("an override given twice", **duplicate)
+    return [grad, minimize, evaluations, script]
+
+
+def _fixed_variable_calls(minimize: Case) -> None:
+    """Record variables fixed by equal bounds, which minimize takes out of the problem.
+
+    All fixed: one evaluation at the lower bounds and a result without ``jac``, ``nit`` and
+    ``status``, before any check of _minimize_lbfgsb. Some fixed: the free ones are
+    minimized, ``x`` gets the fixed values back and ``jac`` NaN for them.
+    """
+    inf = math.inf
+    nan = math.nan
+    weights = np.array([1.25, 0.75, 2.5, 1.5])
+    centers = np.array([0.625, -1.375, 2.125, -0.5])
+    start = np.array([1.75, 0.375, -2.25, 3.125])
+    for label, low, high, options in (
+        ("one variable fixed at 1, maxls 0", [1.0], [1.0], {"maxls": 0}),
+        ("one variable fixed at inf", [inf], [inf], None),
+        ("one variable fixed at -inf", [-inf], [-inf], None),
+        ("one variable fixed between -0.0 and 0.0", [-0.0], [0.0], None),
+    ):
+        minimize.call(
+            f"all fixed, {label}",
+            "quadratic",
+            np.array([0.5]),
+            np.array(low),
+            np.array(high),
+            np.ones(1),
+            np.zeros(1),
+            0.0,
+            15000,
+            15000,
+            options,
+        )
+    minimize.call(
+        "all fixed by one pair of bounds for 4 variables",
+        "quadratic",
+        start,
+        np.array([0.25]),
+        np.array([0.25]),
+        weights,
+        centers,
+        0.3,
+        15000,
+        15000,
+    )
+    empty = np.zeros(0)
+    minimize.call(
+        "no variables, one pair of bounds",
+        "quadratic",
+        empty,
+        np.array([0.0]),
+        np.array([1.0]),
+        empty,
+        empty,
+        0.0,
+        15000,
+        15000,
+    )
+    for label, low, high, options in (
+        ("second fixed", [-inf, 0.5, -1.0, -inf], [inf, 0.5, 1.0, 2.0], None),
+        ("first and last fixed", [-0.0, -inf, -inf, 3.0], [0.0, inf, 0.0, 3.0], None),
+        ("fixed at infinities", [inf, -inf, -2.0, -inf], [inf, inf, 2.0, -inf], None),
+        ("second fixed, NaN bounds", [nan, -1.0, nan, -inf], [nan, -1.0, 1.0, nan], None),
+        ("second fixed, maxls 0", [-inf, 0.5, -1.0, -inf], [inf, 0.5, 1.0, 2.0], {"maxls": 0}),
+        ("second fixed, maxcor 3", [-inf, 0.5, -1.0, -inf], [inf, 0.5, 1.0, 2.0], {"maxcor": 3}),
+        (
+            "first fixed, lower bound inf and upper NaN",
+            [2.0, inf, -inf, -inf],
+            [2.0, nan, inf, inf],
+            None,
+        ),
+    ):
+        minimize.call(
+            f"some fixed, {label}",
+            "quadratic",
+            start,
+            np.array(low),
+            np.array(high),
+            weights,
+            centers,
+            0.3,
+            15000,
+            15000,
+            options,
+        )
+
+
+def _evaluation_calls(evaluations: Case) -> None:
+    """Record the evaluations of minimize before its checks raise (found by the review)."""
+    inf = math.inf
+    nan = math.nan
+    zero = np.zeros(1)
+    for label, low, high, options in (
+        ("bounds 0 and 1, maxls 0", [0.0], [1.0], {"maxls": 0}),
+        ("lower bound inf and upper NaN", [inf], [nan], {}),
+        ("lower bound inf and upper NaN, maxls 0", [inf], [nan], {"maxls": 0}),
+        ("lower NaN and upper bound -inf", [nan], [-inf], {}),
+        ("lower bound above upper, maxls 0", [1.0], [0.0], {"maxls": 0}),
+        ("fixed at 1, maxls 0", [1.0], [1.0], {"maxls": 0}),
+        ("bounds 0 and 1", [0.0], [1.0], {}),
+    ):
+        evaluations.call(label, zero, np.array(low), np.array(high), options)
+    evaluations.call(
+        "two pairs of bounds for one variable",
+        zero,
+        np.array([0.0, 0.0]),
+        np.array([1.0, 1.0]),
+        {"maxls": 0},
+    )
+    evaluations.call(
+        "second of 3 fixed, maxls 0",
+        np.zeros(3),
+        np.array([0.0, 0.5, 0.0]),
+        np.array([1.0, 0.5, 1.0]),
+        {"maxls": 0},
+    )
 
 
 def _driver_calls(minimize: Case, rng: np.random.Generator) -> None:
@@ -1561,6 +1844,65 @@ def _script(
     }
 
 
+def _finite_reset_script() -> dict[str, Any]:
+    """Return a script that starts a line search with wrong input, with finite answers.
+
+    Found by the review. The problem of the call "step that ends outside a bound" of
+    minimize_lbfgsb (16 variables), its start clipped into the bounds, is
+    answered with the function and its finite-difference gradient, as minimize does, until
+    the point leaves a bound and the gradient raises. That point is answered with the
+    function and a zero gradient, which minimize never does: the line search then starts
+    with wrong input, and whether ``dcsrch`` keeps its state from before decides the next
+    point. All answers are finite.
+    """
+    count = 4
+    weights = np.repeat([0.72, 1.53, 2.65, 0.63], count)
+    centers = np.repeat([4.92, 0.22, 5.0, -2.38], count)
+    lower = np.repeat([-2.6, -0.02, -0.63, -2.12], count)
+    upper = np.repeat([2.7, 0.66, 2.2, 2.36], count)
+    x0 = np.clip(np.repeat([1.92, -0.93, -0.7, -1.93], count), lower, upper)
+    fun = _test_function("quadratic", weights, centers, -0.96)
+    ones = np.ones(len(x0)).tolist()
+    zeros = np.zeros(len(x0)).tolist()
+    overrides: list[tuple[int, int, float]] = []
+    while True:
+        evaluation = len(overrides) // (len(x0) + 1)
+        arguments = _script(
+            x0.tolist(),
+            lower.tolist(),
+            upper.tolist(),
+            ones,
+            zeros,
+            overrides,
+            evaluations=evaluation,
+        )
+        run = setulb_script(**arguments)
+        point = run["points"][-1]
+        if run["tasks"][-1][0] != 3:
+            raise ValueError("the C code stopped before the point left its bounds")
+        value = fun(point)
+        try:
+            derivative = approx_derivative(
+                fun, point, method="2-point", abs_step=1e-8, f0=value, bounds=(lower, upper)
+            )
+            outside = False
+        except ValueError:
+            derivative = np.zeros(len(x0))
+            outside = True
+        overrides.append((evaluation, -1, value))
+        overrides.extend((evaluation, i, float(derivative[i])) for i in range(len(x0)))
+        if outside:
+            return _script(
+                x0.tolist(),
+                lower.tolist(),
+                upper.tolist(),
+                ones,
+                zeros,
+                overrides,
+                evaluations=evaluation + 1,
+            )
+
+
 def _float_of_bits(bits: int) -> float:
     """Return the double with the given bit pattern, signalling NaNs included."""
     return float(np.array([bits], dtype=np.uint64).view(np.float64)[0])
@@ -1573,9 +1915,11 @@ def _setulb_scripts() -> dict[str, dict[str, Any]]:
     of ``minimize`` reaches (found by a search over random scripts against changed copies
     of the Rust port): a quiet NaN as the second argument of ``fmin``, a signalling NaN in
     ``fmax`` and ``fmin``, tied breakpoints in the heap of ``cauchy`` (insertion and
-    rebuild), the clip of the subspace step to an upper bound in ``subsm``, and a line
-    search that starts with wrong input (here: a signalling NaN bound), after which
-    ``dcsrch`` keeps the state of the line search before.
+    rebuild), the clip of the subspace step to an upper bound in ``subsm``, each of the
+    four projections of ``subsm`` at a bound that is a zero, and a line search that starts
+    with wrong input, after which ``dcsrch`` keeps the state of the line search before:
+    with finite answers at a point a rounding error outside a bound (which ``minimize``
+    never answers, its gradient raises there), and with a signalling NaN bound.
     """
     inf = math.inf
     quiet_nan = math.nan
@@ -1623,6 +1967,22 @@ def _setulb_scripts() -> dict[str, dict[str, Any]]:
         "subspace step beyond an upper bound": _script(
             [1.5, -0.125], [1.5, -0.5], [inf, 1.0], [2.25, 0.5], [2.0, 3.5], [], maxcor=2
         ),
+        # Found by the review: each of the four projections of subsm meets a bound that is
+        # a negative zero with a step that ends on a positive zero (or the reverse), so the
+        # order of the arguments of fmax and fmin decides the sign of the first coordinate.
+        "subsm, lower bound -0.0": _script(
+            [1.5, 0.25], [-0.0, -0.75], [inf, 2.25], [0.5, 2.25], [0.0, 2.25], [], maxcor=3
+        ),
+        "subsm, both bounds, lower -0.0": _script(
+            [3.75, 1.75], [-0.0, -2.5], [4.0, 3.0], [1.0, 2.75], [0.0, 1.25], [], maxcor=3
+        ),
+        "subsm, both bounds, upper -0.0": _script(
+            [-3.25, 4.0], [-4.0, -1.5], [-0.0, 1.5], [0.5, 3.0], [0.0, 0.5], [], maxcor=3
+        ),
+        "subsm, upper bound -0.0": _script(
+            [-2.25, -0.75], [-inf, -1.5], [-0.0, inf], [0.25, 3.0], [0.0, -3.75], [], maxcor=3
+        ),
+        "line search reset, finite answers": _finite_reset_script(),
         "line search with wrong input": _script(
             [
                 0.9457620761600205,
