@@ -181,6 +181,47 @@ fn set_nested_value_changes_validates_and_calls_back() -> Result<(), Error> {
 }
 
 #[test]
+fn set_nested_value_reads_the_old_value_as_python_does() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("coremodel/nested/set_nested_value_reads")?.calls {
+        let class = registry().model("Counted");
+        let mut instance = match model::model_validate(class, &Value::Dict(Dict::new()), None) {
+            Ok(instance) => instance,
+            Err(raised) => panic!("{}: Counted(): {raised:?}", call.place()),
+        };
+        let mut store = PrivateStore::new();
+        let callback = core::function(|_, _, _, _| Ok(()));
+        for tracked in call.arg("track")?.as_list()? {
+            let tracked = tracked.as_str()?;
+            if let Err(raised) = core::track_nested_value(&instance, &mut store, tracked, &callback)
+            {
+                panic!("{}: track {tracked}: {raised}", call.place());
+            }
+        }
+        common::COUNTED_READS.store(0, Ordering::SeqCst);
+        let error = core::set_nested_value(
+            &mut instance,
+            &mut store,
+            str_arg(call, "path"),
+            &Value::from(3),
+        )
+        .err()
+        .map_or(Golden::Null, |raised| exception(&raised));
+        let reads = common::COUNTED_READS.load(Ordering::SeqCst);
+        let mut outcome = Map::new();
+        outcome.insert("error", error);
+        outcome.insert(
+            "reads",
+            Golden::from(i64::try_from(reads).unwrap_or(i64::MAX)),
+        );
+        outcome.insert("model", encode(&instance));
+        report.add(call.compare_result(Golden::Map(outcome)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
 fn set_nested_value_on_a_copy_of_the_registering_instance() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("coremodel/nested/copy_set_nested_value")?.calls {

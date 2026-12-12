@@ -1988,10 +1988,12 @@ pub fn set_nested_value(
 ) -> PyResult<()> {
     check_depth(instance, 0)?;
     let path = path.trim_matches('/');
-    // The old value is copied only for callbacks that may be called.
+    // Python reads the old value on every call (a computed field on the path runs, its
+    // errors are swallowed); it is copied only for callbacks that may be called.
     let old_value = Owned::new(if store.may_call_back(instance) {
         get_nested_value(instance, path).unwrap_or(Value::None)
     } else {
+        drop(walk(instance, path));
         Value::None
     });
     let before = identity(instance);

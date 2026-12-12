@@ -5,6 +5,7 @@
 #![allow(dead_code)] // each test file uses some of them
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use eos_coremodel::error::PyError;
@@ -30,6 +31,9 @@ use num_bigint::BigInt;
 // The classes
 // --------------------------------------------------------------------------------------
 
+/// The reads of the computed fields of `Counted` since the last reset
+/// (`COUNTED_READS` of `parity/coremodelmodels.py`).
+pub static COUNTED_READS: AtomicUsize = AtomicUsize::new(0);
 /// The classes a case names.
 pub struct Registry {
     /// The model classes by name.
@@ -743,6 +747,28 @@ fn build_registry() -> Registry {
         )],
     );
     add(&any_items);
+
+    let counted = pydantic_base_model("Counted")
+        .field("flag", Type::Int, Field::default(0))
+        .computed_field("total", Type::Int, None, |_| {
+            COUNTED_READS.fetch_add(1, Ordering::SeqCst);
+            Value::from(2)
+        })
+        .computed_field(
+            "pair",
+            Type::dict(Type::Str, Type::list(Type::Int)),
+            None,
+            |_| {
+                COUNTED_READS.fetch_add(1, Ordering::SeqCst);
+                Value::Dict(Dict::from_str_pairs(vec![(
+                    "a".to_owned(),
+                    Value::List(vec![Value::from(1), Value::from(2)]),
+                )]))
+            },
+        )
+        .build();
+    register(&counted, SMALL, vec![]);
+    add(&counted);
 
     // -- prediction/elecpricetibber.py ---------------------------------------------------
     let price_point = pydantic_base_model("TibberPricePoint")
