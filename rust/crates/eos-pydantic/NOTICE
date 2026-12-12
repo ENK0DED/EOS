@@ -1,8 +1,12 @@
-eos-pydantic ports logic, error messages and tables of two MIT-licensed packages by hand:
+eos-pydantic ports logic, error messages and tables of three packages by hand:
 
-- pydantic 2.14.4 (https://github.com/pydantic/pydantic)
-- pydantic-core 2.50.5 (https://github.com/pydantic/pydantic-core); the messages of its
-  JSON reader (the jiter crate) are taken from the errors pydantic-core reports
+- pydantic 2.14.4 (https://github.com/pydantic/pydantic), MIT
+- pydantic-core 2.50.5 (https://github.com/pydantic/pydantic-core), MIT; the messages of its
+  JSON reader (the jiter crate) are taken from the errors pydantic-core reports, not from
+  jiter's source
+- uuid 1.23.4 (https://github.com/uuid-rs/uuid), the UUID parser pydantic-core 2.50.5 locks,
+  used under its MIT licence (it is licensed Apache-2.0 OR MIT): `src/uuid.rs` ports its
+  parser and error messages
 
 Their licences follow.
 
@@ -53,3 +57,32 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+--- uuid 1.23.4, LICENSE-MIT ---
+
+Copyright (c) 2014 The Rust Project Developers
+Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
