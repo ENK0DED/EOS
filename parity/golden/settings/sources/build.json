@@ -14508,6 +14508,338 @@
    }
   },
   {
+   "label": "Unions union text of a lone high surrogate",
+   "args": {
+    "settings": "Unions",
+    "environ": [
+     ["P_UN__K", "\"\\ud800\""]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "un": {
+        "k": "\"\\ud800\""
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "un": {
+      "k": "\"\\ud800\""
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": "Unions(un={'k': '\"\\\\ud800\"'}, sub=Rated(Rate=0), flag=None)",
+      "fields_set": ["un"],
+      "value": [
+       "model",
+       "Unions",
+       {
+        "un": {
+         "k": "\"\\ud800\""
+        },
+        "sub": [
+         "model",
+         "Rated",
+         {
+          "Rate": 0
+         },
+         [],
+         null
+        ],
+        "flag": null
+       },
+       ["un"],
+       null
+      ],
+      "dump": {
+       "un": {
+        "k": "\"\\ud800\""
+       },
+       "sub": {
+        "Rate": 0
+       },
+       "flag": null
+      },
+      "dump_json": "{\"un\":{\"k\":\"\\\"\\\\ud800\\\"\"},\"sub\":{\"Rate\":0},\"flag\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "Unions union text of a lone low surrogate",
+   "args": {
+    "settings": "Unions",
+    "environ": [
+     ["P_UN__K", "\"\\udc00\""]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "un": {
+        "k": "\"\\udc00\""
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "un": {
+      "k": "\"\\udc00\""
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": "Unions(un={'k': '\"\\\\udc00\"'}, sub=Rated(Rate=0), flag=None)",
+      "fields_set": ["un"],
+      "value": [
+       "model",
+       "Unions",
+       {
+        "un": {
+         "k": "\"\\udc00\""
+        },
+        "sub": [
+         "model",
+         "Rated",
+         {
+          "Rate": 0
+         },
+         [],
+         null
+        ],
+        "flag": null
+       },
+       ["un"],
+       null
+      ],
+      "dump": {
+       "un": {
+        "k": "\"\\udc00\""
+       },
+       "sub": {
+        "Rate": 0
+       },
+       "flag": null
+      },
+      "dump_json": "{\"un\":{\"k\":\"\\\"\\\\udc00\\\"\"},\"sub\":{\"Rate\":0},\"flag\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "Unions union text of a lone surrogate, broken",
+   "args": {
+    "settings": "Unions",
+    "environ": [
+     ["P_UN__K", "\"\\ud800\","]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "un": {
+        "k": "\"\\ud800\","
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "un": {
+      "k": "\"\\ud800\","
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": "Unions(un={'k': '\"\\\\ud800\",'}, sub=Rated(Rate=0), flag=None)",
+      "fields_set": ["un"],
+      "value": [
+       "model",
+       "Unions",
+       {
+        "un": {
+         "k": "\"\\ud800\","
+        },
+        "sub": [
+         "model",
+         "Rated",
+         {
+          "Rate": 0
+         },
+         [],
+         null
+        ],
+        "flag": null
+       },
+       ["un"],
+       null
+      ],
+      "dump": {
+       "un": {
+        "k": "\"\\ud800\","
+       },
+       "sub": {
+        "Rate": 0
+       },
+       "flag": null
+      },
+      "dump_json": "{\"un\":{\"k\":\"\\\"\\\\ud800\\\",\"},\"sub\":{\"Rate\":0},\"flag\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "Unions union text of a pair",
+   "args": {
+    "settings": "Unions",
+    "environ": [
+     ["P_UN__K", "\"\\ud83d\\ude00\""]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "un": {
+        "k": "\"\\ud83d\\ude00\""
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "un": {
+      "k": "\"\\ud83d\\ude00\""
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": "Unions(un={'k': '\"\\\\ud83d\\\\ude00\"'}, sub=Rated(Rate=0), flag=None)",
+      "fields_set": ["un"],
+      "value": [
+       "model",
+       "Unions",
+       {
+        "un": {
+         "k": "\"\\ud83d\\ude00\""
+        },
+        "sub": [
+         "model",
+         "Rated",
+         {
+          "Rate": 0
+         },
+         [],
+         null
+        ],
+        "flag": null
+       },
+       ["un"],
+       null
+      ],
+      "dump": {
+       "un": {
+        "k": "\"\\ud83d\\ude00\""
+       },
+       "sub": {
+        "Rate": 0
+       },
+       "flag": null
+      },
+      "dump_json": "{\"un\":{\"k\":\"\\\"\\\\ud83d\\\\ude00\\\"\"},\"sub\":{\"Rate\":0},\"flag\":null}"
+     }
+    }
+   }
+  },
+  {
    "label": "Unions nested name in capitals",
    "args": {
     "settings": "Unions",

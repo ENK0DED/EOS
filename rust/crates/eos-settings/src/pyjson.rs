@@ -141,6 +141,27 @@ pub fn loads(text: &str) -> Result<Value, JsonError> {
     decode(&doc, Surrogates::Drop)
 }
 
+/// `json.loads(text)` where only a list or a dict is kept: `None` for any other value,
+/// also a string that holds a lone surrogate.
+///
+/// # Errors
+///
+/// As [`loads`]; [`JsonError::LoneSurrogate`] only for a list or a dict that holds one.
+pub fn loads_container(text: &str) -> Result<Option<Value>, JsonError> {
+    match loads(text) {
+        Ok(container @ (Value::List(_) | Value::Dict(_))) => Ok(Some(container)),
+        Ok(_) => Ok(None),
+        Err(JsonError::LoneSurrogate) => {
+            let doc: Vec<char> = text.chars().collect();
+            match decode(&doc, Surrogates::Mark)? {
+                Value::List(_) | Value::Dict(_) => Err(JsonError::LoneSurrogate),
+                _ => Ok(None),
+            }
+        }
+        Err(error) => Err(error),
+    }
+}
+
 /// `JSONDecoder.decode(s)`: one value between white space.
 fn decode(doc: &[char], surrogates: Surrogates) -> Result<Value, JsonError> {
     let mut scanner = Scanner {

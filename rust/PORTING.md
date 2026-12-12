@@ -5730,7 +5730,11 @@ at any depth (`deep_merges`, `deepest_json`). `json.loads` keeps its own limit (
   first and a string that a later duplicate key replaces is no reason; it returns
   `JsonError::LoneSurrogate` only where a lone surrogate is left in the result. The
   recorder writes such a result as `{"lone_surrogate": true}` (case `pyjson/loads`, calls
-  `'{"a": "\\udc00", "a": 0}' (23)`, `'["\\ud800",]' (11)`, `'"\\ud800"' (8)`).
+  `'{"a": "\\udc00", "a": 0}' (23)`, `'["\\ud800",]' (11)`, `'"\\ud800"' (8)`). Where the
+  source gives a decoded scalar up, a scalar that holds one needs no Rust string:
+  `_decode_union_value` keeps the text of the variable (`pyjson::loads_container`; build
+  "Unions union text of a lone high surrogate", "... low surrogate"), and a list or dict
+  that holds one is `LoneSurrogate`.
 - `config.py`, other packages: `GeneralSettings` and its validators (`config.py:255-399`),
   the model types of the `SettingsEOS` fields (`config.py:401-480`), `SettingsEOSDefaults`
   and its validators (`config.py:500-612`), `ConfigEOS` as a singleton with its life cycle

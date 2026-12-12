@@ -559,14 +559,24 @@ impl EnvSettingsSource {
     ///
     /// # Errors
     ///
-    /// What decoding raises other than a `ValueError` (`RecursionError`).
+    /// What decoding raises other than a `ValueError` (`RecursionError`), and
+    /// [`pyjson::JsonError::LoneSurrogate`] for a list or dict that holds one. A scalar that
+    /// holds a lone surrogate is given up like any other scalar.
     fn decode_union_value(&self, value: &Value) -> Result<Value, Error> {
-        match self.decode_complex_value(true, value) {
-            Ok(decoded @ (Value::List(_) | Value::Dict(_))) => Ok(decoded),
-            Ok(other) => {
+        if !self.enable_decoding {
+            return Ok(value.clone());
+        }
+        let decoded = match str_text(value) {
+            Some(text) => pyjson::loads_container(text).map_err(Error::from),
+            // The `TypeError` of `json.loads`.
+            None => self.decode_complex_value(false, value).map(|other| {
                 deep::drop_value(other);
-                Ok(value.clone())
-            }
+                None
+            }),
+        };
+        match decoded {
+            Ok(Some(container)) => Ok(container),
+            Ok(None) => Ok(value.clone()),
             Err(error) if error.is_value_error() => Ok(value.clone()),
             Err(error) => Err(error),
         }
