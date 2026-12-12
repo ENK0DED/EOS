@@ -140,17 +140,49 @@ STORES: dict[str, dict[str, Any]] = {
         "generic-hybrid": ["RuntimeError", "The default profile store failed."],
     },
 }
+#: The stores of the case lookup_failure, left out of the cases over all stores: a derating
+#: curve whose lookup raises a subclass of ValueError.
+LOOKUP_FAILURE_STORES: dict[str, dict[str, Any]] = {
+    "lookup-failure": {
+        "decode-failure": _profile(
+            "Decode failure",
+            power_derating={
+                **_curve([25.0, 45.0], [1.0, 0.9]),
+                "raises": ["UnicodeError", "decode failure"],
+            },
+        ),
+    },
+}
+
+
+class RaisingCurve:
+    """A curve whose ``lookup`` raises ``[class, message]``; the rest is the precomputed curve."""
+
+    def __init__(self, curve: PrecomputedCurve, raises: list[str]) -> None:
+        """Keep the curve and the exception."""
+        self.curve, self.raises = curve, raises
+
+    def __getattr__(self, name: str) -> Any:
+        """Read the precomputed curve."""
+        return getattr(self.curve, name)
+
+    def lookup(self, x: float) -> Optional[float]:
+        """Raise the exception."""
+        raise codec.exception(self.raises)
 
 
 def _precomputed(spec: Optional[dict[str, Any]]) -> Optional[PrecomputedCurve]:
     if spec is None:
         return None
-    return PrecomputedCurve.from_points(
+    curve = PrecomputedCurve.from_points(
         spec["x"],
         spec["y"],
         CurveInterpolation(spec["interpolation"]),
         OutOfRangeBehavior(spec["out_of_range"]),
     )
+    if "raises" in spec:
+        return RaisingCurve(curve, spec["raises"])  # type: ignore[return-value]
+    return curve
 
 
 def _inverter_profile(spec: dict[str, Any]) -> InverterProfile:
@@ -178,7 +210,7 @@ def _compiled(profiles: dict[str, Any]) -> dict[str, Any]:
 
 COMPILED_STORES = {
     name: codec.StubProfileStore({"inverter": _compiled(profiles)})
-    for name, profiles in STORES.items()
+    for name, profiles in {**STORES, **LOOKUP_FAILURE_STORES}.items()
 }
 STORE = COMPILED_STORES["main"]
 
@@ -189,7 +221,7 @@ def stub_profiles() -> dict[str, Any]:
     A copy without shared objects (the profiles share curve specs), so the case holds
     plain data.
     """
-    copied: dict[str, Any] = json.loads(json.dumps(STORES))
+    copied: dict[str, Any] = json.loads(json.dumps({**STORES, **LOOKUP_FAILURE_STORES}))
     return copied
 
 
@@ -358,6 +390,27 @@ def resolve_operating_parameters_or_defaults(
 def check_profile(document: dict[str, Any]) -> dict[str, Any]:
     """``InverterCommonSettings.check_profile``."""
     return _method(document, lambda settings: settings.check_profile())
+
+
+#: The calls of the case lookup_failure: a lookup of the derating curve raises.
+LOOKUP_FAILURE_CALLS: dict[str, Any] = {
+    "resolve_operating_parameters": lambda settings: settings.resolve_operating_parameters(),
+    "check_profile": lambda settings: settings.check_profile(),
+    "effective_parameters": lambda settings: settings._effective_parameters(),
+    "dump": lambda settings: settings.model_dump(
+        mode="json",
+        include={
+            "effective_nominal_power_w": True,
+            "effective_max_power_w": True,
+            "effective_dc_to_ac_efficiency": True,
+        },
+    ),
+}
+
+
+def lookup_failure(document: dict[str, Any], store: str, call: str) -> dict[str, Any]:
+    """A call of ``LOOKUP_FAILURE_CALLS`` with a store of ``LOOKUP_FAILURE_STORES``."""
+    return _method(document, LOOKUP_FAILURE_CALLS[call], store)
 
 
 def uses_profile(document: dict[str, Any], kind: str, name: str) -> bool:
@@ -809,6 +862,21 @@ def _resolution_cases() -> list[Case]:
     return [curve, nominal, parameters, without, check]
 
 
+def _lookup_failure_case() -> Case:
+    case = Case(
+        "devsettings/inverter/lookup_failure",
+        lookup_failure,
+        "A derating curve whose lookup raises UnicodeError, a subclass of ValueError: the "
+        "resolution and check_profile raise it, the effective parameters and the computed "
+        "fields take it for an unresolvable inverter.",
+    )
+    for store, profiles in LOOKUP_FAILURE_STORES.items():
+        for name in profiles:
+            for call in LOOKUP_FAILURE_CALLS:
+                case.call(f"{store} {name} {call}", _with_profile(INVERTER, name), store, call)
+    return case
+
+
 def _method_cases() -> list[Case]:
     load = Case(
         "devsettings/inverter/load_inverter_profile",
@@ -961,5 +1029,6 @@ def record() -> list[Case]:
         _stub_profiles_case(),
         *_resolution_cases(),
         *_method_cases(),
+        _lookup_failure_case(),
         *_measurement_cases(),
     ]

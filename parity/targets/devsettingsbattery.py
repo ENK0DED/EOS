@@ -73,17 +73,26 @@ class StubLimitMap:
     """A limit map of one value per SoC percent within a temperature range.
 
     ``lookup(t, soc)`` is None outside ``[t_min, t_max]``, else the value at
-    ``int(soc)`` clamped to 0 ... 100 (None inhibits).
+    ``int(soc)`` clamped to 0 ... 100 (None inhibits). A map with ``raises``
+    (``[class, message]``) raises that exception within the range instead.
     """
 
-    def __init__(self, t_min: float, t_max: float, values: list[Optional[float]]) -> None:
+    def __init__(
+        self,
+        t_min: float,
+        t_max: float,
+        values: list[Optional[float]],
+        raises: Optional[list[str]] = None,
+    ) -> None:
         """Keep the map."""
-        self.t_min, self.t_max, self.values = t_min, t_max, values
+        self.t_min, self.t_max, self.values, self.raises = t_min, t_max, values, raises
 
     def lookup(self, temperature_degC: float, soc_percent: float) -> Optional[float]:
         """Return the limit at the operating point."""
         if not self.t_min <= temperature_degC <= self.t_max:
             return None
+        if self.raises is not None:
+            raise codec.exception(self.raises)
         return self.values[min(max(int(soc_percent), 0), 100)]
 
 
@@ -221,9 +230,22 @@ PROFILES: dict[str, Any] = {
         max_charge_power_w=5000.0,
         max_discharge_power_w=5000.0,
     ),
+    # A charge map whose lookup raises a subclass of ValueError; only the case lookup_failure
+    # uses it.
+    "decode-failure": _profile(
+        "Decode failure",
+        charge_map={
+            **_map(0.0, 45.0, _taper(0.5, 85, 0.05)),
+            "raises": ["UnicodeError", "decode failure"],
+        },
+    ),
 }
 #: The profiles of the case big_capacity, left out of the other cases.
 BIG_CAPACITY_PROFILES = ("capacity-1e19", "capacity-1e300", "capacity-max")
+#: The profiles of the case lookup_failure, left out of the other cases.
+LOOKUP_FAILURE_PROFILES = ("decode-failure",)
+#: The profiles left out of the cases over all profiles.
+SEPARATE_PROFILES = (*BIG_CAPACITY_PROFILES, *LOOKUP_FAILURE_PROFILES)
 
 
 def _efficiency_curve(spec: dict[str, Any]) -> PrecomputedEfficiencyCurve:
@@ -237,7 +259,9 @@ def _efficiency_curve(spec: dict[str, Any]) -> PrecomputedEfficiencyCurve:
 
 def _battery_profile(spec: dict[str, Any]) -> BatteryProfile:
     maps = {
-        name: StubLimitMap(spec[name]["t_min"], spec[name]["t_max"], spec[name]["values"])
+        name: StubLimitMap(
+            spec[name]["t_min"], spec[name]["t_max"], spec[name]["values"], spec[name].get("raises")
+        )
         for name in ("charge_map", "discharge_map")
     }
     return BatteryProfile(
@@ -588,6 +612,20 @@ def big_capacity(document: dict[str, Any], capacity: Any, call: str) -> dict[str
     return _method(document, BIG_CAPACITY_CALLS[call])
 
 
+#: The calls of the case lookup_failure: a lookup of the limit map raises.
+LOOKUP_FAILURE_CALLS: dict[str, Any] = {
+    "resolve_operating_parameters": BIG_CAPACITY_CALLS["resolve_operating_parameters"],
+    "check_profile": BIG_CAPACITY_CALLS["check_profile"],
+    "reference_resolution": lambda settings: settings._reference_resolution(),
+    "dump": BIG_CAPACITY_CALLS["dump"],
+}
+
+
+def lookup_failure(document: dict[str, Any], call: str) -> dict[str, Any]:
+    """A call of ``LOOKUP_FAILURE_CALLS``."""
+    return _method(document, LOOKUP_FAILURE_CALLS[call])
+
+
 # --------------------------------------------------------------------------------------
 # Measurements
 # --------------------------------------------------------------------------------------
@@ -719,9 +757,9 @@ LOOKUP_POINTS: list[tuple[str, dict[str, Any]]] = [
 PROFILE_NAMES = [
     name
     for name, spec in PROFILES.items()
-    if not isinstance(spec, list) and name not in BIG_CAPACITY_PROFILES
+    if not isinstance(spec, list) and name not in SEPARATE_PROFILES
 ]
-ALL_NAMES = [*(name for name in PROFILES if name not in BIG_CAPACITY_PROFILES), "missing"]
+ALL_NAMES = [*(name for name in PROFILES if name not in SEPARATE_PROFILES), "missing"]
 
 
 def _with_profile(document: dict[str, Any], name: str) -> dict[str, Any]:
@@ -1435,6 +1473,20 @@ def _big_capacity_case() -> Case:
     return case
 
 
+def _lookup_failure_case() -> Case:
+    case = Case(
+        "devsettings/battery/lookup_failure",
+        lookup_failure,
+        "A limit map whose lookup raises UnicodeError, a subclass of ValueError: the direct "
+        "resolution raises it, check_profile reports it, the reference resolution and the "
+        "computed fields take it for an unresolvable battery.",
+    )
+    for name in LOOKUP_FAILURE_PROFILES:
+        for call in LOOKUP_FAILURE_CALLS:
+            case.call(f"{name} {call}", _with_profile(BATTERY, name), call)
+    return case
+
+
 def _measurement_cases() -> list[Case]:
     point = Case(
         "devsettings/battery/measure_operating_point",
@@ -1553,5 +1605,6 @@ def record() -> list[Case]:
         *_method_cases(),
         *_measurement_cases(),
         _big_capacity_case(),
+        _lookup_failure_case(),
         _np_sort_case(),
     ]

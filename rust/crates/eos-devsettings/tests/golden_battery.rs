@@ -41,12 +41,20 @@ struct StubMap {
     t_min: f64,
     t_max: f64,
     values: Vec<Option<f64>>,
+    /// `[class, message]` of the exception a lookup within the range raises.
+    raises: Option<(String, String)>,
 }
 
 impl StubMap {
     fn lookup(&self, temperature_degc: f64, soc_percent: f64) -> Result<Option<f64>, ProfileError> {
         if !(self.t_min <= temperature_degc && temperature_degc <= self.t_max) {
             return Ok(None);
+        }
+        if let Some((class, message)) = &self.raises {
+            return Err(ProfileError {
+                class: class.clone(),
+                message: message.clone(),
+            });
         }
         // int(soc) truncates; NaN and the infinities raise.
         if soc_percent.is_nan() {
@@ -169,6 +177,15 @@ fn stub_map(golden: &Golden) -> StubMap {
             .iter()
             .map(optional)
             .collect(),
+        raises: golden.get("raises").ok().map(|raises| {
+            let text = |index: usize| {
+                raises.as_list().expect("[class, message]")[index]
+                    .as_str()
+                    .expect("a text")
+                    .to_owned()
+            };
+            (text(0), text(1))
+        }),
     }
 }
 
@@ -224,14 +241,24 @@ fn store() -> Arc<StubStore> {
 }
 
 fn map_value(map: &StubMap) -> Golden {
-    Golden::map([
+    let mut entries = vec![
         ("t_min", Golden::Float(map.t_min)),
         ("t_max", Golden::Float(map.t_max)),
         (
             "values",
             Golden::List(map.values.iter().map(|v| null_or(*v)).collect()),
         ),
-    ])
+    ];
+    if let Some((class, message)) = &map.raises {
+        entries.push((
+            "raises",
+            Golden::List(vec![
+                Golden::from(class.as_str()),
+                Golden::from(message.as_str()),
+            ]),
+        ));
+    }
+    Golden::map(entries)
 }
 
 /// The stub profiles as the loader read them, in the form of the case.
@@ -865,6 +892,57 @@ fn big_capacity() -> Result<(), Error> {
             other => panic!("no call {other}"),
         };
         Ok(method_value(result, &[], &errors))
+    })
+}
+
+/// A limit map whose lookup raises a subclass of `ValueError`: the direct resolution raises
+/// it, `check_profile` reports it, the reference resolution and the computed fields take the
+/// battery for unresolvable.
+#[test]
+fn lookup_failure() -> Result<(), Error> {
+    replay("devsettings/battery/lookup_failure", |call| {
+        let data = plain(call.arg("document").expect("a document"));
+        let instance = model_validate(settings_class(), &data, None).expect("valid settings");
+        let device = BatteryDevice::new(model(&instance), store())?;
+        let result = match call.arg("call").and_then(Golden::as_str).expect("a call") {
+            "resolve_operating_parameters" => {
+                parameters_value(&device.resolve_operating_parameters(None)?)
+            }
+            "check_profile" => {
+                let (found, warnings) = device.check_profile()?;
+                Golden::List(vec![strs(&found), strs(&warnings)])
+            }
+            "reference_resolution" => {
+                let (parameters, full) = eos_devsettings::batterysettings::reference_resolution(
+                    model(&instance),
+                    &*store(),
+                )?;
+                Golden::List(vec![
+                    parameters.as_ref().map_or(Golden::Null, parameters_value),
+                    full.as_ref().map_or(Golden::Null, full_charge_value),
+                ])
+            }
+            "dump" => {
+                let mut include = Dict::new();
+                for name in BIG_CAPACITY_DUMPED {
+                    include.insert(Value::from(name), Value::Bool(true));
+                }
+                let options = DumpOptions {
+                    include: Some(Value::Dict(include)),
+                    ..DumpOptions::default()
+                };
+                let dumped = eos_devsettings::computedfield::dump(|| {
+                    model_dump_json_mode(&instance, &options)
+                })
+                .map_err(|error| BatteryError::Other {
+                    class: error.class_name().to_owned(),
+                    message: error.message().to_owned(),
+                })?;
+                common::encode(&dumped)
+            }
+            other => panic!("no call {other}"),
+        };
+        Ok(method_value(result, &[], &[]))
     })
 }
 

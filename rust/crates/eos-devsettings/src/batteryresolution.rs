@@ -9,7 +9,7 @@ use num_bigint::BigInt;
 use num_traits::FromPrimitive;
 
 use crate::common::{field, float_of, float_str, instance, int_of};
-use crate::profile::{BatteryProfile, Curve, ProfileError};
+use crate::profile::{BatteryProfile, Curve, ProfileError, VALUE_ERROR_CLASSES};
 
 /// `BATTERY_DEFAULT_SOC_FACTOR`: the SoC of the reference operating point.
 pub const BATTERY_DEFAULT_SOC_FACTOR: f64 = 0.5;
@@ -65,7 +65,7 @@ impl BatteryError {
     pub fn is_value_error(&self) -> bool {
         match self {
             Self::Resolution(_) | Self::SocRange(_) | Self::Value(_) => true,
-            Self::Other { class, .. } => class == "ValueError",
+            Self::Other { class, .. } => VALUE_ERROR_CLASSES.contains(&class.as_str()),
         }
     }
 
@@ -474,11 +474,18 @@ fn first(values: &[f64]) -> Result<f64, BatteryError> {
     values.first().copied().ok_or_else(index_error)
 }
 
-/// An exception of a lookup of the profile, which goes through as it is.
-fn lookup_error(error: ProfileError) -> BatteryError {
-    BatteryError::Other {
-        class: error.class,
-        message: error.message,
+/// An exception of the profile (a lookup, the store) as the error of the resolution: the
+/// resolution errors and `ValueError` as their variants, another class (a subclass of
+/// `ValueError` among them, which [`BatteryError::is_value_error`] recognises) as it is.
+pub(crate) fn lookup_error(error: ProfileError) -> BatteryError {
+    match error.class.as_str() {
+        "BatteryResolutionError" => BatteryError::Resolution(error.message),
+        "BatterySocRangeError" => BatteryError::SocRange(error.message),
+        "ValueError" => BatteryError::Value(error.message),
+        _ => BatteryError::Other {
+            class: error.class,
+            message: error.message,
+        },
     }
 }
 

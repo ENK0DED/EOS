@@ -580,3 +580,56 @@ fn constructor_class_per_store() {
     }));
     assert!(!Arc::ptr_eq(&first, &other), "distinct stores stay apart");
 }
+
+/// A derating curve whose lookup raises a subclass of `ValueError`: the resolution and
+/// `check_profile` raise it, the effective parameters and the computed fields take the
+/// inverter for unresolvable.
+#[test]
+fn lookup_failure() -> Result<(), Error> {
+    replay("devsettings/inverter/lookup_failure", |call| {
+        let store = call.arg("store").and_then(Golden::as_str).expect("a store");
+        let class = inverter_common_settings(store_named(store));
+        let data = plain(call.arg("document").expect("a document"));
+        let instance = model_validate(&class, &data, None).expect("valid settings");
+        let device = InverterDevice::new(model(&instance), store_named(store));
+        let result = match call.arg("call").and_then(Golden::as_str).expect("a call") {
+            "resolve_operating_parameters" => {
+                parameters_value(&device.resolve_operating_parameters(None)?)
+            }
+            "check_profile" => {
+                let (errors, warnings) = device.check_profile()?;
+                Golden::List(vec![strs(&errors), strs(&warnings)])
+            }
+            "effective_parameters" => eos_devsettings::invertersettings::effective_parameters(
+                model(&instance),
+                &*store_named(store),
+            )?
+            .as_ref()
+            .map_or(Golden::Null, parameters_value),
+            "dump" => {
+                let mut include = eos_pydantic::value::Dict::new();
+                for name in [
+                    "effective_nominal_power_w",
+                    "effective_max_power_w",
+                    "effective_dc_to_ac_efficiency",
+                ] {
+                    include.insert(Value::from(name), Value::Bool(true));
+                }
+                let options = eos_pydantic::serialize::DumpOptions {
+                    include: Some(Value::Dict(include)),
+                    ..eos_pydantic::serialize::DumpOptions::default()
+                };
+                let dumped = eos_devsettings::computedfield::dump(|| {
+                    eos_pydantic::serialize::model_dump_json_mode(&instance, &options)
+                })
+                .map_err(|error| InverterError::Other {
+                    class: error.class_name().to_owned(),
+                    message: error.message().to_owned(),
+                })?;
+                common::encode(&dumped)
+            }
+            other => panic!("no call {other}"),
+        };
+        Ok(method_value(result, &[], &[]))
+    })
+}

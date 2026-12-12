@@ -563,15 +563,7 @@ pub fn reference_resolution(
 
 /// An exception of the store as the error of the resolution.
 fn store_error(error: ProfileError) -> BatteryError {
-    match error.class.as_str() {
-        "BatteryResolutionError" => BatteryError::Resolution(error.message),
-        "BatterySocRangeError" => BatteryError::SocRange(error.message),
-        "ValueError" => BatteryError::Value(error.message),
-        _ => BatteryError::Other {
-            class: error.class,
-            message: error.message,
-        },
-    }
+    crate::batteryresolution::lookup_error(error)
 }
 
 /// `_load_battery_profile`: the compiled profile, or an error naming the battery.

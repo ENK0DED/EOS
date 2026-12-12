@@ -23,6 +23,9 @@ pub struct StubCurve {
     pub y: Vec<f64>,
     pub interpolation: Interpolation,
     pub reject: bool,
+    /// `[class, message]` of the exception every lookup raises (`RaisingCurve` of the
+    /// inverter target).
+    pub raises: Option<(String, String)>,
     slopes: Vec<f64>,
     intercepts: Vec<f64>,
     midpoints: Vec<f64>,
@@ -46,6 +49,7 @@ impl StubCurve {
             y,
             interpolation,
             reject,
+            raises: None,
             slopes,
             intercepts,
             midpoints,
@@ -82,6 +86,12 @@ impl Curve for StubCurve {
     }
 
     fn lookup(&self, query: f64) -> Result<Option<f64>, ProfileError> {
+        if let Some((class, message)) = &self.raises {
+            return Err(ProfileError {
+                class: class.clone(),
+                message: message.clone(),
+            });
+        }
         let first = py_item(&self.x, 0)?;
         let last = py_item(&self.x, -1)?;
         if query < first {
@@ -179,12 +189,22 @@ pub fn stub_curve(golden: &Golden) -> StubCurve {
         "nearest" => Interpolation::Nearest,
         _ => Interpolation::None,
     };
-    StubCurve::from_points(
+    let mut curve = StubCurve::from_points(
         floats_at(golden, "x"),
         floats_at(golden, "y"),
         interpolation,
         text("out_of_range") == "reject",
-    )
+    );
+    curve.raises = golden.get("raises").ok().map(|raises| {
+        let text = |index: usize| {
+            raises.as_list().expect("[class, message]")[index]
+                .as_str()
+                .expect("a text")
+                .to_owned()
+        };
+        (text(0), text(1))
+    });
+    curve
 }
 
 pub fn curve_value(curve: &StubCurve) -> Golden {
@@ -193,7 +213,7 @@ pub fn curve_value(curve: &StubCurve) -> Golden {
         Interpolation::Nearest => "nearest",
         Interpolation::None => "none",
     };
-    Golden::map([
+    let mut entries = vec![
         ("x", floats(&curve.x)),
         ("y", floats(&curve.y)),
         ("interpolation", Golden::Str(interpolation.into())),
@@ -208,7 +228,17 @@ pub fn curve_value(curve: &StubCurve) -> Golden {
                 .into(),
             ),
         ),
-    ])
+    ];
+    if let Some((class, message)) = &curve.raises {
+        entries.push((
+            "raises",
+            Golden::List(vec![
+                Golden::from(class.as_str()),
+                Golden::from(message.as_str()),
+            ]),
+        ));
+    }
+    Golden::map(entries)
 }
 
 /// A document of the function cases: plain JSON data, not the tagged form.

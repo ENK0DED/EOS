@@ -192,14 +192,7 @@ pub fn effective_parameters(
 
 /// An exception of the store as the error of the resolution.
 fn store_error(error: ProfileError) -> InverterError {
-    match error.class.as_str() {
-        "InverterResolutionError" => InverterError::Resolution(error.message),
-        "ValueError" => InverterError::Value(error.message),
-        _ => InverterError::Other {
-            class: error.class,
-            message: error.message,
-        },
-    }
+    crate::inverterresolution::lookup_error(error)
 }
 
 /// `_load_inverter_profile`: the compiled profile, or an error naming the inverter.

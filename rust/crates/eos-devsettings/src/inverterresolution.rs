@@ -9,7 +9,7 @@ use std::sync::Arc;
 use eos_pydantic::value::{ModelInstance, Value};
 
 use crate::common::{field, float_of, float_str, instance};
-use crate::profile::{Curve, CurveFactory, InverterProfile, ProfileError};
+use crate::profile::{Curve, CurveFactory, InverterProfile, ProfileError, VALUE_ERROR_CLASSES};
 
 /// `INVERTER_DEFAULT_TEMPERATURE_DEGC`: the ambient temperature without a measurement.
 pub const INVERTER_DEFAULT_TEMPERATURE_DEGC: f64 = 45.0;
@@ -45,7 +45,7 @@ impl InverterError {
     pub fn is_value_error(&self) -> bool {
         match self {
             Self::Resolution(_) | Self::Value(_) => true,
-            Self::Other { class, .. } => class == "ValueError",
+            Self::Other { class, .. } => VALUE_ERROR_CLASSES.contains(&class.as_str()),
         }
     }
 
@@ -222,16 +222,17 @@ fn value_error(message: String) -> InverterError {
     InverterError::Value(message)
 }
 
-/// An exception of a curve of the profile: `ValueError` of `_curve_value` or of the
-/// lookup, another class (`IndexError`) as it is.
-fn lookup_error(error: ProfileError) -> InverterError {
-    if error.class == "ValueError" {
-        InverterError::Value(error.message)
-    } else {
-        InverterError::Other {
+/// An exception of the profile (a curve, the store) as the error of the resolution:
+/// `InverterResolutionError` and `ValueError` as their variants, another class (`IndexError`,
+/// a subclass of `ValueError`, which [`InverterError::is_value_error`] recognises) as it is.
+pub(crate) fn lookup_error(error: ProfileError) -> InverterError {
+    match error.class.as_str() {
+        "InverterResolutionError" => InverterError::Resolution(error.message),
+        "ValueError" => InverterError::Value(error.message),
+        _ => InverterError::Other {
             class: error.class,
             message: error.message,
-        }
+        },
     }
 }
 
