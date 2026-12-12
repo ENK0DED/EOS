@@ -14,6 +14,7 @@ process locale, ``LC_TIME``) is C's unless a call names other names.
 
 import calendar
 import contextlib
+import datetime
 import importlib.metadata
 import os
 import sys
@@ -137,7 +138,8 @@ def require_naive_time(ctx: dict[str, Any], value: Any) -> Any:
     def run() -> Any:
         time = decode(value)
         if isinstance(value, dict) and "fold" in value:
-            time = time.replace(fold=value["fold"])
+            # datetime.time.replace keeps the class and sets the fold (pendulum's sets 0).
+            time = datetime.time.replace(time, fold=value["fold"])
         return configabc.TimeWindow.require_naive_time(time)
 
     return dtu_target._call(ctx, run)
@@ -534,10 +536,10 @@ def _validator_cases() -> list[Case]:
     ):
         naive.call(label, ctx, value)
     for label, value in (
-        (
-            "stdlib_aware_fold",
-            {**_time((1, 30), "stdlib", NEW_YORK), "fold": 1},
-        ),
+        ("stdlib_aware_fold", {**_time((1, 30), "stdlib", NEW_YORK), "fold": 1}),
+        ("pendulum_aware_fold", {**_time((1, 30), "pendulum", NEW_YORK), "fold": 1}),
+        ("eos_aware_fold", {**_time((1, 30), "eos", NEW_YORK), "fold": 1}),
+        ("eos_naive_fold", {**_time((1, 30), "eos"), "fold": 1}),
     ):
         naive.call(label, ctx, value)
     transform = dtu_target._case(
@@ -761,6 +763,24 @@ def _window_cases() -> list[Case]:
                         WINDOWS[window_name],
                         method,
                         args,
+                    )
+        if method == "contains":
+            # America/Nuuk skips 23:00-24:00 on 2024-03-30: a window of one day from the
+            # nonexistent 23:30 starts at 00:30 the next day and reaches into the day after,
+            # where only the look-back of ceil(duration) + 1 days finds it.
+            shifted = {
+                "start_time": _time((23, 30)),
+                "duration": _dur(days=1),
+                "date": _date((2024, 3, 30)),
+            }
+            for minute in (0, 15, 29, 30, 45):
+                for d, dur in enumerate((None, _dur(minutes=10))):
+                    case.call(
+                        f"shifted/{minute}/{d}",
+                        ctx,
+                        shifted,
+                        method,
+                        [_dt((2024, 4, 1, 0, minute, 0), _tz("America/Nuuk")), dur],
                     )
         cases.append(case)
     return cases

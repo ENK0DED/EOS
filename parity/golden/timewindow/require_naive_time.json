@@ -174,6 +174,81 @@
     "fold": 1,
     "tz": null
    }
+  },
+  {
+   "label": "pendulum_aware_fold",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "pendulum",
+     "fields": [1, 30],
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "fold": 1
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [1, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "eos_aware_fold",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [1, 30],
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "fold": 1
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "eos_naive_fold",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [1, 30],
+     "tz": null,
+     "fold": 1
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 30, 0, 0],
+    "fold": 1,
+    "tz": null
+   }
   }
  ]
 }

@@ -10722,6 +10722,446 @@
     "type": "AttributeError",
     "message": "'datetime.datetime' object has no attribute 'subtract'"
    }
+  },
+  {
+   "label": "shifted/0/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 1
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 3, 30]
+     }
+    },
+    "method": "contains",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 4, 1, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Nuuk"
+      }
+     },
+     null
+    ]
+   },
+   "result": true
+  },
+  {
+   "label": "shifted/0/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 1
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 3, 30]
+     }
+    },
+    "method": "contains",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 4, 1, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Nuuk"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": 10
+     }
+    ]
+   },
+   "result": true
+  },
+  {
+   "label": "shifted/15/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 1
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 3, 30]
+     }
+    },
+    "method": "contains",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 4, 1, 0, 15, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Nuuk"
+      }
+     },
+     null
+    ]
+   },
+   "result": true
+  },
+  {
+   "label": "shifted/15/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 1
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 3, 30]
+     }
+    },
+    "method": "contains",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 4, 1, 0, 15, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Nuuk"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": 10
+     }
+    ]
+   },
+   "result": true
+  },
+  {
+   "label": "shifted/29/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 1
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 3, 30]
+     }
+    },
+    "method": "contains",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 4, 1, 0, 29, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Nuuk"
+      }
+     },
+     null
+    ]
+   },
+   "result": true
+  },
+  {
+   "label": "shifted/29/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 1
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 3, 30]
+     }
+    },
+    "method": "contains",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 4, 1, 0, 29, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Nuuk"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": 10
+     }
+    ]
+   },
+   "result": false
+  },
+  {
+   "label": "shifted/30/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 1
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 3, 30]
+     }
+    },
+    "method": "contains",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 4, 1, 0, 30, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Nuuk"
+      }
+     },
+     null
+    ]
+   },
+   "result": false
+  },
+  {
+   "label": "shifted/30/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 1
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 3, 30]
+     }
+    },
+    "method": "contains",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 4, 1, 0, 30, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Nuuk"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": 10
+     }
+    ]
+   },
+   "result": false
+  },
+  {
+   "label": "shifted/45/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 1
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 3, 30]
+     }
+    },
+    "method": "contains",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 4, 1, 0, 45, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Nuuk"
+      }
+     },
+     null
+    ]
+   },
+   "result": false
+  },
+  {
+   "label": "shifted/45/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 1
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 3, 30]
+     }
+    },
+    "method": "contains",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 4, 1, 0, 45, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Nuuk"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": 10
+     }
+    ]
+   },
+   "result": false
   }
  ]
 }
