@@ -1,0 +1,4137 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/leaf/power_range/validate",
+ "function": "parity.emplanmodels:validate",
+ "description": "PowerRange of core/emplan.py: the minimal and the full input in every kind and both processes, then each field replaced by valid and invalid values of its type, an extra key, inputs that are no dict, and inputs of the model's own.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "minimal UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+     "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+     "commodity_quantity": "ELECTRIC.POWER.L1"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=0.0, end_of_range=11000.0, commodity_quantity='ELECTRIC.POWER.L1')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "commodity_quantity": "ELECTRIC.POWER.L1"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_json": "{\"start_of_range\":0.0,\"end_of_range\":11000.0,\"commodity_quantity\":\"ELECTRIC.POWER.L1\"}",
+     "eos_dump_json": "{\"start_of_range\": 0.0, \"end_of_range\": 11000.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+     "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+     "commodity_quantity": "ELECTRIC.POWER.L1"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": 0.0, \"end_of_range\": 11000.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=0.0, end_of_range=11000.0, commodity_quantity='ELECTRIC.POWER.L1')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "commodity_quantity": "ELECTRIC.POWER.L1"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_json": "{\"start_of_range\":0.0,\"end_of_range\":11000.0,\"commodity_quantity\":\"ELECTRIC.POWER.L1\"}",
+     "eos_dump_json": "{\"start_of_range\": 0.0, \"end_of_range\": 11000.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": 0.0, \"end_of_range\": 11000.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=0.0, end_of_range=11000.0, commodity_quantity='ELECTRIC.POWER.L1')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "commodity_quantity": "ELECTRIC.POWER.L1"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_json": "{\"start_of_range\":0.0,\"end_of_range\":11000.0,\"commodity_quantity\":\"ELECTRIC.POWER.L1\"}",
+     "eos_dump_json": "{\"start_of_range\": 0.0, \"end_of_range\": 11000.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+     "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+     "commodity_quantity": "ELECTRIC.POWER.L1"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=0.0, end_of_range=11000.0, commodity_quantity='ELECTRIC.POWER.L1')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "commodity_quantity": "ELECTRIC.POWER.L1"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_json": "{\"start_of_range\":0.0,\"end_of_range\":11000.0,\"commodity_quantity\":\"ELECTRIC.POWER.L1\"}",
+     "eos_dump_json": "{\"start_of_range\": 0.0, \"end_of_range\": 11000.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+     "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+     "commodity_quantity": "ELECTRIC.POWER.L1"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=0.0, end_of_range=11000.0, commodity_quantity='ELECTRIC.POWER.L1')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "commodity_quantity": "ELECTRIC.POWER.L1"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_json": "{\"start_of_range\":0.0,\"end_of_range\":11000.0,\"commodity_quantity\":\"ELECTRIC.POWER.L1\"}",
+     "eos_dump_json": "{\"start_of_range\": 0.0, \"end_of_range\": 11000.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+     "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+     "commodity_quantity": "ELECTRIC.POWER.L1"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": 0.0, \"end_of_range\": 11000.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=0.0, end_of_range=11000.0, commodity_quantity='ELECTRIC.POWER.L1')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "commodity_quantity": "ELECTRIC.POWER.L1"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_json": "{\"start_of_range\":0.0,\"end_of_range\":11000.0,\"commodity_quantity\":\"ELECTRIC.POWER.L1\"}",
+     "eos_dump_json": "{\"start_of_range\": 0.0, \"end_of_range\": 11000.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": 0.0, \"end_of_range\": 11000.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=0.0, end_of_range=11000.0, commodity_quantity='ELECTRIC.POWER.L1')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "commodity_quantity": "ELECTRIC.POWER.L1"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_json": "{\"start_of_range\":0.0,\"end_of_range\":11000.0,\"commodity_quantity\":\"ELECTRIC.POWER.L1\"}",
+     "eos_dump_json": "{\"start_of_range\": 0.0, \"end_of_range\": 11000.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+     "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+     "commodity_quantity": "ELECTRIC.POWER.L1"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=0.0, end_of_range=11000.0, commodity_quantity='ELECTRIC.POWER.L1')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+       "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "commodity_quantity": "ELECTRIC.POWER.L1"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "0000000000000000", "repr": "0.0"},
+      "end_of_range": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_json": "{\"start_of_range\":0.0,\"end_of_range\":11000.0,\"commodity_quantity\":\"ELECTRIC.POWER.L1\"}",
+     "eos_dump_json": "{\"start_of_range\": 0.0, \"end_of_range\": 11000.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.3_PHASE_SYM",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.3_PHASE_SYM', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.3_PHASE_SYM\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.3_PHASE_SYM",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.3_PHASE_SYM', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.3_PHASE_SYM\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "start_of_range"],
+       "msg": "Field required",
+       "input": {
+        "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+        "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nstart_of_range\n  Field required [type=missing, input_value={'end_of_range': 4200.123...TRIC.POWER.3_PHASE_SYM'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"start_of_range\"],\"msg\":\"Field required\",\"input\":{\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_of_range None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "start_of_range"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nstart_of_range\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"start_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_of_range None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "start_of_range"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.3_PHASE_SYM",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PowerRange\nstart_of_range\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.3_PHASE_SYM', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"start_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.3_PHASE_SYM\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_of_range None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"start_of_range\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "start_of_range"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nstart_of_range\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"start_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_of_range None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"start_of_range\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "start_of_range"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nstart_of_range\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"start_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_of_range int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=3.0, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":3.0,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": 3.0, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": 3
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.3_PHASE_SYM",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.3_PHASE_SYM', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.3_PHASE_SYM\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_of_range int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"start_of_range\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=3.0, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":3.0,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": 3.0, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"start_of_range\": 3}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=3.0, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":3.0,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": 3.0, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range negative zero UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-0.0, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "8000000000000000", "repr": "-0.0"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "8000000000000000", "repr": "-0.0"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-0.0,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -0.0, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range nan UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=nan, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":null,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": NaN, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=inf, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":null,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": Infinity, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range -inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": {"$f64": "fff0000000000000", "repr": "-inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-inf, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":null,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -Infinity, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range str number UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": "2.5"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=2.5, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "4004000000000000", "repr": "2.5"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "4004000000000000", "repr": "2.5"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "4004000000000000", "repr": "2.5"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":2.5,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": 2.5, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range str number UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": "2.5"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "start_of_range"],
+       "msg": "Input should be a valid number",
+       "input": "2.5",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.3_PHASE_SYM",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PowerRange\nstart_of_range\n  Input should be a valid number [type=float_type, input_value='2.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.3_PHASE_SYM', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"start_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":\"2.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.3_PHASE_SYM\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_of_range str number UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"start_of_range\": \"2.5\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=2.5, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "4004000000000000", "repr": "2.5"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "4004000000000000", "repr": "2.5"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "4004000000000000", "repr": "2.5"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":2.5,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": 2.5, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range str number UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"start_of_range\": \"2.5\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "start_of_range"],
+       "msg": "Input should be a valid number",
+       "input": "2.5",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nstart_of_range\n  Input should be a valid number [type=float_type, input_value='2.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"start_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":\"2.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_of_range str inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": "-Infinity"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-inf, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":null,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -Infinity, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range bool UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=1.0, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":1.0,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": 1.0, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range bool UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "start_of_range"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.3_PHASE_SYM",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PowerRange\nstart_of_range\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.3_PHASE_SYM', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"start_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.3_PHASE_SYM\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_of_range bool UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"start_of_range\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=1.0, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":1.0,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": 1.0, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range bool UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"start_of_range\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "start_of_range"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nstart_of_range\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"start_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "start_of_range int beyond 64 bits UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": ["int", "1180591620717411303424"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=1.1805916207174113e+21, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":1.1805916207174113e+21,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": 1.1805916207174113e+21, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range full mantissa UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=1234.5678901234567, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":1234.5678901234567,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": 1234.5678901234567, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "start_of_range str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "start_of_range": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "start_of_range"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nstart_of_range\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"start_of_range\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "end_of_range missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "end_of_range"],
+       "msg": "Field required",
+       "input": {
+        "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+        "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nend_of_range\n  Field required [type=missing, input_value={'start_of_range': -4200....TRIC.POWER.3_PHASE_SYM'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"end_of_range\"],\"msg\":\"Field required\",\"input\":{\"start_of_range\":-4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "end_of_range None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "end_of_range"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nend_of_range\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"end_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "end_of_range None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "end_of_range"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.3_PHASE_SYM",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PowerRange\nend_of_range\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.3_PHASE_SYM', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"end_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.3_PHASE_SYM\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "end_of_range None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"end_of_range\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "end_of_range"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nend_of_range\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"end_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "end_of_range None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"end_of_range\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "end_of_range"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nend_of_range\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"end_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "end_of_range int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=3.0, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":3.0,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 3.0, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": 3
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.3_PHASE_SYM",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.3_PHASE_SYM', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.3_PHASE_SYM\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "end_of_range int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"end_of_range\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=3.0, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":3.0,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 3.0, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"end_of_range\": 3}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=3.0, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "4008000000000000", "repr": "3.0"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":3.0,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 3.0, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range negative zero UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=-0.0, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "8000000000000000", "repr": "-0.0"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "8000000000000000", "repr": "-0.0"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":-0.0,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": -0.0, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range nan UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=nan, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":null,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": NaN, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=inf, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":null,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": Infinity, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range -inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": {"$f64": "fff0000000000000", "repr": "-inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=-inf, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":null,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": -Infinity, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range str number UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": "2.5"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=2.5, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "4004000000000000", "repr": "2.5"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "4004000000000000", "repr": "2.5"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "4004000000000000", "repr": "2.5"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":2.5,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 2.5, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range str number UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": "2.5"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "end_of_range"],
+       "msg": "Input should be a valid number",
+       "input": "2.5",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.3_PHASE_SYM",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PowerRange\nend_of_range\n  Input should be a valid number [type=float_type, input_value='2.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.3_PHASE_SYM', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"end_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":\"2.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.3_PHASE_SYM\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "end_of_range str number UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"end_of_range\": \"2.5\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=2.5, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "4004000000000000", "repr": "2.5"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "4004000000000000", "repr": "2.5"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "4004000000000000", "repr": "2.5"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":2.5,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 2.5, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range str number UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"end_of_range\": \"2.5\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "end_of_range"],
+       "msg": "Input should be a valid number",
+       "input": "2.5",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nend_of_range\n  Input should be a valid number [type=float_type, input_value='2.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"end_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":\"2.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "end_of_range str inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": "-Infinity"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=-inf, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":null,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": -Infinity, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range bool UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=1.0, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":1.0,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 1.0, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range bool UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "end_of_range"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.3_PHASE_SYM",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for PowerRange\nend_of_range\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.3_PHASE_SYM', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"end_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.3_PHASE_SYM\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "end_of_range bool UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"end_of_range\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=1.0, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":1.0,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 1.0, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range bool UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"end_of_range\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "end_of_range"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nend_of_range\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"end_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "end_of_range int beyond 64 bits UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": ["int", "1180591620717411303424"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=1.1805916207174113e+21, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":1.1805916207174113e+21,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 1.1805916207174113e+21, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range full mantissa UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=1234.5678901234567, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":1234.5678901234567,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 1234.5678901234567, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "end_of_range str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "end_of_range": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "end_of_range"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for PowerRange\nend_of_range\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"end_of_range\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Field required",
+       "input": {
+        "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+        "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Field required [type=missing, input_value={'start_of_range': -4200....end_of_range': 4200.123}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Field required\",\"input\":{\"start_of_range\":-4200.123,\"end_of_range\":4200.123},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": null,
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":null,\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity member UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": ["enum", "CommodityQuantity", "CURRENCY"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='CURRENCY')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "CURRENCY"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "CURRENCY"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "CURRENCY"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"CURRENCY\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"CURRENCY\"}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "CURRENCY"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='CURRENCY')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "CURRENCY"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "CURRENCY"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "CURRENCY"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"CURRENCY\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"CURRENCY\"}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "CURRENCY"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "CURRENCY",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='CURRENCY', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"CURRENCY\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"CURRENCY\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='CURRENCY')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "CURRENCY"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "CURRENCY"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "CURRENCY"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"CURRENCY\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"CURRENCY\"}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"CURRENCY\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='CURRENCY')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "CURRENCY"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "CURRENCY"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "CURRENCY"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"CURRENCY\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"CURRENCY\"}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity lower UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "currency"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": "currency",
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value='currency', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":\"currency\",\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity bad UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "BAD"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": "BAD",
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value='BAD', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":\"BAD\",\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":1,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": 1,
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":1,\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":1,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerRange\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":1,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+     "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+     "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM",
+     "unknown": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\", \"unknown\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "start_of_range"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "end_of_range"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "3 validation errors for PowerRange\nstart_of_range\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nend_of_range\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\ncommodity_quantity\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"start_of_range\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"end_of_range\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "all None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": null,
+     "end_of_range": null,
+     "commodity_quantity": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "start_of_range"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "end_of_range"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "3 validation errors for PowerRange\nstart_of_range\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nend_of_range\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"start_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"end_of_range\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PowerRange",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "PowerRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\n  Input should be a valid dictionary or instance of PowerRange [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PowerRange\",\"input\":[1],\"ctx\":{\"class_name\":\"PowerRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "[1]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "PowerRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"PowerRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PowerRange",
+       "input": "x",
+       "ctx": {
+        "class_name": "PowerRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\n  Input should be a valid dictionary or instance of PowerRange [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PowerRange\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PowerRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "PowerRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PowerRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PowerRange",
+       "input": null,
+       "ctx": {
+        "class_name": "PowerRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\n  Input should be a valid dictionary or instance of PowerRange [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PowerRange\",\"input\":null,\"ctx\":{\"class_name\":\"PowerRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "null",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "PowerRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"PowerRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": 5,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PowerRange",
+       "input": 5,
+       "ctx": {
+        "class_name": "PowerRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\n  Input should be a valid dictionary or instance of PowerRange [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PowerRange\",\"input\":5,\"ctx\":{\"class_name\":\"PowerRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerRange",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": 5,
+       "ctx": {
+        "class_name": "PowerRange"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerRange\n  Input should be an object [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":5,\"ctx\":{\"class_name\":\"PowerRange\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": [
+     "model",
+     "PowerRange",
+     {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     ["commodity_quantity", "end_of_range", "start_of_range"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "instance UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": [
+     "model",
+     "PowerRange",
+     {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     ["commodity_quantity", "end_of_range", "start_of_range"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=-4200.123, end_of_range=4200.123, commodity_quantity='ELECTRIC.POWER.3_PHASE_SYM')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+       "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+       "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "c0b0681f7ced9168", "repr": "-4200.123"},
+      "end_of_range": {"$f64": "40b0681f7ced9168", "repr": "4200.123"},
+      "commodity_quantity": "ELECTRIC.POWER.3_PHASE_SYM"
+     },
+     "dump_json": "{\"start_of_range\":-4200.123,\"end_of_range\":4200.123,\"commodity_quantity\":\"ELECTRIC.POWER.3_PHASE_SYM\"}",
+     "eos_dump_json": "{\"start_of_range\": -4200.123, \"end_of_range\": 4200.123, \"commodity_quantity\": \"ELECTRIC.POWER.3_PHASE_SYM\"}"
+    }
+   }
+  },
+  {
+   "label": "input reversed UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": {
+     "start_of_range": {"$f64": "4014000000000000", "repr": "5.0"},
+     "end_of_range": {"$f64": "c014000000000000", "repr": "-5.0"},
+     "commodity_quantity": "ELECTRIC.POWER.L1"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=5.0, end_of_range=-5.0, commodity_quantity='ELECTRIC.POWER.L1')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "4014000000000000", "repr": "5.0"},
+       "end_of_range": {"$f64": "c014000000000000", "repr": "-5.0"},
+       "commodity_quantity": "ELECTRIC.POWER.L1"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "4014000000000000", "repr": "5.0"},
+      "end_of_range": {"$f64": "c014000000000000", "repr": "-5.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "4014000000000000", "repr": "5.0"},
+      "end_of_range": {"$f64": "c014000000000000", "repr": "-5.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_json": "{\"start_of_range\":5.0,\"end_of_range\":-5.0,\"commodity_quantity\":\"ELECTRIC.POWER.L1\"}",
+     "eos_dump_json": "{\"start_of_range\": 5.0, \"end_of_range\": -5.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}"
+    }
+   }
+  },
+  {
+   "label": "input reversed UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerRange",
+    "data": "{\"start_of_range\": 5.0, \"end_of_range\": -5.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerRange(start_of_range=5.0, end_of_range=-5.0, commodity_quantity='ELECTRIC.POWER.L1')",
+     "fields_set": ["commodity_quantity", "end_of_range", "start_of_range"],
+     "value": [
+      "model",
+      "PowerRange",
+      {
+       "start_of_range": {"$f64": "4014000000000000", "repr": "5.0"},
+       "end_of_range": {"$f64": "c014000000000000", "repr": "-5.0"},
+       "commodity_quantity": "ELECTRIC.POWER.L1"
+      },
+      ["commodity_quantity", "end_of_range", "start_of_range"],
+      null
+     ],
+     "dump": {
+      "start_of_range": {"$f64": "4014000000000000", "repr": "5.0"},
+      "end_of_range": {"$f64": "c014000000000000", "repr": "-5.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_python_json": {
+      "start_of_range": {"$f64": "4014000000000000", "repr": "5.0"},
+      "end_of_range": {"$f64": "c014000000000000", "repr": "-5.0"},
+      "commodity_quantity": "ELECTRIC.POWER.L1"
+     },
+     "dump_json": "{\"start_of_range\":5.0,\"end_of_range\":-5.0,\"commodity_quantity\":\"ELECTRIC.POWER.L1\"}",
+     "eos_dump_json": "{\"start_of_range\": 5.0, \"end_of_range\": -5.0, \"commodity_quantity\": \"ELECTRIC.POWER.L1\"}"
+    }
+   }
+  }
+ ]
+}

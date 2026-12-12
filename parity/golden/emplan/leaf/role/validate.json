@@ -1,0 +1,2682 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/leaf/role/validate",
+ "function": "parity.emplanmodels:validate",
+ "description": "Role of core/emplan.py: the minimal and the full input in every kind and both processes, then each field replaced by valid and invalid values of its type, an extra key, inputs that are no dict, and inputs of the model's own.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "minimal UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_STORAGE",
+     "commodity": "ELECTRICITY"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_STORAGE', commodity='ELECTRICITY')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_STORAGE",
+       "commodity": "ELECTRICITY"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_json": "{\"role\":\"ENERGY_STORAGE\",\"commodity\":\"ELECTRICITY\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"ELECTRICITY\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_STORAGE",
+     "commodity": "ELECTRICITY"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be an instance of RoleType",
+       "input": "ENERGY_STORAGE",
+       "ctx": {
+        "class": "RoleType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be an instance of Commodity",
+       "input": "ELECTRICITY",
+       "ctx": {
+        "class": "Commodity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for Role\nrole\n  Input should be an instance of RoleType [type=is_instance_of, input_value='ENERGY_STORAGE', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\ncommodity\n  Input should be an instance of Commodity [type=is_instance_of, input_value='ELECTRICITY', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"role\"],\"msg\":\"Input should be an instance of RoleType\",\"input\":\"ENERGY_STORAGE\",\"ctx\":{\"class\":\"RoleType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity\"],\"msg\":\"Input should be an instance of Commodity\",\"input\":\"ELECTRICITY\",\"ctx\":{\"class\":\"Commodity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"ELECTRICITY\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_STORAGE', commodity='ELECTRICITY')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_STORAGE",
+       "commodity": "ELECTRICITY"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_json": "{\"role\":\"ENERGY_STORAGE\",\"commodity\":\"ELECTRICITY\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"ELECTRICITY\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"ELECTRICITY\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_STORAGE', commodity='ELECTRICITY')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_STORAGE",
+       "commodity": "ELECTRICITY"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_json": "{\"role\":\"ENERGY_STORAGE\",\"commodity\":\"ELECTRICITY\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"ELECTRICITY\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_STORAGE",
+     "commodity": "ELECTRICITY"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_STORAGE', commodity='ELECTRICITY')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_STORAGE",
+       "commodity": "ELECTRICITY"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_json": "{\"role\":\"ENERGY_STORAGE\",\"commodity\":\"ELECTRICITY\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"ELECTRICITY\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_STORAGE",
+     "commodity": "ELECTRICITY"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_STORAGE', commodity='ELECTRICITY')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_STORAGE",
+       "commodity": "ELECTRICITY"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_json": "{\"role\":\"ENERGY_STORAGE\",\"commodity\":\"ELECTRICITY\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"ELECTRICITY\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_STORAGE",
+     "commodity": "ELECTRICITY"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be an instance of RoleType",
+       "input": "ENERGY_STORAGE",
+       "ctx": {
+        "class": "RoleType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be an instance of Commodity",
+       "input": "ELECTRICITY",
+       "ctx": {
+        "class": "Commodity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for Role\nrole\n  Input should be an instance of RoleType [type=is_instance_of, input_value='ENERGY_STORAGE', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\ncommodity\n  Input should be an instance of Commodity [type=is_instance_of, input_value='ELECTRICITY', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"role\"],\"msg\":\"Input should be an instance of RoleType\",\"input\":\"ENERGY_STORAGE\",\"ctx\":{\"class\":\"RoleType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity\"],\"msg\":\"Input should be an instance of Commodity\",\"input\":\"ELECTRICITY\",\"ctx\":{\"class\":\"Commodity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"ELECTRICITY\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_STORAGE', commodity='ELECTRICITY')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_STORAGE",
+       "commodity": "ELECTRICITY"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_json": "{\"role\":\"ENERGY_STORAGE\",\"commodity\":\"ELECTRICITY\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"ELECTRICITY\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"ELECTRICITY\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_STORAGE', commodity='ELECTRICITY')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_STORAGE",
+       "commodity": "ELECTRICITY"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_json": "{\"role\":\"ENERGY_STORAGE\",\"commodity\":\"ELECTRICITY\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"ELECTRICITY\"}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_STORAGE",
+     "commodity": "ELECTRICITY"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_STORAGE', commodity='ELECTRICITY')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_STORAGE",
+       "commodity": "ELECTRICITY"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "ELECTRICITY"
+     },
+     "dump_json": "{\"role\":\"ENERGY_STORAGE\",\"commodity\":\"ELECTRICITY\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"ELECTRICITY\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": "HEAT"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": "HEAT"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be an instance of RoleType",
+       "input": "ENERGY_PRODUCER",
+       "ctx": {
+        "class": "RoleType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be an instance of Commodity",
+       "input": "HEAT",
+       "ctx": {
+        "class": "Commodity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for Role\nrole\n  Input should be an instance of RoleType [type=is_instance_of, input_value='ENERGY_PRODUCER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\ncommodity\n  Input should be an instance of Commodity [type=is_instance_of, input_value='HEAT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"role\"],\"msg\":\"Input should be an instance of RoleType\",\"input\":\"ENERGY_PRODUCER\",\"ctx\":{\"class\":\"RoleType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity\"],\"msg\":\"Input should be an instance of Commodity\",\"input\":\"HEAT\",\"ctx\":{\"class\":\"Commodity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": "HEAT"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": "HEAT"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": "HEAT"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be an instance of RoleType",
+       "input": "ENERGY_PRODUCER",
+       "ctx": {
+        "class": "RoleType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be an instance of Commodity",
+       "input": "HEAT",
+       "ctx": {
+        "class": "Commodity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for Role\nrole\n  Input should be an instance of RoleType [type=is_instance_of, input_value='ENERGY_PRODUCER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\ncommodity\n  Input should be an instance of Commodity [type=is_instance_of, input_value='HEAT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"role\"],\"msg\":\"Input should be an instance of RoleType\",\"input\":\"ENERGY_PRODUCER\",\"ctx\":{\"class\":\"RoleType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity\"],\"msg\":\"Input should be an instance of Commodity\",\"input\":\"HEAT\",\"ctx\":{\"class\":\"Commodity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": "HEAT"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "role missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "commodity": "HEAT"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "role"],
+       "msg": "Field required",
+       "input": {
+        "commodity": "HEAT"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for Role\nrole\n  Field required [type=missing, input_value={'commodity': 'HEAT'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"role\"],\"msg\":\"Field required\",\"input\":{\"commodity\":\"HEAT\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "role None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "commodity": "HEAT",
+     "role": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'",
+       "input": null,
+       "ctx": {
+        "expected": "'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\nrole\n  Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"role\"],\"msg\":\"Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\",\"input\":null,\"ctx\":{\"expected\":\"'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "role None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "commodity": "HEAT",
+     "role": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be an instance of RoleType",
+       "input": null,
+       "ctx": {
+        "class": "RoleType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be an instance of Commodity",
+       "input": "HEAT",
+       "ctx": {
+        "class": "Commodity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for Role\nrole\n  Input should be an instance of RoleType [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\ncommodity\n  Input should be an instance of Commodity [type=is_instance_of, input_value='HEAT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"role\"],\"msg\":\"Input should be an instance of RoleType\",\"input\":null,\"ctx\":{\"class\":\"RoleType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity\"],\"msg\":\"Input should be an instance of Commodity\",\"input\":\"HEAT\",\"ctx\":{\"class\":\"Commodity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "role None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"commodity\": \"HEAT\", \"role\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'",
+       "input": null,
+       "ctx": {
+        "expected": "'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\nrole\n  Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"role\"],\"msg\":\"Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\",\"input\":null,\"ctx\":{\"expected\":\"'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "role None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"commodity\": \"HEAT\", \"role\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'",
+       "input": null,
+       "ctx": {
+        "expected": "'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\nrole\n  Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"role\"],\"msg\":\"Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\",\"input\":null,\"ctx\":{\"expected\":\"'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "role member UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "commodity": "HEAT",
+     "role": ["enum", "RoleType", "ENERGY_STORAGE"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_STORAGE', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_STORAGE",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_STORAGE\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "role value UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "commodity": "HEAT",
+     "role": "ENERGY_STORAGE"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_STORAGE', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_STORAGE",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_STORAGE\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "role value UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "commodity": "HEAT",
+     "role": "ENERGY_STORAGE"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be an instance of RoleType",
+       "input": "ENERGY_STORAGE",
+       "ctx": {
+        "class": "RoleType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be an instance of Commodity",
+       "input": "HEAT",
+       "ctx": {
+        "class": "Commodity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for Role\nrole\n  Input should be an instance of RoleType [type=is_instance_of, input_value='ENERGY_STORAGE', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\ncommodity\n  Input should be an instance of Commodity [type=is_instance_of, input_value='HEAT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"role\"],\"msg\":\"Input should be an instance of RoleType\",\"input\":\"ENERGY_STORAGE\",\"ctx\":{\"class\":\"RoleType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity\"],\"msg\":\"Input should be an instance of Commodity\",\"input\":\"HEAT\",\"ctx\":{\"class\":\"Commodity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "role value UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"commodity\": \"HEAT\", \"role\": \"ENERGY_STORAGE\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_STORAGE', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_STORAGE",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_STORAGE\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "role value UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"commodity\": \"HEAT\", \"role\": \"ENERGY_STORAGE\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_STORAGE', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_STORAGE",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_STORAGE",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_STORAGE\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_STORAGE\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "role lower UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "commodity": "HEAT",
+     "role": "energy_storage"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'",
+       "input": "energy_storage",
+       "ctx": {
+        "expected": "'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\nrole\n  Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE' [type=enum, input_value='energy_storage', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"role\"],\"msg\":\"Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\",\"input\":\"energy_storage\",\"ctx\":{\"expected\":\"'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "role bad UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "commodity": "HEAT",
+     "role": "BAD"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'",
+       "input": "BAD",
+       "ctx": {
+        "expected": "'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\nrole\n  Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE' [type=enum, input_value='BAD', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"role\"],\"msg\":\"Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\",\"input\":\"BAD\",\"ctx\":{\"expected\":\"'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "role int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "commodity": "HEAT",
+     "role": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\nrole\n  Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"role\"],\"msg\":\"Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\",\"input\":1,\"ctx\":{\"expected\":\"'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "role int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "commodity": "HEAT",
+     "role": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be an instance of RoleType",
+       "input": 1,
+       "ctx": {
+        "class": "RoleType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be an instance of Commodity",
+       "input": "HEAT",
+       "ctx": {
+        "class": "Commodity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for Role\nrole\n  Input should be an instance of RoleType [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\ncommodity\n  Input should be an instance of Commodity [type=is_instance_of, input_value='HEAT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"role\"],\"msg\":\"Input should be an instance of RoleType\",\"input\":1,\"ctx\":{\"class\":\"RoleType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity\"],\"msg\":\"Input should be an instance of Commodity\",\"input\":\"HEAT\",\"ctx\":{\"class\":\"Commodity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "role int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"commodity\": \"HEAT\", \"role\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\nrole\n  Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"role\"],\"msg\":\"Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\",\"input\":1,\"ctx\":{\"expected\":\"'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "role int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"commodity\": \"HEAT\", \"role\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\nrole\n  Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"role\"],\"msg\":\"Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\",\"input\":1,\"ctx\":{\"expected\":\"'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "commodity"],
+       "msg": "Field required",
+       "input": {
+        "role": "ENERGY_PRODUCER"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for Role\ncommodity\n  Field required [type=missing, input_value={'role': 'ENERGY_PRODUCER'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"commodity\"],\"msg\":\"Field required\",\"input\":{\"role\":\"ENERGY_PRODUCER\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'",
+       "input": null,
+       "ctx": {
+        "expected": "'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\ncommodity\n  Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity\"],\"msg\":\"Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\",\"input\":null,\"ctx\":{\"expected\":\"'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be an instance of RoleType",
+       "input": "ENERGY_PRODUCER",
+       "ctx": {
+        "class": "RoleType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be an instance of Commodity",
+       "input": null,
+       "ctx": {
+        "class": "Commodity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for Role\nrole\n  Input should be an instance of RoleType [type=is_instance_of, input_value='ENERGY_PRODUCER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\ncommodity\n  Input should be an instance of Commodity [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"role\"],\"msg\":\"Input should be an instance of RoleType\",\"input\":\"ENERGY_PRODUCER\",\"ctx\":{\"class\":\"RoleType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity\"],\"msg\":\"Input should be an instance of Commodity\",\"input\":null,\"ctx\":{\"class\":\"Commodity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'",
+       "input": null,
+       "ctx": {
+        "expected": "'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\ncommodity\n  Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity\"],\"msg\":\"Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\",\"input\":null,\"ctx\":{\"expected\":\"'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'",
+       "input": null,
+       "ctx": {
+        "expected": "'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\ncommodity\n  Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity\"],\"msg\":\"Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\",\"input\":null,\"ctx\":{\"expected\":\"'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity member UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": ["enum", "Commodity", "OIL"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='OIL')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "OIL"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "OIL"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "OIL"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"OIL\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"OIL\"}"
+    }
+   }
+  },
+  {
+   "label": "commodity value UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": "OIL"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='OIL')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "OIL"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "OIL"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "OIL"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"OIL\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"OIL\"}"
+    }
+   }
+  },
+  {
+   "label": "commodity value UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": "OIL"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be an instance of RoleType",
+       "input": "ENERGY_PRODUCER",
+       "ctx": {
+        "class": "RoleType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be an instance of Commodity",
+       "input": "OIL",
+       "ctx": {
+        "class": "Commodity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for Role\nrole\n  Input should be an instance of RoleType [type=is_instance_of, input_value='ENERGY_PRODUCER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\ncommodity\n  Input should be an instance of Commodity [type=is_instance_of, input_value='OIL', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"role\"],\"msg\":\"Input should be an instance of RoleType\",\"input\":\"ENERGY_PRODUCER\",\"ctx\":{\"class\":\"RoleType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity\"],\"msg\":\"Input should be an instance of Commodity\",\"input\":\"OIL\",\"ctx\":{\"class\":\"Commodity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity value UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"OIL\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='OIL')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "OIL"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "OIL"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "OIL"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"OIL\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"OIL\"}"
+    }
+   }
+  },
+  {
+   "label": "commodity value UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"OIL\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='OIL')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "OIL"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "OIL"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "OIL"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"OIL\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"OIL\"}"
+    }
+   }
+  },
+  {
+   "label": "commodity lower UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": "oil"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'",
+       "input": "oil",
+       "ctx": {
+        "expected": "'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\ncommodity\n  Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL' [type=enum, input_value='oil', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity\"],\"msg\":\"Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\",\"input\":\"oil\",\"ctx\":{\"expected\":\"'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity bad UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": "BAD"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'",
+       "input": "BAD",
+       "ctx": {
+        "expected": "'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\ncommodity\n  Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL' [type=enum, input_value='BAD', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity\"],\"msg\":\"Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\",\"input\":\"BAD\",\"ctx\":{\"expected\":\"'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'",
+       "input": 1,
+       "ctx": {
+        "expected": "'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\ncommodity\n  Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity\"],\"msg\":\"Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\",\"input\":1,\"ctx\":{\"expected\":\"'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be an instance of RoleType",
+       "input": "ENERGY_PRODUCER",
+       "ctx": {
+        "class": "RoleType"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be an instance of Commodity",
+       "input": 1,
+       "ctx": {
+        "class": "Commodity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for Role\nrole\n  Input should be an instance of RoleType [type=is_instance_of, input_value='ENERGY_PRODUCER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\ncommodity\n  Input should be an instance of Commodity [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"role\"],\"msg\":\"Input should be an instance of RoleType\",\"input\":\"ENERGY_PRODUCER\",\"ctx\":{\"class\":\"RoleType\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"commodity\"],\"msg\":\"Input should be an instance of Commodity\",\"input\":1,\"ctx\":{\"class\":\"Commodity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'",
+       "input": 1,
+       "ctx": {
+        "expected": "'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\ncommodity\n  Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity\"],\"msg\":\"Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\",\"input\":1,\"ctx\":{\"expected\":\"'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'",
+       "input": 1,
+       "ctx": {
+        "expected": "'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for Role\ncommodity\n  Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity\"],\"msg\":\"Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\",\"input\":1,\"ctx\":{\"expected\":\"'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": "ENERGY_PRODUCER",
+     "commodity": "HEAT",
+     "unknown": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\", \"unknown\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "role"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "commodity"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for Role\nrole\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\ncommodity\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"role\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"commodity\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "all None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": null,
+     "commodity": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "role"],
+       "msg": "Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'",
+       "input": null,
+       "ctx": {
+        "expected": "'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      },
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity"],
+       "msg": "Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'",
+       "input": null,
+       "ctx": {
+        "expected": "'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "2 validation errors for Role\nrole\n  Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum\ncommodity\n  Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"role\"],\"msg\":\"Input should be 'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\",\"input\":null,\"ctx\":{\"expected\":\"'ENERGY_PRODUCER', 'ENERGY_CONSUMER' or 'ENERGY_STORAGE'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"},{\"type\":\"enum\",\"loc\":[\"commodity\"],\"msg\":\"Input should be 'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\",\"input\":null,\"ctx\":{\"expected\":\"'GAS', 'HEAT', 'ELECTRICITY' or 'OIL'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of Role",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "Role"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Role\n  Input should be a valid dictionary or instance of Role [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of Role\",\"input\":[1],\"ctx\":{\"class_name\":\"Role\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "[1]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "Role"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Role\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"Role\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of Role",
+       "input": "x",
+       "ctx": {
+        "class_name": "Role"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Role\n  Input should be a valid dictionary or instance of Role [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of Role\",\"input\":\"x\",\"ctx\":{\"class_name\":\"Role\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "Role"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Role\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"Role\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of Role",
+       "input": null,
+       "ctx": {
+        "class_name": "Role"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Role\n  Input should be a valid dictionary or instance of Role [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of Role\",\"input\":null,\"ctx\":{\"class_name\":\"Role\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "null",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "Role"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Role\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"Role\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": 5,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of Role",
+       "input": 5,
+       "ctx": {
+        "class_name": "Role"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Role\n  Input should be a valid dictionary or instance of Role [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of Role\",\"input\":5,\"ctx\":{\"class_name\":\"Role\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Role",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": 5,
+       "ctx": {
+        "class_name": "Role"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Role\n  Input should be an object [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":5,\"ctx\":{\"class_name\":\"Role\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": [
+     "model",
+     "Role",
+     {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     ["commodity", "role"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "instance UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": [
+     "model",
+     "Role",
+     {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     ["commodity", "role"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_PRODUCER', commodity='HEAT')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_PRODUCER",
+       "commodity": "HEAT"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_PRODUCER",
+      "commodity": "HEAT"
+     },
+     "dump_json": "{\"role\":\"ENERGY_PRODUCER\",\"commodity\":\"HEAT\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_PRODUCER\", \"commodity\": \"HEAT\"}"
+    }
+   }
+  },
+  {
+   "label": "input members UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": {
+     "role": ["enum", "RoleType", "ENERGY_CONSUMER"],
+     "commodity": ["enum", "Commodity", "GAS"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_CONSUMER', commodity='GAS')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_CONSUMER",
+       "commodity": "GAS"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_CONSUMER",
+      "commodity": "GAS"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_CONSUMER",
+      "commodity": "GAS"
+     },
+     "dump_json": "{\"role\":\"ENERGY_CONSUMER\",\"commodity\":\"GAS\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_CONSUMER\", \"commodity\": \"GAS\"}"
+    }
+   }
+  },
+  {
+   "label": "input members UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "Role",
+    "data": "{\"role\": \"ENERGY_CONSUMER\", \"commodity\": \"GAS\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Role(role='ENERGY_CONSUMER', commodity='GAS')",
+     "fields_set": ["commodity", "role"],
+     "value": [
+      "model",
+      "Role",
+      {
+       "role": "ENERGY_CONSUMER",
+       "commodity": "GAS"
+      },
+      ["commodity", "role"],
+      null
+     ],
+     "dump": {
+      "role": "ENERGY_CONSUMER",
+      "commodity": "GAS"
+     },
+     "dump_python_json": {
+      "role": "ENERGY_CONSUMER",
+      "commodity": "GAS"
+     },
+     "dump_json": "{\"role\":\"ENERGY_CONSUMER\",\"commodity\":\"GAS\"}",
+     "eos_dump_json": "{\"role\": \"ENERGY_CONSUMER\", \"commodity\": \"GAS\"}"
+    }
+   }
+  }
+ ]
+}

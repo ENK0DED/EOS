@@ -422,5 +422,11 @@ TARGETS = {
             "parity.targets.pydantictimemodels",
             "pydantic's validation, errors and dumps of five EOS models with date-time validators",
         ),
+        Target(
+            "emplan_leaf",
+            "emplan/leaf",
+            "parity.targets.emplanleaf",
+            "the enums and leaf value models of akkudoktoreos.core.emplan",
+        ),
     )
 }

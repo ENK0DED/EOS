@@ -42,6 +42,7 @@ eos-thermal = { path = "crates/eos-thermal" }
 eos-measurement = { path = "crates/eos-measurement" }
 eos-elecprice = { path = "crates/eos-elecprice" }
 eos-server = { path = "crates/eos-server" }
+eos-emplan = { path = "crates/eos-emplan" }
 
 base64 = "0.22"
 cc = "1"

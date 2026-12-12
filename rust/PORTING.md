@@ -7976,3 +7976,94 @@ Requests for eos-pydantic:
 
 - The routes of `server/eos.py` that call these functions: the server is not on this
   base.
+## The energy management plan (`eos-emplan`)
+
+`akkudoktoreos/core/emplan.py`, module `eos_emplan::emplan` (one submodule per part:
+`enums`, `ids`, `values`). Built on `eos-coremodel` (`PydanticBaseModel`, its dumps, the
+hints of the descriptions), `eos-pydantic` (validation), `eos-pydantic-time` (the
+`pendulum_dt.DateTime` and `pendulum_dt.Duration` fields) and `eos-time` (clock and zones
+of a call).
+
+Ported so far: the ten enums and the fourteen leaf value models (`PowerValue` to
+`PowerForecast`, everything above `BaseInstruction`).
+
+Recorded by `parity/targets/emplanleaf.py` (golden `parity/golden/emplan/leaf`, 17 cases,
+1,996 calls) with the helpers of `parity/emplanmodels.py`; replayed by
+`crates/eos-emplan/tests/golden_leaf.rs`. Values cross in the form of
+`parity/pydantictimecodec.py`, decoded and encoded by `eos-pydantic-time/tests/common`.
+Every call runs in its own context: a frozen clock, a local zone (UTC or
+Europe/Berlin), the bundled zone data, and the counted UUIDs below. No case uses a
+tolerance.
+
+**Cases.** For every model, `<model>/validate`: a minimal and a full realistic input in
+`python`, `strict`, `json`, `json_strict` and the class called (`init`), in UTC and
+Berlin; for every field the inputs of its annotation (missing, `None`, wrong type, `1`
+vs `1.0`, bools, numbers as strings, NaN, ±inf, -0.0, timestamps, ISO texts, enum values
+and members, nested dicts and instances, empty and one-item lists); an extra key, an
+empty dict, all `None`, inputs that are not a dict, and an instance of the class. `dump`:
+ten option sets of `model_dump` (python and `mode="json"`), `model_dump_json`, and the
+`PydanticBaseModel` overrides with and without computed fields. `describe`: every field
+(`FieldInfo` attributes, annotation, metadata, discriminator), the computed fields, the
+config, the validators and the abstract methods of each model. `enum_members`: name and
+value of every member in order.
+
+### Rules, each with the case that proves it
+
+- The enums are `str` enums whose values are their names, except those of
+  `CommodityQuantity` (`ELECTRIC_POWER_L1` is `ELECTRIC.POWER.L1`); members in definition
+  order, 161 of `Currency` (`enum_members`).
+- `use_enum_values`: a validated enum field holds the value, not the member, and dumps it
+  as a string (`role/validate` "role member UTC python", `dump`).
+- The `type` fields are `Literal` tags with the class name as default; a wrong tag is
+  `literal_error` (`power_measurement/validate` "type other tag UTC python").
+- `Transition.from_` has the alias `from`; the config adds `populate_by_name` and
+  `extra="forbid"`: both `from` and `from_` validate, both together make `from_` extra
+  (`transition/validate` "input alias and field name UTC python"), the dump writes
+  `from_` unless `by_alias` (`dump`). `FieldInfo` derives `validation_alias` and
+  `serialization_alias` from `alias` (`describe` "Transition").
+- `PowerForecastElement.power_values` and `PowerForecast.elements` have `min_length=1`
+  (`power_forecast_element/validate` "power_values empty UTC python").
+- Date-time fields are `pendulum_dt.DateTime`: a naive input is taken in UTC, a
+  timestamp as seconds or milliseconds by speedate's watershed, the dump in JSON keeps the
+  offset (`power_measurement/validate` "measurement_timestamp naive text UTC python",
+  "measurement_timestamp timestamp UTC python" and their Berlin calls).
+  `PydanticBaseModel.model_dump_json` writes `str()` of a date-time
+  (`"2024-01-01 00:00:00+00:00"`, `eos_dump_json` of every outcome).
+- Duration fields are `pendulum_dt.Duration`: the JSON text is `to_iso8601_string()`
+  (`PT0.500S`), also for an instance given as input, whose field holds what the field
+  validator returned (`resource_manager_details/validate` "instance UTC python").
+- The descriptions are the `description` keys of `json_schema_extra`, the computed field
+  descriptions their docstrings (`describe`).
+
+### Factories
+
+- `_uuid` of every `PydanticBaseModel` keeps its system randomness (`eos-coremodel`); it
+  is in no outcome.
+- `uuid4()` of `core/emplan.py` (the instruction ids, from `BaseInstruction` on) is
+  `emplan::ids::uuid4`: the source set by `with_uuid_source` on the thread, else the
+  system `uuid4` of `eos-coremodel`. The recorder replaces `emplan.uuid` with a counter
+  (`00000000-0000-4000-8000-{n:012x}` from 1, reset per call, `counted_uuids`); the replay
+  runs every call in `with_counted_uuids`. No leaf model calls it.
+- `to_datetime()` and the clock come from the `eos-time` context of the call.
+
+### Left out, and what other crates need
+
+- **NaN and ±inf in `model_dump(mode="json")`.** pydantic keeps them as floats,
+  `eos-pydantic` writes `None` (`json_to_python`). The 52 validation calls whose dump holds
+  one are compared with them as `None` (`NAN_DUMP` in `tests/common`); everything else of
+  those calls is compared. `// WAITING: eos-pydantic`.
+- **A JSON key that lost to the alias.** In JSON `eos-pydantic` takes `from_` beside
+  `from` as used, pydantic-core reports it as `extra_forbidden`. The seven JSON calls
+  that give both keys are skipped (`BOTH_KEYS_JSON` in `tests/golden_leaf.rs`).
+  `// WAITING: eos-pydantic`.
+
+### Deliberate changes and the case that failed
+
+| Change | Failed |
+|---|---|
+| `Transition.from_` without the alias | `transition/validate`, `describe`, `dump` |
+| `Transition` with `extra="ignore"` | `transition/validate`, `describe` |
+| `PowerForecastElement.power_values` without `min_length` | `power_forecast_element/validate`, `power_forecast/validate`, `describe` |
+| `PowerMeasurement.type` default `PowerMeasurements` | `power_measurement/validate`, `describe`, `dump` |
+| `Currency.EUR` with the value `Eur` | `enum_members`, `resource_manager_details/validate`, `dump` |
+| A description without its full stop | `describe` |

@@ -1,0 +1,2558 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/leaf/reception_status/validate",
+ "function": "parity.emplanmodels:validate",
+ "description": "ReceptionStatus of core/emplan.py: the minimal and the full input in every kind and both processes, then each field replaced by valid and invalid values of its type, an extra key, inputs that are no dict, and inputs of the model's own.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "minimal UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "SUCCEEDED"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='SUCCEEDED', diagnostic_label=None)",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "SUCCEEDED",
+       "diagnostic_label": null
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_python_json": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_json": "{\"status\":\"SUCCEEDED\",\"diagnostic_label\":null}",
+     "eos_dump_json": "{\"status\": \"SUCCEEDED\", \"diagnostic_label\": null}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "SUCCEEDED"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be an instance of ReceptionStatusValues",
+       "input": "SUCCEEDED",
+       "ctx": {
+        "class": "ReceptionStatusValues"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be an instance of ReceptionStatusValues [type=is_instance_of, input_value='SUCCEEDED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\"],\"msg\":\"Input should be an instance of ReceptionStatusValues\",\"input\":\"SUCCEEDED\",\"ctx\":{\"class\":\"ReceptionStatusValues\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"SUCCEEDED\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='SUCCEEDED', diagnostic_label=None)",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "SUCCEEDED",
+       "diagnostic_label": null
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_python_json": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_json": "{\"status\":\"SUCCEEDED\",\"diagnostic_label\":null}",
+     "eos_dump_json": "{\"status\": \"SUCCEEDED\", \"diagnostic_label\": null}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"SUCCEEDED\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='SUCCEEDED', diagnostic_label=None)",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "SUCCEEDED",
+       "diagnostic_label": null
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_python_json": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_json": "{\"status\":\"SUCCEEDED\",\"diagnostic_label\":null}",
+     "eos_dump_json": "{\"status\": \"SUCCEEDED\", \"diagnostic_label\": null}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "SUCCEEDED"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='SUCCEEDED', diagnostic_label=None)",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "SUCCEEDED",
+       "diagnostic_label": null
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_python_json": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_json": "{\"status\":\"SUCCEEDED\",\"diagnostic_label\":null}",
+     "eos_dump_json": "{\"status\": \"SUCCEEDED\", \"diagnostic_label\": null}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "SUCCEEDED"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='SUCCEEDED', diagnostic_label=None)",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "SUCCEEDED",
+       "diagnostic_label": null
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_python_json": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_json": "{\"status\":\"SUCCEEDED\",\"diagnostic_label\":null}",
+     "eos_dump_json": "{\"status\": \"SUCCEEDED\", \"diagnostic_label\": null}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "SUCCEEDED"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be an instance of ReceptionStatusValues",
+       "input": "SUCCEEDED",
+       "ctx": {
+        "class": "ReceptionStatusValues"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be an instance of ReceptionStatusValues [type=is_instance_of, input_value='SUCCEEDED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\"],\"msg\":\"Input should be an instance of ReceptionStatusValues\",\"input\":\"SUCCEEDED\",\"ctx\":{\"class\":\"ReceptionStatusValues\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"SUCCEEDED\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='SUCCEEDED', diagnostic_label=None)",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "SUCCEEDED",
+       "diagnostic_label": null
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_python_json": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_json": "{\"status\":\"SUCCEEDED\",\"diagnostic_label\":null}",
+     "eos_dump_json": "{\"status\": \"SUCCEEDED\", \"diagnostic_label\": null}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"SUCCEEDED\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='SUCCEEDED', diagnostic_label=None)",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "SUCCEEDED",
+       "diagnostic_label": null
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_python_json": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_json": "{\"status\":\"SUCCEEDED\",\"diagnostic_label\":null}",
+     "eos_dump_json": "{\"status\": \"SUCCEEDED\", \"diagnostic_label\": null}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "SUCCEEDED"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='SUCCEEDED', diagnostic_label=None)",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "SUCCEEDED",
+       "diagnostic_label": null
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_python_json": {
+      "status": "SUCCEEDED",
+      "diagnostic_label": null
+     },
+     "dump_json": "{\"status\":\"SUCCEEDED\",\"diagnostic_label\":null}",
+     "eos_dump_json": "{\"status\": \"SUCCEEDED\", \"diagnostic_label\": null}"
+    }
+   }
+  },
+  {
+   "label": "full UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": "parse error at byte 17"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": "parse error at byte 17"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be an instance of ReceptionStatusValues",
+       "input": "REJECTED",
+       "ctx": {
+        "class": "ReceptionStatusValues"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be an instance of ReceptionStatusValues [type=is_instance_of, input_value='REJECTED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\"],\"msg\":\"Input should be an instance of ReceptionStatusValues\",\"input\":\"REJECTED\",\"ctx\":{\"class\":\"ReceptionStatusValues\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "full UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": "parse error at byte 17"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": "parse error at byte 17"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": "parse error at byte 17"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be an instance of ReceptionStatusValues",
+       "input": "REJECTED",
+       "ctx": {
+        "class": "ReceptionStatusValues"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be an instance of ReceptionStatusValues [type=is_instance_of, input_value='REJECTED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\"],\"msg\":\"Input should be an instance of ReceptionStatusValues\",\"input\":\"REJECTED\",\"ctx\":{\"class\":\"ReceptionStatusValues\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": "parse error at byte 17"
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "status missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "diagnostic_label": "parse error at byte 17"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "status"],
+       "msg": "Field required",
+       "input": {
+        "diagnostic_label": "parse error at byte 17"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Field required [type=missing, input_value={'diagnostic_label': 'parse error at byte 17'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"status\"],\"msg\":\"Field required\",\"input\":{\"diagnostic_label\":\"parse error at byte 17\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "status None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "diagnostic_label": "parse error at byte 17",
+     "status": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be 'SUCCEEDED' or 'REJECTED'",
+       "input": null,
+       "ctx": {
+        "expected": "'SUCCEEDED' or 'REJECTED'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be 'SUCCEEDED' or 'REJECTED' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"status\"],\"msg\":\"Input should be 'SUCCEEDED' or 'REJECTED'\",\"input\":null,\"ctx\":{\"expected\":\"'SUCCEEDED' or 'REJECTED'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "status None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "diagnostic_label": "parse error at byte 17",
+     "status": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be an instance of ReceptionStatusValues",
+       "input": null,
+       "ctx": {
+        "class": "ReceptionStatusValues"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be an instance of ReceptionStatusValues [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\"],\"msg\":\"Input should be an instance of ReceptionStatusValues\",\"input\":null,\"ctx\":{\"class\":\"ReceptionStatusValues\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "status None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"diagnostic_label\": \"parse error at byte 17\", \"status\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be 'SUCCEEDED' or 'REJECTED'",
+       "input": null,
+       "ctx": {
+        "expected": "'SUCCEEDED' or 'REJECTED'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be 'SUCCEEDED' or 'REJECTED' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"status\"],\"msg\":\"Input should be 'SUCCEEDED' or 'REJECTED'\",\"input\":null,\"ctx\":{\"expected\":\"'SUCCEEDED' or 'REJECTED'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "status None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"diagnostic_label\": \"parse error at byte 17\", \"status\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be 'SUCCEEDED' or 'REJECTED'",
+       "input": null,
+       "ctx": {
+        "expected": "'SUCCEEDED' or 'REJECTED'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be 'SUCCEEDED' or 'REJECTED' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"status\"],\"msg\":\"Input should be 'SUCCEEDED' or 'REJECTED'\",\"input\":null,\"ctx\":{\"expected\":\"'SUCCEEDED' or 'REJECTED'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "status member UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "diagnostic_label": "parse error at byte 17",
+     "status": ["enum", "ReceptionStatusValues", "REJECTED"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "status value UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "diagnostic_label": "parse error at byte 17",
+     "status": "REJECTED"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "status value UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "diagnostic_label": "parse error at byte 17",
+     "status": "REJECTED"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be an instance of ReceptionStatusValues",
+       "input": "REJECTED",
+       "ctx": {
+        "class": "ReceptionStatusValues"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be an instance of ReceptionStatusValues [type=is_instance_of, input_value='REJECTED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\"],\"msg\":\"Input should be an instance of ReceptionStatusValues\",\"input\":\"REJECTED\",\"ctx\":{\"class\":\"ReceptionStatusValues\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "status value UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"diagnostic_label\": \"parse error at byte 17\", \"status\": \"REJECTED\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "status value UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"diagnostic_label\": \"parse error at byte 17\", \"status\": \"REJECTED\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "status lower UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "diagnostic_label": "parse error at byte 17",
+     "status": "rejected"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be 'SUCCEEDED' or 'REJECTED'",
+       "input": "rejected",
+       "ctx": {
+        "expected": "'SUCCEEDED' or 'REJECTED'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be 'SUCCEEDED' or 'REJECTED' [type=enum, input_value='rejected', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"status\"],\"msg\":\"Input should be 'SUCCEEDED' or 'REJECTED'\",\"input\":\"rejected\",\"ctx\":{\"expected\":\"'SUCCEEDED' or 'REJECTED'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "status bad UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "diagnostic_label": "parse error at byte 17",
+     "status": "BAD"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be 'SUCCEEDED' or 'REJECTED'",
+       "input": "BAD",
+       "ctx": {
+        "expected": "'SUCCEEDED' or 'REJECTED'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be 'SUCCEEDED' or 'REJECTED' [type=enum, input_value='BAD', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"status\"],\"msg\":\"Input should be 'SUCCEEDED' or 'REJECTED'\",\"input\":\"BAD\",\"ctx\":{\"expected\":\"'SUCCEEDED' or 'REJECTED'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "status int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "diagnostic_label": "parse error at byte 17",
+     "status": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be 'SUCCEEDED' or 'REJECTED'",
+       "input": 1,
+       "ctx": {
+        "expected": "'SUCCEEDED' or 'REJECTED'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be 'SUCCEEDED' or 'REJECTED' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"status\"],\"msg\":\"Input should be 'SUCCEEDED' or 'REJECTED'\",\"input\":1,\"ctx\":{\"expected\":\"'SUCCEEDED' or 'REJECTED'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "status int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "diagnostic_label": "parse error at byte 17",
+     "status": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be an instance of ReceptionStatusValues",
+       "input": 1,
+       "ctx": {
+        "class": "ReceptionStatusValues"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be an instance of ReceptionStatusValues [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\"],\"msg\":\"Input should be an instance of ReceptionStatusValues\",\"input\":1,\"ctx\":{\"class\":\"ReceptionStatusValues\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "status int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"diagnostic_label\": \"parse error at byte 17\", \"status\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be 'SUCCEEDED' or 'REJECTED'",
+       "input": 1,
+       "ctx": {
+        "expected": "'SUCCEEDED' or 'REJECTED'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be 'SUCCEEDED' or 'REJECTED' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"status\"],\"msg\":\"Input should be 'SUCCEEDED' or 'REJECTED'\",\"input\":1,\"ctx\":{\"expected\":\"'SUCCEEDED' or 'REJECTED'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "status int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"diagnostic_label\": \"parse error at byte 17\", \"status\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be 'SUCCEEDED' or 'REJECTED'",
+       "input": 1,
+       "ctx": {
+        "expected": "'SUCCEEDED' or 'REJECTED'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be 'SUCCEEDED' or 'REJECTED' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"status\"],\"msg\":\"Input should be 'SUCCEEDED' or 'REJECTED'\",\"input\":1,\"ctx\":{\"expected\":\"'SUCCEEDED' or 'REJECTED'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label=None)",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": null
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": null
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": null
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":null}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": null}"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label=None)",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": null
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": null
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": null
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":null}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": null}"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be an instance of ReceptionStatusValues",
+       "input": "REJECTED",
+       "ctx": {
+        "class": "ReceptionStatusValues"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be an instance of ReceptionStatusValues [type=is_instance_of, input_value='REJECTED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\"],\"msg\":\"Input should be an instance of ReceptionStatusValues\",\"input\":\"REJECTED\",\"ctx\":{\"class\":\"ReceptionStatusValues\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"REJECTED\", \"diagnostic_label\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label=None)",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": null
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": null
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": null
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":null}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": null}"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"REJECTED\", \"diagnostic_label\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label=None)",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": null
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": null
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": null
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":null}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": null}"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label empty UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": ""
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": ""
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": ""
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"\"}"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": 5
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "diagnostic_label"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\ndiagnostic_label\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"diagnostic_label\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": 5
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be an instance of ReceptionStatusValues",
+       "input": "REJECTED",
+       "ctx": {
+        "class": "ReceptionStatusValues"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "string_type",
+       "loc": ["tuple", "diagnostic_label"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "2 validation errors for ReceptionStatus\nstatus\n  Input should be an instance of ReceptionStatusValues [type=is_instance_of, input_value='REJECTED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\ndiagnostic_label\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\"],\"msg\":\"Input should be an instance of ReceptionStatusValues\",\"input\":\"REJECTED\",\"ctx\":{\"class\":\"ReceptionStatusValues\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"string_type\",\"loc\":[\"diagnostic_label\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"REJECTED\", \"diagnostic_label\": 5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "diagnostic_label"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\ndiagnostic_label\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"diagnostic_label\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"REJECTED\", \"diagnostic_label\": 5}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "diagnostic_label"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\ndiagnostic_label\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"diagnostic_label\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label float UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "diagnostic_label"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\ndiagnostic_label\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"diagnostic_label\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label bytes UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": {"$bytes": "YWI="}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='ab')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "ab"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "ab"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "ab"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"ab\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"ab\"}"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label bool UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "diagnostic_label"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\ndiagnostic_label\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"diagnostic_label\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label bool UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be an instance of ReceptionStatusValues",
+       "input": "REJECTED",
+       "ctx": {
+        "class": "ReceptionStatusValues"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "string_type",
+       "loc": ["tuple", "diagnostic_label"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "2 validation errors for ReceptionStatus\nstatus\n  Input should be an instance of ReceptionStatusValues [type=is_instance_of, input_value='REJECTED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\ndiagnostic_label\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\"],\"msg\":\"Input should be an instance of ReceptionStatusValues\",\"input\":\"REJECTED\",\"ctx\":{\"class\":\"ReceptionStatusValues\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"string_type\",\"loc\":[\"diagnostic_label\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label bool UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"REJECTED\", \"diagnostic_label\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "diagnostic_label"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\ndiagnostic_label\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"diagnostic_label\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label bool UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"REJECTED\", \"diagnostic_label\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "diagnostic_label"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\ndiagnostic_label\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"diagnostic_label\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": ["list", "a"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "diagnostic_label"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\ndiagnostic_label\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"diagnostic_label\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "diagnostic_label unicode UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": "W\u00e4rme@\u20ac"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='W\u00e4rme@\u20ac')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "W\u00e4rme@\u20ac"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "W\u00e4rme@\u20ac"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "W\u00e4rme@\u20ac"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"W\u00e4rme@\u20ac\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"W\\u00e4rme@\\u20ac\"}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": "REJECTED",
+     "diagnostic_label": "parse error at byte 17",
+     "unknown": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\", \"unknown\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "status"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"status\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "all None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": {
+     "status": null,
+     "diagnostic_label": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be 'SUCCEEDED' or 'REJECTED'",
+       "input": null,
+       "ctx": {
+        "expected": "'SUCCEEDED' or 'REJECTED'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\nstatus\n  Input should be 'SUCCEEDED' or 'REJECTED' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"status\"],\"msg\":\"Input should be 'SUCCEEDED' or 'REJECTED'\",\"input\":null,\"ctx\":{\"expected\":\"'SUCCEEDED' or 'REJECTED'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ReceptionStatus",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "ReceptionStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\n  Input should be a valid dictionary or instance of ReceptionStatus [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ReceptionStatus\",\"input\":[1],\"ctx\":{\"class_name\":\"ReceptionStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "[1]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "ReceptionStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"ReceptionStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ReceptionStatus",
+       "input": "x",
+       "ctx": {
+        "class_name": "ReceptionStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\n  Input should be a valid dictionary or instance of ReceptionStatus [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ReceptionStatus\",\"input\":\"x\",\"ctx\":{\"class_name\":\"ReceptionStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "ReceptionStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"ReceptionStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ReceptionStatus",
+       "input": null,
+       "ctx": {
+        "class_name": "ReceptionStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\n  Input should be a valid dictionary or instance of ReceptionStatus [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ReceptionStatus\",\"input\":null,\"ctx\":{\"class_name\":\"ReceptionStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "null",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "ReceptionStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"ReceptionStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": 5,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ReceptionStatus",
+       "input": 5,
+       "ctx": {
+        "class_name": "ReceptionStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\n  Input should be a valid dictionary or instance of ReceptionStatus [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ReceptionStatus\",\"input\":5,\"ctx\":{\"class_name\":\"ReceptionStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": "5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ReceptionStatus",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": 5,
+       "ctx": {
+        "class_name": "ReceptionStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ReceptionStatus\n  Input should be an object [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":5,\"ctx\":{\"class_name\":\"ReceptionStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": [
+     "model",
+     "ReceptionStatus",
+     {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     ["diagnostic_label", "status"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  },
+  {
+   "label": "instance UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ReceptionStatus",
+    "data": [
+     "model",
+     "ReceptionStatus",
+     {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     ["diagnostic_label", "status"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ReceptionStatus(status='REJECTED', diagnostic_label='parse error at byte 17')",
+     "fields_set": ["diagnostic_label", "status"],
+     "value": [
+      "model",
+      "ReceptionStatus",
+      {
+       "status": "REJECTED",
+       "diagnostic_label": "parse error at byte 17"
+      },
+      ["diagnostic_label", "status"],
+      null
+     ],
+     "dump": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_python_json": {
+      "status": "REJECTED",
+      "diagnostic_label": "parse error at byte 17"
+     },
+     "dump_json": "{\"status\":\"REJECTED\",\"diagnostic_label\":\"parse error at byte 17\"}",
+     "eos_dump_json": "{\"status\": \"REJECTED\", \"diagnostic_label\": \"parse error at byte 17\"}"
+    }
+   }
+  }
+ ]
+}

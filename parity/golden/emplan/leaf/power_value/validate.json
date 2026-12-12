@@ -1,0 +1,2950 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/leaf/power_value/validate",
+ "function": "parity.emplanmodels:validate",
+ "description": "PowerValue of core/emplan.py: the minimal and the full input in every kind and both processes, then each field replaced by valid and invalid values of its type, an extra key, inputs that are no dict, and inputs of the model's own.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "minimal UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1234.5678901234567)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1234.5678901234567}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1234.5678901234567}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1234.5678901234567}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1234.5678901234567)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1234.5678901234567}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1234.5678901234567}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1234.5678901234567}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1234.5678901234567)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1234.5678901234567}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1234.5678901234567}"
+    }
+   }
+  },
+  {
+   "label": "minimal UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1234.5678901234567)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1234.5678901234567}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1234.5678901234567}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1234.5678901234567)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1234.5678901234567}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1234.5678901234567}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1234.5678901234567}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1234.5678901234567)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1234.5678901234567}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1234.5678901234567}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1234.5678901234567}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1234.5678901234567)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1234.5678901234567}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1234.5678901234567}"
+    }
+   }
+  },
+  {
+   "label": "minimal Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1234.5678901234567)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1234.5678901234567}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1234.5678901234567}"
+    }
+   }
+  },
+  {
+   "label": "full UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "full UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "full UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "full UTC init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin json_strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "full Berlin init",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+    },
+    "kind": "init"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Field required",
+       "input": {
+        "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Field required [type=missing, input_value={'value': -2.5e-07}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Field required\",\"input\":{\"value\":-2.5e-7},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"},
+     "commodity_quantity": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"},
+     "commodity_quantity": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": null,
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":null,\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"value\": -2.5e-07, \"commodity_quantity\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"value\": -2.5e-07, \"commodity_quantity\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity member UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"},
+     "commodity_quantity": ["enum", "CommodityQuantity", "CURRENCY"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='CURRENCY', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "CURRENCY",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "CURRENCY",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "CURRENCY",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"CURRENCY\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"CURRENCY\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"},
+     "commodity_quantity": "CURRENCY"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='CURRENCY', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "CURRENCY",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "CURRENCY",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "CURRENCY",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"CURRENCY\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"CURRENCY\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"},
+     "commodity_quantity": "CURRENCY"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "CURRENCY",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='CURRENCY', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"CURRENCY\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"value\": -2.5e-07, \"commodity_quantity\": \"CURRENCY\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='CURRENCY', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "CURRENCY",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "CURRENCY",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "CURRENCY",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"CURRENCY\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"CURRENCY\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity value UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"value\": -2.5e-07, \"commodity_quantity\": \"CURRENCY\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='CURRENCY', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "CURRENCY",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "CURRENCY",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "CURRENCY",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"CURRENCY\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"CURRENCY\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity lower UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"},
+     "commodity_quantity": "currency"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": "currency",
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value='currency', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":\"currency\",\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity bad UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"},
+     "commodity_quantity": "BAD"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": "BAD",
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value='BAD', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":\"BAD\",\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"},
+     "commodity_quantity": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":1,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"},
+     "commodity_quantity": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": 1,
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":1,\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"value\": -2.5e-07, \"commodity_quantity\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":1,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "commodity_quantity int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"value\": -2.5e-07, \"commodity_quantity\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": 1,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":1,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "value missing UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "value"],
+       "msg": "Field required",
+       "input": {
+        "commodity_quantity": "ELECTRIC.POWER.L1"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PowerValue\nvalue\n  Field required [type=missing, input_value={'commodity_quantity': 'ELECTRIC.POWER.L1'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"value\"],\"msg\":\"Field required\",\"input\":{\"commodity_quantity\":\"ELECTRIC.POWER.L1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "value None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "value"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerValue\nvalue\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"value\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "value None UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "value"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "2 validation errors for PowerValue\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nvalue\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"float_type\",\"loc\":[\"value\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "value None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "value"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerValue\nvalue\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"value\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "value None UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "value"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerValue\nvalue\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"value\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "value int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=3.0)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":3.0}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 3.0}"
+    }
+   }
+  },
+  {
+   "label": "value int UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": 3
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for PowerValue\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "value int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=3.0)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":3.0}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 3.0}"
+    }
+   }
+  },
+  {
+   "label": "value int UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 3}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=3.0)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":3.0}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 3.0}"
+    }
+   }
+  },
+  {
+   "label": "value negative zero UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-0.0)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":-0.0}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "value nan UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=nan)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":null}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": NaN}"
+    }
+   }
+  },
+  {
+   "label": "value inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=inf)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":null}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": Infinity}"
+    }
+   }
+  },
+  {
+   "label": "value -inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "fff0000000000000", "repr": "-inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-inf)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":null}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -Infinity}"
+    }
+   }
+  },
+  {
+   "label": "value str number UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": "2.5"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=2.5)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "4004000000000000", "repr": "2.5"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":2.5}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 2.5}"
+    }
+   }
+  },
+  {
+   "label": "value str number UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": "2.5"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "value"],
+       "msg": "Input should be a valid number",
+       "input": "2.5",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "2 validation errors for PowerValue\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nvalue\n  Input should be a valid number [type=float_type, input_value='2.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"float_type\",\"loc\":[\"value\"],\"msg\":\"Input should be a valid number\",\"input\":\"2.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "value str number UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": \"2.5\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=2.5)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "4004000000000000", "repr": "2.5"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":2.5}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 2.5}"
+    }
+   }
+  },
+  {
+   "label": "value str number UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": \"2.5\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "value"],
+       "msg": "Input should be a valid number",
+       "input": "2.5",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerValue\nvalue\n  Input should be a valid number [type=float_type, input_value='2.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"value\"],\"msg\":\"Input should be a valid number\",\"input\":\"2.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "value str inf UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": "-Infinity"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-inf)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":null}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -Infinity}"
+    }
+   }
+  },
+  {
+   "label": "value bool UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1.0)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1.0}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1.0}"
+    }
+   }
+  },
+  {
+   "label": "value bool UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "value"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "2 validation errors for PowerValue\ncommodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nvalue\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"float_type\",\"loc\":[\"value\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "value bool UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1.0)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1.0}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1.0}"
+    }
+   }
+  },
+  {
+   "label": "value bool UTC json_strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "value"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for PowerValue\nvalue\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"value\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "value int beyond 64 bits UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": ["int", "1180591620717411303424"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1.1805916207174113e+21)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1.1805916207174113e+21}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1.1805916207174113e+21}"
+    }
+   }
+  },
+  {
+   "label": "value full mantissa UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1234.5678901234567)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "40934a4584fd0fdf", "repr": "1234.5678901234567"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1234.5678901234567}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1234.5678901234567}"
+    }
+   }
+  },
+  {
+   "label": "value str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "value"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for PowerValue\nvalue\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"value\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": "ELECTRIC.POWER.L1",
+     "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"},
+     "unknown": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "extra key UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07, \"unknown\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "empty dict UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "value"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for PowerValue\ncommodity_quantity\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nvalue\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"value\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "all None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": null,
+     "value": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "commodity_quantity"],
+       "msg": "Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'",
+       "input": null,
+       "ctx": {
+        "expected": "'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "value"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "2 validation errors for PowerValue\ncommodity_quantity\n  Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum\nvalue\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"commodity_quantity\"],\"msg\":\"Input should be 'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\",\"input\":null,\"ctx\":{\"expected\":\"'ELECTRIC.POWER.L1', 'ELECTRIC.POWER.L2', 'ELECTRIC.POWER.L3', 'ELECTRIC.POWER.3_PHASE_SYM', 'NATURAL_GAS.FLOW_RATE', 'HYDROGEN.FLOW_RATE', 'HEAT.TEMPERATURE', 'HEAT.FLOW_RATE', 'HEAT.THERMAL_POWER', 'OIL.FLOW_RATE' or 'CURRENCY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"},{\"type\":\"float_type\",\"loc\":[\"value\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PowerValue",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "PowerValue"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerValue\n  Input should be a valid dictionary or instance of PowerValue [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PowerValue\",\"input\":[1],\"ctx\":{\"class_name\":\"PowerValue\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict list UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "[1]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "PowerValue"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerValue\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"PowerValue\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PowerValue",
+       "input": "x",
+       "ctx": {
+        "class_name": "PowerValue"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerValue\n  Input should be a valid dictionary or instance of PowerValue [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PowerValue\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PowerValue\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict str UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "PowerValue"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerValue\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PowerValue\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PowerValue",
+       "input": null,
+       "ctx": {
+        "class_name": "PowerValue"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerValue\n  Input should be a valid dictionary or instance of PowerValue [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PowerValue\",\"input\":null,\"ctx\":{\"class_name\":\"PowerValue\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict None UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "null",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "PowerValue"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerValue\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"PowerValue\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": 5,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PowerValue",
+       "input": 5,
+       "ctx": {
+        "class_name": "PowerValue"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerValue\n  Input should be a valid dictionary or instance of PowerValue [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PowerValue\",\"input\":5,\"ctx\":{\"class_name\":\"PowerValue\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict int UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PowerValue",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": 5,
+       "ctx": {
+        "class_name": "PowerValue"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PowerValue\n  Input should be an object [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":5,\"ctx\":{\"class_name\":\"PowerValue\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "instance UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": [
+     "model",
+     "PowerValue",
+     {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     ["commodity_quantity", "value"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "instance UTC strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": [
+     "model",
+     "PowerValue",
+     {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     ["commodity_quantity", "value"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=-2.5e-07)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "ELECTRIC.POWER.L1",
+      "value": {"$f64": "be90c6f7a0b5ed8d", "repr": "-2.5e-07"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":-2.5e-7}",
+     "eos_dump_json": "{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": -2.5e-07}"
+    }
+   }
+  },
+  {
+   "label": "input member UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": {
+     "commodity_quantity": ["enum", "CommodityQuantity", "CURRENCY"],
+     "value": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='CURRENCY', value=1.0)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "CURRENCY",
+       "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "CURRENCY",
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "CURRENCY",
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"CURRENCY\",\"value\":1.0}",
+     "eos_dump_json": "{\"commodity_quantity\": \"CURRENCY\", \"value\": 1.0}"
+    }
+   }
+  },
+  {
+   "label": "input member UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PowerValue",
+    "data": "{\"commodity_quantity\": \"CURRENCY\", \"value\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PowerValue(commodity_quantity='CURRENCY', value=1.0)",
+     "fields_set": ["commodity_quantity", "value"],
+     "value": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "CURRENCY",
+       "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ],
+     "dump": {
+      "commodity_quantity": "CURRENCY",
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_python_json": {
+      "commodity_quantity": "CURRENCY",
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"commodity_quantity\":\"CURRENCY\",\"value\":1.0}",
+     "eos_dump_json": "{\"commodity_quantity\": \"CURRENCY\", \"value\": 1.0}"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,1562 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/leaf/describe",
+ "function": "parity.emplanmodels:describe",
+ "description": "model_fields, model_computed_fields, the configuration, the validators and the abstract methods of each model, as pydantic holds them.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "PowerValue",
+   "args": {
+    "model": "PowerValue"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "commodity_quantity",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The power quantity the value refers to."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<enum 'CommodityQuantity'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "value",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Power value expressed in the unit associated with the CommodityQuantity."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PowerForecastValue",
+   "args": {
+    "model": "PowerForecastValue"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "value_upper_limit",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The upper boundary of the range with 100% certainty the power value is in it."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "value_upper_95PPR",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The upper boundary of the range with 95% certainty the power value is in it."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "value_upper_68PPR",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The upper boundary of the range with 68% certainty the power value is in it."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "value_expected",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The expected power value."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "value_lower_68PPR",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The lower boundary of the range with 68% certainty the power value is in it."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "value_lower_95PPR",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The lower boundary of the range with 95% certainty the power value is in it."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "value_lower_limit",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The lower boundary of the range with 100% certainty the power value is in it."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "commodity_quantity",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The power quantity the value refers to."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<enum 'CommodityQuantity'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PowerRange",
+   "args": {
+    "model": "PowerRange"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "start_of_range",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Power value that defines the start of the range."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "end_of_range",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Power value that defines the end of the range."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "commodity_quantity",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The power quantity the values refer to."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<enum 'CommodityQuantity'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "NumberRange",
+   "args": {
+    "model": "NumberRange"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "start_of_range",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Number that defines the start of the range."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "end_of_range",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Number that defines the end of the range."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'float'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PowerMeasurement",
+   "args": {
+    "model": "PowerMeasurement"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "type",
+      "required": false,
+      "default": "PowerMeasurement",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['PowerMeasurement']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "measurement_timestamp",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timestamp when PowerValues were measured."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "values",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Array of measured PowerValues. Shall contain at least one item and at most one item per 'commodity_quantity' (defined inside the PowerValue)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PowerValue]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "EnergyMeasurement",
+   "args": {
+    "model": "EnergyMeasurement"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "type",
+      "required": false,
+      "default": "EnergyMeasurement",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Literal['EnergyMeasurement']",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "measurement_timestamp",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timestamp when energy values were measured."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "last_reset",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timestamp when the energy meter's cumulative counter was last reset."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.DateTime]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "values",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Array of measured energy values. Shall contain at least one item and at most one item per 'commodity_quantity' (defined inside the PowerValue)."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PowerValue]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "Role",
+   "args": {
+    "model": "Role"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "role",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Role type for the given commodity."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<enum 'RoleType'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "commodity",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Commodity the role refers to."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<enum 'Commodity'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "ReceptionStatus",
+   "args": {
+    "model": "ReceptionStatus"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "status",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Enumeration of status values indicating reception outcome."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<enum 'ReceptionStatusValues'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "diagnostic_label",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optional diagnostic label providing additional information for debugging. Not intended for Human-Machine Interface (HMI) use."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "Transition",
+   "args": {
+    "model": "Transition"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the Transition. Shall be unique in the scope of the OMBC.SystemDescription, FRBC.ActuatorDescription, or DDBC.ActuatorDescription in which it is used."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "from_",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": "from",
+      "validation_alias": ["from"],
+      "serialization_alias": "from",
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the OperationMode that should be switched from. Exact type depends on the ControlType."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "to",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the OperationMode that will be switched to. Exact type depends on the ControlType."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "start_timers",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of IDs of Timers that will be (re)started when this Transition is initiated."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "blocking_timers",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of IDs of Timers that block this Transition from initiating while at least one of them is not yet finished."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "transition_costs",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Absolute costs for going through this Transition, in the currency defined in ResourceManagerDetails."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "transition_duration",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Time between initiation of this Transition and when the device behaves according to the target Operation Mode. Assumed negligible if not provided."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.Duration]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "abnormal_condition_only",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates whether this Transition may only be used during an abnormal condition."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "validate_assignment": true,
+     "populate_by_name": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "Timer",
+   "args": {
+    "model": "Timer"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of the Timer. Shall be unique in the scope of the OMBC.SystemDescription, FRBC.ActuatorDescription, or DDBC.ActuatorDescription in which it is used."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "diagnostic_label",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Human readable name/description of the Timer. This element is only intended for diagnostic purposes and not for HMI applications."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "duration",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The time it takes for the Timer to finish after it has been started."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.Duration'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "finished_at",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timestamp indicating when the Timer will be finished. If in the future, the timer is not yet finished. If in the past, the timer is finished. If the timer was never started, this can be an arbitrary timestamp in the past."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "InstructionStatusUpdate",
+   "args": {
+    "model": "InstructionStatusUpdate"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "instruction_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of this instruction, as provided by the CEM."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "status_type",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Present status of this instruction."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<enum 'InstructionStatus'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "timestamp",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timestamp when the status_type last changed."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "ResourceManagerDetails",
+   "args": {
+    "model": "ResourceManagerDetails"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "resource_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Identifier of the ResourceManager. Shall be unique within the scope of the CEM."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "name",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Human readable name given by user."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "roles",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Each ResourceManager provides one or more energy Roles."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.Role]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "manufacturer",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Name of Manufacturer."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "model",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Name of the model of the device."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "serial_number",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Serial number of the device."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "firmware_version",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Version identifier of the firmware used in the device."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "instruction_processing_delay",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The average time the system and device needs to process and execute an instruction."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.Duration'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "available_control_types",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The control types supported by this ResourceManager."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.ControlType]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "currency",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Currency to be used for all information regarding costs. Mandatory if cost information is published."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[akkudoktoreos.core.emplan.Currency]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "provides_forecast",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Indicates whether the ResourceManager is able to provide PowerForecasts."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'bool'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "provides_power_measurement_types",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Array of all CommodityQuantities that this ResourceManager can provide measurements for."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.CommodityQuantity]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PowerForecastElement",
+   "args": {
+    "model": "PowerForecastElement"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "duration",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Duration of the PowerForecastElement. Defines the time window the power values apply to."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.Duration'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "power_values",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The values of power that are expected for the given period. There shall be at least one PowerForecastValue, and at most one per CommodityQuantity."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PowerForecastValue]",
+      "metadata": ["MinLen(min_length=1)"],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  },
+  {
+   "label": "PowerForecast",
+   "args": {
+    "model": "PowerForecast"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "start_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Start time of time period that is covered by the profile."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "elements",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Elements of which this forecast consists. Contains at least one element. Elements shall be placed in chronological order."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[akkudoktoreos.core.emplan.PowerForecastElement]",
+      "metadata": ["MinLen(min_length=1)"],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  }
+ ]
+}

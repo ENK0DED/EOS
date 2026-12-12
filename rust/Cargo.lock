@@ -145,6 +145,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-emplan"
+version = "0.0.0"
+dependencies = [
+ "eos-coremodel",
+ "eos-numeric",
+ "eos-parity",
+ "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-time",
+ "num-bigint",
+]
+
+[[package]]
 name = "eos-gbm"
 version = "0.0.0"
 dependencies = [

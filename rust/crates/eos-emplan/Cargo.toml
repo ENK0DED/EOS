@@ -1,0 +1,24 @@
+[package]
+name = "eos-emplan"
+description = "The models of the energy management plan (akkudoktoreos/core/emplan.py) on eos-pydantic"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-coremodel.workspace = true
+eos-pydantic.workspace = true
+eos-pydantic-time.workspace = true
+eos-time.workspace = true
+
+[dev-dependencies]
+eos-numeric.workspace = true
+eos-parity.workspace = true
+# The decoder of `eos-pydantic-time/tests/common`, which the replays share.
+num-bigint.workspace = true
