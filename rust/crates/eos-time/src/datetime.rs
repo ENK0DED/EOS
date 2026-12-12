@@ -1845,7 +1845,17 @@ mod tests {
         // pendulum.datetime(2011, 12, day, 12, tz="Pacific/Apia", fold=fold).start_of("week")
         for (day, fold) in [(30, 1), (31, 0), (31, 1)] {
             let dt = DateTime::create(
-                2011, 12, day, 12, 0, 0, 0, Some(&apia), fold, false, DtClass::Pendulum,
+                2011,
+                12,
+                day,
+                12,
+                0,
+                0,
+                0,
+                Some(&apia),
+                fold,
+                false,
+                DtClass::Pendulum,
             )
             .unwrap();
             let e = dt.start_of("week").unwrap_err();
@@ -1885,7 +1895,11 @@ mod tests {
                 let dt = DateTime::new(n, fold, None, DtClass::Stdlib);
                 dt.std_astimezone(&tz::std_utc()).unwrap()
             });
-            assert_eq!((utc.n.day, utc.n.hour, utc.n.minute), want, "{tz} {d} fold {fold}");
+            assert_eq!(
+                (utc.n.day, utc.n.hour, utc.n.minute),
+                want,
+                "{tz} {d} fold {fold}"
+            );
         }
     }
 

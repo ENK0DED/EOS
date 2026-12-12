@@ -1002,7 +1002,10 @@ mod tests {
             ("YYYY\nYYYY", "29 (line 2, column 5)"),
         ] {
             let e = from_format("", fmt).unwrap_err();
-            assert_eq!((e.kind, e.message), (Kind::PatternError, format!("{at} {place}")));
+            assert_eq!(
+                (e.kind, e.message),
+                (Kind::PatternError, format!("{at} {place}"))
+            );
         }
     }
 }

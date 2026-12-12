@@ -1127,7 +1127,11 @@ mod tests {
                 Clock::Frozen(1_718_446_830_123_456),
             );
             let parsed = with_context(ctx, || parse(text, false, false)).unwrap();
-            assert_eq!((parsed.fold, parsed.tz), (fold, Some(ParsedTz::Local)), "{text}");
+            assert_eq!(
+                (parsed.fold, parsed.tz),
+                (fold, Some(ParsedTz::Local)),
+                "{text}"
+            );
         }
     }
 
