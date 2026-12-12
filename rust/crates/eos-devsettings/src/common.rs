@@ -23,8 +23,7 @@ pub fn settings_base_config() -> Config {
 }
 
 /// `SettingsBaseModel`: the configuration of `PydanticBaseModel` and its private attribute
-/// `_uuid = PrivateAttr(default_factory=lambda: str(uuid.uuid4()))`. The UUID only feeds
-/// `__hash__` of the mixin (`eos-coremodel`); a fixed one stands for it here.
+/// `_uuid = PrivateAttr(default_factory=lambda: str(uuid.uuid4()))`, see [`instance_uuid`].
 #[must_use]
 pub fn settings_base(name: &str) -> ModelBuilder {
     settings_base_with(name, settings_base_config())
@@ -35,9 +34,21 @@ pub fn settings_base(name: &str) -> ModelBuilder {
 pub fn settings_base_with(name: &str, config: Config) -> ModelBuilder {
     ModelBuilder::new(name)
         .config(config)
-        .private_attr("_uuid", || {
-            Value::from("00000000-0000-4000-8000-000000000000")
-        })
+        .private_attr("_uuid", || Value::from(instance_uuid()))
+}
+
+/// The `_uuid` of a new instance: a UUID of version 4 form that no other instance of the
+/// process holds.
+///
+/// Python draws a random `uuid.uuid4()`; what counts is that it differs between instances:
+/// `BaseModel.__eq__` compares the private attributes, so two instances are never equal,
+/// and `exclude_defaults` keeps a field whose `default_factory` builds a model. A counter
+/// gives that without randomness. No case records the UUID itself.
+#[must_use]
+pub fn instance_uuid() -> String {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let number = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    format!("00000000-0000-4000-8000-{:012x}", number & 0xffff_ffff_ffff)
 }
 
 /// A dict of str keys in the given order.

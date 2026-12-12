@@ -23,6 +23,8 @@ pub mod devicebasesettings;
 pub mod devicemeasurement;
 pub mod devicesabc;
 pub mod gridsettings;
+pub mod heatpump;
+pub mod heatsourcesettings;
 pub mod invertermeasurement;
 pub mod inverterresolution;
 pub mod invertersettings;

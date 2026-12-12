@@ -643,6 +643,12 @@ def _dump_case() -> Case:
             encode(_with_profile(ADJUSTED, "hybrid-10k")),
             option,
         )
+        case.call(
+            f"InverterCommonSettings defaults {option!r}",
+            "InverterCommonSettings",
+            encode(INVERTER),
+            option,
+        )
     for name in ALL_NAMES:
         if name == "runtime":
             continue

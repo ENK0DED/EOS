@@ -1,0 +1,436 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/heatsource/drop_retired_fields",
+ "function": "parity.targets.devsettingsheatsource:drop_retired_fields",
+ "description": "drop_retired_fields: the retired fields are dropped with a warning naming the device and the fields; other input passes unchanged.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "none",
+   "args": {
+    "data": {
+     "device_id": "heater1",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living"],
+     "enabled": true
+    }
+   },
+   "result": {
+    "outcome": {
+     "ok": {
+      "repr": "HeatSourceSettings(device_id='heater1', kind='electric_room', heat_pump=None, enabled=True, max_electric_power_w=2000.0, min_electric_power_w=0, electric_power_measurement_key=None, thermal_power_measurement_key=None, thermal_power_is_estimated=False, thermal_power_idle_electric_threshold_w=None, idle_power_tolerance_w=0, zone_ids=['living'], comfort_penalty_eur_per_kh=100.0, shortfall_price_first_eur_per_kh=0.5, shortfall_price_second_eur_per_kh=2.0, protection_penalty_eur_per_kh=1000.0)",
+      "fields_set": ["device_id", "enabled", "max_electric_power_w", "zone_ids"],
+      "value": [
+       "model",
+       "HeatSourceSettings",
+       {
+        "device_id": "heater1",
+        "kind": "electric_room",
+        "heat_pump": null,
+        "enabled": true,
+        "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+        "min_electric_power_w": 0,
+        "electric_power_measurement_key": null,
+        "thermal_power_measurement_key": null,
+        "thermal_power_is_estimated": false,
+        "thermal_power_idle_electric_threshold_w": null,
+        "idle_power_tolerance_w": 0,
+        "zone_ids": ["list", "living"],
+        "comfort_penalty_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+        "shortfall_price_first_eur_per_kh": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "shortfall_price_second_eur_per_kh": {"$f64": "4000000000000000", "repr": "2.0"},
+        "protection_penalty_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"}
+       },
+       ["device_id", "enabled", "max_electric_power_w", "zone_ids"],
+       null
+      ],
+      "dump": {
+       "device_id": "heater1",
+       "kind": "electric_room",
+       "heat_pump": null,
+       "enabled": true,
+       "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "min_electric_power_w": 0,
+       "electric_power_measurement_key": null,
+       "thermal_power_measurement_key": null,
+       "thermal_power_is_estimated": false,
+       "thermal_power_idle_electric_threshold_w": null,
+       "idle_power_tolerance_w": 0,
+       "zone_ids": ["list", "living"],
+       "comfort_penalty_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+       "shortfall_price_first_eur_per_kh": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "shortfall_price_second_eur_per_kh": {"$f64": "4000000000000000", "repr": "2.0"},
+       "protection_penalty_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"}
+      },
+      "dump_json": "{\"device_id\":\"heater1\",\"kind\":\"electric_room\",\"heat_pump\":null,\"enabled\":true,\"max_electric_power_w\":2000.0,\"min_electric_power_w\":0.0,\"electric_power_measurement_key\":null,\"thermal_power_measurement_key\":null,\"thermal_power_is_estimated\":false,\"thermal_power_idle_electric_threshold_w\":null,\"idle_power_tolerance_w\":0.0,\"zone_ids\":[\"living\"],\"comfort_penalty_eur_per_kh\":100.0,\"shortfall_price_first_eur_per_kh\":0.5,\"shortfall_price_second_eur_per_kh\":2.0,\"protection_penalty_eur_per_kh\":1000.0}"
+     }
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "all",
+   "args": {
+    "data": {
+     "device_id": "heater1",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living"],
+     "enabled": true,
+     "stages": ["list", 1000, 2000],
+     "min_run_seconds": 60,
+     "min_pause_seconds": 30
+    }
+   },
+   "result": {
+    "outcome": {
+     "ok": {
+      "repr": "HeatSourceSettings(device_id='heater1', kind='electric_room', heat_pump=None, enabled=True, max_electric_power_w=2000.0, min_electric_power_w=0, electric_power_measurement_key=None, thermal_power_measurement_key=None, thermal_power_is_estimated=False, thermal_power_idle_electric_threshold_w=None, idle_power_tolerance_w=0, zone_ids=['living'], comfort_penalty_eur_per_kh=100.0, shortfall_price_first_eur_per_kh=0.5, shortfall_price_second_eur_per_kh=2.0, protection_penalty_eur_per_kh=1000.0)",
+      "fields_set": ["device_id", "enabled", "max_electric_power_w", "zone_ids"],
+      "value": [
+       "model",
+       "HeatSourceSettings",
+       {
+        "device_id": "heater1",
+        "kind": "electric_room",
+        "heat_pump": null,
+        "enabled": true,
+        "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+        "min_electric_power_w": 0,
+        "electric_power_measurement_key": null,
+        "thermal_power_measurement_key": null,
+        "thermal_power_is_estimated": false,
+        "thermal_power_idle_electric_threshold_w": null,
+        "idle_power_tolerance_w": 0,
+        "zone_ids": ["list", "living"],
+        "comfort_penalty_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+        "shortfall_price_first_eur_per_kh": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "shortfall_price_second_eur_per_kh": {"$f64": "4000000000000000", "repr": "2.0"},
+        "protection_penalty_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"}
+       },
+       ["device_id", "enabled", "max_electric_power_w", "zone_ids"],
+       null
+      ],
+      "dump": {
+       "device_id": "heater1",
+       "kind": "electric_room",
+       "heat_pump": null,
+       "enabled": true,
+       "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "min_electric_power_w": 0,
+       "electric_power_measurement_key": null,
+       "thermal_power_measurement_key": null,
+       "thermal_power_is_estimated": false,
+       "thermal_power_idle_electric_threshold_w": null,
+       "idle_power_tolerance_w": 0,
+       "zone_ids": ["list", "living"],
+       "comfort_penalty_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+       "shortfall_price_first_eur_per_kh": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "shortfall_price_second_eur_per_kh": {"$f64": "4000000000000000", "repr": "2.0"},
+       "protection_penalty_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"}
+      },
+      "dump_json": "{\"device_id\":\"heater1\",\"kind\":\"electric_room\",\"heat_pump\":null,\"enabled\":true,\"max_electric_power_w\":2000.0,\"min_electric_power_w\":0.0,\"electric_power_measurement_key\":null,\"thermal_power_measurement_key\":null,\"thermal_power_is_estimated\":false,\"thermal_power_idle_electric_threshold_w\":null,\"idle_power_tolerance_w\":0.0,\"zone_ids\":[\"living\"],\"comfort_penalty_eur_per_kh\":100.0,\"shortfall_price_first_eur_per_kh\":0.5,\"shortfall_price_second_eur_per_kh\":2.0,\"protection_penalty_eur_per_kh\":1000.0}"
+     }
+    },
+    "logs": [
+     ["WARNING", "Heat source 'heater1': the settings stages, min_run_seconds, min_pause_seconds are retired and ignored; remove them from the configuration."]
+    ]
+   }
+  },
+  {
+   "label": "one",
+   "args": {
+    "data": {
+     "device_id": "heater1",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living"],
+     "enabled": true,
+     "min_pause_seconds": 30
+    }
+   },
+   "result": {
+    "outcome": {
+     "ok": {
+      "repr": "HeatSourceSettings(device_id='heater1', kind='electric_room', heat_pump=None, enabled=True, max_electric_power_w=2000.0, min_electric_power_w=0, electric_power_measurement_key=None, thermal_power_measurement_key=None, thermal_power_is_estimated=False, thermal_power_idle_electric_threshold_w=None, idle_power_tolerance_w=0, zone_ids=['living'], comfort_penalty_eur_per_kh=100.0, shortfall_price_first_eur_per_kh=0.5, shortfall_price_second_eur_per_kh=2.0, protection_penalty_eur_per_kh=1000.0)",
+      "fields_set": ["device_id", "enabled", "max_electric_power_w", "zone_ids"],
+      "value": [
+       "model",
+       "HeatSourceSettings",
+       {
+        "device_id": "heater1",
+        "kind": "electric_room",
+        "heat_pump": null,
+        "enabled": true,
+        "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+        "min_electric_power_w": 0,
+        "electric_power_measurement_key": null,
+        "thermal_power_measurement_key": null,
+        "thermal_power_is_estimated": false,
+        "thermal_power_idle_electric_threshold_w": null,
+        "idle_power_tolerance_w": 0,
+        "zone_ids": ["list", "living"],
+        "comfort_penalty_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+        "shortfall_price_first_eur_per_kh": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "shortfall_price_second_eur_per_kh": {"$f64": "4000000000000000", "repr": "2.0"},
+        "protection_penalty_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"}
+       },
+       ["device_id", "enabled", "max_electric_power_w", "zone_ids"],
+       null
+      ],
+      "dump": {
+       "device_id": "heater1",
+       "kind": "electric_room",
+       "heat_pump": null,
+       "enabled": true,
+       "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "min_electric_power_w": 0,
+       "electric_power_measurement_key": null,
+       "thermal_power_measurement_key": null,
+       "thermal_power_is_estimated": false,
+       "thermal_power_idle_electric_threshold_w": null,
+       "idle_power_tolerance_w": 0,
+       "zone_ids": ["list", "living"],
+       "comfort_penalty_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+       "shortfall_price_first_eur_per_kh": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "shortfall_price_second_eur_per_kh": {"$f64": "4000000000000000", "repr": "2.0"},
+       "protection_penalty_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"}
+      },
+      "dump_json": "{\"device_id\":\"heater1\",\"kind\":\"electric_room\",\"heat_pump\":null,\"enabled\":true,\"max_electric_power_w\":2000.0,\"min_electric_power_w\":0.0,\"electric_power_measurement_key\":null,\"thermal_power_measurement_key\":null,\"thermal_power_is_estimated\":false,\"thermal_power_idle_electric_threshold_w\":null,\"idle_power_tolerance_w\":0.0,\"zone_ids\":[\"living\"],\"comfort_penalty_eur_per_kh\":100.0,\"shortfall_price_first_eur_per_kh\":0.5,\"shortfall_price_second_eur_per_kh\":2.0,\"protection_penalty_eur_per_kh\":1000.0}"
+     }
+    },
+    "logs": [
+     ["WARNING", "Heat source 'heater1': the settings min_pause_seconds are retired and ignored; remove them from the configuration."]
+    ]
+   }
+  },
+  {
+   "label": "device id none",
+   "args": {
+    "data": {
+     "device_id": null,
+     "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+     "stages": 2
+    }
+   },
+   "result": {
+    "outcome": {
+     "error": {
+      "title": "HeatSourceSettings",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "string_type",
+        "loc": ["tuple", "device_id"],
+        "msg": "Input should be a valid string",
+        "input": null,
+        "url": "https://errors.pydantic.dev/2.14/v/string_type"
+       }
+      ],
+      "str": "1 validation error for HeatSourceSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+      "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    },
+    "logs": [
+     ["WARNING", "Heat source 'None': the settings stages are retired and ignored; remove them from the configuration."]
+    ]
+   }
+  },
+  {
+   "label": "device id int",
+   "args": {
+    "data": {
+     "device_id": 7,
+     "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+     "stages": 2
+    }
+   },
+   "result": {
+    "outcome": {
+     "error": {
+      "title": "HeatSourceSettings",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "string_type",
+        "loc": ["tuple", "device_id"],
+        "msg": "Input should be a valid string",
+        "input": 7,
+        "url": "https://errors.pydantic.dev/2.14/v/string_type"
+       }
+      ],
+      "str": "1 validation error for HeatSourceSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+      "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    },
+    "logs": [
+     ["WARNING", "Heat source '7': the settings stages are retired and ignored; remove them from the configuration."]
+    ]
+   }
+  },
+  {
+   "label": "order",
+   "args": {
+    "data": {
+     "min_pause_seconds": 1,
+     "device_id": "h",
+     "stages": 1,
+     "max_electric_power_w": 9
+    }
+   },
+   "result": {
+    "outcome": {
+     "ok": {
+      "repr": "HeatSourceSettings(device_id='h', kind='electric_room', heat_pump=None, enabled=False, max_electric_power_w=9.0, min_electric_power_w=0, electric_power_measurement_key=None, thermal_power_measurement_key=None, thermal_power_is_estimated=False, thermal_power_idle_electric_threshold_w=None, idle_power_tolerance_w=0, zone_ids=[], comfort_penalty_eur_per_kh=100.0, shortfall_price_first_eur_per_kh=0.5, shortfall_price_second_eur_per_kh=2.0, protection_penalty_eur_per_kh=1000.0)",
+      "fields_set": ["device_id", "max_electric_power_w"],
+      "value": [
+       "model",
+       "HeatSourceSettings",
+       {
+        "device_id": "h",
+        "kind": "electric_room",
+        "heat_pump": null,
+        "enabled": false,
+        "max_electric_power_w": {"$f64": "4022000000000000", "repr": "9.0"},
+        "min_electric_power_w": 0,
+        "electric_power_measurement_key": null,
+        "thermal_power_measurement_key": null,
+        "thermal_power_is_estimated": false,
+        "thermal_power_idle_electric_threshold_w": null,
+        "idle_power_tolerance_w": 0,
+        "zone_ids": ["list"],
+        "comfort_penalty_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+        "shortfall_price_first_eur_per_kh": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "shortfall_price_second_eur_per_kh": {"$f64": "4000000000000000", "repr": "2.0"},
+        "protection_penalty_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"}
+       },
+       ["device_id", "max_electric_power_w"],
+       null
+      ],
+      "dump": {
+       "device_id": "h",
+       "kind": "electric_room",
+       "heat_pump": null,
+       "enabled": false,
+       "max_electric_power_w": {"$f64": "4022000000000000", "repr": "9.0"},
+       "min_electric_power_w": 0,
+       "electric_power_measurement_key": null,
+       "thermal_power_measurement_key": null,
+       "thermal_power_is_estimated": false,
+       "thermal_power_idle_electric_threshold_w": null,
+       "idle_power_tolerance_w": 0,
+       "zone_ids": ["list"],
+       "comfort_penalty_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+       "shortfall_price_first_eur_per_kh": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "shortfall_price_second_eur_per_kh": {"$f64": "4000000000000000", "repr": "2.0"},
+       "protection_penalty_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"}
+      },
+      "dump_json": "{\"device_id\":\"h\",\"kind\":\"electric_room\",\"heat_pump\":null,\"enabled\":false,\"max_electric_power_w\":9.0,\"min_electric_power_w\":0.0,\"electric_power_measurement_key\":null,\"thermal_power_measurement_key\":null,\"thermal_power_is_estimated\":false,\"thermal_power_idle_electric_threshold_w\":null,\"idle_power_tolerance_w\":0.0,\"zone_ids\":[],\"comfort_penalty_eur_per_kh\":100.0,\"shortfall_price_first_eur_per_kh\":0.5,\"shortfall_price_second_eur_per_kh\":2.0,\"protection_penalty_eur_per_kh\":1000.0}"
+     }
+    },
+    "logs": [
+     ["WARNING", "Heat source 'h': the settings stages, min_pause_seconds are retired and ignored; remove them from the configuration."]
+    ]
+   }
+  },
+  {
+   "label": "retired and broken",
+   "args": {
+    "data": {
+     "device_id": "h",
+     "stages": 1
+    }
+   },
+   "result": {
+    "outcome": {
+     "error": {
+      "title": "HeatSourceSettings",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "missing",
+        "loc": ["tuple", "max_electric_power_w"],
+        "msg": "Field required",
+        "input": {
+         "device_id": "h"
+        },
+        "url": "https://errors.pydantic.dev/2.14/v/missing"
+       }
+      ],
+      "str": "1 validation error for HeatSourceSettings\nmax_electric_power_w\n  Field required [type=missing, input_value={'device_id': 'h'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+      "json": "[{\"type\":\"missing\",\"loc\":[\"max_electric_power_w\"],\"msg\":\"Field required\",\"input\":{\"device_id\":\"h\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    },
+    "logs": [
+     ["WARNING", "Heat source 'h': the settings stages are retired and ignored; remove them from the configuration."]
+    ]
+   }
+  },
+  {
+   "label": "not a dict",
+   "args": {
+    "data": ["list", "device_id", "h"]
+   },
+   "result": {
+    "outcome": {
+     "error": {
+      "title": "HeatSourceSettings",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "model_type",
+        "loc": ["tuple"],
+        "msg": "Input should be a valid dictionary or instance of HeatSourceSettings",
+        "input": ["list", "device_id", "h"],
+        "ctx": {
+         "class_name": "HeatSourceSettings"
+        },
+        "url": "https://errors.pydantic.dev/2.14/v/model_type"
+       }
+      ],
+      "str": "1 validation error for HeatSourceSettings\n  Input should be a valid dictionary or instance of HeatSourceSettings [type=model_type, input_value=['device_id', 'h'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+      "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of HeatSourceSettings\",\"input\":[\"device_id\",\"h\"],\"ctx\":{\"class_name\":\"HeatSourceSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    },
+    "logs": []
+   }
+  }
+ ]
+}

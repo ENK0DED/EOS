@@ -1,0 +1,229 @@
+//! Replays the golden cases of `parity/targets/devsettingsheatsource.py`: the heat source
+//! settings and the heat pump models they nest.
+//!
+//! The preset catalog is rebuilt from the case `catalog`: its entries validated with
+//! `HeatPumpProfile`, as `_read_catalog` of `devices/heatpump.py` does.
+
+mod common;
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::sync::{Arc, OnceLock};
+
+use common::Registry;
+use common::stubs::plain;
+use eos_devsettings::heatpump::{HEAT_PUMP_PRESET_IDS, HeatPumpPresets, startup_modelled};
+use eos_devsettings::heatsourcesettings::{HeatSourceError, heat_source_settings, resolve_profile};
+use eos_parity::{Call, Case, Error, Report, Value as Golden};
+use eos_pydantic::model::{model_construct, model_validate};
+use eos_pydantic::schema::{ModelClass, Type};
+use eos_pydantic::value::{PyErrorValue, Value};
+
+thread_local! {
+    /// The warnings the validation on this thread logged.
+    static WARNINGS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+
+fn settings_class() -> &'static Arc<ModelClass> {
+    static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
+    CLASS.get_or_init(|| {
+        heat_source_settings(Arc::new(|message| {
+            WARNINGS.with(|warnings| warnings.borrow_mut().push(message));
+        }))
+    })
+}
+
+/// The model class of a field: through `Optional` and `tuple[..., ...]`.
+fn nested(class: &Arc<ModelClass>, name: &str) -> Arc<ModelClass> {
+    let field = class.field(name).expect("a field");
+    let mut annotation = &field.annotation;
+    loop {
+        match annotation {
+            Type::Model(class) => return Arc::clone(class),
+            Type::Optional(inner) | Type::TupleOf(inner) => annotation = inner,
+            _ => panic!("no model field {name}"),
+        }
+    }
+}
+
+fn configuration_class() -> Arc<ModelClass> {
+    nested(settings_class(), "heat_pump")
+}
+
+fn profile_class() -> Arc<ModelClass> {
+    nested(&configuration_class(), "custom_profile")
+}
+
+fn registry() -> &'static Registry {
+    static REGISTRY: OnceLock<Registry> = OnceLock::new();
+    REGISTRY.get_or_init(|| {
+        let configuration = configuration_class();
+        let profile = profile_class();
+        let mut registry = Registry::default();
+        registry.add(&[
+            &nested(&profile, "cop_points"),
+            &nested(&profile, "thermal_max_points"),
+            &nested(&profile, "operating_points"),
+            &nested(&profile, "provenance"),
+            &profile,
+            &nested(&configuration, "defrost"),
+            &nested(&configuration, "electrical"),
+            &nested(&configuration, "heating_curve"),
+            &configuration,
+            settings_class(),
+        ]);
+        registry
+    })
+}
+
+#[test]
+fn validate() -> Result<(), Error> {
+    common::replay_validate("devsettings/heatsource/validate", registry())
+}
+
+#[test]
+fn assign() -> Result<(), Error> {
+    common::replay_assign("devsettings/heatsource/assign", registry())
+}
+
+#[test]
+fn dump() -> Result<(), Error> {
+    common::replay_dump("devsettings/heatsource/dump", registry())
+}
+
+#[test]
+fn describe() -> Result<(), Error> {
+    common::replay_describe("devsettings/heatsource/describe", registry())
+}
+
+#[test]
+fn drop_retired_fields() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("devsettings/heatsource/drop_retired_fields")?.calls {
+        let data = common::decode(call.arg("data")?, registry());
+        WARNINGS.with(|warnings| warnings.borrow_mut().clear());
+        let result = model_validate(settings_class(), &data, None);
+        let logs = WARNINGS.with(|warnings| warnings.borrow_mut().split_off(0));
+        let outcome = common::validation_outcome(result, registry()).map(|outcome| {
+            let logs = logs
+                .into_iter()
+                .map(|message| {
+                    Golden::List(vec![Golden::Str("WARNING".into()), Golden::Str(message)])
+                })
+                .collect();
+            Golden::map([("outcome", outcome), ("logs", Golden::List(logs))])
+        });
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// The preset catalog
+// ---------------------------------------------------------------------------
+
+/// The catalog: the recorded entries, validated with `HeatPumpProfile` on each lookup.
+struct Catalog(HashMap<String, Golden>);
+
+impl HeatPumpPresets for Catalog {
+    fn get_heat_pump_preset(&self, preset_id: &str) -> Result<Value, PyErrorValue> {
+        let entry = self.0.get(preset_id).ok_or_else(|| PyErrorValue {
+            class: "ValueError".into(),
+            message: format!("Unknown heat-pump preset: {preset_id}"),
+        })?;
+        Ok(model_validate(&profile_class(), &plain(entry), None).expect("a valid entry"))
+    }
+}
+
+fn catalog() -> &'static Catalog {
+    static CATALOG: OnceLock<Catalog> = OnceLock::new();
+    CATALOG.get_or_init(|| {
+        let case = Case::load("devsettings/heatsource/catalog").expect("the catalog");
+        let call = &case.calls[0];
+        call.skip("the data of the stub catalog; the test catalog compares it");
+        let entries = call.result().expect("entries").as_map().expect("a map");
+        Catalog(
+            entries
+                .iter()
+                .map(|(name, entry)| (name.clone(), entry.clone()))
+                .collect(),
+        )
+    })
+}
+
+/// The catalog holds one entry per identifier of `HeatPumpPresetId`.
+#[test]
+fn catalog_entries() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("devsettings/heatsource/catalog")?.calls {
+        let expected = call.result().expect("entries").as_map()?;
+        assert_eq!(expected.len(), HEAT_PUMP_PRESET_IDS.len());
+        let entries = expected.keys().map(|name| {
+            assert!(HEAT_PUMP_PRESET_IDS.contains(&name.as_str()), "{name}");
+            (name.clone(), catalog().0[name.as_str()].clone())
+        });
+        report.add(call.compare_result(Golden::map(entries.collect::<Vec<_>>())));
+    }
+    report.finish();
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Methods
+// ---------------------------------------------------------------------------
+
+fn replay(
+    name: &str,
+    mut each: impl FnMut(&Call) -> Result<Golden, HeatSourceError>,
+) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(&format!("devsettings/heatsource/{name}"))?.calls {
+        report.add(call.compare_outcome(each(call)));
+    }
+    report.finish();
+    Ok(())
+}
+
+fn document(call: &Call) -> Value {
+    plain(call.arg("document").expect("a document"))
+}
+
+#[test]
+fn resolve_profile_cases() -> Result<(), Error> {
+    replay("resolve_profile", |call| {
+        let data = document(call);
+        let construct = call
+            .arg("construct")
+            .and_then(Golden::as_bool)
+            .expect("a bool");
+        let configuration = if construct {
+            let Value::Dict(dict) = &data else {
+                panic!("a dict")
+            };
+            let values = dict
+                .iter()
+                .map(|(key, value)| (key.str(), value.clone()))
+                .collect();
+            model_construct(&configuration_class(), values)
+        } else {
+            model_validate(&configuration_class(), &data, None).expect("valid settings")
+        };
+        let Value::Model(configuration) = &configuration else {
+            panic!("a model")
+        };
+        resolve_profile(configuration, catalog()).map(|profile| common::encode(&profile))
+    })
+}
+
+#[test]
+fn startup_modelled_cases() -> Result<(), Error> {
+    let electrical = nested(&configuration_class(), "electrical");
+    replay("startup_modelled", |call| {
+        let value = model_validate(&electrical, &document(call), None).expect("valid settings");
+        let Value::Model(model) = &value else {
+            panic!("a model")
+        };
+        Ok(Golden::Bool(startup_modelled(model)))
+    })
+}

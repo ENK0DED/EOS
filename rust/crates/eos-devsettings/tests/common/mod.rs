@@ -420,6 +420,24 @@ fn compare_validation(
     }
 }
 
+/// The outcome of a validation as `validate` records it, `{"ok": ...}` or `{"error": ...}`,
+/// or the exception it raises.
+pub fn validation_outcome(
+    result: Result<Value, ModelError>,
+    registry: &Registry,
+) -> Result<Golden, Raised> {
+    let raise = |class: &'static str, message: String| Raised { class, message };
+    match result {
+        Ok(instance) => instance_outcome(&instance, registry)
+            .map(|outcome| Golden::map([("ok", outcome)]))
+            .map_err(|error| raise(error.class, error.message)),
+        Err(ModelError::Validation(error)) => error_outcome(&error)
+            .map(|outcome| Golden::map([("error", outcome)]))
+            .map_err(|error| raise("Exception", error.message)),
+        Err(ModelError::Raised(error)) => Err(raised(&error)),
+    }
+}
+
 fn str_arg<'a>(call: &'a Call, name: &str) -> Result<&'a str, Error> {
     call.arg(name)?.as_str()
 }

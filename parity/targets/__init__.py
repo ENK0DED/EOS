@@ -283,5 +283,12 @@ TARGETS = {
             "akkudoktoreos.devices.settings: invertersettings, inverterresolution and "
             "invertermeasurement",
         ),
+        Target(
+            "devsettings_heatsource",
+            "devsettings/heatsource",
+            "parity.targets.devsettingsheatsource",
+            "akkudoktoreos.devices.settings: heatsourcesettings, with the configuration models "
+            "of devices/heatpump.py",
+        ),
     )
 }

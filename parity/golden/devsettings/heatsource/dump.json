@@ -1,0 +1,3591 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/heatsource/dump",
+ "function": "parity.targets.devsettingsheatsource:dump",
+ "description": "model_dump and model_dump_json of the heat source settings and the heat pump models.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "HeatPumpProfile operating {}",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "paired",
+     "heat_pump_type": "air_to_air",
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "operating_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "A2W35",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "electric_power_w": {"$f64": "4082c00000000000", "repr": "600.0"},
+       "point_id": "A2W35-part",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "408c200000000000", "repr": "900.0"},
+       "point_id": "A7W35",
+       "source": "datasheet"
+      }
+     ],
+     "operating_point_interpolation": "linear_common_heat",
+     "minimum_operating_outdoor_temperature_c": {"$f64": "c034000000000000", "repr": "-20.0"},
+     "maximum_operating_outdoor_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "provenance": {
+      "source": "lab",
+      "quality": "measured",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "electric_power_basis": "total_system",
+      "assumptions": ["list", "indoor 20 C"]
+     },
+     "cop_includes_defrost": true
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "profile_id": "paired",
+     "heat_pump_type": "air_to_air",
+     "cop_points": ["tuple"],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "thermal_min_points": ["tuple"],
+     "cop_includes_defrost": true,
+     "provenance": {
+      "source": "lab",
+      "quality": "measured",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "electric_power_basis": "total_system",
+      "assumptions": ["tuple", "indoor 20 C"]
+     },
+     "operating_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "A2W35",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "electric_power_w": {"$f64": "4082c00000000000", "repr": "600.0"},
+       "point_id": "A2W35-part",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "408c200000000000", "repr": "900.0"},
+       "point_id": "A7W35",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      }
+     ],
+     "operating_point_interpolation": "linear_common_heat",
+     "minimum_operating_outdoor_temperature_c": {"$f64": "c034000000000000", "repr": "-20.0"},
+     "maximum_operating_outdoor_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"}
+    },
+    "json": "{\"profile_id\":\"paired\",\"heat_pump_type\":\"air_to_air\",\"cop_points\":[],\"thermal_max_points\":[{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":5000.0}],\"thermal_min_points\":[],\"cop_includes_defrost\":true,\"provenance\":{\"source\":\"lab\",\"quality\":\"measured\",\"source_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"electric_power_basis\":\"total_system\",\"assumptions\":[\"indoor 20 C\"]},\"operating_points\":[{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":1100.0,\"point_id\":\"A2W35\",\"source\":\"datasheet\",\"quality_flags\":[]},{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2000.0,\"electric_power_w\":600.0,\"point_id\":\"A2W35-part\",\"source\":\"datasheet\",\"quality_flags\":[]},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":900.0,\"point_id\":\"A7W35\",\"source\":\"datasheet\",\"quality_flags\":[]}],\"operating_point_interpolation\":\"linear_common_heat\",\"minimum_operating_outdoor_temperature_c\":-20.0,\"maximum_operating_outdoor_temperature_c\":35.0}"
+   }
+  },
+  {
+   "label": "HeatPumpConfiguration custom {}",
+   "args": {
+    "model": "HeatPumpConfiguration",
+    "data": {
+     "custom_profile": {
+      "profile_id": "custom",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+        "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+       }
+      ],
+      "thermal_max_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+       }
+      ],
+      "thermal_min_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+       }
+      ],
+      "provenance": {
+       "source": "datasheet",
+       "quality": "user_supplied"
+      }
+     },
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+     "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+     "source_temperature_measurement_key": "outdoor-temperature",
+     "defrost": {
+      "mode": "frost_physics",
+      "allow_unknown_cop_basis": true,
+      "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+      "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+      "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+      "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+     },
+     "electrical": {
+      "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+      "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+      "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+      "extras_are_outside_cop": true
+     },
+     "heating_curve": {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "preset": null,
+     "custom_profile": {
+      "profile_id": "custom",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+        "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+       }
+      ],
+      "thermal_max_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+       }
+      ],
+      "thermal_min_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+       }
+      ],
+      "cop_includes_defrost": null,
+      "provenance": {
+       "source": "datasheet",
+       "quality": "user_supplied",
+       "source_sha256": null,
+       "electric_power_basis": "unspecified",
+       "assumptions": ["tuple"]
+      },
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+     "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+     "source_temperature_measurement_key": "outdoor-temperature",
+     "defrost": {
+      "mode": "frost_physics",
+      "allow_unknown_cop_basis": true,
+      "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+      "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+      "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+      "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+     },
+     "electrical": {
+      "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+      "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+      "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+      "extras_are_outside_cop": true
+     },
+     "heating_curve": {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json": "{\"preset\":null,\"custom_profile\":{\"profile_id\":\"custom\",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"cop_includes_defrost\":null,\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\",\"source_sha256\":null,\"electric_power_basis\":\"unspecified\",\"assumptions\":[]},\"operating_points\":[],\"operating_point_interpolation\":\"exact\",\"minimum_operating_outdoor_temperature_c\":null,\"maximum_operating_outdoor_temperature_c\":null},\"delivery_temperature_c\":35.0,\"delivery_temperature_measurement_key\":\"hp1-flow-temperature-degc\",\"source_temperature_c\":4.5,\"source_temperature_measurement_key\":\"outdoor-temperature\",\"defrost\":{\"mode\":\"frost_physics\",\"allow_unknown_cop_basis\":true,\"frost_rate_per_run_hour\":0.4,\"frost_zone_full_below_c\":-2.0,\"frost_zone_end_c\":6.0,\"frost_humidity_gate_start_percent\":70.0,\"frost_humidity_gate_full_percent\":95.0,\"frost_energy_per_defrost_kwh\":0.29},\"electrical\":{\"standby_power_w\":12.0,\"running_auxiliary_power_w\":40.0,\"startup_energy_wh\":15.0,\"startup_warmup_seconds\":120.0,\"extras_are_outside_cop\":true},\"heating_curve\":{\"design_outdoor_temperature_c\":-12.0,\"heating_limit_outdoor_temperature_c\":15.0,\"min_flow_temperature_c\":25.0,\"max_flow_temperature_c\":45.0,\"reference_room_temperature_c\":20.0,\"room_target_correction_gain\":1.5}}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings heater {}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "heater1",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living"],
+     "enabled": true
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "device_id": "heater1",
+     "kind": "electric_room",
+     "heat_pump": null,
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "min_electric_power_w": 0,
+     "electric_power_measurement_key": null,
+     "thermal_power_measurement_key": null,
+     "thermal_power_is_estimated": false,
+     "thermal_power_idle_electric_threshold_w": null,
+     "idle_power_tolerance_w": 0,
+     "zone_ids": ["list", "living"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "protection_penalty_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"}
+    },
+    "json": "{\"device_id\":\"heater1\",\"kind\":\"electric_room\",\"heat_pump\":null,\"enabled\":true,\"max_electric_power_w\":2000.0,\"min_electric_power_w\":0.0,\"electric_power_measurement_key\":null,\"thermal_power_measurement_key\":null,\"thermal_power_is_estimated\":false,\"thermal_power_idle_electric_threshold_w\":null,\"idle_power_tolerance_w\":0.0,\"zone_ids\":[\"living\"],\"comfort_penalty_eur_per_kh\":100.0,\"shortfall_price_first_eur_per_kh\":0.5,\"shortfall_price_second_eur_per_kh\":2.0,\"protection_penalty_eur_per_kh\":1000.0}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings preset {}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8"
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8",
+      "custom_profile": null,
+      "delivery_temperature_c": null,
+      "delivery_temperature_measurement_key": null,
+      "source_temperature_c": null,
+      "source_temperature_measurement_key": null,
+      "defrost": {
+       "mode": "off",
+       "allow_unknown_cop_basis": false,
+       "frost_rate_per_run_hour": {"$f64": "3fe28f5c28f5c28f", "repr": "0.58"},
+       "frost_zone_full_below_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "frost_zone_end_c": {"$f64": "4014000000000000", "repr": "5.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4054000000000000", "repr": "80.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4059000000000000", "repr": "100.0"},
+       "frost_energy_per_defrost_kwh": null
+      },
+      "electrical": {
+       "standby_power_w": null,
+       "running_auxiliary_power_w": null,
+       "startup_energy_wh": null,
+       "startup_warmup_seconds": null,
+       "extras_are_outside_cop": false
+      },
+      "heating_curve": null
+     },
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "min_electric_power_w": {"$f64": "4079000000000000", "repr": "400.0"},
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "json": "{\"device_id\":\"hp1\",\"kind\":\"heat_pump\",\"heat_pump\":{\"preset\":\"aira_8\",\"custom_profile\":null,\"delivery_temperature_c\":null,\"delivery_temperature_measurement_key\":null,\"source_temperature_c\":null,\"source_temperature_measurement_key\":null,\"defrost\":{\"mode\":\"off\",\"allow_unknown_cop_basis\":false,\"frost_rate_per_run_hour\":0.58,\"frost_zone_full_below_c\":1.0,\"frost_zone_end_c\":5.0,\"frost_humidity_gate_start_percent\":80.0,\"frost_humidity_gate_full_percent\":100.0,\"frost_energy_per_defrost_kwh\":null},\"electrical\":{\"standby_power_w\":null,\"running_auxiliary_power_w\":null,\"startup_energy_wh\":null,\"startup_warmup_seconds\":null,\"extras_are_outside_cop\":false},\"heating_curve\":null},\"enabled\":true,\"max_electric_power_w\":3000.0,\"min_electric_power_w\":400.0,\"electric_power_measurement_key\":\"hp1-power-w\",\"thermal_power_measurement_key\":\"hp1-heat-w\",\"thermal_power_is_estimated\":true,\"thermal_power_idle_electric_threshold_w\":30.0,\"idle_power_tolerance_w\":5.0,\"zone_ids\":[\"living\",\"bath\"],\"comfort_penalty_eur_per_kh\":80.0,\"shortfall_price_first_eur_per_kh\":0.25,\"shortfall_price_second_eur_per_kh\":1.5,\"protection_penalty_eur_per_kh\":500.0}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings custom {}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "custom_profile": {
+       "profile_id": "custom",
+       "heat_pump_type": "air_to_water",
+       "cop_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+         "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+        }
+       ],
+       "thermal_max_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       ],
+       "thermal_min_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+        }
+       ],
+       "provenance": {
+        "source": "datasheet",
+        "quality": "user_supplied"
+       }
+      },
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+      "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "source_temperature_measurement_key": "outdoor-temperature",
+      "defrost": {
+       "mode": "frost_physics",
+       "allow_unknown_cop_basis": true,
+       "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+       "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+       "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+      },
+      "electrical": {
+       "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+       "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+       "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+       "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+       "extras_are_outside_cop": true
+      },
+      "heating_curve": {
+       "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+       "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+       "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+       "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": null,
+      "custom_profile": {
+       "profile_id": "custom",
+       "heat_pump_type": "air_to_water",
+       "cop_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+         "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+        }
+       ],
+       "thermal_max_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       ],
+       "thermal_min_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+        }
+       ],
+       "cop_includes_defrost": null,
+       "provenance": {
+        "source": "datasheet",
+        "quality": "user_supplied",
+        "source_sha256": null,
+        "electric_power_basis": "unspecified",
+        "assumptions": ["tuple"]
+       },
+       "operating_points": ["tuple"],
+       "operating_point_interpolation": "exact",
+       "minimum_operating_outdoor_temperature_c": null,
+       "maximum_operating_outdoor_temperature_c": null
+      },
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+      "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "source_temperature_measurement_key": "outdoor-temperature",
+      "defrost": {
+       "mode": "frost_physics",
+       "allow_unknown_cop_basis": true,
+       "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+       "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+       "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+      },
+      "electrical": {
+       "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+       "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+       "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+       "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+       "extras_are_outside_cop": true
+      },
+      "heating_curve": {
+       "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+       "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+       "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+       "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "min_electric_power_w": {"$f64": "4079000000000000", "repr": "400.0"},
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "json": "{\"device_id\":\"hp1\",\"kind\":\"heat_pump\",\"heat_pump\":{\"preset\":null,\"custom_profile\":{\"profile_id\":\"custom\",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"cop_includes_defrost\":null,\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\",\"source_sha256\":null,\"electric_power_basis\":\"unspecified\",\"assumptions\":[]},\"operating_points\":[],\"operating_point_interpolation\":\"exact\",\"minimum_operating_outdoor_temperature_c\":null,\"maximum_operating_outdoor_temperature_c\":null},\"delivery_temperature_c\":35.0,\"delivery_temperature_measurement_key\":\"hp1-flow-temperature-degc\",\"source_temperature_c\":4.5,\"source_temperature_measurement_key\":\"outdoor-temperature\",\"defrost\":{\"mode\":\"frost_physics\",\"allow_unknown_cop_basis\":true,\"frost_rate_per_run_hour\":0.4,\"frost_zone_full_below_c\":-2.0,\"frost_zone_end_c\":6.0,\"frost_humidity_gate_start_percent\":70.0,\"frost_humidity_gate_full_percent\":95.0,\"frost_energy_per_defrost_kwh\":0.29},\"electrical\":{\"standby_power_w\":12.0,\"running_auxiliary_power_w\":40.0,\"startup_energy_wh\":15.0,\"startup_warmup_seconds\":120.0,\"extras_are_outside_cop\":true},\"heating_curve\":{\"design_outdoor_temperature_c\":-12.0,\"heating_limit_outdoor_temperature_c\":15.0,\"min_flow_temperature_c\":25.0,\"max_flow_temperature_c\":45.0,\"reference_room_temperature_c\":20.0,\"room_target_correction_gain\":1.5}},\"enabled\":true,\"max_electric_power_w\":3000.0,\"min_electric_power_w\":400.0,\"electric_power_measurement_key\":\"hp1-power-w\",\"thermal_power_measurement_key\":\"hp1-heat-w\",\"thermal_power_is_estimated\":true,\"thermal_power_idle_electric_threshold_w\":30.0,\"idle_power_tolerance_w\":5.0,\"zone_ids\":[\"living\",\"bath\"],\"comfort_penalty_eur_per_kh\":80.0,\"shortfall_price_first_eur_per_kh\":0.25,\"shortfall_price_second_eur_per_kh\":1.5,\"protection_penalty_eur_per_kh\":500.0}"
+   }
+  },
+  {
+   "label": "HeatPumpProfile operating {'mode': 'json'}",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "paired",
+     "heat_pump_type": "air_to_air",
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "operating_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "A2W35",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "electric_power_w": {"$f64": "4082c00000000000", "repr": "600.0"},
+       "point_id": "A2W35-part",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "408c200000000000", "repr": "900.0"},
+       "point_id": "A7W35",
+       "source": "datasheet"
+      }
+     ],
+     "operating_point_interpolation": "linear_common_heat",
+     "minimum_operating_outdoor_temperature_c": {"$f64": "c034000000000000", "repr": "-20.0"},
+     "maximum_operating_outdoor_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "provenance": {
+      "source": "lab",
+      "quality": "measured",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "electric_power_basis": "total_system",
+      "assumptions": ["list", "indoor 20 C"]
+     },
+     "cop_includes_defrost": true
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "profile_id": "paired",
+     "heat_pump_type": "air_to_air",
+     "cop_points": ["list"],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "thermal_min_points": ["list"],
+     "cop_includes_defrost": true,
+     "provenance": {
+      "source": "lab",
+      "quality": "measured",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "electric_power_basis": "total_system",
+      "assumptions": ["list", "indoor 20 C"]
+     },
+     "operating_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "A2W35",
+       "source": "datasheet",
+       "quality_flags": ["list"]
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "electric_power_w": {"$f64": "4082c00000000000", "repr": "600.0"},
+       "point_id": "A2W35-part",
+       "source": "datasheet",
+       "quality_flags": ["list"]
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "408c200000000000", "repr": "900.0"},
+       "point_id": "A7W35",
+       "source": "datasheet",
+       "quality_flags": ["list"]
+      }
+     ],
+     "operating_point_interpolation": "linear_common_heat",
+     "minimum_operating_outdoor_temperature_c": {"$f64": "c034000000000000", "repr": "-20.0"},
+     "maximum_operating_outdoor_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"}
+    },
+    "json": "{\"profile_id\":\"paired\",\"heat_pump_type\":\"air_to_air\",\"cop_points\":[],\"thermal_max_points\":[{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":5000.0}],\"thermal_min_points\":[],\"cop_includes_defrost\":true,\"provenance\":{\"source\":\"lab\",\"quality\":\"measured\",\"source_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"electric_power_basis\":\"total_system\",\"assumptions\":[\"indoor 20 C\"]},\"operating_points\":[{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":1100.0,\"point_id\":\"A2W35\",\"source\":\"datasheet\",\"quality_flags\":[]},{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2000.0,\"electric_power_w\":600.0,\"point_id\":\"A2W35-part\",\"source\":\"datasheet\",\"quality_flags\":[]},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":900.0,\"point_id\":\"A7W35\",\"source\":\"datasheet\",\"quality_flags\":[]}],\"operating_point_interpolation\":\"linear_common_heat\",\"minimum_operating_outdoor_temperature_c\":-20.0,\"maximum_operating_outdoor_temperature_c\":35.0}"
+   }
+  },
+  {
+   "label": "HeatPumpConfiguration custom {'mode': 'json'}",
+   "args": {
+    "model": "HeatPumpConfiguration",
+    "data": {
+     "custom_profile": {
+      "profile_id": "custom",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+        "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+       }
+      ],
+      "thermal_max_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+       }
+      ],
+      "thermal_min_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+       }
+      ],
+      "provenance": {
+       "source": "datasheet",
+       "quality": "user_supplied"
+      }
+     },
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+     "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+     "source_temperature_measurement_key": "outdoor-temperature",
+     "defrost": {
+      "mode": "frost_physics",
+      "allow_unknown_cop_basis": true,
+      "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+      "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+      "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+      "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+     },
+     "electrical": {
+      "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+      "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+      "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+      "extras_are_outside_cop": true
+     },
+     "heating_curve": {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "preset": null,
+     "custom_profile": {
+      "profile_id": "custom",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+        "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+       }
+      ],
+      "thermal_max_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+       }
+      ],
+      "thermal_min_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+       }
+      ],
+      "cop_includes_defrost": null,
+      "provenance": {
+       "source": "datasheet",
+       "quality": "user_supplied",
+       "source_sha256": null,
+       "electric_power_basis": "unspecified",
+       "assumptions": ["list"]
+      },
+      "operating_points": ["list"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+     "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+     "source_temperature_measurement_key": "outdoor-temperature",
+     "defrost": {
+      "mode": "frost_physics",
+      "allow_unknown_cop_basis": true,
+      "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+      "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+      "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+      "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+     },
+     "electrical": {
+      "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+      "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+      "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+      "extras_are_outside_cop": true
+     },
+     "heating_curve": {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json": "{\"preset\":null,\"custom_profile\":{\"profile_id\":\"custom\",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"cop_includes_defrost\":null,\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\",\"source_sha256\":null,\"electric_power_basis\":\"unspecified\",\"assumptions\":[]},\"operating_points\":[],\"operating_point_interpolation\":\"exact\",\"minimum_operating_outdoor_temperature_c\":null,\"maximum_operating_outdoor_temperature_c\":null},\"delivery_temperature_c\":35.0,\"delivery_temperature_measurement_key\":\"hp1-flow-temperature-degc\",\"source_temperature_c\":4.5,\"source_temperature_measurement_key\":\"outdoor-temperature\",\"defrost\":{\"mode\":\"frost_physics\",\"allow_unknown_cop_basis\":true,\"frost_rate_per_run_hour\":0.4,\"frost_zone_full_below_c\":-2.0,\"frost_zone_end_c\":6.0,\"frost_humidity_gate_start_percent\":70.0,\"frost_humidity_gate_full_percent\":95.0,\"frost_energy_per_defrost_kwh\":0.29},\"electrical\":{\"standby_power_w\":12.0,\"running_auxiliary_power_w\":40.0,\"startup_energy_wh\":15.0,\"startup_warmup_seconds\":120.0,\"extras_are_outside_cop\":true},\"heating_curve\":{\"design_outdoor_temperature_c\":-12.0,\"heating_limit_outdoor_temperature_c\":15.0,\"min_flow_temperature_c\":25.0,\"max_flow_temperature_c\":45.0,\"reference_room_temperature_c\":20.0,\"room_target_correction_gain\":1.5}}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings heater {'mode': 'json'}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "heater1",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living"],
+     "enabled": true
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "heater1",
+     "kind": "electric_room",
+     "heat_pump": null,
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "min_electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+     "electric_power_measurement_key": null,
+     "thermal_power_measurement_key": null,
+     "thermal_power_is_estimated": false,
+     "thermal_power_idle_electric_threshold_w": null,
+     "idle_power_tolerance_w": {"$f64": "0000000000000000", "repr": "0.0"},
+     "zone_ids": ["list", "living"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "protection_penalty_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"}
+    },
+    "json": "{\"device_id\":\"heater1\",\"kind\":\"electric_room\",\"heat_pump\":null,\"enabled\":true,\"max_electric_power_w\":2000.0,\"min_electric_power_w\":0.0,\"electric_power_measurement_key\":null,\"thermal_power_measurement_key\":null,\"thermal_power_is_estimated\":false,\"thermal_power_idle_electric_threshold_w\":null,\"idle_power_tolerance_w\":0.0,\"zone_ids\":[\"living\"],\"comfort_penalty_eur_per_kh\":100.0,\"shortfall_price_first_eur_per_kh\":0.5,\"shortfall_price_second_eur_per_kh\":2.0,\"protection_penalty_eur_per_kh\":1000.0}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings preset {'mode': 'json'}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8"
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8",
+      "custom_profile": null,
+      "delivery_temperature_c": null,
+      "delivery_temperature_measurement_key": null,
+      "source_temperature_c": null,
+      "source_temperature_measurement_key": null,
+      "defrost": {
+       "mode": "off",
+       "allow_unknown_cop_basis": false,
+       "frost_rate_per_run_hour": {"$f64": "3fe28f5c28f5c28f", "repr": "0.58"},
+       "frost_zone_full_below_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "frost_zone_end_c": {"$f64": "4014000000000000", "repr": "5.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4054000000000000", "repr": "80.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4059000000000000", "repr": "100.0"},
+       "frost_energy_per_defrost_kwh": null
+      },
+      "electrical": {
+       "standby_power_w": null,
+       "running_auxiliary_power_w": null,
+       "startup_energy_wh": null,
+       "startup_warmup_seconds": null,
+       "extras_are_outside_cop": false
+      },
+      "heating_curve": null
+     },
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "min_electric_power_w": {"$f64": "4079000000000000", "repr": "400.0"},
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "json": "{\"device_id\":\"hp1\",\"kind\":\"heat_pump\",\"heat_pump\":{\"preset\":\"aira_8\",\"custom_profile\":null,\"delivery_temperature_c\":null,\"delivery_temperature_measurement_key\":null,\"source_temperature_c\":null,\"source_temperature_measurement_key\":null,\"defrost\":{\"mode\":\"off\",\"allow_unknown_cop_basis\":false,\"frost_rate_per_run_hour\":0.58,\"frost_zone_full_below_c\":1.0,\"frost_zone_end_c\":5.0,\"frost_humidity_gate_start_percent\":80.0,\"frost_humidity_gate_full_percent\":100.0,\"frost_energy_per_defrost_kwh\":null},\"electrical\":{\"standby_power_w\":null,\"running_auxiliary_power_w\":null,\"startup_energy_wh\":null,\"startup_warmup_seconds\":null,\"extras_are_outside_cop\":false},\"heating_curve\":null},\"enabled\":true,\"max_electric_power_w\":3000.0,\"min_electric_power_w\":400.0,\"electric_power_measurement_key\":\"hp1-power-w\",\"thermal_power_measurement_key\":\"hp1-heat-w\",\"thermal_power_is_estimated\":true,\"thermal_power_idle_electric_threshold_w\":30.0,\"idle_power_tolerance_w\":5.0,\"zone_ids\":[\"living\",\"bath\"],\"comfort_penalty_eur_per_kh\":80.0,\"shortfall_price_first_eur_per_kh\":0.25,\"shortfall_price_second_eur_per_kh\":1.5,\"protection_penalty_eur_per_kh\":500.0}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings custom {'mode': 'json'}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "custom_profile": {
+       "profile_id": "custom",
+       "heat_pump_type": "air_to_water",
+       "cop_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+         "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+        }
+       ],
+       "thermal_max_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       ],
+       "thermal_min_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+        }
+       ],
+       "provenance": {
+        "source": "datasheet",
+        "quality": "user_supplied"
+       }
+      },
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+      "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "source_temperature_measurement_key": "outdoor-temperature",
+      "defrost": {
+       "mode": "frost_physics",
+       "allow_unknown_cop_basis": true,
+       "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+       "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+       "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+      },
+      "electrical": {
+       "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+       "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+       "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+       "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+       "extras_are_outside_cop": true
+      },
+      "heating_curve": {
+       "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+       "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+       "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+       "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": null,
+      "custom_profile": {
+       "profile_id": "custom",
+       "heat_pump_type": "air_to_water",
+       "cop_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+         "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+        }
+       ],
+       "thermal_max_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       ],
+       "thermal_min_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+        }
+       ],
+       "cop_includes_defrost": null,
+       "provenance": {
+        "source": "datasheet",
+        "quality": "user_supplied",
+        "source_sha256": null,
+        "electric_power_basis": "unspecified",
+        "assumptions": ["list"]
+       },
+       "operating_points": ["list"],
+       "operating_point_interpolation": "exact",
+       "minimum_operating_outdoor_temperature_c": null,
+       "maximum_operating_outdoor_temperature_c": null
+      },
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+      "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "source_temperature_measurement_key": "outdoor-temperature",
+      "defrost": {
+       "mode": "frost_physics",
+       "allow_unknown_cop_basis": true,
+       "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+       "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+       "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+      },
+      "electrical": {
+       "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+       "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+       "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+       "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+       "extras_are_outside_cop": true
+      },
+      "heating_curve": {
+       "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+       "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+       "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+       "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "min_electric_power_w": {"$f64": "4079000000000000", "repr": "400.0"},
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "json": "{\"device_id\":\"hp1\",\"kind\":\"heat_pump\",\"heat_pump\":{\"preset\":null,\"custom_profile\":{\"profile_id\":\"custom\",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"cop_includes_defrost\":null,\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\",\"source_sha256\":null,\"electric_power_basis\":\"unspecified\",\"assumptions\":[]},\"operating_points\":[],\"operating_point_interpolation\":\"exact\",\"minimum_operating_outdoor_temperature_c\":null,\"maximum_operating_outdoor_temperature_c\":null},\"delivery_temperature_c\":35.0,\"delivery_temperature_measurement_key\":\"hp1-flow-temperature-degc\",\"source_temperature_c\":4.5,\"source_temperature_measurement_key\":\"outdoor-temperature\",\"defrost\":{\"mode\":\"frost_physics\",\"allow_unknown_cop_basis\":true,\"frost_rate_per_run_hour\":0.4,\"frost_zone_full_below_c\":-2.0,\"frost_zone_end_c\":6.0,\"frost_humidity_gate_start_percent\":70.0,\"frost_humidity_gate_full_percent\":95.0,\"frost_energy_per_defrost_kwh\":0.29},\"electrical\":{\"standby_power_w\":12.0,\"running_auxiliary_power_w\":40.0,\"startup_energy_wh\":15.0,\"startup_warmup_seconds\":120.0,\"extras_are_outside_cop\":true},\"heating_curve\":{\"design_outdoor_temperature_c\":-12.0,\"heating_limit_outdoor_temperature_c\":15.0,\"min_flow_temperature_c\":25.0,\"max_flow_temperature_c\":45.0,\"reference_room_temperature_c\":20.0,\"room_target_correction_gain\":1.5}},\"enabled\":true,\"max_electric_power_w\":3000.0,\"min_electric_power_w\":400.0,\"electric_power_measurement_key\":\"hp1-power-w\",\"thermal_power_measurement_key\":\"hp1-heat-w\",\"thermal_power_is_estimated\":true,\"thermal_power_idle_electric_threshold_w\":30.0,\"idle_power_tolerance_w\":5.0,\"zone_ids\":[\"living\",\"bath\"],\"comfort_penalty_eur_per_kh\":80.0,\"shortfall_price_first_eur_per_kh\":0.25,\"shortfall_price_second_eur_per_kh\":1.5,\"protection_penalty_eur_per_kh\":500.0}"
+   }
+  },
+  {
+   "label": "HeatPumpProfile operating {'exclude_unset': True}",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "paired",
+     "heat_pump_type": "air_to_air",
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "operating_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "A2W35",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "electric_power_w": {"$f64": "4082c00000000000", "repr": "600.0"},
+       "point_id": "A2W35-part",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "408c200000000000", "repr": "900.0"},
+       "point_id": "A7W35",
+       "source": "datasheet"
+      }
+     ],
+     "operating_point_interpolation": "linear_common_heat",
+     "minimum_operating_outdoor_temperature_c": {"$f64": "c034000000000000", "repr": "-20.0"},
+     "maximum_operating_outdoor_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "provenance": {
+      "source": "lab",
+      "quality": "measured",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "electric_power_basis": "total_system",
+      "assumptions": ["list", "indoor 20 C"]
+     },
+     "cop_includes_defrost": true
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "profile_id": "paired",
+     "heat_pump_type": "air_to_air",
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "cop_includes_defrost": true,
+     "provenance": {
+      "source": "lab",
+      "quality": "measured",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "electric_power_basis": "total_system",
+      "assumptions": ["tuple", "indoor 20 C"]
+     },
+     "operating_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "A2W35",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "electric_power_w": {"$f64": "4082c00000000000", "repr": "600.0"},
+       "point_id": "A2W35-part",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "408c200000000000", "repr": "900.0"},
+       "point_id": "A7W35",
+       "source": "datasheet"
+      }
+     ],
+     "operating_point_interpolation": "linear_common_heat",
+     "minimum_operating_outdoor_temperature_c": {"$f64": "c034000000000000", "repr": "-20.0"},
+     "maximum_operating_outdoor_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"}
+    },
+    "json": "{\"profile_id\":\"paired\",\"heat_pump_type\":\"air_to_air\",\"thermal_max_points\":[{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":5000.0}],\"cop_includes_defrost\":true,\"provenance\":{\"source\":\"lab\",\"quality\":\"measured\",\"source_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"electric_power_basis\":\"total_system\",\"assumptions\":[\"indoor 20 C\"]},\"operating_points\":[{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":1100.0,\"point_id\":\"A2W35\",\"source\":\"datasheet\"},{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2000.0,\"electric_power_w\":600.0,\"point_id\":\"A2W35-part\",\"source\":\"datasheet\"},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":900.0,\"point_id\":\"A7W35\",\"source\":\"datasheet\"}],\"operating_point_interpolation\":\"linear_common_heat\",\"minimum_operating_outdoor_temperature_c\":-20.0,\"maximum_operating_outdoor_temperature_c\":35.0}"
+   }
+  },
+  {
+   "label": "HeatPumpConfiguration custom {'exclude_unset': True}",
+   "args": {
+    "model": "HeatPumpConfiguration",
+    "data": {
+     "custom_profile": {
+      "profile_id": "custom",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+        "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+       }
+      ],
+      "thermal_max_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+       }
+      ],
+      "thermal_min_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+       }
+      ],
+      "provenance": {
+       "source": "datasheet",
+       "quality": "user_supplied"
+      }
+     },
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+     "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+     "source_temperature_measurement_key": "outdoor-temperature",
+     "defrost": {
+      "mode": "frost_physics",
+      "allow_unknown_cop_basis": true,
+      "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+      "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+      "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+      "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+     },
+     "electrical": {
+      "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+      "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+      "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+      "extras_are_outside_cop": true
+     },
+     "heating_curve": {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "custom_profile": {
+      "profile_id": "custom",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+        "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+       }
+      ],
+      "thermal_max_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+       }
+      ],
+      "thermal_min_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+       }
+      ],
+      "provenance": {
+       "source": "datasheet",
+       "quality": "user_supplied"
+      }
+     },
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+     "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+     "source_temperature_measurement_key": "outdoor-temperature",
+     "defrost": {
+      "mode": "frost_physics",
+      "allow_unknown_cop_basis": true,
+      "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+      "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+      "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+      "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+     },
+     "electrical": {
+      "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+      "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+      "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+      "extras_are_outside_cop": true
+     },
+     "heating_curve": {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json": "{\"custom_profile\":{\"profile_id\":\"custom\",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\"}},\"delivery_temperature_c\":35.0,\"delivery_temperature_measurement_key\":\"hp1-flow-temperature-degc\",\"source_temperature_c\":4.5,\"source_temperature_measurement_key\":\"outdoor-temperature\",\"defrost\":{\"mode\":\"frost_physics\",\"allow_unknown_cop_basis\":true,\"frost_rate_per_run_hour\":0.4,\"frost_zone_full_below_c\":-2.0,\"frost_zone_end_c\":6.0,\"frost_humidity_gate_start_percent\":70.0,\"frost_humidity_gate_full_percent\":95.0,\"frost_energy_per_defrost_kwh\":0.29},\"electrical\":{\"standby_power_w\":12.0,\"running_auxiliary_power_w\":40.0,\"startup_energy_wh\":15.0,\"startup_warmup_seconds\":120.0,\"extras_are_outside_cop\":true},\"heating_curve\":{\"design_outdoor_temperature_c\":-12.0,\"heating_limit_outdoor_temperature_c\":15.0,\"min_flow_temperature_c\":25.0,\"max_flow_temperature_c\":45.0,\"reference_room_temperature_c\":20.0,\"room_target_correction_gain\":1.5}}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings heater {'exclude_unset': True}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "heater1",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living"],
+     "enabled": true
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "heater1",
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living"]
+    },
+    "json": "{\"device_id\":\"heater1\",\"enabled\":true,\"max_electric_power_w\":2000.0,\"zone_ids\":[\"living\"]}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings preset {'exclude_unset': True}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8"
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8"
+     },
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "min_electric_power_w": {"$f64": "4079000000000000", "repr": "400.0"},
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "json": "{\"device_id\":\"hp1\",\"kind\":\"heat_pump\",\"heat_pump\":{\"preset\":\"aira_8\"},\"enabled\":true,\"max_electric_power_w\":3000.0,\"min_electric_power_w\":400.0,\"electric_power_measurement_key\":\"hp1-power-w\",\"thermal_power_measurement_key\":\"hp1-heat-w\",\"thermal_power_is_estimated\":true,\"thermal_power_idle_electric_threshold_w\":30.0,\"idle_power_tolerance_w\":5.0,\"zone_ids\":[\"living\",\"bath\"],\"comfort_penalty_eur_per_kh\":80.0,\"shortfall_price_first_eur_per_kh\":0.25,\"shortfall_price_second_eur_per_kh\":1.5,\"protection_penalty_eur_per_kh\":500.0}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings custom {'exclude_unset': True}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "custom_profile": {
+       "profile_id": "custom",
+       "heat_pump_type": "air_to_water",
+       "cop_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+         "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+        }
+       ],
+       "thermal_max_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       ],
+       "thermal_min_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+        }
+       ],
+       "provenance": {
+        "source": "datasheet",
+        "quality": "user_supplied"
+       }
+      },
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+      "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "source_temperature_measurement_key": "outdoor-temperature",
+      "defrost": {
+       "mode": "frost_physics",
+       "allow_unknown_cop_basis": true,
+       "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+       "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+       "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+      },
+      "electrical": {
+       "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+       "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+       "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+       "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+       "extras_are_outside_cop": true
+      },
+      "heating_curve": {
+       "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+       "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+       "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+       "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "custom_profile": {
+       "profile_id": "custom",
+       "heat_pump_type": "air_to_water",
+       "cop_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+         "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+        }
+       ],
+       "thermal_max_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       ],
+       "thermal_min_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+        }
+       ],
+       "provenance": {
+        "source": "datasheet",
+        "quality": "user_supplied"
+       }
+      },
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+      "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "source_temperature_measurement_key": "outdoor-temperature",
+      "defrost": {
+       "mode": "frost_physics",
+       "allow_unknown_cop_basis": true,
+       "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+       "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+       "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+      },
+      "electrical": {
+       "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+       "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+       "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+       "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+       "extras_are_outside_cop": true
+      },
+      "heating_curve": {
+       "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+       "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+       "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+       "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "min_electric_power_w": {"$f64": "4079000000000000", "repr": "400.0"},
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "json": "{\"device_id\":\"hp1\",\"kind\":\"heat_pump\",\"heat_pump\":{\"custom_profile\":{\"profile_id\":\"custom\",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\"}},\"delivery_temperature_c\":35.0,\"delivery_temperature_measurement_key\":\"hp1-flow-temperature-degc\",\"source_temperature_c\":4.5,\"source_temperature_measurement_key\":\"outdoor-temperature\",\"defrost\":{\"mode\":\"frost_physics\",\"allow_unknown_cop_basis\":true,\"frost_rate_per_run_hour\":0.4,\"frost_zone_full_below_c\":-2.0,\"frost_zone_end_c\":6.0,\"frost_humidity_gate_start_percent\":70.0,\"frost_humidity_gate_full_percent\":95.0,\"frost_energy_per_defrost_kwh\":0.29},\"electrical\":{\"standby_power_w\":12.0,\"running_auxiliary_power_w\":40.0,\"startup_energy_wh\":15.0,\"startup_warmup_seconds\":120.0,\"extras_are_outside_cop\":true},\"heating_curve\":{\"design_outdoor_temperature_c\":-12.0,\"heating_limit_outdoor_temperature_c\":15.0,\"min_flow_temperature_c\":25.0,\"max_flow_temperature_c\":45.0,\"reference_room_temperature_c\":20.0,\"room_target_correction_gain\":1.5}},\"enabled\":true,\"max_electric_power_w\":3000.0,\"min_electric_power_w\":400.0,\"electric_power_measurement_key\":\"hp1-power-w\",\"thermal_power_measurement_key\":\"hp1-heat-w\",\"thermal_power_is_estimated\":true,\"thermal_power_idle_electric_threshold_w\":30.0,\"idle_power_tolerance_w\":5.0,\"zone_ids\":[\"living\",\"bath\"],\"comfort_penalty_eur_per_kh\":80.0,\"shortfall_price_first_eur_per_kh\":0.25,\"shortfall_price_second_eur_per_kh\":1.5,\"protection_penalty_eur_per_kh\":500.0}"
+   }
+  },
+  {
+   "label": "HeatPumpProfile operating {'exclude_defaults': True}",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "paired",
+     "heat_pump_type": "air_to_air",
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "operating_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "A2W35",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "electric_power_w": {"$f64": "4082c00000000000", "repr": "600.0"},
+       "point_id": "A2W35-part",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "408c200000000000", "repr": "900.0"},
+       "point_id": "A7W35",
+       "source": "datasheet"
+      }
+     ],
+     "operating_point_interpolation": "linear_common_heat",
+     "minimum_operating_outdoor_temperature_c": {"$f64": "c034000000000000", "repr": "-20.0"},
+     "maximum_operating_outdoor_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "provenance": {
+      "source": "lab",
+      "quality": "measured",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "electric_power_basis": "total_system",
+      "assumptions": ["list", "indoor 20 C"]
+     },
+     "cop_includes_defrost": true
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "profile_id": "paired",
+     "heat_pump_type": "air_to_air",
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "cop_includes_defrost": true,
+     "provenance": {
+      "source": "lab",
+      "quality": "measured",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "electric_power_basis": "total_system",
+      "assumptions": ["tuple", "indoor 20 C"]
+     },
+     "operating_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "A2W35",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "electric_power_w": {"$f64": "4082c00000000000", "repr": "600.0"},
+       "point_id": "A2W35-part",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "408c200000000000", "repr": "900.0"},
+       "point_id": "A7W35",
+       "source": "datasheet"
+      }
+     ],
+     "operating_point_interpolation": "linear_common_heat",
+     "minimum_operating_outdoor_temperature_c": {"$f64": "c034000000000000", "repr": "-20.0"},
+     "maximum_operating_outdoor_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"}
+    },
+    "json": "{\"profile_id\":\"paired\",\"heat_pump_type\":\"air_to_air\",\"thermal_max_points\":[{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":5000.0}],\"cop_includes_defrost\":true,\"provenance\":{\"source\":\"lab\",\"quality\":\"measured\",\"source_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"electric_power_basis\":\"total_system\",\"assumptions\":[\"indoor 20 C\"]},\"operating_points\":[{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":1100.0,\"point_id\":\"A2W35\",\"source\":\"datasheet\"},{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2000.0,\"electric_power_w\":600.0,\"point_id\":\"A2W35-part\",\"source\":\"datasheet\"},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":900.0,\"point_id\":\"A7W35\",\"source\":\"datasheet\"}],\"operating_point_interpolation\":\"linear_common_heat\",\"minimum_operating_outdoor_temperature_c\":-20.0,\"maximum_operating_outdoor_temperature_c\":35.0}"
+   }
+  },
+  {
+   "label": "HeatPumpConfiguration custom {'exclude_defaults': True}",
+   "args": {
+    "model": "HeatPumpConfiguration",
+    "data": {
+     "custom_profile": {
+      "profile_id": "custom",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+        "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+       }
+      ],
+      "thermal_max_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+       }
+      ],
+      "thermal_min_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+       }
+      ],
+      "provenance": {
+       "source": "datasheet",
+       "quality": "user_supplied"
+      }
+     },
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+     "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+     "source_temperature_measurement_key": "outdoor-temperature",
+     "defrost": {
+      "mode": "frost_physics",
+      "allow_unknown_cop_basis": true,
+      "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+      "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+      "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+      "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+     },
+     "electrical": {
+      "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+      "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+      "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+      "extras_are_outside_cop": true
+     },
+     "heating_curve": {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "custom_profile": {
+      "profile_id": "custom",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+        "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+       }
+      ],
+      "thermal_max_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+       }
+      ],
+      "thermal_min_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+       }
+      ],
+      "provenance": {
+       "source": "datasheet",
+       "quality": "user_supplied"
+      }
+     },
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+     "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+     "source_temperature_measurement_key": "outdoor-temperature",
+     "defrost": {
+      "mode": "frost_physics",
+      "allow_unknown_cop_basis": true,
+      "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+      "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+      "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+      "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+     },
+     "electrical": {
+      "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+      "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+      "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+      "extras_are_outside_cop": true
+     },
+     "heating_curve": {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json": "{\"custom_profile\":{\"profile_id\":\"custom\",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\"}},\"delivery_temperature_c\":35.0,\"delivery_temperature_measurement_key\":\"hp1-flow-temperature-degc\",\"source_temperature_c\":4.5,\"source_temperature_measurement_key\":\"outdoor-temperature\",\"defrost\":{\"mode\":\"frost_physics\",\"allow_unknown_cop_basis\":true,\"frost_rate_per_run_hour\":0.4,\"frost_zone_full_below_c\":-2.0,\"frost_zone_end_c\":6.0,\"frost_humidity_gate_start_percent\":70.0,\"frost_humidity_gate_full_percent\":95.0,\"frost_energy_per_defrost_kwh\":0.29},\"electrical\":{\"standby_power_w\":12.0,\"running_auxiliary_power_w\":40.0,\"startup_energy_wh\":15.0,\"startup_warmup_seconds\":120.0,\"extras_are_outside_cop\":true},\"heating_curve\":{\"design_outdoor_temperature_c\":-12.0,\"heating_limit_outdoor_temperature_c\":15.0,\"min_flow_temperature_c\":25.0,\"max_flow_temperature_c\":45.0,\"reference_room_temperature_c\":20.0,\"room_target_correction_gain\":1.5}}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings heater {'exclude_defaults': True}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "heater1",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living"],
+     "enabled": true
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "heater1",
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living"]
+    },
+    "json": "{\"device_id\":\"heater1\",\"enabled\":true,\"max_electric_power_w\":2000.0,\"zone_ids\":[\"living\"]}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings preset {'exclude_defaults': True}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8"
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8",
+      "defrost": {},
+      "electrical": {}
+     },
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "min_electric_power_w": {"$f64": "4079000000000000", "repr": "400.0"},
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "json": "{\"device_id\":\"hp1\",\"kind\":\"heat_pump\",\"heat_pump\":{\"preset\":\"aira_8\",\"defrost\":{},\"electrical\":{}},\"enabled\":true,\"max_electric_power_w\":3000.0,\"min_electric_power_w\":400.0,\"electric_power_measurement_key\":\"hp1-power-w\",\"thermal_power_measurement_key\":\"hp1-heat-w\",\"thermal_power_is_estimated\":true,\"thermal_power_idle_electric_threshold_w\":30.0,\"idle_power_tolerance_w\":5.0,\"zone_ids\":[\"living\",\"bath\"],\"comfort_penalty_eur_per_kh\":80.0,\"shortfall_price_first_eur_per_kh\":0.25,\"shortfall_price_second_eur_per_kh\":1.5,\"protection_penalty_eur_per_kh\":500.0}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings custom {'exclude_defaults': True}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "custom_profile": {
+       "profile_id": "custom",
+       "heat_pump_type": "air_to_water",
+       "cop_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+         "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+        }
+       ],
+       "thermal_max_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       ],
+       "thermal_min_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+        }
+       ],
+       "provenance": {
+        "source": "datasheet",
+        "quality": "user_supplied"
+       }
+      },
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+      "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "source_temperature_measurement_key": "outdoor-temperature",
+      "defrost": {
+       "mode": "frost_physics",
+       "allow_unknown_cop_basis": true,
+       "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+       "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+       "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+      },
+      "electrical": {
+       "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+       "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+       "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+       "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+       "extras_are_outside_cop": true
+      },
+      "heating_curve": {
+       "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+       "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+       "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+       "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "custom_profile": {
+       "profile_id": "custom",
+       "heat_pump_type": "air_to_water",
+       "cop_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+         "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+        }
+       ],
+       "thermal_max_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       ],
+       "thermal_min_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+        }
+       ],
+       "provenance": {
+        "source": "datasheet",
+        "quality": "user_supplied"
+       }
+      },
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+      "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "source_temperature_measurement_key": "outdoor-temperature",
+      "defrost": {
+       "mode": "frost_physics",
+       "allow_unknown_cop_basis": true,
+       "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+       "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+       "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+      },
+      "electrical": {
+       "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+       "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+       "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+       "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+       "extras_are_outside_cop": true
+      },
+      "heating_curve": {
+       "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+       "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+       "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+       "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "min_electric_power_w": {"$f64": "4079000000000000", "repr": "400.0"},
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "json": "{\"device_id\":\"hp1\",\"kind\":\"heat_pump\",\"heat_pump\":{\"custom_profile\":{\"profile_id\":\"custom\",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\"}},\"delivery_temperature_c\":35.0,\"delivery_temperature_measurement_key\":\"hp1-flow-temperature-degc\",\"source_temperature_c\":4.5,\"source_temperature_measurement_key\":\"outdoor-temperature\",\"defrost\":{\"mode\":\"frost_physics\",\"allow_unknown_cop_basis\":true,\"frost_rate_per_run_hour\":0.4,\"frost_zone_full_below_c\":-2.0,\"frost_zone_end_c\":6.0,\"frost_humidity_gate_start_percent\":70.0,\"frost_humidity_gate_full_percent\":95.0,\"frost_energy_per_defrost_kwh\":0.29},\"electrical\":{\"standby_power_w\":12.0,\"running_auxiliary_power_w\":40.0,\"startup_energy_wh\":15.0,\"startup_warmup_seconds\":120.0,\"extras_are_outside_cop\":true},\"heating_curve\":{\"design_outdoor_temperature_c\":-12.0,\"heating_limit_outdoor_temperature_c\":15.0,\"min_flow_temperature_c\":25.0,\"max_flow_temperature_c\":45.0,\"reference_room_temperature_c\":20.0,\"room_target_correction_gain\":1.5}},\"enabled\":true,\"max_electric_power_w\":3000.0,\"min_electric_power_w\":400.0,\"electric_power_measurement_key\":\"hp1-power-w\",\"thermal_power_measurement_key\":\"hp1-heat-w\",\"thermal_power_is_estimated\":true,\"thermal_power_idle_electric_threshold_w\":30.0,\"idle_power_tolerance_w\":5.0,\"zone_ids\":[\"living\",\"bath\"],\"comfort_penalty_eur_per_kh\":80.0,\"shortfall_price_first_eur_per_kh\":0.25,\"shortfall_price_second_eur_per_kh\":1.5,\"protection_penalty_eur_per_kh\":500.0}"
+   }
+  },
+  {
+   "label": "HeatPumpProfile operating {'exclude_none': True}",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "paired",
+     "heat_pump_type": "air_to_air",
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "operating_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "A2W35",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "electric_power_w": {"$f64": "4082c00000000000", "repr": "600.0"},
+       "point_id": "A2W35-part",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "408c200000000000", "repr": "900.0"},
+       "point_id": "A7W35",
+       "source": "datasheet"
+      }
+     ],
+     "operating_point_interpolation": "linear_common_heat",
+     "minimum_operating_outdoor_temperature_c": {"$f64": "c034000000000000", "repr": "-20.0"},
+     "maximum_operating_outdoor_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "provenance": {
+      "source": "lab",
+      "quality": "measured",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "electric_power_basis": "total_system",
+      "assumptions": ["list", "indoor 20 C"]
+     },
+     "cop_includes_defrost": true
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "profile_id": "paired",
+     "heat_pump_type": "air_to_air",
+     "cop_points": ["tuple"],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "thermal_min_points": ["tuple"],
+     "cop_includes_defrost": true,
+     "provenance": {
+      "source": "lab",
+      "quality": "measured",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "electric_power_basis": "total_system",
+      "assumptions": ["tuple", "indoor 20 C"]
+     },
+     "operating_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "A2W35",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "electric_power_w": {"$f64": "4082c00000000000", "repr": "600.0"},
+       "point_id": "A2W35-part",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "408c200000000000", "repr": "900.0"},
+       "point_id": "A7W35",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      }
+     ],
+     "operating_point_interpolation": "linear_common_heat",
+     "minimum_operating_outdoor_temperature_c": {"$f64": "c034000000000000", "repr": "-20.0"},
+     "maximum_operating_outdoor_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"}
+    },
+    "json": "{\"profile_id\":\"paired\",\"heat_pump_type\":\"air_to_air\",\"cop_points\":[],\"thermal_max_points\":[{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":5000.0}],\"thermal_min_points\":[],\"cop_includes_defrost\":true,\"provenance\":{\"source\":\"lab\",\"quality\":\"measured\",\"source_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"electric_power_basis\":\"total_system\",\"assumptions\":[\"indoor 20 C\"]},\"operating_points\":[{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":1100.0,\"point_id\":\"A2W35\",\"source\":\"datasheet\",\"quality_flags\":[]},{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2000.0,\"electric_power_w\":600.0,\"point_id\":\"A2W35-part\",\"source\":\"datasheet\",\"quality_flags\":[]},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":900.0,\"point_id\":\"A7W35\",\"source\":\"datasheet\",\"quality_flags\":[]}],\"operating_point_interpolation\":\"linear_common_heat\",\"minimum_operating_outdoor_temperature_c\":-20.0,\"maximum_operating_outdoor_temperature_c\":35.0}"
+   }
+  },
+  {
+   "label": "HeatPumpConfiguration custom {'exclude_none': True}",
+   "args": {
+    "model": "HeatPumpConfiguration",
+    "data": {
+     "custom_profile": {
+      "profile_id": "custom",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+        "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+       }
+      ],
+      "thermal_max_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+       }
+      ],
+      "thermal_min_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+       }
+      ],
+      "provenance": {
+       "source": "datasheet",
+       "quality": "user_supplied"
+      }
+     },
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+     "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+     "source_temperature_measurement_key": "outdoor-temperature",
+     "defrost": {
+      "mode": "frost_physics",
+      "allow_unknown_cop_basis": true,
+      "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+      "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+      "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+      "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+     },
+     "electrical": {
+      "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+      "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+      "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+      "extras_are_outside_cop": true
+     },
+     "heating_curve": {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "custom_profile": {
+      "profile_id": "custom",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+        "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+       }
+      ],
+      "thermal_max_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+       }
+      ],
+      "thermal_min_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+       }
+      ],
+      "provenance": {
+       "source": "datasheet",
+       "quality": "user_supplied",
+       "electric_power_basis": "unspecified",
+       "assumptions": ["tuple"]
+      },
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact"
+     },
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+     "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+     "source_temperature_measurement_key": "outdoor-temperature",
+     "defrost": {
+      "mode": "frost_physics",
+      "allow_unknown_cop_basis": true,
+      "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+      "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+      "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+      "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+     },
+     "electrical": {
+      "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+      "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+      "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+      "extras_are_outside_cop": true
+     },
+     "heating_curve": {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json": "{\"custom_profile\":{\"profile_id\":\"custom\",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\",\"electric_power_basis\":\"unspecified\",\"assumptions\":[]},\"operating_points\":[],\"operating_point_interpolation\":\"exact\"},\"delivery_temperature_c\":35.0,\"delivery_temperature_measurement_key\":\"hp1-flow-temperature-degc\",\"source_temperature_c\":4.5,\"source_temperature_measurement_key\":\"outdoor-temperature\",\"defrost\":{\"mode\":\"frost_physics\",\"allow_unknown_cop_basis\":true,\"frost_rate_per_run_hour\":0.4,\"frost_zone_full_below_c\":-2.0,\"frost_zone_end_c\":6.0,\"frost_humidity_gate_start_percent\":70.0,\"frost_humidity_gate_full_percent\":95.0,\"frost_energy_per_defrost_kwh\":0.29},\"electrical\":{\"standby_power_w\":12.0,\"running_auxiliary_power_w\":40.0,\"startup_energy_wh\":15.0,\"startup_warmup_seconds\":120.0,\"extras_are_outside_cop\":true},\"heating_curve\":{\"design_outdoor_temperature_c\":-12.0,\"heating_limit_outdoor_temperature_c\":15.0,\"min_flow_temperature_c\":25.0,\"max_flow_temperature_c\":45.0,\"reference_room_temperature_c\":20.0,\"room_target_correction_gain\":1.5}}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings heater {'exclude_none': True}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "heater1",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living"],
+     "enabled": true
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "heater1",
+     "kind": "electric_room",
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "min_electric_power_w": 0,
+     "thermal_power_is_estimated": false,
+     "idle_power_tolerance_w": 0,
+     "zone_ids": ["list", "living"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "protection_penalty_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"}
+    },
+    "json": "{\"device_id\":\"heater1\",\"kind\":\"electric_room\",\"enabled\":true,\"max_electric_power_w\":2000.0,\"min_electric_power_w\":0.0,\"thermal_power_is_estimated\":false,\"idle_power_tolerance_w\":0.0,\"zone_ids\":[\"living\"],\"comfort_penalty_eur_per_kh\":100.0,\"shortfall_price_first_eur_per_kh\":0.5,\"shortfall_price_second_eur_per_kh\":2.0,\"protection_penalty_eur_per_kh\":1000.0}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings preset {'exclude_none': True}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8"
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8",
+      "defrost": {
+       "mode": "off",
+       "allow_unknown_cop_basis": false,
+       "frost_rate_per_run_hour": {"$f64": "3fe28f5c28f5c28f", "repr": "0.58"},
+       "frost_zone_full_below_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "frost_zone_end_c": {"$f64": "4014000000000000", "repr": "5.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4054000000000000", "repr": "80.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4059000000000000", "repr": "100.0"}
+      },
+      "electrical": {
+       "extras_are_outside_cop": false
+      }
+     },
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "min_electric_power_w": {"$f64": "4079000000000000", "repr": "400.0"},
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "json": "{\"device_id\":\"hp1\",\"kind\":\"heat_pump\",\"heat_pump\":{\"preset\":\"aira_8\",\"defrost\":{\"mode\":\"off\",\"allow_unknown_cop_basis\":false,\"frost_rate_per_run_hour\":0.58,\"frost_zone_full_below_c\":1.0,\"frost_zone_end_c\":5.0,\"frost_humidity_gate_start_percent\":80.0,\"frost_humidity_gate_full_percent\":100.0},\"electrical\":{\"extras_are_outside_cop\":false}},\"enabled\":true,\"max_electric_power_w\":3000.0,\"min_electric_power_w\":400.0,\"electric_power_measurement_key\":\"hp1-power-w\",\"thermal_power_measurement_key\":\"hp1-heat-w\",\"thermal_power_is_estimated\":true,\"thermal_power_idle_electric_threshold_w\":30.0,\"idle_power_tolerance_w\":5.0,\"zone_ids\":[\"living\",\"bath\"],\"comfort_penalty_eur_per_kh\":80.0,\"shortfall_price_first_eur_per_kh\":0.25,\"shortfall_price_second_eur_per_kh\":1.5,\"protection_penalty_eur_per_kh\":500.0}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings custom {'exclude_none': True}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "custom_profile": {
+       "profile_id": "custom",
+       "heat_pump_type": "air_to_water",
+       "cop_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+         "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+        }
+       ],
+       "thermal_max_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       ],
+       "thermal_min_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+        }
+       ],
+       "provenance": {
+        "source": "datasheet",
+        "quality": "user_supplied"
+       }
+      },
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+      "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "source_temperature_measurement_key": "outdoor-temperature",
+      "defrost": {
+       "mode": "frost_physics",
+       "allow_unknown_cop_basis": true,
+       "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+       "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+       "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+      },
+      "electrical": {
+       "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+       "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+       "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+       "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+       "extras_are_outside_cop": true
+      },
+      "heating_curve": {
+       "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+       "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+       "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+       "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "custom_profile": {
+       "profile_id": "custom",
+       "heat_pump_type": "air_to_water",
+       "cop_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+         "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+        }
+       ],
+       "thermal_max_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       ],
+       "thermal_min_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+        }
+       ],
+       "provenance": {
+        "source": "datasheet",
+        "quality": "user_supplied",
+        "electric_power_basis": "unspecified",
+        "assumptions": ["tuple"]
+       },
+       "operating_points": ["tuple"],
+       "operating_point_interpolation": "exact"
+      },
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+      "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "source_temperature_measurement_key": "outdoor-temperature",
+      "defrost": {
+       "mode": "frost_physics",
+       "allow_unknown_cop_basis": true,
+       "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+       "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+       "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+      },
+      "electrical": {
+       "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+       "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+       "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+       "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+       "extras_are_outside_cop": true
+      },
+      "heating_curve": {
+       "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+       "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+       "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+       "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "min_electric_power_w": {"$f64": "4079000000000000", "repr": "400.0"},
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "json": "{\"device_id\":\"hp1\",\"kind\":\"heat_pump\",\"heat_pump\":{\"custom_profile\":{\"profile_id\":\"custom\",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\",\"electric_power_basis\":\"unspecified\",\"assumptions\":[]},\"operating_points\":[],\"operating_point_interpolation\":\"exact\"},\"delivery_temperature_c\":35.0,\"delivery_temperature_measurement_key\":\"hp1-flow-temperature-degc\",\"source_temperature_c\":4.5,\"source_temperature_measurement_key\":\"outdoor-temperature\",\"defrost\":{\"mode\":\"frost_physics\",\"allow_unknown_cop_basis\":true,\"frost_rate_per_run_hour\":0.4,\"frost_zone_full_below_c\":-2.0,\"frost_zone_end_c\":6.0,\"frost_humidity_gate_start_percent\":70.0,\"frost_humidity_gate_full_percent\":95.0,\"frost_energy_per_defrost_kwh\":0.29},\"electrical\":{\"standby_power_w\":12.0,\"running_auxiliary_power_w\":40.0,\"startup_energy_wh\":15.0,\"startup_warmup_seconds\":120.0,\"extras_are_outside_cop\":true},\"heating_curve\":{\"design_outdoor_temperature_c\":-12.0,\"heating_limit_outdoor_temperature_c\":15.0,\"min_flow_temperature_c\":25.0,\"max_flow_temperature_c\":45.0,\"reference_room_temperature_c\":20.0,\"room_target_correction_gain\":1.5}},\"enabled\":true,\"max_electric_power_w\":3000.0,\"min_electric_power_w\":400.0,\"electric_power_measurement_key\":\"hp1-power-w\",\"thermal_power_measurement_key\":\"hp1-heat-w\",\"thermal_power_is_estimated\":true,\"thermal_power_idle_electric_threshold_w\":30.0,\"idle_power_tolerance_w\":5.0,\"zone_ids\":[\"living\",\"bath\"],\"comfort_penalty_eur_per_kh\":80.0,\"shortfall_price_first_eur_per_kh\":0.25,\"shortfall_price_second_eur_per_kh\":1.5,\"protection_penalty_eur_per_kh\":500.0}"
+   }
+  },
+  {
+   "label": "HeatPumpProfile operating {'indent': 2}",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "paired",
+     "heat_pump_type": "air_to_air",
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "operating_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "A2W35",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "electric_power_w": {"$f64": "4082c00000000000", "repr": "600.0"},
+       "point_id": "A2W35-part",
+       "source": "datasheet"
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "408c200000000000", "repr": "900.0"},
+       "point_id": "A7W35",
+       "source": "datasheet"
+      }
+     ],
+     "operating_point_interpolation": "linear_common_heat",
+     "minimum_operating_outdoor_temperature_c": {"$f64": "c034000000000000", "repr": "-20.0"},
+     "maximum_operating_outdoor_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "provenance": {
+      "source": "lab",
+      "quality": "measured",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "electric_power_basis": "total_system",
+      "assumptions": ["list", "indoor 20 C"]
+     },
+     "cop_includes_defrost": true
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "profile_id": "paired",
+     "heat_pump_type": "air_to_air",
+     "cop_points": ["tuple"],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "thermal_min_points": ["tuple"],
+     "cop_includes_defrost": true,
+     "provenance": {
+      "source": "lab",
+      "quality": "measured",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "electric_power_basis": "total_system",
+      "assumptions": ["tuple", "indoor 20 C"]
+     },
+     "operating_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "A2W35",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "electric_power_w": {"$f64": "4082c00000000000", "repr": "600.0"},
+       "point_id": "A2W35-part",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "408c200000000000", "repr": "900.0"},
+       "point_id": "A7W35",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      }
+     ],
+     "operating_point_interpolation": "linear_common_heat",
+     "minimum_operating_outdoor_temperature_c": {"$f64": "c034000000000000", "repr": "-20.0"},
+     "maximum_operating_outdoor_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"}
+    },
+    "json": "{\n  \"profile_id\": \"paired\",\n  \"heat_pump_type\": \"air_to_air\",\n  \"cop_points\": [],\n  \"thermal_max_points\": [\n    {\n      \"outdoor_temperature_c\": 2.0,\n      \"delivery_temperature_c\": 35.0,\n      \"thermal_power_w\": 5000.0\n    }\n  ],\n  \"thermal_min_points\": [],\n  \"cop_includes_defrost\": true,\n  \"provenance\": {\n    \"source\": \"lab\",\n    \"quality\": \"measured\",\n    \"source_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n    \"electric_power_basis\": \"total_system\",\n    \"assumptions\": [\n      \"indoor 20 C\"\n    ]\n  },\n  \"operating_points\": [\n    {\n      \"outdoor_temperature_c\": 2.0,\n      \"delivery_temperature_c\": 35.0,\n      \"thermal_power_w\": 4000.0,\n      \"electric_power_w\": 1100.0,\n      \"point_id\": \"A2W35\",\n      \"source\": \"datasheet\",\n      \"quality_flags\": []\n    },\n    {\n      \"outdoor_temperature_c\": 2.0,\n      \"delivery_temperature_c\": 35.0,\n      \"thermal_power_w\": 2000.0,\n      \"electric_power_w\": 600.0,\n      \"point_id\": \"A2W35-part\",\n      \"source\": \"datasheet\",\n      \"quality_flags\": []\n    },\n    {\n      \"outdoor_temperature_c\": 7.0,\n      \"delivery_temperature_c\": 35.0,\n      \"thermal_power_w\": 4000.0,\n      \"electric_power_w\": 900.0,\n      \"point_id\": \"A7W35\",\n      \"source\": \"datasheet\",\n      \"quality_flags\": []\n    }\n  ],\n  \"operating_point_interpolation\": \"linear_common_heat\",\n  \"minimum_operating_outdoor_temperature_c\": -20.0,\n  \"maximum_operating_outdoor_temperature_c\": 35.0\n}"
+   }
+  },
+  {
+   "label": "HeatPumpConfiguration custom {'indent': 2}",
+   "args": {
+    "model": "HeatPumpConfiguration",
+    "data": {
+     "custom_profile": {
+      "profile_id": "custom",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+        "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+       }
+      ],
+      "thermal_max_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+       }
+      ],
+      "thermal_min_points": [
+       "list",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+       }
+      ],
+      "provenance": {
+       "source": "datasheet",
+       "quality": "user_supplied"
+      }
+     },
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+     "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+     "source_temperature_measurement_key": "outdoor-temperature",
+     "defrost": {
+      "mode": "frost_physics",
+      "allow_unknown_cop_basis": true,
+      "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+      "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+      "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+      "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+     },
+     "electrical": {
+      "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+      "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+      "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+      "extras_are_outside_cop": true
+     },
+     "heating_curve": {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "preset": null,
+     "custom_profile": {
+      "profile_id": "custom",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+        "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+       }
+      ],
+      "thermal_max_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+       },
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+       }
+      ],
+      "thermal_min_points": [
+       "tuple",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+       }
+      ],
+      "cop_includes_defrost": null,
+      "provenance": {
+       "source": "datasheet",
+       "quality": "user_supplied",
+       "source_sha256": null,
+       "electric_power_basis": "unspecified",
+       "assumptions": ["tuple"]
+      },
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+     "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+     "source_temperature_measurement_key": "outdoor-temperature",
+     "defrost": {
+      "mode": "frost_physics",
+      "allow_unknown_cop_basis": true,
+      "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+      "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+      "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+      "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+     },
+     "electrical": {
+      "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+      "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+      "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+      "extras_are_outside_cop": true
+     },
+     "heating_curve": {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json": "{\n  \"preset\": null,\n  \"custom_profile\": {\n    \"profile_id\": \"custom\",\n    \"heat_pump_type\": \"air_to_water\",\n    \"cop_points\": [\n      {\n        \"outdoor_temperature_c\": -7.0,\n        \"delivery_temperature_c\": 35.0,\n        \"cop\": 2.8\n      },\n      {\n        \"outdoor_temperature_c\": 7.0,\n        \"delivery_temperature_c\": 35.0,\n        \"cop\": 4.6\n      },\n      {\n        \"outdoor_temperature_c\": 7.0,\n        \"delivery_temperature_c\": 55.0,\n        \"cop\": 3.1\n      }\n    ],\n    \"thermal_max_points\": [\n      {\n        \"outdoor_temperature_c\": -7.0,\n        \"delivery_temperature_c\": 35.0,\n        \"thermal_power_w\": 6000.0\n      },\n      {\n        \"outdoor_temperature_c\": 7.0,\n        \"delivery_temperature_c\": 35.0,\n        \"thermal_power_w\": 8000.0\n      }\n    ],\n    \"thermal_min_points\": [\n      {\n        \"outdoor_temperature_c\": 7.0,\n        \"delivery_temperature_c\": 35.0,\n        \"thermal_power_w\": 2500.0\n      }\n    ],\n    \"cop_includes_defrost\": null,\n    \"provenance\": {\n      \"source\": \"datasheet\",\n      \"quality\": \"user_supplied\",\n      \"source_sha256\": null,\n      \"electric_power_basis\": \"unspecified\",\n      \"assumptions\": []\n    },\n    \"operating_points\": [],\n    \"operating_point_interpolation\": \"exact\",\n    \"minimum_operating_outdoor_temperature_c\": null,\n    \"maximum_operating_outdoor_temperature_c\": null\n  },\n  \"delivery_temperature_c\": 35.0,\n  \"delivery_temperature_measurement_key\": \"hp1-flow-temperature-degc\",\n  \"source_temperature_c\": 4.5,\n  \"source_temperature_measurement_key\": \"outdoor-temperature\",\n  \"defrost\": {\n    \"mode\": \"frost_physics\",\n    \"allow_unknown_cop_basis\": true,\n    \"frost_rate_per_run_hour\": 0.4,\n    \"frost_zone_full_below_c\": -2.0,\n    \"frost_zone_end_c\": 6.0,\n    \"frost_humidity_gate_start_percent\": 70.0,\n    \"frost_humidity_gate_full_percent\": 95.0,\n    \"frost_energy_per_defrost_kwh\": 0.29\n  },\n  \"electrical\": {\n    \"standby_power_w\": 12.0,\n    \"running_auxiliary_power_w\": 40.0,\n    \"startup_energy_wh\": 15.0,\n    \"startup_warmup_seconds\": 120.0,\n    \"extras_are_outside_cop\": true\n  },\n  \"heating_curve\": {\n    \"design_outdoor_temperature_c\": -12.0,\n    \"heating_limit_outdoor_temperature_c\": 15.0,\n    \"min_flow_temperature_c\": 25.0,\n    \"max_flow_temperature_c\": 45.0,\n    \"reference_room_temperature_c\": 20.0,\n    \"room_target_correction_gain\": 1.5\n  }\n}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings heater {'indent': 2}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "heater1",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living"],
+     "enabled": true
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "heater1",
+     "kind": "electric_room",
+     "heat_pump": null,
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "min_electric_power_w": 0,
+     "electric_power_measurement_key": null,
+     "thermal_power_measurement_key": null,
+     "thermal_power_is_estimated": false,
+     "thermal_power_idle_electric_threshold_w": null,
+     "idle_power_tolerance_w": 0,
+     "zone_ids": ["list", "living"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "protection_penalty_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"}
+    },
+    "json": "{\n  \"device_id\": \"heater1\",\n  \"kind\": \"electric_room\",\n  \"heat_pump\": null,\n  \"enabled\": true,\n  \"max_electric_power_w\": 2000.0,\n  \"min_electric_power_w\": 0.0,\n  \"electric_power_measurement_key\": null,\n  \"thermal_power_measurement_key\": null,\n  \"thermal_power_is_estimated\": false,\n  \"thermal_power_idle_electric_threshold_w\": null,\n  \"idle_power_tolerance_w\": 0.0,\n  \"zone_ids\": [\n    \"living\"\n  ],\n  \"comfort_penalty_eur_per_kh\": 100.0,\n  \"shortfall_price_first_eur_per_kh\": 0.5,\n  \"shortfall_price_second_eur_per_kh\": 2.0,\n  \"protection_penalty_eur_per_kh\": 1000.0\n}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings preset {'indent': 2}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8"
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8",
+      "custom_profile": null,
+      "delivery_temperature_c": null,
+      "delivery_temperature_measurement_key": null,
+      "source_temperature_c": null,
+      "source_temperature_measurement_key": null,
+      "defrost": {
+       "mode": "off",
+       "allow_unknown_cop_basis": false,
+       "frost_rate_per_run_hour": {"$f64": "3fe28f5c28f5c28f", "repr": "0.58"},
+       "frost_zone_full_below_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "frost_zone_end_c": {"$f64": "4014000000000000", "repr": "5.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4054000000000000", "repr": "80.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4059000000000000", "repr": "100.0"},
+       "frost_energy_per_defrost_kwh": null
+      },
+      "electrical": {
+       "standby_power_w": null,
+       "running_auxiliary_power_w": null,
+       "startup_energy_wh": null,
+       "startup_warmup_seconds": null,
+       "extras_are_outside_cop": false
+      },
+      "heating_curve": null
+     },
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "min_electric_power_w": {"$f64": "4079000000000000", "repr": "400.0"},
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "json": "{\n  \"device_id\": \"hp1\",\n  \"kind\": \"heat_pump\",\n  \"heat_pump\": {\n    \"preset\": \"aira_8\",\n    \"custom_profile\": null,\n    \"delivery_temperature_c\": null,\n    \"delivery_temperature_measurement_key\": null,\n    \"source_temperature_c\": null,\n    \"source_temperature_measurement_key\": null,\n    \"defrost\": {\n      \"mode\": \"off\",\n      \"allow_unknown_cop_basis\": false,\n      \"frost_rate_per_run_hour\": 0.58,\n      \"frost_zone_full_below_c\": 1.0,\n      \"frost_zone_end_c\": 5.0,\n      \"frost_humidity_gate_start_percent\": 80.0,\n      \"frost_humidity_gate_full_percent\": 100.0,\n      \"frost_energy_per_defrost_kwh\": null\n    },\n    \"electrical\": {\n      \"standby_power_w\": null,\n      \"running_auxiliary_power_w\": null,\n      \"startup_energy_wh\": null,\n      \"startup_warmup_seconds\": null,\n      \"extras_are_outside_cop\": false\n    },\n    \"heating_curve\": null\n  },\n  \"enabled\": true,\n  \"max_electric_power_w\": 3000.0,\n  \"min_electric_power_w\": 400.0,\n  \"electric_power_measurement_key\": \"hp1-power-w\",\n  \"thermal_power_measurement_key\": \"hp1-heat-w\",\n  \"thermal_power_is_estimated\": true,\n  \"thermal_power_idle_electric_threshold_w\": 30.0,\n  \"idle_power_tolerance_w\": 5.0,\n  \"zone_ids\": [\n    \"living\",\n    \"bath\"\n  ],\n  \"comfort_penalty_eur_per_kh\": 80.0,\n  \"shortfall_price_first_eur_per_kh\": 0.25,\n  \"shortfall_price_second_eur_per_kh\": 1.5,\n  \"protection_penalty_eur_per_kh\": 500.0\n}"
+   }
+  },
+  {
+   "label": "HeatSourceSettings custom {'indent': 2}",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "custom_profile": {
+       "profile_id": "custom",
+       "heat_pump_type": "air_to_water",
+       "cop_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+         "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+        }
+       ],
+       "thermal_max_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       ],
+       "thermal_min_points": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+        }
+       ],
+       "provenance": {
+        "source": "datasheet",
+        "quality": "user_supplied"
+       }
+      },
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+      "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "source_temperature_measurement_key": "outdoor-temperature",
+      "defrost": {
+       "mode": "frost_physics",
+       "allow_unknown_cop_basis": true,
+       "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+       "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+       "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+      },
+      "electrical": {
+       "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+       "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+       "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+       "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+       "extras_are_outside_cop": true
+      },
+      "heating_curve": {
+       "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+       "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+       "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+       "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": null,
+      "custom_profile": {
+       "profile_id": "custom",
+       "heat_pump_type": "air_to_water",
+       "cop_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+         "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+        }
+       ],
+       "thermal_max_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       ],
+       "thermal_min_points": [
+        "tuple",
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+        }
+       ],
+       "cop_includes_defrost": null,
+       "provenance": {
+        "source": "datasheet",
+        "quality": "user_supplied",
+        "source_sha256": null,
+        "electric_power_basis": "unspecified",
+        "assumptions": ["tuple"]
+       },
+       "operating_points": ["tuple"],
+       "operating_point_interpolation": "exact",
+       "minimum_operating_outdoor_temperature_c": null,
+       "maximum_operating_outdoor_temperature_c": null
+      },
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "delivery_temperature_measurement_key": "hp1-flow-temperature-degc",
+      "source_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "source_temperature_measurement_key": "outdoor-temperature",
+      "defrost": {
+       "mode": "frost_physics",
+       "allow_unknown_cop_basis": true,
+       "frost_rate_per_run_hour": {"$f64": "3fd999999999999a", "repr": "0.4"},
+       "frost_zone_full_below_c": {"$f64": "c000000000000000", "repr": "-2.0"},
+       "frost_zone_end_c": {"$f64": "4018000000000000", "repr": "6.0"},
+       "frost_humidity_gate_start_percent": {"$f64": "4051800000000000", "repr": "70.0"},
+       "frost_humidity_gate_full_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "frost_energy_per_defrost_kwh": {"$f64": "3fd28f5c28f5c28f", "repr": "0.29"}
+      },
+      "electrical": {
+       "standby_power_w": {"$f64": "4028000000000000", "repr": "12.0"},
+       "running_auxiliary_power_w": {"$f64": "4044000000000000", "repr": "40.0"},
+       "startup_energy_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+       "startup_warmup_seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+       "extras_are_outside_cop": true
+      },
+      "heating_curve": {
+       "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+       "heating_limit_outdoor_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+       "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+       "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "enabled": true,
+     "max_electric_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "min_electric_power_w": {"$f64": "4079000000000000", "repr": "400.0"},
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["list", "living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    },
+    "json": "{\n  \"device_id\": \"hp1\",\n  \"kind\": \"heat_pump\",\n  \"heat_pump\": {\n    \"preset\": null,\n    \"custom_profile\": {\n      \"profile_id\": \"custom\",\n      \"heat_pump_type\": \"air_to_water\",\n      \"cop_points\": [\n        {\n          \"outdoor_temperature_c\": -7.0,\n          \"delivery_temperature_c\": 35.0,\n          \"cop\": 2.8\n        },\n        {\n          \"outdoor_temperature_c\": 7.0,\n          \"delivery_temperature_c\": 35.0,\n          \"cop\": 4.6\n        },\n        {\n          \"outdoor_temperature_c\": 7.0,\n          \"delivery_temperature_c\": 55.0,\n          \"cop\": 3.1\n        }\n      ],\n      \"thermal_max_points\": [\n        {\n          \"outdoor_temperature_c\": -7.0,\n          \"delivery_temperature_c\": 35.0,\n          \"thermal_power_w\": 6000.0\n        },\n        {\n          \"outdoor_temperature_c\": 7.0,\n          \"delivery_temperature_c\": 35.0,\n          \"thermal_power_w\": 8000.0\n        }\n      ],\n      \"thermal_min_points\": [\n        {\n          \"outdoor_temperature_c\": 7.0,\n          \"delivery_temperature_c\": 35.0,\n          \"thermal_power_w\": 2500.0\n        }\n      ],\n      \"cop_includes_defrost\": null,\n      \"provenance\": {\n        \"source\": \"datasheet\",\n        \"quality\": \"user_supplied\",\n        \"source_sha256\": null,\n        \"electric_power_basis\": \"unspecified\",\n        \"assumptions\": []\n      },\n      \"operating_points\": [],\n      \"operating_point_interpolation\": \"exact\",\n      \"minimum_operating_outdoor_temperature_c\": null,\n      \"maximum_operating_outdoor_temperature_c\": null\n    },\n    \"delivery_temperature_c\": 35.0,\n    \"delivery_temperature_measurement_key\": \"hp1-flow-temperature-degc\",\n    \"source_temperature_c\": 4.5,\n    \"source_temperature_measurement_key\": \"outdoor-temperature\",\n    \"defrost\": {\n      \"mode\": \"frost_physics\",\n      \"allow_unknown_cop_basis\": true,\n      \"frost_rate_per_run_hour\": 0.4,\n      \"frost_zone_full_below_c\": -2.0,\n      \"frost_zone_end_c\": 6.0,\n      \"frost_humidity_gate_start_percent\": 70.0,\n      \"frost_humidity_gate_full_percent\": 95.0,\n      \"frost_energy_per_defrost_kwh\": 0.29\n    },\n    \"electrical\": {\n      \"standby_power_w\": 12.0,\n      \"running_auxiliary_power_w\": 40.0,\n      \"startup_energy_wh\": 15.0,\n      \"startup_warmup_seconds\": 120.0,\n      \"extras_are_outside_cop\": true\n    },\n    \"heating_curve\": {\n      \"design_outdoor_temperature_c\": -12.0,\n      \"heating_limit_outdoor_temperature_c\": 15.0,\n      \"min_flow_temperature_c\": 25.0,\n      \"max_flow_temperature_c\": 45.0,\n      \"reference_room_temperature_c\": 20.0,\n      \"room_target_correction_gain\": 1.5\n    }\n  },\n  \"enabled\": true,\n  \"max_electric_power_w\": 3000.0,\n  \"min_electric_power_w\": 400.0,\n  \"electric_power_measurement_key\": \"hp1-power-w\",\n  \"thermal_power_measurement_key\": \"hp1-heat-w\",\n  \"thermal_power_is_estimated\": true,\n  \"thermal_power_idle_electric_threshold_w\": 30.0,\n  \"idle_power_tolerance_w\": 5.0,\n  \"zone_ids\": [\n    \"living\",\n    \"bath\"\n  ],\n  \"comfort_penalty_eur_per_kh\": 80.0,\n  \"shortfall_price_first_eur_per_kh\": 0.25,\n  \"shortfall_price_second_eur_per_kh\": 1.5,\n  \"protection_penalty_eur_per_kh\": 500.0\n}"
+   }
+  }
+ ]
+}

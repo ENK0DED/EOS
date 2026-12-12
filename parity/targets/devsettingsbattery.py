@@ -925,6 +925,12 @@ def _dump_case() -> Case:
             encode(_with_profile(ADJUSTED, "lfp-10k")),
             option,
         )
+        case.call(
+            f"BatteriesCommonSettings defaults {option!r}",
+            "BatteriesCommonSettings",
+            encode(BATTERY),
+            option,
+        )
     return case
 
 
