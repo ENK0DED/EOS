@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "kernel/simulate/simulate_thermal",
  "function": "parity.targets.kernelsimulate:simulate_thermal",
- "description": "The thermal devices of the problems quarter, heated and rough with the heat of plans of the case plans: from slot 0, from a later slot with the state of an earlier run and with a given state, a start at and behind the end of the horizon, problems without thermal devices, and heat outside of the operating table (the message rounds the heat to one decimal). Then start states and heat plans of another shape than the problem: a start state without the entry of a device or with more, heat rows of one value, too short, missing.",
+ "description": "The thermal devices of the problems quarter, heated and rough with the heat of plans of the case plans: from slot 0, from a later slot with the state of an earlier run and with a given state, a start at and behind the end of the horizon, problems without thermal devices, and heat outside of the operating table (the message rounds the heat to one decimal). Then start states and heat plans of another shape than the problem: a start state without the entry of a device or with more, heat rows of one value, too short, missing, and a plan of three dimensions with a start state that fails first.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -66,7 +66,8 @@
   "s35": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNo7+9SuwJPhtT3DkAYfhqz7AY8xBQM="}},
   "s36": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAACYfEAAAAAAAJh8QA=="}},
   "s37": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAgdEAAAAAAACB0QA=="}},
-  "s38": {"$nd": {"dtype": "<f8", "shape": [2, 23], "zlib": "eNrz2drJH7ak32Hfju1yvo79DmtalyfHz5ntUPpeRdNn9gQHFtXO5dwSBQ6nlaoOvFHsdWAAgQOT4PTG4NrX99y2OmiJ2+e6xm9FlQeCM2svb/HPmwvnw0BoseSVvYoTMcxb96BGrHbRKoc7pa+TtZ5sgotr2Vft4nqw0GHW/rdz/5+udMh5rXGo6/xChxu/fmbNdloNN99k5/MeK4aNGPahACT3vYtett3bcpvDOrM5EgF+2x2wqgPS7+UD+b8vX++wKOlsxo43vQ4xKk5L3JhWOphfSn9r+mUBXN9zRpM/EWs2OEQeb76rKNPmYFs70T376hqHQ3H+Pyy/tTkAALIgdw0="}}
+  "s38": {"$nd": {"dtype": "<f8", "shape": [2, 23], "zlib": "eNrz2drJH7ak32Hfju1yvo79DmtalyfHz5ntUPpeRdNn9gQHFtXO5dwSBQ6nlaoOvFHsdWAAgQOT4PTG4NrX99y2OmiJ2+e6xm9FlQeCM2svb/HPmwvnw0BoseSVvYoTMcxb96BGrHbRKoc7pa+TtZ5sgotr2Vft4nqw0GHW/rdz/5+udMh5rXGo6/xChxu/fmbNdloNN99k5/MeK4aNGPahACT3vYtett3bcpvDOrM5EgF+2x2wqgPS7+UD+b8vX++wKOlsxo43vQ4xKk5L3JhWOphfSn9r+mUBXN9zRpM/EWs2OEQeb76rKNPmYFs70T376hqHQ3H+Pyy/tTkAALIgdw0="}},
+  "s39": {"$nd": {"dtype": "<f8", "shape": [2, 24, 1], "zlib": "eNpjYBgFAwkAAYAAAQ=="}}
  },
  "calls": [
   {
@@ -1379,6 +1380,54 @@
    "raises": {
     "type": "IndexError",
     "message": "too many indices for array: array is 0-dimensional, but 1 were indexed"
+   }
+  },
+  {
+   "label": "heated: a heat plan of three dimensions, a start state without entries",
+   "args": {
+    "scenario": "heated",
+    "heat_w": {"$shared": "s39"},
+    "start_slot": 0,
+    "start": {
+     "temperature_c": [],
+     "share": []
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: a heat plan of three dimensions, a start state without shares",
+   "args": {
+    "scenario": "heated",
+    "heat_w": {"$shared": "s39"},
+    "start_slot": 0,
+    "start": {
+     "temperature_c": [
+      {"$shared": "s6"},
+      {"$shared": "s7"}
+     ],
+     "share": []
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: a heat plan of three dimensions without rows",
+   "args": {
+    "scenario": "heated",
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24, 1], "b64": ""}},
+    "start_slot": 0,
+    "start": null
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
    }
   },
   {

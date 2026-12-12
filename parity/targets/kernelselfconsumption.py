@@ -64,7 +64,8 @@ def _labelled_case() -> Case:
         "loads below, on, between and above the values of the axis, PV below and above all "
         "load levels, negative table values (they count as 0), a table without positive "
         "values, load levels that are not positive, and axes that are not valid: one value, "
-        "a value twice (a division by zero), two values, descending values.",
+        "a value twice (a division by zero), two values, descending values. Without levels "
+        "the table is not read, whatever its shape, and the result is 0.0.",
     )
     for label, load, pv in (
         ("no load", 0.0, 500.0),
@@ -109,6 +110,9 @@ def _labelled_case() -> Case:
     case.call("a descending axis: between", 400.0, 500.0, descending, _LEVELS, _VALUES)
     case.call("a descending axis: above", 2000.0, 500.0, descending, _LEVELS, _VALUES)
     case.call("no levels", 300.0, 500.0, _AXIS, np.zeros(0), np.zeros((4, 0)))
+    case.call(
+        "no levels and no table", 1.0, 1.0, np.array([0.0, 1.0]), np.zeros(0), np.zeros((0, 0))
+    )
     return case
 
 

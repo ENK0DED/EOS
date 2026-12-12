@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "kernel/selfconsumption/expected_direct_power_w",
  "function": "akkudoktoreos.optimization.kernel.selfconsumption:expected_direct_power_w",
- "description": "Every branch on tables made by hand: no load or no PV (0, negative, -0.0), a NaN, loads below, on, between and above the values of the axis, PV below and above all load levels, negative table values (they count as 0), a table without positive values, load levels that are not positive, and axes that are not valid: one value, a value twice (a division by zero), two values, descending values.",
+ "description": "Every branch on tables made by hand: no load or no PV (0, negative, -0.0), a NaN, loads below, on, between and above the values of the axis, PV below and above all load levels, negative table values (they count as 0), a table without positive values, load levels that are not positive, and axes that are not valid: one value, a value twice (a division by zero), two values, descending values. Without levels the table is not read, whatever its shape, and the result is 0.0.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -448,6 +448,17 @@
     "axis": {"$shared": "s0"},
     "levels": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "values": {"$nd": {"dtype": "<f8", "shape": [4, 0], "b64": ""}}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "no levels and no table",
+   "args": {
+    "mean_load_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "pv_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "axis": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+    "levels": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}}
    },
    "result": {"$f64": "0000000000000000", "repr": "0.0"}
   }

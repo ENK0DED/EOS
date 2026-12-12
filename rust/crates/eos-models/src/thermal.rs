@@ -1303,6 +1303,9 @@ pub fn clip_heat_plan(unit: &ThermalParams, heat_w: &[f64]) -> Result<Vec<f64>, 
         })
         .collect();
     for heat in &mut result {
+        // `<=`: with `<` a heat of exactly the tolerance would stay here and be set to 0 by
+        // the same test after the fit below (the fit does not raise a heat), so no result
+        // tells the two apart.
         if *heat <= RUN_TOLERANCE_W {
             *heat = 0.0;
         }
@@ -1318,12 +1321,12 @@ pub fn clip_heat_plan(unit: &ThermalParams, heat_w: &[f64]) -> Result<Vec<f64>, 
             )));
         };
         let mut heat = planned;
+        // `>`: with `>=` a heat of 0 would be fitted too. No heat always fits the limit,
+        // the fit returns it as it is, and the test below sets it to 0 again: the same
+        // result, as long as the first column of the electric table can be read.
         if heat > 0.0 {
             heat = fit_electric_limit(unit, slot, heat, previous, f64::INFINITY)?;
             if heat <= RUN_TOLERANCE_W {
-                // Not observable: a heat that fits and is at most the tolerance is the 0 of
-                // the bisection's lower bound already (a positive heat below the tolerance
-                // was set to 0 before, and `fits` holds for every heat up to it).
                 heat = 0.0;
             }
         }

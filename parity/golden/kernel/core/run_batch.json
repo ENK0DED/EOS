@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "kernel/core/run_batch",
  "function": "parity.targets.kernelcore:run_batch",
- "description": "Direct calls on the problems of kernelscenarios, without the electricity of thermal devices: six plans each, no plan, and a batch whose second plan fails by a division by zero (the totals of the first one are written).",
+ "description": "Direct calls on the problems of kernelscenarios, without the electricity of thermal devices: six plans each, no plan, a batch whose second plan fails by a division by zero (the totals of the first one are written), and totals of another width: the six values of a plan are written from the start of its row on, whatever the width (of seven columns the last one is kept, with three columns a plan overwrites the second half of the plan before; the rows to spare keep the values inside the array).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -30,7 +30,13 @@
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAABAr0DhehSuR3vBQJqZmZmZmbFAAAAAAAAG2EAAAAAAQOvgQA=="}},
   "s1": {"$nd": {"dtype": "<f8", "shape": [6, 6], "zlib": "eNpjYBgF+AAAASAAAQ=="}},
-  "s2": {"$nd": {"dtype": "<f8", "shape": [3, 1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+  "s2": {"$nd": {"dtype": "<f8", "shape": [3, 1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [2, 3, 48], "zlib": "eNqdVStsAkEQPY2uphZfTUZSi0dXV+PR1WDrq8HWkUBCUkEOtaRp+ZQ0Z1rdHMtwmdl9t3Mdczl2mM/b995lmYzJuIyc/FtBmSmqPPl/DhfUieeF9WT+ITnPwzk+SfZ1dHeON/NeMr/aw88xM+IS7q/33g5vXnrbI6w3bY+++tNveN5aPz92W2u694UueXvS8/vjDaizIp5D94vjkOaBNdD+PMdyUcbpss97kMfn6P48Prvr87/3Zg0rT33ePOBpvV5mhN41vyRejuI4FZDPrCN+cp7UV2q/HN5bXK8al5BffJ7CGfEC9bXyN7W/DZ8C4h2f21E9b6x9q3ux8pT9JJXB/pPCHfmProN877b8uf1x9Svd77czeHr92TfWLZqDfSTlw9qP0TnPV++rjuI6cNCXpS7mFNdVDn1S80rq/tDw+431V6/vpn5ckA03PNcfQbV9cQ=="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [2, 3, 48], "zlib": "eNrFVckNwDAIY7Puv4VHyAhVH3xQK8BglQ+KwAmHIWaPnMtetYufEXQVx/p92bP3WY0hThXXdrxRtvPFUl74ub5dPnbrCTEf1bjufFZ5l/V9uhcy3sb7XVgeqvyxxMND4th3qnlU+cTu46md5eH2Htnuh+o/gmg/gZ6PG+ezNrc="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [2, 3, 48], "zlib": "eNrNVEEOACAI8mf9/zc9oWuHnAi45aXVFoKiEXfsFc97dmZR4VT4aH4XXsa/wuny7NbzF/2qbtYHVf6u71j8aX2u+XLzdfnRVR/3vLl9iL6r/kbnV8Vxza3Kj+27Wv+p/cXyRevE7q+pPnTzqrrxfwdsjNr4"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [2, 3, 48], "zlib": "eNq9lcENwDAIA7NZ9t+CETxC1WeRLHyJVD6obaCWMc5ab9Ren9zDvdf+Zve917tnXeIog8fVuej9et8UZ0Ecrn8NPE//n/BSfumcpyw4H6rHFBfVx4Svn6M8pTpxuE515PSuS96prk6D8kj9Ztozhb6Q+kO6fxRfOs8Kz6f7cRqOh5SfqT7dI+1/cKf+J+gX1B8F72uFflbDfUf5Ft6PBys4pHI="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [2, 2, 48], "zlib": "eNqtVLENwDAIy2f+/wNGjxlzQpdWapFcTFoWpAQHYyBj3G1ivNrC01/xcXomPOG928WtlFfxr+5VXdmmyEeBq+p1+bjnbj0u3u3TX/E0dXVxu3rlPlf4wF49sTmHUfCr+E54uql9VufdvmW9u/2nuR/8uEfuHBP/zn/3P1BzsFDtxQER3VzI"}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [2, 2, 2], "b64": "DgAAAAAAAAANAAAAAAAAAAcAAAAAAAAAHwAAAAAAAAAVAAAAAAAAACMAAAAAAAAAFwAAAAAAAAApAAAAAAAAAA=="}}
  },
  "calls": [
   {
@@ -121,6 +127,42 @@
    },
    "after": {
     "totals": {"$nd": {"dtype": "<f8", "shape": [3, 6], "b64": "Cwlv1xK9yz9c/PRTrQPIP3hl0Bssy50/RRdddNFFe0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "many: totals of seven columns",
+   "args": {
+    "scenario": "many",
+    "soc_start": {"$shared": "s0"},
+    "plans_grid_charge": {"$shared": "s3"},
+    "plans_discharge_limit": {"$shared": "s4"},
+    "plans_pv_charge": {"$shared": "s5"},
+    "plans_export": {"$shared": "s6"},
+    "plans_vehicle_charge": {"$shared": "s7"},
+    "plans_starts": {"$shared": "s8"},
+    "totals": {"$nd": {"dtype": "<f8", "shape": [2, 7], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvw=="}}
+   },
+   "result": null,
+   "after": {
+    "totals": {"$nd": {"dtype": "<f8", "shape": [2, 7], "b64": "o8VkjLfDN0DkOlpnskwSQOo2jvKKMDNAh4t++DLh8EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8L9eE8zAFFo6QAUR1/Z81RJAHU8Wg7WkNUCA9UGZwGfzQADcpdtQs3xAAAAAAAAAAAAAAAAAAADwvw=="}}
+   }
+  },
+  {
+   "label": "many: totals of three columns and four rows",
+   "args": {
+    "scenario": "many",
+    "soc_start": {"$shared": "s0"},
+    "plans_grid_charge": {"$shared": "s3"},
+    "plans_discharge_limit": {"$shared": "s4"},
+    "plans_pv_charge": {"$shared": "s5"},
+    "plans_export": {"$shared": "s6"},
+    "plans_vehicle_charge": {"$shared": "s7"},
+    "plans_starts": {"$shared": "s8"},
+    "totals": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}}
+   },
+   "result": null,
+   "after": {
+    "totals": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "o8VkjLfDN0DkOlpnskwSQOo2jvKKMDNAXhPMwBRaOkAFEdf2fNUSQB1PFoO1pDVAgPVBmcBn80AA3KXbULN8QAAAAAAAAAAAAAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}}
    }
   }
  ]

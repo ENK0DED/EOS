@@ -6,6 +6,7 @@ use common::{
     bools, compare_outcome, each, shaped, thermal_args, thermal_data, thermal_data_value,
     thermal_params, thermal_value,
 };
+use eos_models::Error as ModelError;
 use eos_models::thermal::{self, ThermalParams};
 use eos_numeric::{NdArray, View2};
 use eos_parity::{Call, Case, Error, Report, Value};
@@ -90,6 +91,81 @@ fn views() -> Result<(), Error> {
         report.add(call.compare_result(actual));
         Ok(())
     })
+}
+
+#[test]
+fn heat_range_w() -> Result<(), Error> {
+    replay("models/thermal/heat_range_w", |call, report| {
+        let unit = thermal_params(call.arg("unit")?)?;
+        let actual = unit
+            .heat_range_w(index(call, "slot")?)
+            .map(|range| match range {
+                Some((first, last)) => Value::list([first, last]),
+                None => Value::Null,
+            });
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })
+}
+
+#[test]
+fn unsupported_heat() -> Result<(), Error> {
+    replay("models/thermal/unsupported_heat", |call, report| {
+        let unit = thermal_params(call.arg("unit")?)?;
+        let actual = unit
+            .unsupported_heat(&floats(call, "heat_w")?)
+            .map(|flags| bools(&[flags.len()], &flags));
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })
+}
+
+/// The compiled functions read the first operating point of a slot in every call. A table
+/// without a column has none: the reference reads what lies behind the array. (The
+/// functions of the reference that are not compiled raise an `IndexError` there, or do
+/// not read the table: the recorded calls "no operating column".)
+#[test]
+fn an_operating_table_without_a_column_is_undefined_in_compiled_code() -> Result<(), Error> {
+    let case = Case::load("models/thermal/unsupported_heat")?;
+    let call = case
+        .calls
+        .iter()
+        .find(|call| call.label == "no operating column: two values")
+        .expect("the recorded device without an operating column");
+    let unit = thermal_params(call.arg("unit")?)?;
+    let outside = |result: Result<(), ModelError>, access: &str| match result {
+        Err(ModelError::Undefined(text)) => assert!(
+            text.contains(access) && text.contains("outside the memory of the array"),
+            "{text:?} does not name {access:?}"
+        ),
+        other => panic!("expected Undefined for {access:?}, got {other:?}"),
+    };
+    let data = unit.arrays();
+    outside(
+        thermal::thermal_electric_wh(&data, 0, 0.0, 0.0).map(drop),
+        "reads data[D_OP_ELECTRIC][0, 0] of shape (2, 0)",
+    );
+    outside(
+        thermal::fit_electric_limit(&unit, 1, 0.0, 0.0, f64::INFINITY).map(drop),
+        "reads data[D_OP_ELECTRIC][1, 0] of shape (2, 0)",
+    );
+    let mut temperatures = NdArray::filled(&[3, unit.states()], 0.0);
+    let (mut electric, mut share) = ([0.0; 2], [0.0; 2]);
+    outside(
+        thermal::run_thermal(
+            &data,
+            0,
+            unit.initial_temperature_c(),
+            0.0,
+            &[0.0, 0.0],
+            &mut temperatures,
+            &mut electric,
+            &mut share,
+        )
+        .map(drop),
+        "reads data[D_OP_ELECTRIC][0, 0] of shape (2, 0)",
+    );
+    Ok(())
 }
 
 #[test]

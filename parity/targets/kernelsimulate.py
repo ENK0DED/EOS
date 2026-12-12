@@ -637,7 +637,8 @@ def _thermal_cases(rng: np.random.Generator) -> list[Case]:
         "problems without thermal devices, and heat outside of the operating table (the "
         "message rounds the heat to one decimal). Then start states and heat plans of "
         "another shape than the problem: a start state without the entry of a device or "
-        "with more, heat rows of one value, too short, missing.",
+        "with more, heat rows of one value, too short, missing, and a plan of three "
+        "dimensions with a start state that fails first.",
     )
     for name in ("quarter", "heated", "rough"):
         for position in (0, 5, PLANS - 1):
@@ -753,6 +754,25 @@ def _thermal_cases(rng: np.random.Generator) -> list[Case]:
     run.call("heated: one heat row for two devices", "heated", base[:1].copy())
     run.call("heated: no heat row", "heated", np.zeros((0, 24)))
     run.call("heated: a heat plan without dimensions", "heated", np.array(0.0))
+    # A plan of three dimensions fails when the compiled function is called with its row
+    # (not recorded: the text of numba names files of its installation). Before that call
+    # Python reads the start state of the device, so a state without it fails first.
+    cube = np.zeros((2, 24, 1))
+    run.call(
+        "heated: a heat plan of three dimensions, a start state without entries",
+        "heated",
+        cube,
+        0,
+        ThermalStart((), ()),
+    )
+    run.call(
+        "heated: a heat plan of three dimensions, a start state without shares",
+        "heated",
+        cube,
+        0,
+        ThermalStart(two, ()),
+    )
+    run.call("heated: a heat plan of three dimensions without rows", "heated", cube[:0].copy())
     run.call(
         "heated: a start behind the horizon without heat rows",
         "heated",

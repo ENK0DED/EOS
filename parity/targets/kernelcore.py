@@ -613,11 +613,16 @@ def _run_batch_case() -> Case:
         "kernel/core/run_batch",
         run_batch,
         "Direct calls on the problems of kernelscenarios, without the electricity of thermal "
-        "devices: six plans each, no plan, and a batch whose second plan fails by a division "
-        "by zero (the totals of the first one are written).",
+        "devices: six plans each, no plan, a batch whose second plan fails by a division by "
+        "zero (the totals of the first one are written), and totals of another width: the six "
+        "values of a plan are written from the start of its row on, whatever the width (of "
+        "seven columns the last one is kept, with three columns a plan overwrites the second "
+        "half of the plan before; the rows to spare keep the values inside the array).",
     )
 
-    def call(label: str, name: str, plans: list[ks.Plan]) -> None:
+    def call(
+        label: str, name: str, plans: list[ks.Plan], totals: Optional[np.ndarray] = None
+    ) -> None:
         problem = ks.scenario(name)
         arrays = [_plan_arrays(problem, plan) for plan in plans]
         storages = len(problem.batteries)
@@ -635,7 +640,7 @@ def _run_batch_case() -> Case:
             starts[position] = plan_arrays[5]
         case.call(
             f"{name}: {label}", name, initial_state(problem), *stacked, starts,
-            np.zeros((len(plans), core.N_TOTALS)),
+            np.zeros((len(plans), core.N_TOTALS)) if totals is None else totals,
         )  # fmt: skip
 
     for name in ("many", "rough", "pvonly"):
@@ -646,6 +651,10 @@ def _run_batch_case() -> Case:
     held = ks.Plan.idle(stalled)
     held.battery_discharge_limit[:] = 0.0
     call("the second plan fails", "stalled", [held, ks.Plan.idle(stalled), held])
+    many = ks.scenario("many")
+    two = ks.random_plans(many, SEED + 20, 2, rough_from=4)
+    call("totals of seven columns", "many", two, np.full((2, 7), -1.0))
+    call("totals of three columns and four rows", "many", two, np.full((4, 3), -1.0))
     return case
 
 

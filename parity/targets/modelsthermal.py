@@ -62,6 +62,68 @@ def views(unit: thm.ThermalParams) -> dict[str, Any]:
     }
 
 
+def heat_range_w(unit: thm.ThermalParams, slot: int) -> Optional[tuple[float, float]]:
+    """Call ``ThermalParams.heat_range_w``."""
+    return unit.heat_range_w(slot)
+
+
+def unsupported_heat(unit: thm.ThermalParams, heat_w: np.ndarray) -> np.ndarray:
+    """Call ``ThermalParams.unsupported_heat``."""
+    return unit.unsupported_heat(heat_w)
+
+
+def _plain(seed: int, slots: int, points: int, **changes: Any) -> thm.ThermalParams:
+    """Return a rough device whose slots all run and have every operating point.
+
+    Args:
+        seed: Seed of all numbers.
+        slots: Number of slots of the horizon.
+        points: Width of the operating table.
+        **changes: Constructor arguments that replace those of the rough device.
+    """
+    arguments = ts.rough_thermal_arguments(seed, slots, 2, points=points, defrost=False)
+    arguments["blocked"] = np.zeros(slots, dtype=bool)
+    arguments["operating_count"] = np.full(slots, points)
+    arguments.update(changes)
+    return thm.ThermalParams(**arguments)
+
+
+# Heat plans of no, one, two and three values: a device of two slots takes two.
+_PLANS = (
+    ("no value", np.zeros(0)),
+    ("one value", np.array([500.0])),
+    ("two values", np.array([500.0, NAN])),
+    ("three values", np.array([500.0, 1e9, 0.0])),
+)
+
+
+def _length_cases() -> list[Case]:
+    units = {
+        "two slots": _plain(SEED + 80, 2, 3),
+        "one slot": _plain(SEED + 81, 1, 3),
+        "no operating column": _plain(SEED + 82, 2, 0),
+    }
+    ranges = Case(
+        "models/thermal/heat_range_w",
+        heat_range_w,
+        "Slots in and behind the horizon (an IndexError of numpy) on devices of two slots, of "
+        "one slot and without an operating column (every slot is barred).",
+    )
+    unsupported = Case(
+        "models/thermal/unsupported_heat",
+        unsupported_heat,
+        "Heat plans of another length than the horizon: numpy repeats one value for every "
+        "slot and the one slot of a device for every value, and raises a ValueError for other "
+        "lengths. Without an operating column the table cannot be read: an IndexError.",
+    )
+    for name, unit in units.items():
+        for slot in (0, 1, 2, 5):
+            ranges.call(f"{name}: slot {slot}", unit, slot)
+        for label, plan in _PLANS:
+            unsupported.call(f"{name}: {label}", unit, plan)
+    return [ranges, unsupported]
+
+
 def defrost_at(
     unit: thm.ThermalParams, slot: int, heat_w: float
 ) -> Optional[tuple[float, float, float]]:
@@ -341,8 +403,10 @@ def _defrost_cases(rng: np.random.Generator) -> list[Case]:
         "models/thermal/defrost_at",
         defrost_at,
         "Expected defrosts: a device without rates, slots without points and barred slots, "
-        "no heat, time sharing below the first point, interpolation above it, and a negative "
-        "rate that makes math.exp overflow.",
+        "no heat, time sharing below the first point, interpolation above it, a negative "
+        "rate that makes math.exp overflow, slots behind the horizon (an IndexError of numpy, "
+        "None without rates) and a first operating point whose heat is NaN (np.interp then "
+        "gives the value of the last point).",
     )
     case.call("no rates", units["direct"], 0, 2000.0)
     grids: dict[str, tuple[list[int], list[float]]] = {}
@@ -388,6 +452,22 @@ def _defrost_cases(rng: np.random.Generator) -> list[Case]:
     case.call("negative rate: exp just overflows", overflow, 1, float(top[1]))
     case.call("negative rate: short slot", overflow, 2, float(overflow.operating_heat_w[2, 0]))
     case.call("rate that is NaN", overflow, 2, float(top[2]))
+    case.call("a slot behind the horizon", overflow, 3, 1.0)
+    case.call("a slot far behind the horizon, no heat", overflow, 7, 0.0)
+    case.call("a slot behind the horizon, no rates", units["direct"], units["direct"].slots, 1.0)
+    points = np.array([[NAN, 1.0]])
+    ones = np.ones((1, 2))
+    first_nan = _plain(
+        SEED + 83,
+        1,
+        2,
+        operating_heat_w=points,
+        operating_electric_w=ones,
+        defrost_rate_per_hour=ones,
+        defrost_electric_w=ones,
+    )
+    for heat in (0.5, 1.0, 2.0):
+        case.call(f"a first point that is NaN: heat {heat}", first_nan, 0, heat)
 
     each = Case(
         "models/thermal/defrost_at_each",
@@ -783,7 +863,11 @@ def _limit_cases(rng: np.random.Generator) -> list[Case]:
     clip = Case(
         "models/thermal/clip_heat_plan",
         thm.clip_heat_plan,
-        "Two heat plans cut back to a device with a tight limit.",
+        "Two heat plans cut back to a device with a tight limit. Then plans of another "
+        "length than the horizon: numpy repeats one value for every slot, raises a ValueError "
+        "for other lengths, and on a device of one slot only the first value is fitted (no "
+        "value: an IndexError). Without an operating column the limit of every slot is 0 and "
+        "the table is not read.",
     )
     clip_each = Case(
         "models/thermal/clip_heat_plan_each",
@@ -844,6 +928,13 @@ def _limit_cases(rng: np.random.Generator) -> list[Case]:
         if name == "tight":
             clip.call("a plan a planner could choose", unit, plans[0])
             clip.call("from below 0 to above the table, a NaN and an inf", unit, with_nan)
+    for name, unit in (
+        ("two slots", _plain(SEED + 80, 2, 3)),
+        ("one slot", _plain(SEED + 81, 1, 3)),
+        ("no operating column", _plain(SEED + 82, 2, 0)),
+    ):
+        for label, plan in _PLANS:
+            clip.call(f"{name}: {label}", unit, plan)
     return [fit, fit_each, clip, clip_each]
 
 
@@ -853,6 +944,7 @@ def record() -> list[Case]:
     return [
         _params_case(),
         *_method_cases(rng),
+        *_length_cases(),
         *_defrost_cases(rng),
         *_electric_cases(rng),
         *_run_cases(rng),
