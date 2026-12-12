@@ -12,7 +12,6 @@ use eos_models::inverter::InverterParams;
 use eos_models::storage::StorageParams;
 use eos_models::thermal::{ThermalArrays, ThermalParams, ThermalParamsArgs};
 use eos_numeric::NdArray;
-use eos_numeric::py::ZeroDivisionError;
 use eos_parity::{Array, Call, Error, Mismatch, Value};
 
 /// Returns a recorded number that Python uses as a float: a float or an int.
@@ -155,13 +154,15 @@ pub fn compare_outcome<V: Into<Value>>(
     }
 }
 
-/// Compares the outcome of a function of compiled code, which can only fail with a
-/// division by zero.
-pub fn compare_division<V: Into<Value>>(
-    call: &Call,
-    actual: Result<V, ZeroDivisionError>,
-) -> Result<(), Mismatch> {
-    compare_outcome(call, actual.map_err(ModelError::from))
+/// Returns the results of a function that must not fail for the inputs of an `*_each` case.
+///
+/// # Panics
+///
+/// If one call fails: the inputs of these cases are valid.
+pub fn each<T>(results: impl Iterator<Item = Result<T, ModelError>>) -> Vec<T> {
+    results
+        .map(|result| result.expect("the inputs of the *_each cases are valid"))
+        .collect()
 }
 
 /// Returns the two floats of a returned pair as a recorded tuple.
@@ -245,67 +246,58 @@ pub fn thermal_params(value: &Value) -> Result<ThermalParams, Error> {
 
 /// Returns a device as the recorded dataclass: its fields after the validation.
 pub fn thermal_value(unit: &ThermalParams) -> Value {
-    let optional = |array: &Option<NdArray<f64>>| array.as_ref().map_or(Value::Null, Value::from);
+    let optional = |array: Option<&NdArray<f64>>| array.map_or(Value::Null, Value::from);
     Value::map([
         (
             "initial_temperature_c",
-            Value::from(unit.initial_temperature_c.as_slice()),
+            Value::from(unit.initial_temperature_c()),
         ),
-        ("dynamics_a", Value::from(&unit.dynamics_a)),
-        ("dynamics_b", Value::from(&unit.dynamics_b)),
-        ("dynamics_e", Value::from(&unit.dynamics_e)),
-        ("outdoor_c", Value::from(unit.outdoor_c.as_slice())),
-        ("slot_hours", Value::from(unit.slot_hours.as_slice())),
-        ("comfort_min_c", Value::from(unit.comfort_min_c.as_slice())),
-        ("comfort_max_c", Value::from(unit.comfort_max_c.as_slice())),
-        ("operating_heat_w", Value::from(&unit.operating_heat_w)),
+        ("dynamics_a", Value::from(unit.dynamics_a())),
+        ("dynamics_b", Value::from(unit.dynamics_b())),
+        ("dynamics_e", Value::from(unit.dynamics_e())),
+        ("outdoor_c", Value::from(unit.outdoor_c())),
+        ("slot_hours", Value::from(unit.slot_hours())),
+        ("comfort_min_c", Value::from(unit.comfort_min_c())),
+        ("comfort_max_c", Value::from(unit.comfort_max_c())),
+        ("operating_heat_w", Value::from(unit.operating_heat_w())),
         (
             "operating_electric_w",
-            Value::from(&unit.operating_electric_w),
+            Value::from(unit.operating_electric_w()),
         ),
-        (
-            "operating_count",
-            Value::from(unit.operating_count.as_slice()),
-        ),
-        (
-            "capacity_wh_per_k",
-            Value::from(unit.capacity_wh_per_k.as_slice()),
-        ),
+        ("operating_count", Value::from(unit.operating_count())),
+        ("capacity_wh_per_k", Value::from(unit.capacity_wh_per_k())),
         (
             "reference_temperature_c",
-            Value::from(unit.reference_temperature_c.as_slice()),
+            Value::from(unit.reference_temperature_c()),
         ),
-        (
-            "protection_min_c",
-            Value::from(unit.protection_min_c.as_slice()),
-        ),
+        ("protection_min_c", Value::from(unit.protection_min_c())),
         (
             "blocked",
-            Value::from(Array::from_bool(&[unit.blocked.len()], &unit.blocked)),
+            Value::from(Array::from_bool(&[unit.blocked().len()], unit.blocked())),
         ),
-        ("fixed_power_w", Value::from(unit.fixed_power_w.as_slice())),
-        ("initial_running", Value::from(unit.initial_running)),
+        ("fixed_power_w", Value::from(unit.fixed_power_w())),
+        ("initial_running", Value::from(unit.initial_running())),
         (
             "running_auxiliary_power_w",
-            Value::from(unit.running_auxiliary_power_w),
+            Value::from(unit.running_auxiliary_power_w()),
         ),
-        ("startup_energy_wh", Value::from(unit.startup_energy_wh)),
-        ("startup_warmup_s", Value::from(unit.startup_warmup_s)),
+        ("startup_energy_wh", Value::from(unit.startup_energy_wh())),
+        ("startup_warmup_s", Value::from(unit.startup_warmup_s())),
         (
             "max_electric_power_w",
-            Value::from(unit.max_electric_power_w),
+            Value::from(unit.max_electric_power_w()),
         ),
-        ("reference_heat_w", Value::from(unit.reference_heat_w)),
-        ("under_weight", Value::from(&unit.under_weight)),
-        ("name", Value::from(unit.name.as_str())),
+        ("reference_heat_w", Value::from(unit.reference_heat_w())),
+        ("under_weight", Value::from(unit.under_weight())),
+        ("name", Value::from(unit.name())),
         (
             "defrost_rate_per_hour",
-            optional(&unit.defrost_rate_per_hour),
+            optional(unit.defrost_rate_per_hour()),
         ),
-        ("defrost_electric_w", optional(&unit.defrost_electric_w)),
+        ("defrost_electric_w", optional(unit.defrost_electric_w())),
         (
             "defrost_flags",
-            Value::list(unit.defrost_flags.iter().map(String::as_str)),
+            Value::list(unit.defrost_flags().iter().map(String::as_str)),
         ),
         // The cache of `arrays()`, empty in a device that was just built.
         ("_arrays", Value::Null),

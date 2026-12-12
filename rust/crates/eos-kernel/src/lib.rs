@@ -13,8 +13,10 @@
 //!
 //! The failures of the reference are [`eos_models::Error`]: its `Display` is the message of
 //! the Python exception. The functions of `core` and `selfconsumption` are compiled code in
-//! the reference and can only fail with a division by zero
-//! ([`eos_numeric::py::ZeroDivisionError`]).
+//! the reference: they raise only for a division by zero, and they index their arrays
+//! without a check. An index outside its array reads or writes at the offset
+//! [`eos_numeric::unchecked`] describes; where that is outside the memory of the array the
+//! result is [`eos_models::Error::Undefined`].
 
 pub mod core;
 pub mod problem;
@@ -23,6 +25,6 @@ pub mod simulate;
 
 pub use problem::{GridConnection, Plan, PlanningProblem, PlanningProblemArgs};
 pub use simulate::{
-    BatchResult, SimulationResult, ThermalResult, ThermalStart, initial_state, simulate,
-    simulate_batch,
+    BatchResult, SimulationResult, ThermalResult, ThermalResultArgs, ThermalResultError,
+    ThermalStart, initial_state, simulate, simulate_batch,
 };

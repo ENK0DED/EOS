@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{compare_division, compare_outcome, pair, points, storage_params, storages};
+use common::{compare_outcome, pair, points, storage_params, storages};
 use eos_models::Error as ModelError;
 use eos_models::storage::{self, StorageParams};
 use eos_numeric::NdArray;
@@ -153,6 +153,7 @@ fn table_entry_each() -> Result<(), Error> {
                     call.arg("table")?.as_usize()?,
                     index,
                 )
+                .expect("the inputs of the *_each cases are valid")
                 .pipe(Ok)
             })
             .collect::<Result<_, Error>>()?;
@@ -188,7 +189,7 @@ fn discharge_slot_cap_wh() -> Result<(), Error> {
             float(call, "slot_duration_h")?,
             float(call, "scale")?,
         );
-        report.add(call.compare_result(actual));
+        report.add(compare_outcome(call, actual));
     }
     for call in &Case::load("models/storage/discharge_slot_cap_wh_each")?.calls {
         let fields = array(call, "fields")?;
@@ -205,7 +206,8 @@ fn discharge_slot_cap_wh() -> Result<(), Error> {
                     call.arg("storage")?.as_usize()?,
                     float(call, "slot_duration_h")?,
                     float(call, "scale")?,
-                ))
+                )
+                .expect("the inputs of the *_each cases are valid"))
             })
             .collect::<Result<_, Error>>()?;
         report.add(call.compare_result(vector(&actual)));
@@ -225,7 +227,7 @@ fn discharging_efficiency_at() -> Result<(), Error> {
             float(call, "slot_raw_wh")?,
             float(call, "scale")?,
         );
-        report.add(compare_division(call, actual));
+        report.add(compare_outcome(call, actual));
     }
     for call in &Case::load("models/storage/discharging_efficiency_at_each")?.calls {
         let fields = array(call, "fields")?;
@@ -238,7 +240,7 @@ fn discharging_efficiency_at() -> Result<(), Error> {
             .into_iter()
             .map(|raw| storage::discharging_efficiency_at(&fields, &tables, storage, raw, scale))
             .collect();
-        report.add(compare_division(call, actual.map(|values| vector(&values))));
+        report.add(compare_outcome(call, actual.map(|values| vector(&values))));
     }
     report.finish();
     Ok(())
@@ -254,7 +256,7 @@ fn rated_discharge_energy_dc_wh() -> Result<(), Error> {
             call.arg("storage")?.as_usize()?,
             float(call, "scale")?,
         );
-        report.add(compare_division(call, actual));
+        report.add(compare_outcome(call, actual));
     }
     report.finish();
     Ok(())
@@ -274,7 +276,7 @@ fn remaining_discharge_energy_dc_wh() -> Result<(), Error> {
             float(call, "scale")?,
             float(call, "floor_wh")?,
         );
-        report.add(compare_division(call, actual));
+        report.add(compare_outcome(call, actual));
     }
     for call in &Case::load("models/storage/remaining_discharge_energy_dc_wh_each")?.calls {
         let fields = array(call, "fields")?;
@@ -325,7 +327,7 @@ fn discharge() -> Result<(), Error> {
             float(call, "limit_factor")?,
             float(call, "floor_wh")?,
         );
-        report.add(compare_division(call, actual.map(pair)));
+        report.add(compare_outcome(call, actual.map(pair)));
         report.add(call.compare_after("soc", vector(&soc)));
         report.add(call.compare_after("discharged_raw", vector(&discharged_raw)));
         report.add(call.compare_after("discharged_dc", vector(&discharged_dc)));
@@ -403,7 +405,7 @@ fn charge() -> Result<(), Error> {
             float(call, "slot_duration_h")?,
             float(call, "scale")?,
         );
-        report.add(compare_division(call, actual.map(pair)));
+        report.add(compare_outcome(call, actual.map(pair)));
         report.add(call.compare_after("soc", vector(&soc)));
         report.add(call.compare_after("charged_raw", vector(&charged_raw)));
         report.add(call.compare_after("charged_stored", vector(&charged_stored)));

@@ -365,23 +365,20 @@ pub fn thermal_start_value(start: &ThermalStart) -> Value {
 /// Returns the thermal trajectories as the recorded dataclass.
 pub fn thermal_result_value(result: &ThermalResult) -> Value {
     Value::map([
-        ("start_slot", int(result.start_slot)),
+        ("start_slot", int(result.start_slot())),
         (
             "temperature_c",
-            Value::list(result.temperature_c.iter().map(Value::from)),
+            Value::list(result.temperature_c().iter().map(Value::from)),
         ),
-        ("heat_w", Value::from(&result.heat_w)),
-        ("electric_wh", Value::from(&result.electric_wh)),
-        ("share", Value::from(&result.share)),
-        ("under_kh", Value::from(result.under_kh.as_slice())),
-        ("over_kh", Value::from(result.over_kh.as_slice())),
-        (
-            "protection_kh",
-            Value::from(result.protection_kh.as_slice()),
-        ),
+        ("heat_w", Value::from(result.heat_w())),
+        ("electric_wh", Value::from(result.electric_wh())),
+        ("share", Value::from(result.share())),
+        ("under_kh", Value::from(result.under_kh())),
+        ("over_kh", Value::from(result.over_kh())),
+        ("protection_kh", Value::from(result.protection_kh())),
         (
             "initial_share",
-            Value::list(result.initial_share.iter().copied()),
+            Value::list(result.initial_share().iter().copied()),
         ),
     ])
 }

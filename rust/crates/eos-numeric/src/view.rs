@@ -3,16 +3,23 @@
 use std::ops::Index;
 
 use crate::NdArray;
+use crate::unchecked::{self, Position, Unchecked};
 
 /// A two-dimensional array that borrows its elements: a whole [`NdArray`] of two
 /// dimensions or `a[i]` of one of three dimensions.
 ///
 /// In numpy `a[i]` is a view, and the compiled functions of the reference take either
 /// kind for the same parameter (the plan of one simulation, or one plan of a batch).
-/// Elements are read with `view[[row, column]]`.
+/// Elements are read with `view[[row, column]]`, which checks the position. Ported
+/// compiled code reads through [`View2::unchecked`] instead: without a check, and for a
+/// view of [`View2::plane`] or [`View2::plane_unchecked`] within the memory of the whole
+/// array, as numba does.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct View2<'a, T> {
-    data: &'a [T],
+    /// The elements of the array the view belongs to.
+    memory: &'a [T],
+    /// The element of `memory` the view starts at; it can be outside.
+    start: u64,
     rows: usize,
     columns: usize,
 }
@@ -31,7 +38,8 @@ impl<'a, T> View2<'a, T> {
             data.len()
         );
         Self {
-            data,
+            memory: data,
+            start: 0,
             rows,
             columns,
         }
@@ -64,12 +72,12 @@ impl<'a, T> View2<'a, T> {
                     "index {index} is outside shape {:?}",
                     array.shape()
                 );
-                let size = rows * columns;
-                Self::new(
-                    &array.as_slice()[index * size..(index + 1) * size],
+                Self {
+                    memory: array.as_slice(),
+                    start: (index * rows * columns) as u64,
                     rows,
                     columns,
-                )
+                }
             }
             ref shape => panic!("expected three dimensions, found shape {shape:?}"),
         }
@@ -87,15 +95,62 @@ impl<'a, T> View2<'a, T> {
         self.columns
     }
 
+    /// Returns where the view lies in its memory, `None` if not all of it is inside.
+    fn range(&self) -> Option<std::ops::Range<usize>> {
+        let start = usize::try_from(self.start).ok()?;
+        let end = start.checked_add(self.rows.checked_mul(self.columns)?)?;
+        (end <= self.memory.len()).then_some(start..end)
+    }
+
     /// Returns the elements of a row.
     ///
     /// # Panics
     ///
-    /// If `row` is outside the view.
+    /// If `row` is outside the view, or the view outside its array (possible only for a
+    /// view of [`View2::plane_unchecked`]).
     #[must_use]
     pub fn row(&self, row: usize) -> &'a [T] {
         assert!(row < self.rows, "row {row} is outside {} rows", self.rows);
-        &self.data[row * self.columns..(row + 1) * self.columns]
+        let range = self.range().expect("the view is outside its array");
+        &self.memory[range][row * self.columns..(row + 1) * self.columns]
+    }
+}
+
+impl<'a, T: Copy> View2<'a, T> {
+    /// Returns `array[index]` of an array of three dimensions as compiled code takes it:
+    /// for any index, also one outside the first dimension. Such a view starts outside its
+    /// plane (a negative index counts from the end, once) and has a meaning only for
+    /// [`View2::unchecked`].
+    ///
+    /// # Errors
+    ///
+    /// If the array does not have three dimensions.
+    pub fn plane_unchecked(
+        name: &'static str,
+        array: &'a NdArray<T>,
+        index: impl Position,
+    ) -> Result<Self, unchecked::Error> {
+        Ok(Unchecked::<T, 3>::of(name, array)?.sub(index).into())
+    }
+
+    /// Returns the view as compiled code reads it: any position, without a check, within
+    /// the memory of the array the view belongs to. `name` is the name of the array in
+    /// messages.
+    #[must_use]
+    pub fn unchecked(&self, name: &'static str) -> Unchecked<'a, T, 2> {
+        Unchecked::at(name, self.memory, self.start, [self.rows, self.columns])
+    }
+}
+
+impl<'a, T: Copy> From<Unchecked<'a, T, 2>> for View2<'a, T> {
+    fn from(view: Unchecked<'a, T, 2>) -> Self {
+        let (memory, start, [rows, columns]) = view.parts();
+        Self {
+            memory,
+            start,
+            rows,
+            columns,
+        }
     }
 }
 
@@ -109,7 +164,8 @@ impl<T> Index<[usize; 2]> for View2<'_, T> {
             self.rows,
             self.columns
         );
-        &self.data[row * self.columns + column]
+        let range = self.range().expect("the view is outside its array");
+        &self.memory[range][row * self.columns + column]
     }
 }
 
@@ -148,5 +204,29 @@ mod tests {
     fn a_position_outside_panics() {
         let array = NdArray::filled(&[2, 3], 0);
         let _ = View2::of(&array)[[0, 3]];
+    }
+
+    #[test]
+    fn compiled_code_reads_a_plane_within_the_whole_array() {
+        let array = NdArray::from_vec(&[2, 2, 3], (0..12).collect()).unwrap();
+        let plane = View2::plane(&array, 0).unchecked("plans");
+        // Row 2 of the first plan is row 0 of the second.
+        assert_eq!(plane.get([2_usize, 1]), Ok(7));
+        assert!(plane.get([4_usize, 0]).is_err());
+        let beyond = View2::plane_unchecked("plans", &array, 2_usize).unwrap();
+        assert_eq!((beyond.rows(), beyond.columns()), (2, 3));
+        assert!(beyond.unchecked("plans").get([0_usize, 0]).is_err());
+        let last = View2::plane_unchecked("plans", &array, -1_i64).unwrap();
+        assert_eq!(last.row(0), &[6, 7, 8]);
+        let flat = NdArray::from_vec(&[2, 3], (0..6).collect()).unwrap();
+        assert!(View2::plane_unchecked("plans", &flat, 0_usize).is_err());
+    }
+
+    #[test]
+    #[should_panic(expected = "the view is outside its array")]
+    fn a_checked_read_of_a_plane_outside_panics() {
+        let array = NdArray::from_vec(&[2, 2, 3], (0..12).collect()).unwrap();
+        let beyond = View2::plane_unchecked("plans", &array, 2_usize).unwrap();
+        let _ = beyond[[0, 0]];
     }
 }

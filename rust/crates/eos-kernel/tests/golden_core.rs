@@ -6,7 +6,7 @@ use eos_kernel::core::{self, BatchPlanArrays, KernelInputs, PlanArrays};
 use eos_kernel::simulate::kernel_arguments;
 use eos_numeric::{NdArray, View2};
 use eos_parity::{Call, Error, Value};
-use support::common::{compare_division, pair};
+use support::common::{compare_outcome, pair};
 use support::{Scenarios, replay};
 
 /// Returns the float argument of a call.
@@ -75,7 +75,7 @@ fn rated_export_energy_ac_wh() -> Result<(), Error> {
             float(call, "slot_h")?,
             float(call, "scale")?,
         );
-        report.add(compare_division(call, actual));
+        report.add(compare_outcome(call, actual));
         Ok(())
     })
 }
@@ -138,7 +138,7 @@ fn discharge_to_ac() -> Result<(), Error> {
             float(call, "scale")?,
             float(call, "floor_wh")?,
         );
-        report.add(compare_division(call, actual.map(pair)));
+        report.add(compare_outcome(call, actual.map(pair)));
         report.add(call.compare_after("soc", soc));
         report.add(call.compare_after("discharged_raw", discharged_raw));
         report.add(call.compare_after("discharged_dc", discharged_dc));
@@ -221,7 +221,7 @@ fn shave_peak() -> Result<(), Error> {
             float(call, "scale")?,
             &floats(call, "floor_wh")?,
         );
-        report.add(compare_division(call, actual.map(pair)));
+        report.add(compare_outcome(call, actual.map(pair)));
         report.add(call.compare_after("soc", soc));
         report.add(call.compare_after("discharged_raw", discharged_raw));
         report.add(call.compare_after("discharged_dc", discharged_dc));
@@ -329,7 +329,7 @@ fn run_plan() -> Result<(), Error> {
             slot_soc_wh.as_ref(),
             float(call, "rated_export_limit_wh")?,
         );
-        report.add(compare_division(call, actual.map(|()| Value::Null)));
+        report.add(compare_outcome(call, actual.map(|()| Value::Null)));
         report.add(call.compare_after("soc", soc));
         report.add(call.compare_after("series", &series));
         report.add(call.compare_after("device", &device));
@@ -361,7 +361,7 @@ fn run_batch() -> Result<(), Error> {
         let soc_start = floats(call, "soc_start")?;
         let mut totals = array(call, "totals")?;
         let actual = core::run_batch(&soc_start, &inputs, &plans, &mut totals);
-        report.add(compare_division(call, actual.map(|()| Value::Null)));
+        report.add(compare_outcome(call, actual.map(|()| Value::Null)));
         report.add(call.compare_after("soc_start", soc_start));
         report.add(call.compare_after("totals", &totals));
         Ok(())

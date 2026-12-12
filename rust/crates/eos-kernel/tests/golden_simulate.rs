@@ -4,7 +4,7 @@ mod support;
 
 use std::collections::BTreeMap;
 
-use eos_kernel::simulate::{self, SimulationResult, ThermalResult};
+use eos_kernel::simulate::{self, SimulationResult, ThermalResult, ThermalResultArgs};
 use eos_kernel::{Plan, PlanningProblem};
 use eos_numeric::NdArray;
 use eos_parity::{Call, Case, Error, Value};
@@ -178,11 +178,11 @@ fn digest(result: &SimulationResult) -> Vec<f64> {
     ];
     row.extend_from_slice(&result.final_soc_wh);
     if let Some(thermal) = &result.thermal {
-        for (device, trajectory) in thermal.temperature_c.iter().enumerate() {
+        for (device, trajectory) in thermal.temperature_c().iter().enumerate() {
             row.extend([
-                thermal.under_kh[device],
-                thermal.over_kh[device],
-                thermal.protection_kh[device],
+                thermal.under_kh()[device],
+                thermal.over_kh()[device],
+                thermal.protection_kh()[device],
             ]);
             let states = trajectory.shape()[1];
             let values = trajectory.as_slice();
@@ -330,21 +330,30 @@ fn simulate_thermal() -> Result<(), Error> {
     })
 }
 
-/// Returns a thermal result of the given run shares; everything else is zero or empty,
-/// like `_thermal_result` of the recording target.
-fn thermal_result(start_slot: usize, share: NdArray<f64>) -> ThermalResult {
-    let devices = share.shape()[0];
-    ThermalResult {
+/// Returns a thermal result of the given run shares, like `_thermal_result` of the
+/// recording target. What is not given is zero: the functions under test do not read it,
+/// and a `ThermalResult` only exists with fields that belong together.
+fn thermal_result(
+    start_slot: usize,
+    share: NdArray<f64>,
+    temperature_c: Option<Vec<NdArray<f64>>>,
+    electric_wh: Option<NdArray<f64>>,
+    initial_share: Option<Vec<f64>>,
+) -> ThermalResult {
+    let (devices, length) = (share.shape()[0], share.shape()[1]);
+    ThermalResult::new(ThermalResultArgs {
         start_slot,
-        temperature_c: Vec::new(),
+        temperature_c: temperature_c
+            .unwrap_or_else(|| vec![NdArray::filled(&[length + 1, 0], 0.0); devices]),
         heat_w: NdArray::filled(share.shape(), 0.0),
-        electric_wh: NdArray::filled(share.shape(), 0.0),
+        electric_wh: electric_wh.unwrap_or_else(|| NdArray::filled(share.shape(), 0.0)),
         share,
         under_kh: vec![0.0; devices],
         over_kh: vec![0.0; devices],
         protection_kh: vec![0.0; devices],
-        initial_share: Vec::new(),
-    }
+        initial_share: initial_share.unwrap_or_else(|| vec![0.0; devices]),
+    })
+    .expect("the recorded fields belong together")
 }
 
 #[test]
@@ -353,12 +362,17 @@ fn thermal_load_wh() -> Result<(), Error> {
     replay("kernel/simulate/thermal_load_wh", |call, report| {
         let problem = scenarios.of(call)?;
         let electric_wh = call.arg("electric_wh")?.to_ndarray_f64()?;
-        let mut result = thermal_result(
+        let result = thermal_result(
             call.arg("start_slot")?.as_usize()?,
             NdArray::filled(electric_wh.shape(), 0.0),
+            None,
+            Some(electric_wh),
+            None,
         );
-        result.electric_wh = electric_wh;
-        report.add(call.compare_result(simulate::thermal_load_wh(problem, &result)));
+        report.add(compare_outcome(
+            call,
+            simulate::thermal_load_wh(problem, &result),
+        ));
         Ok(())
     })
 }
@@ -366,8 +380,13 @@ fn thermal_load_wh() -> Result<(), Error> {
 #[test]
 fn started() -> Result<(), Error> {
     replay("kernel/simulate/started", |call, report| {
-        let mut result = thermal_result(0, call.arg("share")?.to_ndarray_f64()?);
-        result.initial_share = tuple(call, "initial_share")?;
+        let result = thermal_result(
+            0,
+            call.arg("share")?.to_ndarray_f64()?,
+            None,
+            None,
+            Some(tuple(call, "initial_share")?),
+        );
         report.add(call.compare_result(&result.started()));
         Ok(())
     })
@@ -376,17 +395,19 @@ fn started() -> Result<(), Error> {
 #[test]
 fn state_at() -> Result<(), Error> {
     replay("kernel/simulate/state_at", |call, report| {
-        let mut result = thermal_result(
-            call.arg("start_slot")?.as_usize()?,
-            call.arg("share")?.to_ndarray_f64()?,
-        );
-        result.temperature_c = call
+        let temperature_c = call
             .arg("temperature_c")?
             .as_list()?
             .iter()
             .map(Value::to_ndarray_f64)
             .collect::<Result<_, _>>()?;
-        result.initial_share = tuple(call, "initial_share")?;
+        let result = thermal_result(
+            call.arg("start_slot")?.as_usize()?,
+            call.arg("share")?.to_ndarray_f64()?,
+            Some(temperature_c),
+            None,
+            Some(tuple(call, "initial_share")?),
+        );
         let actual = result.state_at(call.arg("slot")?.as_usize()?);
         report.add(compare_outcome(
             call,

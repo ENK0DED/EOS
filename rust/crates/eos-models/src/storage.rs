@@ -18,10 +18,10 @@
 //! efficiency of 0), Python raises `ZeroDivisionError` and the function here returns that
 //! error. Arguments a call changed before it failed stay changed, as in Python.
 
-use eos_numeric::py::{self, ZeroDivisionError};
-use eos_numeric::{NdArray, np};
+use eos_numeric::unchecked::{Unchecked, UncheckedMut};
+use eos_numeric::{NdArray, np, py};
 
-use crate::error::{Error, wrapped_index};
+use crate::error::{Error, compiled_ints};
 
 /// Resolution of the dense tables: one value per percent, index 0 ... 100.
 pub const TABLE_POINTS: usize = 101;
@@ -508,37 +508,53 @@ pub fn pack_discharge_floors(storages: &[StorageParams], slots: usize) -> NdArra
 }
 
 /// Returns a table entry with the index clamped to `0 ... 100`.
-#[must_use]
-pub fn table_entry(tables: &NdArray<f64>, storage: usize, table: usize, index: i64) -> f64 {
+///
+/// Port of `storage.py:table_entry`, compiled code.
+///
+/// # Errors
+///
+/// See [`Error`]: the storage or the table outside `tables`.
+pub fn table_entry(
+    tables: &NdArray<f64>,
+    storage: usize,
+    table: usize,
+    index: i64,
+) -> Result<f64, Error> {
+    compiled_ints(&[storage, table])?;
+    let tables: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
     if index <= 0 {
-        return tables[[storage, table, 0]];
+        return Ok(tables.get([storage, table, 0])?);
     }
     if index > LAST_TABLE_INDEX {
-        return tables[[storage, table, TABLE_POINTS - 1]];
+        return Ok(tables.get([storage, table, TABLE_POINTS - 1])?);
     }
-    tables[[
-        storage,
-        table,
-        usize::try_from(index).expect("the index is positive"),
-    ]]
+    Ok(tables.get((storage, table, index))?)
 }
 
 /// Returns the entry of an efficiency table as `discharge` and `charge` read it: an index
-/// above 100 is the last entry, and a negative one counts from the end.
-///
-/// # Panics
-///
-/// If the index is below -101. The compiled reference reads other memory there.
-fn efficiency_entry(tables: &NdArray<f64>, storage: usize, table: usize, index: i64) -> f64 {
+/// above 100 is the last entry, any other is read unchecked. A negative index counts from
+/// the end, and one below -101 (as a very negative energy and NaN give it) reads another
+/// table of `tables`, or leaves the array.
+fn efficiency_entry(
+    tables: Unchecked<'_, f64, 3>,
+    storage: usize,
+    table: usize,
+    index: i64,
+) -> Result<f64, Error> {
     if index <= LAST_TABLE_INDEX {
-        tables[[storage, table, wrapped_index(index, TABLE_POINTS)]]
+        Ok(tables.get((storage, table, index))?)
     } else {
-        tables[[storage, table, TABLE_POINTS - 1]]
+        Ok(tables.get([storage, table, TABLE_POINTS - 1])?)
     }
 }
 
 /// Returns the raw discharge energy of a slot \[Wh\] at the current state of charge.
-#[must_use]
+///
+/// Port of `storage.py:discharge_slot_cap_wh`, compiled code.
+///
+/// # Errors
+///
+/// See [`Error`]: the storage outside `fields` or `tables`.
 pub fn discharge_slot_cap_wh(
     fields: &NdArray<f64>,
     tables: &NdArray<f64>,
@@ -546,61 +562,77 @@ pub fn discharge_slot_cap_wh(
     storage: usize,
     slot_duration_h: f64,
     scale: f64,
-) -> f64 {
-    if fields[[storage, F_HAS_DISCHARGE_LIMIT]] == 0.0 {
-        return fields[[storage, F_MAX_DISCHARGE_W]] * slot_duration_h * scale;
+) -> Result<f64, Error> {
+    compiled_ints(&[storage])?;
+    let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
+    let _: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
+    if fields_at.get([storage, F_HAS_DISCHARGE_LIMIT])? == 0.0 {
+        return Ok(fields_at.get([storage, F_MAX_DISCHARGE_W])? * slot_duration_h * scale);
     }
-    let index = py::njit_int(soc_wh * fields[[storage, F_SOC_INDEX_PER_WH]] + 0.5);
-    table_entry(tables, storage, T_DISCHARGE_LIMIT_WH, index) * scale
+    let index = py::njit_int(soc_wh * fields_at.get([storage, F_SOC_INDEX_PER_WH])? + 0.5);
+    Ok(table_entry(tables, storage, T_DISCHARGE_LIMIT_WH, index)? * scale)
 }
 
 /// Returns the discharging efficiency at the slot power of `slot_raw_wh`.
 ///
+/// Port of `storage.py:discharging_efficiency_at`, compiled code.
+///
 /// # Errors
 ///
-/// If the storage has an efficiency curve and `scale` is 0, where Python raises
-/// `ZeroDivisionError`.
+/// `ZeroDivisionError` if the storage has an efficiency curve and `scale` is 0. See
+/// [`Error`] for the storage outside `fields` or `tables`.
 pub fn discharging_efficiency_at(
     fields: &NdArray<f64>,
     tables: &NdArray<f64>,
     storage: usize,
     slot_raw_wh: f64,
     scale: f64,
-) -> Result<f64, ZeroDivisionError> {
-    if fields[[storage, F_HAS_DISCHARGE_EFFICIENCY]] == 0.0 {
-        return Ok(fields[[storage, F_DISCHARGING_EFFICIENCY]]);
+) -> Result<f64, Error> {
+    compiled_ints(&[storage])?;
+    let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
+    let _: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
+    if fields_at.get([storage, F_HAS_DISCHARGE_EFFICIENCY])? == 0.0 {
+        return Ok(fields_at.get([storage, F_DISCHARGING_EFFICIENCY])?);
     }
     let index = py::njit_int(
-        py::true_div(slot_raw_wh, scale)? * fields[[storage, F_DISCHARGE_INDEX_PER_WH]] + 0.5,
+        py::true_div(slot_raw_wh, scale)? * fields_at.get([storage, F_DISCHARGE_INDEX_PER_WH])?
+            + 0.5,
     );
-    Ok(table_entry(tables, storage, T_DISCHARGE_EFFICIENCY, index))
+    table_entry(tables, storage, T_DISCHARGE_EFFICIENCY, index)
 }
 
 /// Returns the DC energy a full-power discharge delivers in one slot.
 ///
+/// Port of `storage.py:rated_discharge_energy_dc_wh`, compiled code.
+///
 /// # Errors
 ///
-/// If the storage has an efficiency curve and `scale` is 0, where Python raises
-/// `ZeroDivisionError`.
+/// `ZeroDivisionError` if the storage has an efficiency curve and `scale` is 0. See
+/// [`Error`] for the storage outside `fields` or `tables`.
 pub fn rated_discharge_energy_dc_wh(
     fields: &NdArray<f64>,
     tables: &NdArray<f64>,
     storage: usize,
     scale: f64,
-) -> Result<f64, ZeroDivisionError> {
-    let rated_slot_wh = fields[[storage, F_RATED_DISCHARGE_WH]] * scale;
+) -> Result<f64, Error> {
+    compiled_ints(&[storage])?;
+    let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
+    let _: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
+    let rated_slot_wh = fields_at.get([storage, F_RATED_DISCHARGE_WH])? * scale;
     Ok(rated_slot_wh * discharging_efficiency_at(fields, tables, storage, rated_slot_wh, scale)?)
 }
 
 /// Returns the DC energy still deliverable within the slot \[Wh\].
+///
+/// Port of `storage.py:remaining_discharge_energy_dc_wh`, compiled code.
 ///
 /// `floor_wh` raises the minimum state of charge for this slot (see [`discharge`]); the
 /// Python default is 0.
 ///
 /// # Errors
 ///
-/// If the storage has an efficiency curve and `scale` is 0, where Python raises
-/// `ZeroDivisionError`.
+/// `ZeroDivisionError` if the storage has an efficiency curve and `scale` is 0. See
+/// [`Error`] for the storage outside `fields` or `tables`.
 #[expect(
     clippy::too_many_arguments,
     reason = "the parameters of the Python function"
@@ -614,11 +646,16 @@ pub fn remaining_discharge_energy_dc_wh(
     slot_duration_h: f64,
     scale: f64,
     floor_wh: f64,
-) -> Result<f64, ZeroDivisionError> {
-    let cap_wh = discharge_slot_cap_wh(fields, tables, soc_wh, storage, slot_duration_h, scale);
+) -> Result<f64, Error> {
+    compiled_ints(&[storage])?;
+    let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
+    let _: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
+    let cap_wh = discharge_slot_cap_wh(fields, tables, soc_wh, storage, slot_duration_h, scale)?;
+    // max() and min() keep their first argument when a comparison with NaN is false: a NaN
+    // limit gives a NaN here, a NaN state of charge 0.
     let power_remaining = py::max(cap_wh - discharged_raw_wh, 0.0);
-    let mut min_soc_wh =
-        fields[[storage, F_MIN_SOC_PCT]] / 100.0 * fields[[storage, F_CAPACITY_WH]];
+    let mut min_soc_wh = fields_at.get([storage, F_MIN_SOC_PCT])? / 100.0
+        * fields_at.get([storage, F_CAPACITY_WH])?;
     if floor_wh > min_soc_wh {
         min_soc_wh = floor_wh;
     }
@@ -635,6 +672,8 @@ pub fn remaining_discharge_energy_dc_wh(
 }
 
 /// Discharges a storage to deliver `request_dc_wh` (DC side).
+///
+/// Port of `storage.py:discharge`, compiled code.
 ///
 /// The delivery is limited by the request, by the energy above the minimum SoC (or above
 /// `floor_wh` where that is higher), and by the discharge power of the slot: the rated
@@ -660,13 +699,16 @@ pub fn remaining_discharge_energy_dc_wh(
 ///
 /// # Errors
 ///
-/// If an efficiency or (with an efficiency curve) `scale` is 0, where Python raises
-/// `ZeroDivisionError`. Nothing was updated then.
+/// `ZeroDivisionError` if an efficiency or (with an efficiency curve) `scale` is 0. Nothing
+/// was updated then.
 ///
-/// # Panics
-///
-/// With an efficiency curve, if the energy of the slot is so negative that the table index
-/// is below -101, or NaN. The compiled reference reads other memory there.
+/// With an efficiency curve the table index is `int(energy of the slot / scale * 100 /
+/// rated energy + 0.5)`, read unchecked: above 100 it is the last entry, but a negative
+/// one counts from the end, and one below -101 leaves the table. That is the index of a
+/// very negative energy, of a NaN and of an overflow to infinity (all of them
+/// `i64::MIN`, which is the first entry of the table after this one). Inside `tables` the
+/// value there is the efficiency, as in the reference; outside it the result is
+/// [`Error::Undefined`]. The same holds for a storage outside the arrays.
 #[expect(
     clippy::too_many_arguments,
     reason = "the parameters of the Python function"
@@ -683,28 +725,34 @@ pub fn discharge(
     scale: f64,
     limit_factor: f64,
     floor_wh: f64,
-) -> Result<(f64, f64), ZeroDivisionError> {
-    let mut min_soc_wh =
-        fields[[storage, F_MIN_SOC_PCT]] / 100.0 * fields[[storage, F_CAPACITY_WH]];
+) -> Result<(f64, f64), Error> {
+    compiled_ints(&[storage])?;
+    let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
+    let tables_at: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
+    let mut soc = UncheckedMut::slice("soc", soc);
+    let mut discharged_raw = UncheckedMut::slice("discharged_raw", discharged_raw);
+    let mut discharged_dc = UncheckedMut::slice("discharged_dc", discharged_dc);
+    let mut min_soc_wh = fields_at.get([storage, F_MIN_SOC_PCT])? / 100.0
+        * fields_at.get([storage, F_CAPACITY_WH])?;
     if floor_wh > min_soc_wh {
         min_soc_wh = floor_wh;
     }
-    let raw_available_wh = py::max(soc[storage] - min_soc_wh, 0.0);
+    let raw_available_wh = py::max(soc.get(storage)? - min_soc_wh, 0.0);
     if raw_available_wh == 0.0 {
         // A measured SoC below the reserve must not be raised by discharging.
         return Ok((0.0, 0.0));
     }
-    let already_wh = discharged_raw[storage];
-    let mut efficiency = fields[[storage, F_DISCHARGING_EFFICIENCY]];
+    let already_wh = discharged_raw.get(storage)?;
+    let mut efficiency = fields_at.get([storage, F_DISCHARGING_EFFICIENCY])?;
     let mut slot_cap_wh = discharge_slot_cap_wh(
         fields,
         tables,
-        soc[storage],
+        soc.get(storage)?,
         storage,
         slot_duration_h,
         scale,
-    );
-    let ceiling_wh = limit_factor * fields[[storage, F_RATED_DISCHARGE_WH]] * scale;
+    )?;
+    let ceiling_wh = limit_factor * fields_at.get([storage, F_RATED_DISCHARGE_WH])? * scale;
     if ceiling_wh < slot_cap_wh {
         slot_cap_wh = ceiling_wh;
     }
@@ -715,7 +763,7 @@ pub fn discharge(
     if raw_available_wh < raw_withdrawal_wh {
         raw_withdrawal_wh = raw_available_wh;
     }
-    if fields[[storage, F_HAS_DISCHARGE_EFFICIENCY]] != 0.0 {
+    if fields_at.get([storage, F_HAS_DISCHARGE_EFFICIENCY])? != 0.0 {
         // Efficiency at the slot power: what was discharged already plus this request
         // (estimated with the constant efficiency), within the possible withdrawal.
         let mut raw_estimate_wh = py::true_div(request_dc_wh, efficiency)?;
@@ -724,22 +772,24 @@ pub fn discharge(
         }
         let index = py::njit_int(
             py::true_div(already_wh + raw_estimate_wh, scale)?
-                * fields[[storage, F_DISCHARGE_INDEX_PER_WH]]
+                * fields_at.get([storage, F_DISCHARGE_INDEX_PER_WH])?
                 + 0.5,
         );
-        efficiency = efficiency_entry(tables, storage, T_DISCHARGE_EFFICIENCY, index);
+        efficiency = efficiency_entry(tables_at, storage, T_DISCHARGE_EFFICIENCY, index)?;
     }
     let max_deliverable_wh = raw_withdrawal_wh * efficiency;
     let delivered_wh = py::min(request_dc_wh, max_deliverable_wh);
     let raw_used_wh = py::true_div(delivered_wh, efficiency)?;
-    let new_soc = soc[storage] - raw_used_wh;
-    soc[storage] = py::max(new_soc, min_soc_wh);
-    discharged_raw[storage] = already_wh + raw_used_wh;
-    discharged_dc[storage] += delivered_wh;
+    let new_soc = soc.get(storage)? - raw_used_wh;
+    soc.set(storage, py::max(new_soc, min_soc_wh))?;
+    discharged_raw.set(storage, already_wh + raw_used_wh)?;
+    discharged_dc.set(storage, discharged_dc.get(storage)? + delivered_wh)?;
     Ok((delivered_wh, raw_used_wh - delivered_wh))
 }
 
 /// Charges a storage, either with a raw energy or at a charge level.
+///
+/// Port of `storage.py:charge`, compiled code.
 ///
 /// `by_factor == false`: `request_wh` is the raw energy offered (PV surplus); the storage
 /// takes what fits. `by_factor == true`: the request is `factor` of the rated charge power.
@@ -754,13 +804,16 @@ pub fn discharge(
 ///
 /// # Errors
 ///
-/// If the efficiency or (with an efficiency curve) `scale` is 0, where Python raises
-/// `ZeroDivisionError`. Nothing was updated then.
+/// `ZeroDivisionError` if the efficiency or (with an efficiency curve) `scale` is 0.
+/// Nothing was updated then.
 ///
-/// # Panics
-///
-/// With an efficiency curve, if the energy charged in the slot already is so negative that
-/// the table index is below -101, or NaN. The compiled reference reads other memory there.
+/// With an efficiency curve the table index is read unchecked, as in [`discharge`]: the
+/// index of a NaN energy (a NaN PV surplus), of a very negative one and of an overflow
+/// (`100 / rated energy` of a tiny rated power is infinite) is `i64::MIN`, which is the
+/// first entry of the table after the charging efficiencies, the discharging efficiency
+/// at no power. Inside `tables` the value there is the efficiency, as in the reference;
+/// outside it the result is [`Error::Undefined`]. The same holds for a storage outside
+/// the arrays.
 #[expect(
     clippy::too_many_arguments,
     reason = "the parameters of the Python function"
@@ -779,28 +832,36 @@ pub fn charge(
     by_factor: bool,
     slot_duration_h: f64,
     scale: f64,
-) -> Result<(f64, f64), ZeroDivisionError> {
-    let soc_wh = soc[storage];
-    let already_wh = charged_raw[storage];
+) -> Result<(f64, f64), Error> {
+    compiled_ints(&[storage])?;
+    let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
+    let tables_at: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
+    let rates: Unchecked<'_, f64, 2> = Unchecked::of("rates", rates)?;
+    let mut soc = UncheckedMut::slice("soc", soc);
+    let mut charged_raw = UncheckedMut::slice("charged_raw", charged_raw);
+    let mut charged_stored = UncheckedMut::slice("charged_stored", charged_stored);
+    let charge_cap_raw = Unchecked::slice("charge_cap_raw", charge_cap_raw);
+    let soc_wh = soc.get(storage)?;
+    let already_wh = charged_raw.get(storage)?;
     let max_per_slot_wh = py::max(
         py::min(
-            fields[[storage, F_MAX_CHARGE_W]] * slot_duration_h * scale,
-            charge_cap_raw[storage],
+            fields_at.get([storage, F_MAX_CHARGE_W])? * slot_duration_h * scale,
+            charge_cap_raw.get(storage)?,
         ) - already_wh,
         0.0,
     );
-    let mut efficiency = fields[[storage, F_CHARGING_EFFICIENCY]];
-    let has_soc_limit = fields[[storage, F_HAS_CHARGE_LIMIT]] != 0.0;
+    let mut efficiency = fields_at.get([storage, F_CHARGING_EFFICIENCY])?;
+    let has_soc_limit = fields_at.get([storage, F_HAS_CHARGE_LIMIT])? != 0.0;
     let mut soc_limit_raw_wh = 0.0;
     if has_soc_limit {
-        let index = py::njit_int(soc_wh * fields[[storage, F_SOC_INDEX_PER_WH]] + 0.5);
+        let index = py::njit_int(soc_wh * fields_at.get([storage, F_SOC_INDEX_PER_WH])? + 0.5);
         soc_limit_raw_wh =
-            table_entry(tables, storage, T_CHARGE_LIMIT_WH, index) * scale - already_wh;
+            table_entry(tables, storage, T_CHARGE_LIMIT_WH, index)? * scale - already_wh;
         if soc_limit_raw_wh < 0.0 {
             soc_limit_raw_wh = 0.0;
         }
     }
-    if fields[[storage, F_HAS_CHARGE_EFFICIENCY]] != 0.0 {
+    if fields_at.get([storage, F_HAS_CHARGE_EFFICIENCY])? != 0.0 {
         // Efficiency at the slot power: what was charged already plus the intended request.
         let mut intended_wh = if by_factor {
             max_per_slot_wh * factor
@@ -818,18 +879,19 @@ pub fn charge(
         }
         let index = py::njit_int(
             py::true_div(already_wh + intended_wh, scale)?
-                * fields[[storage, F_CHARGE_INDEX_PER_WH]]
+                * fields_at.get([storage, F_CHARGE_INDEX_PER_WH])?
                 + 0.5,
         );
-        efficiency = efficiency_entry(tables, storage, T_CHARGE_EFFICIENCY, index);
+        efficiency = efficiency_entry(tables_at, storage, T_CHARGE_EFFICIENCY, index)?;
     }
 
-    let max_soc_wh = fields[[storage, F_MAX_SOC_PCT]] / 100.0 * fields[[storage, F_CAPACITY_WH]];
+    let max_soc_wh = fields_at.get([storage, F_MAX_SOC_PCT])? / 100.0
+        * fields_at.get([storage, F_CAPACITY_WH])?;
     let raw_charge_wh = py::true_div(py::max(max_soc_wh - soc_wh, 0.0), efficiency)?;
     let mut raw_request_wh;
     if by_factor {
         raw_request_wh = max_per_slot_wh * factor;
-        if fields[[storage, F_IS_VEHICLE]] != 0.0 {
+        if fields_at.get([storage, F_IS_VEHICLE])? != 0.0 {
             // The vehicle ends charging when full, even within a slot.
             if raw_charge_wh <= 0.0 {
                 return Ok((0.0, 0.0));
@@ -838,7 +900,7 @@ pub fn charge(
             // Fall back to the levels below the requested one, highest first.
             let requested = factor;
             for position in 0..rates.shape()[1] {
-                let level = rates[[storage, position]];
+                let level = rates.get([storage, position])?;
                 if level < 0.0 {
                     break;
                 }
@@ -868,8 +930,8 @@ pub fn charge(
         max_raw_wh
     };
     let stored_wh = raw_input_wh * efficiency;
-    soc[storage] = soc_wh + stored_wh;
-    charged_raw[storage] = already_wh + raw_input_wh;
-    charged_stored[storage] += stored_wh;
+    soc.set(storage, soc_wh + stored_wh)?;
+    charged_raw.set(storage, already_wh + raw_input_wh)?;
+    charged_stored.set(storage, charged_stored.get(storage)? + stored_wh)?;
     Ok((stored_wh, raw_input_wh - stored_wh))
 }

@@ -1,5 +1,8 @@
 //! Replays the golden cases of `akkudoktoreos.devices.models.appliance`.
 
+mod common;
+
+use common::compare_outcome;
 use eos_models::appliance::{self, ApplianceParams};
 use eos_parity::{Case, Error, Report, Value};
 
@@ -49,7 +52,7 @@ fn appliance_load_wh() -> Result<(), Error> {
     for call in &Case::load("models/appliance/appliance_load_wh")?.calls {
         // The function writes into `out`: start from its content before the call.
         let mut out = call.arg("out")?.to_f64s()?;
-        appliance::appliance_load_wh(
+        let actual = appliance::appliance_load_wh(
             &call.arg("run_energy")?.to_ndarray_f64()?,
             &call.arg("run_slots")?.to_ndarray_i64()?,
             &call.arg("pinned")?.to_ndarray_f64()?,
@@ -65,7 +68,7 @@ fn appliance_load_wh() -> Result<(), Error> {
             call.place()
         );
         report.add(call.compare_after("out", out));
-        report.add(call.compare_result(Value::Null));
+        report.add(compare_outcome(call, actual.map(|()| Value::Null)));
     }
     report.finish();
     Ok(())

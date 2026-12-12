@@ -13,9 +13,10 @@
 
 use std::sync::OnceLock;
 
-use eos_models::error::wrapped_index;
-use eos_numeric::NdArray;
-use eos_numeric::py::{self, ZeroDivisionError};
+use eos_models::Error;
+use eos_models::error::signed;
+use eos_numeric::unchecked::Unchecked;
+use eos_numeric::{NdArray, py};
 
 /// The load table file: `EOSLOADT`, the number of mean loads and of levels as 64 bit
 /// little endian ints, then the mean load axis, the levels and the probabilities (row by
@@ -75,6 +76,8 @@ fn parse(mut bytes: &[u8]) -> LoadTable {
 
 /// Returns the load table as `(mean_load_axis, minute_load_levels, probabilities)`.
 ///
+/// Port of `selfconsumption.py:load_table`.
+///
 /// It is read once; every call returns the same table, like the cached interpolator of the
 /// reference.
 #[must_use]
@@ -85,11 +88,15 @@ pub fn load_table() -> &'static LoadTable {
 
 /// Returns the expected direct PV-to-load power \[W\] of a slot.
 ///
+/// Port of `selfconsumption.py:expected_direct_power_w`, compiled code.
+///
 /// - `mean_load_w`: mean load power of the slot \[W\].
 /// - `pv_power_w`: mean PV power of the slot \[W\].
 /// - `axis`: mean load axis of the table.
 /// - `levels`: minute load levels of the table \[W\].
 /// - `values`: probability table `(axis.len(), levels.len())`.
+///
+/// Without levels the result is `+0.0`: no probability is summed.
 ///
 /// # Errors
 ///
@@ -97,50 +104,53 @@ pub fn load_table() -> &'static LoadTable {
 /// value always fails so: compiled code counts the index -1 from the end, which is the
 /// same value again.
 ///
-/// # Panics
-///
-/// If the axis is empty or the table is smaller than its axes. The compiled reference
-/// does not check that and reads other memory.
+/// The table is read without a check, see [`eos_numeric::unchecked`]: an empty axis, or
+/// `values` with fewer rows than the axis or fewer columns than there are levels, is read
+/// outside the array ([`Error::Undefined`]) unless the place is still inside `values`
+/// (the value there is then used, as in the reference).
 pub fn expected_direct_power_w(
     mean_load_w: f64,
     pv_power_w: f64,
     axis: &[f64],
     levels: &[f64],
     values: &NdArray<f64>,
-) -> Result<f64, ZeroDivisionError> {
+) -> Result<f64, Error> {
+    let axis = Unchecked::slice("axis", axis);
+    let values: Unchecked<'_, f64, 2> = Unchecked::of("values", values)?;
     let mean_load_w = py::max(mean_load_w, 0.0);
     let pv_power_w = py::max(pv_power_w, 0.0);
     if mean_load_w == 0.0 || pv_power_w == 0.0 {
         return Ok(0.0);
     }
-    let count = i64::try_from(axis.len()).expect("a length fits 64 bits");
-    let at = |index: i64| axis[wrapped_index(index, axis.len())];
-    let bounded = py::min(py::max(mean_load_w, at(0)), at(count - 1));
+    let count = signed(axis.shape()[0]);
+    let bounded = py::min(py::max(mean_load_w, axis.get(0_i64)?), axis.get(count - 1)?);
     // Interval with axis[i] <= x < axis[i + 1]; the last interval also takes the end point.
     let mut row = 0;
     for position in 0..count {
-        if at(position) <= bounded {
+        if axis.get(position)? <= bounded {
             row = position;
         }
     }
     if row > count - 2 {
         row = count - 2;
     }
-    let row_distance = py::true_div(bounded - at(row), at(row + 1) - at(row))?;
+    let row_distance = py::true_div(
+        bounded - axis.get(row)?,
+        axis.get(row + 1)? - axis.get(row)?,
+    )?;
     let weight_low = 1.0 - row_distance;
     // The levels are grid points of the second axis, so the bilinear lookup reduces to a
     // linear blend of two table rows. Probabilities are normalized by their sum below.
-    let rows = values.shape()[0];
-    let low = wrapped_index(row, rows);
-    let high = wrapped_index(row + 1, rows);
-    let blend = |level: usize| {
-        let value = values[[low, level]] * weight_low + values[[high, level]] * row_distance;
-        if value < 0.0 { 0.0 } else { value }
+    // The rows are read per level, so a table without levels is not read at all.
+    let blend = |level: usize| -> Result<f64, Error> {
+        let value =
+            values.get((row, level))? * weight_low + values.get((row + 1, level))? * row_distance;
+        Ok(if value < 0.0 { 0.0 } else { value })
     };
     let mut probability_sum = 0.0;
     let mut weighted_level_sum = 0.0;
     for (level, &load) in levels.iter().enumerate() {
-        let value = blend(level);
+        let value = blend(level)?;
         probability_sum += value;
         weighted_level_sum += value * load;
     }
@@ -155,7 +165,7 @@ pub fn expected_direct_power_w(
     let level_scale = mean_load_w / modeled_mean_w;
     let mut expected_w = 0.0;
     for (level, &load) in levels.iter().enumerate() {
-        expected_w += blend(level) * py::min(load * level_scale, pv_power_w);
+        expected_w += blend(level)? * py::min(load * level_scale, pv_power_w);
     }
     let expected_w = expected_w / probability_sum;
     Ok(py::min(

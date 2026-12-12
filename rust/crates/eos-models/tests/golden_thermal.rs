@@ -3,8 +3,8 @@
 mod common;
 
 use common::{
-    bools, compare_outcome, shaped, thermal_args, thermal_data, thermal_data_value, thermal_params,
-    thermal_value,
+    bools, compare_outcome, each, shaped, thermal_args, thermal_data, thermal_data_value,
+    thermal_params, thermal_value,
 };
 use eos_models::thermal::{self, ThermalParams};
 use eos_numeric::{NdArray, View2};
@@ -72,10 +72,12 @@ fn thermal_params_validates_like_post_init() -> Result<(), Error> {
 fn views() -> Result<(), Error> {
     replay("models/thermal/views", |call, report| {
         let unit = thermal_params(call.arg("unit")?)?;
-        let ranges = (0..unit.slots()).map(|slot| match unit.heat_range_w(slot) {
-            Some((first, last)) => Value::list([first, last]),
-            None => Value::Null,
-        });
+        let ranges = each((0..unit.slots()).map(|slot| unit.heat_range_w(slot)))
+            .into_iter()
+            .map(|range| match range {
+                Some((first, last)) => Value::list([first, last]),
+                None => Value::Null,
+            });
         let int = |value: usize| Value::from(i64::try_from(value).expect("a small number"));
         let actual = Value::map([
             ("states", int(unit.states())),
@@ -96,9 +98,7 @@ fn unsupported_heat_each() -> Result<(), Error> {
         let unit = thermal_params(call.arg("unit")?)?;
         let plans = array(call, "heat_w")?;
         let view = View2::of(&plans);
-        let flags: Vec<bool> = (0..view.rows())
-            .flat_map(|row| unit.unsupported_heat(view.row(row)))
-            .collect();
+        let flags = each((0..view.rows()).map(|row| unit.unsupported_heat(view.row(row)))).concat();
         report.add(call.compare_result(bools(plans.shape(), &flags)));
         Ok(())
     })
@@ -148,7 +148,7 @@ fn base_electric_w() -> Result<(), Error> {
             index(call, "slot")?,
             float(call, "heat_w")?,
         );
-        report.add(call.compare_result(actual));
+        report.add(compare_outcome(call, actual));
         Ok(())
     })
 }
@@ -159,13 +159,12 @@ fn base_electric_w_each() -> Result<(), Error> {
         let op_heat = array(call, "op_heat")?;
         let op_electric = array(call, "op_electric")?;
         let op_count = call.arg("op_count")?.to_i64s()?;
-        let actual: Vec<f64> = indices(call, "slot")?
+        let inputs = indices(call, "slot")?
             .into_iter()
-            .zip(floats(call, "heat_w")?)
-            .map(|(slot, heat)| {
-                thermal::base_electric_w(&op_heat, &op_electric, &op_count, slot, heat)
-            })
-            .collect();
+            .zip(floats(call, "heat_w")?);
+        let actual = each(inputs.map(|(slot, heat)| {
+            thermal::base_electric_w(&op_heat, &op_electric, &op_count, slot, heat)
+        }));
         report.add(call.compare_result(actual));
         Ok(())
     })
@@ -177,7 +176,7 @@ fn heat_share() -> Result<(), Error> {
         let data = thermal_data(call.arg("data")?)?;
         let actual =
             thermal::heat_share(&data.arrays(), index(call, "slot")?, float(call, "heat_w")?);
-        report.add(call.compare_result(actual));
+        report.add(compare_outcome(call, actual));
         Ok(())
     })
 }
@@ -186,11 +185,11 @@ fn heat_share() -> Result<(), Error> {
 fn heat_share_each() -> Result<(), Error> {
     replay("models/thermal/heat_share_each", |call, report| {
         let data = thermal_data(call.arg("data")?)?;
-        let actual: Vec<f64> = indices(call, "slot")?
+        let inputs = indices(call, "slot")?
             .into_iter()
-            .zip(floats(call, "heat_w")?)
-            .map(|(slot, heat)| thermal::heat_share(&data.arrays(), slot, heat))
-            .collect();
+            .zip(floats(call, "heat_w")?);
+        let actual =
+            each(inputs.map(|(slot, heat)| thermal::heat_share(&data.arrays(), slot, heat)));
         report.add(call.compare_result(actual));
         Ok(())
     })
@@ -206,7 +205,7 @@ fn thermal_electric_wh() -> Result<(), Error> {
             float(call, "heat_w")?,
             float(call, "previous_share")?,
         );
-        report.add(call.compare_result(energy_pair(actual)));
+        report.add(compare_outcome(call, actual.map(energy_pair)));
         Ok(())
     })
 }
@@ -218,11 +217,11 @@ fn thermal_electric_wh_each() -> Result<(), Error> {
         let slots = indices(call, "slot")?;
         let heats = floats(call, "heat_w")?;
         let previous = floats(call, "previous_share")?;
-        let (energies, supports): (Vec<f64>, Vec<bool>) = (0..slots.len())
-            .map(|row| {
-                thermal::thermal_electric_wh(&data.arrays(), slots[row], heats[row], previous[row])
-            })
-            .unzip();
+        let (energies, supports): (Vec<f64>, Vec<bool>) = each((0..slots.len()).map(|row| {
+            thermal::thermal_electric_wh(&data.arrays(), slots[row], heats[row], previous[row])
+        }))
+        .into_iter()
+        .unzip();
         let actual = Value::list([Value::from(energies), bools(&[supports.len()], &supports)]);
         report.add(call.compare_result(actual));
         Ok(())
@@ -239,7 +238,7 @@ fn electric_within_limit() -> Result<(), Error> {
             float(call, "heat_w")?,
             float(call, "energy_wh")?,
         );
-        report.add(call.compare_result(actual));
+        report.add(compare_outcome(call, actual));
         Ok(())
     })
 }
@@ -253,16 +252,14 @@ fn electric_within_limit_each() -> Result<(), Error> {
             let slots = indices(call, "slot")?;
             let heats = floats(call, "heat_w")?;
             let energies = floats(call, "energy_wh")?;
-            let actual: Vec<bool> = (0..slots.len())
-                .map(|row| {
-                    thermal::electric_within_limit(
-                        &data.arrays(),
-                        slots[row],
-                        heats[row],
-                        energies[row],
-                    )
-                })
-                .collect();
+            let actual = each((0..slots.len()).map(|row| {
+                thermal::electric_within_limit(
+                    &data.arrays(),
+                    slots[row],
+                    heats[row],
+                    energies[row],
+                )
+            }));
             report.add(call.compare_result(bools(&[actual.len()], &actual)));
             Ok(())
         },
@@ -282,7 +279,7 @@ fn thermal_step() -> Result<(), Error> {
             float(call, "previous_share")?,
             &mut out,
         );
-        report.add(call.compare_result(energy_pair(actual)));
+        report.add(compare_outcome(call, actual.map(energy_pair)));
         report.add(call.compare_after("out_temperature", out));
         Ok(())
     })
@@ -309,7 +306,8 @@ fn thermal_step_each() -> Result<(), Error> {
                 heats[row],
                 previous[row],
                 &mut next,
-            );
+            )
+            .expect("the inputs of the *_each cases are valid");
             out.extend(next);
             energies.push(energy);
             supports.push(supported);
@@ -341,7 +339,8 @@ fn run_thermal() -> Result<(), Error> {
             &mut electric_wh,
             &mut share,
         );
-        report.add(call.compare_result(i64::try_from(status).expect("a slot")));
+        let status = status.map(|slot| i64::try_from(slot).expect("a slot"));
+        report.add(compare_outcome(call, status));
         report.add(call.compare_after("temperatures", &temperatures));
         report.add(call.compare_after("electric_wh", electric_wh));
         report.add(call.compare_after("share", share));
@@ -353,7 +352,7 @@ fn run_thermal() -> Result<(), Error> {
 fn comfort_hours() -> Result<(), Error> {
     replay("models/thermal/comfort_hours", |call, report| {
         let mut out = floats(call, "out")?;
-        thermal::comfort_hours(
+        let actual = thermal::comfort_hours(
             &array(call, "temperatures")?,
             index(call, "start_slot")?,
             &floats(call, "comfort_min")?,
@@ -363,7 +362,7 @@ fn comfort_hours() -> Result<(), Error> {
             &array(call, "under_weight")?,
             &mut out,
         );
-        report.add(call.compare_result(Value::Null));
+        report.add(compare_outcome(call, actual.map(|()| Value::Null)));
         report.add(call.compare_after("out", out));
         Ok(())
     })
@@ -380,7 +379,7 @@ fn fit_electric_limit() -> Result<(), Error> {
             float(call, "previous_share")?,
             float(call, "electric_budget_wh")?,
         );
-        report.add(call.compare_result(actual));
+        report.add(compare_outcome(call, actual));
         Ok(())
     })
 }
@@ -393,17 +392,9 @@ fn fit_electric_limit_each() -> Result<(), Error> {
         let heats = floats(call, "heat_w")?;
         let previous = floats(call, "previous_share")?;
         let budgets = floats(call, "electric_budget_wh")?;
-        let actual: Vec<f64> = (0..slots.len())
-            .map(|row| {
-                thermal::fit_electric_limit(
-                    &unit,
-                    slots[row],
-                    heats[row],
-                    previous[row],
-                    budgets[row],
-                )
-            })
-            .collect();
+        let actual = each((0..slots.len()).map(|row| {
+            thermal::fit_electric_limit(&unit, slots[row], heats[row], previous[row], budgets[row])
+        }));
         report.add(call.compare_result(actual));
         Ok(())
     })
@@ -414,7 +405,7 @@ fn clip_heat_plan() -> Result<(), Error> {
     replay("models/thermal/clip_heat_plan", |call, report| {
         let unit = thermal_params(call.arg("unit")?)?;
         let actual = thermal::clip_heat_plan(&unit, &floats(call, "heat_w")?);
-        report.add(call.compare_result(actual));
+        report.add(compare_outcome(call, actual));
         Ok(())
     })
 }
@@ -425,9 +416,8 @@ fn clip_heat_plan_each() -> Result<(), Error> {
         let unit = thermal_params(call.arg("unit")?)?;
         let plans = array(call, "heat_w")?;
         let view = View2::of(&plans);
-        let flat: Vec<f64> = (0..view.rows())
-            .flat_map(|row| thermal::clip_heat_plan(&unit, view.row(row)))
-            .collect();
+        let flat = each((0..view.rows()).map(|row| thermal::clip_heat_plan(&unit, view.row(row))))
+            .concat();
         report.add(call.compare_result(shaped(plans.shape(), &flat)));
         Ok(())
     })

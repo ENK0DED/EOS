@@ -3,6 +3,7 @@
 //! Port of `akkudoktoreos/optimization/kernel/simulate.py`.
 
 use eos_models::Error;
+use eos_models::error::numpy_index;
 use eos_models::thermal as thm;
 use eos_numeric::pyfmt::{float_fixed, shape_repr};
 use eos_numeric::{NdArray, View2, np};
@@ -20,8 +21,30 @@ pub struct ThermalStart {
 }
 
 /// Trajectories of the thermal devices of a simulated plan.
+///
+/// The arrays belong together: `heat_w`, `electric_wh` and `share` have the same shape
+/// `(devices, slots - start_slot)`, there is one trajectory of `slots - start_slot + 1`
+/// rows per device, and one value per device in the other fields. [`ThermalResult::new`]
+/// checks that, and the fields are read through the methods of their names. (The Python
+/// dataclass takes any arrays and fails later, in numpy; a value of this type cannot be
+/// inconsistent.)
 #[derive(Debug, Clone, PartialEq)]
 pub struct ThermalResult {
+    start_slot: usize,
+    temperature_c: Vec<NdArray<f64>>,
+    heat_w: NdArray<f64>,
+    electric_wh: NdArray<f64>,
+    share: NdArray<f64>,
+    under_kh: Vec<f64>,
+    over_kh: Vec<f64>,
+    protection_kh: Vec<f64>,
+    initial_share: Vec<f64>,
+}
+
+/// The fields of a [`ThermalResult`], as [`ThermalResult::new`] takes them: the arguments
+/// of the Python constructor.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ThermalResultArgs {
     /// First simulated slot.
     pub start_slot: usize,
     /// Per device `(slots - start_slot + 1, states)`: temperatures at the start of every
@@ -31,7 +54,8 @@ pub struct ThermalResult {
     pub heat_w: NdArray<f64>,
     /// Electric energy per slot \[Wh\] (also in the load of the house).
     pub electric_wh: NdArray<f64>,
-    /// `(devices, slots - start_slot)` run share (heat over the highest heat of the slot).
+    /// `(devices, slots - start_slot)` run share: the part of the slot the compressor
+    /// runs, heat over the heat of the first operating point, at most 1.
     pub share: NdArray<f64>,
     /// Kelvin hours below the comfort minimum, per device.
     pub under_kh: Vec<f64>,
@@ -43,8 +67,142 @@ pub struct ThermalResult {
     pub initial_share: Vec<f64>,
 }
 
+/// Fields of a [`ThermalResult`] that do not belong together; the text says which.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ThermalResultError(String);
+
+impl std::fmt::Display for ThermalResultError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for ThermalResultError {}
+
 impl ThermalResult {
-    /// Returns 1.0 where a slot switches the heat pump on (share from 0 to above 0).
+    /// Returns the result of the given fields.
+    ///
+    /// # Errors
+    ///
+    /// If `heat_w` does not have two dimensions, `electric_wh` or `share` another shape, a
+    /// field another number of devices, or a trajectory not one row per simulated slot and
+    /// one more.
+    pub fn new(args: ThermalResultArgs) -> Result<Self, ThermalResultError> {
+        let &[devices, length] = args.heat_w.shape() else {
+            return Err(ThermalResultError(format!(
+                "heat_w has shape {}, expected (devices, slots)",
+                shape_repr(args.heat_w.shape())
+            )));
+        };
+        for (name, array) in [("electric_wh", &args.electric_wh), ("share", &args.share)] {
+            if array.shape() != args.heat_w.shape() {
+                return Err(ThermalResultError(format!(
+                    "{name} has shape {}, heat_w {}",
+                    shape_repr(array.shape()),
+                    shape_repr(args.heat_w.shape())
+                )));
+            }
+        }
+        for (name, count) in [
+            ("temperature_c", args.temperature_c.len()),
+            ("under_kh", args.under_kh.len()),
+            ("over_kh", args.over_kh.len()),
+            ("protection_kh", args.protection_kh.len()),
+            ("initial_share", args.initial_share.len()),
+        ] {
+            if count != devices {
+                return Err(ThermalResultError(format!(
+                    "{name} has {count} entries, heat_w {devices} devices"
+                )));
+            }
+        }
+        for trajectory in &args.temperature_c {
+            let rows = match *trajectory.shape() {
+                [rows, _] => Some(rows),
+                _ => None,
+            };
+            if rows != length.checked_add(1) {
+                return Err(ThermalResultError(format!(
+                    "a trajectory has shape {}, expected {} rows of states",
+                    shape_repr(trajectory.shape()),
+                    length.saturating_add(1)
+                )));
+            }
+        }
+        Ok(Self {
+            start_slot: args.start_slot,
+            temperature_c: args.temperature_c,
+            heat_w: args.heat_w,
+            electric_wh: args.electric_wh,
+            share: args.share,
+            under_kh: args.under_kh,
+            over_kh: args.over_kh,
+            protection_kh: args.protection_kh,
+            initial_share: args.initial_share,
+        })
+    }
+
+    /// Returns the first simulated slot.
+    #[must_use]
+    pub fn start_slot(&self) -> usize {
+        self.start_slot
+    }
+
+    /// Returns per device `(slots - start_slot + 1, states)`: temperatures at the start of
+    /// every simulated slot and after the last one \[°C\]; room first.
+    #[must_use]
+    pub fn temperature_c(&self) -> &[NdArray<f64>] {
+        &self.temperature_c
+    }
+
+    /// Returns `(devices, slots - start_slot)` heat power \[W\].
+    #[must_use]
+    pub fn heat_w(&self) -> &NdArray<f64> {
+        &self.heat_w
+    }
+
+    /// Returns the electric energy per device and slot \[Wh\] (also in the load of the
+    /// house).
+    #[must_use]
+    pub fn electric_wh(&self) -> &NdArray<f64> {
+        &self.electric_wh
+    }
+
+    /// Returns `(devices, slots - start_slot)` run share: the part of the slot the
+    /// compressor runs, heat over the heat of the first operating point, at most 1.
+    #[must_use]
+    pub fn share(&self) -> &NdArray<f64> {
+        &self.share
+    }
+
+    /// Returns the Kelvin hours below the comfort minimum, per device.
+    #[must_use]
+    pub fn under_kh(&self) -> &[f64] {
+        &self.under_kh
+    }
+
+    /// Returns the Kelvin hours above the comfort maximum, per device.
+    #[must_use]
+    pub fn over_kh(&self) -> &[f64] {
+        &self.over_kh
+    }
+
+    /// Returns the Kelvin hours below the protection minimum, per device.
+    #[must_use]
+    pub fn protection_kh(&self) -> &[f64] {
+        &self.protection_kh
+    }
+
+    /// Returns the run share of each heat pump before `start_slot`.
+    #[must_use]
+    pub fn initial_share(&self) -> &[f64] {
+        &self.initial_share
+    }
+
+    /// Returns 1.0 where a slot switches the heat pump on: its run share is above the
+    /// tolerance (1e-5) and that of the slot before is not.
+    ///
+    /// Port of `simulate.py:ThermalResult.started`.
     ///
     /// Derived from the run share for reporting; the start energy itself is the continuous
     /// ramp of the share, not this flag.
@@ -68,6 +226,8 @@ impl ThermalResult {
     }
 
     /// Returns the thermal state at the start of `slot` (within the simulated range).
+    ///
+    /// Port of `simulate.py:ThermalResult.state_at`.
     ///
     /// # Errors
     ///
@@ -209,38 +369,87 @@ pub fn plan_arrays<'a>(problem: &PlanningProblem, plan: &'a Plan) -> Result<Plan
 }
 
 /// Returns the state of the thermal devices at slot 0.
+///
+/// Port of `simulate.py:initial_thermal_state`.
 #[must_use]
 pub fn initial_thermal_state(problem: &PlanningProblem) -> ThermalStart {
     ThermalStart {
         temperature_c: problem
             .thermal
             .iter()
-            .map(|unit| unit.initial_temperature_c.clone())
+            .map(|unit| unit.initial_temperature_c().to_vec())
             .collect(),
         share: problem
             .thermal
             .iter()
-            .map(|unit| if unit.initial_running { 1.0 } else { 0.0 })
+            .map(|unit| if unit.initial_running() { 1.0 } else { 0.0 })
             .collect(),
     }
 }
 
+/// Returns `plan.thermal_heat_w[device]` as a one-dimensional array, like
+/// `np.ascontiguousarray` makes it: the row of a table, or the one value of a
+/// one-dimensional plan.
+fn heat_row(heat_w: &NdArray<f64>, device: usize) -> Result<Vec<f64>, Error> {
+    match *heat_w.shape() {
+        [] => Err(Error::Index(
+            "too many indices for array: array is 0-dimensional, but 1 were indexed".to_owned(),
+        )),
+        [length] => {
+            numpy_index(device, length, 0)?;
+            Ok(vec![heat_w[[device]]])
+        }
+        [rows, _] => {
+            numpy_index(device, rows, 0)?;
+            Ok(View2::of(heat_w).row(device).to_vec())
+        }
+        [rows, ..] => {
+            numpy_index(device, rows, 0)?;
+            Err(Error::Typing(format!(
+                "thermal_heat_w has {} dimensions: its rows are not one-dimensional heat plans, \
+                 which the compiled reference is written for",
+                heat_w.shape().len()
+            )))
+        }
+    }
+}
+
+/// Returns the error of a Python tuple that has no entry at an index.
+fn tuple_index_error() -> Error {
+    Error::Index("tuple index out of range".to_owned())
+}
+
+/// Returns the error of numpy for an array that does not fit the place it is assigned to.
+fn broadcast_error(from: usize, into: usize) -> Error {
+    Error::Value(format!(
+        "could not broadcast input array from shape ({from},) into shape ({into},)"
+    ))
+}
+
 /// Simulates the thermal devices of a plan from `start_slot` on.
 ///
+/// Port of `simulate.py:simulate_thermal`.
+///
 /// `start` is the state at `start_slot`; the Python default `None` is the state of the
-/// problem at slot 0.
+/// problem at slot 0. The plan is not validated here ([`simulate`] does that before), so
+/// its heat plan can have another shape than the problem: of a heat row that is shorter
+/// than the horizon only its slots are simulated, and a row of one value (also the one
+/// value a one-dimensional plan has per device) then counts for every slot of the result's
+/// `heat_w`, as numpy repeats it.
 ///
 /// # Errors
 ///
-/// `ValueError` if a heat power lies outside the operating table of its slot, if a later
-/// start has no start state, and if the start is behind the horizon (numpy's "negative
-/// dimensions are not allowed").
-///
-/// # Panics
-///
-/// If the plan or the start state has no entry for a device, or another number of slots
-/// or states than the device (Python raises `IndexError` or reads other memory in compiled
-/// code); [`simulate`] validates the plan before.
+/// - `ValueError` if a heat power lies outside the operating table of its slot, if a later
+///   start has no start state, if the start is behind the horizon (numpy's "negative
+///   dimensions are not allowed"), and for a heat row that is shorter than the horizon and
+///   not one value from the start slot on (numpy's "could not broadcast input array from
+///   shape (0,) into shape (2,)").
+/// - `IndexError` if the heat plan has no row for a device (numpy's "index 1 is out of
+///   bounds for axis 0 with size 1") or the start state no entry (Python's "tuple index
+///   out of range").
+/// - A heat row longer than the horizon, and a start state with more temperatures than the
+///   device has states, make the compiled functions read and write outside their arrays,
+///   see [`eos_models::thermal::run_thermal`].
 pub fn simulate_thermal(
     problem: &PlanningProblem,
     plan: &Plan,
@@ -276,18 +485,27 @@ pub fn simulate_thermal(
     let mut protection_kh = vec![0.0; devices];
     for (device, unit) in problem.thermal.iter().enumerate() {
         let mut trajectory = NdArray::filled(&[length + 1, unit.states()], 0.0);
-        let heat_row = View2::of(&plan.thermal_heat_w).row(device);
+        let heat_row = heat_row(&plan.thermal_heat_w, device)?;
+        let temperature0 = start
+            .temperature_c
+            .get(device)
+            .ok_or_else(tuple_index_error)?;
+        let previous_share = *start.share.get(device).ok_or_else(tuple_index_error)?;
         let row = device * length..(device + 1) * length;
+        // The rows of this device: the compiled function writes one value per slot of the
+        // heat row from the start slot on. More slots than the horizon has do not get that
+        // far: the outdoor temperature of the first of them is read before, outside its
+        // array.
         let status = thm::run_thermal(
             &unit.arrays(),
             start_slot,
-            &start.temperature_c[device],
-            start.share[device],
-            heat_row,
+            temperature0,
+            previous_share,
+            &heat_row,
             &mut trajectory,
             &mut electric.as_mut_slice()[row.clone()],
             &mut share.as_mut_slice()[row.clone()],
-        );
+        )?;
         if status != thm::STATUS_OK {
             return Err(Error::Value(format!(
                 "Thermal device {device}: the heat {} W of slot {} is outside of its operating \
@@ -300,16 +518,25 @@ pub fn simulate_thermal(
         thm::comfort_hours(
             &trajectory,
             start_slot,
-            &unit.comfort_min_c,
-            &unit.comfort_max_c,
-            &unit.protection_min_c,
-            &unit.slot_hours,
-            &unit.under_weight,
+            unit.comfort_min_c(),
+            unit.comfort_max_c(),
+            unit.protection_min_c(),
+            unit.slot_hours(),
+            unit.under_weight(),
             &mut measures,
-        );
+        )?;
         [under_kh[device], over_kh[device], protection_kh[device]] = measures;
         temperatures.push(trajectory);
-        heat.as_mut_slice()[row].copy_from_slice(&heat_row[start_slot..]);
+        // heat[device] = heat_row[start_slot:]
+        let planned = heat_row.get(start_slot..).unwrap_or(&[]);
+        let target = &mut heat.as_mut_slice()[row];
+        if planned.len() == length {
+            target.copy_from_slice(planned);
+        } else if let [value] = *planned {
+            target.fill(value);
+        } else {
+            return Err(broadcast_error(planned.len(), length));
+        }
     }
     Ok(ThermalResult {
         start_slot,
@@ -326,14 +553,30 @@ pub fn simulate_thermal(
 
 /// Returns the electricity of all thermal devices per slot of the whole horizon \[Wh\].
 ///
-/// # Panics
+/// Port of `simulate.py:thermal_load_wh`.
 ///
-/// If the result does not cover the slots from its start slot to the end of the horizon.
-#[must_use]
-pub fn thermal_load_wh(problem: &PlanningProblem, result: &ThermalResult) -> Vec<f64> {
+/// # Errors
+///
+/// `ValueError` of numpy if the result does not cover the slots from its start slot to
+/// the end of the horizon of this problem ("could not broadcast input array from shape
+/// (3,) into shape (2,)"). A result of one slot is not an error: numpy repeats its value
+/// for every slot from the start slot on.
+pub fn thermal_load_wh(
+    problem: &PlanningProblem,
+    result: &ThermalResult,
+) -> Result<Vec<f64>, Error> {
     let mut load = vec![0.0; problem.slots()];
-    load[result.start_slot..].copy_from_slice(&np::sum_axis0(&result.electric_wh));
-    load
+    let electric = np::sum_axis0(&result.electric_wh);
+    // load[start_slot:] = electric
+    let target = load.get_mut(result.start_slot..).unwrap_or(&mut []);
+    if electric.len() == target.len() {
+        target.copy_from_slice(&electric);
+    } else if let [value] = *electric {
+        target.fill(value);
+    } else {
+        return Err(broadcast_error(electric.len(), target.len()));
+    }
+    Ok(load)
 }
 
 /// Returns what is given to the kernel: the arguments of `run_plan` from `constants` to
@@ -375,13 +618,16 @@ pub fn kernel_arguments<'a>(
 }
 
 /// Returns the base load of the problem plus the electricity of the thermal devices.
-fn load_with_thermal(problem: &PlanningProblem, thermal: &ThermalResult) -> Vec<f64> {
-    problem
+fn load_with_thermal(
+    problem: &PlanningProblem,
+    thermal: &ThermalResult,
+) -> Result<Vec<f64>, Error> {
+    Ok(problem
         .load_wh
         .iter()
-        .zip(thermal_load_wh(problem, thermal))
+        .zip(thermal_load_wh(problem, thermal)?)
         .map(|(&base, heat)| base + heat)
-        .collect()
+        .collect())
 }
 
 /// Returns the rows `first .. last` of one result row of the device array:
@@ -476,7 +722,7 @@ pub fn simulate(
     let mut load = None;
     if !problem.thermal.is_empty() {
         let result = simulate_thermal(problem, plan, start_slot, initial_thermal)?;
-        load = Some(load_with_thermal(problem, &result));
+        load = Some(load_with_thermal(problem, &result)?);
         thermal = Some(result);
     }
     let arguments = kernel_arguments(problem, load.as_deref())?;
@@ -603,7 +849,7 @@ pub fn shared_thermal_load(
         return Ok(None);
     }
     let result = simulate_thermal(problem, first, 0, None)?;
-    Ok(Some(load_with_thermal(problem, &result)))
+    Ok(Some(load_with_thermal(problem, &result)?))
 }
 
 /// Simulates many plans from slot 0 and returns their totals.

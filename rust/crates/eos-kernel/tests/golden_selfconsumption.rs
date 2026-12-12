@@ -4,7 +4,7 @@ mod support;
 
 use eos_kernel::selfconsumption::{LoadTable, expected_direct_power_w, load_table};
 use eos_parity::{Call, Case, Error, Report, Value};
-use support::common::compare_division;
+use support::common::compare_outcome;
 use support::replay;
 
 /// Returns the table of a call: its arguments, or the table of the kernel if they are
@@ -56,7 +56,7 @@ fn expected_direct_power_w_labelled() -> Result<(), Error> {
                 &call.arg("levels")?.to_f64s()?,
                 &call.arg("values")?.to_ndarray_f64()?,
             );
-            report.add(compare_division(call, actual));
+            report.add(compare_outcome(call, actual));
             Ok(())
         },
     )

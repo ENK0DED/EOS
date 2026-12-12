@@ -6,7 +6,10 @@
 //! to the slot grid) that starts at a start slot chosen by the plan. A run that is already
 //! in progress is a fixed load from now on. Overlapping cycles add up.
 
+use eos_numeric::unchecked::{Unchecked, UncheckedMut};
 use eos_numeric::{NdArray, py};
+
+use crate::error::{Error, compiled_ints, signed};
 
 /// Parameters of a household appliance.
 #[derive(Debug, Clone, PartialEq)]
@@ -30,6 +33,8 @@ pub struct PackedAppliances {
 }
 
 /// Flattens appliance parameters into `(run_energy, run_slots, pinned)`.
+///
+/// Port of `appliance.py:pack_appliances`.
 #[must_use]
 pub fn pack_appliances(appliances: &[ApplianceParams], slots: usize) -> PackedAppliances {
     let count = appliances.len();
@@ -64,6 +69,8 @@ pub fn pack_appliances(appliances: &[ApplianceParams], slots: usize) -> PackedAp
 
 /// Writes the load curve of one appliance \[Wh per slot\] into `out`.
 ///
+/// Port of `appliance.py:appliance_load_wh`, compiled code.
+///
 /// - `run_energy`: energy per slot of one cycle, per appliance.
 /// - `run_slots`: number of slots of one cycle, per appliance.
 /// - `pinned`: fixed load per slot, per appliance.
@@ -72,9 +79,10 @@ pub fn pack_appliances(appliances: &[ApplianceParams], slots: usize) -> PackedAp
 /// - `slots`: number of slots of the horizon.
 /// - `out`: result of length `slots`.
 ///
-/// # Panics
+/// # Errors
 ///
-/// If an index is outside its array. The compiled Python function does not check that.
+/// See [`Error`]: an index outside its array, e.g. an appliance the arrays do not hold or
+/// an `out` shorter than `slots`. What was written before stays written.
 pub fn appliance_load_wh(
     run_energy: &NdArray<f64>,
     run_slots: &NdArray<i64>,
@@ -83,21 +91,54 @@ pub fn appliance_load_wh(
     appliance: usize,
     slots: usize,
     out: &mut [f64],
-) {
-    for (slot, load) in out[..slots].iter_mut().enumerate() {
-        *load = pinned[[appliance, slot]];
+) -> Result<(), Error> {
+    appliance_load_of_row_wh(
+        run_energy,
+        run_slots,
+        pinned,
+        Unchecked::slice("starts", starts),
+        appliance,
+        slots,
+        out,
+    )
+}
+
+/// Writes the load curve of one appliance like [`appliance_load_wh`], with the start slots
+/// as compiled code hands them over: `plan_starts[appliance]`, a row of the plan's array
+/// that is not checked to exist.
+///
+/// # Errors
+///
+/// Like [`appliance_load_wh`].
+pub fn appliance_load_of_row_wh(
+    run_energy: &NdArray<f64>,
+    run_slots: &NdArray<i64>,
+    pinned: &NdArray<f64>,
+    starts: Unchecked<'_, i64, 1>,
+    appliance: usize,
+    slots: usize,
+    out: &mut [f64],
+) -> Result<(), Error> {
+    compiled_ints(&[appliance, slots])?;
+    let run_energy: Unchecked<'_, f64, 2> = Unchecked::of("run_energy", run_energy)?;
+    let run_slots: Unchecked<'_, i64, 1> = Unchecked::of("run_slots", run_slots)?;
+    let pinned: Unchecked<'_, f64, 2> = Unchecked::of("pinned", pinned)?;
+    let mut out = UncheckedMut::slice("out", out);
+    for slot in 0..slots {
+        out.set(slot, pinned.get([appliance, slot])?)?;
     }
-    let slots = i64::try_from(slots).expect("a length fits 64 bits");
-    for &start in starts {
+    let slots = signed(slots);
+    for position in 0..starts.shape()[0] {
+        let start = starts.get(position)?;
         if start < 0 {
             continue;
         }
         // A start behind the horizon gives a negative length: nothing is added.
-        let length = py::min(run_slots[[appliance]], slots - start);
+        let length = py::min(run_slots.get(appliance)?, slots - start);
         for offset in 0..py::max(length, 0) {
-            let slot = usize::try_from(start + offset).expect("start and offset are not negative");
-            let offset = usize::try_from(offset).expect("the offset is not negative");
-            out[slot] += run_energy[[appliance, offset]];
+            let slot = start + offset;
+            out.set(slot, out.get(slot)? + run_energy.get((appliance, offset))?)?;
         }
     }
+    Ok(())
 }

@@ -31,9 +31,10 @@
 //! here, with one field per entry.
 
 use eos_numeric::pyfmt::shape_repr;
+use eos_numeric::unchecked::{Unchecked, UncheckedMut};
 use eos_numeric::{NdArray, np, py};
 
-use crate::error::{Error, wrapped_index};
+use crate::error::{Error, compiled_ints, numpy_index, signed};
 
 /// Heat below this power counts as "not running" \[W\]; also the tolerance at the support
 /// limits.
@@ -187,80 +188,262 @@ struct Validated;
 ///
 /// This is the Python dataclass after its `__post_init__`: every optional array holds its
 /// default and `blocked` includes the slots without operating points. It is created by
-/// [`ThermalParams::new`] only. Like the frozen Python dataclass it is not meant to be
-/// changed: a changed field skips the validation.
+/// [`ThermalParams::new`] only and, like the frozen Python dataclass, cannot be changed:
+/// the fields are read through the methods of their names. (In Python the values of the
+/// arrays can still be overwritten in place; that is not possible here.)
 #[derive(Debug, Clone)]
 pub struct ThermalParams {
     /// Temperatures at slot 0, room first, then building mass, then the air node
     /// (`n` = 2 or 3).
-    pub initial_temperature_c: Vec<f64>,
+    initial_temperature_c: Vec<f64>,
     /// `(slots, n, n)` transition matrices.
-    pub dynamics_a: NdArray<f64>,
+    dynamics_a: NdArray<f64>,
     /// `(slots, n)` effect of 1 W of delivered heat \[K/W\] over the slot.
-    pub dynamics_b: NdArray<f64>,
+    dynamics_b: NdArray<f64>,
     /// `(slots, n)` effect of the outdoor temperature.
-    pub dynamics_e: NdArray<f64>,
+    dynamics_e: NdArray<f64>,
     /// Outdoor temperature per slot \[°C\].
-    pub outdoor_c: Vec<f64>,
+    outdoor_c: Vec<f64>,
     /// Hours covered by each slot (slot 0 may be shorter) \[h\].
-    pub slot_hours: Vec<f64>,
+    slot_hours: Vec<f64>,
     /// Lower room temperature bound per slot \[°C\]; the room temperature at the start of a
     /// slot is held against the bound of that slot, the final one against the last slot's.
-    pub comfort_min_c: Vec<f64>,
+    comfort_min_c: Vec<f64>,
     /// Upper room temperature bound per slot \[°C\].
-    pub comfort_max_c: Vec<f64>,
+    comfort_max_c: Vec<f64>,
     /// `(slots, points)` heat of the operating points, ascending in a row, padded with the
     /// last value; the heat between 0 and the first point is time sharing.
-    pub operating_heat_w: NdArray<f64>,
+    operating_heat_w: NdArray<f64>,
     /// `(slots, points)` compressor electric power at those heats \[W\].
-    pub operating_electric_w: NdArray<f64>,
+    operating_electric_w: NdArray<f64>,
     /// Number of operating points per slot; 0 = the heat pump cannot run.
-    pub operating_count: Vec<i64>,
+    operating_count: Vec<i64>,
     /// Heat capacity of each state \[Wh/K\] (converts temperature differences into stored
     /// heat).
-    pub capacity_wh_per_k: Vec<f64>,
+    capacity_wh_per_k: Vec<f64>,
     /// Temperatures the building should have at the end of the horizon; the end value of
     /// the stored heat is measured against it.
-    pub reference_temperature_c: Vec<f64>,
+    reference_temperature_c: Vec<f64>,
     /// Protection minimum of the room temperature per slot \[°C\] (damp or frost protection,
     /// below the comfort minimum); `-inf` for none.
-    pub protection_min_c: Vec<f64>,
+    protection_min_c: Vec<f64>,
     /// True where the heat pump must not run (barred by the user or the grid operator,
     /// outside the operating range, or without operating points).
-    pub blocked: Vec<bool>,
+    blocked: Vec<bool>,
     /// Electric power in every slot independent of the heat: standby and circulation \[W\].
-    pub fixed_power_w: Vec<f64>,
+    fixed_power_w: Vec<f64>,
     /// Whether the heat pump was running before slot 0: the run share before slot 0 is 1 if
     /// so, else 0 (decides the start energy of the first slot).
-    pub initial_running: bool,
+    initial_running: bool,
     /// Additional electric power at the run share 1 \[W\]; it scales with the share.
-    pub running_auxiliary_power_w: f64,
+    running_auxiliary_power_w: f64,
     /// Energy of one full start (ramp 1) \[Wh\].
-    pub startup_energy_wh: f64,
+    startup_energy_wh: f64,
     /// Warm-up time of a full start at the compressor power of the slot \[s\].
-    pub startup_warmup_s: f64,
+    startup_warmup_s: f64,
     /// Electric power the heat source may draw in a running slot \[W\]: the electricity of
     /// the slot (compressor, standby, circulation, auxiliaries and the energy of the start)
     /// divided by its hours. `inf` = no limit.
-    pub max_electric_power_w: f64,
+    max_electric_power_w: f64,
     /// Heat that holds the reference state \[W\]; the end value is only active where this
     /// is positive (a heating load exists).
-    pub reference_heat_w: f64,
+    reference_heat_w: f64,
     /// `(slots, 3)` weight of a Kelvin hour below the comfort minimum per tier of the
     /// shortfall ([`UNDER_TIER_WIDTHS_K`]) and slot, relative to the comfort price.
-    pub under_weight: NdArray<f64>,
+    under_weight: NdArray<f64>,
     /// Name of the device.
-    pub name: String,
+    name: String,
     /// `(slots, points)` expected defrosts per run hour at each operating point (defrost
     /// mode `frost_physics`); `None` without it. Output only.
-    pub defrost_rate_per_hour: Option<NdArray<f64>>,
+    defrost_rate_per_hour: Option<NdArray<f64>>,
     /// `(slots, points)` part of `operating_electric_w` that the defrosts add at each
     /// point \[W\]; `None` without `frost_physics`.
-    pub defrost_electric_w: Option<NdArray<f64>>,
+    defrost_electric_w: Option<NdArray<f64>>,
     /// Quality flags of the defrost correction (why it was skipped, if so).
-    pub defrost_flags: Vec<String>,
+    defrost_flags: Vec<String>,
     /// Keeps the type from being built without the validation.
     validated: Validated,
+}
+
+/// The fields. They are read only: the functions of this module rely on the shapes and
+/// counts that [`ThermalParams::new`] has checked, as the reference relies on its frozen
+/// dataclass.
+impl ThermalParams {
+    /// Temperatures at slot 0, room first, then building mass, then the air node
+    /// (`n` = 2 or 3).
+    #[must_use]
+    pub fn initial_temperature_c(&self) -> &[f64] {
+        &self.initial_temperature_c
+    }
+
+    /// `(slots, n, n)` transition matrices.
+    #[must_use]
+    pub fn dynamics_a(&self) -> &NdArray<f64> {
+        &self.dynamics_a
+    }
+
+    /// `(slots, n)` effect of 1 W of delivered heat \[K/W\] over the slot.
+    #[must_use]
+    pub fn dynamics_b(&self) -> &NdArray<f64> {
+        &self.dynamics_b
+    }
+
+    /// `(slots, n)` effect of the outdoor temperature.
+    #[must_use]
+    pub fn dynamics_e(&self) -> &NdArray<f64> {
+        &self.dynamics_e
+    }
+
+    /// Outdoor temperature per slot \[°C\].
+    #[must_use]
+    pub fn outdoor_c(&self) -> &[f64] {
+        &self.outdoor_c
+    }
+
+    /// Hours covered by each slot (slot 0 may be shorter) \[h\].
+    #[must_use]
+    pub fn slot_hours(&self) -> &[f64] {
+        &self.slot_hours
+    }
+
+    /// Lower room temperature bound per slot \[°C\]; the room temperature at the start of a
+    /// slot is held against the bound of that slot, the final one against the last slot's.
+    #[must_use]
+    pub fn comfort_min_c(&self) -> &[f64] {
+        &self.comfort_min_c
+    }
+
+    /// Upper room temperature bound per slot \[°C\].
+    #[must_use]
+    pub fn comfort_max_c(&self) -> &[f64] {
+        &self.comfort_max_c
+    }
+
+    /// `(slots, points)` heat of the operating points, ascending in a row, padded with the
+    /// last value; the heat between 0 and the first point is time sharing.
+    #[must_use]
+    pub fn operating_heat_w(&self) -> &NdArray<f64> {
+        &self.operating_heat_w
+    }
+
+    /// `(slots, points)` compressor electric power at those heats \[W\].
+    #[must_use]
+    pub fn operating_electric_w(&self) -> &NdArray<f64> {
+        &self.operating_electric_w
+    }
+
+    /// Number of operating points per slot; 0 = the heat pump cannot run.
+    #[must_use]
+    pub fn operating_count(&self) -> &[i64] {
+        &self.operating_count
+    }
+
+    /// Heat capacity of each state \[Wh/K\] (converts temperature differences into stored
+    /// heat).
+    #[must_use]
+    pub fn capacity_wh_per_k(&self) -> &[f64] {
+        &self.capacity_wh_per_k
+    }
+
+    /// Temperatures the building should have at the end of the horizon; the end value of
+    /// the stored heat is measured against it.
+    #[must_use]
+    pub fn reference_temperature_c(&self) -> &[f64] {
+        &self.reference_temperature_c
+    }
+
+    /// Protection minimum of the room temperature per slot \[°C\] (damp or frost protection,
+    /// below the comfort minimum); `-inf` for none.
+    #[must_use]
+    pub fn protection_min_c(&self) -> &[f64] {
+        &self.protection_min_c
+    }
+
+    /// True where the heat pump must not run (barred by the user or the grid operator,
+    /// outside the operating range, or without operating points).
+    #[must_use]
+    pub fn blocked(&self) -> &[bool] {
+        &self.blocked
+    }
+
+    /// Electric power in every slot independent of the heat: standby and circulation \[W\].
+    #[must_use]
+    pub fn fixed_power_w(&self) -> &[f64] {
+        &self.fixed_power_w
+    }
+
+    /// Whether the heat pump was running before slot 0: the run share before slot 0 is 1 if
+    /// so, else 0 (decides the start energy of the first slot).
+    #[must_use]
+    pub fn initial_running(&self) -> bool {
+        self.initial_running
+    }
+
+    /// Additional electric power at the run share 1 \[W\]; it scales with the share.
+    #[must_use]
+    pub fn running_auxiliary_power_w(&self) -> f64 {
+        self.running_auxiliary_power_w
+    }
+
+    /// Energy of one full start (ramp 1) \[Wh\].
+    #[must_use]
+    pub fn startup_energy_wh(&self) -> f64 {
+        self.startup_energy_wh
+    }
+
+    /// Warm-up time of a full start at the compressor power of the slot \[s\].
+    #[must_use]
+    pub fn startup_warmup_s(&self) -> f64 {
+        self.startup_warmup_s
+    }
+
+    /// Electric power the heat source may draw in a running slot \[W\]: the electricity of
+    /// the slot (compressor, standby, circulation, auxiliaries and the energy of the start)
+    /// divided by its hours. `inf` = no limit.
+    #[must_use]
+    pub fn max_electric_power_w(&self) -> f64 {
+        self.max_electric_power_w
+    }
+
+    /// Heat that holds the reference state \[W\]; the end value is only active where this
+    /// is positive (a heating load exists).
+    #[must_use]
+    pub fn reference_heat_w(&self) -> f64 {
+        self.reference_heat_w
+    }
+
+    /// `(slots, 3)` weight of a Kelvin hour below the comfort minimum per tier of the
+    /// shortfall ([`UNDER_TIER_WIDTHS_K`]) and slot, relative to the comfort price.
+    #[must_use]
+    pub fn under_weight(&self) -> &NdArray<f64> {
+        &self.under_weight
+    }
+
+    /// Name of the device.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// `(slots, points)` expected defrosts per run hour at each operating point (defrost
+    /// mode `frost_physics`); `None` without it. Output only.
+    #[must_use]
+    pub fn defrost_rate_per_hour(&self) -> Option<&NdArray<f64>> {
+        self.defrost_rate_per_hour.as_ref()
+    }
+
+    /// `(slots, points)` part of `operating_electric_w` that the defrosts add at each
+    /// point \[W\]; `None` without `frost_physics`.
+    #[must_use]
+    pub fn defrost_electric_w(&self) -> Option<&NdArray<f64>> {
+        self.defrost_electric_w.as_ref()
+    }
+
+    /// Quality flags of the defrost correction (why it was skipped, if so).
+    #[must_use]
+    pub fn defrost_flags(&self) -> &[String] {
+        &self.defrost_flags
+    }
 }
 
 /// The flat arrays of the compiled functions: the `data` tuple of the Python module, one
@@ -488,28 +671,38 @@ impl ThermalParams {
         }
     }
 
-    /// Returns the number of operating points of a slot as an index type.
+    /// Returns the number of operating points of a slot, which is inside the horizon.
     fn count(&self, slot: usize) -> usize {
         usize::try_from(self.operating_count[slot]).expect("validated to be in 0 ... points")
     }
 
     /// Returns the first operating point's heat and the highest heat of a slot \[W\].
     ///
+    /// Port of `thermal.py:ThermalParams.heat_range_w`.
+    ///
     /// `None` where the heat pump must not run. The heat between 0 and the first point is
     /// allowed too (time sharing); the first point is where the table starts.
-    #[must_use]
-    pub fn heat_range_w(&self, slot: usize) -> Option<(f64, f64)> {
+    ///
+    /// # Errors
+    ///
+    /// `IndexError` of numpy for a slot outside the horizon ("index 3 is out of bounds for
+    /// axis 0 with size 1").
+    pub fn heat_range_w(&self, slot: usize) -> Result<Option<(f64, f64)>, Error> {
+        let slot = numpy_index(slot, self.slots(), 0)?;
         if self.blocked[slot] {
-            return None;
+            return Ok(None);
         }
+        // Not blocked: the slot has at least one operating point.
         let count = self.count(slot);
-        Some((
+        Ok(Some((
             self.operating_heat_w[[slot, 0]],
             self.operating_heat_w[[slot, count - 1]],
-        ))
+        )))
     }
 
     /// Returns the highest heat of every slot \[W\]; 0 where the heat pump must not run.
+    ///
+    /// Port of `thermal.py:ThermalParams.heat_limit_w`.
     #[must_use]
     pub fn heat_limit_w(&self) -> Vec<f64> {
         let mut top = vec![0.0; self.slots()];
@@ -525,22 +718,30 @@ impl ThermalParams {
     /// Returns the expected defrosts of a slot at a planned heat; `None` without
     /// `frost_physics`.
     ///
+    /// Port of `thermal.py:ThermalParams.defrost_at`.
+    ///
     /// The result is `(rate, extra_w, probability)`: defrosts per run hour at the planned
     /// operating point (below the first point the compressor runs that point for part of
     /// the slot; without heat the rate of the first point), the slot mean of the
     /// electricity they add \[W\], and the probability of at least one defrost in the slot,
     /// `1 - exp(-rate * run share * hours)`.
     ///
+    /// The heats of the operating points may hold a NaN (the validation lets it pass): the
+    /// interpolation is then that of `np.interp` for such points, see
+    /// [`eos_numeric::np::interp_array`].
+    ///
     /// # Errors
     ///
     /// `OverflowError` ("math range error") if the exponential overflows, which needs a
-    /// negative rate.
+    /// negative rate. `IndexError` of numpy for a slot outside the horizon (with
+    /// `frost_physics` only: without it the slot is not looked at).
     pub fn defrost_at(&self, slot: usize, heat_w: f64) -> Result<Option<(f64, f64, f64)>, Error> {
         let (Some(all_rates), Some(all_extras)) =
             (&self.defrost_rate_per_hour, &self.defrost_electric_w)
         else {
             return Ok(None);
         };
+        let slot = numpy_index(slot, self.slots(), 0)?;
         let count = self.count(slot);
         if count == 0 {
             return Ok(Some((0.0, 0.0, 0.0)));
@@ -576,106 +777,193 @@ impl ThermalParams {
 
     /// Returns per slot whether the heat is not finite or above the operating table.
     ///
-    /// # Panics
+    /// Port of `thermal.py:ThermalParams.unsupported_heat`.
     ///
-    /// If `heat_w` does not have one value per slot, or the operating table has no column
-    /// (Python raises `IndexError` then).
-    #[must_use]
-    pub fn unsupported_heat(&self, heat_w: &[f64]) -> Vec<bool> {
-        assert!(
-            heat_w.len() == self.slots(),
-            "the heat plan has {} values, the device {} slots",
-            heat_w.len(),
-            self.slots()
-        );
-        heat_w
-            .iter()
-            .enumerate()
-            .map(|(slot, &heat)| {
+    /// The comparison is numpy's, with its broadcasting: a plan of one value counts for
+    /// every slot, and for a device of one slot the result has one value per value of the
+    /// plan.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` of numpy for a plan of another length ("operands could not be broadcast
+    /// together with shapes (3,) (2,) ", with the blank at the end). `IndexError` of numpy
+    /// for an operating table without a column ("index 0 is out of bounds for axis 1 with
+    /// size 0"), unless the device has no slot.
+    pub fn unsupported_heat(&self, heat_w: &[f64]) -> Result<Vec<bool>, Error> {
+        let slots = self.slots();
+        // last = np.maximum(count - 1, 0); top = heat[arange(slots), last] * (count > 0)
+        if slots > 0 && self.operating_heat_w.shape()[1] == 0 {
+            return Err(Error::Index(
+                "index 0 is out of bounds for axis 1 with size 0".to_owned(),
+            ));
+        }
+        let top: Vec<f64> = (0..slots)
+            .map(|slot| {
                 let count = self.count(slot);
-                // last = max(count - 1, 0); top = heat[slot, last] * (count > 0)
                 let last = self.operating_heat_w[[slot, count.saturating_sub(1)]];
-                let top = last * if count > 0 { 1.0 } else { 0.0 };
+                last * if count > 0 { 1.0 } else { 0.0 }
+            })
+            .collect();
+        let length = broadcast_length(&[Some(heat_w.len()), Some(slots)])?;
+        Ok((0..length)
+            .map(|position| {
+                let heat = heat_w[if heat_w.len() == 1 { 0 } else { position }];
+                let top = top[if slots == 1 { 0 } else { position }];
                 !heat.is_finite() || heat > top + RUN_TOLERANCE_W
             })
-            .collect()
+            .collect())
     }
+}
+
+/// Returns the length two or more one-dimensional operands of a numpy operation are
+/// broadcast to; `None` is a scalar.
+///
+/// # Errors
+///
+/// `ValueError` of numpy if two lengths differ and neither is 1. The message lists the
+/// shape of every operand, each followed by a blank.
+fn broadcast_length(operands: &[Option<usize>]) -> Result<usize, Error> {
+    let mut length = 1;
+    for &operand in operands.iter().flatten() {
+        if operand != 1 {
+            if length != 1 && length != operand {
+                let shapes: String = operands
+                    .iter()
+                    .map(|operand| match operand {
+                        Some(length) => format!("({length},) "),
+                        None => "() ".to_owned(),
+                    })
+                    .collect();
+                return Err(Error::Value(format!(
+                    "operands could not be broadcast together with shapes {shapes}"
+                )));
+            }
+            length = operand;
+        }
+    }
+    Ok(length)
 }
 
 /// Returns the compressor electric power at `heat_w` \[W\]; -1 where the heat is
 /// unsupported.
+///
+/// Port of `thermal.py:base_electric_w`, compiled code.
 ///
 /// The table of the slot is interpolated linearly; below its first point the chord from
 /// (0 W, 0 W) to that point applies (time sharing). There is no extrapolation above the
 /// last point: a heat beyond it (beyond the tolerance) is unsupported, and so is any heat
 /// in a slot without operating points.
 ///
-/// # Panics
+/// # Errors
 ///
-/// If the count of the slot is outside the table. The compiled reference does not check
-/// that.
-#[must_use]
+/// See [`Error`]: a slot or a count outside the tables. The last point is read at
+/// `count - 1` without a check.
 pub fn base_electric_w(
     op_heat: &NdArray<f64>,
     op_electric: &NdArray<f64>,
     op_count: &[i64],
     slot: usize,
     heat_w: f64,
-) -> f64 {
+) -> Result<f64, Error> {
+    compiled_ints(&[slot])?;
+    let op_heat: Unchecked<'_, f64, 2> = Unchecked::of("op_heat", op_heat)?;
+    let op_electric: Unchecked<'_, f64, 2> = Unchecked::of("op_electric", op_electric)?;
+    let op_count = Unchecked::slice("op_count", op_count);
     if heat_w <= RUN_TOLERANCE_W {
-        return 0.0;
+        return Ok(0.0);
     }
-    let count = op_count[slot];
+    let count = op_count.get(slot)?;
     if count == 0 {
-        return -1.0;
+        return Ok(-1.0);
     }
-    let points = op_heat.shape()[1];
-    let last_point = wrapped_index(count - 1, points);
-    let first = op_heat[[slot, 0]];
-    let last = op_heat[[slot, last_point]];
+    let first = op_heat.get([slot, 0])?;
+    let last = op_heat.get((slot, count - 1))?;
     if heat_w > last + RUN_TOLERANCE_W {
-        return -1.0;
+        return Ok(-1.0);
     }
     if heat_w < first {
         // `first` is above the heat, which is above the tolerance: not 0.
-        return op_electric[[slot, 0]] * heat_w / first;
+        return Ok(op_electric.get([slot, 0])? * heat_w / first);
     }
     if heat_w <= first {
-        return op_electric[[slot, 0]];
+        return Ok(op_electric.get([slot, 0])?);
     }
     if heat_w >= last {
-        return op_electric[[slot, last_point]];
+        return Ok(op_electric.get((slot, count - 1))?);
     }
-    for point in 1..usize::try_from(count).unwrap_or(0) {
-        let upper = op_heat[[slot, point]];
+    for point in 1..count {
+        let upper = op_heat.get((slot, point))?;
         if heat_w <= upper {
-            let lower = op_heat[[slot, point - 1]];
+            let lower = op_heat.get((slot, point - 1))?;
             if upper == lower {
-                return op_electric[[slot, point]];
+                // Not reached: an equal lower point has ended the loop one step before (or
+                // was the first point, tested above), and a NaN is not equal to itself.
+                return Ok(op_electric.get((slot, point))?);
             }
             let weight = (heat_w - lower) / (upper - lower);
-            return op_electric[[slot, point - 1]]
-                + weight * (op_electric[[slot, point]] - op_electric[[slot, point - 1]]);
+            return Ok(op_electric.get((slot, point - 1))?
+                + weight
+                    * (op_electric.get((slot, point))? - op_electric.get((slot, point - 1))?));
         }
     }
-    op_electric[[slot, last_point]]
+    Ok(op_electric.get((slot, count - 1))?)
+}
+
+/// The arrays of [`ThermalArrays`] as compiled code reads them.
+struct ThermalViews<'a> {
+    a: Unchecked<'a, f64, 3>,
+    b: Unchecked<'a, f64, 2>,
+    e: Unchecked<'a, f64, 2>,
+    outdoor: Unchecked<'a, f64, 1>,
+    hours: Unchecked<'a, f64, 1>,
+    op_heat: Unchecked<'a, f64, 2>,
+    op_electric: Unchecked<'a, f64, 2>,
+    op_count: Unchecked<'a, i64, 1>,
+    fixed_w: Unchecked<'a, f64, 1>,
+}
+
+impl<'a> ThermalViews<'a> {
+    /// Returns the views; an array of another number of dimensions is an error, as numba
+    /// refuses the call.
+    fn of(data: &ThermalArrays<'a>) -> Result<Self, Error> {
+        Ok(Self {
+            a: Unchecked::of("data[D_A]", data.a)?,
+            b: Unchecked::of("data[D_B]", data.b)?,
+            e: Unchecked::of("data[D_E]", data.e)?,
+            outdoor: Unchecked::slice("data[D_OUTDOOR]", data.outdoor),
+            hours: Unchecked::slice("data[D_HOURS]", data.hours),
+            op_heat: Unchecked::of("data[D_OP_HEAT]", data.op_heat)?,
+            op_electric: Unchecked::of("data[D_OP_ELECTRIC]", data.op_electric)?,
+            op_count: Unchecked::slice("data[D_OP_COUNT]", data.op_count),
+            fixed_w: Unchecked::slice("data[D_FIXED_W]", data.fixed_w),
+        })
+    }
 }
 
 /// Returns the run time `min(heat / first point, 1)` of a slot, 0 where it cannot run
 /// (0 ... 1).
-#[must_use]
-pub fn heat_share(data: &ThermalArrays<'_>, slot: usize, heat_w: f64) -> f64 {
-    if data.op_count[slot] == 0 || heat_w <= RUN_TOLERANCE_W {
-        return 0.0;
+///
+/// Port of `thermal.py:heat_share`, compiled code.
+///
+/// # Errors
+///
+/// See [`Error`]: a slot outside the arrays, or an operating table without a column.
+pub fn heat_share(data: &ThermalArrays<'_>, slot: usize, heat_w: f64) -> Result<f64, Error> {
+    compiled_ints(&[slot])?;
+    let views = ThermalViews::of(data)?;
+    if views.op_count.get(slot)? == 0 || heat_w <= RUN_TOLERANCE_W {
+        return Ok(0.0);
     }
     // The divisor is at least the tolerance or NaN.
-    py::min(
-        heat_w / py::max(data.op_heat[[slot, 0]], RUN_TOLERANCE_W),
+    Ok(py::min(
+        heat_w / py::max(views.op_heat.get([slot, 0])?, RUN_TOLERANCE_W),
         1.0,
-    )
+    ))
 }
 
 /// Returns the electric energy of a slot \[Wh\] and whether the heat is supported.
+///
+/// Port of `thermal.py:thermal_electric_wh`, compiled code.
 ///
 /// - `data`: arrays of the device.
 /// - `slot`: slot index.
@@ -685,54 +973,70 @@ pub fn heat_share(data: &ThermalArrays<'_>, slot: usize, heat_w: f64) -> f64 {
 ///
 /// `supported` is false where the heat lies outside the operating table of the slot (the
 /// energy is then that of zero heat).
-#[must_use]
+///
+/// # Errors
+///
+/// See [`Error`]: a slot outside the arrays. The electric power of the first operating
+/// point is read in every call, also without heat: for an operating table without a
+/// column that is outside the array ([`Error::Undefined`]).
 pub fn thermal_electric_wh(
     data: &ThermalArrays<'_>,
     slot: usize,
     heat_w: f64,
     previous_share: f64,
-) -> (f64, bool) {
-    let mut base = base_electric_w(data.op_heat, data.op_electric, data.op_count, slot, heat_w);
+) -> Result<(f64, bool), Error> {
+    compiled_ints(&[slot])?;
+    let views = ThermalViews::of(data)?;
+    let mut base = base_electric_w(data.op_heat, data.op_electric, data.op_count, slot, heat_w)?;
     let supported = base >= 0.0;
     if !supported {
         base = 0.0;
     }
     let scalars = &data.scalars;
     let share = if supported {
-        heat_share(data, slot, heat_w)
+        heat_share(data, slot, heat_w)?
     } else {
         0.0
     };
-    let power = base + data.fixed_w[slot] + scalars[S_AUXILIARY_W] * share;
-    let mut energy = power * data.hours[slot];
+    let power = base + views.fixed_w.get(slot)? + scalars[S_AUXILIARY_W] * share;
+    let mut energy = power * views.hours.get(slot)?;
     let ramp = py::max(share - previous_share, 0.0);
     // The compressor starts at its first operating point.
-    let start_w = data.op_electric[[slot, 0]];
+    let start_w = views.op_electric.get([slot, 0])?;
     energy += ramp * (scalars[S_STARTUP_WH] + scalars[S_WARMUP_S] / 3600.0 * start_w);
-    (energy, supported)
+    Ok((energy, supported))
 }
 
 /// Returns whether the electricity of a running slot stays within the power limit.
+///
+/// Port of `thermal.py:electric_within_limit`, compiled code.
 ///
 /// - `heat_w`: delivered heat during the slot \[W\]; a slot without heat is not checked
 ///   (standby alone cannot be avoided).
 /// - `energy_wh`: electric energy of the slot \[Wh\] as [`thermal_electric_wh`] returns it,
 ///   the energy of a start included.
-#[must_use]
+///
+/// # Errors
+///
+/// See [`Error`]: a slot outside the hours.
 pub fn electric_within_limit(
     data: &ThermalArrays<'_>,
     slot: usize,
     heat_w: f64,
     energy_wh: f64,
-) -> bool {
+) -> Result<bool, Error> {
+    compiled_ints(&[slot])?;
+    let views = ThermalViews::of(data)?;
     if heat_w <= RUN_TOLERANCE_W {
-        return true;
+        return Ok(true);
     }
-    let hours = data.hours[slot];
-    energy_wh <= (data.scalars[S_LIMIT_W] + ELECTRIC_LIMIT_TOLERANCE_W) * hours
+    let hours = views.hours.get(slot)?;
+    Ok(energy_wh <= (data.scalars[S_LIMIT_W] + ELECTRIC_LIMIT_TOLERANCE_W) * hours)
 }
 
 /// Advances one slot: writes the next temperatures, returns its electricity.
+///
+/// Port of `thermal.py:thermal_step`, compiled code.
 ///
 /// - `temperature`: temperatures at the start of the slot.
 /// - `heat_w`: delivered heat during the slot \[W\].
@@ -740,6 +1044,12 @@ pub fn electric_within_limit(
 /// - `out_temperature`: result, temperatures at the end of the slot.
 ///
 /// Returns `(electric_wh, supported)` as [`thermal_electric_wh`].
+///
+/// # Errors
+///
+/// See [`Error`]: a slot or a state outside the arrays (the matrices are read for as many
+/// states as `temperature` has), an `out_temperature` that is shorter than `temperature`.
+/// The temperatures before the failing one are written.
 pub fn thermal_step(
     data: &ThermalArrays<'_>,
     slot: usize,
@@ -747,31 +1057,43 @@ pub fn thermal_step(
     heat_w: f64,
     previous_share: f64,
     out_temperature: &mut [f64],
-) -> (f64, bool) {
-    let outdoor = data.outdoor[slot];
+) -> Result<(f64, bool), Error> {
+    compiled_ints(&[slot])?;
+    let views = ThermalViews::of(data)?;
+    let mut out_temperature = UncheckedMut::slice("out_temperature", out_temperature);
+    let outdoor = views.outdoor.get(slot)?;
     let states = temperature.len();
-    for (i, out) in out_temperature.iter_mut().enumerate().take(states) {
-        let mut value = data.b[[slot, i]] * heat_w + data.e[[slot, i]] * outdoor;
+    for i in 0..states {
+        let mut value = views.b.get([slot, i])? * heat_w + views.e.get([slot, i])? * outdoor;
         for (j, &state) in temperature.iter().enumerate() {
-            value += data.a[[slot, i, j]] * state;
+            value += views.a.get([slot, i, j])? * state;
         }
-        *out = value;
+        out_temperature.set(i, value)?;
     }
     thermal_electric_wh(data, slot, heat_w, previous_share)
 }
 
 /// Simulates the slots `start_slot ... slots - 1` of a heat plan.
 ///
+/// Port of `thermal.py:run_thermal`, compiled code.
+///
 /// - `start_slot`: first simulated slot.
 /// - `temperature0`: temperatures at the start of `start_slot`.
 /// - `previous_share`: run share of the slot before `start_slot`.
-/// - `heat_w`: heat power per slot of the whole horizon \[W\].
+/// - `heat_w`: heat power per slot of the whole horizon \[W\]; its length is the number of
+///   slots.
 /// - `temperatures`: result `(slots - start_slot + 1, n)`, temperatures at the start of
 ///   each simulated slot and after the last one.
 /// - `electric_wh`: result `(slots - start_slot,)`, electric energy per slot \[Wh\].
 /// - `share`: result `(slots - start_slot,)`, run share of each simulated slot.
 ///
 /// Returns 0, or the 1-based slot whose heat is outside the operating table.
+///
+/// # Errors
+///
+/// See [`Error`]: a heat plan longer than the arrays of the device, or a result array
+/// that is too small, makes the compiled code read or write outside an array. What was
+/// written before stays written.
 #[expect(
     clippy::too_many_arguments,
     reason = "the parameters of the Python function"
@@ -785,37 +1107,44 @@ pub fn run_thermal(
     temperatures: &mut NdArray<f64>,
     electric_wh: &mut [f64],
     share: &mut [f64],
-) -> usize {
-    let slots = heat_w.len();
+) -> Result<usize, Error> {
+    compiled_ints(&[start_slot])?;
+    ThermalViews::of(data)?;
+    let mut temperatures: UncheckedMut<'_, f64, 2> =
+        UncheckedMut::of("temperatures", temperatures)?;
+    let mut electric_wh = UncheckedMut::slice("electric_wh", electric_wh);
+    let mut share = UncheckedMut::slice("share", share);
     let states = temperature0.len();
     for (i, &value) in temperature0.iter().enumerate() {
-        temperatures[[0, i]] = value;
+        temperatures.set([0, i], value)?;
     }
     let mut status = STATUS_OK;
     let mut previous = previous_share;
     let mut current = vec![0.0; states];
     let mut following = vec![0.0; states];
-    for (slot, &heat) in heat_w.iter().enumerate().take(slots).skip(start_slot) {
+    for (slot, &heat) in heat_w.iter().enumerate().skip(start_slot) {
         let index = slot - start_slot;
         for (i, value) in current.iter_mut().enumerate() {
-            *value = temperatures[[index, i]];
+            *value = temperatures.get([index, i])?;
         }
         let (energy, supported) =
-            thermal_step(data, slot, &current, heat, previous, &mut following);
+            thermal_step(data, slot, &current, heat, previous, &mut following)?;
         if !supported && status == STATUS_OK {
             status = slot + 1;
         }
         for (i, &value) in following.iter().enumerate() {
-            temperatures[[index + 1, i]] = value;
+            temperatures.set([index + 1, i], value)?;
         }
-        electric_wh[index] = energy;
-        previous = heat_share(data, slot, heat);
-        share[index] = previous;
+        electric_wh.set(index, energy)?;
+        previous = heat_share(data, slot, heat)?;
+        share.set(index, previous)?;
     }
-    status
+    Ok(status)
 }
 
 /// Measures the violation of the room temperature bands in Kelvin hours.
+///
+/// Port of `thermal.py:comfort_hours`, compiled code.
 ///
 /// The room temperature at the start of slot `j` (`j` > `start_slot`, up to the end of the
 /// horizon) is held against the bounds of slot `j` (those of the last slot for the final
@@ -829,6 +1158,13 @@ pub fn run_thermal(
 /// - `under_weight`: `(slots, 3)` weight per tier of the shortfall and slot.
 /// - `out`: result `(3,)`: weighted Kelvin hours below the comfort minimum, above the
 ///   comfort maximum, below the protection minimum.
+///
+/// # Errors
+///
+/// See [`Error`]: more rows of temperatures than the hours cover, bounds of different
+/// lengths (the number of slots is that of `comfort_min`; without any, the band is slot -1),
+/// temperatures without a column, an `out` of less than 3 values. `out` is written at the
+/// end, so before an error only the values before the failing one.
 #[expect(
     clippy::too_many_arguments,
     reason = "the parameters of the Python function"
@@ -842,97 +1178,129 @@ pub fn comfort_hours(
     hours: &[f64],
     under_weight: &NdArray<f64>,
     out: &mut [f64],
-) {
-    let slots = comfort_min.len();
+) -> Result<(), Error> {
+    compiled_ints(&[start_slot])?;
+    let temperatures: Unchecked<'_, f64, 2> = Unchecked::of("temperatures", temperatures)?;
+    let under_weight: Unchecked<'_, f64, 2> = Unchecked::of("under_weight", under_weight)?;
+    let comfort_min = Unchecked::slice("comfort_min", comfort_min);
+    let comfort_max = Unchecked::slice("comfort_max", comfort_max);
+    let protection_min = Unchecked::slice("protection_min", protection_min);
+    let hours = Unchecked::slice("hours", hours);
+    let mut out = UncheckedMut::slice("out", out);
+    let slots = signed(comfort_min.shape()[0]);
+    let start_slot = signed(start_slot);
     let mut under = 0.0;
     let mut over = 0.0;
     let mut protection = 0.0;
-    for index in 1..temperatures.shape()[0] {
-        let slot = start_slot + index;
+    for index in 1..signed(temperatures.shape()[0]) {
+        // 64 bit ints that wrap, as in compiled code.
+        let slot = start_slot.wrapping_add(index);
         let band = if slot < slots { slot } else { slots - 1 };
-        let room = temperatures[[index, 0]];
-        let weight = hours[start_slot + index - 1];
-        if room < comfort_min[band] {
-            let first = py::min(comfort_min[band] - room, UNDER_TIER_WIDTHS_K[0]);
-            let second = py::min(comfort_min[band] - room - first, UNDER_TIER_WIDTHS_K[1]);
-            let third = comfort_min[band] - room - first - second;
-            under += (under_weight[[band, 0]] * first
-                + under_weight[[band, 1]] * second
-                + under_weight[[band, 2]] * third)
+        let room = temperatures.get((index, 0_i64))?;
+        let weight = hours.get(slot.wrapping_sub(1))?;
+        if room < comfort_min.get(band)? {
+            // The difference is positive (or infinite) here, so min() never sees a NaN
+            // first: the order of its arguments does not show.
+            let first = py::min(comfort_min.get(band)? - room, UNDER_TIER_WIDTHS_K[0]);
+            let second = py::min(
+                comfort_min.get(band)? - room - first,
+                UNDER_TIER_WIDTHS_K[1],
+            );
+            let third = comfort_min.get(band)? - room - first - second;
+            under += (under_weight.get((band, 0_i64))? * first
+                + under_weight.get((band, 1_i64))? * second
+                + under_weight.get((band, 2_i64))? * third)
                 * weight;
         }
-        if room > comfort_max[band] {
-            over += (room - comfort_max[band]) * weight;
+        if room > comfort_max.get(band)? {
+            over += (room - comfort_max.get(band)?) * weight;
         }
-        if room < protection_min[band] {
-            protection += (protection_min[band] - room) * weight;
+        if room < protection_min.get(band)? {
+            protection += (protection_min.get(band)? - room) * weight;
         }
     }
-    out[0] = under;
-    out[1] = over;
-    out[2] = protection;
+    out.set(0_usize, under)?;
+    out.set(1_usize, over)?;
+    out.set(2_usize, protection)?;
+    Ok(())
 }
 
 /// Returns the largest heat up to `heat_w` whose slot stays within the electric power
 /// limit.
 ///
-/// The electricity of the slot (the energy of the start included) does not fall with the
-/// heat, so the largest heat that fits is found by bisection between 0 (always fits) and
-/// `heat_w`. The energy budget `electric_budget_wh` accounts for power available to the
-/// source from the grid; the Python default is `inf`.
-#[must_use]
+/// Port of `thermal.py:fit_electric_limit`.
+///
+/// The largest heat that fits is found by bisection between 0 (always fits) and `heat_w`.
+/// That finds the largest such heat if the electricity of the slot (the energy of the
+/// start included) does not fall with the heat; the reference assumes that and does not
+/// check it (operating points whose electric power falls pass the validation), and the
+/// bisection then ends at one of the heats that fit. The energy budget
+/// `electric_budget_wh` accounts for power available to the source from the grid; the
+/// Python default is `inf`.
+///
+/// # Errors
+///
+/// See [`Error`]: a slot outside the horizon is read without a check by the compiled
+/// functions this one calls.
 pub fn fit_electric_limit(
     unit: &ThermalParams,
     slot: usize,
     heat_w: f64,
     previous_share: f64,
     electric_budget_wh: f64,
-) -> f64 {
+) -> Result<f64, Error> {
     let data = unit.arrays();
-    let fits = |heat: f64| -> bool {
-        let (energy, _) = thermal_electric_wh(&data, slot, heat, previous_share);
-        heat <= RUN_TOLERANCE_W
-            || (energy <= electric_budget_wh && electric_within_limit(&data, slot, heat, energy))
+    let fits = |heat: f64| -> Result<bool, Error> {
+        let (energy, _) = thermal_electric_wh(&data, slot, heat, previous_share)?;
+        Ok(heat <= RUN_TOLERANCE_W
+            || (energy <= electric_budget_wh && electric_within_limit(&data, slot, heat, energy)?))
     };
-    if fits(heat_w) {
-        return heat_w;
+    if fits(heat_w)? {
+        return Ok(heat_w);
     }
     let mut low = 0.0;
     let mut high = heat_w;
     for _ in 0..60 {
         let middle = 0.5 * (low + high);
-        if fits(middle) {
+        if fits(middle)? {
             low = middle;
         } else {
             high = middle;
         }
     }
-    low
+    Ok(low)
 }
 
 /// Returns a heat plan cut back to what the device can do.
+///
+/// Port of `thermal.py:clip_heat_plan`.
 ///
 /// The heat of every slot lies in 0 ... highest heat of the slot (0 where the heat pump
 /// must not run), and the electricity of a running slot, the energy of its start included,
 /// stays within the electric power limit; slots are cut in time order since the start
 /// energy depends on the run share before. Heat that is already allowed stays as it is.
 ///
-/// # Panics
+/// The cut to the highest heat is numpy's `clip`, with its broadcasting: a plan of one
+/// value counts for every slot, and for a device of one slot every value of the plan is
+/// cut to the limit of that slot (and only the first one to the electric limit).
 ///
-/// If `heat_w` does not have one value per slot.
-#[must_use]
-pub fn clip_heat_plan(unit: &ThermalParams, heat_w: &[f64]) -> Vec<f64> {
-    assert!(
-        heat_w.len() == unit.slots(),
-        "the heat plan has {} values, the device {} slots",
-        heat_w.len(),
-        unit.slots()
-    );
+/// # Errors
+///
+/// `ValueError` of numpy for a plan of another length ("operands could not be broadcast
+/// together with shapes (3,) () (2,) ", with the blank at the end). `IndexError` of numpy
+/// for a plan without values and a device of one slot ("index 0 is out of bounds for axis
+/// 0 with size 0").
+pub fn clip_heat_plan(unit: &ThermalParams, heat_w: &[f64]) -> Result<Vec<f64>, Error> {
+    let slots = unit.slots();
     let limit = unit.heat_limit_w();
-    let mut result: Vec<f64> = heat_w
-        .iter()
-        .zip(&limit)
-        .map(|(&heat, &top)| np::clip(heat, 0.0, top))
+    // np.clip(heat_w, 0.0, limit)
+    let length = broadcast_length(&[Some(heat_w.len()), None, Some(slots)])?;
+    let mut result: Vec<f64> = (0..length)
+        .map(|position| {
+            let heat = heat_w[if heat_w.len() == 1 { 0 } else { position }];
+            let top = limit[if slots == 1 { 0 } else { position }];
+            np::clip(heat, 0.0, top)
+        })
         .collect();
     for heat in &mut result {
         if *heat <= RUN_TOLERANCE_W {
@@ -941,14 +1309,26 @@ pub fn clip_heat_plan(unit: &ThermalParams, heat_w: &[f64]) -> Vec<f64> {
     }
     let data = unit.arrays();
     let mut previous = if unit.initial_running { 1.0 } else { 0.0 };
-    for (slot, heat) in result.iter_mut().enumerate() {
-        if *heat > 0.0 {
-            *heat = fit_electric_limit(unit, slot, *heat, previous, f64::INFINITY);
-            if *heat <= RUN_TOLERANCE_W {
-                *heat = 0.0;
+    for slot in 0..slots {
+        // The result is shorter than the horizon only for no value and one slot.
+        let Some(&planned) = result.get(slot) else {
+            return Err(Error::Index(format!(
+                "index {slot} is out of bounds for axis 0 with size {}",
+                result.len()
+            )));
+        };
+        let mut heat = planned;
+        if heat > 0.0 {
+            heat = fit_electric_limit(unit, slot, heat, previous, f64::INFINITY)?;
+            if heat <= RUN_TOLERANCE_W {
+                // Not observable: a heat that fits and is at most the tolerance is the 0 of
+                // the bisection's lower bound already (a positive heat below the tolerance
+                // was set to 0 before, and `fits` holds for every heat up to it).
+                heat = 0.0;
             }
         }
-        previous = heat_share(&data, slot, *heat);
+        result[slot] = heat;
+        previous = heat_share(&data, slot, heat)?;
     }
-    result
+    Ok(result)
 }

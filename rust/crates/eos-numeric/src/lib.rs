@@ -16,6 +16,7 @@
 //! - [`NdArray`]: the dense array the ported code works on.
 //! - [`View2`]: a two-dimensional window into an array, numpy's `a[i]`.
 //! - [`pyfmt`]: the text of floats and shapes in messages (`repr`, `:.1f`).
+//! - [`unchecked`]: array access as numba compiled code does it, without a bounds check.
 //!
 //! `rust/PORTING.md` lists the rules for porting and when to use what.
 
@@ -25,6 +26,7 @@ pub mod njit;
 pub mod np;
 pub mod py;
 pub mod pyfmt;
+pub mod unchecked;
 mod view;
 
 pub use array::{NdArray, ShapeError};

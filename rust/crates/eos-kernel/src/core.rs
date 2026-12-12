@@ -33,10 +33,12 @@
 //!
 //! A function that fails has already written what the reference wrote before it raised.
 
-use eos_models::appliance::appliance_load_wh;
+use eos_models::Error;
+use eos_models::appliance::appliance_load_of_row_wh;
+use eos_models::error::compiled_ints;
 use eos_models::{inverter as inv, storage as sto};
-use eos_numeric::py::{self, ZeroDivisionError};
-use eos_numeric::{NdArray, View2};
+use eos_numeric::unchecked::{Position, Unchecked, UncheckedMut};
+use eos_numeric::{NdArray, View2, py};
 
 use crate::selfconsumption::expected_direct_power_w;
 
@@ -197,27 +199,55 @@ pub struct BatchPlanArrays<'a> {
 }
 
 impl<'a> BatchPlanArrays<'a> {
-    /// Returns the arrays of one plan.
+    /// Returns the arrays of one plan as compiled code takes them: `plans_x[plan]` without
+    /// a check. For a plan an array does not hold, the view lies outside its plane, and
+    /// reading it gives what [`eos_numeric::unchecked`] describes.
     ///
-    /// # Panics
+    /// # Errors
     ///
-    /// If an array does not have three dimensions or `plan` is outside its first one.
-    #[must_use]
-    pub fn plan(&self, plan: usize) -> PlanArrays<'a> {
-        PlanArrays {
-            plan_grid_charge: View2::plane(self.plans_grid_charge, plan),
-            plan_discharge_limit: View2::plane(self.plans_discharge_limit, plan),
-            plan_pv_charge: View2::plane(self.plans_pv_charge, plan),
-            plan_export: View2::plane(self.plans_export, plan),
-            plan_vehicle_charge: View2::plane(self.plans_vehicle_charge, plan),
-            plan_starts: View2::plane(self.plans_starts, plan),
-        }
+    /// `TypingError` if an array does not have three dimensions.
+    pub fn plan(&self, plan: usize) -> Result<PlanArrays<'a>, Error> {
+        Ok(PlanArrays {
+            plan_grid_charge: View2::plane_unchecked(
+                "plans_grid_charge",
+                self.plans_grid_charge,
+                plan,
+            )?,
+            plan_discharge_limit: View2::plane_unchecked(
+                "plans_discharge_limit",
+                self.plans_discharge_limit,
+                plan,
+            )?,
+            plan_pv_charge: View2::plane_unchecked("plans_pv_charge", self.plans_pv_charge, plan)?,
+            plan_export: View2::plane_unchecked("plans_export", self.plans_export, plan)?,
+            plan_vehicle_charge: View2::plane_unchecked(
+                "plans_vehicle_charge",
+                self.plans_vehicle_charge,
+                plan,
+            )?,
+            plan_starts: View2::plane_unchecked("plans_starts", self.plans_starts, plan)?,
+        })
     }
 }
 
+/// Returns `array[index]` of a one-dimensional array as compiled code reads it.
+fn read(array: &'static str, values: &[f64], index: impl Position) -> Result<f64, Error> {
+    Ok(Unchecked::slice(array, values).get(index)?)
+}
+
+/// Writes `array[index]` of a one-dimensional array as compiled code does.
+fn write(
+    array: &'static str,
+    values: &mut [f64],
+    index: impl Position,
+    value: f64,
+) -> Result<(), Error> {
+    Ok(UncheckedMut::slice(array, values).set(index, value)?)
+}
+
 /// Returns the battery of an inverter as the field holds it: negative for none.
-fn battery_of(i_fields: &NdArray<f64>, inverter: usize) -> i64 {
-    py::njit_int(i_fields[[inverter, inv::F_BATTERY]])
+fn battery_of(i_fields: Unchecked<'_, f64, 2>, inverter: usize) -> Result<i64, Error> {
+    Ok(py::njit_int(i_fields.get([inverter, inv::F_BATTERY])?))
 }
 
 /// Returns a battery number that was checked not to be negative as an index.
@@ -227,9 +257,12 @@ fn storage_index(battery: i64) -> usize {
 
 /// Returns the AC export bound of a battery's rated discharge at the selected level.
 ///
+/// Port of `core.py:rated_export_energy_ac_wh`, compiled code.
+///
 /// # Errors
 ///
-/// `ZeroDivisionError` if the discharging efficiency of the battery is 0.
+/// `ZeroDivisionError` if the battery has an efficiency curve and `scale` is 0. See
+/// [`Error`] for an inverter or a battery outside the arrays.
 #[expect(
     clippy::too_many_arguments,
     reason = "the parameters of the Python function"
@@ -245,16 +278,37 @@ pub fn rated_export_energy_ac_wh(
     export_factor: f64,
     slot_h: f64,
     scale: f64,
-) -> Result<f64, ZeroDivisionError> {
+) -> Result<f64, Error> {
+    compiled_ints(&[inverter, battery])?;
+    check_dimensions(s_fields, s_tables, i_fields, curve_x, curve_y)?;
     let rated_dc =
         sto::rated_discharge_energy_dc_wh(s_fields, s_tables, battery, scale)? * export_factor;
     Ok(rated_dc
         * inv::dc_to_ac_efficiency_at(
             i_fields, curve_x, curve_y, inverter, rated_dc, slot_h, scale,
-        ))
+        )?)
+}
+
+/// Checks the number of dimensions of the storage and inverter arrays, as numba does
+/// before it runs a function.
+fn check_dimensions(
+    s_fields: &NdArray<f64>,
+    s_tables: &NdArray<f64>,
+    i_fields: &NdArray<f64>,
+    curve_x: &NdArray<f64>,
+    curve_y: &NdArray<f64>,
+) -> Result<(), Error> {
+    let _: Unchecked<'_, f64, 2> = Unchecked::of("s_fields", s_fields)?;
+    let _: Unchecked<'_, f64, 3> = Unchecked::of("s_tables", s_tables)?;
+    let _: Unchecked<'_, f64, 2> = Unchecked::of("i_fields", i_fields)?;
+    let _: Unchecked<'_, f64, 3> = Unchecked::of("curve_x", curve_x)?;
+    let _: Unchecked<'_, f64, 3> = Unchecked::of("curve_y", curve_y)?;
+    Ok(())
 }
 
 /// Discharges a battery through its inverter to deliver `requested_ac_wh` at the AC side.
+///
+/// Port of `core.py:discharge_to_ac`, compiled code.
 ///
 /// `floor_wh` is the discharge floor of the battery in this slot (see
 /// [`eos_models::storage::discharge`]); the Python default is 0.
@@ -263,7 +317,11 @@ pub fn rated_export_energy_ac_wh(
 ///
 /// # Errors
 ///
-/// `ZeroDivisionError` if an efficiency of the inverter or of the battery is 0.
+/// `ZeroDivisionError` if an efficiency of the inverter or of the battery is 0, if the
+/// battery has an efficiency curve and `scale` is 0, and if two neighbouring points of the
+/// inverter's curve have the same load fraction. The last one is raised after the battery
+/// was discharged: its state and its counters stay changed. See [`Error`] for an inverter
+/// or a battery outside the arrays.
 #[expect(
     clippy::too_many_arguments,
     reason = "the parameters of the Python function"
@@ -284,13 +342,16 @@ pub fn discharge_to_ac(
     slot_h: f64,
     scale: f64,
     floor_wh: f64,
-) -> Result<(f64, f64), ZeroDivisionError> {
+) -> Result<(f64, f64), Error> {
+    compiled_ints(&[inverter, battery])?;
+    check_dimensions(s_fields, s_tables, i_fields, curve_x, curve_y)?;
+    let i_fields_at: Unchecked<'_, f64, 2> = Unchecked::of("i_fields", i_fields)?;
     if requested_ac_wh <= 0.0 || limit_factor <= 0.0 {
         return Ok((0.0, 0.0));
     }
-    let points = py::njit_int(i_fields[[inverter, inv::F_DC_TO_AC_POINTS]]);
+    let points = py::njit_int(i_fields_at.get([inverter, inv::F_DC_TO_AC_POINTS])?);
     let efficiency = if points == 0 {
-        i_fields[[inverter, inv::F_DC_TO_AC_EFFICIENCY]]
+        i_fields_at.get([inverter, inv::F_DC_TO_AC_EFFICIENCY])?
     } else {
         inv::dc_to_ac_efficiency_at(
             i_fields,
@@ -300,7 +361,7 @@ pub fn discharge_to_ac(
             requested_ac_wh,
             slot_h,
             scale,
-        )
+        )?
     };
     let dc_request = py::true_div(requested_ac_wh, efficiency)?;
     let (delivered_dc, discharge_losses) = sto::discharge(
@@ -325,7 +386,7 @@ pub fn discharge_to_ac(
             inverter,
             usize::try_from(points).expect("checked to be positive"),
             delivered_dc,
-            i_fields[[inverter, inv::F_MAX_POWER_W]] * slot_h * scale,
+            i_fields_at.get([inverter, inv::F_MAX_POWER_W])? * slot_h * scale,
             requested_ac_wh,
         )?
     } else {
@@ -339,6 +400,8 @@ pub fn discharge_to_ac(
 
 /// Discharges the held batteries that shave peaks to cover the import above the limit.
 ///
+/// Port of `core.py:shave_peak`, compiled code.
+///
 /// Without a limit `import_cap` is NaN, and every comparison with it is false. `floor_wh`
 /// is the discharge floor per storage in this slot.
 ///
@@ -346,11 +409,13 @@ pub fn discharge_to_ac(
 ///
 /// # Errors
 ///
-/// `ZeroDivisionError` if an efficiency of an inverter or of a battery is 0.
+/// `ZeroDivisionError` like [`discharge_to_ac`]; the batteries before the failing one are
+/// discharged, and the failing one as far as [`discharge_to_ac`] got. See [`Error`] for a
+/// battery number, a slot or an array length that makes the compiled code read outside an
+/// array.
 #[expect(
     clippy::too_many_arguments,
-    clippy::needless_range_loop,
-    reason = "the parameters and the loop of the Python function"
+    reason = "the parameters of the Python function"
 )]
 pub fn shave_peak(
     s_fields: &NdArray<f64>,
@@ -370,24 +435,30 @@ pub fn shave_peak(
     slot_h: f64,
     scale: f64,
     floor_wh: &[f64],
-) -> Result<(f64, f64), ZeroDivisionError> {
+) -> Result<(f64, f64), Error> {
+    compiled_ints(&[slot])?;
+    check_dimensions(s_fields, s_tables, i_fields, curve_x, curve_y)?;
+    let s_fields_at: Unchecked<'_, f64, 2> = Unchecked::of("s_fields", s_fields)?;
+    let i_fields_at: Unchecked<'_, f64, 2> = Unchecked::of("i_fields", i_fields)?;
+    let plan_discharge_limit_at = plan_discharge_limit.unchecked("plan_discharge_limit");
     let mut import_wh = import_wh;
     let mut losses_wh = 0.0;
-    for inverter in 0..i_fields.shape()[0] {
-        let battery = battery_of(i_fields, inverter);
+    for inverter in 0..i_fields_at.shape()[0] {
+        let battery = battery_of(i_fields_at, inverter)?;
         if battery < 0 {
             continue;
         }
         let battery = storage_index(battery);
         let above = import_wh > import_cap;
-        if s_fields[[battery, sto::F_PEAK_SHAVING]] == 0.0
-            || plan_discharge_limit[[battery, slot]] > 0.0
-            || spare[inverter] <= 0.0
+        if s_fields_at.get([battery, sto::F_PEAK_SHAVING])? == 0.0
+            || plan_discharge_limit_at.get([battery, slot])? > 0.0
+            || read("spare", spare, inverter)? <= 0.0
             || !above
         {
             continue;
         }
         let excess = import_wh - import_cap;
+        let left = read("spare", spare, inverter)?;
         let (delivered, losses) = discharge_to_ac(
             s_fields,
             s_tables,
@@ -399,29 +470,36 @@ pub fn shave_peak(
             curve_y,
             inverter,
             battery,
-            if spare[inverter] < excess {
-                spare[inverter]
-            } else {
-                excess
-            },
+            if left < excess { left } else { excess },
             1.0,
             slot_h,
             scale,
-            floor_wh[battery],
+            read("floor_wh", floor_wh, battery)?,
         )?;
-        discharged_ac[battery] += delivered;
+        let delivered_before = read("discharged_ac", discharged_ac, battery)?;
+        write(
+            "discharged_ac",
+            discharged_ac,
+            battery,
+            delivered_before + delivered,
+        )?;
+        // `>=`: a delivery that is exactly the excess minus the tolerance counts as
+        // covering it.
         if delivered >= excess * (1.0 - 1e-12) {
             import_wh = import_cap; // no rounding residue above the limit
         } else {
             import_wh -= delivered;
         }
-        spare[inverter] = py::max(spare[inverter] - delivered, 0.0);
+        let left = read("spare", spare, inverter)?;
+        write("spare", spare, inverter, py::max(left - delivered, 0.0))?;
         losses_wh += losses;
     }
     Ok((import_wh, losses_wh))
 }
 
 /// Simulates the slots `start_slot ... slots - 1` of a plan.
+///
+/// Port of `core.py:run_plan`, compiled code.
 ///
 /// - `start_slot`: first simulated slot.
 /// - `soc`: state of charge per storage at the start of `start_slot` \[Wh\]; updated to
@@ -441,18 +519,22 @@ pub fn shave_peak(
 ///
 /// `ZeroDivisionError` where the reference divides by zero: an efficiency of 0, a slot of
 /// no duration with PV and load, a direct consumption table whose axis has two equal
-/// values. The results hold what was written before: the slots before the failing one, and
-/// the state of charge as far as the failing slot got.
+/// values, two neighbouring points of an inverter curve with the same load fraction. The
+/// results hold what was written before: the slots before the failing one, and of the
+/// failing slot the state at its start (`DV_SOC_WH`, `DV_SOC_PCT`) and the state of charge
+/// as far as the slot got (a division after a charge or discharge leaves it changed).
 ///
-/// # Panics
-///
-/// If an index is outside its array: a result array or a plan that is too small, a battery
-/// number of an inverter without storage. The compiled reference does not check that and
-/// reads or writes other memory.
+/// The compiled reference does not check an index. So an array that is too small (a plan
+/// with fewer rows than batteries, a result array for fewer slots, a state of charge for
+/// fewer storages), a battery number of an inverter beyond the storages, a NaN in a place
+/// that becomes a table index: each reads or writes at the offset
+/// [`eos_numeric::unchecked`] describes. Inside the array that is what the reference does
+/// too, and the result is the same; outside it the result is [`Error::Undefined`], with
+/// everything written before. `TypingError` for an array of another number of dimensions,
+/// `OverflowError` for a `start_slot` or a number of batteries above `i64::MAX`.
 #[expect(
     clippy::too_many_arguments,
-    clippy::needless_range_loop,
-    reason = "the parameters and the loops of the Python function"
+    reason = "the parameters of the Python function"
 )]
 pub fn run_plan(
     start_slot: usize,
@@ -464,7 +546,38 @@ pub fn run_plan(
     totals: &mut [f64],
     slot_soc_wh: Option<&NdArray<f64>>,
     rated_export_limit_wh: f64,
-) -> Result<(), ZeroDivisionError> {
+) -> Result<(), Error> {
+    run_plan_into(
+        start_slot,
+        soc,
+        inputs,
+        plan,
+        series,
+        device,
+        UncheckedMut::slice("totals", totals),
+        slot_soc_wh,
+        rated_export_limit_wh,
+    )
+}
+
+/// Simulates a plan like [`run_plan`], with the totals as compiled code hands them over
+/// from `run_batch`: `totals[plan]`, a row that is not checked to exist.
+#[expect(
+    clippy::too_many_arguments,
+    clippy::needless_range_loop,
+    reason = "the parameters and the loops of the Python function"
+)]
+fn run_plan_into(
+    start_slot: usize,
+    soc: &mut [f64],
+    inputs: &KernelInputs<'_>,
+    plan: &PlanArrays<'_>,
+    series: &mut NdArray<f64>,
+    device: &mut NdArray<f64>,
+    mut totals: UncheckedMut<'_, f64, 1>,
+    slot_soc_wh: Option<&NdArray<f64>>,
+    rated_export_limit_wh: f64,
+) -> Result<(), Error> {
     let KernelInputs {
         constants,
         pv,
@@ -487,37 +600,61 @@ pub fn run_plan(
         run_slots,
         pinned,
     } = *inputs;
-    let PlanArrays {
-        plan_grid_charge,
-        plan_discharge_limit,
-        plan_pv_charge,
-        plan_export,
-        plan_vehicle_charge,
-        plan_starts,
-    } = *plan;
-    let slots = pv.len();
-    let storages = s_fields.shape()[0];
-    let inverters = i_fields.shape()[0];
-    let slot_h = constants[C_SLOT_H];
-    let first_slot_fraction = constants[C_FIRST_SLOT_FRACTION];
-    let direct_marketing = constants[C_DIRECT_MARKETING] != 0.0;
-    let import_limit_w = constants[C_IMPORT_LIMIT_W];
-    let export_limit_w = constants[C_EXPORT_LIMIT_W];
+    compiled_ints(&[start_slot, batteries])?;
+    // numba fixes the number of dimensions of every array before the function runs.
+    check_dimensions(s_fields, s_tables, i_fields, curve_x, curve_y)?;
+    let s_fields_at: Unchecked<'_, f64, 2> = Unchecked::of("s_fields", s_fields)?;
+    let i_fields_at: Unchecked<'_, f64, 2> = Unchecked::of("i_fields", i_fields)?;
+    let s_available_at: Unchecked<'_, f64, 2> = Unchecked::of("s_available", s_available)?;
+    let s_floor_at: Unchecked<'_, f64, 2> = Unchecked::of("s_floor", s_floor)?;
+    let _: Unchecked<'_, f64, 2> = Unchecked::of("s_rates", s_rates)?;
+    let _: Unchecked<'_, f64, 2> = Unchecked::of("load_values", load_values)?;
+    let _: Unchecked<'_, f64, 2> = Unchecked::of("run_energy", run_energy)?;
+    let run_slots_at: Unchecked<'_, i64, 1> = Unchecked::of("run_slots", run_slots)?;
+    let _: Unchecked<'_, f64, 2> = Unchecked::of("pinned", pinned)?;
+    let mut series: UncheckedMut<'_, f64, 2> = UncheckedMut::of("series", series)?;
+    let mut device: UncheckedMut<'_, f64, 3> = UncheckedMut::of("device", device)?;
+    let slot_soc_wh = match slot_soc_wh {
+        Some(reference) => Some(Unchecked::<f64, 2>::of("slot_soc_wh", reference)?),
+        None => None,
+    };
+    let constants = Unchecked::slice("constants", constants);
+    let pv = Unchecked::slice("pv", pv);
+    let load = Unchecked::slice("load", load);
+    let price = Unchecked::slice("price", price);
+    let tariff = Unchecked::slice("tariff", tariff);
+    let plan_grid_charge_at = plan.plan_grid_charge.unchecked("plan_grid_charge");
+    let plan_discharge_limit = plan.plan_discharge_limit;
+    let plan_discharge_limit_at = plan_discharge_limit.unchecked("plan_discharge_limit");
+    let plan_pv_charge_at = plan.plan_pv_charge.unchecked("plan_pv_charge");
+    let plan_export_at = plan.plan_export.unchecked("plan_export");
+    let plan_vehicle_charge_at = plan.plan_vehicle_charge.unchecked("plan_vehicle_charge");
+    let plan_starts_at = plan.plan_starts.unchecked("plan_starts");
 
-    // Appliance load per slot, summed over the appliances in order.
-    let appliances = run_slots.shape()[0];
+    let slots = pv.shape()[0];
+    let storages = s_fields_at.shape()[0];
+    let inverters = i_fields_at.shape()[0];
+    let slot_h = constants.get(C_SLOT_H)?;
+    let first_slot_fraction = constants.get(C_FIRST_SLOT_FRACTION)?;
+    let direct_marketing = constants.get(C_DIRECT_MARKETING)? != 0.0;
+    let import_limit_w = constants.get(C_IMPORT_LIMIT_W)?;
+    let export_limit_w = constants.get(C_EXPORT_LIMIT_W)?;
+
+    // Appliance load per slot, summed over the appliances in order. The order shows in the
+    // last bit of the sum.
+    let appliances = run_slots_at.shape()[0];
     let mut appliance_total = vec![0.0; slots];
     let mut appliance_curve = vec![0.0; slots];
     for appliance in 0..appliances {
-        appliance_load_wh(
+        appliance_load_of_row_wh(
             run_energy,
             run_slots,
             pinned,
-            plan_starts.row(appliance),
+            plan_starts_at.sub(appliance),
             appliance,
             slots,
             &mut appliance_curve,
-        );
+        )?;
         for slot in 0..slots {
             appliance_total[slot] += appliance_curve[slot];
         }
@@ -547,7 +684,7 @@ pub fn run_plan(
         let scale = if slot == 0 { first_slot_fraction } else { 1.0 };
         for storage in 0..storages {
             if let Some(reference) = slot_soc_wh {
-                soc[storage] = reference[[storage, index]];
+                write("soc", soc, storage, reference.get([storage, index])?)?;
             }
             discharged_raw[storage] = 0.0;
             discharged_dc[storage] = 0.0;
@@ -557,18 +694,22 @@ pub fn run_plan(
             pv_charged_raw[storage] = 0.0;
             grid_charged_ac[storage] = 0.0;
             discharged_ac[storage] = 0.0;
-            soc_before[storage] = soc[storage];
-            floor_wh[storage] = s_floor[[storage, slot]];
-            let capacity = s_fields[[storage, sto::F_CAPACITY_WH]];
-            device[[storage, DV_SOC_WH, index]] = soc[storage];
-            device[[storage, DV_SOC_PCT, index]] = if capacity > 0.0 {
-                soc[storage] / capacity * 100.0
-            } else {
-                0.0
-            };
+            let soc_wh = read("soc", soc, storage)?;
+            soc_before[storage] = soc_wh;
+            floor_wh[storage] = s_floor_at.get([storage, slot])?;
+            let capacity = s_fields_at.get([storage, sto::F_CAPACITY_WH])?;
+            device.set([storage, DV_SOC_WH, index], soc_wh)?;
+            device.set(
+                [storage, DV_SOC_PCT, index],
+                if capacity > 0.0 {
+                    soc_wh / capacity * 100.0
+                } else {
+                    0.0
+                },
+            )?;
         }
 
-        let mut consumption = load[slot];
+        let mut consumption = load.get(slot)?;
         let mut slot_losses = 0.0;
         let mut vehicle_loss = 0.0;
         let mut vehicle_input = 0.0;
@@ -578,10 +719,12 @@ pub fn run_plan(
         let base_and_appliance = consumption;
         for vehicle in 0..storages.saturating_sub(batteries) {
             let storage = batteries + vehicle;
-            let mut factor = plan_vehicle_charge[[vehicle, slot]];
-            if s_available[[storage, slot]] == 0.0 {
+            let mut factor = plan_vehicle_charge_at.get([vehicle, slot])?;
+            if s_available_at.get([storage, slot])? == 0.0 {
                 factor = 0.0;
             }
+            // `>`: a level of 0 does not call the charging, which would divide by an
+            // efficiency of 0.
             if factor > 0.0 {
                 let (stored, losses) = sto::charge(
                     s_fields,
@@ -609,37 +752,38 @@ pub fn run_plan(
         // AC charge level of each inverter's battery, capped by its AC charge limit.
         for inverter in 0..inverters {
             grid_factor[inverter] = 0.0;
-            let battery = battery_of(i_fields, inverter);
+            let battery = battery_of(i_fields_at, inverter)?;
             if battery < 0 {
                 continue;
             }
             let battery = storage_index(battery);
-            let mut factor = plan_grid_charge[[battery, slot]];
+            let mut factor = plan_grid_charge_at.get([battery, slot])?;
             if factor != 0.0 {
                 factor = inv::ac_charge_factor(
                     i_fields,
-                    s_fields[[battery, sto::F_MAX_CHARGE_W]],
+                    s_fields_at.get([battery, sto::F_MAX_CHARGE_W])?,
                     inverter,
                     factor,
-                );
+                )?;
             }
             grid_factor[inverter] = factor;
-            if factor > 0.0 && i_fields[[inverter, inv::F_AC_LIMITS_TOTAL_CHARGE]] != 0.0 {
+            if factor > 0.0 && i_fields_at.get([inverter, inv::F_AC_LIMITS_TOTAL_CHARGE])? != 0.0 {
                 // The setpoint caps the total charge power, PV included.
-                let cap = s_fields[[battery, sto::F_MAX_CHARGE_W]] * slot_h * scale * factor;
+                let cap =
+                    s_fields_at.get([battery, sto::F_MAX_CHARGE_W])? * slot_h * scale * factor;
                 let cap = py::max(cap, 0.0);
-                if cap < charge_cap[battery] {
-                    charge_cap[battery] = cap;
+                if cap < read("charge_cap", &charge_cap, battery)? {
+                    write("charge_cap", &mut charge_cap, battery, cap)?;
                 }
             }
         }
 
         // --- Inverter: direct consumption, discharge, PV charging, feed-in ---
-        let generation = py::max(pv[slot], 0.0);
+        let generation = py::max(pv.get(slot)?, 0.0);
         let demand = py::max(consumption, 0.0);
         let mut capacity_total = 0.0;
         for inverter in 0..inverters {
-            capacity_total += i_fields[[inverter, inv::F_MAX_POWER_W]] * slot_h * scale;
+            capacity_total += i_fields_at.get([inverter, inv::F_MAX_POWER_W])? * slot_h * scale;
         }
         let slot_hours = slot_h * scale;
         let mut direct_pv = 0.0;
@@ -667,8 +811,8 @@ pub fn run_plan(
                 // every inverter is derated to zero power
                 spare[inverter] = 0.0;
             } else {
-                let share =
-                    i_fields[[inverter, inv::F_MAX_POWER_W]] * slot_h * scale / capacity_total;
+                let share = i_fields_at.get([inverter, inv::F_MAX_POWER_W])? * slot_h * scale
+                    / capacity_total;
                 spare[inverter] = capacity_left * share;
             }
         }
@@ -679,7 +823,9 @@ pub fn run_plan(
         let export_cap = export_limit_w * slot_h * scale;
         // Batteries cover the remaining load.
         for inverter in 0..inverters {
-            let battery = battery_of(i_fields, inverter);
+            let battery = battery_of(i_fields_at, inverter)?;
+            // `<=` for the load: with nothing left to cover, discharge_to_ac returns
+            // (0.0, 0.0) for the request of 0 at once, so `<` gives the same slot.
             if battery < 0 || remaining_load <= 0.0 || spare[inverter] <= 0.0 {
                 continue;
             }
@@ -701,12 +847,18 @@ pub fn run_plan(
                 inverter,
                 battery,
                 requested,
-                plan_discharge_limit[[battery, slot]],
+                plan_discharge_limit_at.get([battery, slot])?,
                 slot_h,
                 scale,
-                floor_wh[battery],
+                read("floor_wh", &floor_wh, battery)?,
             )?;
-            discharged_ac[battery] += delivered;
+            let delivered_before = read("discharged_ac", &discharged_ac, battery)?;
+            write(
+                "discharged_ac",
+                &mut discharged_ac,
+                battery,
+                delivered_before + delivered,
+            )?;
             remaining_load = py::max(remaining_load - delivered, 0.0);
             spare[inverter] = py::max(spare[inverter] - delivered, 0.0);
             losses_inverter += losses;
@@ -740,12 +892,12 @@ pub fn run_plan(
         if pv_surplus != 0.0 {
             let mut remaining_surplus = pv_surplus;
             for inverter in 0..inverters {
-                let battery = battery_of(i_fields, inverter);
+                let battery = battery_of(i_fields_at, inverter)?;
                 if battery < 0 || remaining_surplus <= 0.0 {
                     continue;
                 }
                 let battery = storage_index(battery);
-                if plan_pv_charge[[battery, slot]] == 0.0 {
+                if plan_pv_charge_at.get([battery, slot])? == 0.0 {
                     continue;
                 }
                 let (stored, losses) = sto::charge(
@@ -765,10 +917,21 @@ pub fn run_plan(
                 )?;
                 remaining_surplus = remaining_surplus - stored - losses;
                 if remaining_surplus < 0.0 {
+                    // Not reached. The battery was offered the surplus r and took a raw
+                    // input x <= r (or any x if one of them is NaN, and then the test is
+                    // false); the losses are fl(x - stored). Subtraction rounds
+                    // monotonically, so fl(r - stored) >= fl(x - stored) = losses, and the
+                    // difference of the two is not negative.
                     remaining_surplus = 0.0;
                 }
                 losses_inverter += losses;
-                pv_charged_raw[battery] += stored + losses;
+                let charged_before = read("pv_charged_raw", &pv_charged_raw, battery)?;
+                write(
+                    "pv_charged_raw",
+                    &mut pv_charged_raw,
+                    battery,
+                    charged_before + (stored + losses),
+                )?;
             }
             let mut spare_total = 0.0;
             for &left in &spare {
@@ -794,25 +957,26 @@ pub fn run_plan(
 
         // Batteries export to the grid (direct marketing, positive tariff).
         for inverter in 0..inverters {
-            let battery = battery_of(i_fields, inverter);
-            if battery < 0 || !direct_marketing || tariff[slot] <= 0.0 {
+            let battery = battery_of(i_fields_at, inverter)?;
+            if battery < 0 || !direct_marketing || tariff.get(slot)? <= 0.0 {
                 continue;
             }
             let battery = storage_index(battery);
-            let export_factor = plan_export[[battery, slot]];
+            let export_factor = plan_export_at.get([battery, slot])?;
             if export_factor <= 0.0 || spare[inverter] <= 0.0 {
                 continue;
             }
+            // min(export_factor, 1.0) keeps a NaN level (the comparison with it is false).
             let export_factor = py::min(export_factor, 1.0);
             let remaining_dc = sto::remaining_discharge_energy_dc_wh(
                 s_fields,
                 s_tables,
-                soc[battery],
-                discharged_raw[battery],
+                read("soc", soc, battery)?,
+                read("discharged_raw", &discharged_raw, battery)?,
                 battery,
                 slot_h,
                 scale,
-                floor_wh[battery],
+                read("floor_wh", &floor_wh, battery)?,
             )?;
             let remaining_ac = remaining_dc
                 * inv::dc_to_ac_efficiency_at(
@@ -823,7 +987,7 @@ pub fn run_plan(
                     remaining_dc,
                     slot_h,
                     scale,
-                );
+                )?;
             let rated_ac = rated_export_energy_ac_wh(
                 s_fields,
                 s_tables,
@@ -842,6 +1006,8 @@ pub fn run_plan(
                 rated_export_limit_wh,
             );
             // The inverter does not draw battery energy for what the limit would curtail.
+            // `<`: for an equal value either choice is the same capacity (and of two zeros
+            // of different sign either makes discharge_to_ac return at once).
             if export_cap - feed_in < export_capacity {
                 export_capacity = export_cap - feed_in;
             }
@@ -860,9 +1026,15 @@ pub fn run_plan(
                 1.0,
                 slot_h,
                 scale,
-                floor_wh[battery],
+                read("floor_wh", &floor_wh, battery)?,
             )?;
-            discharged_ac[battery] += delivered;
+            let delivered_before = read("discharged_ac", &discharged_ac, battery)?;
+            write(
+                "discharged_ac",
+                &mut discharged_ac,
+                battery,
+                delivered_before + delivered,
+            )?;
             spare[inverter] = py::max(spare[inverter] - delivered, 0.0);
             feed_in += delivered;
             losses_inverter += losses;
@@ -877,18 +1049,20 @@ pub fn run_plan(
                     continue;
                 }
                 // A positive level was only set for an inverter with a battery.
-                let battery = storage_index(battery_of(i_fields, inverter));
-                let cut = s_fields[[battery, sto::F_PEAK_SHAVING]] != 0.0 && !import_cap.is_nan();
+                let battery = storage_index(battery_of(i_fields_at, inverter)?);
+                let cut =
+                    s_fields_at.get([battery, sto::F_PEAK_SHAVING])? != 0.0 && !import_cap.is_nan();
                 if cut != last {
                     continue;
                 }
-                let points = py::njit_int(i_fields[[inverter, inv::F_AC_TO_DC_POINTS]]);
+                let points = py::njit_int(i_fields_at.get([inverter, inv::F_AC_TO_DC_POINTS])?);
                 let mut headroom = f64::INFINITY;
                 if cut {
                     // Cut the level before charging, so a lower one still counts as
                     // requested.
                     headroom = py::max(import_cap - grid_import, 0.0);
-                    let rated_wh = i_fields[[inverter, inv::F_MAX_POWER_W]] * slot_h * scale;
+                    let rated_wh =
+                        i_fields_at.get([inverter, inv::F_MAX_POWER_W])? * slot_h * scale;
                     let dc_headroom = if points > 0 {
                         // Without a rated power the charging below counts with the last
                         // point of the curve (solve_ac_for_charge_dc_energy); so does the
@@ -906,14 +1080,16 @@ pub fn run_plan(
                                 inv::AC_TO_DC,
                                 usize::try_from(points).expect("checked to be positive"),
                                 headroom_load,
-                            )
+                            )?
                     } else {
-                        headroom * i_fields[[inverter, inv::F_AC_TO_DC_EFFICIENCY]]
+                        headroom * i_fields_at.get([inverter, inv::F_AC_TO_DC_EFFICIENCY])?
                     };
-                    let mut level_wh = s_fields[[battery, sto::F_MAX_CHARGE_W]] * slot_h * scale;
-                    if i_fields[[inverter, inv::F_AC_LIMITS_TOTAL_CHARGE]] == 0.0 {
+                    let mut level_wh =
+                        s_fields_at.get([battery, sto::F_MAX_CHARGE_W])? * slot_h * scale;
+                    if i_fields_at.get([inverter, inv::F_AC_LIMITS_TOTAL_CHARGE])? == 0.0 {
                         // The level counts for what PV charging left of the slot.
-                        level_wh = py::min(level_wh, charge_cap[battery]) - charged_raw[battery];
+                        level_wh = py::min(level_wh, read("charge_cap", &charge_cap, battery)?)
+                            - read("charged_raw", &charged_raw, battery)?;
                     }
                     if level_wh * factor > dc_headroom {
                         factor = py::true_div(dc_headroom, level_wh)?;
@@ -922,40 +1098,42 @@ pub fn run_plan(
                         continue;
                     }
                 }
-                let (stored, battery_losses) =
-                    if i_fields[[inverter, inv::F_AC_LIMITS_TOTAL_CHARGE]] != 0.0 {
-                        sto::charge(
-                            s_fields,
-                            s_tables,
-                            s_rates,
-                            soc,
-                            &mut charged_raw,
-                            &mut charged_stored,
-                            &charge_cap,
-                            battery,
-                            s_fields[[battery, sto::F_MAX_CHARGE_W]] * slot_h * scale * factor,
-                            0.0,
-                            false,
-                            slot_h,
-                            scale,
-                        )?
-                    } else {
-                        sto::charge(
-                            s_fields,
-                            s_tables,
-                            s_rates,
-                            soc,
-                            &mut charged_raw,
-                            &mut charged_stored,
-                            &charge_cap,
-                            battery,
-                            0.0,
-                            factor,
-                            true,
-                            slot_h,
-                            scale,
-                        )?
-                    };
+                let (stored, battery_losses) = if i_fields_at
+                    .get([inverter, inv::F_AC_LIMITS_TOTAL_CHARGE])?
+                    != 0.0
+                {
+                    sto::charge(
+                        s_fields,
+                        s_tables,
+                        s_rates,
+                        soc,
+                        &mut charged_raw,
+                        &mut charged_stored,
+                        &charge_cap,
+                        battery,
+                        s_fields_at.get([battery, sto::F_MAX_CHARGE_W])? * slot_h * scale * factor,
+                        0.0,
+                        false,
+                        slot_h,
+                        scale,
+                    )?
+                } else {
+                    sto::charge(
+                        s_fields,
+                        s_tables,
+                        s_rates,
+                        soc,
+                        &mut charged_raw,
+                        &mut charged_stored,
+                        &charge_cap,
+                        battery,
+                        0.0,
+                        factor,
+                        true,
+                        slot_h,
+                        scale,
+                    )?
+                };
                 let dc_energy = stored + battery_losses;
                 let mut ac_energy = if points > 0 {
                     inv::solve_ac_for_charge_dc_energy(
@@ -964,10 +1142,13 @@ pub fn run_plan(
                         inverter,
                         usize::try_from(points).expect("checked to be positive"),
                         dc_energy,
-                        i_fields[[inverter, inv::F_MAX_POWER_W]] * slot_h * scale,
+                        i_fields_at.get([inverter, inv::F_MAX_POWER_W])? * slot_h * scale,
                     )?
                 } else {
-                    py::true_div(dc_energy, i_fields[[inverter, inv::F_AC_TO_DC_EFFICIENCY]])?
+                    py::true_div(
+                        dc_energy,
+                        i_fields_at.get([inverter, inv::F_AC_TO_DC_EFFICIENCY])?,
+                    )?
                 };
                 if headroom < ac_energy && ac_energy <= headroom * (1.0 + 1e-9) {
                     ac_energy = headroom; // no rounding residue above the limit
@@ -975,18 +1156,26 @@ pub fn run_plan(
                 consumption += ac_energy;
                 grid_import += ac_energy;
                 slot_losses += battery_losses + (ac_energy - dc_energy);
-                grid_charged_ac[battery] += ac_energy;
+                let charged_before = read("grid_charged_ac", &grid_charged_ac, battery)?;
+                write(
+                    "grid_charged_ac",
+                    &mut grid_charged_ac,
+                    battery,
+                    charged_before + ac_energy,
+                )?;
             }
         }
 
         // Direct marketing: a negative tariff feeds nothing in.
-        if direct_marketing && tariff[slot] < 0.0 && feed_in > 0.0 {
+        if direct_marketing && tariff.get(slot)? < 0.0 && feed_in > 0.0 {
             slot_losses += feed_in;
             feed_in = 0.0;
         }
 
         // The inverter curtails PV that exceeds the feed-in limit (a loss).
         let mut export_curtailed = 0.0;
+        // `>`: a feed-in equal to the limit stays as it is, also its sign (+0.0 against a
+        // limit of -0.0).
         if feed_in > export_cap {
             export_curtailed = feed_in - export_cap;
             feed_in = export_cap;
@@ -994,49 +1183,57 @@ pub fn run_plan(
         }
 
         let slot_total_losses = slot_losses + losses_inverter;
-        let grid_cost = grid_import * price[slot];
+        let grid_cost = grid_import * price.get(slot)?;
         let mut lcos_cost = 0.0;
         for battery in 0..batteries {
-            lcos_cost += discharged_dc[battery] * s_fields[[battery, sto::F_LCOS_PER_KWH]] / 1000.0;
+            lcos_cost += read("discharged_dc", &discharged_dc, battery)?
+                * s_fields_at.get([battery, sto::F_LCOS_PER_KWH])?
+                / 1000.0;
         }
         let cost = grid_cost + lcos_cost;
-        let revenue = feed_in * tariff[slot];
+        let revenue = feed_in * tariff.get(slot)?;
 
         // Energy balance of the slot: sources minus sinks, zero up to rounding.
         let mut sources = generation + grid_import;
         let sinks =
             base_and_appliance + vehicle_input + feed_in + (slot_total_losses - vehicle_loss);
         for battery in 0..batteries {
-            sources += soc_before[battery] - soc[battery];
+            sources += read("soc_before", &soc_before, battery)? - read("soc", soc, battery)?;
         }
 
-        series[[SR_LOAD, index]] = consumption;
-        series[[SR_FEED_IN, index]] = feed_in;
-        series[[SR_IMPORT, index]] = grid_import;
-        series[[SR_COST, index]] = cost;
-        series[[SR_REVENUE, index]] = revenue;
-        series[[SR_LOSSES, index]] = slot_total_losses;
-        series[[SR_APPLIANCE, index]] = if appliances > 0 {
-            appliance_total[slot]
-        } else {
-            0.0
-        };
+        series.set([SR_LOAD, index], consumption)?;
+        series.set([SR_FEED_IN, index], feed_in)?;
+        series.set([SR_IMPORT, index], grid_import)?;
+        series.set([SR_COST, index], cost)?;
+        series.set([SR_REVENUE, index], revenue)?;
+        series.set([SR_LOSSES, index], slot_total_losses)?;
+        series.set(
+            [SR_APPLIANCE, index],
+            if appliances > 0 {
+                appliance_total[slot]
+            } else {
+                0.0
+            },
+        )?;
         let mut import_excess = 0.0;
         if !import_limit_w.is_nan() {
             import_excess = py::max(grid_import - import_limit_w * slot_h * scale, 0.0);
         }
-        series[[SR_IMPORT_EXCESS, index]] = import_excess;
-        series[[SR_EXPORT_CURTAILED, index]] = export_curtailed;
-        series[[SR_BALANCE_RESIDUAL, index]] = sources - sinks;
-        series[[SR_VEHICLE_LOSS, index]] = vehicle_loss;
+        series.set([SR_IMPORT_EXCESS, index], import_excess)?;
+        series.set([SR_EXPORT_CURTAILED, index], export_curtailed)?;
+        series.set([SR_BALANCE_RESIDUAL, index], sources - sinks)?;
+        series.set([SR_VEHICLE_LOSS, index], vehicle_loss)?;
         for storage in 0..storages {
-            device[[storage, DV_CHARGE_RAW, index]] = charged_raw[storage];
-            device[[storage, DV_CHARGE_STORED, index]] = charged_stored[storage];
-            device[[storage, DV_DISCHARGE_RAW, index]] = discharged_raw[storage];
-            device[[storage, DV_DISCHARGE_DC, index]] = discharged_dc[storage];
-            device[[storage, DV_DISCHARGE_AC, index]] = discharged_ac[storage];
-            device[[storage, DV_PV_CHARGE_RAW, index]] = pv_charged_raw[storage];
-            device[[storage, DV_GRID_CHARGE_AC, index]] = grid_charged_ac[storage];
+            device.set([storage, DV_CHARGE_RAW, index], charged_raw[storage])?;
+            device.set([storage, DV_CHARGE_STORED, index], charged_stored[storage])?;
+            device.set([storage, DV_DISCHARGE_RAW, index], discharged_raw[storage])?;
+            device.set([storage, DV_DISCHARGE_DC, index], discharged_dc[storage])?;
+            device.set([storage, DV_DISCHARGE_AC, index], discharged_ac[storage])?;
+            device.set([storage, DV_PV_CHARGE_RAW, index], pv_charged_raw[storage])?;
+            device.set(
+                [storage, DV_GRID_CHARGE_AC, index],
+                grid_charged_ac[storage],
+            )?;
         }
 
         total_cost += cost;
@@ -1046,51 +1243,62 @@ pub fn run_plan(
         total_export_curtailed += export_curtailed;
     }
 
-    totals[TO_COST] = total_cost;
-    totals[TO_REVENUE] = total_revenue;
-    totals[TO_BALANCE] = total_cost - total_revenue;
-    totals[TO_LOSSES] = total_losses;
-    totals[TO_IMPORT_EXCESS] = total_import_excess;
-    totals[TO_EXPORT_CURTAILED] = total_export_curtailed;
+    totals.set(TO_COST, total_cost)?;
+    totals.set(TO_REVENUE, total_revenue)?;
+    totals.set(TO_BALANCE, total_cost - total_revenue)?;
+    totals.set(TO_LOSSES, total_losses)?;
+    totals.set(TO_IMPORT_EXCESS, total_import_excess)?;
+    totals.set(TO_EXPORT_CURTAILED, total_export_curtailed)?;
     Ok(())
 }
 
 /// Simulates many plans from slot 0 and writes only their totals `(plans, N_TOTALS)`.
 ///
+/// Port of `core.py:run_batch`, compiled code.
+///
 /// - `soc_start`: state of charge per storage at slot 0 \[Wh\]; every plan starts from it.
 /// - `inputs`: what is given, see [`KernelInputs`].
-/// - `plans`: what is decided, see [`BatchPlanArrays`].
-/// - `totals`: result `(plans, N_TOTALS)`.
+/// - `plans`: what is decided, see [`BatchPlanArrays`]; the number of plans is the length
+///   of `plans_grid_charge`.
+/// - `totals`: result `(plans, N_TOTALS)`. The totals of a plan are written to
+///   `totals[plan]`, the row of that plan whatever its width: of a wider row the first six
+///   values, and into a narrower one the six values from its start on, over the rows that
+///   follow.
 ///
 /// # Errors
 ///
-/// `ZeroDivisionError` like [`run_plan`]; the totals of the plans before are written.
-///
-/// # Panics
-///
-/// Like [`run_plan`].
+/// Like [`run_plan`]; the totals of the plans before are written. [`Error::Undefined`]
+/// also for a `totals` with fewer rows than plans or with rows so narrow that the last
+/// plan's values end outside it, and for a `soc_start` with fewer values than storages.
 pub fn run_batch(
     soc_start: &[f64],
     inputs: &KernelInputs<'_>,
     plans: &BatchPlanArrays<'_>,
     totals: &mut NdArray<f64>,
-) -> Result<(), ZeroDivisionError> {
-    let count = plans.plans_grid_charge.shape()[0];
+) -> Result<(), Error> {
+    compiled_ints(&[inputs.batteries])?;
+    let mut totals: UncheckedMut<'_, f64, 2> = UncheckedMut::of("totals", totals)?;
+    let soc_start = Unchecked::slice("soc_start", soc_start);
+    let count = Unchecked::<f64, 3>::of("plans_grid_charge", plans.plans_grid_charge)?.shape()[0];
+    // Every array has the dimensions of the reference, or numba refuses the call.
+    plans.plan(0)?;
     let slots = inputs.pv.len();
-    let storages = inputs.s_fields.shape()[0];
+    let storages = Unchecked::<f64, 2>::of("s_fields", inputs.s_fields)?.shape()[0];
     let mut series = NdArray::filled(&[N_SERIES, slots], 0.0);
     let mut device = NdArray::filled(&[storages, N_DEVICE, slots], 0.0);
     let mut soc = vec![0.0; storages];
     for plan in 0..count {
-        soc[..storages].copy_from_slice(&soc_start[..storages]);
-        run_plan(
+        for (storage, value) in soc.iter_mut().enumerate() {
+            *value = soc_start.get(storage)?;
+        }
+        run_plan_into(
             0,
             &mut soc,
             inputs,
-            &plans.plan(plan),
+            &plans.plan(plan)?,
             &mut series,
             &mut device,
-            &mut totals.as_mut_slice()[plan * N_TOTALS..(plan + 1) * N_TOTALS],
+            totals.sub_mut(plan),
             None,
             f64::INFINITY,
         )?;

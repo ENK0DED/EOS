@@ -3,6 +3,7 @@
 use std::fmt;
 
 use eos_numeric::py::ZeroDivisionError;
+use eos_numeric::unchecked;
 
 /// A failure of a function of the reference.
 ///
@@ -18,9 +19,26 @@ pub enum Error {
     FloatDivisionByZero,
     /// `OverflowError` with its message.
     Overflow(String),
+    /// `IndexError` with its message, of numpy or of a Python tuple.
+    Index(String),
+    /// `TypingError` of numba: a compiled function was called with an array of another
+    /// number of dimensions than its code handles. The class is that of the reference, the
+    /// text is not: numba's message lists its internal types and the paths of its
+    /// installation.
+    Typing(String),
     /// Not an exception: an input for which the result of the reference does not follow
-    /// from its source (it depends on the order of a Python set or on the inner steps of
-    /// Python's sort). The text says which input.
+    /// from its source and its input. There are two kinds, and the text says which input
+    /// and why:
+    ///
+    /// - compiled code reads or writes outside the memory of an array (it does not check an
+    ///   index, see [`eos_numeric::unchecked`]), so the result is what other memory holds;
+    /// - the result depends on the order of a Python set that holds a NaN, which follows
+    ///   from the addresses of the float objects.
+    ///
+    /// One more input is reported so, as it is the same in kind: charge levels whose arrays
+    /// Python cannot allocate on its machine (`MemoryError` or the end of the process,
+    /// depending on the memory that is free), see
+    /// [`levels_with_steps`](crate::storage::levels_with_steps).
     Undefined(String),
 }
 
@@ -32,6 +50,8 @@ impl Error {
             Self::Value(_) => Some("ValueError"),
             Self::ZeroDivision | Self::FloatDivisionByZero => Some(ZeroDivisionError::NAME),
             Self::Overflow(_) => Some("OverflowError"),
+            Self::Index(_) => Some("IndexError"),
+            Self::Typing(_) => Some("TypingError"),
             Self::Undefined(_) => None,
         }
     }
@@ -45,9 +65,11 @@ impl Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Value(message) | Self::Overflow(message) | Self::Undefined(message) => {
-                f.write_str(message)
-            }
+            Self::Value(message)
+            | Self::Overflow(message)
+            | Self::Index(message)
+            | Self::Typing(message)
+            | Self::Undefined(message) => f.write_str(message),
             Self::ZeroDivision => f.write_str("division by zero"),
             Self::FloatDivisionByZero => f.write_str("float division by zero"),
         }
@@ -62,25 +84,66 @@ impl From<ZeroDivisionError> for Error {
     }
 }
 
-/// Returns the position of a signed index in an axis, as compiled code of the reference
-/// finds it: a negative index counts from the end.
+impl From<unchecked::Error> for Error {
+    fn from(error: unchecked::Error) -> Self {
+        match error {
+            unchecked::Error::Outside { .. } => Self::Undefined(error.to_string()),
+            unchecked::Error::Dimensions { .. } => Self::Typing(error.to_string()),
+        }
+    }
+}
+
+/// Checks the int arguments of a compiled function: each must fit the signed 64 bit int
+/// the function is compiled for.
+///
+/// A compiled function of the reference takes a Python int as `int64`. For a larger one
+/// the call fails before the function runs.
+///
+/// # Errors
+///
+/// `OverflowError` ("int too big to convert") for a value above `i64::MAX`. That is what
+/// the reference raises once the function is compiled for ints, which every regular call
+/// before has done; a first call with such a value would compile the function a second
+/// time for unsigned ints, with other arithmetic.
+pub fn compiled_ints(values: &[usize]) -> Result<(), Error> {
+    if values.iter().all(|&value| i64::try_from(value).is_ok()) {
+        Ok(())
+    } else {
+        Err(Error::Overflow("int too big to convert".to_owned()))
+    }
+}
+
+/// Returns an int argument that [`compiled_ints`] accepted as the signed int compiled
+/// code calculates with.
 ///
 /// # Panics
 ///
-/// If the index is outside the axis also after that. The compiled reference does not check
-/// and reads other memory there.
+/// If the value is above `i64::MAX`.
 #[must_use]
-pub fn wrapped_index(index: i64, length: usize) -> usize {
-    let signed_length = i64::try_from(length).expect("a length fits 64 bits");
-    let position = if index < 0 {
-        index.wrapping_add(signed_length)
+pub fn signed(value: usize) -> i64 {
+    i64::try_from(value).expect("checked by compiled_ints")
+}
+
+/// Returns an index of a numpy array as Python code of the reference reads it: checked.
+///
+/// - `index`: the index, not negative.
+/// - `length`: the length of the axis.
+/// - `axis`: the number of the axis in the message.
+///
+/// # Errors
+///
+/// What numpy raises for an index outside the axis: `IndexError` ("index 3 is out of bounds
+/// for axis 0 with size 1"), and `OverflowError` for an int beyond 64 bits.
+pub fn numpy_index(index: usize, length: usize, axis: usize) -> Result<usize, Error> {
+    if index < length {
+        Ok(index)
+    } else if i64::try_from(index).is_err() {
+        Err(Error::Overflow(
+            "Python int too large to convert to C long".to_owned(),
+        ))
     } else {
-        index
-    };
-    assert!(
-        (0..signed_length).contains(&position),
-        "index {index} is outside an axis of length {length}; the compiled reference does not \
-         check this and reads other memory"
-    );
-    usize::try_from(position).expect("checked to be in the axis")
+        Err(Error::Index(format!(
+            "index {index} is out of bounds for axis {axis} with size {length}"
+        )))
+    }
 }
