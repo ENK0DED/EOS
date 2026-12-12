@@ -64,6 +64,7 @@ class DistributionField(ThermalModel):
 MODELS: dict[str, type[BaseModel]] = {
     cls.__name__: cls
     for cls in (
+        ThermalModel,
         ThermalRC2Parameters,
         ThermalBuildingRC2Parameters,
         ThermalObservation,
@@ -453,6 +454,13 @@ def _state() -> list[tuple[str, Any]]:
 
 def _inputs() -> dict[str, list[tuple[str, Any]]]:
     return {
+        "ThermalModel": [
+            ("empty", {}),
+            ("extra", {"note": "x"}),
+            ("two extras", {"a": 1, "b": None}),
+            ("text", "text"),
+            ("list", []),
+        ],  # fmt: skip
         "ThermalRC2Parameters": _rc2("electric_gain_kelvin_per_kwh"),
         "ThermalBuildingRC2Parameters": _rc2("heat_gain_kelvin_per_kwh"),
         "ThermalObservation": _observation(),

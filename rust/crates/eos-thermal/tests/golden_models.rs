@@ -36,6 +36,7 @@ fn registry() -> &'static Registry {
     REGISTRY.get_or_init(|| {
         let mut registry = Registry::default();
         registry.add(&[
+            tm::thermal_model(),
             tm::thermal_rc2_parameters(),
             tm::thermal_building_rc2_parameters(),
             tm::thermal_observation(),

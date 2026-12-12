@@ -95,6 +95,17 @@ fn rc2_builder(name: &str, gain: &str) -> ModelBuilder {
     builder
 }
 
+/// `ThermalModel`: the base of the thermal models, a strict, immutable data transfer object
+/// without fields (`extra="forbid"`, `allow_inf_nan=False`, `frozen=True`).
+pub fn thermal_model() -> &'static Arc<ModelClass> {
+    static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
+    CLASS.get_or_init(|| {
+        ModelBuilder::new("ThermalModel")
+            .config(thermal_config())
+            .build()
+    })
+}
+
 /// `ThermalRC2Parameters`: legacy room/mass dynamics with mean electrical power as input.
 pub fn thermal_rc2_parameters() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();

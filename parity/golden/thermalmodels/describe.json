@@ -41,6 +41,21 @@
  },
  "calls": [
   {
+   "label": "ThermalModel",
+   "args": {
+    "model": "ThermalModel"
+   },
+   "result": {
+    "fields": [],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "frozen": true,
+     "allow_inf_nan": false
+    }
+   }
+  },
+  {
    "label": "ThermalRC2Parameters",
    "args": {
     "model": "ThermalRC2Parameters"

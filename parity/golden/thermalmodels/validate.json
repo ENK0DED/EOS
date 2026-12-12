@@ -41,6 +41,864 @@
  },
  "calls": [
   {
+   "label": "ThermalModel UTC python empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalModel()",
+     "fields_set": [],
+     "value": [
+      "model",
+      "ThermalModel",
+      {},
+      [],
+      null
+     ],
+     "dump": {},
+     "dump_python_json": {},
+     "dump_json": "{}"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel Berlin python empty",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalModel",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalModel()",
+     "fields_set": [],
+     "value": [
+      "model",
+      "ThermalModel",
+      {},
+      [],
+      null
+     ],
+     "dump": {},
+     "dump_python_json": {},
+     "dump_json": "{}"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC strict empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": {},
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalModel()",
+     "fields_set": [],
+     "value": [
+      "model",
+      "ThermalModel",
+      {},
+      [],
+      null
+     ],
+     "dump": {},
+     "dump_python_json": {},
+     "dump_json": "{}"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC json empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": "{}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalModel()",
+     "fields_set": [],
+     "value": [
+      "model",
+      "ThermalModel",
+      {},
+      [],
+      null
+     ],
+     "dump": {},
+     "dump_python_json": {},
+     "dump_json": "{}"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC json_strict empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": "{}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalModel()",
+     "fields_set": [],
+     "value": [
+      "model",
+      "ThermalModel",
+      {},
+      [],
+      null
+     ],
+     "dump": {},
+     "dump_python_json": {},
+     "dump_json": "{}"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC python extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": {
+     "note": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "note"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\nnote\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"note\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel Berlin python extra",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalModel",
+    "data": {
+     "note": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "note"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\nnote\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"note\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC strict extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": {
+     "note": "x"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "note"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\nnote\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"note\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC json extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": "{\"note\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "note"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\nnote\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"note\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC json_strict extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": "{\"note\": \"x\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "note"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\nnote\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"note\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC python two extras",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": {
+     "a": 1,
+     "b": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "a"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "b"],
+       "msg": "Extra inputs are not permitted",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "2 validation errors for ThermalModel\na\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nb\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"a\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"b\"],\"msg\":\"Extra inputs are not permitted\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel Berlin python two extras",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalModel",
+    "data": {
+     "a": 1,
+     "b": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "a"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "b"],
+       "msg": "Extra inputs are not permitted",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "2 validation errors for ThermalModel\na\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nb\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"a\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"b\"],\"msg\":\"Extra inputs are not permitted\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC strict two extras",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": {
+     "a": 1,
+     "b": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "a"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "b"],
+       "msg": "Extra inputs are not permitted",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "2 validation errors for ThermalModel\na\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nb\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"a\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"b\"],\"msg\":\"Extra inputs are not permitted\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC json two extras",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": "{\"a\": 1, \"b\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "a"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "b"],
+       "msg": "Extra inputs are not permitted",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "2 validation errors for ThermalModel\na\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nb\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"a\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"b\"],\"msg\":\"Extra inputs are not permitted\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC json_strict two extras",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": "{\"a\": 1, \"b\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "a"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "b"],
+       "msg": "Extra inputs are not permitted",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "2 validation errors for ThermalModel\na\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nb\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"a\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"b\"],\"msg\":\"Extra inputs are not permitted\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC python text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": "text",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ThermalModel",
+       "input": "text",
+       "ctx": {
+        "class_name": "ThermalModel"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\n  Input should be a valid dictionary or instance of ThermalModel [type=model_type, input_value='text', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ThermalModel\",\"input\":\"text\",\"ctx\":{\"class_name\":\"ThermalModel\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel Berlin python text",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalModel",
+    "data": "text",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ThermalModel",
+       "input": "text",
+       "ctx": {
+        "class_name": "ThermalModel"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\n  Input should be a valid dictionary or instance of ThermalModel [type=model_type, input_value='text', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ThermalModel\",\"input\":\"text\",\"ctx\":{\"class_name\":\"ThermalModel\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC strict text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": "text",
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ThermalModel",
+       "input": "text",
+       "ctx": {
+        "class_name": "ThermalModel"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\n  Input should be a valid dictionary or instance of ThermalModel [type=model_type, input_value='text', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ThermalModel\",\"input\":\"text\",\"ctx\":{\"class_name\":\"ThermalModel\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC json text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": "\"text\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "text",
+       "ctx": {
+        "class_name": "ThermalModel"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\n  Input should be an object [type=model_type, input_value='text', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"text\",\"ctx\":{\"class_name\":\"ThermalModel\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC json_strict text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": "\"text\"",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "text",
+       "ctx": {
+        "class_name": "ThermalModel"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\n  Input should be an object [type=model_type, input_value='text', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"text\",\"ctx\":{\"class_name\":\"ThermalModel\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC python list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": ["list"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ThermalModel",
+       "input": ["list"],
+       "ctx": {
+        "class_name": "ThermalModel"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\n  Input should be a valid dictionary or instance of ThermalModel [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ThermalModel\",\"input\":[],\"ctx\":{\"class_name\":\"ThermalModel\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel Berlin python list",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalModel",
+    "data": ["list"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ThermalModel",
+       "input": ["list"],
+       "ctx": {
+        "class_name": "ThermalModel"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\n  Input should be a valid dictionary or instance of ThermalModel [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ThermalModel\",\"input\":[],\"ctx\":{\"class_name\":\"ThermalModel\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC strict list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": ["list"],
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ThermalModel",
+       "input": ["list"],
+       "ctx": {
+        "class_name": "ThermalModel"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\n  Input should be a valid dictionary or instance of ThermalModel [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ThermalModel\",\"input\":[],\"ctx\":{\"class_name\":\"ThermalModel\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC json list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": "[]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list"],
+       "ctx": {
+        "class_name": "ThermalModel"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\n  Input should be an object [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[],\"ctx\":{\"class_name\":\"ThermalModel\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC json_strict list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": "[]",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list"],
+       "ctx": {
+        "class_name": "ThermalModel"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\n  Input should be an object [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[],\"ctx\":{\"class_name\":\"ThermalModel\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalModel UTC python not a dict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalModel",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalModel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ThermalModel",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "ThermalModel"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ThermalModel\n  Input should be a valid dictionary or instance of ThermalModel [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ThermalModel\",\"input\":[1],\"ctx\":{\"class_name\":\"ThermalModel\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
    "label": "ThermalRC2Parameters UTC python valid",
    "args": {
     "ctx": {
