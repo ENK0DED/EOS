@@ -901,27 +901,30 @@ cases named are in `parity/golden/pvlib/`.
   (`decimal::correctly_rounded`; `fast_float` stops counting an exponent at
   `0x10000000`). The index is converted a second time (`_agg_index` calls
   `_infer_types`): names that the parser left as text after an int overflow become ints
-  or floats, unless an unsigned int meets a missing value or a negative int, which keeps
-  the texts as they are, `NA` included; then pvlib's `.str` raises its `AttributeError`.
-  An int of that index from `2**1024 - 2**970` on in magnitude, which `float()` rounds
-  to an infinity, raises `OverflowError` "int too large to convert to float" in the
-  second conversion; an index that the header does not name is not converted again.
-  pvlib turns `ADRCoefficients` into lists of floats and raises for a value that is not
-  text (`AttributeError`), a word that `float()` refuses (`ValueError`) and for lists in a
-  frame of dtype str (`ValueError` "assignment destination is read-only" where
-  `ADRCoefficients` is the only parameter and the first list is empty or holds only
-  NaN, `TypeError` otherwise). Every
-  exception of pandas and pvlib comes before the port's own refusal. Files that the port
-  does not hold are refused with `SamError::Unsupported` and are meant to give no other
-  table: NaN product names, ints beyond signed 64 bits that stay ints, chunks of
-  different types, a parameter name twice, the lists of `ADRCoefficients` in a frame of
-  dtype object, NUL. The second review found texts that gave another table; the recorded
-  texts and the random ones below show none now, which is not a proof for every text. Chunks of
-  different types and NUL stop the port before pvlib's steps, so they are also returned
-  for files where pvlib raises later (`pvlib/pvsystem/_parse_raw_sam_df*`, `pvlib/pvsystem/retrieve_sam`,
-  `pvlib/eos/cec_database`). Random texts check this beyond the recorded ones:
-  `parse_raw_sam_df_more_texts` of `golden_sam.rs` (12031 texts each of the salts 743
-  and 9917 without a difference).
+  or floats, and pvlib's `.str` raises its `AttributeError` for them as for every index
+  of numbers or truth values. Where an unsigned int meets a missing value or a negative
+  int (the uint64 conflict), the texts stay as they are and are names, `NA` as the text
+  `NA`: `NA`, `9223372036854775808` and `-1` give the products `NA`,
+  `9223372036854775808` and `_1`. An int of that index from `2**1024 - 2**970` on in
+  magnitude, which `float()` rounds to an infinity, raises `OverflowError` "int too
+  large to convert to float" in the second conversion; an index that the header does not
+  name is not converted again. pvlib turns `ADRCoefficients` into lists of floats and
+  raises for a value that is not text (`AttributeError`), a word that `float()` refuses
+  (`ValueError`) and for lists in a frame of dtype str (`ValueError` "assignment
+  destination is read-only" where `ADRCoefficients` is the only parameter and the first
+  list is empty or holds only NaN, `TypeError` otherwise). Files that the port does not
+  hold are refused with `SamError::Unsupported` and are meant to give no other table:
+  NaN product names, ints beyond signed 64 bits that stay ints, chunks of different
+  types, a parameter name twice, the lists of `ADRCoefficients` in a frame of dtype
+  object, NUL. The exceptions of pandas and pvlib come before these refusals, except for
+  chunks of different types and NUL: they stop the port while it reads the file, before
+  pvlib's steps, so they are also returned for files where pandas or pvlib raise later
+  (`pvlib/pvsystem/_parse_raw_sam_df*`, `pvlib/pvsystem/retrieve_sam`,
+  `pvlib/eos/cec_database`). The second review found texts that gave another table; the
+  recorded texts and the random ones below show none now, which is not a proof for every
+  text. Random texts check this beyond the recorded ones: `parse_raw_sam_df_more_texts`
+  of `golden_sam.rs` (12031 texts each of the salts 743, 9917 and 34057 without a
+  difference).
 - **Arithmetic keeps the Python type.** `_get_model_power` multiplies numpy scalars or
   Python objects depending on the dtype of the product: int64 wraps, bool is `and`, an
   int times a text repeats it, a text times a float is a `TypeError`;

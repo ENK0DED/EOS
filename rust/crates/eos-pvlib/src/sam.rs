@@ -104,8 +104,9 @@ pub enum SamError {
 }
 
 /// The files and lookups the port does not support. Each is one that pandas and pvlib
-/// read or answer, except where the variant says otherwise; the port never returns
-/// another table than pandas.
+/// read or answer, except where the variant says otherwise. The port refuses them so
+/// that it gives no other table than pandas; the golden cases and random texts of the
+/// tests find none, which is no proof for every text.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Unsupported {
     /// A product has no name: pandas labels it NaN.
@@ -719,9 +720,12 @@ impl SamDatabase {
     ///
     /// `read_csv` is the C parser of pandas with the options pvlib passes (see the module
     /// `readcsv`). pvlib then turns the values of a parameter `ADRCoefficients` into lists
-    /// of floats. The exceptions of pandas and pvlib come first; a table that the port
-    /// does not hold is refused with [`SamError::Unsupported`]. The golden cases and
-    /// random texts of the tests find no text that gives another table than pandas.
+    /// of floats. A table that the port does not hold is refused with
+    /// [`SamError::Unsupported`]. The exceptions of pandas and pvlib come before these
+    /// refusals, except for [`Unsupported::Nul`] and [`Unsupported::MixedChunks`], which
+    /// stop the port while it reads the file, also where pandas or pvlib raise later. The
+    /// golden cases and random texts of the tests find no text that gives another table
+    /// than pandas.
     ///
     /// # Errors
     ///
