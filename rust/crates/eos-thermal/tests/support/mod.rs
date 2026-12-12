@@ -3,7 +3,7 @@
 
 #![allow(dead_code)] // each test file uses some of them
 
-use eos_parity::{Call, Error, Value as Golden};
+use eos_parity::{Call, Case, Error, Value as Golden};
 use eos_pydantic::model;
 use eos_pydantic::value::{Dict, Value};
 use eos_pydantic_time::objects::from_datetime;
@@ -24,6 +24,68 @@ use crate::common::{self, Registry, decode, decode_zone};
 /// A failure to set up a call: the golden form does not hold what the target writes.
 pub fn setup(what: impl std::fmt::Display) -> Error {
     Error::Value(format!("setup: {what}"))
+}
+
+/// The calls of a case that a replay skips, by label, because the typed Rust arguments
+/// cannot hold their inputs (a bool or a float where the port takes an int, a float where
+/// it takes an int count), with the reason.
+///
+/// Every label must be recorded, a pinned call must not decode, and every other call must
+/// decode: an input the adapter does not expect fails the replay instead of being skipped.
+pub struct Skips<'a> {
+    /// The labels of the calls.
+    pub labels: &'a [&'a str],
+    /// Why the port cannot take their inputs.
+    pub reason: &'a str,
+}
+
+impl Skips<'_> {
+    /// No call is skipped.
+    pub const NONE: Skips<'static> = Skips {
+        labels: &[],
+        reason: "",
+    };
+
+    /// Fails unless `case` records every label.
+    ///
+    /// # Errors
+    ///
+    /// A label that `case` does not record.
+    pub fn check(&self, case: &Case) -> Result<(), Error> {
+        for label in self.labels {
+            if !case.calls.iter().any(|call| call.label == *label) {
+                return Err(setup(format!("{} records no call {label:?} to skip", case.name)));
+            }
+        }
+        Ok(())
+    }
+
+    /// Skips `call`, whose inputs did not decode, if its label is pinned.
+    ///
+    /// # Errors
+    ///
+    /// A call that is not pinned.
+    pub fn skip(&self, call: &Call) -> Result<(), Error> {
+        if self.labels.contains(&call.label.as_str()) {
+            call.skip(self.reason);
+            Ok(())
+        } else {
+            Err(setup(format!("unexpected input in call {:?}", call.label)))
+        }
+    }
+
+    /// Fails if `call`, whose inputs decoded, is pinned as a skip.
+    ///
+    /// # Errors
+    ///
+    /// A pinned call.
+    pub fn decoded(&self, call: &Call) -> Result<(), Error> {
+        if self.labels.contains(&call.label.as_str()) {
+            Err(setup(format!("the skipped call {:?} decodes", call.label)))
+        } else {
+            Ok(())
+        }
+    }
 }
 
 /// The pydantic value of an encoded argument, without model classes.

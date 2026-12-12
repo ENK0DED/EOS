@@ -5,17 +5,32 @@ mod support;
 
 use eos_parity::{Array, Call, Case, Error, Report, Value as Golden};
 use eos_thermal::thermaldistribution as td;
-use support::{distribution, flow_or_fan, number, optional, room_model, strs};
+use support::{Skips, distribution, flow_or_fan, number, optional, room_model, strs};
 
 /// Replays each call of a case with `replay`, which returns the outcome to compare.
 fn replay(
     name: &str,
     replay: impl Fn(&Call) -> Result<Option<Result<Golden, eos_thermal::Error>>, Error>,
 ) -> Result<(), Error> {
+    replay_skipping(name, &Skips::NONE, replay)
+}
+
+/// [`replay`], where `replay` gives no outcome for a call whose inputs the typed Rust
+/// arguments cannot hold: one of `skips`, or the replay fails.
+fn replay_skipping(
+    name: &str,
+    skips: &Skips<'_>,
+    replay: impl Fn(&Call) -> Result<Option<Result<Golden, eos_thermal::Error>>, Error>,
+) -> Result<(), Error> {
+    let case = Case::load(name)?;
+    skips.check(&case)?;
     let mut report = Report::new();
-    for call in &Case::load(name)?.calls {
+    for call in &case.calls {
         if let Some(outcome) = replay(call)? {
+            skips.decoded(call)?;
             report.add(call.compare_outcome(outcome));
+        } else {
+            skips.skip(call)?;
         }
     }
     report.finish();
@@ -125,9 +140,12 @@ fn distribution_capacities_j_per_k() -> Result<(), Error> {
 
 #[test]
 fn build_distribution_dynamics() -> Result<(), Error> {
-    replay("thermaldistribution/build_distribution_dynamics", |call| {
+    let skips = Skips {
+        labels: &["water bool seconds", "water str seconds"],
+        reason: "the Rust function takes the duration as an f64",
+    };
+    replay_skipping("thermaldistribution/build_distribution_dynamics", &skips, |call| {
         let Some(seconds) = number(call.arg("seconds")?) else {
-            call.skip("the Rust function takes the duration as an f64");
             return Ok(None);
         };
         let building = room_model(call.arg("building")?)?;
@@ -169,14 +187,17 @@ fn temperatures(golden: &Golden) -> Result<Option<Vec<f64>>, Error> {
 
 #[test]
 fn step_distribution() -> Result<(), Error> {
-    replay("thermaldistribution/step_distribution", |call| {
+    let skips = Skips {
+        labels: &["water flow bool power", "water flow str state"],
+        reason: "the Rust function takes the temperatures, power and duration as f64",
+    };
+    replay_skipping("thermaldistribution/step_distribution", &skips, |call| {
         let (Some(states), Some(power), Some(outdoor), Some(seconds)) = (
             temperatures(call.arg("temperatures_c")?)?,
             number(call.arg("thermal_power_w")?),
             number(call.arg("outdoor_temperature_c")?),
             number(call.arg("seconds")?),
         ) else {
-            call.skip("the Rust function takes the temperatures, power and duration as f64");
             return Ok(None);
         };
         let building = room_model(call.arg("building")?)?;

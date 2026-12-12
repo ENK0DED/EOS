@@ -7,8 +7,8 @@ use eos_parity::{Array, Call, Case, Error, Map, Report, Value as Golden};
 use eos_thermal::thermallearning::{self as tl, Diagnostic, StateOptions};
 use eos_thermal::thermalmodels::{RoomModel, RoomModelKind};
 use support::{
-    datetime, lease, number, optional_samples, py_number, room_model, sample_table, samples, setup,
-    times,
+    Skips, datetime, lease, number, optional_samples, py_number, room_model, sample_table, samples,
+    setup, times,
 };
 
 /// Replays each call of a case with `replay`, which returns the outcome to compare.
@@ -16,10 +16,25 @@ fn replay(
     name: &str,
     replay: impl Fn(&Call) -> Result<Option<Result<Golden, eos_thermal::Error>>, Error>,
 ) -> Result<(), Error> {
+    replay_skipping(name, &Skips::NONE, replay)
+}
+
+/// [`replay`], where `replay` gives no outcome for a call whose inputs the typed Rust
+/// arguments cannot hold: one of `skips`, or the replay fails.
+fn replay_skipping(
+    name: &str,
+    skips: &Skips<'_>,
+    replay: impl Fn(&Call) -> Result<Option<Result<Golden, eos_thermal::Error>>, Error>,
+) -> Result<(), Error> {
+    let case = Case::load(name)?;
+    skips.check(&case)?;
     let mut report = Report::new();
-    for call in &Case::load(name)?.calls {
+    for call in &case.calls {
         if let Some(outcome) = replay(call)? {
+            skips.decoded(call)?;
             report.add(call.compare_outcome(outcome));
+        } else {
+            skips.skip(call)?;
         }
     }
     report.finish();
@@ -65,9 +80,12 @@ fn sample_values() -> Result<(), Error> {
 
 #[test]
 fn rc2_transition() -> Result<(), Error> {
-    replay("thermallearning/rc2_transition", |call| {
+    let skips = Skips {
+        labels: &["bool"],
+        reason: "the Rust function takes the duration as an f64",
+    };
+    replay_skipping("thermallearning/rc2_transition", &skips, |call| {
         let Some(seconds) = number(call.arg("seconds")?) else {
-            call.skip("the Rust function takes the duration as an f64");
             return Ok(None);
         };
         let model = room_model(call.arg("model")?)?;
