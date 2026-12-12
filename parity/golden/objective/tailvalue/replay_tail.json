@@ -157,6 +157,55 @@
    }
   },
   {
+   "label": "plain, no slot",
+   "args": {
+    "prices": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "loads": {"$shared": "s1"},
+    "pvs": {"$shared": "s2"},
+    "tariffs": {"$shared": "s3"},
+    "states": {"$shared": "s4"},
+    "value_table": {"$shared": "s5"},
+    "actions": {"$shared": "s6"},
+    "constants": {"$shared": "s7"},
+    "s_fields": {"$shared": "s8"},
+    "s_tables": {"$shared": "s9"},
+    "s_rates": {"$shared": "s10"},
+    "i_fields": {"$shared": "s11"},
+    "curve_x": {"$shared": "s12"},
+    "curve_y": {"$shared": "s12"},
+    "start_state_wh": {"$f64": "408c5377c5ebda5f", "repr": "906.4334829736725"},
+    "trace": {"$nd": {"dtype": "<f8", "shape": [0, 9], "b64": ""}},
+    "candidates": {"$nd": {"dtype": "<f8", "shape": [0, 5], "b64": ""}}
+   },
+   "result": null
+  },
+  {
+   "label": "plain, no slot, storage tables of one dimension",
+   "args": {
+    "prices": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "loads": {"$shared": "s1"},
+    "pvs": {"$shared": "s2"},
+    "tariffs": {"$shared": "s3"},
+    "states": {"$shared": "s4"},
+    "value_table": {"$shared": "s5"},
+    "actions": {"$shared": "s6"},
+    "constants": {"$shared": "s7"},
+    "s_fields": {"$shared": "s8"},
+    "s_tables": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "s_rates": {"$shared": "s10"},
+    "i_fields": {"$shared": "s11"},
+    "curve_x": {"$shared": "s12"},
+    "curve_y": {"$shared": "s12"},
+    "start_state_wh": {"$f64": "408c5377c5ebda5f", "repr": "906.4334829736725"},
+    "trace": {"$nd": {"dtype": "<f8", "shape": [0, 9], "b64": ""}},
+    "candidates": {"$nd": {"dtype": "<f8", "shape": [0, 5], "b64": ""}}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
    "label": "market, from np.float64(837.2938754778803)",
    "args": {
     "prices": {"$shared": "s15"},

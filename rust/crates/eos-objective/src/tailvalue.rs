@@ -108,6 +108,48 @@ impl Scratch {
             s_floor: filled(&[1, 1], 0.0),
         }
     }
+
+    /// Checks the number of dimensions of the arrays `_step` hands to the kernel, as numba
+    /// does when it compiles `solve_tail` or `replay_tail`: before the function runs, also
+    /// for a tail without slots.
+    fn check(&self, tail: &TailInputs<'_>) -> Result<(), Error> {
+        let one = [0.0];
+        core::check_inputs(&self.inputs(tail, &one, &one, &one, &one))?;
+        Ok(())
+    }
+
+    /// Returns the arguments of the kernel for one slot of the tail.
+    fn inputs<'a>(
+        &'a self,
+        tail: &TailInputs<'a>,
+        pv: &'a [f64],
+        load: &'a [f64],
+        price: &'a [f64],
+        tariff: &'a [f64],
+    ) -> KernelInputs<'a> {
+        KernelInputs {
+            constants: tail.constants,
+            pv,
+            load,
+            price,
+            tariff,
+            load_axis: tail.load_axis,
+            load_levels: tail.load_levels,
+            load_values: tail.load_values,
+            s_fields: tail.s_fields,
+            s_tables: tail.s_tables,
+            s_rates: tail.s_rates,
+            s_available: &self.s_available,
+            s_floor: &self.s_floor,
+            batteries: 1,
+            i_fields: tail.i_fields,
+            curve_x: tail.curve_x,
+            curve_y: tail.curve_y,
+            run_energy: &self.run_energy,
+            run_slots: &self.run_slots,
+            pinned: &self.pinned,
+        }
+    }
 }
 
 /// The arrays of the tail and of the battery that [`solve_tail`] and [`replay_tail`]
@@ -249,7 +291,9 @@ fn reward(buffers: &Scratch) -> f64 {
 ///
 /// What [`eos_kernel::core::run_plan`] and [`interpolate`] return, the `ValueError` of
 /// numba for a last row of `value_table` that `continuation_values` does not fit ("cannot
-/// assign slice of shape (4,) from input of shape (3,)"; one value fills the row), and
+/// assign slice of shape (4,) from input of shape (3,)"; one value fills the row),
+/// `TypingError` for an array of another number of dimensions than the reference's (of the
+/// kernel too, before anything is written, also for a tail without slots), and
 /// [`eos_models::Error::Undefined`] for a read or write outside an array.
 pub fn solve_tail(
     tail: &TailInputs<'_>,
@@ -277,6 +321,7 @@ pub fn solve_tail(
     let mut best_operating = vec![0.0; count];
     let mut best_continuation = vec![0.0; count];
     let mut buffers = Scratch::new();
+    buffers.check(tail)?;
     let mut next_states = vec![0.0; count];
     let mut rewards = vec![0.0; count];
     assign_row(&mut value_table, slots, continuation_values)?;
@@ -387,8 +432,10 @@ pub const RP_COLUMNS: usize = 9;
 ///
 /// # Errors
 ///
-/// What [`eos_kernel::core::run_plan`] and [`interpolate`] return, and
-/// [`eos_models::Error::Undefined`] for a read or write outside an array.
+/// What [`eos_kernel::core::run_plan`] and [`interpolate`] return, `TypingError` for an
+/// array of another number of dimensions than the reference's (of the kernel too, also for
+/// a tail without slots), and [`eos_models::Error::Undefined`] for a read or write outside
+/// an array.
 pub fn replay_tail(
     tail: &TailInputs<'_>,
     states: &[f64],
@@ -403,6 +450,7 @@ pub fn replay_tail(
     let mut candidates: UncheckedMut<'_, f64, 2> = UncheckedMut::of("candidates", candidates)?;
     let tariffs = Unchecked::slice("tariffs", tail.tariffs);
     let mut buffers = Scratch::new();
+    buffers.check(tail)?;
     let mut state = start_state_wh;
     for slot in 0..tail.prices.len() {
         let mut best = f64::NEG_INFINITY;

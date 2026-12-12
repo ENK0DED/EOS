@@ -1134,9 +1134,11 @@ pub fn evaluate_plans(
     parts_inputs: &PartsInputs<'_>,
     parts: &mut NdArray<f64>,
 ) -> Result<(), Error> {
+    // The dimensions of every array, of the nested kernel too, which numba checks before
+    // the function runs.
+    core::check_inputs(inputs)?;
     let views = PartsViews::of(parts_inputs)?;
     let mut parts: UncheckedMut<'_, f64, 2> = UncheckedMut::of("parts", parts)?;
-    // The dimensions of the plan arrays, which numba checks before the function runs.
     plans.plan(0)?;
     let grid_charge: Unchecked<'_, f64, 3> =
         Unchecked::of("plans_grid_charge", plans.plans_grid_charge)?;

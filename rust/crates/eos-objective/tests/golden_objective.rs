@@ -333,7 +333,15 @@ fn evaluate_plans_matches_python() -> Result<(), Error> {
         let load = shared_thermal_load(problem, &plans)
             .expect("plans of a valid problem")
             .expect("one shared heat plan");
-        let inputs = kernel_arguments(problem, Some(&load)).expect("a valid problem");
+        let mut inputs = kernel_arguments(problem, Some(&load)).expect("a valid problem");
+        let flat = NdArray::filled(&[1], 0.0);
+        let scalar = NdArray::filled(&[], 0.0);
+        match optional(call, "variant").map(Value::as_str).transpose()? {
+            None | Some("plain") => {}
+            Some("flat s_tables") => inputs.s_tables = &flat,
+            Some("scalar s_fields") => inputs.s_fields = &scalar,
+            Some(other) => return Err(Error::Value(format!("an unknown variant {other}"))),
+        }
         let batch = BatchPlanArrays {
             plans_grid_charge: &grid_charge,
             plans_discharge_limit: &discharge_limit,

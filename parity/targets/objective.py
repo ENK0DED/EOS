@@ -148,11 +148,15 @@ def evaluate_each(
     return osc.objective(problem, settings)._evaluate_each(_plans(problem, plans, shared_heat))
 
 
-def evaluate_plans(problem: str, settings: str, plans: list[Optional[int]]) -> np.ndarray:
+def evaluate_plans(
+    problem: str, settings: str, plans: list[Optional[int]], variant: str = "plain"
+) -> np.ndarray:
     """Call ``evaluate_plans`` with the arguments ``Objective.evaluate_batch`` builds.
 
     The plans share the heat plan of the first. The parts array starts as 0.25 everywhere,
-    which the function overwrites; it is returned.
+    which the function overwrites; it is returned. ``variant`` changes one argument:
+    ``"flat s_tables"`` passes storage tables of one dimension, ``"scalar s_fields"``
+    storage scalars of none.
     """
     task = osc.problem(problem)
     objective = osc.objective(problem, settings)
@@ -175,8 +179,13 @@ def evaluate_plans(problem: str, settings: str, plans: list[Optional[int]]) -> n
         objective._parts_arguments()
     )
     batteries = len(task.batteries)
+    kernel = list(_kernel_arguments(task, load))
+    if variant == "flat s_tables":
+        kernel[9] = np.zeros(1)
+    elif variant == "scalar s_fields":
+        kernel[8] = np.zeros(())
     call: tuple[Any, ...] = (
-        initial_state(task), *_kernel_arguments(task, load), stack(0, batteries),
+        initial_state(task), *kernel, stack(0, batteries),
         stack(1, batteries), stack(2, batteries), stack(3, batteries),
         stack(4, len(task.vehicles)), starts, battery_columns, vehicle_columns, best, curve_x,
         curve_y, clamp, *rest, parts,
@@ -403,6 +412,10 @@ def _evaluate_cases() -> list[Case]:
         each.call(f"{label}, all plans", problem_name, settings_name, every)
         plans.call(f"{label}, all plans", problem_name, settings_name, every)
     plans.call("house: fixed, no plan", "house", "fixed", [])
+    # numba compiles the nested kernel before the function runs: also without plans.
+    for variant in ("flat s_tables", "scalar s_fields"):
+        plans.call(f"house: fixed, no plan, {variant}", "house", "fixed", [], variant)
+        plans.call(f"house: fixed, plan 0, {variant}", "house", "fixed", [0], variant)
     return [single, batch, each, plans]
 
 

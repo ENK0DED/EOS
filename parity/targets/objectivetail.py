@@ -381,6 +381,30 @@ def record() -> list[Case]:
                 continuation_out=np.full(1, 0.25),
                 value_table=np.full((slots + 1, 3), 0.25),
             )
+            # numba compiles the nested kernel before the function runs: storage tables of
+            # one dimension fail also without a slot, before the last row is written.
+            for label, tables in (
+                ("", given["s_tables"]),
+                (", storage tables of one dimension", np.zeros(1)),
+            ):
+                empty = {**given, "prices": np.zeros(0), "s_tables": tables}
+                solve.call(
+                    f"plain, no slot{label}",
+                    **empty,
+                    continuation_values=continuation,
+                    values_out=np.full(count, 0.25),
+                    operating_out=np.full(count, 0.25),
+                    continuation_out=np.full(count, 0.25),
+                    value_table=np.full((1, count), 0.25),
+                )
+                replay.call(
+                    f"plain, no slot{label}",
+                    **empty,
+                    value_table=table,
+                    start_state_wh=float(kernel["states"][1]),
+                    trace=np.full((0, tl.RP_COLUMNS), 0.25),
+                    candidates=np.full((0, len(kernel["actions"])), 0.25),
+                )
         if name == "market":
             exports = kernel["actions"][kernel["actions"][:, 3] > 0.0].copy()
             # No positive tariff; one of 0.0, where an export action is skipped as well.
