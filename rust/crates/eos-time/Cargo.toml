@@ -12,6 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+eos-numeric.workspace = true
 regex.workspace = true
 # Location to zone name: the code and data tzfpy 2.1.2 is built from (its Cargo.lock).
 tzf-rs.workspace = true

@@ -214,13 +214,26 @@ impl PyError {
     }
 }
 
+/// `str(exception)`: the message, as [`eos_numeric::PyException`] asks.
 impl fmt::Display for PyError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}: {}", self.kind.name(), self.message)
+        f.write_str(&self.message)
     }
 }
 
 impl std::error::Error for PyError {}
+
+impl eos_numeric::PyException for PyError {
+    fn class_name(&self) -> &'static str {
+        self.kind.name()
+    }
+
+    fn cause(&self) -> Option<&dyn eos_numeric::PyException> {
+        self.cause
+            .as_deref()
+            .map(|cause| cause as &dyn eos_numeric::PyException)
+    }
+}
 
 #[cfg(test)]
 mod tests {

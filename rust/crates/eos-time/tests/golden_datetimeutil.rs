@@ -7,9 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use eos_parity::{
-    Array, Call, Case, DType, Error, Mismatch, Raised, Report, Value, compare_identical,
-};
+use eos_parity::{Array, Call, Case, DType, Error, Map, Mismatch, Report, Value};
 use eos_time::calendar::{EPOCH_ORDINAL, ymd_to_ordinal};
 use eos_time::context::{Clock, Context, Environ, with_context};
 use eos_time::datetime::{
@@ -17,7 +15,7 @@ use eos_time::datetime::{
 };
 use eos_time::datetimeutil::{self as dtu, Formatted, Input};
 use eos_time::duration::{self, DurClass, Duration, IntervalEnd};
-use eos_time::error::{PyError, PyResult};
+use eos_time::error::{Kind, PyError, PyResult};
 use eos_time::formatter::{self, Target};
 use eos_time::timedelta::{Num, TimeDelta};
 use eos_time::tz::{self, Tz, TzArg, ZoneClass};
@@ -31,7 +29,7 @@ fn err(message: impl Into<String>) -> Error {
 }
 
 fn py(e: PyError) -> Error {
-    err(format!("decoding raised {e}"))
+    err(format!("decoding raised {}: {e}", e.kind.name()))
 }
 
 fn num(value: &Value) -> Result<Num, Error> {
@@ -43,7 +41,7 @@ fn num(value: &Value) -> Result<Num, Error> {
     }
 }
 
-fn opt<'a>(map: &'a BTreeMap<String, Value>, key: &str) -> Option<&'a Value> {
+fn opt<'a>(map: &'a Map, key: &str) -> Option<&'a Value> {
     map.get(key).filter(|v| !v.is_null())
 }
 
@@ -482,47 +480,16 @@ fn formatted<T>(r: Formatted<T>, encode: impl FnOnce(&T) -> PyResult<Value>) -> 
 
 // ---------------------------------------------------------------- comparing
 
-/// Compares the outcome of a call with the recorded result or exception (class and message).
+/// Compares the outcome of a call with the recorded result or exception: class, message
+/// and every cause (the cases record causes).
 fn check(call: &Call, outcome: PyResult<Value>) -> Result<(), Mismatch> {
-    match (outcome, call.raised()) {
-        (Ok(value), _) => call.compare_result(value),
-        (Err(e), Some(raised)) => compare_identical(
-            &format!("{} exception", call.place()),
-            &raised_value(raised),
-            &error_value(&e),
-        ),
-        (Err(e), None) => call.compare_result(s(format!("raised {e}"))),
-    }
+    call.compare_outcome(outcome)
 }
 
-/// An exception and its causes as the recorder writes them.
-fn raised_value(raised: &Raised) -> Value {
-    let mut entries = vec![
-        ("type", s(raised.kind.clone())),
-        ("message", s(raised.message.clone())),
-    ];
-    if let Some(cause) = &raised.cause {
-        entries.push(("cause", raised_value(cause)));
-    }
-    map(entries)
-}
-
-/// The same for an error of the port (`__cause__`: [`PyError::cause`]).
-fn error_value(e: &PyError) -> Value {
-    let mut entries = vec![
-        ("type", s(e.kind.name())),
-        ("message", s(e.message.clone())),
-    ];
-    if let Some(cause) = &e.cause {
-        entries.push(("cause", error_value(cause)));
-    }
-    map(entries)
-}
-
-/// Replays every call of a case with `run`.
+/// Replays every call of the case `name` with `run`.
 fn replay(name: &str, run: impl Fn(&Call) -> Result<PyResult<Value>, Error>) -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load(&format!("datetimeutil/{name}"))?.calls {
+    for call in &Case::load(name)?.calls {
         let (ctx, _files) = context(call)?;
         // The clone shares the process, so it sees the clock reads of the call.
         let probe = ctx.clone();
@@ -547,27 +514,27 @@ fn datetime_arg(call: &Call, name: &str) -> Result<DateTime, Error> {
 
 #[test]
 fn to_datetime() -> Result<(), Error> {
-    replay("to_datetime", to_datetime_call)
+    replay("datetimeutil/to_datetime", to_datetime_call)
 }
 
 #[test]
-fn process_to_datetime() -> Result<(), Error> {
-    replay("process_to_datetime", to_datetime_call)
+fn to_datetime_process() -> Result<(), Error> {
+    replay("datetimeutil/to_datetime_process", to_datetime_call)
 }
 
 #[test]
-fn process_to_time() -> Result<(), Error> {
-    replay("process_to_time", to_time_call)
+fn to_time_process() -> Result<(), Error> {
+    replay("datetimeutil/to_time_process", to_time_call)
 }
 
 #[test]
-fn process_to_duration() -> Result<(), Error> {
-    replay("process_to_duration", to_duration_call)
+fn to_duration_process() -> Result<(), Error> {
+    replay("datetimeutil/to_duration_process", to_duration_call)
 }
 
 #[test]
-fn process_datetime_method() -> Result<(), Error> {
-    replay("process_datetime_method", datetime_method_call)
+fn datetime_method_process() -> Result<(), Error> {
+    replay("datetimeutil/datetime_method_process", datetime_method_call)
 }
 
 fn to_datetime_call(call: &Call) -> Result<PyResult<Value>, Error> {
@@ -588,7 +555,7 @@ fn to_datetime_call(call: &Call) -> Result<PyResult<Value>, Error> {
 
 #[test]
 fn to_time() -> Result<(), Error> {
-    replay("to_time", to_time_call)
+    replay("datetimeutil/to_time", to_time_call)
 }
 
 fn to_time_call(call: &Call) -> Result<PyResult<Value>, Error> {
@@ -606,7 +573,7 @@ fn to_time_call(call: &Call) -> Result<PyResult<Value>, Error> {
 
 #[test]
 fn to_duration() -> Result<(), Error> {
-    replay("to_duration", to_duration_call)
+    replay("datetimeutil/to_duration", to_duration_call)
 }
 
 fn to_duration_call(call: &Call) -> Result<PyResult<Value>, Error> {
@@ -619,7 +586,7 @@ fn to_duration_call(call: &Call) -> Result<PyResult<Value>, Error> {
 
 #[test]
 fn to_duration_format() -> Result<(), Error> {
-    replay("to_duration_format", |call| {
+    replay("datetimeutil/to_duration_format", |call| {
         let (value, as_string) = (
             decode_args(call, "input_value")?,
             decode_args(call, "as_string")?,
@@ -630,7 +597,7 @@ fn to_duration_format() -> Result<(), Error> {
 
 #[test]
 fn to_timezone() -> Result<(), Error> {
-    replay("to_timezone", |call| {
+    replay("datetimeutil/to_timezone", |call| {
         let offset = decode_args(call, "utc_offset")?;
         let location = decode_args(call, "location")?;
         let as_string = decode_args(call, "as_string")?.truthy();
@@ -642,7 +609,7 @@ fn to_timezone() -> Result<(), Error> {
 
 #[test]
 fn compare_datetimes() -> Result<(), Error> {
-    replay("compare_datetimes", |call| {
+    replay("datetimeutil/compare_datetimes", |call| {
         let (a, b, tolerance) = (
             datetime_arg(call, "dt1")?,
             datetime_arg(call, "dt2")?,
@@ -669,7 +636,7 @@ fn compare_datetimes() -> Result<(), Error> {
 
 #[test]
 fn hours_in_day() -> Result<(), Error> {
-    replay("hours_in_day", |call| {
+    replay("datetimeutil/hours_in_day", |call| {
         let dt = match call.arg("dt") {
             Ok(v) if !v.is_null() => Some(datetime_arg(call, "dt")?),
             _ => None,
@@ -680,7 +647,7 @@ fn hours_in_day() -> Result<(), Error> {
 
 #[test]
 fn start_of_day() -> Result<(), Error> {
-    replay("start_of_day", |call| {
+    replay("datetimeutil/start_of_day", |call| {
         let moment = datetime_arg(call, "moment")?;
         Ok(dtu::start_of_day(&moment).and_then(|d| encode_datetime(&d)))
     })
@@ -688,14 +655,14 @@ fn start_of_day() -> Result<(), Error> {
 
 #[test]
 fn to_iso_date() -> Result<(), Error> {
-    replay("to_iso_date", |call| {
+    replay("datetimeutil/to_iso_date", |call| {
         Ok(dtu::to_iso_date(&decode_args(call, "value")?).map(|d| encode_date(&d)))
     })
 }
 
 #[test]
 fn to_aware_iso_datetime() -> Result<(), Error> {
-    replay("to_aware_iso_datetime", |call| {
+    replay("datetimeutil/to_aware_iso_datetime", |call| {
         let value = decode_args(call, "value")?;
         let zone = call.arg("in_timezone")?.as_str()?.to_owned();
         Ok(dtu::to_aware_iso_datetime(&value, &zone).and_then(|d| encode_datetime(&d)))
@@ -704,17 +671,18 @@ fn to_aware_iso_datetime() -> Result<(), Error> {
 
 #[test]
 fn duration_to_iso8601() -> Result<(), Error> {
-    replay("duration_to_iso8601", |call| {
-        match decode_args(call, "duration")? {
+    replay(
+        "datetimeutil/duration_to_iso8601",
+        |call| match decode_args(call, "duration")? {
             Input::Duration(d) => Ok(dtu::duration_to_iso8601(&d).map(s)),
             other => Err(err(format!("not a duration: {other:?}"))),
-        }
-    })
+        },
+    )
 }
 
 #[test]
 fn parse_time_string() -> Result<(), Error> {
-    replay("parse_time_string", |call| {
+    replay("datetimeutil/parse_time_string", |call| {
         let text = call.arg("time_str")?.as_str()?.to_owned();
         Ok(dtu::parse_time_string(&text).map(|t| encode_time(&t)))
     })
@@ -722,7 +690,7 @@ fn parse_time_string() -> Result<(), Error> {
 
 #[test]
 fn parse_iso_instant() -> Result<(), Error> {
-    replay("parse_iso_instant", |call| {
+    replay("datetimeutil/parse_iso_instant", |call| {
         let text = call.arg("value")?.as_str()?.to_owned();
         Ok(dtu::parse_iso_instant(&text)
             .and_then(|d| d.as_ref().map_or(Ok(Value::Null), encode_datetime)))
@@ -731,7 +699,7 @@ fn parse_iso_instant() -> Result<(), Error> {
 
 #[test]
 fn timezone_names() -> Result<(), Error> {
-    replay("timezone_names", |call| {
+    replay("datetimeutil/timezone_names", |call| {
         let name = decode_args(call, "name")?;
         let text = match &name {
             Input::Str(s) => Some(s.clone()),
@@ -749,17 +717,19 @@ fn timezone_names() -> Result<(), Error> {
 
 #[test]
 fn time_validate() -> Result<(), Error> {
-    replay("time_validate", |call| {
+    replay("datetimeutil/time_validate", |call| {
         Ok(dtu::time_validate(&decode_args(call, "value")?).map(|t| encode_time(&t)))
     })
 }
 
 #[test]
 fn time_serialize() -> Result<(), Error> {
-    replay("time_serialize", |call| match decode_args(call, "value")? {
-        Input::None => Ok(dtu::time_serialize(None).map(s)),
-        Input::Time(t) => Ok(dtu::time_serialize(Some(&t)).map(s)),
-        other => Err(err(format!("not a time: {other:?}"))),
+    replay("datetimeutil/time_serialize", |call| {
+        match decode_args(call, "value")? {
+            Input::None => Ok(dtu::time_serialize(None).map(s)),
+            Input::Time(t) => Ok(dtu::time_serialize(Some(&t)).map(s)),
+            other => Err(err(format!("not a time: {other:?}"))),
+        }
     })
 }
 
@@ -769,7 +739,7 @@ fn bool_arg(args: &[Input], i: usize) -> Option<bool> {
 
 #[test]
 fn time_method() -> Result<(), Error> {
-    replay("time_method", |call| {
+    replay("datetimeutil/time_method", |call| {
         let method = call.arg("method")?.as_str()?.to_owned();
         let args: Vec<Input> = call
             .arg("args")?
@@ -872,12 +842,12 @@ fn dt_result(r: PyResult<DateTime>) -> PyResult<Value> {
 
 #[test]
 fn datetime_method() -> Result<(), Error> {
-    replay("datetime_method", datetime_method_call)
+    replay("datetimeutil/datetime_method", datetime_method_call)
 }
 
 #[test]
 fn from_format() -> Result<(), Error> {
-    replay("from_format", |call| {
+    replay("datetimeutil/from_format", |call| {
         let string = call.arg("string")?.as_str()?.to_owned();
         let fmt = call.arg("fmt")?.as_str()?.to_owned();
         Ok(dt_result(formatter::from_format(&string, &fmt)))
@@ -885,8 +855,8 @@ fn from_format() -> Result<(), Error> {
 }
 
 #[test]
-fn datetime_limits() -> Result<(), Error> {
-    replay("datetime_limits", datetime_method_call)
+fn datetime_method_limits() -> Result<(), Error> {
+    replay("datetimeutil/datetime_method_limits", datetime_method_call)
 }
 
 fn datetime_method_call(call: &Call) -> Result<PyResult<Value>, Error> {
@@ -966,8 +936,8 @@ fn datetime_method_call(call: &Call) -> Result<PyResult<Value>, Error> {
 }
 
 #[test]
-fn operations() -> Result<(), Error> {
-    replay("operations", |call| {
+fn operation_case() -> Result<(), Error> {
+    replay("datetimeutil/operation", |call| {
         let op = call.arg("op")?.as_str()?.to_owned();
         let args: Vec<Input> = call
             .arg("args")?
@@ -975,8 +945,32 @@ fn operations() -> Result<(), Error> {
             .iter()
             .map(decode)
             .collect::<Result<_, _>>()?;
-        operation(&decode_args(call, "value")?, &op, &args)
+        Ok(lookup(
+            operation(&decode_args(call, "value")?, &op, &args)?,
+            &op,
+        ))
     })
+}
+
+/// A method `op` the value does not have, as the recorder writes it: the target records
+/// the `AttributeError` of its own lookup as `{"kind": "no_attribute", "message": ...}`
+/// (the harness takes an `AttributeError` raised in a target for a mistake of the
+/// target). Any other error, also an `AttributeError` of another name, stays an exception.
+fn lookup(outcome: PyResult<Value>, op: &str) -> PyResult<Value> {
+    match outcome {
+        Err(e)
+            if e.kind == Kind::AttributeError
+                && e.cause.is_none()
+                && e.message
+                    .ends_with(&format!(" object has no attribute '{op}'")) =>
+        {
+            Ok(map(vec![
+                ("kind", s("no_attribute")),
+                ("message", s(e.message)),
+            ]))
+        }
+        other => other,
+    }
 }
 
 fn number(value: &Input) -> Result<Num, Error> {
@@ -1272,7 +1266,7 @@ fn location_sweep() -> Result<(), Error> {
         let lon = call.arg("lon")?.as_array()?.to_f64()?;
         let mut names: Vec<String> = Vec::new();
         let mut index: Vec<i32> = Vec::new();
-        let mut errors: BTreeMap<String, Value> = BTreeMap::new();
+        let mut errors = Map::new();
         let outcome = with_context(ctx, || -> PyResult<()> {
             for (i, (&a, &b)) in lat.iter().zip(&lon).enumerate() {
                 let location = Input::Tuple(vec![Input::Float(a), Input::Float(b)]);
@@ -1374,9 +1368,9 @@ fn ignorecase(text: &str) -> Value {
 
 /// Constants and Unicode tables the crate carries, against Python's own.
 #[test]
-fn reference_tables() -> Result<(), Error> {
+fn reference_table() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("datetimeutil/reference_tables")?.calls {
+    for call in &Case::load("datetimeutil/reference_table")?.calls {
         let name = call.arg("name")?.as_str()?;
         let table = match name {
             "TZPATH" => s(eos_time::tzdb::DEFAULT_TZPATH),

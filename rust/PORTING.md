@@ -1542,7 +1542,7 @@ format differently, and carry their own zone data). The golden cases in
 the bullet says how it was checked.
 
 - Zone data: Python's `zoneinfo` (and pendulum's `Timezone`, a subclass) reads
-  `TZPATH` first (`PYTHONTZPATH`, else the build default, `reference_tables`) and only
+  `TZPATH` first (`PYTHONTZPATH`, else the build default, `reference_table`) and only
   then the package `tzdata`. `tzdb::TzSource::System` does the same; `TzSource::Bundled`
   is `tzdata` 2026.3 (IANA 2026c) compiled into the crate (`data/tzdata.bin`,
   `tools/generate.py`), which is what the cases use (`zoneinfo.reset_tzpath(to=[])`).
@@ -1558,15 +1558,15 @@ the bullet says how it was checked.
   The recorder models a process per call: `ctx.tz` is applied with `time.tzset()`,
   `ctx.start` fixes dateutil's year and the four fields `time` sets at import
   (`timezone`, `altzone`, `daylight`, `tzname`, from January and July of that year, as
-  CPython's `init_timezone`; Cairo had no DST in 2020, `process_*` "Africa/Cairo"), `TZ`
+  CPython's `init_timezone`; Cairo had no DST in 2020, `*_process` "Africa/Cairo"), `TZ`
   and `TZDIR` are restored after the call, `ctx.step` advances the clock at every read
-  and the call records how often it read it (`process_to_datetime`, `process_to_time`,
-  `process_to_duration`). `to_datetime("12:00")` reads the clock once per format it
+  and the call records how often it read it (`to_datetime_process`, `to_time_process`,
+  `to_duration_process`). `to_datetime("12:00")` reads the clock once per format it
   tries (11 times), like `pendulum.from_format`.
 - A local zone pendulum reads with `Timezone.from_file` (`TZ` a file path, or
   `/etc/localtime` a plain file without a name in `/etc/timezone`) is a zone without key
   (`Zone::key` is `None`): its offsets work, `repr` is `Timezone('None')`, a file that is
-  no zone is skipped as pendulum suppresses its `ValueError` (`process_*` "from_file"
+  no zone is skipped as pendulum suppresses its `ValueError` (`*_process` "from_file"
   calls, unit test `local_zone_from_file`). Its `str()` holds the address of a Python
   object and is refused (see the list at the end).
 - Not modelled: the identity of zone objects after `Timezone.clear_cache()` (the port
@@ -1601,7 +1601,7 @@ the bullet says how it was checked.
   `ints_beyond_64_bits`, `wide_duration_components`, measured with 2**63, -2**63-1,
   2**100 and -2**100). The golden codec carries 64-bit ints only (`parity/codec.py`
   raises for wider ones), so these are unit tests and not golden calls.
-- Operations (`operations.rs`, `operations`): `+`, `-`, `==`, `<` and `hash` of dates,
+- Operations (`operations.rs`, `operation`): `+`, `-`, `==`, `<` and `hash` of dates,
   `+`, `-` and `<` of times, `*` and `/` of durations and intervals with ints, floats and
   other durations, `//` with ints and other durations (Python raises `TypeError:
   unsupported operand type(s) for //: 'Duration' and 'float'` for a float; `floordiv`
@@ -1613,7 +1613,7 @@ the bullet says how it was checked.
 - Regexes: Python's `\d`, `\s`, `$` and IGNORECASE differ from the `regex` crate's; build
   patterns with `pyre` (`parse_time_string`). String predicates, case mappings and
   `int()`/`float()` of strings follow Python's Unicode tables in `pystr`
-  (`reference_tables` compares every code point, also the IGNORECASE matches of every
+  (`reference_table` compares every code point, also the IGNORECASE matches of every
   cased character).
 - Locations: tzfpy 2.1.2 is `tzf_rs::DefaultFinder` (tzf-rs 2.1.4, tzf-dist 0.0.2026-f,
   geometry-rs 0.5.1, pinned with `=`); the same code on the same data
@@ -1625,9 +1625,16 @@ the bullet says how it was checked.
   location") and dateutil's `_parse` (`ParserError` from `_build_naive`), `_to_decimal`
   and `_parse_numeric_token`. The last two never reach a caller (`_parse` turns the error
   into `ParserError: Unknown string format` without a cause). An implicit `__context__`
-  is not recorded. `eos_parity::Call::compare_raised` compares the class, the message and
-  the cause at every level; `compare_raised_class` and `compare_outcome` compare the
-  class only, for Rust errors that carry no message.
+  is not recorded. The cases of `datetimeutil` ask for causes (`Case(..., causes=True)`,
+  `"causes": true`); `PyError` implements `eos_numeric::PyException` with `cause()`, and
+  `Call::compare_outcome` compares the class, the message and the cause at every level.
+- A missing method is a value in the `operation` case: the harness takes an
+  `AttributeError` raised in the code of a target for a mistake of the target, and the
+  lookup of a method a value does not have (`to_time_string` of a stdlib `datetime`,
+  `add` of a `date`, `in_years` of a pendulum `Duration`) fails in the target's
+  `getattr`. The recorder writes it as `{"kind": "no_attribute", "message": ...}`, and the
+  replay turns the `AttributeError` of the port for the looked-up name into the same
+  value (`lookup` in `tests/golden_datetimeutil.rs`).
 - Logging is not ported yet; it is decided with the port of the logging setup. These
   calls of `datetimeutil.py` write a line in the reference:
   - ERROR, the message of the `ValueError` raised right after it: `to_datetime`

@@ -214,7 +214,7 @@ One file holds the calls of **one function**: `golden/<package>/<case>.json`, na
 | `case` | Name of the case, equal to the path below `golden/` without `.json`. The readers check that a file holds the case of its path. |
 | `function` | `module:qualified name` of the recorded function. One part of the case name (between `/`) is the simple name of the function, or starts with it and `_` (`ac_charge_factor`, `ac_charge_factor_each`). Recorder and readers enforce it, so a file cannot stand in for the case of another function. |
 | `description` | What the calls cover, for the reader. |
-| `causes` | Optional, only `true` (`Case(..., causes=True)`). Each `raises` also holds the chain of `raise ... from cause`, and the replay compares every level. A target asks for causes where the cause is part of what callers of the reference see: where EOS code raises `from` and a caller reads `__cause__`, or where the port models the chain itself (`datetimeutil`: `to_timezone` raises `ValueError` from the zone lookup's `KeyError`). A target does not ask where the chain is the inside of a library (pandas, statsmodels, scipy re-raising its own errors): the port would have to rebuild library internals no caller sees. Without `causes`, an exception is class and message, and the cause of a Rust error is not compared. |
+| `causes` | Optional, only `true` (`Case(..., causes=True)`). Each `raises` also holds the chain of `raise ... from cause`, and the replay compares every level. A target asks for causes where the cause is part of what callers of the reference see: where EOS code raises `from` and a caller reads `__cause__`, or where the port models the chain itself (`datetimeutil`: `to_time` raises `ValueError: Failed to finalize time object` from the `InvalidTimezone` of pendulum). A target does not ask where the chain is the inside of a library (pandas, statsmodels, scipy re-raising its own errors): the port would have to rebuild library internals no caller sees. Without `causes`, an exception is class and message, and the cause of a Rust error is not compared. |
 | `reference` | Commit, exact Python version, the SHA-256 of `uv.lock` (`lock`, it stands for every library version), the versions of twelve main libraries for the reader, and the platform of the recording with numpy's instruction sets. The Rust reader rejects a case of another commit than the reference commit (`eos_parity::REFERENCE_COMMIT`, which a test keeps equal to `reference.COMMIT`) and one without libraries or pinned settings. |
 | `pinned` | Environment of the recording, see above. |
 | `shared` | Optional. Values that occur more than once, see `$shared`. |
@@ -462,6 +462,17 @@ uv run --frozen --no-sync python -m parity.unicodetables --check  # compares, wr
 
 A golden case still proves the Rust functions that read the table
 (`pvlib/python/float_digest`, `pvlib/python/repr_digest`).
+
+`eos-time` carries tables of its own, written by a script of the crate from the
+reference interpreter and the installed `tzdata` package: the Unicode properties and
+case mappings of Python's `str` (`src/unicode_tables.rs`) and the index of the bundled
+zone files (`src/tzdata_index.rs`). The golden case `datetimeutil/reference_table`
+compares every code point of the tables with Python's.
+
+```bash
+uv run --frozen --no-sync python rust/crates/eos-time/tools/generate.py          # writes both files
+uv run --frozen --no-sync python rust/crates/eos-time/tools/generate.py --check  # compares, writes nothing
+```
 
 ## Replaying in Rust
 

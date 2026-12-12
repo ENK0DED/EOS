@@ -1,31 +1,44 @@
 {
- "format": "eos-golden/1",
- "case": "datetimeutil/operations",
+ "format": "eos-golden/3",
+ "case": "datetimeutil/operation",
  "function": "parity.targets.datetimeutil:operation",
  "description": "Operations of EOS callers: strftime of dates, date-times and times (every glibc conversion with flags, widths and modifiers, then 250 random formats), the to_*_string methods, date add, subtract, replace, arithmetic, diff, order and hash, time arithmetic and order, and duration products, quotients and in_* totals.",
+ "causes": true,
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "calls": [
   {
@@ -187958,8 +187971,8 @@
     "op": "to_time_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_time_string'"
    }
   },
@@ -187980,8 +187993,8 @@
     "op": "to_datetime_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_datetime_string'"
    }
   },
@@ -188002,8 +188015,8 @@
     "op": "to_day_datetime_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_day_datetime_string'"
    }
   },
@@ -188024,8 +188037,8 @@
     "op": "to_atom_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_atom_string'"
    }
   },
@@ -188046,8 +188059,8 @@
     "op": "to_w3c_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_w3c_string'"
    }
   },
@@ -188068,8 +188081,8 @@
     "op": "to_cookie_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_cookie_string'"
    }
   },
@@ -188090,8 +188103,8 @@
     "op": "to_rfc822_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rfc822_string'"
    }
   },
@@ -188112,8 +188125,8 @@
     "op": "to_rfc850_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rfc850_string'"
    }
   },
@@ -188134,8 +188147,8 @@
     "op": "to_rfc1036_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rfc1036_string'"
    }
   },
@@ -188156,8 +188169,8 @@
     "op": "to_rfc1123_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rfc1123_string'"
    }
   },
@@ -188178,8 +188191,8 @@
     "op": "to_rfc2822_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rfc2822_string'"
    }
   },
@@ -188200,8 +188213,8 @@
     "op": "to_rss_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rss_string'"
    }
   },
@@ -188222,8 +188235,8 @@
     "op": "to_rfc3339_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rfc3339_string'"
    }
   },
@@ -188244,8 +188257,8 @@
     "op": "to_date_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_date_string'"
    }
   },
@@ -188266,8 +188279,8 @@
     "op": "to_formatted_date_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_formatted_date_string'"
    }
   },
@@ -190839,8 +190852,8 @@
     "op": "to_time_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_time_string'"
    }
   },
@@ -190865,8 +190878,8 @@
     "op": "to_datetime_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_datetime_string'"
    }
   },
@@ -190891,8 +190904,8 @@
     "op": "to_day_datetime_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_day_datetime_string'"
    }
   },
@@ -190917,8 +190930,8 @@
     "op": "to_atom_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_atom_string'"
    }
   },
@@ -190943,8 +190956,8 @@
     "op": "to_w3c_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_w3c_string'"
    }
   },
@@ -190969,8 +190982,8 @@
     "op": "to_cookie_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_cookie_string'"
    }
   },
@@ -190995,8 +191008,8 @@
     "op": "to_rfc822_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rfc822_string'"
    }
   },
@@ -191021,8 +191034,8 @@
     "op": "to_rfc850_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rfc850_string'"
    }
   },
@@ -191047,8 +191060,8 @@
     "op": "to_rfc1036_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rfc1036_string'"
    }
   },
@@ -191073,8 +191086,8 @@
     "op": "to_rfc1123_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rfc1123_string'"
    }
   },
@@ -191099,8 +191112,8 @@
     "op": "to_rfc2822_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rfc2822_string'"
    }
   },
@@ -191125,8 +191138,8 @@
     "op": "to_rss_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rss_string'"
    }
   },
@@ -191151,8 +191164,8 @@
     "op": "to_rfc3339_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_rfc3339_string'"
    }
   },
@@ -191177,8 +191190,8 @@
     "op": "to_date_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_date_string'"
    }
   },
@@ -191203,8 +191216,8 @@
     "op": "to_formatted_date_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.datetime' object has no attribute 'to_formatted_date_string'"
    }
   },
@@ -192398,8 +192411,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -192422,8 +192435,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -192446,8 +192459,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -192470,8 +192483,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -192494,8 +192507,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -192518,8 +192531,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -192543,8 +192556,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -192568,8 +192581,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -192592,8 +192605,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -192616,8 +192629,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -192640,8 +192653,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -192664,8 +192677,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -192688,8 +192701,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -192712,8 +192725,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -192736,8 +192749,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -192760,8 +192773,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -192784,8 +192797,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -192808,8 +192821,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -192832,8 +192845,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -192856,8 +192869,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -192880,8 +192893,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -192904,8 +192917,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -193493,8 +193506,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -193520,8 +193533,8 @@
      false
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -193644,8 +193657,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -193671,8 +193684,8 @@
      false
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -193795,8 +193808,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -193822,8 +193835,8 @@
      false
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -193946,8 +193959,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -193973,8 +193986,8 @@
      false
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -194097,8 +194110,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -194124,8 +194137,8 @@
      false
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -194432,8 +194445,8 @@
     "op": "to_date_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'to_date_string'"
    }
   },
@@ -194452,8 +194465,8 @@
     "op": "to_formatted_date_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'to_formatted_date_string'"
    }
   },
@@ -206389,8 +206402,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -206413,8 +206426,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -206437,8 +206450,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -206461,8 +206474,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -206485,8 +206498,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -206509,8 +206522,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -206534,8 +206547,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -206559,8 +206572,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -206583,8 +206596,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -206607,8 +206620,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -206631,8 +206644,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -206655,8 +206668,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -206679,8 +206692,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -206703,8 +206716,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -206727,8 +206740,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -206751,8 +206764,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -206775,8 +206788,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -206799,8 +206812,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -206823,8 +206836,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -206847,8 +206860,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -206871,8 +206884,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'add'"
    }
   },
@@ -206895,8 +206908,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'subtract'"
    }
   },
@@ -207484,8 +207497,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -207511,8 +207524,8 @@
      false
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -207635,8 +207648,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -207662,8 +207675,8 @@
      false
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -207786,8 +207799,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -207813,8 +207826,8 @@
      false
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -207937,8 +207950,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -207964,8 +207977,8 @@
      false
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -208088,8 +208101,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -208115,8 +208128,8 @@
      false
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'diff'"
    }
   },
@@ -208423,8 +208436,8 @@
     "op": "to_date_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'to_date_string'"
    }
   },
@@ -208443,8 +208456,8 @@
     "op": "to_formatted_date_string",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.date' object has no attribute 'to_formatted_date_string'"
    }
   },
@@ -208519,8 +208532,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -208544,8 +208557,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -208569,8 +208582,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -208594,8 +208607,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -208619,8 +208632,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -208644,8 +208657,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -208669,8 +208682,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -208694,8 +208707,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -208719,8 +208732,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -208744,8 +208757,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -208770,8 +208783,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -208796,8 +208809,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -208821,8 +208834,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -208846,8 +208859,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -214201,8 +214214,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -214230,8 +214243,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -214259,8 +214272,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -214288,8 +214301,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -214317,8 +214330,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -214346,8 +214359,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -214375,8 +214388,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -214404,8 +214417,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -214433,8 +214446,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -214462,8 +214475,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -214492,8 +214505,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -214522,8 +214535,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -214551,8 +214564,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'add'"
    }
   },
@@ -214580,8 +214593,8 @@
      }
     ]
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.time' object has no attribute 'subtract'"
    }
   },
@@ -216624,8 +216637,8 @@
     "op": "in_years",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_years'"
    }
   },
@@ -216644,8 +216657,8 @@
     "op": "in_months",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_months'"
    }
   },
@@ -218199,8 +218212,8 @@
     "op": "in_years",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_years'"
    }
   },
@@ -218223,8 +218236,8 @@
     "op": "in_months",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_months'"
    }
   },
@@ -219648,8 +219661,8 @@
     "op": "in_years",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_years'"
    }
   },
@@ -219669,8 +219682,8 @@
     "op": "in_months",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_months'"
    }
   },
@@ -221079,8 +221092,8 @@
     "op": "in_years",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_years'"
    }
   },
@@ -221100,8 +221113,8 @@
     "op": "in_months",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_months'"
    }
   },
@@ -222367,8 +222380,8 @@
     "op": "in_years",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_years'"
    }
   },
@@ -222387,8 +222400,8 @@
     "op": "in_months",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_months'"
    }
   },
@@ -222407,8 +222420,8 @@
     "op": "in_weeks",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_weeks'"
    }
   },
@@ -222427,8 +222440,8 @@
     "op": "in_days",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_days'"
    }
   },
@@ -222447,8 +222460,8 @@
     "op": "in_hours",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_hours'"
    }
   },
@@ -222467,8 +222480,8 @@
     "op": "in_minutes",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_minutes'"
    }
   },
@@ -222487,8 +222500,8 @@
     "op": "in_seconds",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_seconds'"
    }
   },
@@ -223664,8 +223677,8 @@
     "op": "in_years",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_years'"
    }
   },
@@ -223684,8 +223697,8 @@
     "op": "in_months",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_months'"
    }
   },
@@ -223704,8 +223717,8 @@
     "op": "in_weeks",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_weeks'"
    }
   },
@@ -223724,8 +223737,8 @@
     "op": "in_days",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_days'"
    }
   },
@@ -223744,8 +223757,8 @@
     "op": "in_hours",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_hours'"
    }
   },
@@ -223764,8 +223777,8 @@
     "op": "in_minutes",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_minutes'"
    }
   },
@@ -223784,8 +223797,8 @@
     "op": "in_seconds",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_seconds'"
    }
   },
@@ -225018,8 +225031,8 @@
     "op": "in_years",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_years'"
    }
   },
@@ -225038,8 +225051,8 @@
     "op": "in_months",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_months'"
    }
   },
@@ -226386,8 +226399,8 @@
     "op": "in_years",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_years'"
    }
   },
@@ -226407,8 +226420,8 @@
     "op": "in_months",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_months'"
    }
   },
@@ -235808,8 +235821,8 @@
     "op": "in_months",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_months'"
    }
   },
@@ -235828,8 +235841,8 @@
     "op": "in_years",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_years'"
    }
   },
@@ -236161,8 +236174,8 @@
     "op": "in_months",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_months'"
    }
   },
@@ -236183,8 +236196,8 @@
     "op": "in_years",
     "args": []
    },
-   "raises": {
-    "type": "AttributeError",
+   "result": {
+    "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_years'"
    }
   }

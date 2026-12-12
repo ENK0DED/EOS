@@ -537,9 +537,73 @@ def describe(value: Any) -> Any:
 # ---------------------------------------------------------------- wrappers
 
 
+class _DescriptorCase(Case):
+    """A case whose arguments are descriptors, each recorded as an object of its own.
+
+    The wrappers build new reference objects from every descriptor (``decode``), so a
+    descriptor the cases pass twice (the zone of both operands, a value and its
+    argument, the zone of both ends of an interval) is never one object to the
+    reference. Every dict and list of the arguments is rebuilt, so the recorder sees no
+    alias between them: it would ask the replay to account for an identity the reference
+    does not see. Arrays are passed as they are.
+    """
+
+    def call(self, label: str, *args: Any, **kwargs: Any) -> Any:
+        """Record a call with fresh dicts and lists in its arguments, see the class."""
+
+        def own(value: Any) -> Any:
+            if isinstance(value, dict):
+                return {key: own(item) for key, item in value.items()}
+            if isinstance(value, list):
+                return [own(item) for item in value]
+            if isinstance(value, tuple):
+                return tuple(own(item) for item in value)
+            return value
+
+        return super().call(
+            label,
+            *(own(value) for value in args),
+            **{name: own(value) for name, value in kwargs.items()},
+        )
+
+
+def _case(name: str, function: Callable[..., Any], description: str) -> Case:
+    """Return a case that records the causes of exceptions: the port models every chain."""
+    return _DescriptorCase(name, function, description, causes=True)
+
+
+class _NoAttribute(Exception):
+    """A method that ``operation`` looked up is missing: ``AttributeError(message)``."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
+
+
+def _method(target: Any, name: str) -> Any:
+    """Return ``getattr(target, name)``.
+
+    The harness takes an ``AttributeError`` raised in the code of a target for a mistake
+    of the target. A missing method of the value is the answer of Python to the caller
+    (a stdlib ``datetime`` has no ``to_time_string``), so it is recorded as the result
+    ``{"kind": "no_attribute", "message": ...}`` instead (see ``_call``). Only a lookup that
+    fails here: an ``AttributeError`` from inside a property is an exception as before.
+    """
+    try:
+        return getattr(target, name)
+    except AttributeError as error:
+        traceback = error.__traceback__
+        if traceback is not None and traceback.tb_next is None:
+            raise _NoAttribute(str(error)) from None
+        raise
+
+
 def _call(ctx: dict[str, Any], function: Callable[[], Any]) -> Any:
     with _context(ctx):
-        return encode(function())
+        try:
+            return encode(function())
+        except _NoAttribute as missing:
+            return {"kind": "no_attribute", "message": missing.message}
 
 
 def to_datetime(
@@ -756,8 +820,8 @@ def operation(ctx: dict[str, Any], value: Any, op: str, args: list[Any]) -> Any:
         if op == "hash":
             return [target == decoded[0], hash(target) == hash(decoded[0])]
         if op in ("add", "subtract", "replace"):
-            return getattr(target, op)(**decoded[0])
-        return getattr(target, op)(*decoded)
+            return _method(target, op)(**decoded[0])
+        return _method(target, op)(*decoded)
 
     return _call(ctx, run)
 
@@ -993,7 +1057,7 @@ def _seconds(value: datetime.datetime) -> int:
 
 def _to_datetime_case(tests: types.ModuleType) -> Case:
     value: Any
-    case = Case(
+    case = _case(
         "datetimeutil/to_datetime",
         to_datetime,
         "akkudoktoreos.utils.datetimeutil:to_datetime. Inputs of tests/test_datetimeutil.py "
@@ -1312,7 +1376,7 @@ def _transitions(zone: str, first_year: int, last_year: int) -> list[int]:
 
 def _to_time_case(tests: types.ModuleType) -> Case:
     tz: Any
-    case = Case(
+    case = _case(
         "datetimeutil/to_time",
         to_time,
         "akkudoktoreos.utils.datetimeutil:to_time with the inputs of tests/test_datetimeutil.py "
@@ -1487,7 +1551,7 @@ def _to_time_case(tests: types.ModuleType) -> Case:
 
 def _to_duration_case(tests: types.ModuleType) -> Case:
     as_string: Any
-    case = Case(
+    case = _case(
         "datetimeutil/to_duration",
         to_duration,
         "akkudoktoreos.utils.datetimeutil:to_duration with the inputs of "
@@ -1831,7 +1895,7 @@ def _valid_format_string(rng: np.random.Generator) -> str:
 
 
 def _to_duration_format_case() -> Case:
-    case = Case(
+    case = _case(
         "datetimeutil/to_duration_format",
         to_duration,
         "akkudoktoreos.utils.datetimeutil:to_duration with as_string a format string: "
@@ -1930,7 +1994,7 @@ def _to_duration_format_case() -> Case:
 
 
 def _to_timezone_case(tests: types.ModuleType) -> Case:
-    case = Case(
+    case = _case(
         "datetimeutil/to_timezone",
         to_timezone,
         "akkudoktoreos.utils.datetimeutil:to_timezone: UTC offsets, locations (tzfpy 2.1.2), "
@@ -1995,7 +2059,7 @@ def _to_timezone_case(tests: types.ModuleType) -> Case:
 
 
 def _compare_case(tests: types.ModuleType) -> Case:
-    case = Case(
+    case = _case(
         "datetimeutil/compare_datetimes",
         compare_datetimes,
         "akkudoktoreos.utils.datetimeutil:compare_datetimes with the inputs of "
@@ -2070,7 +2134,7 @@ def _compare_case(tests: types.ModuleType) -> Case:
 
 
 def _small_cases(tests: types.ModuleType) -> list[Case]:
-    hours = Case(
+    hours = _case(
         "datetimeutil/hours_in_day",
         hours_in_day,
         "akkudoktoreos.utils.datetimeutil:hours_in_day on days with and without DST changes.",
@@ -2089,7 +2153,7 @@ def _small_cases(tests: types.ModuleType) -> list[Case]:
     hours.call("naive", _ctx(), _dt((2024, 3, 31)))
     hours.call("fixed", _ctx(), _dt((2024, 3, 31), {"type": "FixedTimezone", "offset": 3600}))
 
-    start = Case(
+    start = _case(
         "datetimeutil/start_of_day",
         start_of_day,
         "akkudoktoreos.utils.datetimeutil:start_of_day, also where midnight is skipped or repeated.",
@@ -2106,7 +2170,7 @@ def _small_cases(tests: types.ModuleType) -> list[Case]:
     start.call("naive", _ctx(), _dt((2024, 3, 31, 12)))
     start.call("fixed", _ctx(), _dt((2024, 3, 31, 12), {"type": "FixedTimezone", "offset": -3600}))
 
-    iso_date = Case(
+    iso_date = _case(
         "datetimeutil/to_iso_date", to_iso_date, "akkudoktoreos.utils.datetimeutil:to_iso_date."
     )
     for value in (
@@ -2130,7 +2194,7 @@ def _small_cases(tests: types.ModuleType) -> list[Case]:
     ):
         iso_date.call(f"{value!r}", _ctx(), value)
 
-    aware = Case(
+    aware = _case(
         "datetimeutil/to_aware_iso_datetime",
         to_aware_iso_datetime,
         "akkudoktoreos.utils.datetimeutil:to_aware_iso_datetime.",
@@ -2153,7 +2217,7 @@ def _small_cases(tests: types.ModuleType) -> list[Case]:
         for tz in ("Europe/Berlin", "UTC", "Mars/Base"):
             aware.call(f"{value!r} in {tz}", _ctx(), value, tz)
 
-    iso = Case(
+    iso = _case(
         "datetimeutil/duration_to_iso8601",
         duration_to_iso8601,
         "akkudoktoreos.utils.datetimeutil:duration_to_iso8601.",
@@ -2185,7 +2249,7 @@ def _small_cases(tests: types.ModuleType) -> list[Case]:
         "timedelta", _ctx(), {"kind": "duration", "class": "timedelta", "days": 2, "seconds": 7}
     )
 
-    parse = Case(
+    parse = _case(
         "datetimeutil/parse_time_string",
         parse_time_string,
         "akkudoktoreos.utils.datetimeutil:_parse_time_string with the inputs of tests/test_datetimeutil.py and more.",
@@ -2260,7 +2324,7 @@ def _small_cases(tests: types.ModuleType) -> list[Case]:
     for text in dict.fromkeys(texts):
         parse.call(repr(text), _ctx("Europe/Berlin"), text)
 
-    instant = Case(
+    instant = _case(
         "datetimeutil/parse_iso_instant",
         parse_iso_instant,
         "akkudoktoreos.utils.datetimeutil:_parse_iso_instant.",
@@ -2292,7 +2356,7 @@ def _small_cases(tests: types.ModuleType) -> list[Case]:
     ):
         instant.call(repr(text), _ctx(), text)
 
-    names = Case(
+    names = _case(
         "datetimeutil/timezone_names",
         timezone_names,
         "akkudoktoreos.utils.datetimeutil:_canonicalize_tz_name and _is_timezone_name.",
@@ -2335,7 +2399,7 @@ def _small_cases(tests: types.ModuleType) -> list[Case]:
 
 def _time_cases(tests: types.ModuleType) -> list[Case]:
     args: Any
-    validate = Case(
+    validate = _case(
         "datetimeutil/time_validate",
         time_validate,
         "akkudoktoreos.utils.datetimeutil:Time._validate (the pydantic validator).",
@@ -2360,7 +2424,7 @@ def _time_cases(tests: types.ModuleType) -> list[Case]:
         for local in ("UTC", "Europe/Berlin"):
             validate.call(f"{name} local {local}", _ctx(local), value)
 
-    serialize = Case(
+    serialize = _case(
         "datetimeutil/time_serialize",
         time_serialize,
         "akkudoktoreos.utils.datetimeutil:Time._serialize (the pydantic serializer).",
@@ -2383,7 +2447,7 @@ def _time_cases(tests: types.ModuleType) -> list[Case]:
     }.items():
         serialize.call(name, _ctx(), value)
 
-    method = Case(
+    method = _case(
         "datetimeutil/time_method",
         time_method,
         "Methods of akkudoktoreos.utils.datetimeutil:Time: the constructor, repr, str, ==, hash, "
@@ -2475,7 +2539,7 @@ def _time_cases(tests: types.ModuleType) -> list[Case]:
 
 
 def _datetime_method_case() -> Case:
-    case = Case(
+    case = _case(
         "datetimeutil/datetime_method",
         datetime_method,
         "pendulum 3.3.0 DateTime operations EOS uses: add and subtract across DST, start_of and "
@@ -2624,7 +2688,7 @@ FROM_FORMAT_LITERALS = (
 
 
 def _from_format_case() -> Case:
-    case = Case(
+    case = _case(
         "datetimeutil/from_format",
         from_format,
         "pendulum 3.3.0 from_format (English locale, tz UTC): a fixed list, then 1500 formats "
@@ -2745,8 +2809,8 @@ def _from_format_case() -> Case:
 
 
 def _datetime_limits_case() -> Case:
-    case = Case(
-        "datetimeutil/datetime_limits",
+    case = _case(
+        "datetimeutil/datetime_method_limits",
         datetime_method,
         "pendulum 3.3.0 DateTime.add and subtract at the limits of 64-bit ints and floats "
         "(the OverflowError texts of the compiled is_leap, of timedelta and of the date "
@@ -2937,8 +3001,8 @@ def _strftime_format(rng: np.random.Generator) -> str:
 
 def _operations_case() -> Case:
     rng = np.random.default_rng(SEED + 24)
-    case = Case(
-        "datetimeutil/operations",
+    case = _case(
+        "datetimeutil/operation",
         operation,
         "Operations of EOS callers: strftime of dates, date-times and times (every glibc "
         "conversion with flags, widths and modifiers, then 250 random formats), the to_*_string "
@@ -3240,7 +3304,7 @@ def _process_cases() -> list[Case]:
         "and an advancing clock (one hour per read) whose reads the call records."
     )
     cases = {
-        name: Case(f"datetimeutil/process_{name}", function, note.format(name=name))
+        name: _case(f"datetimeutil/{name}_process", function, note.format(name=name))
         for name, function in (
             ("to_datetime", to_datetime),
             ("to_time", to_time),
@@ -3402,7 +3466,7 @@ def _process_cases() -> list[Case]:
 
 
 def _zone_sweep_case(rng: np.random.Generator) -> Case:
-    case = Case(
+    case = _case(
         "datetimeutil/zone_sweep",
         zone_sweep,
         "pendulum from_timestamp and datetime() in every zone of tzdata 2026.3: random "
@@ -3429,7 +3493,7 @@ def _zone_sweep_case(rng: np.random.Generator) -> Case:
 
 
 def _location_case(rng: np.random.Generator) -> Case:
-    case = Case(
+    case = _case(
         "datetimeutil/location_sweep",
         location_sweep,
         "to_timezone(location=...) of tzfpy 2.1.2 for random points on the earth and points "
@@ -3527,8 +3591,8 @@ def reference_table(name: str, text: str = "") -> Any:
 
 
 def _reference_tables_case() -> Case:
-    case = Case(
-        "datetimeutil/reference_tables",
+    case = _case(
+        "datetimeutil/reference_table",
         reference_table,
         "Python's TZPATH default, the tzdata version and the Unicode tables of str and re that"
         " eos-time compiles in (pystr, pyre, unicode_tables.rs). ignorecase searches the"
