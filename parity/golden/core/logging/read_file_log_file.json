@@ -14012,6 +14012,86 @@
    }
   },
   {
+   "label": "long relative path",
+   "args": {
+    "content": {"$bytes": "eyJhIjogMX0K"},
+    "layout": "long",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": null,
+    "to_time": null,
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {
+      "a": 1
+     }
+    ],
+    "loads": [
+     [
+      "{\"a\": 1}\n",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "long relative path, tail",
+   "args": {
+    "content": {"$bytes": "eyJhIjogMX0K"},
+    "layout": "long",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": null,
+    "to_time": null,
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {
+      "a": 1
+     }
+    ],
+    "loads": [
+     [
+      "{\"a\": 1}",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "long relative path, missing",
+   "args": {
+    "content": null,
+    "layout": "long missing",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": null,
+    "to_time": null,
+    "tail": false
+   },
+   "result": {
+    "error": ["FileNotFoundError", "Log file not found"],
+    "loads": []
+   }
+  },
+  {
    "label": "invalid from_time",
    "args": {
     "content": {"$shared": "s1"},

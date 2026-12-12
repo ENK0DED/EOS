@@ -43,6 +43,8 @@ from parity.case import Case
 SEED = 20261213
 
 _LOG_NAME = "log.json"
+# A relative path of 4084 bytes: below PATH_MAX, but not with the temporary folder before it.
+_LONG = "x/" * 2040 + "file"
 
 
 # --------------------------------------------------------------------------- read_file_log
@@ -130,7 +132,9 @@ def read_file_log_file(
 
     ``layout`` says where the file is: ``file`` (``log.json`` holds the bytes),
     ``missing`` (no file), ``dir`` (``log.json`` is a folder), ``unreadable`` (mode 0),
-    ``locked`` (``d/log.json`` in a folder of mode 0).
+    ``locked`` (``d/log.json`` in a folder of mode 0), ``long`` (the relative path
+    ``"x/" * 2040 + "file"`` of 4084 bytes, legal where the absolute one is too long),
+    ``long missing`` (that path without its folders).
     """
     recorder = _LoadsRecorder()
     saved = eoslog.json
@@ -149,6 +153,13 @@ def read_file_log_file(
             with open(path, "wb") as file:
                 file.write(content or b"")
             os.chmod("d", 0)
+        elif layout in ("long", "long missing"):
+            path = Path(_LONG)
+            if layout == "long":
+                for depth in range(1, 2041):  # os.makedirs recurses once per folder
+                    os.mkdir("x/" * (depth - 1) + "x")
+                with open(_LONG, "wb") as file:
+                    file.write(content or b"")
         eoslog.json = recorder  # type: ignore[assignment]
         try:
             entries = eoslog.read_file_log(
@@ -734,6 +745,9 @@ def _read_cases() -> list[Case]:
     call("unreadable file", b"{}\n", "unreadable")
     call("unreadable file, tail", b"{}\n", "unreadable", tail=True)
     call("file in a locked folder", b"{}\n", "locked")
+    call("long relative path", b'{"a": 1}\n', "long")
+    call("long relative path, tail", b'{"a": 1}\n', "long", tail=True)
+    call("long relative path, missing", None, "long missing")
     call("invalid from_time", flat, from_time="garbage")
     call("invalid to_time", flat, to_time="2026-13-01")
     call("empty filters are none", flat, level="", contains="", regex="", from_time="",

@@ -8,6 +8,7 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, PoisonError};
 
 use eos_parity::{Error, Value};
 
@@ -23,6 +24,23 @@ exit 0
 ";
 
 static COUNTER: AtomicUsize = AtomicUsize::new(0);
+
+/// Held while a test runs in another working folder: the folder is the process's.
+static WORKING_FOLDER: Mutex<()> = Mutex::new(());
+
+/// Runs `run` with the working folder of the process set to `folder`, as the recorder
+/// changes into its folder: `Fs` hands relative paths to the system as they are. The
+/// tests of one binary that use relative paths take turns.
+pub fn in_folder<T>(folder: &Path, run: impl FnOnce() -> T) -> Result<T, Error> {
+    let _turn = WORKING_FOLDER
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    let previous = std::env::current_dir().map_err(io)?;
+    std::env::set_current_dir(folder).map_err(io)?;
+    let result = run();
+    std::env::set_current_dir(previous).map_err(io)?;
+    Ok(result)
+}
 
 /// A folder that is removed when dropped (after making its folders writable again).
 pub struct Tree {

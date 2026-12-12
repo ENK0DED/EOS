@@ -10,7 +10,7 @@ mod common;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 
-use common::build;
+use common::{build, in_folder};
 use eos_core::logging::{
     self as eoslog, FILE_RETENTION, FILE_ROTATION, HandlerIds, LOGGING_LEVELS, LoguruControl,
     REDIRECTED_LOGGERS, StdRecord, TrackedLogging,
@@ -24,6 +24,11 @@ use eos_time::error::{Kind, PyError, PyResult};
 use eos_time::pyint::BigInt;
 use eos_time::timedelta::{Num, TimeDelta};
 use eos_time::tz;
+
+/// The recorder's `_LONG`: a relative path of 4084 bytes.
+fn long_path() -> String {
+    format!("{}file", "x/".repeat(2040))
+}
 
 fn value_error(e: &PyError) -> Error {
     Error::Value(e.to_string())
@@ -458,6 +463,7 @@ fn read_file_log_file() -> Result<(), Error> {
                     .map_err(io)?;
                 path = PyPath::new("d/log.json");
             }
+            "long" | "long missing" => path = PyPath::new(long_path()),
             _ => {}
         }
         let level = optional_str(call.arg("level")?)?;
@@ -475,7 +481,16 @@ fn read_file_log_file() -> Result<(), Error> {
             tail: call.arg("tail")?.as_bool()?,
         };
         let fs = Fs::new(&tree.root);
-        let outcome = logread::read_file_log(&fs, &path, &options, &mut table);
+        let outcome = in_folder(&tree.root, || {
+            if call.arg("layout")?.as_str()? == "long" {
+                // The folders of the recorder's `_LONG`, one relative path at a time.
+                for depth in 1..=2040 {
+                    std::fs::create_dir(format!("{}x", "x/".repeat(depth - 1))).map_err(io)?;
+                }
+                std::fs::write(long_path(), &content).map_err(io)?;
+            }
+            Ok::<_, Error>(logread::read_file_log(&fs, &path, &options, &mut table))
+        })??;
         if call.label.contains(": refused ") {
             // Python runs the call (the case holds its outcome); the port refuses it: a
             // regex outside the subset, a filter on a str with a lone surrogate.
@@ -511,7 +526,9 @@ fn read_file_log_wide_limit() -> Result<(), Error> {
             ..ReadOptions::default()
         };
         let fs = Fs::new(&tree.root);
-        let outcome = logread::read_file_log(&fs, &PyPath::new("log.json"), &options, &mut table);
+        let outcome = in_folder(&tree.root, || {
+            logread::read_file_log(&fs, &PyPath::new("log.json"), &options, &mut table)
+        })?;
         report.add(call.compare_result(read_value(outcome, &mut table)));
     }
     report.finish();
@@ -534,12 +551,14 @@ fn read_file_log_border() -> Result<(), Error> {
         content.extend_from_slice(call.arg("tail")?.as_bytes()?);
         fs::write(tree.root.join("log.json"), &content).map_err(|e| Error::Value(e.to_string()))?;
         let fs = Fs::new(&tree.root);
-        let outcome = logread::read_file_log(
-            &fs,
-            &PyPath::new("log.json"),
-            &ReadOptions::default(),
-            &mut table,
-        );
+        let outcome = in_folder(&tree.root, || {
+            logread::read_file_log(
+                &fs,
+                &PyPath::new("log.json"),
+                &ReadOptions::default(),
+                &mut table,
+            )
+        })?;
         report.add(call.compare_result(read_value(outcome, &mut table)));
     }
     report.finish();

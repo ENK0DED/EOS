@@ -1,14 +1,14 @@
 //! Replays the golden cases of `configured_grid_interpolator_backend` and of the bundled
 //! table loaded by its path (`parity/targets/coregrid.py`). The recorder changes into the
-//! repository and passes paths relative to it; here the repository is the working folder
-//! of [`Fs`].
+//! repository and passes paths relative to it; here the test changes into it
+//! (`common::in_folder`).
 
 mod common;
 
 use std::fs;
 use std::path::PathBuf;
 
-use common::build;
+use common::{build, in_folder};
 use eos_core::gridinterpolator::{self as gi, ConfiguredBackend, SwitchableGridInterpolator};
 use eos_core::pathlib::{Fs, PyPath};
 use eos_parity::{Call, Case, Error, PyException, Report, Value};
@@ -49,11 +49,13 @@ fn configured_table_values() -> Result<(), Error> {
         let backend = gi::configured_grid_interpolator_backend(setting(call)?);
         let xi = call.arg("xi")?.to_ndarray_f64()?;
         let path = PyPath::new(call.arg("table")?.as_str()?);
-        let outcome = gi::load_grid_interpolator_path(&fs, &path).and_then(|linear| {
-            SwitchableGridInterpolator::new(linear)
-                .call(backend, &xi)
-                .map_err(gi::LoadError::Table)
-        });
+        let outcome = in_folder(&repository(), || {
+            gi::load_grid_interpolator_path(&fs, &path).and_then(|linear| {
+                SwitchableGridInterpolator::new(linear)
+                    .call(backend, &xi)
+                    .map_err(gi::LoadError::Table)
+            })
+        })?;
         report.add(call.compare_outcome(outcome.as_ref().map(Value::from).map_err(Clone::clone)));
     }
     report.finish();
@@ -95,12 +97,14 @@ fn load_grid_interpolator_tree() -> Result<(), Error> {
         let tree = tree_of(call.arg("files")?)?;
         let fs = Fs::new(&tree.root);
         let path = PyPath::new(call.arg("source")?.as_str()?);
-        let outcome = gi::load_grid_interpolator_path(&fs, &path).map(|linear| {
-            let lengths = linear
-                .grid()
-                .map(|axis| i64::try_from(axis.len()).unwrap_or(-1));
-            Value::list(lengths.map(Value::Int))
-        });
+        let outcome = in_folder(&tree.root, || {
+            gi::load_grid_interpolator_path(&fs, &path).map(|linear| {
+                let lengths = linear
+                    .grid()
+                    .map(|axis| i64::try_from(axis.len()).unwrap_or(-1));
+                Value::list(lengths.map(Value::Int))
+            })
+        })?;
         if call.label.contains("depends on the buffer") {
             // Python's outcome changes with the size of the buffer of the file.
             let class = outcome.as_ref().err().map(PyException::class_name);

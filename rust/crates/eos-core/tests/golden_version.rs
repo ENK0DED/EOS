@@ -10,7 +10,7 @@ mod common;
 use std::ffi::OsString;
 use std::fs;
 
-use common::{Tree, build, byte_list, bytes_value, str_list};
+use common::{Tree, build, byte_list, bytes_value, in_folder, str_list};
 use eos_core::pathlib::{Fs, PyPath};
 use eos_core::version::{self as ver, SystemGit, VersionEnv};
 use eos_parity::{Call, Case, Error, Report, Value};
@@ -115,7 +115,7 @@ fn hash_config_tree() -> Result<(), Error> {
     for call in &Case::load("core/version/hash_config_tree")?.calls {
         let tree = build(call.arg("tree")?)?;
         let fs = Fs::new(&tree.root);
-        let outcome = config(&fs, call)?.map(|c| {
+        let outcome = in_folder(&tree.root, || config(&fs, call))??.map(|c| {
             let mut suffixes = c.allowed_suffixes.clone();
             suffixes.sort();
             let mut patterns = c.excluded_dir_patterns.clone();
@@ -146,9 +146,10 @@ fn collect_files_tree() -> Result<(), Error> {
     for call in &Case::load("core/version/collect_files_tree")?.calls {
         let tree = build(call.arg("tree")?)?;
         let fs = Fs::new(&tree.root);
-        let outcome = config(&fs, call)?
-            .and_then(|c| ver::collect_files(&fs, &c))
-            .map(|files| bytes_value(files.iter().map(|p| tree.rel(p.as_bytes()))));
+        let outcome = in_folder(&tree.root, || {
+            Ok::<_, Error>(config(&fs, call)?.and_then(|c| ver::collect_files(&fs, &c)))
+        })??
+        .map(|files| bytes_value(files.iter().map(|p| tree.rel(p.as_bytes()))));
         report.add(call.compare_outcome(outcome.map_err(|e| relative_error(&tree, e))));
     }
     report.finish();
@@ -161,7 +162,8 @@ fn hash_files_tree() -> Result<(), Error> {
     for call in &Case::load("core/version/hash_files_tree")?.calls {
         let tree = build(call.arg("tree")?)?;
         let fs = Fs::new(&tree.root);
-        let outcome = ver::hash_files(&fs, &paths(call.arg("files")?)?).map(Value::from);
+        let files = paths(call.arg("files")?)?;
+        let outcome = in_folder(&tree.root, || ver::hash_files(&fs, &files))?.map(Value::from);
         report.add(call.compare_outcome(outcome.map_err(|e| relative_error(&tree, e))));
     }
     report.finish();
@@ -180,13 +182,14 @@ fn hash_tree_tree() -> Result<(), Error> {
         } else {
             Some(paths(excluded)?)
         };
-        let outcome = ver::hash_tree(
-            &fs,
+        let (roots, suffixes) = (
             paths(call.arg("paths")?)?,
             str_list(call.arg("allowed_suffixes")?)?,
-            str_list(call.arg("excluded_dir_patterns")?)?,
-            excluded,
-        )
+        );
+        let patterns = str_list(call.arg("excluded_dir_patterns")?)?;
+        let outcome = in_folder(&tree.root, || {
+            ver::hash_tree(&fs, roots, suffixes, patterns, excluded)
+        })?
         .map(|(digest, files)| {
             Value::list([
                 Value::from(digest),

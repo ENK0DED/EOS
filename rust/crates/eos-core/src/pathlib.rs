@@ -6,8 +6,9 @@
 //!   kept), compared as Python compares paths (the parts of `str(path).split("/")`, each
 //!   as code points of [`crate::pytext::fsdecode`]; `a/z` sorts before `a-b/y` because
 //!   `"a" < "a-b"`, where the texts sort the other way).
-//! - [`Fs`] runs the file operations against a working folder that is an input
-//!   (`os.getcwd()`), so relative paths mean what they mean to the reference.
+//! - [`Fs`] runs the file operations as the reference does: a relative path goes to the
+//!   system as it is (relative to the working folder of the process), never joined to
+//!   the working folder, which would make a legal relative path too long.
 //!   `exists`, `is_file` and `is_dir` ignore exactly the errors `pathlib._abc._ignore_error`
 //!   ignores (`ENOENT`, `ENOTDIR`, `EBADF`, `ELOOP`) and raise every other one as
 //!   `OSError` of its errno with the file name, as `os.stat` raises it.
@@ -191,15 +192,17 @@ fn embedded_null(function: &str) -> PyError {
     PyError::value(format!("{function}: embedded null character in path"))
 }
 
-/// The working folder and the file operations of the reference relative to it.
+/// The file operations of the reference, and its working folder.
 #[derive(Clone, Debug)]
 pub struct Fs {
     cwd: PathBuf,
 }
 
 impl Fs {
-    /// File operations relative to `cwd`, which stands for `os.getcwd()`: absolute and
-    /// without symbolic links.
+    /// File operations in the working folder of the process, which `cwd` names
+    /// (`os.getcwd()`: absolute and without symbolic links; [`Fs::realpath`] resolves a
+    /// relative path against it). A relative path goes to the system as it is, so `cwd`
+    /// must be the working folder of the process.
     pub fn new(cwd: impl Into<PathBuf>) -> Self {
         Self { cwd: cwd.into() }
     }
@@ -218,13 +221,9 @@ impl Fs {
         PyPath::new(self.cwd.as_os_str().as_bytes())
     }
 
-    /// The path a system call gets for a path of the reference.
+    /// The path a system call gets for a path of the reference: the path as it is.
     pub fn os_path(&self, path: &PyPath) -> PathBuf {
-        if path.is_absolute() {
-            PathBuf::from(path.as_os_str())
-        } else {
-            self.cwd.join(path.as_os_str())
-        }
+        PathBuf::from(path.as_os_str())
     }
 
     fn has_null(path: &PyPath) -> bool {
