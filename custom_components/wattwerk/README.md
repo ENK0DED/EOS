@@ -71,7 +71,15 @@ Open **Configure** on the integration:
 - **Measurements**: choose an entity for each value the server can use, for
   example the state of charge of the battery or the power of the vehicle
   charger. Home Assistant sends these values to the server when they change and
-  once a minute. Units such as %, kW and kWh are converted.
+  once a minute. Units such as %, kW and kWh are converted. A value that cannot
+  be converted (a wrong unit, a presence other than 0 or 1, a state of charge
+  outside 0 to 100 %) is left out with a warning in the log; the other values
+  are still sent.
+  A key of interval energy (the energy of one interval) is sent once per
+  reading, at the time the entity reported it, and not every minute. A reading
+  whose upload failed waits and is sent with the next upload, at the latest a
+  minute later, still with its own time. Up to 96 readings per key wait while
+  the server cannot be reached; older ones are dropped.
 
 If the server runs as the Akkudoktor-EOS app, its own Home Assistant adapter can
 read entities too. Map each value in one place only.

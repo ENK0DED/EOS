@@ -486,7 +486,7 @@ async def test_set_measurement_refuses_bad_values(
         )
     with pytest.raises(ServiceValidationError) as error:
         await _action(hass, "set_measurement", loaded, key="battery1-soc-factor", value=55)
-    assert error.value.translation_key == "invalid_soc_factor"
+    assert error.value.translation_key == "invalid_measurement_value"
     assert requests(aioclient_mock, "put", "/v1/measurement/dataframe") == []
 
 

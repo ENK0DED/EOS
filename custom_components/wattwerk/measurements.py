@@ -43,6 +43,10 @@ _LOGGER = logging.getLogger(__name__)
 #: States that mean "true" for presence and similar measurements.
 _TRUE_STATES = {STATE_ON, "home", "detected", "open", "true"}
 _FALSE_STATES = {STATE_OFF, "not_home", "clear", "closed", "false"}
+#: States that hold no value at all; leaving them out needs no warning.
+_NO_VALUE_STATES = {STATE_UNKNOWN, STATE_UNAVAILABLE, ""}
+#: Interval energy readings kept per key while the server cannot be reached.
+MAX_QUEUED_READINGS = 96
 
 _ENERGY_TO_WH: dict[str, float] = {
     UnitOfEnergy.WATT_HOUR: 1.0,
@@ -121,7 +125,42 @@ def convert_state(key: str, state: State | None, units: MeasurementUnits) -> flo
 
     Returns:
         The value, or None when the state has no usable value: unknown, not a finite
-        number, a unit that does not fit the key, or a factor outside 0 to 1.
+        number, a unit that does not fit the key, or a value ``valid_value`` refuses.
+    """
+    value = _convert(key, state, units)
+    return value if value is not None and valid_value(key, value, units) else None
+
+
+def valid_value(key: str, value: float, units: MeasurementUnits) -> bool:
+    """Return whether a value in the unit of the key may be sent for it.
+
+    The one check for mapped states and for the ``set_measurement`` action. The
+    declared channel of the key comes first: presence is 0 or 1, other channels take
+    any finite number. Only a key without a channel follows its name: a
+    ``...soc-factor`` lies between 0 and 1.
+
+    Args:
+        key: Measurement key of the server.
+        value: Value in the unit the server expects for the key.
+        units: What the server expects for its keys.
+    """
+    if not math.isfinite(value):
+        return False
+    channel = units.channels.get(key)
+    if channel is not None:
+        return channel.get("quantity") != "presence" or value in (0.0, 1.0)
+    if key.lower().replace("_", "-").endswith("soc-factor"):
+        return 0.0 <= value <= 1.0
+    return True
+
+
+def _convert(key: str, state: State | None, units: MeasurementUnits) -> float | None:
+    """Convert a state into the unit of a key, without ``valid_value``.
+
+    Args:
+        key: Measurement key of the server.
+        state: State of the mapped entity.
+        units: What the server expects for its keys.
     """
     if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE, ""):
         return None
@@ -134,9 +173,7 @@ def convert_state(key: str, state: State | None, units: MeasurementUnits) -> flo
         value = _number(state)
         if value is None or unit not in (None, PERCENTAGE):
             return None
-        if unit == PERCENTAGE:
-            value /= 100.0
-        return value if 0.0 <= value <= 1.0 else None
+        return value / 100.0 if unit == PERCENTAGE else value
     if key in units.energy_meter_keys:
         return _scaled(state, unit, _ENERGY_TO_WH, UnitOfEnergy.KILO_WATT_HOUR)
     if normalized.endswith("-w"):
@@ -184,13 +221,14 @@ def _convert_channel(state: State, unit: str | None, channel: Mapping[str, Any])
     if quantity == "temperature":
         return _celsius(state, unit)
     if quantity == "presence":
+        if unit not in (None, "1"):
+            return None
         raw = state.state.lower()
         if raw in _TRUE_STATES:
             return 1.0
         if raw in _FALSE_STATES:
             return 0.0
-        value = _number(state)
-        return value if value in (0.0, 1.0) else None
+        return _number(state)
     return None
 
 
@@ -204,14 +242,16 @@ def _scaled(state: State, unit: str | None, base: Mapping[str, float], target: s
         target: Unit to convert to, a key of ``base``.
 
     Returns:
-        The converted value, None for a unit that is not in ``base``.
+        The converted value, None for a unit that is not in ``base`` or a value that
+        is no longer finite after scaling.
     """
     value = _number(state)
     if value is None or unit is None:
         return value
     if unit not in base or target not in base:
         return None
-    return value * base[unit] / base[target]
+    scaled = value * base[unit] / base[target]
+    return scaled if math.isfinite(scaled) else None
 
 
 def _celsius(state: State, unit: str | None) -> float | None:
@@ -237,6 +277,13 @@ class MeasurementPusher:
     A change is sent after a short delay that collects changes of several entities into
     one request. All values are sent again every minute, so that unchanged values (a
     state of charge that does not move) stay fresh for the optimizer.
+
+    A key of interval energy is different: each reading is the energy of one
+    interval and is sent once, at the time the entity reported it. A reading starts
+    with a change of the state (also one to the same value with ``force_update``);
+    a change of the attributes alone is no new reading. Readings wait in a queue
+    until the server took them, so a failed upload is tried again with the next
+    send (at the latest with the heartbeat), still with its own time.
     """
 
     def __init__(
@@ -264,6 +311,9 @@ class MeasurementPusher:
         self.mapping = {key: entity for key, entity in mapping.items() if entity}
         self._units = units
         self._pending: set[str] = set()
+        #: Interval energy readings not yet taken by the server: values by time by key.
+        self._readings: dict[str, dict[datetime, float]] = {}
+        self._unusable_warned: set[str] = set()
         self._cancel_debounce: CALLBACK_TYPE | None = None
         self._unsubscribers: list[CALLBACK_TYPE] = []
         self._failing = False
@@ -303,8 +353,35 @@ class MeasurementPusher:
             event: State change event.
         """
         entity_id = event.data["entity_id"]
-        self._pending.update(key for key, mapped in self.mapping.items() if mapped == entity_id)
+        keys = {key for key, mapped in self.mapping.items() if mapped == entity_id}
+        units = self._units()
+        new, old = event.data["new_state"], event.data["old_state"]
+        for key in keys:
+            if not units.is_interval_energy(key):
+                self._pending.add(key)
+            elif new is not None and (
+                old is None or new.state != old.state or new.last_changed != old.last_changed
+            ):
+                self._queue_reading(key, new, units)
         self._schedule()
+
+    def _queue_reading(self, key: str, state: State, units: MeasurementUnits) -> None:
+        """Queue one interval energy reading at the time the entity reported it.
+
+        Args:
+            key: Measurement key.
+            state: The new state.
+            units: What the server expects for its keys.
+        """
+        if self._is_own_entity(state.entity_id):
+            return
+        value = self._value(key, state, units)
+        if value is None:
+            return
+        readings = self._readings.setdefault(key, {})
+        readings[state.last_changed] = value
+        while len(readings) > MAX_QUEUED_READINGS:
+            del readings[min(readings)]
 
     @callback
     def _async_heartbeat(self, _now: datetime) -> None:
@@ -313,7 +390,7 @@ class MeasurementPusher:
 
     @callback
     def _queue_all(self) -> None:
-        """Queue all keys except interval energy, which is sent only when it changes."""
+        """Queue all keys except interval energy, whose readings are queued on change."""
         units = self._units()
         self._pending.update(key for key in self.mapping if not units.is_interval_energy(key))
         self._schedule()
@@ -327,7 +404,7 @@ class MeasurementPusher:
             )
 
     async def _async_fire(self, _now: datetime) -> None:
-        """Send the queued keys."""
+        """Send the queued keys and readings."""
         self._cancel_debounce = None
         keys, self._pending = self._pending, set()
         await self.async_send(keys)
@@ -341,10 +418,35 @@ class MeasurementPusher:
         registered = er.async_get(self.hass).async_get(entity_id)
         return registered is not None and registered.config_entry_id == self.config_entry_id
 
+    def _value(self, key: str, state: State | None, units: MeasurementUnits) -> float | None:
+        """Convert a state; warn once while a key has a state that cannot be sent.
+
+        Args:
+            key: Measurement key.
+            state: State of the mapped entity.
+            units: What the server expects for its keys.
+        """
+        value = convert_state(key, state, units)
+        usable = value is not None or state is None or state.state in _NO_VALUE_STATES
+        if usable:
+            self._unusable_warned.discard(key)
+        elif key not in self._unusable_warned:
+            self._unusable_warned.add(key)
+            _LOGGER.warning(
+                "The state %s of %s cannot be sent as measurement %s; it is left out",
+                state.state if state else None,
+                state.entity_id if state else None,
+                key,
+            )
+        return value
+
     async def async_send(
         self, keys: set[str] | None = None, *, raise_errors: bool = False
     ) -> dict[str, float]:
-        """Send the current values of the given keys now.
+        """Send the current values of the given keys and the queued readings now.
+
+        A key of interval energy is never sent from its current state here: only its
+        queued readings are sent, each once.
 
         Args:
             keys: Measurement keys; all mapped keys if None.
@@ -361,7 +463,7 @@ class MeasurementPusher:
         values: dict[str, float] = {}
         for key in sorted(keys if keys is not None else self.mapping):
             entity_id = self.mapping.get(key)
-            if entity_id is None:
+            if entity_id is None or units.is_interval_energy(key):
                 continue
             if self._is_own_entity(entity_id):
                 if key not in self._own_warned:
@@ -373,24 +475,33 @@ class MeasurementPusher:
                     )
                     self._own_warned.add(key)
                 continue
-            value = convert_state(key, self.hass.states.get(entity_id), units)
+            value = self._value(key, self.hass.states.get(entity_id), units)
             if value is not None:
                 values[key] = value
-        if not values:
-            return {}
         now = dt_util.utcnow()
-        try:
-            await self.client.put_measurements(now, values)
-        except WattwerkError as err:
-            if not self._failing:
-                _LOGGER.warning("Sending measurements to the server failed: %s", err)
-            self._failing = True
-            if raise_errors:
-                raise
-            return {}
-        if self._failing:
+        batches: dict[datetime, dict[str, float]] = {now: values} if values else {}
+        for key, readings in self._readings.items():
+            for moment, value in readings.items():
+                batches.setdefault(moment, {})[key] = value
+        sent: dict[str, float] = {}
+        for moment in sorted(batches):
+            batch = batches[moment]
+            try:
+                await self.client.put_measurements(moment, batch)
+            except WattwerkError as err:
+                if not self._failing:
+                    _LOGGER.warning("Sending measurements to the server failed: %s", err)
+                self._failing = True
+                if raise_errors:
+                    raise
+                return sent
+            for key in batch:
+                if key in self._readings:
+                    self._readings[key].pop(moment, None)
+            sent.update(batch)
+            self.last_sent = now
+            self.last_values.update(batch)
+        if sent and self._failing:
             _LOGGER.info("Sending measurements to the server works again")
-        self._failing = False
-        self.last_sent = now
-        self.last_values.update(values)
-        return values
+            self._failing = False
+        return sent

@@ -131,8 +131,17 @@ together like this:
     (`GET /v1/measurement/keys`). Mapped entities are pushed as measurements.
     Units are converted to the typed channel of the key first
     (`measurement.channels`: power in W or kW, energy in Wh or kWh, temperature
-    in °C, presence 0 or 1). A channel of interval energy is sent only when it
-    changes, never by the heartbeat, so the same energy is not counted twice.
+    in °C, presence 0 or 1). A channel of interval energy is sent once per
+    reading, so the same energy is not counted twice: a reading starts with a
+    change of the state (also one to the same value with `force_update`, as
+    `last_changed` tells), not with a change of the attributes alone. It is
+    queued with its `last_changed` and sent at that time; the heartbeat and a
+    manual run send only queued readings. A failed upload keeps the reading
+    queued (at most 96 per key), so the next upload sends it.
+    One check (`valid_value`) serves mapped states and `set_measurement`: the
+    declared channel first (presence 0 or 1 without unit), the key suffix only
+    for keys without a channel. A value that cannot be converted, also one
+    that overflows when scaled, is left out with a warning naming its key.
     Keys without a channel are converted by the key's suffix and the entity's
     unit:
     `-soc-factor` from % to a factor, `-w` from kW, energy meter keys
@@ -298,7 +307,9 @@ not have; absences are offered as actions instead. (Open question 4.)
 A run started from Home Assistant (action or button) first sends the mapped
 measurements. If that fails it does not start and says why, unless the action
 gets `use_stale_measurements: true`; then the server plans with the values it
-got last. Background sending keeps retrying with the heartbeat.
+got last. In the background, current values are sent again with the
+heartbeat every minute; an interval energy reading that failed stays queued and
+is sent with the next upload, with its own time.
 
 All actions take `config_entry_id` (which server). Actions marked with response
 return data (`SupportsResponse.OPTIONAL` or `ONLY`).

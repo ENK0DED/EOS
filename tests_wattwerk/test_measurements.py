@@ -14,7 +14,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 from custom_components.wattwerk.const import CONF_MEASUREMENTS
 from custom_components.wattwerk.measurements import MeasurementUnits, convert_state
 from homeassistant.core import HomeAssistant, State
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 from .conftest import BASE_URL, answer, body, config_with, mock_server, requests
 
@@ -229,6 +229,7 @@ CHANNELS = MeasurementUnits(
         "slot": {"quantity": "interval_energy", "unit": "kWh"},
         "room": {"quantity": "temperature", "unit": "degC"},
         "someone": {"quantity": "presence", "unit": "1"},
+        "typed-soc-factor": {"quantity": "power", "unit": "W"},
     }
 )
 
@@ -245,6 +246,11 @@ CHANNELS = MeasurementUnits(
         ("someone", "home", None, 1.0),
         ("someone", "0", None, 0.0),
         ("someone", "3", None, None),
+        ("someone", "1", "kWh", None),  # presence has no unit
+        ("someone", "on", "W", None),
+        ("typed-soc-factor", "2.5", "kW", 2500.0),  # a channel wins over the suffix
+        ("house", "1e308", "kW", None),  # finite, but not after scaling
+        ("grid_import", "1e308", "MWh", None),
         ("house", "2.5", "kWh", None),
         ("meter", "2", "W", None),
     ],
@@ -254,7 +260,10 @@ def test_convert_with_channels(
 ) -> None:
     """Typed channels of the server set the unit of a key."""
     attributes = {"unit_of_measurement": unit} if unit else {}
-    value = convert_state(key, State("sensor.x", state, attributes), CHANNELS)
+    units = MeasurementUnits(
+        channels=CHANNELS.channels, energy_meter_keys=frozenset({"grid_import"})
+    )
+    value = convert_state(key, State("sensor.x", state, attributes), units)
     if expected is None:
         assert value is None
     else:
@@ -364,3 +373,155 @@ def _sent_runs(aioclient_mock: AiohttpClientMocker) -> list[Any]:
         json.loads(call[2])
         for call in requests(aioclient_mock, "post", "/v1/energy-management/run")
     ]
+
+
+SLOT_CONFIG = {
+    "measurement/channels": {
+        "slot": {"quantity": "interval_energy", "unit": "Wh", "interval_seconds": 900},
+        "someone": {"quantity": "presence", "unit": "1"},
+        "typed-soc-factor": {"quantity": "power", "unit": "W"},
+    }
+}
+
+
+async def _setup_slot(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    mapping: dict[str, str],
+    *,
+    put_status: int = 200,
+) -> None:
+    """Set up an entry with typed channels and the given mapping."""
+    hass.config_entries.async_update_entry(entry, options={CONF_MEASUREMENTS: mapping})
+    if put_status == 200:
+        answer(aioclient_mock, "put", "/v1/measurement/dataframe", "measurement_put")
+    else:
+        aioclient_mock.put(
+            f"{BASE_URL}/v1/measurement/dataframe", status=put_status, json={"title": "Busy"}
+        )
+    answer(aioclient_mock, "post", "/v1/energy-management/run", "run")
+    mock_server(aioclient_mock, bodies={"config": config_with(SLOT_CONFIG)})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+def _timed_rows(aioclient_mock: AiohttpClientMocker) -> list[tuple[str, dict[str, Any]]]:
+    """Return the rows sent to the server with their times."""
+    rows = []
+    for call in requests(aioclient_mock, "put", "/v1/measurement/dataframe"):
+        rows.extend(json.loads(call[2])["data"].items())
+    return rows
+
+
+async def test_interval_reading_is_sent_once(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """A manual run, a heartbeat or a change of attributes does not send a reading again."""
+    hass.states.async_set("sensor.slot", "0.4", {"unit_of_measurement": "kWh"})
+    await _setup_slot(hass, entry, aioclient_mock, {"slot": "sensor.slot"})
+    hass.states.async_set("sensor.slot", "0.6", {"unit_of_measurement": "kWh"})
+    changed = hass.states.get("sensor.slot").last_changed
+    await _wait(hass, frozen_time, 3)
+    await _wait(hass, frozen_time, 10)
+    await hass.services.async_call(
+        "wattwerk", "run_optimization", {"config_entry_id": entry.entry_id}, blocking=True
+    )
+    hass.states.async_set(
+        "sensor.slot", "0.6", {"unit_of_measurement": "kWh", "friendly_name": "Slot"}
+    )
+    await _wait(hass, frozen_time, 3)
+    await _wait(hass, frozen_time, 60)
+    await _wait(hass, frozen_time, 3)
+    assert _timed_rows(aioclient_mock) == [(changed.isoformat(), {"slot": 600.0})]
+
+    # The same energy in the next interval is a new reading.
+    hass.states.async_set("sensor.slot", "0.6", {"unit_of_measurement": "kWh"}, force_update=True)
+    await _wait(hass, frozen_time, 3)
+    assert [row for _, row in _timed_rows(aioclient_mock)] == [{"slot": 600.0}] * 2
+
+
+async def test_failed_interval_reading_is_sent_later_with_its_time(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """A reading the server did not take is tried again, still with the time it had."""
+    hass.states.async_set("sensor.slot", "0.4", {"unit_of_measurement": "kWh"})
+    await _setup_slot(hass, entry, aioclient_mock, {"slot": "sensor.slot"}, put_status=503)
+    hass.states.async_set("sensor.slot", "0.6", {"unit_of_measurement": "kWh"})
+    changed = hass.states.get("sensor.slot").last_changed
+    await _wait(hass, frozen_time, 3)
+    assert len(_timed_rows(aioclient_mock)) == 1
+
+    aioclient_mock.clear_requests()
+    answer(aioclient_mock, "put", "/v1/measurement/dataframe", "measurement_put")
+    mock_server(aioclient_mock, bodies={"config": config_with(SLOT_CONFIG)})
+    await _wait(hass, frozen_time, 60)
+    await _wait(hass, frozen_time, 3)
+    assert _timed_rows(aioclient_mock) == [(changed.isoformat(), {"slot": 600.0})]
+    await _wait(hass, frozen_time, 60)
+    await _wait(hass, frozen_time, 3)
+    assert len(_timed_rows(aioclient_mock)) == 1
+
+
+async def test_unusable_value_leaves_the_rest_of_the_batch(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A value that cannot be converted is left out with a warning naming its key."""
+    hass.states.async_set("sensor.power", "1e308", {"unit_of_measurement": "kW"})
+    hass.states.async_set("sensor.soc", "61", {"unit_of_measurement": "%"})
+    await _setup_slot(
+        hass,
+        entry,
+        aioclient_mock,
+        {"typed-soc-factor": "sensor.power", "battery1-soc-factor": "sensor.soc"},
+    )
+    sent = await entry.runtime_data.pusher.async_send(raise_errors=True)
+    assert sent == {"battery1-soc-factor": 0.61}
+    assert _rows(aioclient_mock) == [{"battery1-soc-factor": 0.61}]
+    assert "cannot be sent as measurement typed-soc-factor" in caplog.text
+
+
+async def test_action_and_mapping_validate_alike(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    """The action checks a value as a mapped state is checked: the channel first."""
+    hass.states.async_set("sensor.power", "2.5", {"unit_of_measurement": "kW"})
+    await _setup_slot(hass, entry, aioclient_mock, {"typed-soc-factor": "sensor.power"})
+    aioclient_mock.clear_requests()
+    answer(aioclient_mock, "put", "/v1/measurement/dataframe", "measurement_put")
+    aioclient_mock.get(
+        f"{BASE_URL}/v1/measurement/keys", json=["someone", "typed-soc-factor", "slot"]
+    )
+    for value in (3, 0.5):
+        with pytest.raises(ServiceValidationError) as error:
+            await hass.services.async_call(
+                "wattwerk",
+                "set_measurement",
+                {"config_entry_id": entry.entry_id, "key": "someone", "value": value},
+                blocking=True,
+            )
+        assert error.value.translation_key == "invalid_measurement_value"
+    for key, value in (("someone", 1), ("typed-soc-factor", 2500)):
+        await hass.services.async_call(
+            "wattwerk",
+            "set_measurement",
+            {"config_entry_id": entry.entry_id, "key": key, "value": value},
+            blocking=True,
+            return_response=True,
+        )
+    assert _rows(aioclient_mock) == [{"someone": 1.0}, {"typed-soc-factor": 2500.0}]

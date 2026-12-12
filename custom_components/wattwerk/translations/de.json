@@ -384,8 +384,8 @@
     "invalid_path": {
       "message": "{path} ist keine Einstellung des Servers. Gib den Pfad einer vorhandenen Einstellung an, zum Beispiel devices/batteries/battery1/min_soc_percentage. Zum Speichern, Verwerfen oder Wiederherstellen gibt es eigene Aktionen."
     },
-    "invalid_soc_factor": {
-      "message": "{value} ist kein Ladestand für {key}. Sende einen Faktor von 0 bis 1, zum Beispiel 0,55 für 55 %."
+    "invalid_measurement_value": {
+      "message": "{value} kann nicht für {key} gesendet werden. Eine Anwesenheit ist 0 oder 1, ein Ladestandsfaktor liegt zwischen 0 und 1, zum Beispiel 0,55 für 55 %."
     },
     "not_finite": {
       "message": "Der Wert enthält eine Zahl, die nicht endlich ist (NaN oder unendlich)."

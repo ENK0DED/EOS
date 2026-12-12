@@ -27,6 +27,7 @@ from homeassistant.util import dt as dt_util
 from .api import Plan, WattwerkError
 from .const import DOMAIN, FORECAST_KEYS
 from .coordinator import server_error
+from .measurements import MeasurementUnits, valid_value
 from .models import device_schedules, is_settings_path, plan_totals
 
 if TYPE_CHECKING:
@@ -357,10 +358,12 @@ async def _set_measurement(hass: HomeAssistant, call: ServiceCall) -> ServiceRes
             translation_placeholders={"key": key},
         )
     value: float = call.data["value"]
-    if key.lower().replace("_", "-").endswith("soc-factor") and not 0.0 <= value <= 1.0:
+    config = entry.runtime_data.config.data
+    units = MeasurementUnits.from_settings(config.value("measurement") if config else None)
+    if not valid_value(key, value, units):
         raise ServiceValidationError(
             translation_domain=DOMAIN,
-            translation_key="invalid_soc_factor",
+            translation_key="invalid_measurement_value",
             translation_placeholders={"key": key, "value": str(value)},
         )
     when = _aware(call.data["time"]) if "time" in call.data else dt_util.utcnow()
