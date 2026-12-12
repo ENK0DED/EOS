@@ -775,7 +775,8 @@ def _git_cases() -> list[Case]:
         "_version_calculate: a development version (date digits and the hash as decimal "
         "digits), a release base, wheel metadata next to the package (METADATA, PKG-INFO, "
         "a file instead of a folder, without Version, continuation lines, a unix-from "
-        "line, a body), an sdist PKG-INFO two folders up.",
+        "line, a body), an sdist PKG-INFO two folders up, a package root not below src "
+        "and one without two parents (/akkudoktoreos).",
     )
     base = ver.VERSION_BASE
     calculate.call("development version", tree, pkg, base, _CLEAN, _NOW, False)
@@ -827,13 +828,18 @@ def _git_cases() -> list[Case]:
     for label, extra in wheels:
         calculate.call(label, _package_tree(extra), pkg, base, _CLEAN, _NOW, False)
     calculate.call(
-        "a package root without two parents",
+        "a package root not below src",
         [_dir(b"akkudoktoreos")],
         b"akkudoktoreos",
         base,
         _CLEAN,
         _NOW,
         False,
+    )
+    # An absolute root replaces the folder of the tree: "/" has no wheel metadata, and
+    # parents[1] of "/akkudoktoreos" does not exist.
+    calculate.call(
+        "a package root without two parents", [], b"/akkudoktoreos", base, _CLEAN, _NOW, False
     )
 
     info = Case(

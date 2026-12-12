@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "core/version/version_calculate_tree",
  "function": "parity.targets.corever:version_calculate_tree",
- "description": "_version_calculate: a development version (date digits and the hash as decimal digits), a release base, wheel metadata next to the package (METADATA, PKG-INFO, a file instead of a folder, without Version, continuation lines, a unix-from line, a body), an sdist PKG-INFO two folders up.",
+ "description": "_version_calculate: a development version (date digits and the hash as decimal digits), a release base, wheel metadata next to the package (METADATA, PKG-INFO, a file instead of a folder, without Version, continuation lines, a unix-from line, a body), an sdist PKG-INFO two folders up, a package root not below src and one without two parents (/akkudoktoreos).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -1941,7 +1941,7 @@
    ]
   },
   {
-   "label": "a package root without two parents",
+   "label": "a package root not below src",
    "args": {
     "tree": [
      {
@@ -1969,6 +1969,32 @@
    "raises": {
     "type": "ValueError",
     "message": "DIR_PACKAGE_ROOT does not end with src/akkudoktoreos: <tmp>/akkudoktoreos"
+   }
+  },
+  {
+   "label": "a package root without two parents",
+   "args": {
+    "tree": [],
+    "package_root": {"$bytes": "L2Fra3Vkb2t0b3Jlb3M="},
+    "version_base": "0.4.0rc7.dev",
+    "git": {
+     "status": [
+      0,
+      {"$bytes": ""},
+      {"$bytes": ""}
+     ],
+     "log": [
+      0,
+      {"$bytes": "MTc4OTAwMDAwMAo="},
+      {"$bytes": ""}
+     ]
+    },
+    "now": [2026, 12, 12, 9, 30, 15, 123456],
+    "is_github_actions": false
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "1"
    }
   }
  ]

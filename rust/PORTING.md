@@ -2388,10 +2388,11 @@ named by their folder under `parity/golden/`; the targets are
   `regex` crate has no lookahead. A `$` that ends a top-level alternative (`a$`, `a$|b`,
   `(a$)|b`) runs. Case `core/logging/read_file_log_file` "text: refused regex 'a$\n'"
   (the replay checks the refusal), "text: regex '(a$)|b'".
-- `version.py`: the `IndexError` of a package root without two parents
-  (`DIR_PACKAGE_ROOT.parent.parent` of `/akkudoktoreos` would need the root folder), and
-  file names that are not UTF-8 in messages, where a lone surrogate is written `\udcXX`;
-  neither is recorded.
+- `version.py`: file names that are not UTF-8 in messages, where a lone surrogate is
+  written `\udcXX`; not recorded. (The `IndexError` of a package root without two
+  parents is ported: `DIR_PACKAGE_ROOT.parents[1]` of `/akkudoktoreos` raises
+  `IndexError("1")` in both, case `core/version/version_calculate_tree` "a package root
+  without two parents".)
 
 ### Files, folders and processes
 
