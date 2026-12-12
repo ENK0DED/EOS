@@ -88684,6 +88684,63 @@
    }
   },
   {
+   "label": "NaT attribute millisecond",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "millisecond",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "min",
+    "args": []
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "stdlib",
+    "fields": [1, 1, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "NaT attribute max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "max",
+    "args": []
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "stdlib",
+    "fields": [9999, 12, 31, 23, 59, 59, 999999],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
    "label": "half 2024-06-15T10:30:00 round 1h",
    "args": {
     "ctx": {

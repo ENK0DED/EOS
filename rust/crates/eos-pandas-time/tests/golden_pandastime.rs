@@ -124,6 +124,7 @@ fn nat_attribute(name: &str) -> PdResult<Value> {
         Ok(NatValue::Int(i)) => Ok(int(i)),
         Ok(NatValue::Bool(b)) => Ok(Value::Bool(b)),
         Ok(NatValue::None) => Ok(Value::Null),
+        Ok(NatValue::DateTime(n)) => encode_pydatetime(&n, 0, None),
         Err(error) if error.class == "AttributeError" => Ok(map(vec![
             ("kind", s("AttributeError")),
             ("message", s(error.message)),

@@ -858,6 +858,10 @@ NAT_ATTRIBUTES = [
     "to_pytimedelta",
     "normalize",
     "day_of_month",
+    "millisecond",
+    # Class attributes of `datetime` that `NaTType` inherits.
+    "min",
+    "max",
 ]
 
 
