@@ -250908,6 +250908,287 @@
    "result": false
   },
   {
+   "label": "hash 16 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": -1
+     }
+    },
+    "op": "hash_eq",
+    "right": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": -2
+     }
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "hash 17 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": -1
+     }
+    },
+    "op": "hash_eq",
+    "right": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": -3
+     }
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "hash 18 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": -1,
+      "seconds": 1
+     }
+    },
+    "op": "hash_eq",
+    "right": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": -2,
+      "seconds": 1
+     }
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "hash 19 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "op": "hash_eq",
+    "right": {
+     "kind": "Timestamp",
+     "input": "0001-01-02",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "hash 20 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "offset",
+     "freq": "-1D"
+    },
+    "op": "hash_eq",
+    "right": {
+     "kind": "offset",
+     "freq": "-2D"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "hash 21 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "offset",
+     "freq": "-1h"
+    },
+    "op": "hash_eq",
+    "right": {
+     "kind": "offset",
+     "freq": "-2h"
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "hash 22 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "offset",
+     "freq": "-1D"
+    },
+    "op": "hash_eq",
+    "right": {
+     "kind": "offset",
+     "freq": "-3D"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "hash 23 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DateOffset",
+     "days": -1
+    },
+    "op": "hash_eq",
+    "right": {
+     "kind": "DateOffset",
+     "days": -2
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "hash 24 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DateOffset",
+     "n": -1,
+     "days": 1
+    },
+    "op": "hash_eq",
+    "right": {
+     "kind": "DateOffset",
+     "n": -2,
+     "days": 1
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "hash 25 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 5
+     }
+    },
+    "op": "hash_eq",
+    "right": -711707770805717579
+   },
+   "result": true
+  },
+  {
+   "label": "hash 26 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "Timestamp",
+     "input": 1,
+     "kwargs": {
+      "unit": "s",
+      "tz": "UTC"
+     }
+    },
+    "op": "hash_eq",
+    "right": 1237931821517701412
+   },
+   "result": true
+  },
+  {
+   "label": "hash 27 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 5
+     }
+    },
+    "op": "hash_eq",
+    "right": 5
+   },
+   "result": false
+  },
+  {
+   "label": "hash 28 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "op": "hash_eq",
+    "right": {
+     "kind": "Timestamp",
+     "input": 16777216,
+     "kwargs": {
+      "unit": "ns"
+     }
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "hash 29 hash_eq",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {"$f64": "000012688b70e62b", "repr": "1e-310"},
+    "op": "hash_eq",
+    "right": 0
+   },
+   "result": false
+  },
+  {
    "label": "near0 sub near0",
    "args": {
     "ctx": {

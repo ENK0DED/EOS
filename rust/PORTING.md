@@ -3602,7 +3602,14 @@ below.
   a `HashKey` whose equality is the equality of the Python hashes [binary `ts0 hash_eq
   ts0`]. An aware value hashes as the `timedelta` since 0001-01-01 UTC and one with
   nanoseconds or outside 1..9999 as its `_value`, so it can share a hash with a timedelta
-  or an int [binary `hash 0 hash_eq`, `hash 3 hash_eq`].
+  or an int [binary `hash 0 hash_eq`, `hash 3 hash_eq`]. The hash of a timedelta is a
+  number the port computes: CPython's tuple hash of the int hashes of days, seconds and
+  microseconds, which no seed changes, so it equals ints as in Python (`hash(Timedelta(
+  days=5)) == -711707770805717579`) and collides where `hash(-1) == hash(-2)` does
+  (`Timedelta(days=-1)` and `days=-2`) [binary `hash 16` to `hash 27`]. An offset hashes
+  a tuple that holds its class as a string (seeded): its key holds the int hashes of `n`
+  and `days`, so `Day(-1)` and `Day(-2)` share a hash and no offset shares one with a
+  number [binary `hash 20` to `hash 24`].
 
 ### Timedelta
 

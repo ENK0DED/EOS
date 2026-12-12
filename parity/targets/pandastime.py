@@ -1619,6 +1619,24 @@ def _binary_case() -> Case:
         (_ts(2**61 + 4, unit="ns"), 5),
         (_td(1500000, "ns"), 0.5),
         (_td(1, "s"), 1.5),
+        # A tuple hashes the hash of each field, and hash(-1) == hash(-2) == -2: the
+        # timedelta of (-1, 0, 0) days collides with (-2, 0, 0), whatever the seed.
+        (_td(days=-1), _td(days=-2)),
+        (_td(days=-1), _td(days=-3)),
+        (_td(days=-1, seconds=1), _td(days=-2, seconds=1)),
+        (_ts("0001-01-01", tz="UTC"), _ts("0001-01-02", tz="UTC")),
+        ({"kind": "offset", "freq": "-1D"}, {"kind": "offset", "freq": "-2D"}),
+        ({"kind": "offset", "freq": "-1h"}, {"kind": "offset", "freq": "-2h"}),
+        ({"kind": "offset", "freq": "-1D"}, {"kind": "offset", "freq": "-3D"}),
+        ({"kind": "DateOffset", "days": -1}, {"kind": "DateOffset", "days": -2}),
+        ({"kind": "DateOffset", "n": -1, "days": 1}, {"kind": "DateOffset", "n": -2, "days": 1}),
+        # The hash of a timedelta or an aware datetime is a number that an int can have.
+        (_td(days=5), -711707770805717579),
+        (_ts(1, unit="s", tz="UTC"), 1237931821517701412),
+        (_td(days=5), 5),
+        # A subnormal float: frexp's exponent of 5e-324 is -1073 (`_Py_HashDouble`).
+        (5e-324, _ts(16777216, unit="ns")),
+        (1e-310, 0),
     ]
     for i, (stamp, other) in enumerate(hashed):
         case.call(f"hash {i} hash_eq", CTX, stamp, "hash_eq", other)

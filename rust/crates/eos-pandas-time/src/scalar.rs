@@ -89,20 +89,51 @@ pub enum Outcome {
 /// What `hash()` of an operand is computed from: two operands have the same hash if and
 /// only if their keys are equal.
 ///
-/// Python hashes a naive `datetime` by its bytes and an offset by a tuple of strings, with
-/// a seed that differs per process; such a key equals only the key of an equal value.
+/// Python hashes a naive `datetime` by its bytes and an offset by a tuple that holds a
+/// string, with a seed that differs per process; such a key is not a number. An offset's
+/// key holds the int hashes of its fields, as the tuple hash does, so `Day(-1)` and
+/// `Day(-2)` collide (`hash(-1) == hash(-2)`) as they do in Python.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PyHash {
-    /// The value of the hash of an int (also `NaT`, a float, and a value hashed through
-    /// its `_value`).
+    /// The value of the hash: of an int, `NaT`, a float, a value hashed through its
+    /// `_value`, and of a timedelta or an aware `datetime` (CPython's tuple hash of the
+    /// days, seconds and microseconds, which does not depend on the seed).
     Int(i64),
-    /// `timedelta.__hash__`: the hash of the total microseconds of a timedelta, and of an
-    /// aware `datetime` (its microseconds since 0001-01-01 UTC as a timedelta).
-    Delta(i128),
     /// `datetime.__hash__` of a naive value.
     Naive(Naive),
-    /// `hash(offset._params)`: the class name, `n` and `days`.
+    /// `hash(offset._params)`: the class name and the int hashes of `n` and `days`.
     Params(&'static str, i64, Option<i64>),
+}
+
+/// CPython's `tuplehash` (xxHash) of a tuple whose items hash to `lanes`, 64-bit.
+pub fn tuple_hash(lanes: &[i64]) -> i64 {
+    const P1: u64 = 11_400_714_785_074_694_791;
+    const P2: u64 = 14_029_467_366_897_019_727;
+    const P5: u64 = 2_870_177_450_012_600_261;
+    let mut acc = P5;
+    for &lane in lanes {
+        acc = acc.wrapping_add(lane.cast_unsigned().wrapping_mul(P2));
+        acc = acc.rotate_left(31);
+        acc = acc.wrapping_mul(P1);
+    }
+    acc = acc.wrapping_add((lanes.len() as u64) ^ (P5 ^ 3_527_539));
+    if acc == u64::MAX {
+        return 1_546_275_796;
+    }
+    acc.cast_signed()
+}
+
+/// `timedelta.__hash__`: the tuple hash of `(days, seconds, microseconds)` of the
+/// normalized timedelta of `us` microseconds.
+fn delta_hash(us: i128) -> i64 {
+    let days = us.div_euclid(86_400_000_000);
+    let rest = us.rem_euclid(86_400_000_000);
+    let field = |v: i128| int_hash(i64::try_from(v).unwrap_or(0));
+    tuple_hash(&[
+        field(days),
+        field(rest / 1_000_000),
+        field(rest % 1_000_000),
+    ])
 }
 
 impl Scalar {
@@ -522,11 +553,15 @@ pub fn compare(left: &Scalar, op: CmpOp, right: &Scalar) -> PdResult<bool> {
     }
 }
 
-/// `offset._params`: the class, `n` and the keyword `days`.
+/// `offset._params`: the class, and the int hashes of `n` and the keyword `days`.
 fn offset_params(offset: &Offset) -> PyHash {
     match offset {
-        Offset::Tick(_, n) | Offset::Day(n) => PyHash::Params(offset_class(offset), *n, None),
-        Offset::DateOffset { n, days } => PyHash::Params("DateOffset", *n, Some(*days)),
+        Offset::Tick(_, n) | Offset::Day(n) => {
+            PyHash::Params(offset_class(offset), int_hash(*n), None)
+        }
+        Offset::DateOffset { n, days } => {
+            PyHash::Params("DateOffset", int_hash(*n), Some(int_hash(*days)))
+        }
     }
 }
 
@@ -612,13 +647,15 @@ pub fn py_hash(value: &Scalar) -> PdResult<PyHash> {
         Scalar::Timestamp(ts) => match ts.hash_key()? {
             HashKey::Int(h) => PyHash::Int(h),
             HashKey::Naive(naive) => PyHash::Naive(naive),
-            HashKey::Aware(us) => PyHash::Delta(us + EPOCH_ORDINAL_US),
+            HashKey::Aware(us) => PyHash::Int(delta_hash(us + EPOCH_ORDINAL_US)),
         },
         Scalar::Timedelta(td) => match td.hash_key() {
             TdHashKey::Int(h) => PyHash::Int(h),
-            TdHashKey::Delta(days, seconds, us) => PyHash::Delta(
-                (i128::from(days) * 86_400 + i128::from(seconds)) * 1_000_000 + i128::from(us),
-            ),
+            TdHashKey::Delta(days, seconds, us) => PyHash::Int(tuple_hash(&[
+                int_hash(days),
+                int_hash(seconds),
+                int_hash(us),
+            ])),
         },
         Scalar::Offset(offset) => offset_params(offset),
     })
