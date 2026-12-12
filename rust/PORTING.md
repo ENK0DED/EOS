@@ -4574,6 +4574,22 @@ that was made to the port, and the first call that then failed.
   field). `EnumKind::IntEnum` is `IntEnum`, whose `str` is its int's (`2`), apart from
   `class X(int, Enum)` (`X.HIGH`). Case `constrained` (the calls "... on members" and
   "... on NeedsField.model_construct()").
+- **`multiple_of` on a str or bytes** (`x % multiple_of`) is printf-style formatting with
+  one argument (`PyUnicode_Format`, `_PyBytes_FormatEx`, `printf_truthy`): a result that
+  is not empty reports `multiple_of`, an empty one (`'%.0s'`) passes, a `TypeError`
+  becomes "Unable to apply constraint", a `ValueError` a `value_error` ("incomplete
+  format", "unsupported format character 'z' (0x7a) at index 1" with `'?'` outside 31 to
+  126 for a str, "width too big", "precision too big" or for bytes "prec too big",
+  "cannot convert float NaN to integer", the 4300-digit limit of `str(int)`), and an
+  `OverflowError` propagates (`%c` out of range, `%d` of an infinity, `%e` of an int beyond
+  the floats in a str, a `*` beyond `ssize_t` or `int`, a byte from 0x80 as the conversion
+  of bytes). A bound of `None` (`Field(multiple_of=None)`, also `gt` to `le`) sets no
+  constraint. A member of an int or str enum stays the member in `ctx` and shows as its
+  value in the message (`_safe_repr`). A bound whose `repr` raises (an int past 4300
+  digits) fails the build at the `function-after` validator, which pydantic-core names by
+  the repr of its `functools.partial`. Case `constrained`, calls 325 to 348 ("Any
+  multiple_of=... on formats"; an empty result counted as a value fails call 325, the
+  digit limit at 4301 digits fails 340).
 - **Literal and enum lookup** (`LiteralLookup`): bools, ints and strs looked up apart, an
   int beyond i64 raising `int_parsing_size` where the literal holds ints, `use_enum_values`,
   `StrEnum` against `str, Enum` and plain enums. Cases `literal_enum/validate`,
@@ -4736,10 +4752,11 @@ that was made to the port, and the first call that then failed.
   `Value::Str` holds UTF-8 and cannot represent them, so such a Python input has no
   `Value`. In JSON input jiter reads a lone surrogate escape as pydantic-core does (case
   `json/validate`).
-- `multiple_of` on a value that is a str (a union of str and a number): Python's `%`
-  formats a str with a conversion such as `'%s'` and then reports `multiple_of`; here
-  every str raises `TypeError` "Unable to apply constraint 'multiple_of' to supplied
-  value ...", which Python raises for a str without a conversion.
+- `multiple_of` on a str or bytes whose bound is a tuple, a list, a dict, bytes or an
+  extension value: `%` formats with a tuple's items, looks `%(key)s` up in a mapping and
+  converts some extension values as numbers. Here such a bound raises "Unable to apply
+  constraint". EOS declares one `multiple_of`, `multiple_of=900` on an int
+  (`thermal/thermalsettings.py:257`; `git grep -n multiple_of src/akkudoktoreos`).
 - A `SchemaError` of a schema inside a list, a dict, a union or an `Optional` names only
   the innermost validator (`Error building "str" validator: ...`); pydantic-core nests it
   in every enclosing one (`Error building "list" validator:` first). Inside a model the

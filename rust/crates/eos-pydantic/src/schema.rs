@@ -546,35 +546,55 @@ impl Field {
     /// `gt=`.
     #[must_use]
     pub fn gt(mut self, bound: impl Into<Value>) -> Self {
-        self.metadata.push(Meta::Gt(bound.into()));
+        // `Field(gt=None)` sets no constraint.
+        let bound = bound.into();
+        if !matches!(bound, Value::None) {
+            self.metadata.push(Meta::Gt(bound));
+        }
         self
     }
 
     /// `ge=`.
     #[must_use]
     pub fn ge(mut self, bound: impl Into<Value>) -> Self {
-        self.metadata.push(Meta::Ge(bound.into()));
+        // `Field(ge=None)` sets no constraint.
+        let bound = bound.into();
+        if !matches!(bound, Value::None) {
+            self.metadata.push(Meta::Ge(bound));
+        }
         self
     }
 
     /// `lt=`.
     #[must_use]
     pub fn lt(mut self, bound: impl Into<Value>) -> Self {
-        self.metadata.push(Meta::Lt(bound.into()));
+        // `Field(lt=None)` sets no constraint.
+        let bound = bound.into();
+        if !matches!(bound, Value::None) {
+            self.metadata.push(Meta::Lt(bound));
+        }
         self
     }
 
     /// `le=`.
     #[must_use]
     pub fn le(mut self, bound: impl Into<Value>) -> Self {
-        self.metadata.push(Meta::Le(bound.into()));
+        // `Field(le=None)` sets no constraint.
+        let bound = bound.into();
+        if !matches!(bound, Value::None) {
+            self.metadata.push(Meta::Le(bound));
+        }
         self
     }
 
     /// `multiple_of=`.
     #[must_use]
     pub fn multiple_of(mut self, bound: impl Into<Value>) -> Self {
-        self.metadata.push(Meta::MultipleOf(bound.into()));
+        // `Field(multiple_of=None)` sets no constraint.
+        let bound = bound.into();
+        if !matches!(bound, Value::None) {
+            self.metadata.push(Meta::MultipleOf(bound));
+        }
         self
     }
 
@@ -1815,6 +1835,10 @@ fn length_meta(meta: &Meta, lengths: &mut Lengths, strict: bool) -> bool {
 fn safe_repr(bound: &Value) -> Value {
     match bound {
         Value::Int(_) | Value::Float(_) | Value::Str(_) | Value::Bool(_) => bound.clone(),
+        // A member of an int or str enum is an instance of `int` or `str`.
+        Value::Enum(member) if member.class.kind.is_int() || member.class.kind.is_str() => {
+            bound.clone()
+        }
         other => Value::Str(other.repr()),
     }
 }
@@ -1855,6 +1879,25 @@ fn unable_to_apply(key: &str, value: &Value) -> FnError {
 )]
 fn python_constraint(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyErrorValue> {
     use crate::value::{Unorderable, py_compare};
+    // pydantic-core names an after validator by the repr of its `functools.partial`, which
+    // writes the bound: a bound whose repr raises (an int past 4300 digits) fails the build.
+    if let Meta::Gt(bound)
+    | Meta::Ge(bound)
+    | Meta::Lt(bound)
+    | Meta::Le(bound)
+    | Meta::MultipleOf(bound) = meta
+    {
+        let repr = match bound {
+            Value::Int(int) => int_digit_limit(int),
+            other => other.try_repr().map(drop),
+        };
+        if let Err(error) = repr {
+            return Err(schema_error(
+                "function-after",
+                &format!("{}: {}", error.class, error.message),
+            ));
+        }
+    }
     let after = |name: &str, func: ValidatorFn, schema: CoreSchema| CoreSchema::After {
         func,
         name: name.into(),
@@ -1901,6 +1944,10 @@ fn python_constraint(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyEr
                     Ok(false) => Ok(value.clone()),
                     Ok(true) => known_error("multiple_of", "multiple_of", &bound, value),
                     Err(ModError::Type) => Err(unable_to_apply("multiple_of", value)),
+                    // The `ValueError` of a str's formatting becomes a `value_error`.
+                    Err(ModError::Raised(error)) if error.class == "ValueError" => {
+                        Err(FnError::Value(error.message))
+                    }
                     Err(ModError::Raised(error)) => Err(FnError::Other(error)),
                 }),
                 schema,
@@ -2076,10 +2123,22 @@ enum ModError {
     Raised(PyErrorValue),
 }
 
-/// `bool(value % bound)` for numbers; `TypeError` for anything else. A str or bytes with a
-/// `%` would be formatted by Python; this port treats it as a `TypeError` as well.
+/// `bool(value % bound)`: numbers by their remainder, a str or bytes by printf-style
+/// formatting with `bound` as its one argument ([`printf_truthy`]); `TypeError` for anything
+/// else.
 fn py_mod_truthy(value: &Value, bound: &Value) -> Result<bool, ModError> {
     let (value, bound) = (int_or_str_value(value), int_or_str_value(bound));
+    match value {
+        Value::Str(text) => {
+            let codes: Vec<u32> = text.chars().map(u32::from).collect();
+            return printf_truthy(&codes, false, bound);
+        }
+        Value::Bytes(bytes) => {
+            let codes: Vec<u32> = bytes.iter().map(|byte| u32::from(*byte)).collect();
+            return printf_truthy(&codes, true, bound);
+        }
+        _ => {}
+    }
     let int = |v: &Value| match v {
         Value::Int(int) => Some(int.to_big()),
         Value::Bool(b) => Some(num_bigint::BigInt::from(u8::from(*b))),
@@ -2120,6 +2179,325 @@ fn py_mod_truthy(value: &Value, bound: &Value) -> Result<bool, ModError> {
     // result is true.
     let rest = a % b;
     Ok(rest != 0.0 || rest.is_nan())
+}
+
+/// One argument of printf-style formatting as its conversions see it.
+enum FormatArg<'a> {
+    Int(&'a Int),
+    /// `True` or `False`: an int, whose `str` is its name.
+    Bool,
+    Float(f64),
+    Str(&'a str),
+    /// An object that is no number, str, tuple or mapping (`None`, a plain enum member, a
+    /// set, a model): it has a `str` and a `repr` and no other conversion.
+    Other(&'a Value),
+}
+
+/// `ModError` of an exception: a `TypeError` is [`ModError::Type`].
+fn mod_raised(class: &str, message: impl Into<String>) -> ModError {
+    if class == "TypeError" {
+        return ModError::Type;
+    }
+    ModError::Raised(PyErrorValue {
+        class: class.into(),
+        message: message.into(),
+    })
+}
+
+/// The `ValueError` of `str(int)` and `repr(int)` past 4300 digits, the sign not counted
+/// (`sys.int_info.default_max_str_digits`).
+fn int_digit_limit(int: &Int) -> Result<(), PyErrorValue> {
+    let Int::Big(big) = int else {
+        return Ok(());
+    };
+    if num_traits::Signed::abs(big) < num_traits::pow(num_bigint::BigInt::from(10u8), 4300) {
+        return Ok(());
+    }
+    Err(PyErrorValue {
+        class: "ValueError".into(),
+        message: "Exceeds the limit (4300 digits) for integer string conversion; use \
+                  sys.set_int_max_str_digits() to increase the limit"
+            .into(),
+    })
+}
+
+/// The next code of a format (`--fmtcnt >= 0`), `None` past its end.
+fn next_code(codes: &[u32], pos: &mut usize) -> Option<u32> {
+    let code = codes.get(*pos).copied()?;
+    *pos += 1;
+    Some(code)
+}
+
+/// The value of an ASCII digit.
+fn ascii_digit(code: u32) -> Option<i64> {
+    char::from_u32(code)
+        .and_then(|c| c.to_digit(10))
+        .map(i64::from)
+}
+
+/// Whether `format % arg` is not empty, for a str (`bytes` false: `PyUnicode_Format`, the
+/// codes are code points) or bytes (`_PyBytes_FormatEx`) and one argument that is no tuple
+/// and no mapping; or what the formatting raises.
+///
+/// A `%` takes `%`, or an optional `(key)` (`TypeError` "format requires a mapping"), flags
+/// `-+ #0`, a width (digits or `*`), a precision (`.` and digits or `*`), one of `hlL` and
+/// the conversion. Each `*` and each conversion takes the argument, the second time a
+/// `TypeError` "not enough arguments for format string"; an argument left over is a
+/// `TypeError` "not all arguments converted". The end of the format inside a conversion is
+/// the `ValueError` "incomplete format".
+///
+/// # Errors
+///
+/// [`ModError::Type`] for a `TypeError`, else the `ValueError` or `OverflowError` Python
+/// raises.
+fn printf_truthy(codes: &[u32], bytes: bool, arg: &Value) -> Result<bool, ModError> {
+    let arg = match arg {
+        Value::Int(int) => FormatArg::Int(int),
+        Value::Bool(_) => FormatArg::Bool,
+        Value::Float(f) => FormatArg::Float(*f),
+        Value::Str(text) => FormatArg::Str(text),
+        // A tuple holds the arguments, a list, dict or bytes is a mapping to `%(key)s`,
+        // and an extension value may convert as a number: not ported.
+        Value::Tuple(_) | Value::List(_) | Value::Dict(_) | Value::Bytes(_) | Value::Ext(_) => {
+            return Err(ModError::Type);
+        }
+        other => FormatArg::Other(other),
+    };
+    let is = |code: u32, c: char| code == u32::from(c);
+    let incomplete = || mod_raised("ValueError", "incomplete format");
+    let mut taken = false;
+    let mut nonempty = false;
+    let mut pos = 0;
+    while pos < codes.len() {
+        if !is(codes[pos], '%') {
+            nonempty = true;
+            pos += 1;
+            continue;
+        }
+        pos += 1;
+        match codes.get(pos) {
+            Some(&code) if is(code, '%') => {
+                nonempty = true;
+                pos += 1;
+                continue;
+            }
+            Some(&code) if is(code, '(') => return Err(ModError::Type),
+            _ => {}
+        }
+        // Flags. The end of the format here leaves nothing else that raises.
+        let mut code = loop {
+            let Some(code) = next_code(codes, &mut pos) else {
+                return Err(incomplete());
+            };
+            if !['-', '+', ' ', '#', '0']
+                .into_iter()
+                .any(|flag| is(code, flag))
+            {
+                break code;
+            }
+        };
+        let mut ended = false;
+        let mut width: i64 = -1;
+        let mut prec: i64 = -1;
+        if is(code, '*') {
+            star_arg(&arg, &mut taken, i64::MAX, "ssize_t")?;
+            match next_code(codes, &mut pos) {
+                Some(next) => code = next,
+                None => ended = true,
+            }
+        } else if let Some(digit) = ascii_digit(code) {
+            width = digit;
+            loop {
+                let Some(next) = next_code(codes, &mut pos) else {
+                    ended = true;
+                    break;
+                };
+                code = next;
+                let Some(digit) = ascii_digit(code) else {
+                    break;
+                };
+                if width > (i64::MAX - digit) / 10 {
+                    return Err(mod_raised("ValueError", "width too big"));
+                }
+                width = width * 10 + digit;
+            }
+        }
+        if !ended && is(code, '.') {
+            prec = 0;
+            match next_code(codes, &mut pos) {
+                None => ended = true,
+                Some(next) if is(next, '*') => {
+                    star_arg(&arg, &mut taken, i64::from(i32::MAX), "int")?;
+                    match next_code(codes, &mut pos) {
+                        Some(next) => code = next,
+                        None => ended = true,
+                    }
+                }
+                Some(next) => {
+                    code = next;
+                    if let Some(digit) = ascii_digit(code) {
+                        prec = digit;
+                        loop {
+                            let Some(next) = next_code(codes, &mut pos) else {
+                                ended = true;
+                                break;
+                            };
+                            code = next;
+                            let Some(digit) = ascii_digit(code) else {
+                                break;
+                            };
+                            if prec > (i64::from(i32::MAX) - digit) / 10 {
+                                let message = if bytes {
+                                    "prec too big"
+                                } else {
+                                    "precision too big"
+                                };
+                                return Err(mod_raised("ValueError", message));
+                            }
+                            prec = prec * 10 + digit;
+                        }
+                    }
+                }
+            }
+        }
+        if !ended && ['h', 'l', 'L'].into_iter().any(|length| is(code, length)) {
+            match next_code(codes, &mut pos) {
+                Some(next) => code = next,
+                None => ended = true,
+            }
+        }
+        if ended {
+            return Err(incomplete());
+        }
+        if std::mem::replace(&mut taken, true) {
+            return Err(ModError::Type);
+        }
+        nonempty |= convert_arg(&arg, code, pos - 1, width, prec, bytes)?;
+    }
+    if !taken {
+        return Err(ModError::Type);
+    }
+    Ok(nonempty)
+}
+
+/// A `*` width (`ssize_t`, up to `i64::MAX`) or precision (`int`): it takes the argument,
+/// which must be an int (`TypeError` "* wants int") that fits (`OverflowError`).
+fn star_arg(arg: &FormatArg<'_>, taken: &mut bool, max: i64, c_type: &str) -> Result<(), ModError> {
+    if std::mem::replace(taken, true) {
+        return Err(ModError::Type);
+    }
+    let fits = match arg {
+        FormatArg::Int(int) => int.as_i64().is_some_and(|v| v >= -max - 1 && v <= max),
+        FormatArg::Bool => true,
+        _ => return Err(ModError::Type),
+    };
+    if fits {
+        return Ok(());
+    }
+    Err(mod_raised(
+        "OverflowError",
+        format!("Python int too large to convert to C {c_type}"),
+    ))
+}
+
+/// One conversion `code` (at `index`) of the argument: whether its text is not empty, or
+/// what it raises.
+fn convert_arg(
+    arg: &FormatArg<'_>,
+    code: u32,
+    index: usize,
+    width: i64,
+    prec: i64,
+    bytes: bool,
+) -> Result<bool, ModError> {
+    let Some(conversion) = char::from_u32(code) else {
+        return Err(ModError::Type);
+    };
+    // A text of `str`, `repr` or `ascii`, cut to the precision and padded to the width.
+    let text = |empty: bool| (!empty && prec != 0) || width > 0;
+    let python_error = |error: PyErrorValue| mod_raised(&error.class, error.message);
+    match conversion {
+        's' | 'b' if bytes => Err(ModError::Type),
+        's' | 'r' | 'a' => match arg {
+            FormatArg::Int(int) => int_digit_limit(int)
+                .map(|()| text(false))
+                .map_err(python_error),
+            FormatArg::Str(value) if conversion == 's' => Ok(text(value.is_empty())),
+            FormatArg::Other(value) if conversion == 's' => value
+                .try_str()
+                .map(|t| text(t.is_empty()))
+                .map_err(python_error),
+            FormatArg::Other(value) => value
+                .try_repr()
+                .map(|t| text(t.is_empty()))
+                .map_err(python_error),
+            FormatArg::Bool | FormatArg::Float(_) | FormatArg::Str(_) => Ok(text(false)),
+        },
+        'd' | 'i' | 'u' => match arg {
+            FormatArg::Int(int) => int_digit_limit(int).map(|()| true).map_err(python_error),
+            FormatArg::Bool => Ok(true),
+            FormatArg::Float(f) if f.is_nan() => Err(mod_raised(
+                "ValueError",
+                "cannot convert float NaN to integer",
+            )),
+            FormatArg::Float(f) if f.is_infinite() => Err(mod_raised(
+                "OverflowError",
+                "cannot convert float infinity to integer",
+            )),
+            FormatArg::Float(_) => Ok(true),
+            FormatArg::Str(_) | FormatArg::Other(_) => Err(ModError::Type),
+        },
+        'o' | 'x' | 'X' => match arg {
+            FormatArg::Int(_) | FormatArg::Bool => Ok(true),
+            _ => Err(ModError::Type),
+        },
+        'e' | 'E' | 'f' | 'F' | 'g' | 'G' => match arg {
+            FormatArg::Float(_) | FormatArg::Bool => Ok(true),
+            FormatArg::Int(int) if int.to_f64().is_some_and(f64::is_finite) => Ok(true),
+            // bytes: "float argument required, not int".
+            FormatArg::Int(_) if bytes => Err(ModError::Type),
+            FormatArg::Int(_) => Err(mod_raised(
+                "OverflowError",
+                "int too large to convert to float",
+            )),
+            FormatArg::Str(_) | FormatArg::Other(_) => Err(ModError::Type),
+        },
+        'c' => {
+            let (max, range) = if bytes {
+                (255, "256")
+            } else {
+                (0x10_FFFF, "0x110000")
+            };
+            match arg {
+                FormatArg::Int(int) => match int.as_i64() {
+                    Some(v) if (0..=max).contains(&v) => Ok(true),
+                    _ => Err(mod_raised(
+                        "OverflowError",
+                        format!("%c arg not in range({range})"),
+                    )),
+                },
+                FormatArg::Bool => Ok(true),
+                FormatArg::Str(value) if !bytes && value.chars().count() == 1 => Ok(true),
+                _ => Err(ModError::Type),
+            }
+        }
+        // bytes writes a byte from 0x80 with `%c` of a negative `char`.
+        _ if bytes && code >= 0x80 => Err(mod_raised(
+            "OverflowError",
+            "character argument not in range(0x110000)",
+        )),
+        _ => {
+            let shown = if bytes || (31..=126).contains(&code) {
+                conversion
+            } else {
+                '?'
+            };
+            Err(mod_raised(
+                "ValueError",
+                format!("unsupported format character '{shown}' (0x{code:x}) at index {index}"),
+            ))
+        }
+    }
 }
 
 /// `PydanticUserError` with the link pydantic appends to its message

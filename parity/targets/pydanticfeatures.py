@@ -2927,6 +2927,45 @@ def record() -> list[Case]:
             0,
             encode([1, 2.0]),
         )
+    # `multiple_of_validator` on a str or bytes: `x % multiple_of` formats it (printf-style,
+    # one argument). A result that is not empty reports `multiple_of`, an empty one passes, a
+    # TypeError becomes "Unable to apply", a ValueError a `value_error` and an OverflowError
+    # propagates.
+    formats: list[Any] = [
+        "%s", "%r", "%a", "%d", "%i", "%u", "%o", "%x", "%X", "%e", "%E", "%f", "%F", "%g",
+        "%G", "%c", "%%", "%z", "%", "abc", "", "%.0s", "%5.0s", "%-0.0r", "%(a)s", "%*d",
+        "%.*f", "%*", "%.*", "%s%s", "%%%s", "%s%", "%ld", "%hd", "%Ld", "%5%", "%.0a", "x%.0s",
+        "%é", "%\x1f", "%\x7f", "%#x", "%+d", "% d", "%05.2f", "%(", "%.", "%5", "%-", "%0",
+        "%.0s%%", "%99999999999999999999d", "%.99999999999d", "%h", "%ls", "%s%z", "%z%s",
+        "%.0c", "%-*d", Color.RED,
+        b"%s", b"%b", b"%r", b"%a", b"%d", b"%x", b"%f", b"%c", b"%%", b"%z", b"%\x01",
+        b"%\xe9", b"abc", b"%.0r", b"%.0b", b"%5%", b"%*d", b"%(a)s", b"%", b"%.",
+        b"%99999999999999999999d", b"%.99999999999d", b"%lx", b"%-0.0a", b"%.*a",
+    ]  # fmt: skip
+    numeric_formats: list[Any] = ["%d", "%i", "%e", "%f", "%c", "%s", "%r", "%x", "%.0s",
+                                  "%*d", "%.*f", b"%d", b"%f", b"%c", b"%r", b"%.0a"]  # fmt: skip
+    format_bounds: list[tuple[str, Any, list[Any]]] = [
+        ("2", 2, formats), ("2.5", 2.5, formats), ("True", True, formats), ("'x'", "x", formats),
+        ("None", None, formats), ("0", 0, numeric_formats), ("-1", -1, numeric_formats),
+        ("255", 255, numeric_formats), ("256", 256, numeric_formats),
+        ("0x10FFFF", 0x10FFFF, numeric_formats), ("0x110000", 0x110000, numeric_formats),
+        ("2**31", 2**31, numeric_formats), ("2**63", 2**63, numeric_formats),
+        ("10**400", 10**400, numeric_formats), ("10**4300 - 1", 10**4300 - 1, numeric_formats),
+        ("10**4300", 10**4300, numeric_formats), ("-(10**4300)", -(10**4300), numeric_formats),
+        ("nan", math.nan, numeric_formats), ("inf", math.inf, numeric_formats),
+        ("-inf", -math.inf, numeric_formats), ("''", "", ["%s", "%.0s", "%r", "%5s", "%c", b"%r"]),
+        ("Level.LOW", Level.LOW, ["%s", "%d", "%c", "%.0s", "%r", "%f"]),
+        ("Priority.LOW", Priority.LOW, ["%s", "%d", "%c", "%.0s", "%x"]),
+        ("Color.RED", Color.RED, ["%s", "%d", "%c", "%.0s", "%r"]),
+    ]  # fmt: skip
+    for bound_label, format_bound, format_inputs in format_bounds:
+        constraint_matrix.call(
+            f"Any multiple_of={bound_label} on formats",
+            "Any",
+            "multiple_of",
+            encode(format_bound),
+            encode(format_inputs),
+        )
     cases.append(constraint_matrix)
 
     tagged_unions = Case(

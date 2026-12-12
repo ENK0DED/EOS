@@ -6,7 +6,8 @@ enum member, a model instance, a path. The targets ``parity/targets/pydantic*.py
 values in a tagged form that the Rust test (``eos-pydantic/tests``) reads back:
 
 - ``None``, ``bool``, ``str``, ``float``, ``bytes``: as themselves.
-- ``int``: a JSON number if it fits 64 bits with a sign, else ``["int", "<decimal>"]``.
+- ``int``: a JSON number if it fits 64 bits with a sign, else ``["int", "<decimal>"]``, also
+  beyond the 4300 digits of ``sys.get_int_max_str_digits``.
 - ``list``, ``tuple``, ``set``, ``frozenset``: ``["list", item, ...]`` and so on, the items in
   the order Python iterates them.
 - ``dict``: a JSON object if every key is a ``str`` that is not a tag of the golden codec,
@@ -24,6 +25,7 @@ A list is always tagged, so the forms do not overlap. Anything else raises ``Typ
 """
 
 import enum
+import sys
 from pathlib import PurePath
 from collections.abc import Callable
 from typing import Any
@@ -58,6 +60,16 @@ def register_ext(
     _EXT_TAGS[tag] = build
 
 
+def _unlimited(convert: Callable[[Any], Any], value: Any) -> Any:
+    """Return ``convert(value)`` with the limit of ``sys.set_int_max_str_digits`` lifted."""
+    limit = sys.get_int_max_str_digits()
+    sys.set_int_max_str_digits(0)
+    try:
+        return convert(value)
+    finally:
+        sys.set_int_max_str_digits(limit)
+
+
 def encode(value: Any) -> Any:
     """Return ``value`` in the tagged form described in the module docstring."""
     kind = type(value)
@@ -66,7 +78,7 @@ def encode(value: Any) -> Any:
     if kind is int:
         if _INT64_MIN <= value <= _INT64_MAX:
             return value
-        return ["int", str(value)]
+        return ["int", _unlimited(str, value)]
     if kind is list:
         return ["list", *(encode(item) for item in value)]
     if kind is tuple:
@@ -120,7 +132,7 @@ def decode(
         return value
     tag, *items = value
     if tag == "int":
-        return int(items[0])
+        return _unlimited(int, items[0])
     if tag == "list":
         return [decode(item, enums, models) for item in items]
     if tag == "tuple":
