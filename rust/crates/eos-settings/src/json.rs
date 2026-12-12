@@ -72,7 +72,7 @@ impl JsonConfigSettingsSource {
             let on_disk = cwd.join(&path);
             if on_disk.is_file() {
                 let data = read_file(&on_disk, &path)?;
-                dict_update(&mut vars, &data)?;
+                dict_update(&mut vars, data)?;
             }
         }
         let init = InitSettingsSource::new(
@@ -208,16 +208,18 @@ pub fn universal_newlines(text: &str) -> String {
 ///
 /// `TypeError` and `ValueError` of `dict.update` for data that is no dict and no sequence
 /// of pairs.
-pub fn dict_update(vars: &mut Dict, data: &Value) -> Result<(), Error> {
+pub fn dict_update(vars: &mut Dict, data: Value) -> Result<(), Error> {
+    let chars =
+        |text: &str| -> Vec<Value> { text.chars().map(|c| Value::Str(c.to_string())).collect() };
     let items: Vec<Value> = match data {
         Value::Dict(dict) => {
-            for (key, value) in dict.iter() {
-                vars.insert(key.clone(), value.clone());
+            for (key, value) in dict.into_pairs() {
+                vars.insert(key, value);
             }
             return Ok(());
         }
-        Value::List(items) => items.clone(),
-        Value::Str(text) => text.chars().map(|c| Value::Str(c.to_string())).collect(),
+        Value::List(items) => items,
+        Value::Str(text) => chars(&text),
         other => {
             return Err(PyError::new(
                 "TypeError",
@@ -226,11 +228,11 @@ pub fn dict_update(vars: &mut Dict, data: &Value) -> Result<(), Error> {
             .into());
         }
     };
-    for (index, item) in items.iter().enumerate() {
+    for (index, item) in items.into_iter().enumerate() {
         let pair: Vec<Value> = match item {
-            Value::List(pair) => pair.clone(),
-            Value::Str(text) => text.chars().map(|c| Value::Str(c.to_string())).collect(),
-            Value::Dict(dict) => dict.iter().map(|(k, _)| k.clone()).collect(),
+            Value::List(pair) => pair,
+            Value::Str(text) => chars(&text),
+            Value::Dict(dict) => dict.into_pairs().into_iter().map(|(key, _)| key).collect(),
             _ => {
                 return Err(PyError::new(
                     "TypeError",
@@ -251,14 +253,18 @@ pub fn dict_update(vars: &mut Dict, data: &Value) -> Result<(), Error> {
             )
             .into());
         }
-        if let Value::List(_) | Value::Dict(_) = &pair[0] {
+        let mut pair = pair.into_iter();
+        let (Some(key), Some(value)) = (pair.next(), pair.next()) else {
+            continue;
+        };
+        if let Value::List(_) | Value::Dict(_) = &key {
             return Err(PyError::new(
                 "TypeError",
-                format!("unhashable type: '{}'", pair[0].type_name()),
+                format!("unhashable type: '{}'", key.type_name()),
             )
             .into());
         }
-        vars.insert(pair[0].clone(), pair[1].clone());
+        vars.insert(key, value);
     }
     Ok(())
 }

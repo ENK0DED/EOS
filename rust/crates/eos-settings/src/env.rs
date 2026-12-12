@@ -12,8 +12,9 @@ use eos_pydantic::model;
 use eos_pydantic::schema::{Config, Field, ModelBuilder, ModelClass, Type};
 use eos_pydantic::value::{Dict, ExtObject, ExtValue, Value};
 
-use crate::base::deep_update;
+use crate::base::deep_update_owned;
 use crate::config::{PrefixTarget, SettingsConfig};
+use crate::deep;
 use crate::exceptions::{Error, PyError};
 use crate::pyjson;
 use crate::utils::{
@@ -386,9 +387,9 @@ impl EnvSettingsSource {
                         Err(error) if error.is_value_error() && allow_parse_failure => value,
                         Err(error) => return Err(error),
                     };
-                    if let Value::Dict(dict) = &decoded {
+                    if let Value::Dict(dict) = decoded {
                         let exploded = self.explode_env_vars(field_name, field)?;
-                        return Ok(Some(Value::Dict(deep_update(dict, &exploded))));
+                        return Ok(Some(Value::Dict(deep_update_owned(dict, exploded))));
                     }
                     return Ok(Some(decoded));
                 }
@@ -480,26 +481,9 @@ impl EnvSettingsSource {
             let rest = &env_name[prefix.len()..];
             let mut parts = py_split(rest, delimiter, self.maxsplit);
             let last_key = parts.pop().unwrap_or_default();
-            let mut path: Option<Vec<String>> = Some(Vec::new());
             let mut target: Option<Target> = Some(top.clone());
             for key in &parts {
                 target = self.next_field(target.as_ref(), key);
-                if let Some(keys) = &mut path {
-                    // `env_var = env_var.setdefault(key, {})` while `env_var` is a dict.
-                    let descend = with_dict_at(&mut result, keys, |node| match node.get_str(key) {
-                        None => {
-                            node.insert(Value::Str(key.clone()), Value::Dict(Dict::new()));
-                            true
-                        }
-                        Some(Value::Dict(_)) => true,
-                        Some(_) => false,
-                    });
-                    if descend == Some(true) {
-                        keys.push(key.clone());
-                    } else {
-                        path = None;
-                    }
-                }
             }
             target = self.next_field(target.as_ref(), &last_key);
             let mut env_val = env_value(raw);
@@ -528,20 +512,29 @@ impl EnvSettingsSource {
                     }
                 }
             }
-            let Some(keys) = path else { continue };
-            let assign = with_dict_at(&mut result, &keys, |node| match node.get_str(&last_key) {
-                None => true,
-                Some(existing) => {
-                    as_env_none(&env_val).is_none()
-                        || matches!(existing, Value::Dict(d) if d.is_empty())
-                }
-            });
-            if assign == Some(true) {
-                let coerced = self.coerce_env_val_strict(target.as_ref(), env_val)?;
-                with_dict_at(&mut result, &keys, |node| {
+            // `env_var = env_var.setdefault(key, {})` for each key while `env_var` is a dict,
+            // then `env_var[last_key] = ...` if it still is one. Python walks the keys before
+            // it decodes; a failure discards `result` either way.
+            deep::at_path(&mut result, &parts, |node| -> Result<(), Error> {
+                let Some(node) = node else {
+                    deep::drop_value(env_val);
+                    return Ok(());
+                };
+                let assign = match node.get_str(&last_key) {
+                    None => true,
+                    Some(existing) => {
+                        as_env_none(&env_val).is_none()
+                            || matches!(existing, Value::Dict(d) if d.is_empty())
+                    }
+                };
+                if assign {
+                    let coerced = self.coerce_env_val_strict(target.as_ref(), env_val)?;
                     node.insert(Value::Str(last_key.clone()), coerced);
-                });
-            }
+                } else {
+                    deep::drop_value(env_val);
+                }
+                Ok(())
+            })?;
         }
         Ok(result)
     }
@@ -641,14 +634,14 @@ impl EnvSettingsSource {
                     value = Value::None;
                 }
             }
-            match &value {
+            match value {
                 Value::Dict(dict) if !self.case_sensitive => {
                     data.insert(
                         Value::Str(key),
                         Value::Dict(replace_field_names_case_insensitively(&info, dict)),
                     );
                 }
-                _ => data.insert(Value::Str(key), value),
+                value => data.insert(Value::Str(key), value),
             }
         }
         Ok(data)
@@ -661,29 +654,41 @@ fn type_adapter_validate(annotation: &Type, value: &Value) -> Result<Option<Valu
         .config(Config::default())
         .field("x", annotation.clone(), Field::required())
         .build();
-    let data = Value::Dict(Dict::from_str_pairs(vec![("x".to_owned(), value.clone())]));
-    match model::model_validate(&wrapper, &data, None) {
-        Ok(Value::Model(instance)) => Ok(instance.get("x").cloned()),
-        Ok(_) => Ok(None),
-        Err(model::Error::Validation(_)) => Ok(None),
-        Err(model::Error::Raised(raised)) => Err(Error::Raised(raised)),
-    }
+    let data = Value::Dict(Dict::from_str_pairs(vec![(
+        "x".to_owned(),
+        deep::clone(value),
+    )]));
+    // The validation and what it returns, the error with the input too, on a stack for the
+    // depth of the value.
+    let validated = deep::on_stack_for(deep::depth(&data), || {
+        match model::model_validate(&wrapper, &data, None) {
+            Ok(Value::Model(instance)) => Ok(instance.get("x").map(deep::clone)),
+            Ok(_) | Err(model::Error::Validation(_)) => Ok(None),
+            Err(model::Error::Raised(raised)) => Err(Error::Raised(raised)),
+        }
+    })?;
+    deep::drop_value(data);
+    validated
 }
 
-/// `_replace_env_none_type_values(field_value)`.
+/// `_replace_env_none_type_values(field_value)`: `None` for each `EnvNoneType` in the dict
+/// and the dicts in it.
 fn replace_env_none_type_values(values: &Dict) -> Dict {
-    let mut out = Dict::new();
-    for (key, value) in values.iter() {
-        let value = if as_env_none(value).is_some() {
-            Value::None
-        } else if let Value::Dict(dict) = value {
-            Value::Dict(replace_env_none_type_values(dict))
-        } else {
-            value.clone()
-        };
-        out.insert(key.clone(), value);
+    let replaced = deep::rebuild_dict(
+        values,
+        |value, _| matches!(value, Value::Dict(_)),
+        |value, _| {
+            Ok::<_, std::convert::Infallible>(if as_env_none(value).is_some() {
+                Value::None
+            } else {
+                deep::clone(value)
+            })
+        },
+    );
+    match replaced {
+        Ok(dict) => dict,
+        Err(never) => match never {},
     }
-    out
 }
 
 /// `_unwrap_optional_annotation(annotation)`.
@@ -709,12 +714,14 @@ fn model_of(annotation: &Type) -> Option<Arc<ModelClass>> {
 
 /// `_replace_field_names_case_insensitively(field, field_values)`: the keys of a nested
 /// model's dict replaced by the names of its fields, found without regard to case.
+///
+/// It recurses only into the dicts of nested models, as deep as the models nest.
 #[must_use]
-pub fn replace_field_names_case_insensitively(field: &FieldInfo, values: &Dict) -> Dict {
+pub fn replace_field_names_case_insensitively(field: &FieldInfo, values: Dict) -> Dict {
     let mut out = Dict::new();
-    for (name, value) in values.iter() {
+    for (name, value) in values.into_pairs() {
         let Some(class) = model_of(&field.annotation) else {
-            out.insert(name.clone(), value.clone());
+            out.insert(name, value);
             continue;
         };
         let wanted = name.as_str_like().map(eos_time::pystr::lower);
@@ -731,7 +738,7 @@ pub fn replace_field_names_case_insensitively(field: &FieldInfo, values: &Dict) 
             }
         }
         let Some((key, info)) = found else {
-            out.insert(name.clone(), value.clone());
+            out.insert(name, value);
             continue;
         };
         match value {
@@ -741,31 +748,10 @@ pub fn replace_field_names_case_insensitively(field: &FieldInfo, values: &Dict) 
                     Value::Dict(replace_field_names_case_insensitively(&info, dict)),
                 );
             }
-            _ => out.insert(Value::Str(key), value.clone()),
+            value => out.insert(Value::Str(key), value),
         }
     }
     out
-}
-
-/// Runs `f` on the dict at the path of keys below `root`; `None` if a value on the way is
-/// not a dict. The entries keep their order.
-fn with_dict_at<R>(root: &mut Dict, keys: &[String], f: impl FnOnce(&mut Dict) -> R) -> Option<R> {
-    let Some((first, rest)) = keys.split_first() else {
-        return Some(f(root));
-    };
-    let mut pairs = std::mem::take(root).into_pairs();
-    let found = pairs
-        .iter_mut()
-        .find(|(k, _)| matches!(k, Value::Str(s) if s == first))
-        .and_then(|(_, value)| match value {
-            Value::Dict(dict) => Some(dict),
-            _ => None,
-        })
-        .map(|dict| with_dict_at(dict, rest, f));
-    for (key, value) in pairs {
-        root.insert(key, value);
-    }
-    found.flatten()
 }
 
 /// `text.split(sep, maxsplit)` of Python for a non-empty separator.

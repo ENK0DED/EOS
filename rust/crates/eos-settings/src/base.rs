@@ -7,35 +7,80 @@ use eos_pydantic::schema::{Default as FieldDefault, ModelClass};
 use eos_pydantic::serialize::{self, DumpOptions};
 use eos_pydantic::value::{Dict, Value, py_eq};
 
+use crate::deep;
 use crate::exceptions::Error;
 use crate::utils::{FieldInfo, get_alias_names, lower_key, validate_by_name_enabled};
 
 /// `deep_update(mapping, updating_mapping)`: a copy of `mapping` with the entries of the
-/// update, dicts under the same key merged recursively.
+/// update, dicts under the same key merged the same way, at any depth (see [`deep`]).
 #[must_use]
 pub fn deep_update(mapping: &Dict, update: &Dict) -> Dict {
-    let mut updated = mapping.clone();
-    for (key, value) in update.iter() {
-        let merged = match (updated.get(key), value) {
-            (Some(Value::Dict(old)), Value::Dict(new)) => Value::Dict(deep_update(old, new)),
-            _ => value.clone(),
-        };
-        updated.insert(key.clone(), merged);
-    }
-    updated
+    deep_update_owned(deep::clone_dict(mapping), deep::clone_dict(update))
 }
+
+/// [`deep_update`] of dicts the caller gives up.
+#[must_use]
+pub fn deep_update_owned(mapping: Dict, update: Dict) -> Dict {
+    // Only the mode of `_merge_settings` stops at a model.
+    deep::update(mapping, update, deep::Update::Deep).unwrap_or_default()
+}
+
+/// The depth of pydantic-core's recursion guard (`RecursionState`, 255 on Linux): from it
+/// on, inference returns a value as it is.
+const DUMP_GUARD: usize = 255;
 
 /// `TypeAdapter(dict[str, Any]).dump_python(values)`: models dumped to dicts by their own
 /// serializer, other values inferred.
+///
+/// The dict itself is typed, its values are inferred: a value at level `n` (the values of
+/// the dict at 1) is dumped at guard depth `n - 1`, and from guard depth [`DUMP_GUARD`] on
+/// returned as it is. The lists, tuples and dicts above that are rebuilt here without
+/// recursion; any other value goes to `eos_pydantic::serialize::model_dump` wrapped in as
+/// many lists as its guard depth, so that the guard counts the same.
 ///
 /// # Errors
 ///
 /// `PydanticSerializationError` of a value the serializer does not know.
 pub fn dump_any_dict(values: &Dict) -> Result<Dict, Error> {
-    match serialize::model_dump(&Value::Dict(values.clone()), &DumpOptions::default())? {
-        Value::Dict(dict) => Ok(dict),
-        _ => Ok(Dict::new()),
-    }
+    let guard_depth = |level: usize| level.saturating_sub(1);
+    deep::rebuild_dict(
+        values,
+        |value, level| {
+            guard_depth(level) < DUMP_GUARD
+                && matches!(value, Value::List(_) | Value::Tuple(_) | Value::Dict(_))
+        },
+        |value, level| {
+            let depth = guard_depth(level);
+            if depth >= DUMP_GUARD {
+                return Ok(deep::clone(value));
+            }
+            match value {
+                Value::None
+                | Value::Bool(_)
+                | Value::Int(_)
+                | Value::Float(_)
+                | Value::Str(_)
+                | Value::Bytes(_) => Ok(value.clone()),
+                Value::List(_) | Value::Tuple(_) | Value::Dict(_) => Ok(deep::clone(value)),
+                other => {
+                    let mut wrapped = other.clone();
+                    for _ in 0..depth {
+                        wrapped = Value::List(vec![wrapped]);
+                    }
+                    let mut dumped = serialize::model_dump(&wrapped, &DumpOptions::default())?;
+                    for _ in 0..depth {
+                        dumped = match dumped {
+                            Value::List(mut items) if items.len() == 1 => {
+                                items.pop().unwrap_or(Value::None)
+                            }
+                            other => other,
+                        };
+                    }
+                    Ok(dumped)
+                }
+            }
+        },
+    )
 }
 
 /// `InitSettingsSource`: the values given to the class, each under the preferred alias of
@@ -115,13 +160,13 @@ impl InitSettingsSource {
                     .unwrap_or_else(|| model_field.name.clone());
                 remaining.retain(|r| !matched.iter().any(|m| py_eq(m, r)));
                 if let Some(value) = init_kwargs.get(first) {
-                    kwargs.insert(Value::Str(preferred), value.clone());
+                    kwargs.insert(Value::Str(preferred), deep::clone(value));
                 }
             }
         }
         for (key, value) in init_kwargs.iter() {
             if remaining.iter().any(|r| py_eq(r, key)) {
-                kwargs.insert(key.clone(), value.clone());
+                kwargs.insert(key.clone(), deep::clone(value));
             }
         }
         Ok(Self {
@@ -139,7 +184,7 @@ impl InitSettingsSource {
         if self.nested_model_default_partial_update {
             dump_any_dict(&self.init_kwargs)
         } else {
-            Ok(self.init_kwargs.clone())
+            Ok(deep::clone_dict(&self.init_kwargs))
         }
     }
 }
@@ -208,7 +253,7 @@ impl DefaultSettingsSource {
     /// `source()` with `current_state`, the merged values of the sources before it.
     #[must_use]
     pub fn call(&self, current_state: &Dict) -> Dict {
-        let mut defaults = self.defaults.clone();
+        let mut defaults = deep::clone_dict(&self.defaults);
         for (alias, discriminators) in &self.discriminator_tags {
             let Some(Value::Dict(value)) = current_state.get_str(alias) else {
                 continue;
@@ -217,7 +262,7 @@ impl DefaultSettingsSource {
                 keys.iter().any(|key| {
                     value
                         .get_str(key)
-                        .is_some_and(|tag| !py_eq(tag, default_tag))
+                        .is_some_and(|tag| !deep::eq(tag, default_tag))
                 })
             });
             if other {

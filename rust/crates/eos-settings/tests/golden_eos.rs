@@ -1,6 +1,7 @@
 //! Replays the golden cases of `parity/targets/settingseos.py`: the settings logic of
 //! `akkudoktoreos.config.config` without models.
 
+mod child;
 #[path = "../../eos-pydantic/tests/common/mod.rs"]
 mod common;
 
@@ -13,6 +14,7 @@ use eos_numeric::PyException;
 use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
 use eos_pydantic::ext::PathObject;
 use eos_pydantic::value::{Dict, Value};
+use eos_settings::deep;
 use eos_settings::eosconfig::{self, PathArg};
 use eos_settings::settings::{self, InitArgs, Inputs};
 
@@ -464,4 +466,67 @@ fn config_eos_sources() -> Result<(), Error> {
     }
     report.finish();
     Ok(())
+}
+
+/// `{key: {key: ... leaf}}`, `levels` dicts deep.
+fn nested(key: &str, levels: usize, leaf: Value) -> Value {
+    let mut value = leaf;
+    for _ in 0..levels {
+        value = Value::Dict(Dict::from_str_pairs(vec![(key.to_owned(), value)]));
+    }
+    value
+}
+
+fn pairs(entries: &[(&str, i64)]) -> Value {
+    Value::Dict(Dict::from_str_pairs(
+        entries
+            .iter()
+            .map(|(k, v)| ((*k).to_owned(), Value::from(*v)))
+            .collect(),
+    ))
+}
+
+/// `_merge_settings` and `_keep_out_of_config_file` of dicts 9000 levels deep, where Python
+/// raises `RecursionError` (see `rust/PORTING.md`), complete on a 2 MiB thread with the
+/// result they have at a depth Python reaches.
+#[test]
+fn deep_merges() {
+    child::on_small_stack("deep_merges", || -> Result<(), String> {
+        const LEVELS: usize = 9000;
+        let merged = eosconfig::merge_settings(
+            &nested("a", LEVELS, pairs(&[("x", 1), ("y", 1)])),
+            &nested("a", LEVELS, pairs(&[("y", 2), ("z", 2)])),
+        )
+        .map_err(|e| format!("{}: {e}", e.class_name()))?;
+        let expected = nested("a", LEVELS, pairs(&[("x", 1), ("y", 2), ("z", 2)]));
+        if !deep::eq(&merged, &expected) {
+            return Err("merge_settings".into());
+        }
+        deep::drop_value(merged);
+        let Value::Dict(mut config) = nested("a", LEVELS, pairs(&[("x", 1), ("w", 0)])) else {
+            return Err("no dict".into());
+        };
+        let Value::Dict(unsaved) = nested("a", LEVELS, pairs(&[("x", 1)])) else {
+            return Err("no dict".into());
+        };
+        let built = nested("a", LEVELS, pairs(&[("x", 1), ("w", 0)]));
+        let file = nested("a", LEVELS, pairs(&[("x", 2)]));
+        eosconfig::keep_out_of_config_file(
+            &mut config,
+            &unsaved,
+            Some(&built),
+            Some(&file),
+            None,
+            None,
+        );
+        let config = Value::Dict(config);
+        let expected = nested("a", LEVELS, pairs(&[("x", 2), ("w", 0)]));
+        if !deep::eq(&config, &expected) {
+            return Err("keep_out_of_config_file".into());
+        }
+        for value in [config, Value::Dict(unsaved), built, file, expected] {
+            deep::drop_value(value);
+        }
+        Ok(())
+    });
 }

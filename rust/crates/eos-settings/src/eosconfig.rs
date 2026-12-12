@@ -17,6 +17,7 @@ use eos_pydantic::ext::PathObject;
 use eos_pydantic::schema::{Config, Field, ModelBuilder, ModelClass, Type};
 use eos_pydantic::value::{Dict, Value, py_eq};
 
+use crate::deep;
 use crate::exceptions::{Error, PyError};
 use crate::settings::{BuiltinSources, CustomiseFn, SettingsClass, Source};
 
@@ -441,7 +442,7 @@ pub fn loaded_source(settings: &Dict, section: &str) -> Result<Dict, Error> {
             "optimization.former_planning_values (the optimization package)",
         ));
     }
-    Ok(settings.clone())
+    Ok(deep::clone_dict(settings))
 }
 
 /// `SettingsEOS.settings_customise_sources`: the init values only.
@@ -499,22 +500,17 @@ pub fn config_eos_sources(values: Vec<Dict>) -> Vec<Source> {
 /// `NotPorted` for a model in the settings: merging into a `SettingsBaseModel` needs
 /// `core/pydantic.py:merge_models` and its `model_dump`, which `eos-coremodel` ports.
 pub fn merge_settings(settings: &Value, update: &Value) -> Result<Value, Error> {
+    const MODEL: &str = "merging into a SettingsBaseModel (core/pydantic.py:merge_models)";
     match (settings, update) {
-        (Value::Model(_), Value::Dict(_)) => Err(Error::NotPorted(
-            "merging into a SettingsBaseModel (core/pydantic.py:merge_models)",
-        )),
-        (Value::Dict(settings), Value::Dict(update)) => {
-            let mut merged = settings.clone();
-            for (key, value) in update.iter() {
-                let new = match merged.get(key) {
-                    Some(old) => merge_settings(old, value)?,
-                    None => value.clone(),
-                };
-                merged.insert(key.clone(), new);
-            }
-            Ok(Value::Dict(merged))
-        }
-        _ => Ok(update.clone()),
+        (Value::Model(_), Value::Dict(_)) => Err(Error::NotPorted(MODEL)),
+        (Value::Dict(settings), Value::Dict(update)) => deep::update(
+            deep::clone_dict(settings),
+            deep::clone_dict(update),
+            deep::Update::Settings,
+        )
+        .map(Value::Dict)
+        .map_err(|deep::DictOverModel| Error::NotPorted(MODEL)),
+        _ => Ok(deep::clone(update)),
     }
 }
 
@@ -525,9 +521,26 @@ fn child<'a>(node: Option<&'a Value>, key: &Value) -> Option<&'a Value> {
     }
 }
 
+/// A level of [`keep_out_of_config_file`]: the entries of the configuration to save there,
+/// the rest of the unsaved settings, the other sources at the same level, and where the
+/// node goes in the level above.
+struct KeepOut<'a> {
+    entries: Vec<(Value, Value)>,
+    unsaved: Vec<(&'a Value, &'a Value)>,
+    at: usize,
+    built: Option<&'a Value>,
+    file: Option<&'a Value>,
+    init: Option<&'a Value>,
+    runtime: Option<&'a Value>,
+    /// The index of the dict of the configuration this level changes in place, or the key
+    /// a new dict goes under if it is not empty.
+    place: Result<usize, Value>,
+}
+
 /// `config.py:_keep_out_of_config_file(config, unsaved, built, file, init, runtime)`: the
 /// values of a source that is not saved replaced by those of the configuration file, in
-/// place. `None` stands for `_MISSING`.
+/// place. `None` stands for `_MISSING`. The levels are walked with a stack of their own
+/// (see [`deep`]).
 pub fn keep_out_of_config_file(
     config: &mut Dict,
     unsaved: &Dict,
@@ -536,20 +549,61 @@ pub fn keep_out_of_config_file(
     init: Option<&Value>,
     runtime: Option<&Value>,
 ) {
-    for (key, value) in unsaved.iter() {
-        let runtime_value = child(runtime, key);
+    let mut stack = vec![KeepOut {
+        entries: std::mem::take(config).into_pairs(),
+        unsaved: unsaved.iter().collect(),
+        at: 0,
+        built,
+        file,
+        init,
+        runtime,
+        place: Ok(0),
+    }];
+    loop {
+        let Some(level) = stack.last_mut() else {
+            return;
+        };
+        let Some(&(key, value)) = level.unsaved.get(level.at) else {
+            let Some(done) = stack.pop() else {
+                return;
+            };
+            let node = deep::dict_of(done.entries);
+            match (stack.last_mut(), done.place) {
+                (None, _) => {
+                    *config = node;
+                    return;
+                }
+                // The dict of `config` itself, changed in place, also when emptied.
+                (Some(parent), Ok(index)) => {
+                    if let Some(entry) = parent.entries.get_mut(index) {
+                        entry.1 = Value::Dict(node);
+                    }
+                }
+                // `if node: config[key] = node`
+                (Some(parent), Err(key)) => {
+                    if !node.is_empty() {
+                        parent.entries.push((key, Value::Dict(node)));
+                    }
+                }
+            }
+            continue;
+        };
+        level.at += 1;
+        let runtime_value = child(level.runtime, key);
         if let Some(runtime_value) = runtime_value
             && !(matches!(value, Value::Dict(_)) && matches!(runtime_value, Value::Dict(_)))
         {
             continue;
         }
-        let config_value = config.get(key).cloned();
-        let built_value = child(built, key);
-        let file_value = child(file, key);
-        let init_value = child(init, key);
-        let unchanged = match (&config_value, built_value) {
+        let index = level.entries.iter().position(|(k, _)| py_eq(k, key));
+        let config_value = index.and_then(|i| level.entries.get(i)).map(|(_, v)| v);
+        let config_is_dict = matches!(config_value, Some(Value::Dict(_)));
+        let built_value = child(level.built, key);
+        let file_value = child(level.file, key);
+        let init_value = child(level.init, key);
+        let unchanged = match (config_value, built_value) {
             (None, None) => true,
-            (Some(c), Some(b)) => py_eq(c, b),
+            (Some(c), Some(b)) => deep::eq(c, b),
             _ => false,
         };
         let held = file_value.is_some() || init_value.is_some() || runtime_value.is_some();
@@ -557,39 +611,48 @@ pub fn keep_out_of_config_file(
             && !inner.is_empty()
             && (held || !unchanged)
         {
-            if config_value.is_none() && built_value.is_some() {
+            if index.is_none() && built_value.is_some() {
                 continue;
             }
-            if config_value.is_none() || matches!(config_value, Some(Value::Dict(_))) {
-                let mut node = match config_value {
-                    Some(Value::Dict(dict)) => dict,
-                    _ => Dict::new(),
-                };
-                keep_out_of_config_file(
-                    &mut node,
-                    inner,
-                    built_value,
-                    file_value,
-                    init_value,
-                    runtime_value,
-                );
-                if !node.is_empty() {
-                    config.insert(key.clone(), Value::Dict(node));
-                } else if matches!(config.get(key), Some(Value::Dict(_))) {
-                    // The node is the dict of `config` itself: emptied in place.
-                    config.insert(key.clone(), Value::Dict(Dict::new()));
-                }
+            let entries = match index {
+                None => Some((Vec::new(), Err(key.clone()))),
+                Some(i) if config_is_dict => match level.entries.get_mut(i) {
+                    Some((_, Value::Dict(dict))) => {
+                        Some((std::mem::take(dict).into_pairs(), Ok(i)))
+                    }
+                    _ => None,
+                },
+                Some(_) => None,
+            };
+            if let Some((entries, place)) = entries {
+                stack.push(KeepOut {
+                    entries,
+                    unsaved: inner.iter().collect(),
+                    at: 0,
+                    built: built_value,
+                    file: file_value,
+                    init: init_value,
+                    runtime: runtime_value,
+                    place,
+                });
                 continue;
             }
         }
         if !unchanged {
             continue;
         }
-        match file_value {
-            None => {
-                config.remove(key);
+        match (file_value, index) {
+            (None, Some(i)) => {
+                let (_, old) = level.entries.remove(i);
+                deep::drop_value(old);
             }
-            Some(file_value) => config.insert(key.clone(), file_value.clone()),
+            (None, None) => {}
+            (Some(file_value), Some(i)) => {
+                if let Some(entry) = level.entries.get_mut(i) {
+                    deep::drop_value(std::mem::replace(&mut entry.1, deep::clone(file_value)));
+                }
+            }
+            (Some(file_value), None) => level.entries.push((key.clone(), deep::clone(file_value))),
         }
     }
 }

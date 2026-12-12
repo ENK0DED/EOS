@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Iterator, Literal, Optional, Union
 from unittest import mock
 
-from pydantic import AliasChoices, BaseModel, Field, ValidationError
+from pydantic import AliasChoices, BaseModel, Field, StrictBool, ValidationError
 from pydantic_settings import (
     BaseSettings,
     JsonConfigSettingsSource,
@@ -288,6 +288,40 @@ class JsonFirst(BaseSettings):
         return (JsonConfigSettingsSource(settings_cls), init_settings, env_settings)
 
 
+class Deeper(BaseSettings):
+    """Values nested as deep as ``json.loads`` decodes, from init, the environment and a file.
+
+    The default of ``sub`` is a model, so the default source and the dump of the init values
+    of ``nested_model_default_partial_update`` take part.
+    """
+
+    model_config = SettingsConfigDict(
+        env_prefix="P_",
+        env_nested_delimiter="__",
+        json_file="deep.json",
+        nested_model_default_partial_update=True,
+    )
+
+    items: list[Any] = []
+    obj: dict[str, Any] = {}
+    sub: Sub = Sub()
+    filed: Any = None
+    given: Any = None
+    flag: Optional[StrictBool] = None
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        """Init, environment, then the JSON file."""
+        return (init_settings, env_settings, JsonConfigSettingsSource(settings_cls))
+
+
 SETTINGS: dict[str, type[BaseSettings]] = {
     cls.__name__: cls
     for cls in (
@@ -306,6 +340,7 @@ SETTINGS: dict[str, type[BaseSettings]] = {
         FromJsonList,
         JsonHome,
         JsonFirst,
+        Deeper,
     )
 }
 MODEL_CLASSES: tuple[type[BaseModel], ...] = (Deep, Sub, Cat, Dog, *SETTINGS.values())
@@ -405,6 +440,140 @@ def build(
     return {"states": states, "values": encoded_values, "outcome": outcome}
 
 
+SHAPE_DEPTH = 50
+"""Nesting up to which ``_shape`` returns the whole value."""
+
+
+def _depth(value: Any) -> int:
+    """The levels of lists and dicts in ``value``, an empty one counting one."""
+    deepest = 0
+    pending = [(value, 1)]
+    while pending:
+        item, level = pending.pop()
+        if isinstance(item, (list, dict)):
+            deepest = max(deepest, level)
+            pending.extend(
+                (child, level + 1) for child in (item.values() if isinstance(item, dict) else item)
+            )
+    return deepest
+
+
+def _shape(value: Any) -> dict[str, Any]:
+    """``value`` in the golden form, or for one nested deeper than ``SHAPE_DEPTH`` a summary.
+
+    The summary of a deep dict of other than one item is ``{"dict": {key: summary}}``; of
+    any other deep value the run of lists and dicts of one item each down from it, as
+    ``[kind, key, count]`` runs (``"list"`` with key ``None``, ``"dict"`` with the key),
+    and the summary of the value at its end. Recursion only at the dicts of several items,
+    so deeper than Python's recursion limit.
+    """
+    if _depth(value) <= SHAPE_DEPTH:
+        return {"value": _encode(value)}
+    if isinstance(value, dict) and len(value) != 1:
+        return {"dict": {key: _shape(item) for key, item in value.items()}}
+    runs: list[list[Any]] = []
+    while isinstance(value, (list, dict)) and len(value) == 1:
+        if isinstance(value, list):
+            step: list[Any] = ["list", None]
+            value = value[0]
+        else:
+            key = next(iter(value))
+            step = ["dict", key]
+            value = value[key]
+        if runs and runs[-1][:2] == step:
+            runs[-1][2] += 1
+        else:
+            runs.append([*step, 1])
+    if isinstance(value, list) and _depth(value) > SHAPE_DEPTH:
+        raise ValueError("a deep list of several items")
+    return {"chain": runs, "end": _shape(value)}
+
+
+def build_deep(
+    settings: str,
+    environ: list[list[str]],
+    files: dict[str, bytes],
+    init: str,
+    model_level: Optional[int],
+) -> dict[str, Any]:
+    """``build`` of values nested deeper than Python's recursion limit.
+
+    ``init`` is the JSON text of the init values; with ``model_level``, ``given`` of them is
+    ``Sub(x=2)`` at that level (``_in_lists``). Returns the values of each source, the
+    merged values and the fields of the validated instance, each top-level value as
+    ``_shape`` gives it.
+    """
+    cls = SETTINGS[settings]
+    states: list[list[Any]] = []
+
+    def shapes(values: dict[str, Any]) -> dict[str, Any]:
+        return {key: _shape(value) for key, value in values.items()}
+
+    def capture(_cls: type[BaseSettings], collected: dict[str, dict[str, Any]]) -> None:
+        states.extend([name, shapes(state)] for name, state in collected.items())
+
+    with world(environ, files, []):
+        init_values = json.loads(init)
+        if model_level is not None:
+            init_values["given"] = _in_lists(model_level)
+        sources, init_kwargs = cls._settings_init_sources(_init_kwargs=init_values)
+        with (
+            mock.patch.object(settings_main, "_settings_debug_enabled", lambda: True),
+            mock.patch.object(
+                settings_main, "logger", mock.Mock(**{"isEnabledFor.return_value": True})
+            ),
+            mock.patch.object(BaseSettings, "_settings_log_debug", classmethod(capture)),
+        ):
+            values = cls._settings_build_values(sources, init_kwargs)
+        instance = cls.__new__(cls)
+        try:
+            BaseModel.__init__(instance, **values)
+        except ValidationError as error:
+            validated: dict[str, Any] = {"error": error_outcome(error)}
+        else:
+            fields = {name: getattr(instance, name) for name in type(instance).model_fields}
+            validated = {"ok": shapes(fields)}
+    return {"states": states, "values": shapes(values), "validated": validated}
+
+
+DEEP = 9000
+"""Levels of the deep cases: below the nesting limit of ``json.loads`` for every caller."""
+
+
+def _deep_builds(case: Case) -> None:
+    def nested(open_: str, leaf: str, close: str) -> str:
+        return open_ * DEEP + leaf + close * DEEP
+
+    deep_list = nested("[", "0", "]")
+    deep_object = nested('{"k": ', "0", "}")
+    below = "__k" * DEEP
+    for label, environ, files, init in [
+        ("env list", [["P_ITEMS", deep_list]], {}, "{}"),
+        ("env strict union", [["P_FLAG", deep_list]], {}, "{}"),
+        ("env object", [["P_OBJ", deep_object]], {}, "{}"),
+        ("env delimiters, model", [["P_SUB" + below, "0"]], {}, "{}"),
+        ("env delimiters, dict", [["P_OBJ" + below, "[1]"]], {}, "{}"),
+        ("env delimiters over a list", [["P_OBJ" + below, deep_list]], {}, "{}"),
+        (
+            "env object and delimiters",
+            [["P_OBJ", nested('{"j": ', "1", "}")], ["P_OBJ" + below, "2"]],
+            {},
+            "{}",
+        ),
+        ("file", [], {"deep.json": ('{"filed": ' + deep_list + "}").encode()}, "{}"),
+        ("init", [], {}, '{"given": ' + deep_object + "}"),
+        (
+            "all",
+            [["P_ITEMS", deep_list], ["P_SUB" + below, "0"]],
+            {"deep.json": ('{"filed": ' + deep_object + "}").encode()},
+            '{"given": ' + deep_list + ', "sub": ' + nested('{"j": ', "0", "}") + "}",
+        ),
+    ]:
+        case.call(label, "Deeper", environ, files, init, None)
+    for level in (254, 255, 256):
+        case.call(f"init model at level {level}", "Deeper", [], {}, "{}", level)
+
+
 LOADS_DEPTH = 50
 """Nesting up to which ``loads`` returns the whole value."""
 
@@ -467,6 +636,18 @@ def _calls(
             encode(init),
             options or {},
         )
+
+
+def _in_lists(level: int) -> Any:
+    """``Sub(x=2)`` at ``level`` below the init values: in ``level - 1`` nested lists.
+
+    The dump of ``nested_model_default_partial_update`` dumps a model up to level 255 and
+    returns it as it is below (the recursion guard of pydantic-core).
+    """
+    value: Any = Sub(x=2)
+    for _ in range(level - 1):
+        value = [value]
+    return value
 
 
 def _flat(case: Case) -> None:
@@ -854,6 +1035,15 @@ def record() -> list[Case]:
         causes=True,
     )
     _json_files(json_builds)
+    deep_builds = Case(
+        "settings/sources/build_deep",
+        build_deep,
+        "BaseSettings(...) of values nested 9000 levels deep: JSON texts of the environment, "
+        "9000 nested delimiters in a name, a JSON file, init values; each value as its chain "
+        "of single items. And the depth up to which the dump of the init values dumps a model.",
+        causes=True,
+    )
+    _deep_builds(deep_builds)
     json_loads = Case(
         "settings/sources/pyjson/loads",
         loads,
@@ -893,4 +1083,4 @@ def record() -> list[Case]:
         ("unicode", ["é", "€", "😀", "a", "aé"], ["😀", "€"]),
     ]:
         orders.call(label, items, other)
-    return [builds, json_builds, json_loads, hashes, orders]
+    return [builds, json_builds, deep_builds, json_loads, hashes, orders]

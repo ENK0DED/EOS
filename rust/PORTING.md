@@ -5509,6 +5509,11 @@ that was made to the port, and the first call that then failed.
   `DefaultSettingsSource` is dropped (only with `nested_model_default_partial_update`
   that source has values: the dumps of model-instance defaults). (No stripping: build
   call 74 "Partial nothing", json call 43.)
+- **Dump of the init values.** With partial update the init values are
+  `TypeAdapter(dict[str, Any]).dump_python`: the dict is typed, its values are inferred,
+  so pydantic-core's recursion guard (255) dumps a model up to level 255 below the init
+  values and returns it as it is below that. (The whole dict inferred: build_deep "init
+  model at level 255".)
 - **Discriminated defaults.** With partial update, the dumped default of a discriminated
   union is left out once a higher source names another tag. (Condition inverted: build
   call 107 "Partial discriminated json".)
@@ -5606,8 +5611,23 @@ that was made to the port, and the first call that then failed.
 top level decodes 9998 levels, the recorder fewer (9998 levels raised there), so the exact
 boundary depends on the caller and is outside parity. The port raises `RecursionError`
 beyond 9998 (`pyjson::MAX_DEPTH`); the cases prove 9000 levels (every caller) and 10000
-(no caller). Dropping and comparing a `Value` recurse (see `eos-pydantic`); 9000 levels
-fit the 2 MiB stack of a test thread.
+(no caller). Every other walk over a value whose depth the input sets keeps its own stack
+on the heap (module `deep`): the merge of the sources (`deep_update`), the stripping of
+defaults (`deep::eq`), the descent along nested delimiters (`deep::at_path`), the copies of
+the states and the init values (`deep::clone`), the dump of the init values,
+`_merge_settings`, `_keep_out_of_config_file`, and the drop of values given up
+(`deep::drop_value`). Validation and the coercion of strict unions call the recursive
+`eos_pydantic::model::model_validate`: for a value of more than 64 levels they run on a
+thread with 16 KiB of stack a level (validation takes about 1.7 KiB a level without
+optimization), and a system that gives no such thread raises `MemoryError`. Case
+`settings/sources/build_deep` (each source with 9000 levels from the environment, 9000
+nested delimiters, also over a list of 9000 levels, a JSON file, init values, and the
+validated fields; each value as its chain of single items) replays on a 2 MiB thread in a
+child process (`tests/child`), and so do the tests `deepest_json` (9998 levels, also below
+9000 delimiters and merged along them) and `deep_merges` (`_merge_settings` and
+`_keep_out_of_config_file` 9000 levels deep); a recursive walk taken back aborts the child.
+`Drop` of a `Value` still recurses: about 20,000 levels of dicts fit a 2 MiB stack, so a
+caller that keeps deeper values drops them with `deep::drop_value`.
 
 **Left out.**
 - pydantic-settings: the CLI source, reading a dotenv file (EOS never sets `env_file` and

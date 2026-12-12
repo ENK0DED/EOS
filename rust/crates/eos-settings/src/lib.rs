@@ -13,12 +13,14 @@
 //! - [`json`][]: `JsonConfigSettingsSource`.
 //! - [`utils`]: the helpers of `sources/utils.py` and `utils.py`.
 //! - [`exceptions`]: `SettingsError` and the exceptions the sources raise.
+//! - [`deep`]: copy, comparison, drop and merge of values at any depth, without recursion.
 //! - [`eosconfig`]: the pure parts of `config.py`.
 //! - [`pyjson`]: `json.loads` of CPython.
 //! - [`pyset`]: the order of a CPython `set` of `str`.
 
 pub mod base;
 pub mod config;
+pub mod deep;
 pub mod env;
 pub mod eosconfig;
 pub mod exceptions;

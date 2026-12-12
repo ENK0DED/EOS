@@ -8,10 +8,11 @@ use std::sync::Arc;
 
 use eos_pydantic::model;
 use eos_pydantic::schema::ModelClass;
-use eos_pydantic::value::{Dict, Value, py_eq};
+use eos_pydantic::value::{Dict, Value};
 
-use crate::base::{DefaultSettingsSource, InitSettingsSource, deep_update};
+use crate::base::{DefaultSettingsSource, InitSettingsSource, deep_update_owned};
 use crate::config::{PrefixTarget, SettingsConfig};
+use crate::deep;
 use crate::env::{EnvOptions, EnvSettingsSource};
 use crate::exceptions::{Error, PyError};
 use crate::json::JsonConfigSettingsSource;
@@ -71,7 +72,7 @@ impl Source {
             Self::DotEnv | Self::Secrets => Ok(Dict::new()),
             Self::Json(source) => source.call(),
             Self::Default(source) => Ok(source.call(current_state)),
-            Self::Function { values, .. } => Ok(values.clone()),
+            Self::Function { values, .. } => Ok(deep::clone_dict(values)),
         }
     }
 }
@@ -190,7 +191,7 @@ pub fn settings_init_sources(
         None => vec![builtin.init, builtin.env, builtin.dotenv, builtin.secrets],
     };
     sources.push(Source::Default(default));
-    Ok((sources, args.values.clone()))
+    Ok((sources, deep::clone_dict(&args.values)))
 }
 
 /// What `_settings_build_values` computes: the values to validate and, as the debug log
@@ -226,23 +227,27 @@ pub fn settings_build_values(
         let name = source.name();
         let source_state = source.call(&state)?;
         if let Source::Default(_) = source {
-            defaults = source_state.clone();
+            defaults = deep::clone_dict(&source_state);
         }
+        let copy = deep::clone_dict(&source_state);
         match states.iter_mut().find(|(n, _)| *n == name) {
-            Some(entry) => entry.1 = source_state.clone(),
-            None => states.push((name, source_state.clone())),
+            Some(entry) => deep::drop_dict(std::mem::replace(&mut entry.1, copy)),
+            None => states.push((name, copy)),
         }
-        state = deep_update(&source_state, &state);
+        state = deep_update_owned(source_state, state);
     }
     let mut stripped = Dict::new();
-    for (key, value) in state.iter() {
+    for (key, value) in state.into_pairs() {
         let keep = defaults
-            .get(key)
-            .is_none_or(|default| !py_eq(default, value));
+            .get(&key)
+            .is_none_or(|default| !deep::eq(default, &value));
         if keep {
-            stripped.insert(key.clone(), value.clone());
+            stripped.insert(key, value);
+        } else {
+            deep::drop_value(value);
         }
     }
+    deep::drop_dict(defaults);
     restore_init_kwarg_names(&class.model, init_kwargs, &mut stripped)?;
     Ok(Built {
         values: stripped,
@@ -321,11 +326,12 @@ pub fn validate(class: &SettingsClass, values: &Dict) -> Result<Value, Error> {
     if values.iter().any(|(k, _)| !matches!(k, Value::Str(_))) {
         return Err(PyError::new("TypeError", "keywords must be strings").into());
     }
-    Ok(model::model_validate(
-        &class.model,
-        &Value::Dict(values.clone()),
-        None,
-    )?)
+    let values = Value::Dict(deep::clone_dict(values));
+    let validated = deep::on_stack_for(deep::depth(&values), || {
+        model::model_validate(&class.model, &values, None)
+    })?;
+    deep::drop_value(values);
+    Ok(validated?)
 }
 
 /// `cls(**args)`: the settings instance.

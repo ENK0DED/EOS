@@ -2,6 +2,7 @@
 //! settings classes of the target, their merge and validation, `json.loads` and the hash
 //! of a `str`.
 
+mod child;
 #[path = "../../eos-pydantic/tests/common/mod.rs"]
 mod common;
 
@@ -22,7 +23,7 @@ use eos_settings::json::{JsonConfigSettingsSource, JsonFiles};
 use eos_settings::settings::{
     self, BuiltinSources, CustomiseFn, InitArgs, Inputs, SettingsClass, Source,
 };
-use eos_settings::{pyjson, pyset};
+use eos_settings::{deep, pyjson, pyset};
 
 /// The models and settings classes of the target.
 struct Classes {
@@ -425,6 +426,37 @@ fn classes() -> &'static Classes {
             },
             Some(json_customise("json init env")),
         );
+        add(
+            settings_model(
+                "Deeper",
+                false,
+                false,
+                vec![
+                    ("items", Type::list(Type::Any), Field::default(empty_list())),
+                    (
+                        "obj",
+                        Type::dict(Type::Str, Type::Any),
+                        Field::default(empty_dict()),
+                    ),
+                    ("sub", sub_type(), Field::default(instance(&sub))),
+                    ("filed", Type::Any, Field::default(Value::None)),
+                    ("given", Type::Any, Field::default(Value::None)),
+                    (
+                        "flag",
+                        Type::optional(Type::StrictBool),
+                        Field::default(Value::None),
+                    ),
+                ],
+            ),
+            SettingsConfig {
+                env_prefix: "P_".into(),
+                env_nested_delimiter: Some("__".into()),
+                json_file: Some(vec!["deep.json".into()]),
+                nested_model_default_partial_update: true,
+                ..SettingsConfig::default()
+            },
+            Some(json_customise("init env json")),
+        );
         registry.add(&[&deep, &sub, &cat, &dog]);
         let models: Vec<Arc<ModelClass>> = settings.iter().map(|s| Arc::clone(&s.model)).collect();
         registry.add(&models.iter().collect::<Vec<_>>());
@@ -633,6 +665,219 @@ fn sources_of_settings_classes() -> Result<(), Error> {
 #[test]
 fn json_files() -> Result<(), Error> {
     replay_build("settings/sources/json/build")
+}
+
+/// Nesting up to which `shape` gives the whole value.
+const SHAPE_DEPTH: usize = 50;
+
+/// `_depth`: the levels of lists and dicts in a value, an empty one counting one.
+fn depth(value: &Value) -> usize {
+    let mut deepest = 0;
+    let mut pending = vec![(value, 1)];
+    while let Some((item, level)) = pending.pop() {
+        match item {
+            Value::List(items) => {
+                deepest = deepest.max(level);
+                pending.extend(items.iter().map(|i| (i, level + 1)));
+            }
+            Value::Dict(dict) => {
+                deepest = deepest.max(level);
+                pending.extend(dict.iter().map(|(_, i)| (i, level + 1)));
+            }
+            _ => {}
+        }
+    }
+    deepest
+}
+
+/// `_shape`: the golden form of a value, or the summary of one nested deeper than
+/// `SHAPE_DEPTH`.
+fn shape(value: &Value) -> Golden {
+    if depth(value) <= SHAPE_DEPTH {
+        return Golden::map([("value", encode(value))]);
+    }
+    if let Value::Dict(dict) = value
+        && dict.len() != 1
+    {
+        return Golden::map([("dict", shapes(dict))]);
+    }
+    let mut runs: Vec<(&str, Golden, i64)> = Vec::new();
+    let mut value = value;
+    loop {
+        let (kind, key, next) = match value {
+            Value::List(items) if items.len() == 1 => ("list", Golden::Null, &items[0]),
+            Value::Dict(dict) if dict.len() == 1 => match dict.iter().next() {
+                Some((key, item)) => ("dict", common::encode(key), item),
+                None => break,
+            },
+            _ => break,
+        };
+        match runs.last_mut() {
+            Some(run) if run.0 == kind && run.1 == key => run.2 += 1,
+            _ => runs.push((kind, key, 1)),
+        }
+        value = next;
+    }
+    let runs = runs
+        .into_iter()
+        .map(|(kind, key, count)| {
+            Golden::List(vec![Golden::Str(kind.into()), key, Golden::Int(count)])
+        })
+        .collect();
+    Golden::map([("chain", Golden::List(runs)), ("end", shape(value))])
+}
+
+/// `{key: _shape(value)}` of a dict of `str` keys.
+fn shapes(dict: &Dict) -> Golden {
+    let mut map = Map::new();
+    for (key, item) in dict.iter() {
+        if let Value::Str(key) = key {
+            map.insert(key.clone(), shape(item));
+        }
+    }
+    Golden::Map(map)
+}
+
+/// `_in_lists(level)`: `Sub(x=2)` in `level - 1` nested lists.
+fn in_lists(level: i64) -> Result<Value, Error> {
+    let sub = settings_class("Deeper")
+        .model
+        .field("sub")
+        .and_then(|field| match &field.annotation {
+            Type::Model(class) => Some(Arc::clone(class)),
+            _ => None,
+        })
+        .ok_or_else(|| Error::Value("no Sub".into()))?;
+    let x = Dict::from_str_pairs(vec![("x".into(), Value::from(2))]);
+    let mut value = model::model_validate(&sub, &Value::Dict(x), None)
+        .map_err(|_| Error::Value("Sub(x=2)".into()))?;
+    for _ in 1..level {
+        value = Value::List(vec![value]);
+    }
+    Ok(value)
+}
+
+/// `build_deep(settings, environ, files, init, model_level)`.
+fn build_deep(call: &Call) -> Result<Result<(), eos_parity::Mismatch>, Error> {
+    let class = settings_class(call.arg("settings")?.as_str()?);
+    let world = World::new(map_arg(call, "files")?, &[])?;
+    let root = world.root.to_string_lossy().into_owned();
+    let mut environ = Vec::new();
+    for pair in call.arg("environ")?.as_list()? {
+        let pair = pair.as_list()?;
+        environ.push((pair[0].as_str()?.to_owned(), pair[1].as_str()?.to_owned()));
+    }
+    let Ok(Value::Dict(mut values)) = pyjson::loads(call.arg("init")?.as_str()?) else {
+        return Err(Error::Value("init is not a JSON object".into()));
+    };
+    if let Golden::Int(level) = call.arg("model_level")? {
+        values.insert(Value::from("given"), in_lists(*level)?);
+    }
+    let args = InitArgs {
+        values,
+        ..InitArgs::default()
+    };
+    let inputs = Inputs {
+        environ: &environ,
+        cwd: Path::new(&root),
+    };
+    let outcome = (|| -> Result<Golden, SettingsError> {
+        let (sources, init_kwargs) = settings::settings_init_sources(class, &args, inputs)?;
+        let built = settings::settings_build_values(class, &sources, &init_kwargs)?;
+        let states = built
+            .states
+            .iter()
+            .map(|(name, state)| Golden::List(vec![Golden::Str(name.clone()), shapes(state)]))
+            .collect();
+        let validated = match settings::validate(class, &built.values) {
+            Ok(Value::Model(instance)) => {
+                let mut fields = Dict::new();
+                for field in &class.model.fields {
+                    let value = instance.get(&field.name).map_or(Value::None, deep::clone);
+                    fields.insert(Value::Str(field.name.clone()), value);
+                }
+                Golden::map([("ok", shapes(&fields))])
+            }
+            Ok(_) => return Err(SettingsError::NotPorted("an instance")),
+            Err(SettingsError::Validation(error)) => {
+                let outcome = common::error_outcome(&error)
+                    .map_err(|e| SettingsError::Py(PyError::new("ValueError", e.to_string())))?;
+                Golden::map([("error", outcome)])
+            }
+            Err(other) => return Err(other),
+        };
+        Ok(Golden::map([
+            ("states", Golden::List(states)),
+            ("values", shapes(&built.values)),
+            ("validated", validated),
+        ]))
+    })();
+    drop(world);
+    Ok(match outcome {
+        Ok(result) => call.compare_result(result),
+        Err(error) => call.compare_raised(&error),
+    })
+}
+
+/// The deep builds on a thread of 2 MiB: a stack overflow ends the child process.
+#[test]
+fn deep_builds() {
+    child::on_small_stack("deep_builds", || -> Result<(), Error> {
+        let mut report = Report::new();
+        for call in &Case::load("settings/sources/build_deep")?.calls {
+            report.add(build_deep(call)?);
+        }
+        report.finish();
+        Ok(())
+    });
+}
+
+/// The deepest JSON `pyjson::loads` decodes (`MAX_DEPTH`, 9998 levels; the recorder decodes
+/// 9000 in every caller, see `rust/PORTING.md`) from the environment and a file, also below
+/// 9000 nested delimiters, builds and validates on a 2 MiB thread.
+#[test]
+fn deepest_json() {
+    child::on_small_stack("deepest_json", || -> Result<(), SettingsError> {
+        const MAX: usize = 9998;
+        let deep_list = format!("{}0{}", "[".repeat(MAX), "]".repeat(MAX));
+        let deep_object = format!("{}0{}", "{\"k\": ".repeat(MAX), "}".repeat(MAX));
+        let below = "__k".repeat(9000);
+        let class = settings_class("Deeper");
+        let root =
+            std::env::temp_dir().join(format!("eos-settings-deepest-{}", std::process::id()));
+        std::fs::create_dir_all(&root).map_err(|e| PyError::new("OSError", e.to_string()))?;
+        // The object of the file is one of the levels.
+        let in_file = &deep_object[6..deep_object.len() - 1];
+        std::fs::write(root.join("deep.json"), format!("{{\"filed\": {in_file}}}"))
+            .map_err(|e| PyError::new("OSError", e.to_string()))?;
+        let environ = vec![
+            ("P_ITEMS".to_owned(), deep_list.clone()),
+            (format!("P_OBJ{below}"), deep_list),
+            // Merged with the delimiters along 9000 levels, where Python raises
+            // `RecursionError` in `deep_update`.
+            ("P_OBJ".to_owned(), deep_object),
+        ];
+        let inputs = Inputs {
+            environ: &environ,
+            cwd: &root,
+        };
+        let (sources, init_kwargs) =
+            settings::settings_init_sources(class, &InitArgs::default(), inputs)?;
+        let built = settings::settings_build_values(class, &sources, &init_kwargs)?;
+        let _ = std::fs::remove_dir_all(&root);
+        let levels = |key: &str| built.values.get_str(key).map_or(0, deep::depth);
+        let found = (levels("items"), levels("obj"), levels("filed"));
+        if found != (MAX, 9000 + MAX, MAX - 1) {
+            return Err(PyError::new("AssertionError", format!("{found:?}")).into());
+        }
+        let instance = settings::validate(class, &built.values)?;
+        deep::drop_value(instance);
+        for (_, state) in built.states {
+            deep::drop_dict(state);
+        }
+        deep::drop_dict(built.values);
+        Ok(())
+    });
 }
 
 /// The golden form of `loads`: the value, or the depth and the innermost value of one
