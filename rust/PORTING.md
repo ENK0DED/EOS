@@ -5014,8 +5014,16 @@ registry functions and the scenarios of the store on disk). Targets:
   `validate_assignment`, the private `_uuid`) with `extra="forbid"`. `SettingsBaseModel`
   and `ProfileDocument[X]` add no field and no configuration. `ProfileEntry` is a plain
   `BaseModel`. Proved by `profile/models/describe`.
-- `_uuid` is random in the reference; every instance here holds
-  `00000000-0000-4000-8000-000000000000`. No case records it.
+- `_uuid` (`PydanticBaseModel`, `PrivateAttr(default_factory=lambda: str(uuid.uuid4()))`)
+  is random per instance in the reference; every instance here holds
+  `00000000-0000-4000-8000-000000000000` (`declare::UUID_PLACEHOLDER`). The identity per
+  instance belongs to the core model mixin (`eos-coremodel`, in progress). Until then
+  this differs, measured with pydantic 2.14.4: two validations of the same document
+  compare **unequal** in Python (`==` of `BaseModel` compares the private attributes;
+  their nested models too) and **equal** here (`eos_pydantic::value::model_eq`), and
+  `hash()` (`hash(_uuid)`) differs between them in Python. `model_copy()` and `copy.deepcopy` keep the UUID, so a
+  copy compares equal in both. No case records a UUID; the store does not compare
+  documents.
 - The algorithms read a validated document through a typed view (`BatteryDocument`,
   `EfficiencyCurveDocument`, the inverter readers). With `use_enum_values` a validated
   enum field holds a str, a default holds the member: the views accept both.

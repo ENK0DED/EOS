@@ -23,6 +23,11 @@ pub(crate) fn profile_base_config() -> Config {
 /// The value of `PydanticBaseModel._uuid` (`str(uuid.uuid4())`): random in the reference.
 ///
 /// Every instance gets this fixed UUID; no case records the random one.
+///
+/// DIFFERS from the reference until `eos-coremodel` gives each instance its own UUID:
+/// two validations of the same document compare unequal in Python (`==` compares the
+/// private attributes, `hash()` is `hash(_uuid)`) and equal here (`rust/PORTING.md`,
+/// "Device profiles", "Documents and models").
 pub const UUID_PLACEHOLDER: &str = "00000000-0000-4000-8000-000000000000";
 
 /// A model of `ProfileBaseModel`: its configuration and the private `_uuid`.
