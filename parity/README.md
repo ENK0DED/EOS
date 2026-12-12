@@ -610,8 +610,11 @@ the recorder and for `parity.rest.serve` alike:
 - the root folder: `EOS_DIR` and `EOS_CONFIG_DIR` are one new, empty folder; the
   working folder is the root, and the user's configuration and data folders (where the
   reference looks for a configuration when the root has none) do not exist,
-- the clock: `pendulum.DateTime.now`, `pandas.Timestamp.now` and the `time.time` of the
-  residual-load price engine are the instant of the case; the planner's
+- the clock: `pendulum.DateTime.now`, the parsers of pendulum and dateutil (missing date
+  parts, the year of two-digit years), `pandas.Timestamp.now` and the `time.time` of the
+  residual-load price engine are the instant of the case, by the pinning of the
+  datetimeutil target (`parity.targets.datetimeutil.frozen_process`) plus pandas and
+  `time.time`; zone data comes from the package `tzdata` only; the planner's
   `time.perf_counter` stands still (durations 0.0, no time limit reached),
 - random ids: `uuid4` of plan instructions and of absences is
   `parity_uuid(kind, n)`; `random` and the names of temporary files are seeded,

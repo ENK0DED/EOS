@@ -203,6 +203,31 @@ def _frozen_clock() -> Iterator[None]:
         dateutil_parser.DEFAULTPARSER.info._century = saved[4]
 
 
+@contextlib.contextmanager
+def frozen_process(now_us: int) -> Iterator[None]:
+    """The clocks of a whole ``TZ=UTC`` process, frozen at ``now_us``.
+
+    For recorders that run a whole application in the process (``parity.rest``):
+    ``pendulum.DateTime.now`` and the parsers of pendulum and dateutil read ``now_us``
+    and never advance, dateutil's parser has the year of a process started then, and
+    zone data comes from the package ``tzdata`` only, not from the host.
+
+    Raises:
+        RuntimeError: If the process is not a ``TZ=UTC`` process.
+    """
+    if not _process_is_utc():
+        raise RuntimeError("frozen_process needs a TZ=UTC process")
+    _FrozenDatetime.now_us = now_us
+    _FrozenDatetime.step_us = 0
+    _FrozenDatetime.reads = 0
+    _FrozenDatetime.c_utc = True
+    year = time.localtime(now_us // 1_000_000).tm_year
+    with _bundled_zone_data(), _frozen_clock():
+        info = dateutil_parser.DEFAULTPARSER.info
+        info._year, info._century = year, year // 100 * 100
+        yield
+
+
 TimeModule = tuple[tuple[str, str], int, int, int]
 
 

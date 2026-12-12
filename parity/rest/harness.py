@@ -5,9 +5,12 @@ answers to repeat, the server runs with:
 
 - its own empty folders (``EOS_DIR`` and ``EOS_CONFIG_DIR`` point to one new folder, the
   *root* of the case),
-- a frozen wall clock: every ``pendulum.DateTime.now`` (``to_datetime()``), every
-  ``pandas.Timestamp.now`` and the ``time.time`` of the residual-load price engine read the
-  instant of the case and never advance,
+- a frozen wall clock: every ``pendulum.DateTime.now`` (``to_datetime()``), the parsers
+  of pendulum and dateutil (missing date parts and two-digit years), every
+  ``pandas.Timestamp.now`` and the ``time.time`` of the residual-load price engine read
+  the instant of the case and never advance (the pinning of the datetimeutil target,
+  ``parity.targets.datetimeutil.frozen_process``, plus pandas and ``time.time``),
+- zone data of the package ``tzdata`` only, not of the host,
 - frozen measuring clocks: the ``time.perf_counter`` of the planner's search stands still,
   so measured durations are ``0.0`` and its time limit is never reached,
 - deterministic random ids: the instruction ids of the energy management plan and the ids
@@ -39,6 +42,7 @@ because that module reads the clock at import (``SERVER_STARTED_AT``).
 
 from __future__ import annotations
 
+import contextlib
 import datetime
 import hashlib
 import importlib
@@ -172,35 +176,20 @@ class Pins:
 PINS = Pins()
 
 
-def _frozen_utc(now_us: int) -> datetime.datetime:
-    return EPOCH + datetime.timedelta(microseconds=now_us)
+# Kept open for the life of the process: the frozen clocks of the datetimeutil target.
+_CLOCKS = contextlib.ExitStack()
 
 
 def _pin_clock(now_us: int) -> None:
-    """Freeze ``pendulum.DateTime.now`` and ``pandas.Timestamp.now`` at ``now_us``."""
-    import pandas as pd
-    import pendulum
+    """Freeze the clocks at ``now_us``.
 
-    def pendulum_now(cls: type, tz: Any = None) -> pendulum.DateTime:
-        # The code of pendulum 3.3.0 ``DateTime.now`` with the frozen instant.
-        utc = _frozen_utc(now_us)
-        if tz is None or tz == "local":
-            moment = utc.astimezone(pendulum.local_timezone())
-        elif tz is pendulum.UTC or tz == "UTC":
-            moment = utc.astimezone(pendulum.UTC)
-        else:
-            moment = utc.astimezone(pendulum._safe_timezone(tz))
-        return cls(
-            moment.year,
-            moment.month,
-            moment.day,
-            moment.hour,
-            moment.minute,
-            moment.second,
-            moment.microsecond,
-            tzinfo=moment.tzinfo,
-            fold=moment.fold,
-        )
+    pendulum, its parser and dateutil's parser (with the year of a process started at
+    ``now_us``) and the zone data (package ``tzdata`` only) as in the datetimeutil target
+    (``frozen_process``); ``pandas.Timestamp.now`` here, which that target does not need.
+    """
+    import pandas as pd
+
+    from parity.targets import datetimeutil as datetimeutil_target
 
     def pandas_now(cls: type, tz: Any = None) -> pd.Timestamp:
         stamp = pd.Timestamp(now_us, unit="us", tz="UTC")
@@ -208,7 +197,7 @@ def _pin_clock(now_us: int) -> None:
             return stamp.tz_localize(None)
         return stamp.tz_convert(tz)
 
-    pendulum.DateTime.now = classmethod(pendulum_now)  # type: ignore[method-assign,assignment]
+    _CLOCKS.enter_context(datetimeutil_target.frozen_process(now_us))
     pd.Timestamp.now = classmethod(pandas_now)  # type: ignore[method-assign,assignment]
 
 
