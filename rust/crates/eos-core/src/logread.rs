@@ -240,11 +240,16 @@ fn check_class(
                 if !escape_ok(next) {
                     return Err(not_supported(pattern, "an escape outside the subset"));
                 }
-                previous = if matches!(next, 'd' | 's') {
-                    None
+                if matches!(next, 'd' | 's') {
+                    // `[\d-x]` is a bad range in Python.
+                    if chars.get(i + 2) == Some(&'-') && chars.get(i + 3).is_some_and(|n| *n != ']')
+                    {
+                        return Err(not_supported(pattern, "a range from a category"));
+                    }
+                    previous = None;
                 } else {
-                    Some(next)
-                };
+                    previous = Some(next);
+                }
                 i += 2;
             }
             '-' if previous.is_some() && chars.get(i + 1).is_some_and(|n| *n != ']') => {
@@ -557,6 +562,7 @@ mod tests {
         }
         for pattern in [
             r"\w", "a{2}", "(?i)a", "[[a]", "[a&&b]", "*a", "a**", "(a", "a)", r"\b", "[z-a]",
+            r"[\d-x]",
         ] {
             let error = compile_user_regex(pattern).err();
             assert_eq!(
