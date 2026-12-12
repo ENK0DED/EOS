@@ -4619,7 +4619,10 @@ that was made to the port, and the first call that then failed.
   after a handler changed it as well. Cases `assign` and `validate_assignment`
   (`Chained`, `OtherThenMark`, `WrapCopy`, `FailWrap`, `ReturnsOther`).
 - **`model_construct`, `model_copy`, equality, `repr`**: cases `construct`, `copy`,
-  `equal`.
+  `equal`. `repr` and `str` fetch every computed field with `repr` before they write
+  a field's repr (`BaseModel.__repr_args__` builds the computed list first), so a
+  computed field that raises wins over a field whose repr raises (case `repr_str`;
+  computed errors swallowed fails it).
 - **Instances of the model and of its subclasses** (`ModelBuilder::subclass_of`, which
   marks the class for `isinstance`; the declaration states what it inherits): an instance
   passes where its class or a base is expected, lax and strict, as it is with

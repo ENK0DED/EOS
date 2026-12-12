@@ -648,6 +648,18 @@ fn registry() -> &'static Registry {
                 Ok(tag.clone())
             })
             .build();
+        let repr_order = ModelBuilder::new("ReprOrder")
+            .field("x", Type::Any, Field::default(Value::None))
+            .try_computed_field("boom", Type::Int, None, |model| {
+                if matches!(model.getattr("x")?, Value::None) {
+                    return Ok(Value::from(0));
+                }
+                Err(PyErrorValue {
+                    class: "ValueError".into(),
+                    message: "outer".into(),
+                })
+            })
+            .build();
         let needs_field = ModelBuilder::new("NeedsField")
             .field("required", Type::Int, Field::required())
             .try_computed_field("doubled", Type::Int, None, |model| {
@@ -1538,6 +1550,7 @@ fn registry() -> &'static Registry {
             &excluded_if,
             &excluded_if_late,
             &raising,
+            &repr_order,
             &needs_field,
             &tuple_set,
             &any_containers,
@@ -2163,6 +2176,28 @@ fn discriminated_unions() -> Result<(), Error> {
             }
         };
         report.add(call.compare_result(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn repr_and_str() -> Result<(), Error> {
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/repr_str")?.calls {
+        let class = registry().model(common::str_arg(call, "model")?);
+        let data = common::decode(call.arg("data")?, registry());
+        let Value::Model(instance) =
+            model::model_validate(class, &data, None).expect("a valid input")
+        else {
+            panic!("not a model");
+        };
+        let text =
+            |result: Result<String, PyErrorValue>| common::attempt_py(result.map(Golden::Str));
+        report.add(call.compare_result(Golden::map([
+            ("repr", text(model::try_model_repr(&instance))),
+            ("str", text(model::try_model_str(&instance))),
+        ])));
     }
     report.finish();
     Ok(())

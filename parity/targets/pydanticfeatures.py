@@ -599,6 +599,20 @@ class Raising(BaseModel):
         return tag
 
 
+class ReprOrder(BaseModel):
+    """A computed field that raises for a value of ``x``: ``repr`` fetches it first."""
+
+    x: Any = None
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def boom(self) -> int:
+        """Raise ``ValueError("outer")`` unless ``x`` is ``None``."""
+        if self.x is not None:
+            raise ValueError("outer")
+        return 0
+
+
 class NeedsField(BaseModel):
     """A computed field that reads a required field."""
 
@@ -1172,7 +1186,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
+        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
@@ -1418,6 +1432,12 @@ def ext_core_schema() -> dict[str, Any]:
         return node
 
     return plain(Celsius.__get_pydantic_core_schema__(Celsius, None))
+
+
+def repr_str(model: str, data: Any) -> dict[str, Any]:
+    """Validate ``data`` (values as they are) and return ``repr`` and ``str`` or what they raise."""
+    instance = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
+    return {"repr": attempt(lambda: repr(instance)), "str": attempt(lambda: str(instance))}
 
 
 def class_attributes(model: str) -> dict[str, Any]:
@@ -2372,6 +2392,17 @@ def record() -> list[Case]:
     unprintable = {"x": NeedsField.model_construct()}  # type: ignore[call-arg]
     _calls(serialization, "IntField", [("x=NeedsField.model_construct()", unprintable)])
     cases.append(serialization)
+    reprs = Case(
+        "pydantic/features/repr_str",
+        repr_str,
+        "repr and str: the computed fields are fetched before the fields are written.",
+    )
+    for repr_model, repr_input, repr_label in (
+        ("ReprOrder", unprintable, "x=NeedsField.model_construct()"), ("ReprOrder", {"x": 1}, "x=1"),
+        ("ReprOrder", {}, "{}"), ("Raising", {"n": 0}, "n=0"), ("Computed", {"tags": ["a"]}, "tags"),
+    ):  # fmt: skip
+        reprs.call(f"{repr_model} {repr_label}", repr_model, encode(repr_input))
+    cases.append(reprs)
 
     assignment = Case(
         "pydantic/features/assign",

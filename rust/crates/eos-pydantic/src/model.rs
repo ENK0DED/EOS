@@ -1009,10 +1009,18 @@ pub fn model_copy(instance: &Value, update: Option<Vec<(String, Value)>>, deep: 
     copied
 }
 
-/// `__repr_args__` joined as `__repr_str__` does: the fields of `__dict__` with `repr`, the
-/// extra, then the computed fields, each written as it comes, so an exception of a value's
-/// repr comes before one of a computed field.
+/// `__repr_args__` joined as `__repr_str__` does. `__repr_args__` fetches the computed fields
+/// with `repr` first, then yields the fields of `__dict__` with `repr`, the extra and the
+/// computed values; `__repr_str__` writes the reprs in that order. So an exception of a
+/// computed field comes before one of a value's repr.
 fn repr_str(model: &ModelInstance, separator: &str) -> Result<String, PyErrorValue> {
+    let computed: Vec<(&str, Value)> = model
+        .class
+        .computed
+        .iter()
+        .filter(|c| c.repr)
+        .map(|c| Ok((c.name.as_str(), (c.func)(model)?)))
+        .collect::<Result<_, PyErrorValue>>()?;
     let mut args: Vec<String> = Vec::new();
     for (key, value) in model
         .dict
@@ -1022,9 +1030,8 @@ fn repr_str(model: &ModelInstance, separator: &str) -> Result<String, PyErrorVal
     {
         args.push(format!("{key}={}", value.try_repr()?));
     }
-    for computed in model.class.computed.iter().filter(|c| c.repr) {
-        let value = (computed.func)(model)?;
-        args.push(format!("{}={}", computed.name, value.try_repr()?));
+    for (name, value) in &computed {
+        args.push(format!("{name}={}", value.try_repr()?));
     }
     Ok(args.join(separator))
 }
