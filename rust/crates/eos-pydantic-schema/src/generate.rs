@@ -609,15 +609,20 @@ impl Generator {
                 }
             }
             Kind::FunctionAfter(schema) => self.generate_inner(Item::Schema(schema))?,
-            Kind::FunctionPlain { input } => match input {
+            Kind::FunctionPlain { input, function } => match input {
                 Some(input) if self.mode == Mode::Validation => {
                     self.generate_inner(Item::Schema(input))?
                 }
                 _ => {
-                    return Err(SchemaError::InvalidForJsonSchema(
-                        "Cannot generate a JsonSchema for core_schema.PlainValidatorFunctionSchema"
-                            .to_owned(),
-                    ));
+                    let Some(function) = function else {
+                        return Err(SchemaError::Unsupported(
+                            "the error of a plain validator whose function the port does not have"
+                                .to_owned(),
+                        ));
+                    };
+                    return Err(SchemaError::InvalidForJsonSchema(format!(
+                        "Cannot generate a JsonSchema for core_schema.PlainValidatorFunctionSchema ({function})"
+                    )));
                 }
             },
             Kind::Default { schema, default } => self.default_schema(schema, default.as_ref())?,
@@ -642,10 +647,10 @@ impl Generator {
                 strict,
             } => self.generate_inner(Item::Schema(if *strict { strict_schema } else { lax }))?,
             Kind::JsonOrPython { json, .. } => self.generate_inner(Item::Schema(json))?,
-            Kind::IsInstance(_) => {
-                return Err(SchemaError::InvalidForJsonSchema(
-                    "Cannot generate a JsonSchema for core_schema.IsInstanceSchema".to_owned(),
-                ));
+            Kind::IsInstance(class) => {
+                return Err(SchemaError::InvalidForJsonSchema(format!(
+                    "Cannot generate a JsonSchema for core_schema.IsInstanceSchema ({class})"
+                )));
             }
             Kind::ModelFields { fields, computed } => self.model_fields(fields, computed)?,
             Kind::Model { class, schema } => {

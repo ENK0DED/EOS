@@ -259,8 +259,12 @@ pub enum Kind {
         schema: Box<Node>,
         input: Option<Box<Node>>,
     },
+    /// `function`: the text of the function's dict (`{'type': 'no-info', 'function': ...}`)
+    /// that pydantic writes in the error of a schema it cannot generate; `None` if the
+    /// port does not have it.
     FunctionPlain {
         input: Option<Box<Node>>,
+        function: Option<String>,
     },
     Chain(Vec<Node>),
     LaxOrStrict {
@@ -378,11 +382,13 @@ impl Node {
         Self::new(Kind::FunctionAfter(Box::new(inner)))
     }
 
-    /// `core_schema.no_info_plain_validator_function(f, json_schema_input_schema=input)`.
+    /// `core_schema.no_info_plain_validator_function(f, json_schema_input_schema=input)`,
+    /// with the text of the function's dict for the error message (`None` if unknown).
     #[must_use]
-    pub fn plain(input: Option<Self>) -> Self {
+    pub fn plain(input: Option<Self>, function: Option<String>) -> Self {
         Self::new(Kind::FunctionPlain {
             input: input.map(Box::new),
+            function,
         })
     }
 
@@ -436,7 +442,7 @@ impl Node {
                     out.push(input);
                 }
             }
-            Kind::FunctionPlain { input } => {
+            Kind::FunctionPlain { input, .. } => {
                 if let Some(input) = input {
                     out.push(input);
                 }
@@ -586,8 +592,9 @@ impl Node {
                 schema: boxed(schema, map)?,
                 input: input.map(|i| boxed(i, map)).transpose()?,
             },
-            Kind::FunctionPlain { input } => Kind::FunctionPlain {
+            Kind::FunctionPlain { input, function } => Kind::FunctionPlain {
                 input: input.map(|i| boxed(i, map)).transpose()?,
+                function,
             },
             Kind::LaxOrStrict {
                 lax,
@@ -659,8 +666,9 @@ impl Node {
 enum Annotation<'a> {
     /// A constraint or validator of `eos-pydantic`.
     Meta(&'a Meta),
-    /// A field validator of the class (`field_validator`).
-    Validator(&'a FieldValidatorFn),
+    /// A field validator of the class (`field_validator`), with the text of its function's
+    /// dict in an error message.
+    Validator(&'a FieldValidatorFn, String),
     /// The `FieldInfo` of `Annotated[T, ..., Field(...)]` (TypeAdapter): its discriminator
     /// and JSON Schema updates.
     FieldInfo(&'a Field),
@@ -885,8 +893,14 @@ impl<'r> Session<'r> {
                     schema: Box::new(schema),
                     input: None,
                 }),
-                Annotation::Meta(Meta::Plain(..)) => self.plain_validator(source, schema)?,
-                Annotation::Validator(func) => match func {
+                Annotation::Meta(Meta::Plain(func, name)) => {
+                    let function = format!(
+                        "{{'type': 'no-info', 'function': <function {name} at {:p}>}}",
+                        Arc::as_ptr(func).cast::<()>()
+                    );
+                    self.plain_validator(source, schema, function)?
+                }
+                Annotation::Validator(func, function) => match func {
                     FieldValidatorFn::Before(_) => Node::new(Kind::FunctionBefore {
                         schema: Box::new(schema),
                         input: None,
@@ -896,7 +910,9 @@ impl<'r> Session<'r> {
                         schema: Box::new(schema),
                         input: None,
                     }),
-                    FieldValidatorFn::Plain(_) => self.plain_validator(source, schema)?,
+                    FieldValidatorFn::Plain(_) => {
+                        self.plain_validator(source, schema, function.clone())?
+                    }
                 },
                 Annotation::Meta(meta) => apply_single_annotation(schema, meta)?,
                 Annotation::FieldInfo(field) => {
@@ -919,7 +935,12 @@ impl<'r> Session<'r> {
     /// `PlainValidator.__get_pydantic_core_schema__`: a plain validator with the input
     /// schema `Any` and, unless the inner schema has one, a wrap serializer that returns
     /// the source type.
-    fn plain_validator(&mut self, source: &Type, inner: Node) -> Result<Node, SchemaError> {
+    fn plain_validator(
+        &mut self,
+        source: &Type,
+        inner: Node,
+        function: String,
+    ) -> Result<Node, SchemaError> {
         let serialization = match inner.serialization {
             Some(ser) => *ser,
             None => {
@@ -931,7 +952,8 @@ impl<'r> Session<'r> {
                 }
             }
         };
-        Ok(Node::plain(Some(Node::new(Kind::Any))).with_serialization(serialization))
+        Ok(Node::plain(Some(Node::new(Kind::Any)), Some(function))
+            .with_serialization(serialization))
     }
 
     /// `_apply_discriminator_to_union`: a union of models becomes a tagged union on the
@@ -1074,7 +1096,13 @@ impl<'r> Session<'r> {
         let mut annotations: Vec<Annotation<'_>> = metadata.iter().map(Annotation::Meta).collect();
         for validator in &class.class.field_validators {
             if validator.fields.iter().any(|f| f == name || f == "*") {
-                annotations.push(Annotation::Validator(&validator.func));
+                // A classmethod: the function of the schema is the method bound to the class.
+                let info = &class.info;
+                let function = format!(
+                    "{{'type': 'no-info', 'function': <bound method {}.{} of <class '{}.{}'>>}}",
+                    info.qualname, validator.name, info.module, info.qualname
+                );
+                annotations.push(Annotation::Validator(&validator.func, function));
             }
         }
         let mut schema =
