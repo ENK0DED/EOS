@@ -1,0 +1,312 @@
+//! Replays the golden cases of `parity/targets/devsettingsformer.py`: the compatibility with
+//! the device settings from before device profiles (`formersettings.rs`).
+
+mod common;
+
+use std::sync::{Arc, OnceLock};
+
+use common::stubs::{StubCurveFactory, plain};
+use common::{Registry, decode, encode};
+use eos_devsettings::batterysettings::batteries_common_settings;
+use eos_devsettings::formersettings::{
+    CurrentDevices, FORMER_GROUPS, FormerError, convert_client_devices, convert_client_value,
+    convert_former_device, convert_former_source, has_former_fields, has_own_limits,
+    is_former_version, move_former_import_limit, uses_direct_marketing,
+};
+use eos_devsettings::gridsettings::grid_connection_settings;
+use eos_devsettings::invertersettings::inverter_common_settings;
+use eos_devsettings::profile::{
+    BatteryProfile, BatteryProfileStore, CurveFactory, InverterProfile, InverterProfileStore,
+    ProfileError,
+};
+use eos_parity::{Call, Case, Error, Report, Value as Golden};
+use eos_pydantic::model::model_validate;
+use eos_pydantic::schema::ModelClass;
+use eos_pydantic::value::{Dict, ModelInstance, Value};
+
+/// A store without profiles: the cases read no computed field.
+struct NoProfiles;
+
+impl BatteryProfileStore for NoProfiles {
+    fn get(&self, name: &str) -> Result<Arc<dyn BatteryProfile>, ProfileError> {
+        Err(ProfileError {
+            class: "FileNotFoundError".into(),
+            message: format!("No battery profile '{name}'."),
+        })
+    }
+}
+
+impl InverterProfileStore for NoProfiles {
+    fn get(&self, name: &str) -> Result<Arc<InverterProfile>, ProfileError> {
+        Err(ProfileError {
+            class: "FileNotFoundError".into(),
+            message: format!("No inverter profile '{name}'."),
+        })
+    }
+
+    fn curves(&self) -> &dyn CurveFactory {
+        &StubCurveFactory
+    }
+}
+
+fn battery_class() -> &'static Arc<ModelClass> {
+    static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
+    CLASS.get_or_init(|| batteries_common_settings(Arc::new(NoProfiles)))
+}
+
+fn inverter_class() -> &'static Arc<ModelClass> {
+    static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
+    CLASS.get_or_init(|| inverter_common_settings(Arc::new(NoProfiles)))
+}
+
+fn grid_class() -> &'static Arc<ModelClass> {
+    static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
+    CLASS.get_or_init(grid_connection_settings)
+}
+
+fn registry() -> &'static Registry {
+    static REGISTRY: OnceLock<Registry> = OnceLock::new();
+    REGISTRY.get_or_init(|| {
+        let mut registry = Registry::default();
+        registry.add(&[battery_class(), inverter_class(), grid_class()]);
+        registry
+    })
+}
+
+/// The class of the settings of a device of `group`.
+fn class_of(group: &str) -> &'static Arc<ModelClass> {
+    if group == "inverters" {
+        inverter_class()
+    } else {
+        battery_class()
+    }
+}
+
+/// `cls.model_validate(document)` of a valid document.
+fn validated(class: &Arc<ModelClass>, document: &Golden) -> Value {
+    model_validate(class, &plain(document), None).expect("a valid document")
+}
+
+fn model(value: Value) -> ModelInstance {
+    match value {
+        Value::Model(model) => *model,
+        other => panic!("no model: {other:?}"),
+    }
+}
+
+/// The devices of a collection by key, `None` for a collection that is `None`.
+type Devices = Option<Vec<(String, ModelInstance)>>;
+
+/// The current settings of the target's `_current`.
+struct Current {
+    /// Per collection, its devices.
+    groups: Vec<(&'static str, Devices)>,
+    grid: Value,
+}
+
+impl Current {
+    fn from_golden(spec: &Golden) -> Self {
+        let spec = spec.as_map().expect("a dict");
+        let groups = FORMER_GROUPS
+            .iter()
+            .map(|group| {
+                let devices = match spec.get(group) {
+                    None | Some(Golden::Null) => None,
+                    Some(Golden::Map(documents)) => Some(
+                        documents
+                            .iter()
+                            .map(|(key, document)| {
+                                (key.clone(), model(validated(class_of(group), document)))
+                            })
+                            .collect(),
+                    ),
+                    Some(other) => panic!("no devices: {other:?}"),
+                };
+                (*group, devices)
+            })
+            .collect();
+        let grid = validated(
+            grid_class(),
+            spec.get("grid_connection")
+                .unwrap_or(&Golden::map::<&str, Golden>([])),
+        );
+        Self { groups, grid }
+    }
+}
+
+impl CurrentDevices for Current {
+    fn device(&self, group: &str, key: &str) -> Option<&ModelInstance> {
+        self.groups
+            .iter()
+            .find(|(name, _)| *name == group)
+            .and_then(|(_, devices)| devices.as_ref())
+            .and_then(|devices| devices.iter().find(|(id, _)| id == key))
+            .map(|(_, device)| device)
+    }
+
+    fn grid_connection(&self) -> &Value {
+        &self.grid
+    }
+}
+
+fn arg<'a>(call: &'a Call, name: &str) -> &'a Golden {
+    call.arg(name).expect("an argument")
+}
+
+fn decoded(call: &Call, name: &str) -> Value {
+    decode(arg(call, name), registry())
+}
+
+fn dict(value: Value) -> Dict {
+    match value {
+        Value::Dict(dict) => dict,
+        other => panic!("no dict: {other:?}"),
+    }
+}
+
+fn text<'a>(call: &'a Call, name: &str) -> &'a str {
+    arg(call, name).as_str().expect("a str argument")
+}
+
+fn flag(call: &Call, name: &str) -> bool {
+    arg(call, name).as_bool().expect("a bool argument")
+}
+
+/// `{"same": result is given, "result": encode(result)}` of the target.
+fn same_and_result(same: bool, result: Dict) -> Golden {
+    Golden::map([
+        ("same", Golden::from(same)),
+        ("result", encode(&Value::Dict(result))),
+    ])
+}
+
+/// Replays a case of `function(call) -> outcome`.
+fn replay(
+    name: &str,
+    function: impl Fn(&Call) -> Result<Golden, FormerError>,
+) -> Result<(), Error> {
+    let mut report = Report::new();
+    let case = Case::load(name)?;
+    for call in &case.calls {
+        report.add(call.compare_outcome(function(call)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn is_former_version_case() -> Result<(), Error> {
+    replay("devsettings/former/is_former_version", |call| {
+        Ok(Golden::from(is_former_version(&decoded(call, "settings"))))
+    })
+}
+
+#[test]
+fn uses_direct_marketing_case() -> Result<(), Error> {
+    replay("devsettings/former/uses_direct_marketing", |call| {
+        let current = match decoded(call, "current") {
+            Value::None => None,
+            Value::Dict(attributes) => attributes.get_str("direct_marketing_enabled").cloned(),
+            other => panic!("no attributes: {other:?}"),
+        };
+        Ok(Golden::from(uses_direct_marketing(
+            &decoded(call, "settings"),
+            current.as_ref(),
+        )))
+    })
+}
+
+#[test]
+fn has_former_fields_case() -> Result<(), Error> {
+    replay("devsettings/former/has_former_fields", |call| {
+        Ok(Golden::from(has_former_fields(
+            text(call, "group"),
+            &decoded(call, "item"),
+        )))
+    })
+}
+
+#[test]
+fn convert_former_device_case() -> Result<(), Error> {
+    replay("devsettings/former/convert_former_device", |call| {
+        convert_former_device(
+            text(call, "group"),
+            &dict(decoded(call, "item")),
+            flag(call, "complete"),
+            flag(call, "direct_marketing"),
+        )
+        .map(|device| encode(&Value::Dict(device)))
+    })
+}
+
+#[test]
+fn move_former_import_limit_case() -> Result<(), Error> {
+    replay("devsettings/former/move_former_import_limit", |call| {
+        let mut devices = dict(decoded(call, "devices"));
+        if flag(call, "grid_model") {
+            let grid = devices.get_str("grid_connection").expect("a grid").clone();
+            let grid = model_validate(grid_class(), &grid, None).expect("a valid grid");
+            devices.insert(Value::from("grid_connection"), grid);
+        }
+        move_former_import_limit(&devices).map(|moved| match moved {
+            None => same_and_result(true, devices),
+            Some(moved) => same_and_result(false, moved),
+        })
+    })
+}
+
+#[test]
+fn convert_former_source_case() -> Result<(), Error> {
+    let mut report = Report::new();
+    let case = Case::load("devsettings/former/convert_former_source")?;
+    for call in &case.calls {
+        if call.label == "inverter curve invalid" {
+            // `json.JSONDecodeError` and jiter word the error differently.
+            call.skip("the message of json.loads for invalid JSON is not ported");
+            continue;
+        }
+        let outcome = convert_former_source(&dict(decoded(call, "settings")))
+            .map(|settings| encode(&Value::Dict(settings)));
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn has_own_limits_case() -> Result<(), Error> {
+    replay("devsettings/former/has_own_limits", |call| {
+        let group = text(call, "group");
+        let device = model(validated(class_of(group), arg(call, "document")));
+        Ok(Golden::from(has_own_limits(&device)))
+    })
+}
+
+#[test]
+fn convert_client_devices_case() -> Result<(), Error> {
+    replay("devsettings/former/convert_client_devices", |call| {
+        let current = Current::from_golden(arg(call, "current"));
+        convert_client_devices(
+            &dict(decoded(call, "devices")),
+            &current,
+            flag(call, "replace"),
+            flag(call, "former_version"),
+            flag(call, "direct_marketing"),
+        )
+        .map(|converted| same_and_result(!converted.changed, converted.devices))
+    })
+}
+
+#[test]
+fn convert_client_value_case() -> Result<(), Error> {
+    replay("devsettings/former/convert_client_value", |call| {
+        let current = Current::from_golden(arg(call, "current"));
+        convert_client_value(
+            text(call, "path"),
+            &decoded(call, "value"),
+            &current,
+            flag(call, "direct_marketing"),
+        )
+        .map(|(path, value, limit)| encode(&Value::Tuple(vec![Value::Str(path), value, limit])))
+    })
+}

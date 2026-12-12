@@ -1,0 +1,164 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/former/is_former_version",
+ "function": "parity.targets.devsettingsformer:is_former_version",
+ "description": "Former versions.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "not a dict",
+   "args": {
+    "settings": ["list", "0.2.0"]
+   },
+   "result": false
+  },
+  {
+   "label": "no general",
+   "args": {
+    "settings": {}
+   },
+   "result": false
+  },
+  {
+   "label": "general not a dict",
+   "args": {
+    "settings": {
+     "general": "0.2.0"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "no version",
+   "args": {
+    "settings": {
+     "general": {}
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "0.2.0",
+   "args": {
+    "settings": {
+     "general": {
+      "version": "0.2.0"
+     }
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "0.3.0",
+   "args": {
+    "settings": {
+     "general": {
+      "version": "0.3.0"
+     }
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "0.4.0rc1",
+   "args": {
+    "settings": {
+     "general": {
+      "version": "0.4.0rc1"
+     }
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "0.4.0rc3",
+   "args": {
+    "settings": {
+     "general": {
+      "version": "0.4.0rc3"
+     }
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "0.4.0",
+   "args": {
+    "settings": {
+     "general": {
+      "version": "0.4.0"
+     }
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "version none",
+   "args": {
+    "settings": {
+     "general": {
+      "version": null
+     }
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "version float",
+   "args": {
+    "settings": {
+     "general": {
+      "version": {"$f64": "3fc999999999999a", "repr": "0.2"}
+     }
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "version list",
+   "args": {
+    "settings": {
+     "general": {
+      "version": ["list", "0.2.0"]
+     }
+    }
+   },
+   "result": false
+  }
+ ]
+}

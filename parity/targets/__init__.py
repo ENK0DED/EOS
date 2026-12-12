@@ -296,5 +296,11 @@ TARGETS = {
             "parity.targets.devsettingshomeappliance",
             "akkudoktoreos.devices.settings: homeappliancesettings",
         ),
+        Target(
+            "devsettings_former",
+            "devsettings/former",
+            "parity.targets.devsettingsformer",
+            "akkudoktoreos.devices.settings: formersettings",
+        ),
     )
 }

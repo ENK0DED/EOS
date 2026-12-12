@@ -1,0 +1,522 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/former/uses_direct_marketing",
+ "function": "parity.targets.devsettingsformer:uses_direct_marketing",
+ "description": "The tariff of the settings, else the current one.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "not a dict, no current",
+   "args": {
+    "settings": ["list"],
+    "current": null
+   },
+   "result": false
+  },
+  {
+   "label": "not a dict, current true",
+   "args": {
+    "settings": ["list"],
+    "current": {
+     "direct_marketing_enabled": true
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "not a dict, current false",
+   "args": {
+    "settings": ["list"],
+    "current": {
+     "direct_marketing_enabled": false
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "not a dict, current 1",
+   "args": {
+    "settings": ["list"],
+    "current": {
+     "direct_marketing_enabled": 1
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "not a dict, current without",
+   "args": {
+    "settings": ["list"],
+    "current": {}
+   },
+   "result": false
+  },
+  {
+   "label": "no tariff, no current",
+   "args": {
+    "settings": {},
+    "current": null
+   },
+   "result": false
+  },
+  {
+   "label": "no tariff, current true",
+   "args": {
+    "settings": {},
+    "current": {
+     "direct_marketing_enabled": true
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "no tariff, current false",
+   "args": {
+    "settings": {},
+    "current": {
+     "direct_marketing_enabled": false
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "no tariff, current 1",
+   "args": {
+    "settings": {},
+    "current": {
+     "direct_marketing_enabled": 1
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "no tariff, current without",
+   "args": {
+    "settings": {},
+    "current": {}
+   },
+   "result": false
+  },
+  {
+   "label": "tariff not a dict, no current",
+   "args": {
+    "settings": {
+     "feedintariff": "x"
+    },
+    "current": null
+   },
+   "result": false
+  },
+  {
+   "label": "tariff not a dict, current true",
+   "args": {
+    "settings": {
+     "feedintariff": "x"
+    },
+    "current": {
+     "direct_marketing_enabled": true
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "tariff not a dict, current false",
+   "args": {
+    "settings": {
+     "feedintariff": "x"
+    },
+    "current": {
+     "direct_marketing_enabled": false
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "tariff not a dict, current 1",
+   "args": {
+    "settings": {
+     "feedintariff": "x"
+    },
+    "current": {
+     "direct_marketing_enabled": 1
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "tariff not a dict, current without",
+   "args": {
+    "settings": {
+     "feedintariff": "x"
+    },
+    "current": {}
+   },
+   "result": false
+  },
+  {
+   "label": "tariff without, no current",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "other": true
+     }
+    },
+    "current": null
+   },
+   "result": false
+  },
+  {
+   "label": "tariff without, current true",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "other": true
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": true
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "tariff without, current false",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "other": true
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": false
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "tariff without, current 1",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "other": true
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": 1
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "tariff without, current without",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "other": true
+     }
+    },
+    "current": {}
+   },
+   "result": false
+  },
+  {
+   "label": "tariff true, no current",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": true
+     }
+    },
+    "current": null
+   },
+   "result": true
+  },
+  {
+   "label": "tariff true, current true",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": true
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": true
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "tariff true, current false",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": true
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": false
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "tariff true, current 1",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": true
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": 1
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "tariff true, current without",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": true
+     }
+    },
+    "current": {}
+   },
+   "result": true
+  },
+  {
+   "label": "tariff false, no current",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": false
+     }
+    },
+    "current": null
+   },
+   "result": false
+  },
+  {
+   "label": "tariff false, current true",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": false
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": true
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "tariff false, current false",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": false
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": false
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "tariff false, current 1",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": false
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": 1
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "tariff false, current without",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": false
+     }
+    },
+    "current": {}
+   },
+   "result": false
+  },
+  {
+   "label": "tariff 1, no current",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": 1
+     }
+    },
+    "current": null
+   },
+   "result": false
+  },
+  {
+   "label": "tariff 1, current true",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": 1
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": true
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "tariff 1, current false",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": 1
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": false
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "tariff 1, current 1",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": 1
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": 1
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "tariff 1, current without",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": 1
+     }
+    },
+    "current": {}
+   },
+   "result": false
+  },
+  {
+   "label": "tariff none, no current",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": null
+     }
+    },
+    "current": null
+   },
+   "result": false
+  },
+  {
+   "label": "tariff none, current true",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": null
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": true
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "tariff none, current false",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": null
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": false
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "tariff none, current 1",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": null
+     }
+    },
+    "current": {
+     "direct_marketing_enabled": 1
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "tariff none, current without",
+   "args": {
+    "settings": {
+     "feedintariff": {
+      "direct_marketing_enabled": null
+     }
+    },
+    "current": {}
+   },
+   "result": false
+  }
+ ]
+}

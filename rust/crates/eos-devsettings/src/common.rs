@@ -179,7 +179,7 @@ pub fn number_str(value: &Value) -> String {
 
 /// The class names an error of the resolution can carry, for
 /// `eos_numeric::PyException::class_name`, which returns a `&'static str`.
-const KNOWN_CLASSES: [&str; 14] = [
+const KNOWN_CLASSES: [&str; 15] = [
     "ValueError",
     "OverflowError",
     "IndexError",
@@ -194,6 +194,7 @@ const KNOWN_CLASSES: [&str; 14] = [
     "UnicodeDecodeError",
     "KeyError",
     "AttributeError",
+    "JSONDecodeError",
 ];
 
 /// The `&'static str` of a class name; a class not among the known ones reads `Exception`.

@@ -22,6 +22,7 @@ pub mod common;
 pub mod devicebasesettings;
 pub mod devicemeasurement;
 pub mod devicesabc;
+pub mod formersettings;
 pub mod gridsettings;
 pub mod heatpump;
 pub mod heatsourcesettings;

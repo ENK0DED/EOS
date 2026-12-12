@@ -1,0 +1,953 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/former/convert_former_device",
+ "function": "parity.targets.devsettingsformer:convert_former_device",
+ "description": "Former fields into the profile adjustment.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "unknown group",
+   "args": {
+    "group": "heat_sources",
+    "item": {
+     "capacity_wh": 1
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'heat_sources'"
+   }
+  },
+  {
+   "label": "battery empty complete",
+   "args": {
+    "group": "batteries",
+    "item": {},
+    "complete": true,
+    "direct_marketing": false
+   },
+   "result": {
+    "battery_profile": "legacy-flat",
+    "profile_adjustment": {
+     "nominal_capacity_wh": 8000,
+     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "charge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"}
+    }
+   }
+  },
+  {
+   "label": "battery empty",
+   "args": {
+    "group": "batteries",
+    "item": {},
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {}
+   }
+  },
+  {
+   "label": "battery complete",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "device_id": "a",
+     "capacity_wh": 12000,
+     "levelized_cost_of_storage_kwh": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "max_charge_power_w": {"$f64": "40b7708000000000", "repr": "6000.5"},
+     "charging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+     "discharging_efficiency": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+     "min_soc_percentage": 10
+    },
+    "complete": true,
+    "direct_marketing": false
+   },
+   "result": {
+    "device_id": "a",
+    "levelized_cost_of_storage_kwh": {"$f64": "3fb999999999999a", "repr": "0.1"},
+    "min_soc_percentage": 10,
+    "battery_profile": "legacy-flat",
+    "profile_adjustment": {
+     "nominal_capacity_wh": 12000,
+     "max_charge_power_w": {"$f64": "40b7708000000000", "repr": "6000.5"},
+     "max_discharge_power_w": {"$f64": "40b7708000000000", "repr": "6000.5"},
+     "charge_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+     "discharge_efficiency": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+    }
+   }
+  },
+  {
+   "label": "battery no charge limit",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 12000,
+     "max_charge_power_w": null
+    },
+    "complete": true,
+    "direct_marketing": false
+   },
+   "result": {
+    "battery_profile": "legacy-flat",
+    "profile_adjustment": {
+     "nominal_capacity_wh": 12000,
+     "max_charge_power_w": 12000,
+     "max_discharge_power_w": 12000,
+     "charge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"}
+    }
+   }
+  },
+  {
+   "label": "battery no capacity",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": null,
+     "max_charge_power_w": null
+    },
+    "complete": true,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "battery empty capacity",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": null
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "battery empty efficiency",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "charging_efficiency": null
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'charging_efficiency' must not be empty."
+   }
+  },
+  {
+   "label": "battery partial",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "device_id": "a",
+     "charging_efficiency": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "device_id": "a",
+    "profile_adjustment": {
+     "charge_efficiency": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    }
+   }
+  },
+  {
+   "label": "battery profile replaced",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "battery_profile": "generic-lfp",
+     "capacity_wh": 5000
+    },
+    "complete": true,
+    "direct_marketing": false
+   },
+   "result": {
+    "battery_profile": "legacy-flat",
+    "profile_adjustment": {
+     "nominal_capacity_wh": 5000,
+     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "charge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"}
+    }
+   }
+  },
+  {
+   "label": "battery direct marketing",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 5000
+    },
+    "complete": true,
+    "direct_marketing": true
+   },
+   "result": {
+    "battery_profile": "legacy-flat",
+    "pv_charge_switchable": true,
+    "profile_adjustment": {
+     "nominal_capacity_wh": 5000,
+     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "charge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"}
+    }
+   }
+  },
+  {
+   "label": "battery direct marketing kept",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "pv_charge_switchable": false,
+     "capacity_wh": 5000
+    },
+    "complete": true,
+    "direct_marketing": true
+   },
+   "result": {
+    "pv_charge_switchable": false,
+    "battery_profile": "legacy-flat",
+    "profile_adjustment": {
+     "nominal_capacity_wh": 5000,
+     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "charge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"}
+    }
+   }
+  },
+  {
+   "label": "battery direct marketing partial",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 5000
+    },
+    "complete": false,
+    "direct_marketing": true
+   },
+   "result": {
+    "profile_adjustment": {
+     "nominal_capacity_wh": 5000
+    }
+   }
+  },
+  {
+   "label": "vehicle direct marketing",
+   "args": {
+    "group": "electric_vehicles",
+    "item": {
+     "capacity_wh": 60000
+    },
+    "complete": true,
+    "direct_marketing": true
+   },
+   "result": {
+    "battery_profile": "legacy-flat",
+    "profile_adjustment": {
+     "nominal_capacity_wh": 60000,
+     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "charge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"}
+    }
+   }
+  },
+  {
+   "label": "vehicle complete",
+   "args": {
+    "group": "electric_vehicles",
+    "item": {
+     "device_id": "ev",
+     "max_charge_power_w": 11000
+    },
+    "complete": true,
+    "direct_marketing": false
+   },
+   "result": {
+    "device_id": "ev",
+    "battery_profile": "legacy-flat",
+    "profile_adjustment": {
+     "nominal_capacity_wh": 8000,
+     "max_charge_power_w": 11000,
+     "max_discharge_power_w": 11000,
+     "charge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharge_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"}
+    }
+   }
+  },
+  {
+   "label": "adjustment equal",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 8000,
+     "profile_adjustment": {
+      "nominal_capacity_wh": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "charge_efficiency": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+     }
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {
+     "nominal_capacity_wh": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "charge_efficiency": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    }
+   }
+  },
+  {
+   "label": "adjustment contradicts",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 8000,
+     "profile_adjustment": {
+      "nominal_capacity_wh": 9000
+     }
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' contradicts 'profile_adjustment.nominal_capacity_wh'."
+   }
+  },
+  {
+   "label": "adjustment contradicts discharge",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "max_charge_power_w": 5000,
+     "profile_adjustment": {
+      "max_discharge_power_w": 3000
+     }
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'max_charge_power_w' contradicts 'profile_adjustment.max_discharge_power_w'."
+   }
+  },
+  {
+   "label": "adjustment contradicts default",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "profile_adjustment": {
+      "charge_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"}
+     }
+    },
+    "complete": true,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'charging_efficiency' contradicts 'profile_adjustment.charge_efficiency'."
+   }
+  },
+  {
+   "label": "adjustment none",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": null
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {
+     "nominal_capacity_wh": 1
+    }
+   }
+  },
+  {
+   "label": "adjustment empty text",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": ""
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {
+     "nominal_capacity_wh": 1
+    }
+   }
+  },
+  {
+   "label": "adjustment zero",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": 0
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {
+     "nominal_capacity_wh": 1
+    }
+   }
+  },
+  {
+   "label": "adjustment empty list",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": ["list"]
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {
+     "nominal_capacity_wh": 1
+    }
+   }
+  },
+  {
+   "label": "adjustment pairs",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": [
+      "list",
+      [
+       "list",
+       "charge_efficiency",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      ["list", "x", 1]
+     ]
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {
+     "charge_efficiency": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     "x": 1,
+     "nominal_capacity_wh": 1
+    }
+   }
+  },
+  {
+   "label": "adjustment text pair",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": ["list", "ab"]
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {
+     "a": "b",
+     "nominal_capacity_wh": 1
+    }
+   }
+  },
+  {
+   "label": "adjustment dict pair",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": [
+      "list",
+      {
+       "a": 1,
+       "b": 2
+      }
+     ]
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {
+     "a": "b",
+     "nominal_capacity_wh": 1
+    }
+   }
+  },
+  {
+   "label": "adjustment text",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": "ab"
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "dictionary update sequence element #0 has length 1; 2 is required"
+   }
+  },
+  {
+   "label": "adjustment int",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": 5
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'int' object is not iterable"
+   }
+  },
+  {
+   "label": "adjustment true",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": true
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'bool' object is not iterable"
+   }
+  },
+  {
+   "label": "adjustment float",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'float' object is not iterable"
+   }
+  },
+  {
+   "label": "adjustment item int",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": ["list", 1]
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "cannot convert dictionary update sequence element #0 to a sequence"
+   }
+  },
+  {
+   "label": "adjustment item short",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": [
+      "list",
+      ["list", "a"]
+     ]
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "dictionary update sequence element #0 has length 1; 2 is required"
+   }
+  },
+  {
+   "label": "adjustment item long",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": [
+      "list",
+      ["list", "a", 1],
+      ["list", "b", 1, 2]
+     ]
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "dictionary update sequence element #1 has length 3; 2 is required"
+   }
+  },
+  {
+   "label": "adjustment unhashable",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "capacity_wh": 1,
+     "profile_adjustment": [
+      "list",
+      [
+       "list",
+       ["list", "a"],
+       1
+      ]
+     ]
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "adjustment in place",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "profile_adjustment": {},
+     "capacity_wh": 1,
+     "device_id": "a"
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {
+     "nominal_capacity_wh": 1
+    },
+    "device_id": "a"
+   }
+  },
+  {
+   "label": "battery nan",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "charging_efficiency": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'charging_efficiency' contradicts 'profile_adjustment.charge_efficiency'."
+   }
+  },
+  {
+   "label": "battery nan present",
+   "args": {
+    "group": "batteries",
+    "item": {
+     "charging_efficiency": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "profile_adjustment": {
+      "charge_efficiency": {"$f64": "7ff8000000000000", "repr": "nan"}
+     }
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'charging_efficiency' contradicts 'profile_adjustment.charge_efficiency'."
+   }
+  },
+  {
+   "label": "inverter nan curve",
+   "args": {
+    "group": "inverters",
+    "item": {
+     "dc_to_ac_efficiency_curve": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     ]
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {
+     "dc_to_ac_efficiency_curve": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "inverter nan curve present",
+   "args": {
+    "group": "inverters",
+    "item": {
+     "dc_to_ac_efficiency_curve": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     ],
+     "profile_adjustment": {
+      "dc_to_ac_efficiency_curve": [
+       "list",
+       [
+        "list",
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      ]
+     }
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'dc_to_ac_efficiency_curve' contradicts 'profile_adjustment.dc_to_ac_efficiency_curve'."
+   }
+  },
+  {
+   "label": "inverter empty complete",
+   "args": {
+    "group": "inverters",
+    "item": {},
+    "complete": true,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {
+     "nominal_power_w": null,
+     "max_ac_charge_power_w": null,
+     "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "dc_to_ac_efficiency_curve": null,
+     "ac_charge_limits_total_charge": false
+    }
+   }
+  },
+  {
+   "label": "inverter complete",
+   "args": {
+    "group": "inverters",
+    "item": {
+     "device_id": "inv",
+     "max_power_w": 10000,
+     "dc_to_ac_efficiency_curve": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee666666666666", "repr": "0.95"}
+      ]
+     ],
+     "ac_charge_limits_total_charge": true,
+     "battery_id": "bat"
+    },
+    "complete": true,
+    "direct_marketing": true
+   },
+   "result": {
+    "device_id": "inv",
+    "battery_id": "bat",
+    "profile_adjustment": {
+     "nominal_power_w": 10000,
+     "max_ac_charge_power_w": null,
+     "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "dc_to_ac_efficiency_curve": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee666666666666", "repr": "0.95"}
+      ]
+     ],
+     "ac_charge_limits_total_charge": true
+    }
+   }
+  },
+  {
+   "label": "inverter empty power",
+   "args": {
+    "group": "inverters",
+    "item": {
+     "max_power_w": null
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {
+     "nominal_power_w": null
+    }
+   }
+  },
+  {
+   "label": "inverter empty efficiency",
+   "args": {
+    "group": "inverters",
+    "item": {
+     "dc_to_ac_efficiency": null
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'dc_to_ac_efficiency' must not be empty."
+   }
+  },
+  {
+   "label": "inverter empty flag",
+   "args": {
+    "group": "inverters",
+    "item": {
+     "ac_charge_limits_total_charge": null
+    },
+    "complete": true,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ac_charge_limits_total_charge' must not be empty."
+   }
+  },
+  {
+   "label": "inverter flag equal",
+   "args": {
+    "group": "inverters",
+    "item": {
+     "ac_charge_limits_total_charge": true,
+     "profile_adjustment": {
+      "ac_charge_limits_total_charge": 1
+     }
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "profile_adjustment": {
+     "ac_charge_limits_total_charge": 1
+    }
+   }
+  },
+  {
+   "label": "inverter import limit kept",
+   "args": {
+    "group": "inverters",
+    "item": {
+     "max_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_grid_import_power_w": 3000
+    },
+    "complete": false,
+    "direct_marketing": false
+   },
+   "result": {
+    "max_grid_import_power_w": 3000,
+    "profile_adjustment": {
+     "nominal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+    }
+   }
+  }
+ ]
+}
