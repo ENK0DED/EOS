@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "profile/runtime/compile_profile_battery",
  "function": "parity.targets.profileruntime:compile_profile_battery",
- "description": "BatteryProfileSettings.compile_profile with its options, defaults and unknown ones.",
+ "description": "BatteryProfileSettings.compile_profile with its options, defaults, unknown ones and an option named self.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -241,6 +241,34 @@
    "raises": {
     "type": "ValueError",
     "message": "t_step and s_step must be positive"
+   }
+  },
+  {
+   "label": "self",
+   "args": {
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[1.0, 0.9, 0.8], [0.7, 0.6, 0.5], [0.4, 0.3, 0.2]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.95, 0.9]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.96, 0.91]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}",
+    "options": {
+     "self": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "BatteryProfileSettings.compile_profile() got multiple values for argument 'self'"
+   }
+  },
+  {
+   "label": "self, a bad step and unknown",
+   "args": {
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[1.0, 0.9, 0.8], [0.7, 0.6, 0.5], [0.4, 0.3, 0.2]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.95, 0.9]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.96, 0.91]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}",
+    "options": {
+     "zeta": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "s_step": {"$f64": "bff0000000000000", "repr": "-1.0"},
+     "self": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "BatteryProfileSettings.compile_profile() got multiple values for argument 'self'"
    }
   }
  ]

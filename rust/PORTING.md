@@ -5125,7 +5125,10 @@ registry functions and the scenarios of the store on disk). Targets:
   the file keeps `st_mtime_ns` **and** `st_size`. A rewrite of the same size and time is
   not noticed ("cache": `same_as` after "other two"); dropping the size fails "cache".
   `get(self=...)` is Python's own `TypeError` of the call, an unknown option is the
-  `TypeError` of `compile_profile` after the file was found.
+  `TypeError` of `compile_profile` after the file was found. `compile_profile(self=...)`
+  of either document is `TypeError: BatteryProfileSettings.compile_profile() got multiple
+  values for argument 'self'` (`InverterProfileSettings` likewise), before the check of
+  unknown options (`compile_profile_battery`, `compile_profile_inverter` "self ...").
 
 ### Not ported, or ported differently
 

@@ -751,14 +751,16 @@ impl BatteryDocument {
     ///
     /// # Errors
     ///
-    /// `TypeError` `Unknown battery profile options: [...]` for any option, then those
-    /// of [`compile_battery_profile`].
+    /// Python's `TypeError` of the call for an option named `self` (the bound method has
+    /// its `self`), `TypeError` `Unknown battery profile options: [...]` for any other
+    /// option, then those of [`compile_battery_profile`].
     pub fn compile_profile(
         &self,
         t_step: f64,
         s_step: f64,
         options: &[String],
     ) -> Result<BatteryProfile, Error> {
+        refuse_self_option("BatteryProfileSettings", options)?;
         if !options.is_empty() {
             return Err(Error::type_error(format!(
                 "Unknown battery profile options: {}",
@@ -821,6 +823,20 @@ impl BatteryDocument {
 }
 
 /// `str(sorted(names))` of a list of str.
+/// The `TypeError` Python raises when a bound method of `class` gets a keyword `self`.
+///
+/// # Errors
+///
+/// `TypeError` `{class}.compile_profile() got multiple values for argument 'self'`.
+pub(crate) fn refuse_self_option(class: &str, options: &[String]) -> Result<(), Error> {
+    if options.iter().any(|name| name == "self") {
+        return Err(Error::type_error(format!(
+            "{class}.compile_profile() got multiple values for argument 'self'"
+        )));
+    }
+    Ok(())
+}
+
 pub(crate) fn sorted_names_repr(names: &[String]) -> String {
     let mut sorted: Vec<&String> = names.iter().collect();
     sorted.sort();

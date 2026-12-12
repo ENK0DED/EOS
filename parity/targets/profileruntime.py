@@ -946,12 +946,16 @@ def _compile_cases() -> list[Case]:
     options = Case(
         "profile/runtime/compile_profile_battery",
         compile_profile_battery,
-        "BatteryProfileSettings.compile_profile with its options, defaults and unknown ones.",
+        "BatteryProfileSettings.compile_profile with its options, defaults, unknown ones and an "
+        "option named self.",
     )
     options.call("defaults", small, {})
     options.call("steps", small, {"t_step": 2.0, "s_step": 10.0})
     options.call("unknown", small, {"t_step": 2.0, "zeta": 1.0, "alpha": 2.0})
     options.call("bad step", small, {"s_step": -1.0})
+    # The bound method has its self: Python's TypeError of the call, before the body.
+    options.call("self", small, {"self": 1.0})
+    options.call("self, a bad step and unknown", small, {"zeta": 1.0, "s_step": -1.0, "self": 1.0})
     return [maps, delegate, compiled, limits, options]
 
 
@@ -1182,7 +1186,8 @@ def _profile_cases() -> list[Case]:
     options = Case(
         "profile/runtime/compile_profile_inverter",
         compile_profile_inverter,
-        "InverterProfileSettings.compile_profile without options and with unknown ones.",
+        "InverterProfileSettings.compile_profile without options, with unknown ones and with an "
+        "option named self.",
     )
     for label, document in inverters:
         compiled.call(label, document)
@@ -1201,6 +1206,8 @@ def _profile_cases() -> list[Case]:
         lookups.sweep(label, ("load_fractions", "temperatures"), document, fractions, temperatures)
     options.call("none", inverters[0][1], {})
     options.call("unknown", inverters[0][1], {"t_step": 1.0, "beta": 2.0})
+    options.call("self", inverters[0][1], {"self": 1.0})
+    options.call("self and unknown", inverters[0][1], {"beta": 2.0, "self": 1.0})
 
     curves = Case(
         "profile/runtime/to_curve",

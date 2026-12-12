@@ -6,7 +6,7 @@ use eos_pydantic::schema::{Field, ModelClass, Type};
 use eos_pydantic::value::Value;
 
 use crate::Error;
-use crate::batteryprofile::sorted_names_repr;
+use crate::batteryprofile::{refuse_self_option, sorted_names_repr};
 use crate::declare::{
     after, extra, field, floats, floats_field, floats_value, model_after, optional_float_field,
     profile_model, required, str_field, value_error,
@@ -380,9 +380,11 @@ pub fn compile_inverter_profile(document: &Value) -> Result<InverterProfile, Err
 ///
 /// # Errors
 ///
-/// `TypeError` `Unknown inverter profile options: [...]` for any option, then those of
+/// Python's `TypeError` of the call for an option named `self`, `TypeError` `Unknown
+/// inverter profile options: [...]` for any other option, then those of
 /// [`compile_inverter_profile`].
 pub fn compile_profile(document: &Value, options: &[String]) -> Result<InverterProfile, Error> {
+    refuse_self_option("InverterProfileSettings", options)?;
     if !options.is_empty() {
         return Err(Error::type_error(format!(
             "Unknown inverter profile options: {}",

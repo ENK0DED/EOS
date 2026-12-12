@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "profile/runtime/compile_profile_inverter",
  "function": "parity.targets.profileruntime:compile_profile_inverter",
- "description": "InverterProfileSettings.compile_profile without options and with unknown ones.",
+ "description": "InverterProfileSettings.compile_profile without options, with unknown ones and with an option named self.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -188,6 +188,33 @@
    "raises": {
     "type": "TypeError",
     "message": "Unknown inverter profile options: ['beta', 't_step']"
+   }
+  },
+  {
+   "label": "self",
+   "args": {
+    "document": "{\n  \"schema_version\": \"1.0\",\n  \"inverter_model\": \"Generic hybrid inverter\",\n  \"nominal_power_w\": null,\n  \"max_ac_charge_power_w\": null,\n  \"ac_charge_limits_total_charge\": false,\n  \"dc_to_ac_efficiency\": {\n    \"description\": \"Typical battery-to-AC efficiency of a hybrid inverter over the load fraction, not the datasheet of a specific model.\",\n    \"load_fraction\": [0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0],\n    \"efficiency\": [0.88, 0.93, 0.955, 0.965, 0.97, 0.968, 0.965]\n  },\n  \"ac_to_dc_efficiency\": {\n    \"description\": \"Typical AC-to-battery efficiency of a hybrid inverter over the load fraction, not the datasheet of a specific model.\",\n    \"load_fraction\": [0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0],\n    \"efficiency\": [0.86, 0.92, 0.95, 0.96, 0.965, 0.963, 0.96]\n  },\n  \"power_derating\": {\n    \"description\": \"Typical derating: full power up to 45 degC ambient, then linearly down to 60 % at 60 degC and to 0 at 65 degC.\",\n    \"temperature_degC\": [-25.0, 45.0, 60.0, 65.0],\n    \"power_fraction\": [1.0, 1.0, 0.6, 0.0]\n  }\n}\n",
+    "options": {
+     "self": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "InverterProfileSettings.compile_profile() got multiple values for argument 'self'"
+   }
+  },
+  {
+   "label": "self and unknown",
+   "args": {
+    "document": "{\n  \"schema_version\": \"1.0\",\n  \"inverter_model\": \"Generic hybrid inverter\",\n  \"nominal_power_w\": null,\n  \"max_ac_charge_power_w\": null,\n  \"ac_charge_limits_total_charge\": false,\n  \"dc_to_ac_efficiency\": {\n    \"description\": \"Typical battery-to-AC efficiency of a hybrid inverter over the load fraction, not the datasheet of a specific model.\",\n    \"load_fraction\": [0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0],\n    \"efficiency\": [0.88, 0.93, 0.955, 0.965, 0.97, 0.968, 0.965]\n  },\n  \"ac_to_dc_efficiency\": {\n    \"description\": \"Typical AC-to-battery efficiency of a hybrid inverter over the load fraction, not the datasheet of a specific model.\",\n    \"load_fraction\": [0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0],\n    \"efficiency\": [0.86, 0.92, 0.95, 0.96, 0.965, 0.963, 0.96]\n  },\n  \"power_derating\": {\n    \"description\": \"Typical derating: full power up to 45 degC ambient, then linearly down to 60 % at 60 degC and to 0 at 65 degC.\",\n    \"temperature_degC\": [-25.0, 45.0, 60.0, 65.0],\n    \"power_fraction\": [1.0, 1.0, 0.6, 0.0]\n  }\n}\n",
+    "options": {
+     "beta": {"$f64": "4000000000000000", "repr": "2.0"},
+     "self": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "InverterProfileSettings.compile_profile() got multiple values for argument 'self'"
    }
   }
  ]
