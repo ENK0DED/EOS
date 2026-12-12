@@ -1049,7 +1049,82 @@ def _sequence_cases() -> list[Case]:
                     windows,
                     [cycle, start, end, interval, True, "context", g % 2 == 0],
                 )
+    _mixed_class_grid_calls(call)
     return list(cases.values())
+
+
+def _mixed_class_grid_calls(call: Callable[..., None]) -> None:
+    """Grids from a pendulum start to a pydantic-extra-types end across a skipped time.
+
+    ``end - current`` converts a plain pendulum ``current`` with ``end.instance``, which
+    moves a nonexistent time forward: the grid gets other lengths than with two pendulum
+    values, and ``cycles_to_matrix`` broadcasts or refuses its rows.
+    """
+    kiritimati = _tz("Pacific/Kiritimati")
+    windows_249 = [
+        {
+            "start_time": _time((12, 30, 59, 0), "stdlib", kiritimati),
+            "end_time": _time((12, 30, 59, 0), "stdlib", kiritimati),
+            "duration": "P1DT1S",
+            "month": 1,
+            "date": None,
+            "day_of_week": 0,
+            "value": None,
+        },
+        {
+            "start_time": _time((12, 0, 0, 696314), "eos", kiritimati),
+            "end_time": None,
+            "duration": "P1M",
+            "month": None,
+            "date": _date((2024, 2, 29)),
+            "day_of_week": None,
+            "value": 2.0**63,
+        },
+    ]
+    grid_249 = [
+        _dt((1994, 12, 31, 22, 59, 59, 0), kiritimati, "pendulum", 1),
+        _dt((1994, 12, 31, 1, 0, 59, 1), kiritimati, "pydantic", 0),
+        _dur(seconds=900.001),
+    ]
+    clock = _ctx("Pacific/Kiritimati")
+    for sequence in ("TimeWindowSequence", "ValueTimeWindowSequence"):
+        call(
+            "to_array",
+            f"mixed/kiritimati/{sequence}",
+            sequence,
+            windows_249,
+            [*grid_249, True, "context", False],
+            clock,
+        )
+    call(
+        "cycle_to_array",
+        "mixed/kiritimati",
+        "CycleTimeWindowSequence",
+        windows_249,
+        [1, *grid_249, True, "context", False],
+        clock,
+    )
+    daily = {"start_time": _time((0, 0)), "end_time": _time((0, 0)), "value": 0.0}
+    for fold in (0, 1):
+        for minute in (15, 45):
+            grid = [
+                _dt((2024, 3, 31, 2, minute), BERLIN, "pendulum", fold),
+                _dt((2024, 3, 31, 3, 45), BERLIN, "pydantic"),
+                _dur(minutes=15),
+            ]
+            label = f"mixed/berlin/{minute}/{fold}"
+            for sequence in ("TimeWindowSequence", "ValueTimeWindowSequence"):
+                call(
+                    "to_array", f"{label}/{sequence}", sequence, [], [*grid, True, "context", True]
+                )
+            call(
+                "cycle_to_array",
+                label,
+                "CycleTimeWindowSequence",
+                [daily],
+                [0, *grid, True, "context", True],
+            )
+            call("cycles_to_matrix", label, "CycleTimeWindowSequence", [daily], grid)
 
 
 def _small_cases() -> list[Case]:

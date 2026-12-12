@@ -16422,6 +16422,381 @@
     "type": "OverflowError",
     "message": "date value out of range"
    }
+  },
+  {
+   "label": "mixed/kiritimati",
+   "args": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "stdlib",
+       "fields": [12, 30, 59, 0],
+       "tz": {
+        "type": "Timezone",
+        "key": "Pacific/Kiritimati"
+       }
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "stdlib",
+       "fields": [12, 30, 59, 0],
+       "tz": {
+        "type": "Timezone",
+        "key": "Pacific/Kiritimati"
+       }
+      },
+      "duration": "P1DT1S",
+      "month": 1,
+      "date": null,
+      "day_of_week": 0,
+      "value": null
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0, 0, 696314],
+       "tz": {
+        "type": "Timezone",
+        "key": "Pacific/Kiritimati"
+       }
+      },
+      "end_time": null,
+      "duration": "P1M",
+      "month": null,
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 2, 29]
+      },
+      "day_of_week": null,
+      "value": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
+     }
+    ],
+    "method": "cycle_to_array",
+    "args": [
+     1,
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1994, 12, 31, 22, 59, 59, 0],
+      "fold": 1,
+      "tz": {
+       "type": "Timezone",
+       "key": "Pacific/Kiritimati"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pydantic",
+      "fields": [1994, 12, 31, 1, 0, 59, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Pacific/Kiritimati"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "seconds": {"$f64": "408c20020c49ba5e", "repr": "900.001"}
+     },
+     true,
+     "context",
+     false
+    ]
+   },
+   "result": {
+    "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     }
+    ]
+   }
+  },
+  {
+   "label": "mixed/berlin/15/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "value": {"$f64": "0000000000000000", "repr": "0.0"}
+     }
+    ],
+    "method": "cycle_to_array",
+    "args": [
+     0,
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 2, 15],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pydantic",
+      "fields": [2024, 3, 31, 3, 45],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": 15
+     },
+     true,
+     "context",
+     true
+    ]
+   },
+   "result": {
+    "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     }
+    ]
+   }
+  },
+  {
+   "label": "mixed/berlin/45/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "value": {"$f64": "0000000000000000", "repr": "0.0"}
+     }
+    ],
+    "method": "cycle_to_array",
+    "args": [
+     0,
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 2, 45],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pydantic",
+      "fields": [2024, 3, 31, 3, 45],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": 15
+     },
+     true,
+     "context",
+     true
+    ]
+   },
+   "result": {
+    "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     }
+    ]
+   }
+  },
+  {
+   "label": "mixed/berlin/15/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "value": {"$f64": "0000000000000000", "repr": "0.0"}
+     }
+    ],
+    "method": "cycle_to_array",
+    "args": [
+     0,
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 2, 15],
+      "fold": 1,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pydantic",
+      "fields": [2024, 3, 31, 3, 45],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": 15
+     },
+     true,
+     "context",
+     true
+    ]
+   },
+   "result": {
+    "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     }
+    ]
+   }
+  },
+  {
+   "label": "mixed/berlin/45/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "value": {"$f64": "0000000000000000", "repr": "0.0"}
+     }
+    ],
+    "method": "cycle_to_array",
+    "args": [
+     0,
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 2, 45],
+      "fold": 1,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pydantic",
+      "fields": [2024, 3, 31, 3, 45],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": 15
+     },
+     true,
+     "context",
+     true
+    ]
+   },
+   "result": {
+    "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     }
+    ]
+   }
   }
  ]
 }
