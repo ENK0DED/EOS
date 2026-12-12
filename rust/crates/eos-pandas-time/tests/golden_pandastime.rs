@@ -253,8 +253,18 @@ fn unary() -> Result<(), Error> {
 }
 
 #[test]
+fn round_nsint64() -> Result<(), Error> {
+    replay("pandastime/round_nsint64", |call| {
+        let value = call.arg("value")?.as_i64()?;
+        let mode =
+            round_mode(call.arg("mode")?.as_str()?).ok_or_else(|| err("unknown rounding mode"))?;
+        let unit = call.arg("unit")?.as_i64()?;
+        Ok(timestamp::round_nsint64(value, mode, unit).map(int))
+    })
+}
+
+#[test]
 fn nat_sentinel_is_the_smallest_int64() {
     assert_eq!(NAT, i64::MIN);
     let _ = BigInt::from(0);
 }
-

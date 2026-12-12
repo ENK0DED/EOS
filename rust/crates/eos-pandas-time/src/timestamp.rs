@@ -782,34 +782,49 @@ pub(crate) fn value_too_large() -> PdError {
     PdError::overflow("value too large")
 }
 
-/// `round_nsint64([value], mode, unit)[0]`.
+/// `value % unit` of Python for `unit != 0` (`i64::MIN % -1` is 0, not an overflow).
+fn rem_floor(value: i64, unit: i64) -> i64 {
+    if unit == -1 { 0 } else { modulo(value, unit) }
+}
+
+/// `round_nsint64([value], mode, unit)[0]` (`fields.pyx`): Cython's `//` and `%` floor.
 ///
 /// # Errors
 ///
+/// `ZeroDivisionError` for a zero `unit` (unless `value` is `NaT`), and
 /// `OverflowError("value too large")` where the arithmetic leaves `int64`.
 pub fn round_nsint64(value: i64, mode: RoundTo, unit: i64) -> PdResult<i64> {
     if value == NAT {
         return Ok(NAT);
     }
+    if unit == 0 {
+        return Err(PdError::new(
+            "ZeroDivisionError",
+            "integer division or modulo by zero",
+        ));
+    }
+    // `_ceil_int64`; `unit - rem` stays within `int64` because `rem` has the sign of `unit`.
     let ceil = |v: i64| -> PdResult<i64> {
-        let rem = modulo(v, unit);
+        let rem = rem_floor(v, unit);
         if rem == 0 {
             Ok(v)
         } else {
             v.checked_add(unit - rem).ok_or_else(value_too_large)
         }
     };
+    let half = floor_div(unit, 2);
     match mode {
         RoundTo::MinusInfty => value
-            .checked_sub(modulo(value, unit))
+            .checked_sub(rem_floor(value, unit))
             .ok_or_else(value_too_large),
         RoundTo::PlusInfty => ceil(value),
+        // `_rounddown_int64`: an odd unit has no tie.
         RoundTo::NearestHalfEven if unit % 2 != 0 => {
-            ceil(value.checked_sub(unit / 2).ok_or_else(value_too_large)?)
+            ceil(value.checked_sub(half).ok_or_else(value_too_large)?)
         }
+        // `_round_nearest_int64`.
         RoundTo::NearestHalfEven => {
-            let half = unit / 2;
-            let rem = modulo(value, unit);
+            let rem = rem_floor(value, unit);
             let quotient = floor_div(value, unit);
             if rem > half || (rem == half && modulo(quotient, 2) != 0) {
                 value.checked_add(unit - rem).ok_or_else(value_too_large)

@@ -6,8 +6,8 @@ pub use eos_pandas_time::error::{PdError, PdResult};
 pub use eos_pandas_time::offsets::{self, Offset};
 pub use eos_pandas_time::timedelta::{PyNum, TdHashKey, TdInput, Timedelta};
 pub use eos_pandas_time::timestamp::{
-    AmbiguousArg, CmpOp, HashKey, NewArgs, NonexistentArg, Number, PyDateTime, RoundTo, Timespec,
-    Timestamp, TsInput,
+    self, AmbiguousArg, CmpOp, HashKey, NewArgs, NonexistentArg, Number, PyDateTime, RoundTo,
+    Timespec, Timestamp, TsInput,
 };
 pub use eos_pandas_time::unit::NAT;
 pub use eos_pandas_time::zone::{TzArg, Zone};
@@ -535,7 +535,10 @@ pub fn context(call: &Call) -> Result<Context, Error> {
     Ok(context)
 }
 
-pub fn replay(name: &str, run: impl Fn(&Call) -> Result<PdResult<Value>, Error>) -> Result<(), Error> {
+pub fn replay(
+    name: &str,
+    run: impl Fn(&Call) -> Result<PdResult<Value>, Error>,
+) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
         let outcome = with_context(context(call)?, || run(call))?;

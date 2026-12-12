@@ -33,6 +33,7 @@ from typing import Any, Callable
 import numpy as np
 import pandas as pd
 from dateutil import tz as dateutil_tz  # type: ignore[import-untyped]
+from pandas._libs.tslibs import fields  # type: ignore[attr-defined]
 from pandas._libs.tslibs.timezones import maybe_get_tz  # type: ignore[import-not-found]
 from pandas.tseries.frequencies import to_offset as pd_to_offset
 
@@ -272,6 +273,22 @@ _BINARY: dict[str, Callable[[Any, Any], Any]] = {
 def binary(ctx: dict[str, Any], left: Any, op: str, right: Any) -> Any:
     """``left <op> right``; ``hash_eq`` is ``hash(left) == hash(right)``."""
     return _call(ctx, lambda: _BINARY[op](decode(left), decode(right)))
+
+
+_ROUND_MODES = {"floor": "MINUS_INFTY", "ceil": "PLUS_INFTY", "round": "NEAREST_HALF_EVEN"}
+
+
+def round_nsint64(ctx: dict[str, Any], value: int, mode: str, unit: int) -> Any:
+    """``fields.round_nsint64(np.array([value]), mode, unit)[0]``."""
+
+    def run() -> Any:
+        modes = fields.RoundTo
+        result = fields.round_nsint64(
+            np.array([value], dtype="i8"), getattr(modes, _ROUND_MODES[mode]), unit
+        )
+        return int(result[0])
+
+    return _call(ctx, run)
 
 
 _UNARY: dict[str, Callable[[Any], Any]] = {
@@ -631,6 +648,10 @@ def _method_case() -> Case:
         "h-x",
         "48h",
         "1D",
+        "-3ns",
+        "-3s",
+        "-2h",
+        "-7min",
     ]
     methods: list[tuple[str, list[Any]]] = [
         ("tz_convert", ["UTC"]),
@@ -695,6 +716,13 @@ def _method_case() -> Case:
         for method in ("round", "floor", "ceil"):
             for freq in ("1h", "1s", "2s"):
                 case.call(f"half {value} {method} {freq}", CTX, _ts(value), method, [freq])
+    # Negative frequencies: the half of an odd unit rounds down (floor division).
+    small = [(f"{v}ns", _ts(v, unit="ns")) for v in range(-7, 8)]
+    small.append(("1234567s", _ts(1234567, unit="s")))
+    for label, stamp in small:
+        for freq in ("-3ns", "-1ns", "-2ns", "-7ns", "3ns", "-3s"):
+            for method in ("round", "floor", "ceil"):
+                case.call(f"small {label} {method} {freq}", CTX, stamp, method, [freq])
     berlin = _ts("2024-10-27T02:30:00")
     for method in ("floor", "ceil", "round"):
         dst_options: tuple[dict[str, Any], ...] = (
@@ -969,7 +997,7 @@ def _timedelta_method_case() -> Case:
             ("to_pytimedelta", []),
         ]:
             case.call(f"{i} {method} {args}", CTX, td, method, args)
-        for freq in ["1h", "15min", "s", "D", "ms", "ns", "7min"]:
+        for freq in ["1h", "15min", "s", "D", "ms", "ns", "7min", "-3ns", "-3s", "-2h", "-7min"]:
             for method in ("floor", "ceil", "round"):
                 case.call(f"{i} {method} {freq}", CTX, td, method, [freq])
     return case
@@ -1151,6 +1179,22 @@ def _unary_case() -> Case:
     return case
 
 
+def _round_nsint64_case() -> Case:
+    case = dtu_target._case(
+        "pandastime/round_nsint64",
+        round_nsint64,
+        "fields.round_nsint64 of one value: zero, negative and extreme units.",
+    )
+    lo, hi = -(2**63), 2**63 - 1
+    values = [lo, lo + 1, lo + 2, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, hi - 1, hi]
+    units = [0, 1, -1, 2, -2, 3, -3, 4, -4, 7, -7, 1000, -1000, lo, lo + 1, hi]
+    for mode in _ROUND_MODES:
+        for unit in units:
+            for value in values:
+                case.call(f"{mode} {value} {unit}", CTX, value, mode, unit)
+    return case
+
+
 def _check_versions() -> None:
     for name, version in VERSIONS.items():
         installed = importlib.metadata.version(name)
@@ -1173,4 +1217,5 @@ def record() -> list[Case]:
             _offset_case(),
             _binary_case(),
             _unary_case(),
+            _round_nsint64_case(),
         ]
