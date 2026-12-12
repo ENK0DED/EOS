@@ -13,7 +13,8 @@ use common::message;
 use common::sam::{cec_database, digest, sam_text, sam_value, value, values};
 use eos_parity::{Call, Case, Error, Report, Value};
 use eos_pvlib::prediction::pvforecastpvlib::{
-    DeviceType, ModelPower, ModelSpec, find_closest_model, get_model, get_model_power,
+    DeviceType, ModelError, ModelPower, ModelSpec, find_closest_model, get_model,
+    get_model_power,
 };
 use eos_pvlib::sam::{Dtype, SamDatabase, SamError, SamValue, Unsupported};
 
@@ -335,6 +336,67 @@ fn model_power() -> Result<(), Error> {
                     })),
                 )
             }
+            Err(error) => {
+                report.add(call.compare_raised(error.kind().expect("an error of the reference")));
+                assert_eq!(error.to_string(), message(call), "{}", call.place());
+            }
+        }
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Returns a power rating as a result value.
+fn power_value(power: Option<ModelPower>) -> Value {
+    power.map_or(Value::Null, |power| match power {
+        ModelPower::Int(int) => Value::Int(int),
+        ModelPower::Float(float) => Value::Float(float),
+        ModelPower::Bool(flag) => Value::Bool(flag),
+        ModelPower::Str(text) => Value::Str(text),
+    })
+}
+
+/// Returns the outcome of `models_of_texts` of the target: the database merged from the
+/// texts as `_merged` of the target merges them, the ratings of its products and the
+/// closest one.
+fn models_of_texts(call: &Call) -> Result<Result<Value, ModelError>, Error> {
+    let texts = call.arg("texts")?.as_list()?;
+    let parse = |text: &Value| -> Result<SamDatabase, Error> {
+        Ok(SamDatabase::parse(text.as_str()?).expect("a SAM library"))
+    };
+    let mut database = parse(&texts[0])?.without_duplicated_names();
+    for text in &texts[1..] {
+        database = database.with_missing_from(&parse(text)?).0;
+    }
+    let device_type = device_type(call)?;
+    let target = common::py_number(call.arg("target_power")?)?;
+    let found = match find_closest_model(target, &database, device_type) {
+        Ok(found) => found.map_or(Value::Null, |model| Value::from(model.name())),
+        Err(error) => return Ok(Err(error)),
+    };
+    let mut powers = Vec::new();
+    for model in database.models() {
+        match get_model_power(&model, device_type) {
+            Ok(power) => powers.push(power_value(power)),
+            Err(error) => return Ok(Err(error)),
+        }
+    }
+    Ok(Ok(Value::map([
+        (
+            "dtypes",
+            Value::list(database.models().map(|model| model.dtype().name())),
+        ),
+        ("powers", Value::list(powers)),
+        ("closest", found),
+    ])))
+}
+
+#[test]
+fn ratings_of_merged_texts() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/eos/models_of_texts")?.calls {
+        match models_of_texts(call)? {
+            Ok(result) => report.add(call.compare_result(result)),
             Err(error) => {
                 report.add(call.compare_raised(error.kind().expect("an error of the reference")));
                 assert_eq!(error.to_string(), message(call), "{}", call.place());

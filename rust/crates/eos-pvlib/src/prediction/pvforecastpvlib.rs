@@ -222,8 +222,11 @@ enum Distance {
     Int(i128),
     /// A numpy int64.
     NumpyInt(i64),
-    /// A float.
+    /// A Python float.
     Float(f64),
+    /// A numpy float64, which numpy compares with a Python int after converting the int
+    /// to float64.
+    NumpyFloat(f64),
 }
 
 /// Returns `abs(power - target)`.
@@ -233,14 +236,22 @@ fn distance(power: &ModelPower, numpy: bool, target: PyNumber) -> Result<Distanc
         reason = "int to float as Python and numpy do"
     )]
     let float = |int: i64| int as f64;
+    // A numpy scalar minus a Python number is a numpy scalar (NEP 50).
+    let float_distance = |value: f64| {
+        if numpy {
+            Distance::NumpyFloat(value)
+        } else {
+            Distance::Float(value)
+        }
+    };
     match (power, target) {
-        (ModelPower::Float(power), _) => Ok(Distance::Float((power - target.as_f64()).abs())),
+        (ModelPower::Float(power), _) => Ok(float_distance((power - target.as_f64()).abs())),
         (ModelPower::Int(_) | ModelPower::Bool(_), PyNumber::Float(target)) => {
             let power = match power {
                 ModelPower::Int(int) => float(*int),
                 _ => float(i64::from(*power == ModelPower::Bool(true))),
             };
-            Ok(Distance::Float((power - target).abs()))
+            Ok(float_distance((power - target).abs()))
         }
         (ModelPower::Int(_) | ModelPower::Bool(_), PyNumber::Int(target)) => {
             let power = match power {
@@ -311,14 +322,28 @@ fn float_less_than_int(float: f64, int: i128) -> bool {
 }
 
 /// Returns `diff < min_diff` as Python and numpy compare them: Python ints and floats
-/// exactly, numpy ints with floats as float64.
+/// exactly, numpy ints and floats with each other and with Python numbers as float64.
+///
+/// A Python int compared with a numpy float64 is converted to float64, rounded to the
+/// nearest: `int.__lt__` leaves the comparison to `np.float64.__gt__`.
 fn less(diff: Distance, min_diff: Distance) -> bool {
     #[expect(
         clippy::cast_precision_loss,
         reason = "numpy compares int64 with float64"
     )]
     let float = |int: i64| int as f64;
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "numpy converts a Python int to float64, rounded to the nearest"
+    )]
+    let python_int = |int: i128| int as f64;
     match (diff, min_diff) {
+        (Distance::Float(a) | Distance::NumpyFloat(a), Distance::NumpyFloat(b))
+        | (Distance::NumpyFloat(a), Distance::Float(b)) => a < b,
+        (Distance::NumpyFloat(a), Distance::Int(b)) => a < python_int(b),
+        (Distance::Int(a), Distance::NumpyFloat(b)) => python_int(a) < b,
+        (Distance::NumpyFloat(a), Distance::NumpyInt(b)) => a < float(b),
+        (Distance::NumpyInt(a), Distance::NumpyFloat(b)) => float(a) < b,
         (Distance::Float(a), Distance::Float(b)) => a < b,
         (Distance::Int(a), Distance::Int(b)) => a < b,
         (Distance::NumpyInt(a), Distance::NumpyInt(b)) => a < b,

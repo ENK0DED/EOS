@@ -32,14 +32,16 @@ pub enum SamValue {
 }
 
 impl SamValue {
-    /// Returns the value as a float where Python computes with it: ints and floats.
+    /// Returns the value as a float where Python computes with it: ints, floats, and
+    /// bools, which are 0 and 1 in Python arithmetic.
     #[must_use]
     pub fn number(&self) -> Option<f64> {
         match self {
             #[expect(clippy::cast_precision_loss, reason = "parameters are far below 2^53")]
             Self::Int(value) => Some(*value as f64),
             Self::Float(value) => Some(*value),
-            Self::Bool(_) | Self::Str(_) => None,
+            Self::Bool(flag) => Some(f64::from(u8::from(*flag))),
+            Self::Str(_) => None,
         }
     }
 }
