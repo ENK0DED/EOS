@@ -167,6 +167,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-measurement"
+version = "0.0.0"
+dependencies = [
+ "eos-numeric",
+ "eos-parity",
+ "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-thermal",
+ "eos-time",
+ "num-bigint",
+]
+
+[[package]]
 name = "eos-models"
 version = "0.0.0"
 dependencies = [

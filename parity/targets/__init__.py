@@ -264,6 +264,12 @@ TARGETS = {
             "pandas DatetimeIndex and TimedeltaIndex as EOS uses them",
         ),
         Target(
+            "measurement_energy",
+            "measurement/energy",
+            "parity.targets.measurementenergy",
+            "akkudoktoreos.measurement.energy: energy intervals and meter readings",
+        ),
+        Target(
             "pydantic_features",
             "pydantic/features",
             "parity.targets.pydanticfeatures",

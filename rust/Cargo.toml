@@ -39,6 +39,7 @@ eos-coremodel = { path = "crates/eos-coremodel" }
 eos-pydantic-schema = { path = "crates/eos-pydantic-schema" }
 eos-pydantic-time = { path = "crates/eos-pydantic-time" }
 eos-thermal = { path = "crates/eos-thermal" }
+eos-measurement = { path = "crates/eos-measurement" }
 
 base64 = "0.22"
 cc = "1"

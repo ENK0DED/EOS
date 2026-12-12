@@ -7331,3 +7331,105 @@ Diagnostics (`thermaldiagnostics/...`):
   them first.
 - `ThermalObservation` and `ThermalState` are still declared in the tests of
   `eos-pydantic-time` as well (that crate is in review; its tests are left as they are).
+
+## The measurement package (`eos-measurement`)
+
+`rust/crates/eos-measurement` ports `measurement/energy.py` in full (module `energy`:
+`EnergyInterval`, `valid_reading`, `hourly_energy_to_meter_readings`, `energy_intervals`
+and the private helpers `_timestamp` and `_date`). `measurement/quality.py`
+(`SampleQuality`) is still `eos_thermal::quality`; it moves into this crate once
+`eos-thermal` is merged, and this crate depends on `eos-thermal` until then.
+
+Golden cases: `parity/targets/measurementenergy.py`, folder `measurement/energy`
+(`valid_reading`, `valid_reading_each`, `hourly_energy_to_meter_readings`,
+`energy_intervals`). Date-times cross in the form of `parity/pydantictimecodec.py`;
+long histories are tables of POSIX microseconds in `datetime.timezone.utc`, and the
+intervals come back as columns (microseconds of every date-time, `None` as a mark, the
+`[class, zone]` forms of all date-times). Every case replays bit for bit.
+
+The argument types follow the callers (`measurement/measurement.py`,
+`prediction/pvakkuadapt.py`, `server/eos.py`):
+
+- A raw reading is a `Value` (`record.configured_data[key]` holds any stored object);
+  the quality is the entries of `dict[float, SampleQuality]` keyed by POSIX seconds,
+  looked up as a dict does (`-0.0` is `0.0`, a NaN key is never found, the last of equal
+  keys wins); the channel is the fields of a `MeasurementChannelSettings`, read as they
+  are, also in combinations its validator refuses (the cases build channels with
+  `model_construct`); the ints `interval_seconds`, `max_gap_seconds` and the channel's
+  `interval_seconds` are Python ints of any size (`eos_pydantic::value::Int`).
+- An hourly energy is an `f64`: the REST caller converts with `float()` first.
+- A typed caller cannot pass: a bool or a float as `interval_seconds` (Python's
+  `type(interval_seconds) is not int` refuses them; no caller passes one), a channel
+  that is no `MeasurementChannelSettings`, an int energy beyond the floats to
+  `hourly_energy_to_meter_readings`, and a quality dict with int keys (callers key by
+  `timestamp()` and `time_ms / 1000`, both floats).
+
+### Rules, each with the case that proves it
+
+In parentheses: a deliberate change of the port and the first calls that then failed.
+
+- `valid_reading` takes a finite float, an int (also an `IntEnum` member) as its nearest
+  float, and nothing else: a bool, `None`, text and containers are `None`. An int beyond
+  the floats raises `OverflowError("int too large to convert to float")` before the
+  quality is looked at: `math.isfinite` converts it. `2**1024 - 2**970` rounds up and
+  raises, one less is the largest float (`valid_reading` `10**400, invalid`, `2**1024 -
+  2**970, no quality`; counting bools fails `False, no quality`; giving the quality first
+  fails `-2**1023 * 3, invalid`).
+- `hourly_energy_to_meter_readings` keys the hours by `timestamp()` (local time for a
+  naive value, the recorder's process is UTC), so an hour given twice, also in another
+  zone, keeps the place of its first occurrence and the last date and energy (`hour given
+  twice, last value and date`; keeping the first value fails it). `time + 1 hour` is
+  pendulum's elapsed hour for a pendulum or pydantic `DateTime` and the standard
+  library's wall clock (fold 0) for a `datetime.datetime`: on the day the clock falls back
+  in Berlin, 02:30 CEST plus one hour is 02:30 CET for a pendulum value and 03:30 CET of
+  the wall clock, two elapsed hours later, for a stdlib one (`stdlib Berlin, fall back (wall clock)`;
+  elapsed time for stdlib values fails it and `spring forward`). 9999-12-31 23:00 raises
+  `OverflowError("date value out of range")` (`end of year 9999`).
+- `energy_intervals` checks in this order: the quantity, `start` and `end` aware
+  (`_timestamp`), `end > start` and the interval, every sample aware (the generator is
+  consumed by `sorted`), duplicate instants (also in two zones), the interval duration,
+  overlapping source intervals (`naive start and end of the past`, `end before start,
+  naive sample`, `interval 10**400, no samples`, `interval energy without duration, no
+  samples`).
+- `float + int`, `float - int` and `float / int` convert the int each time they meet it:
+  `interval_seconds=10**400` raises `OverflowError` at the first slot, `2**70` gives one
+  interval (`interval 2**70`), an interval duration of 0 (only `model_construct` holds
+  one) raises `ZeroDivisionError("float division by zero")` for a valid reading and not
+  for a null one (`interval duration 0`, `interval duration 0, nulls`).
+- `b - a > max_gap_seconds` compares a float and an int exactly: a pair exactly
+  `max_gap_seconds` apart is no gap, one microsecond more is (`gap at the bound`, `gap one
+  microsecond over`; comparing with `floor` instead of `ceil` failed `gap one microsecond
+  over` while porting, `>=` fails `power hold` and seven more).
+- The arithmetic of the slots is the source's: `pa + (pb - pa) * (lo - a) / (b - a)`
+  (`pa + (pb - pa) * ((lo - a) / (b - a))` fails `power linear, 7 s` and four more),
+  `(p_lo + p_hi) / 2 * (hi - lo) / 3600` (`/ 2 * ((hi - lo) / 3600)` fails `interval
+  2**70` and seven more), `abs(coverage - (stop - slot)) < 1e-6`: one microsecond short is
+  complete, two are partial (`coverage 1 us short`, `coverage 2 us short`; a bound of
+  `1e-5` fails `coverage 2 us short`).
+- Coverage ranges are merged when the end of the last one and the start of the next are
+  the same **date** (`_date` rounds to microseconds, halves to even), not the same float:
+  near the epoch `time - d + d` and the next `time - d` differ below a microsecond and
+  merge (`sub-microsecond gap at 394889710 us, 300 s`; comparing the float fails it).
+- Near the epoch the same rounding makes a regular grid `d` apart overlap:
+  `(time - d) + d > next_time - d` by an ulp, so `interval_energy` with the end reference
+  refuses samples exactly 300 s apart around 1970-01-01 00:05 with "Overlapping source
+  energy intervals." (`interval grid near the epoch, end reference`, also `start
+  reference`). A microsecond of overlap is refused anywhere (`source intervals one
+  microsecond overlapping`; a tolerance of one second fails it).
+- The quality flags follow the endpoints the rule uses: the start of a segment, its end
+  for `interval_energy` with the end reference, and both for a meter and linear power
+  (`qualities, meter`, `qualities, interval`; dropping the end fails `qualities, meter`
+  and four more, taking the start for the end reference fails `qualities, interval`). A
+  meter resets where a value falls, at a `reset` mark and where the generation changes
+  (`qualities, meter`, `meter history, fall back`; ignoring the generation fails both).
+- `allocated_energy` marks a meter or interval segment that a slot cuts (`meter kWh, 7 s`
+  and seven more fail without it); `kW` and `kWh` scale by 1000 (`power kW`).
+- Powers beyond the floats give infinities and NaN totals as in Python (`powers beyond
+  the floats`); readings of every kind count as `valid_reading` says (`readings of every
+  kind, power`, `reading 10**400`).
+
+### Left out
+
+- `MeasurementChannelSettings` itself (its validator and the configuration around it):
+  the settings crates are not on this base. The conversion never validates the channel.
+- Logging: `energy.py` logs nothing.

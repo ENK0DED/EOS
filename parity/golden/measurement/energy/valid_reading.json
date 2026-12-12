@@ -1,0 +1,1171 @@
+{
+ "format": "eos-golden/3",
+ "case": "measurement/energy/valid_reading",
+ "function": "parity.targets.measurementenergy:valid_reading",
+ "description": "Raw readings of every kind (None, bools, ints near and beyond the floats, an int enum, floats with their specials, text, a list) with no quality and each status.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "None, no quality",
+   "args": {
+    "value": null,
+    "quality": null
+   },
+   "result": null
+  },
+  {
+   "label": "None, measured",
+   "args": {
+    "value": null,
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "None, estimated",
+   "args": {
+    "value": null,
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "None, invalid",
+   "args": {
+    "value": null,
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "None, unavailable",
+   "args": {
+    "value": null,
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "True, no quality",
+   "args": {
+    "value": true,
+    "quality": null
+   },
+   "result": null
+  },
+  {
+   "label": "True, measured",
+   "args": {
+    "value": true,
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "True, estimated",
+   "args": {
+    "value": true,
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "True, invalid",
+   "args": {
+    "value": true,
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "True, unavailable",
+   "args": {
+    "value": true,
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "False, no quality",
+   "args": {
+    "value": false,
+    "quality": null
+   },
+   "result": null
+  },
+  {
+   "label": "False, measured",
+   "args": {
+    "value": false,
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "False, estimated",
+   "args": {
+    "value": false,
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "False, invalid",
+   "args": {
+    "value": false,
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "False, unavailable",
+   "args": {
+    "value": false,
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "0, no quality",
+   "args": {
+    "value": 0,
+    "quality": null
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "0, measured",
+   "args": {
+    "value": 0,
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "0, estimated",
+   "args": {
+    "value": 0,
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "0, invalid",
+   "args": {
+    "value": 0,
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "0, unavailable",
+   "args": {
+    "value": 0,
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "-5, no quality",
+   "args": {
+    "value": -5,
+    "quality": null
+   },
+   "result": {"$f64": "c014000000000000", "repr": "-5.0"}
+  },
+  {
+   "label": "-5, measured",
+   "args": {
+    "value": -5,
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": {"$f64": "c014000000000000", "repr": "-5.0"}
+  },
+  {
+   "label": "-5, estimated",
+   "args": {
+    "value": -5,
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": {"$f64": "c014000000000000", "repr": "-5.0"}
+  },
+  {
+   "label": "-5, invalid",
+   "args": {
+    "value": -5,
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "-5, unavailable",
+   "args": {
+    "value": -5,
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "2**53 + 1, no quality",
+   "args": {
+    "value": 9007199254740993,
+    "quality": null
+   },
+   "result": {"$f64": "4340000000000000", "repr": "9007199254740992.0"}
+  },
+  {
+   "label": "2**53 + 1, measured",
+   "args": {
+    "value": 9007199254740993,
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": {"$f64": "4340000000000000", "repr": "9007199254740992.0"}
+  },
+  {
+   "label": "2**53 + 1, estimated",
+   "args": {
+    "value": 9007199254740993,
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": {"$f64": "4340000000000000", "repr": "9007199254740992.0"}
+  },
+  {
+   "label": "2**53 + 1, invalid",
+   "args": {
+    "value": 9007199254740993,
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "2**53 + 1, unavailable",
+   "args": {
+    "value": 9007199254740993,
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "2**63 - 1, no quality",
+   "args": {
+    "value": 9223372036854775807,
+    "quality": null
+   },
+   "result": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
+  },
+  {
+   "label": "2**63 - 1, measured",
+   "args": {
+    "value": 9223372036854775807,
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
+  },
+  {
+   "label": "2**63 - 1, estimated",
+   "args": {
+    "value": 9223372036854775807,
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
+  },
+  {
+   "label": "2**63 - 1, invalid",
+   "args": {
+    "value": 9223372036854775807,
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "2**63 - 1, unavailable",
+   "args": {
+    "value": 9223372036854775807,
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "-2**63, no quality",
+   "args": {
+    "value": -9223372036854775808,
+    "quality": null
+   },
+   "result": {"$f64": "c3e0000000000000", "repr": "-9.223372036854776e+18"}
+  },
+  {
+   "label": "-2**63, measured",
+   "args": {
+    "value": -9223372036854775808,
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": {"$f64": "c3e0000000000000", "repr": "-9.223372036854776e+18"}
+  },
+  {
+   "label": "-2**63, estimated",
+   "args": {
+    "value": -9223372036854775808,
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": {"$f64": "c3e0000000000000", "repr": "-9.223372036854776e+18"}
+  },
+  {
+   "label": "-2**63, invalid",
+   "args": {
+    "value": -9223372036854775808,
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "-2**63, unavailable",
+   "args": {
+    "value": -9223372036854775808,
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "2**70, no quality",
+   "args": {
+    "value": ["int", "1180591620717411303424"],
+    "quality": null
+   },
+   "result": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+  },
+  {
+   "label": "2**70, measured",
+   "args": {
+    "value": ["int", "1180591620717411303424"],
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+  },
+  {
+   "label": "2**70, estimated",
+   "args": {
+    "value": ["int", "1180591620717411303424"],
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+  },
+  {
+   "label": "2**70, invalid",
+   "args": {
+    "value": ["int", "1180591620717411303424"],
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "2**70, unavailable",
+   "args": {
+    "value": ["int", "1180591620717411303424"],
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "-2**1023 * 3, no quality",
+   "args": {
+    "value": ["int", "-269653970229347386159395778618353710042696546841345985910145121736599013708251444699062715983611304031680170819807090036488184653221624933739271145959211186566651840137298227914453329401869141179179624428127508653257226023513694322210869665811240855745025766026879447359920868907719574457253034494436336205824"],
+    "quality": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "-2**1023 * 3, measured",
+   "args": {
+    "value": ["int", "-269653970229347386159395778618353710042696546841345985910145121736599013708251444699062715983611304031680170819807090036488184653221624933739271145959211186566651840137298227914453329401869141179179624428127508653257226023513694322210869665811240855745025766026879447359920868907719574457253034494436336205824"],
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "-2**1023 * 3, estimated",
+   "args": {
+    "value": ["int", "-269653970229347386159395778618353710042696546841345985910145121736599013708251444699062715983611304031680170819807090036488184653221624933739271145959211186566651840137298227914453329401869141179179624428127508653257226023513694322210869665811240855745025766026879447359920868907719574457253034494436336205824"],
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "-2**1023 * 3, invalid",
+   "args": {
+    "value": ["int", "-269653970229347386159395778618353710042696546841345985910145121736599013708251444699062715983611304031680170819807090036488184653221624933739271145959211186566651840137298227914453329401869141179179624428127508653257226023513694322210869665811240855745025766026879447359920868907719574457253034494436336205824"],
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "-2**1023 * 3, unavailable",
+   "args": {
+    "value": ["int", "-269653970229347386159395778618353710042696546841345985910145121736599013708251444699062715983611304031680170819807090036488184653221624933739271145959211186566651840137298227914453329401869141179179624428127508653257226023513694322210869665811240855745025766026879447359920868907719574457253034494436336205824"],
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "2**1024 - 2**970, no quality",
+   "args": {
+    "value": ["int", "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497792"],
+    "quality": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "2**1024 - 2**970, measured",
+   "args": {
+    "value": ["int", "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497792"],
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "2**1024 - 2**970, estimated",
+   "args": {
+    "value": ["int", "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497792"],
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "2**1024 - 2**970, invalid",
+   "args": {
+    "value": ["int", "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497792"],
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "2**1024 - 2**970, unavailable",
+   "args": {
+    "value": ["int", "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497792"],
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "2**1024 - 2**970 - 1, no quality",
+   "args": {
+    "value": ["int", "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497791"],
+    "quality": null
+   },
+   "result": {"$f64": "7fefffffffffffff", "repr": "1.7976931348623157e+308"}
+  },
+  {
+   "label": "2**1024 - 2**970 - 1, measured",
+   "args": {
+    "value": ["int", "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497791"],
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": {"$f64": "7fefffffffffffff", "repr": "1.7976931348623157e+308"}
+  },
+  {
+   "label": "2**1024 - 2**970 - 1, estimated",
+   "args": {
+    "value": ["int", "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497791"],
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": {"$f64": "7fefffffffffffff", "repr": "1.7976931348623157e+308"}
+  },
+  {
+   "label": "2**1024 - 2**970 - 1, invalid",
+   "args": {
+    "value": ["int", "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497791"],
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "2**1024 - 2**970 - 1, unavailable",
+   "args": {
+    "value": ["int", "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497791"],
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "10**400, no quality",
+   "args": {
+    "value": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "quality": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "10**400, measured",
+   "args": {
+    "value": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "10**400, estimated",
+   "args": {
+    "value": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "10**400, invalid",
+   "args": {
+    "value": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "10**400, unavailable",
+   "args": {
+    "value": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "1.5, no quality",
+   "args": {
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "quality": null
+   },
+   "result": {"$f64": "3ff8000000000000", "repr": "1.5"}
+  },
+  {
+   "label": "1.5, measured",
+   "args": {
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": {"$f64": "3ff8000000000000", "repr": "1.5"}
+  },
+  {
+   "label": "1.5, estimated",
+   "args": {
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": {"$f64": "3ff8000000000000", "repr": "1.5"}
+  },
+  {
+   "label": "1.5, invalid",
+   "args": {
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "1.5, unavailable",
+   "args": {
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "-0.0, no quality",
+   "args": {
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "quality": null
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "-0.0, measured",
+   "args": {
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "-0.0, estimated",
+   "args": {
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "-0.0, invalid",
+   "args": {
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "-0.0, unavailable",
+   "args": {
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "nan, no quality",
+   "args": {
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "quality": null
+   },
+   "result": null
+  },
+  {
+   "label": "nan, measured",
+   "args": {
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "nan, estimated",
+   "args": {
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "nan, invalid",
+   "args": {
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "nan, unavailable",
+   "args": {
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "inf, no quality",
+   "args": {
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "quality": null
+   },
+   "result": null
+  },
+  {
+   "label": "inf, measured",
+   "args": {
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "inf, estimated",
+   "args": {
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "inf, invalid",
+   "args": {
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "inf, unavailable",
+   "args": {
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "-inf, no quality",
+   "args": {
+    "value": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "quality": null
+   },
+   "result": null
+  },
+  {
+   "label": "-inf, measured",
+   "args": {
+    "value": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "-inf, estimated",
+   "args": {
+    "value": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "-inf, invalid",
+   "args": {
+    "value": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "-inf, unavailable",
+   "args": {
+    "value": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "5e-324, no quality",
+   "args": {
+    "value": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "quality": null
+   },
+   "result": {"$f64": "0000000000000001", "repr": "5e-324"}
+  },
+  {
+   "label": "5e-324, measured",
+   "args": {
+    "value": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": {"$f64": "0000000000000001", "repr": "5e-324"}
+  },
+  {
+   "label": "5e-324, estimated",
+   "args": {
+    "value": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": {"$f64": "0000000000000001", "repr": "5e-324"}
+  },
+  {
+   "label": "5e-324, invalid",
+   "args": {
+    "value": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "5e-324, unavailable",
+   "args": {
+    "value": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "text, no quality",
+   "args": {
+    "value": "1.0",
+    "quality": null
+   },
+   "result": null
+  },
+  {
+   "label": "text, measured",
+   "args": {
+    "value": "1.0",
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "text, estimated",
+   "args": {
+    "value": "1.0",
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "text, invalid",
+   "args": {
+    "value": "1.0",
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "text, unavailable",
+   "args": {
+    "value": "1.0",
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "list, no quality",
+   "args": {
+    "value": [
+     "list",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "quality": null
+   },
+   "result": null
+  },
+  {
+   "label": "list, measured",
+   "args": {
+    "value": [
+     "list",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "list, estimated",
+   "args": {
+    "value": [
+     "list",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "list, invalid",
+   "args": {
+    "value": [
+     "list",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "list, unavailable",
+   "args": {
+    "value": [
+     "list",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "enum, no quality",
+   "args": {
+    "value": ["enum", "Level", "HIGH"],
+    "quality": null
+   },
+   "result": {"$f64": "401c000000000000", "repr": "7.0"}
+  },
+  {
+   "label": "enum, measured",
+   "args": {
+    "value": ["enum", "Level", "HIGH"],
+    "quality": {
+     "status": "measured"
+    }
+   },
+   "result": {"$f64": "401c000000000000", "repr": "7.0"}
+  },
+  {
+   "label": "enum, estimated",
+   "args": {
+    "value": ["enum", "Level", "HIGH"],
+    "quality": {
+     "status": "estimated"
+    }
+   },
+   "result": {"$f64": "401c000000000000", "repr": "7.0"}
+  },
+  {
+   "label": "enum, invalid",
+   "args": {
+    "value": ["enum", "Level", "HIGH"],
+    "quality": {
+     "status": "invalid"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "enum, unavailable",
+   "args": {
+    "value": ["enum", "Level", "HIGH"],
+    "quality": {
+     "status": "unavailable"
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "1.5, measured reset",
+   "args": {
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "quality": {
+     "reset": true,
+     "generation": "g"
+    }
+   },
+   "result": {"$f64": "3ff8000000000000", "repr": "1.5"}
+  }
+ ]
+}

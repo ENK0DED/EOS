@@ -1,0 +1,6276 @@
+{
+ "format": "eos-golden/3",
+ "case": "measurement/energy/hourly_energy_to_meter_readings",
+ "function": "parity.targets.measurementenergy:hourly_energy_to_meter_readings",
+ "description": "Hours of every date-time class and zone, shuffled, given twice, across both changes of the clock in Berlin, naive in the UTC process, at the end of year 9999.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "empty",
+   "args": {
+    "hours": ["list"]
+   },
+   "result": [
+    "tuple",
+    ["list"],
+    ["list"]
+   ]
+  },
+  {
+   "label": "pydantic, fall back",
+   "args": {
+    "hours": [
+     "list",
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff09f2e48d8ee80", "repr": "1.038862499771227"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 1, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff54ba4cfe48252", "repr": "1.330967723923227"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 2, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400393ffe1e61e87", "repr": "2.447265400729353"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 3, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "40007ff2ea3db106", "repr": "2.062475042350459"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 4, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fecd744e7ab7b85", "repr": "0.9012779736329867"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 5, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff52076303f571a", "repr": "1.320425213304992"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 6, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffb0c6bc25e4244", "repr": "1.6905324547298202"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 7, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400414ec5bbaaad7", "repr": "2.5102164427129128"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 8, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe463e9bd19d489", "repr": "0.6371964162232341"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 9, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4005f2b47c1628d6", "repr": "2.743508309770827"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 10, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fee47613d720c2f", "repr": "0.9462133598430053"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 11, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4002ad9c1e4657b9", "repr": "2.3347704282013777"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 12, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff930076e9f73b6", "repr": "1.5742258378224796"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 13, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff0bf7d12cbb09e", "repr": "1.0467501386838545"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 14, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffac0256af45940", "repr": "1.6719106843862193"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 15, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff752535455aa76", "repr": "1.4575990003892492"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 16, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fdd4646d900c42a", "repr": "0.45741435233782346"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 17, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff57aaa5b769504", "repr": "1.3424476216108028"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 18, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400644aadf6be3df", "repr": "2.783529038887067"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 19, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fff97b45b914c5a", "repr": "1.974537236867738"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 20, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd707e636f92422", "repr": "0.3598571335647326"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 21, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4000d5c6634314b4", "repr": "2.1043823008390863"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 22, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4000c909c12cfe87", "repr": "2.0981631366592555"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 23, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff7c1d216c70772", "repr": "1.4848194970840862"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fb6946fb41f3db0", "repr": "0.08820245883474942"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 1, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffa9b7967b317ea", "repr": "1.662957577778338"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3feb1adfae2edc16", "repr": "0.8470304872524845"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 0, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffa0ccdd7a93d2f", "repr": "1.628125994135029"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff241162936b93a", "repr": "1.1408902749931955"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 4, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff352d267c527e6", "repr": "1.2077201894303413"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 5, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400680137a049311", "repr": "2.812537148727991"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 6, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4006a85514fc63bd", "repr": "2.832193530990905"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 7, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe08e8421416b27", "repr": "0.5173969888231554"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 8, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe7b322ff6ed694", "repr": "0.740617274181846"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 9, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4007a0a5c4b3c737", "repr": "2.953441178070445"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 10, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffaaff8a3cf4a24", "repr": "1.6679617308442483"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 11, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4000825137bc8ead", "repr": "2.063631473008931"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 12, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffc3be8b59bc9e0", "repr": "1.7646262258609724"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 13, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd7780350e4ed8c", "repr": "0.3667000093443782"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 14, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffa888850159cb7", "repr": "1.6583331230447536"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 15, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fc0930d8f4b8210", "repr": "0.1294877004320516"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 16, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3f694dd1f98fb900", "repr": "0.0030888653823161194"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 17, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fae4d5db2958770", "repr": "0.05918400578481353"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 18, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff829492af95349", "repr": "1.5100795439404513"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 19, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd120f16fa8522a", "repr": "0.2676356878667173"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 20, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fbaf7ea6230fac0", "repr": "0.10534539124726461"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 21, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd28f6838bd2916", "repr": "0.2900028757182026"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 22, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff928e06ed906b0", "repr": "1.5724796609869536"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 23, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffe5c362629e9d6", "repr": "1.8975125780840378"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 28, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe4b01d3c7653c3", "repr": "0.6464983158972405"}
+     ]
+    ]
+   },
+   "result": [
+    "tuple",
+    [
+     "list",
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 2, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 3, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 4, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 5, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 6, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 7, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 8, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 9, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 10, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 11, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 12, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 13, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 14, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 15, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 16, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 17, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 18, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 19, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 20, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 21, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 22, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 23, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 0, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 3, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 4, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 5, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 6, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 7, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 8, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 9, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 10, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 11, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 12, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 13, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 14, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 15, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 16, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 17, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 18, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 19, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 20, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 21, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 22, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 23, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 28, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 28, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ],
+    [
+     "list",
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff09f2e48d8ee80", "repr": "1.038862499771227"},
+     {"$f64": "4002f5698c5eb869", "repr": "2.369830223694454"},
+     {"$f64": "401344b4b7226b78", "repr": "4.817095624423807"},
+     {"$f64": "401b84ae2c4143fb", "repr": "6.879570666774266"},
+     {"$f64": "401f1f96c936b36c", "repr": "7.780848640407253"},
+     {"$f64": "402233da2aa34499", "repr": "9.101273853712245"},
+     {"$f64": "40259567a2ef0ce2", "repr": "10.791806308442066"},
+     {"$f64": "402a9aa2b9ddb798", "repr": "13.30202275115498"},
+     {"$f64": "402be0e155af54e1", "repr": "13.939219167378214"},
+     {"$f64": "4030aec73a5a6f8b", "repr": "16.68272747714904"},
+     {"$f64": "4031a1024445ffec", "repr": "17.628940836992044"},
+     {"$f64": "4033f6b5c80ecae3", "repr": "19.96371126519342"},
+     {"$f64": "403589b63ef8c21e", "repr": "21.5379371030159"},
+     {"$f64": "403695ae10257d28", "repr": "22.584687241699754"},
+     {"$f64": "403841b066d4c2bc", "repr": "24.256597926085973"},
+     {"$f64": "4039b6d59c1a1d63", "repr": "25.71419692647522"},
+     {"$f64": "403a2beeb77e2074", "repr": "26.171611278813046"},
+     {"$f64": "403b83995d3589c4", "repr": "27.514058900423848"},
+     {"$f64": "403e4c2eb9230640", "repr": "30.297587939310915"},
+     {"$f64": "404022d4ff6e0d83", "repr": "32.272125176178655"},
+     {"$f64": "404050e4cbdbffcb", "repr": "32.631982309743385"},
+     {"$f64": "40415e4132103116", "repr": "34.73636461058247"},
+     {"$f64": "40426ad1ce2300fe", "repr": "36.83452774724172"},
+     {"$f64": "404328e05ed9393a", "repr": "38.31934724432581"},
+     {"$f64": "4043342a96b348d9", "repr": "38.40754970316056"},
+     {"$f64": "4044090661f0e198", "repr": "40.0705072809389"},
+     {"$f64": "40447571e0a99d08", "repr": "40.91753776819138"},
+     {"$f64": "404545d84f66e6f1", "repr": "42.545663762326406"},
+     {"$f64": "4045d7e100b09cbb", "repr": "43.6865540373196"},
+     {"$f64": "4046727793eec5fa", "repr": "44.89427422674994"},
+     {"$f64": "4047da78cb8f0f2b", "repr": "47.70681137547793"},
+     {"$f64": "404944fe1cded567", "repr": "50.53900490646884"},
+     {"$f64": "404987382d63db14", "repr": "51.056401895292"},
+     {"$f64": "4049e604b961966e", "repr": "51.79701916947384"},
+     {"$f64": "404b600f15acd2e1", "repr": "54.75046034754428"},
+     {"$f64": "404c358edacb4d32", "repr": "56.41842207838853"},
+     {"$f64": "404d3db3ee47161d", "repr": "58.48205355139746"},
+     {"$f64": "404e1f9333f3f46c", "repr": "60.246679777258436"},
+     {"$f64": "404e4e833a95be47", "repr": "60.61337978660281"},
+     {"$f64": "404f22c77d166b2d", "repr": "62.27171290964757"},
+     {"$f64": "404f335a8aa5b6af", "repr": "62.40120061007962"},
+     {"$f64": "404f33bfc1ed9cee", "repr": "62.40428947546194"},
+     {"$f64": "404f3b53195a4250", "repr": "62.46347348124675"},
+     {"$f64": "404ffc9d62b20cea", "repr": "63.9735530251872"},
+     {"$f64": "40500f6fa2c8aec7", "repr": "64.24118871305392"},
+     {"$f64": "4050162d9d613b06", "repr": "64.34653410430118"},
+     {"$f64": "405028bd0599f82f", "repr": "64.63653698001939"},
+     {"$f64": "40508d6087555c4a", "repr": "66.20901664100634"},
+     {"$f64": "405106d15fee03f1", "repr": "68.10652921909038"},
+     {"$f64": "405130319a66f099", "repr": "68.75302753498762"}
+    ]
+   ]
+  },
+  {
+   "label": "pydantic, spring forward",
+   "args": {
+    "hours": [
+     "list",
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4005f6437a485678", "repr": "2.7452458909345374"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 1, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe176cbd3e9bc7a", "repr": "0.5457514895368967"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 2, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff4ca4429165e63", "repr": "1.2993814091659253"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 3, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffeb765f932e7b4", "repr": "1.919774983819008"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 4, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffdf4f74a9edda1", "repr": "1.8723061480394352"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 5, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe3ae2031275879", "repr": "0.6150055847199517"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 6, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe2e5a027079ba6", "repr": "0.5905304682063288"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 7, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe8a08407180d99", "repr": "0.7695942057184083"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 8, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffb318d89475c18", "repr": "1.699597870106805"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 9, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4004206b81eebe20", "repr": "2.5158300543769343"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 10, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe0a2721748c73b", "repr": "0.519829793431405"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 11, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff76b0c7eb9fa08", "repr": "1.4636349630596914"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 12, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe52e6b408fd590", "repr": "0.661916376206749"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 13, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4002b76be11462f8", "repr": "2.3395612320276733"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 14, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff2fa073f4794ea", "repr": "1.1860420677051544"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 15, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fdda78b0349c294", "repr": "0.4633510143385504"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 16, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4000245afdba6370", "repr": "2.0177516767984613"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 17, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff9e7bc2d8e0695", "repr": "1.619075944851294"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 18, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fffe10c78806056", "repr": "1.992443533619754"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 19, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe4ef56f432ba45", "repr": "0.6542162675376139"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 20, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe96d27185d67ea", "repr": "0.794574306094771"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 21, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3feee07f4cee3097", "repr": "0.9649044516131821"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 22, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400440cbaa5459ca", "repr": "2.531638460826092"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 30, 23, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3febdbe79796b13b", "repr": "0.8705938301768933"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4000887c7c268325", "repr": "2.0666436862233177"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 1, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffe2c18109cfc4b", "repr": "1.8857651375726785"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 3, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "40001a9d6148336f", "repr": "2.0129954910429926"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 4, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff53f3ec022d614", "repr": "1.3279407029452885"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 5, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "40021ffaef5c6f27", "repr": "2.2656153392871548"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 6, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff71c3d17fae30a", "repr": "1.4443942009658621"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 7, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe8e3984c5bd272", "repr": "0.7777825824146716"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 8, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff7f41b4ddcf69a", "repr": "1.497096351769335"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 9, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4000796ab2a45366", "repr": "2.059285541190934"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 10, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd6e240f4e77d30", "repr": "0.35755943218642283"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 11, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4001868a212c69b6", "repr": "2.1906931487730743"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 12, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff874b721636b4c", "repr": "1.528494959281221"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 13, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4005b2b2f4377b7c", "repr": "2.7122553901130555"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 14, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff927b1c4b40b64", "repr": "1.5721910175058946"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 15, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400529b2e9607b47", "repr": "2.6453607780999024"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 16, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe11d6c0ae3d193", "repr": "0.5348415577596363"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 17, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd9bc55c17c77b2", "repr": "0.4021200551522909"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 18, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff7ad80947a7cc2", "repr": "1.4798589515628895"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 19, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3f863b7b99fd0140", "repr": "0.010855641972398744"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 20, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff7cb2cae4eacc5", "repr": "1.487103157890304"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 21, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd43edcb8eb4e74", "repr": "0.316336803994296"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 22, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4003fc1c2cb53c8a", "repr": "2.498100613861941"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 3, 31, 23, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "40024749dd3e3de4", "repr": "2.284808853589981"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 4, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff5b87238b1636f", "repr": "1.3575308050696682"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 4, 1, 1, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd8a8cf8905ac64", "repr": "0.38530338650770646"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 4, 1, 2, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "40037da1bf49efc9", "repr": "2.436343664592617"}
+     ]
+    ]
+   },
+   "result": [
+    "tuple",
+    [
+     "list",
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 2, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 3, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 4, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 5, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 6, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 7, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 8, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 9, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 10, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 11, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 12, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 13, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 14, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 15, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 16, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 17, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 18, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 19, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 20, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 21, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 22, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 30, 23, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 3, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 4, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 5, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 6, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 7, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 8, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 9, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 10, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 11, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 12, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 13, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 14, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 15, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 16, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 17, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 18, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 19, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 20, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 21, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 22, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 3, 31, 23, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 4, 1, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 4, 1, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 4, 1, 2, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 4, 1, 3, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ],
+    [
+     "list",
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "4005f6437a485678", "repr": "2.7452458909345374"},
+     {"$f64": "400a53f66f42c596", "repr": "3.290997380471434"},
+     {"$f64": "40125c8c41e6fa64", "repr": "4.590378789637359"},
+     {"$f64": "401a0a65c033b451", "repr": "6.510153773456367"},
+     {"$f64": "4020c3d1c96db5dd", "repr": "8.382459921495803"},
+     {"$f64": "4021feb3cc802b65", "repr": "8.997465506215756"},
+     {"$f64": "40232d0dcef0a51f", "repr": "9.587995974422084"},
+     {"$f64": "4024b7160f6225f9", "repr": "10.357590180140493"},
+     {"$f64": "40281d47c08b117c", "repr": "12.057188050247298"},
+     {"$f64": "402d2562a106c104", "repr": "14.573018104624232"},
+     {"$f64": "402e2f89c27b4d78", "repr": "15.092847898055638"},
+     {"$f64": "40308e75a929465c", "repr": "16.556482861115327"},
+     {"$f64": "403137e9032dc508", "repr": "17.218399237322075"},
+     {"$f64": "40338ed67f505167", "repr": "19.557960469349748"},
+     {"$f64": "4034be76f344cab6", "repr": "20.744002537054904"},
+     {"$f64": "403535151f51f1c0", "repr": "21.207353551393453"},
+     {"$f64": "403739a07f093e2e", "repr": "23.225105228191914"},
+     {"$f64": "4038d81c41e21e97", "repr": "24.844181173043207"},
+     {"$f64": "403ad62d096a249c", "repr": "26.83662470666296"},
+     {"$f64": "403b7da7c10bba6e", "repr": "27.490840974200573"},
+     {"$f64": "403c4910f9cea5ad", "repr": "28.285415280295343"},
+     {"$f64": "403d4014f4361732", "repr": "29.250319731908526"},
+     {"$f64": "403fc82e6980a26b", "repr": "31.781958192734617"},
+     {"$f64": "40405386d31eabfa", "repr": "32.65255202291151"},
+     {"$f64": "40415c0e9ae1142c", "repr": "34.71919570913482"},
+     {"$f64": "40424d6f5b65fc0e", "repr": "36.6049608467075"},
+     {"$f64": "40434f19317a7f45", "repr": "38.61795633775049"},
+     {"$f64": "4043f913277b95f6", "repr": "39.94589704069578"},
+     {"$f64": "40451b12d6715ce8", "repr": "42.211512379982935"},
+     {"$f64": "4045d3f4bf313400", "repr": "43.655906580948795"},
+     {"$f64": "404637832062a34a", "repr": "44.43368916336347"},
+     {"$f64": "4046f723fad18aff", "repr": "45.930785515132804"},
+     {"$f64": "4047febaa5fbd035", "repr": "47.990071056323735"},
+     {"$f64": "40482c7f27e59f2f", "repr": "48.347630488510156"},
+     {"$f64": "404944e7c9f865ca", "repr": "50.53832363728323"},
+     {"$f64": "404a088d83038124", "repr": "52.066818596564445"},
+     {"$f64": "404b63b8b246f8dc", "repr": "54.7790739866775"},
+     {"$f64": "404c2cf6406c9937", "repr": "56.3512650041834"},
+     {"$f64": "404d7f916f02a0eb", "repr": "58.996625782283296"},
+     {"$f64": "404dc4071f2e3031", "repr": "59.53146734004293"},
+     {"$f64": "404df77fcab12920", "repr": "59.93358739519522"},
+     {"$f64": "404eb4ebcf54fd06", "repr": "61.41344634675811"},
+     {"$f64": "404eb64f870e9cd6", "repr": "61.424301988730505"},
+     {"$f64": "404f74a8ec81123c", "repr": "62.91140514662081"},
+     {"$f64": "404f9d26a5f2e8d9", "repr": "63.227741950615105"},
+     {"$f64": "40506e74345f1e51", "repr": "65.72584256447705"},
+     {"$f64": "405100ae83491040", "repr": "68.01065141806703"},
+     {"$f64": "405157904c2bd5ce", "repr": "69.3681822231367"},
+     {"$f64": "405170391bb4db7a", "repr": "69.7534856096444"},
+     {"$f64": "40520c2629af2af8", "repr": "72.18982927423701"}
+    ]
+   ]
+  },
+  {
+   "label": "pydantic, shuffled",
+   "args": {
+    "hours": [
+     "list",
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 18, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff829492af95349", "repr": "1.5100795439404513"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 10, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fee47613d720c2f", "repr": "0.9462133598430053"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 9, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4005f2b47c1628d6", "repr": "2.743508309770827"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 1, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffa9b7967b317ea", "repr": "1.662957577778338"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 6, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4006a85514fc63bd", "repr": "2.832193530990905"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 12, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff930076e9f73b6", "repr": "1.5742258378224796"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 6, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffb0c6bc25e4244", "repr": "1.6905324547298202"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 15, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fc0930d8f4b8210", "repr": "0.1294877004320516"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 17, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fae4d5db2958770", "repr": "0.05918400578481353"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 3, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "40007ff2ea3db106", "repr": "2.062475042350459"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 20, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fbaf7ea6230fac0", "repr": "0.10534539124726461"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff241162936b93a", "repr": "1.1408902749931955"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 13, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd7780350e4ed8c", "repr": "0.3667000093443782"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 7, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400414ec5bbaaad7", "repr": "2.5102164427129128"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 15, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff752535455aa76", "repr": "1.4575990003892492"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 5, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff52076303f571a", "repr": "1.320425213304992"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 28, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe4b01d3c7653c3", "repr": "0.6464983158972405"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 8, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe463e9bd19d489", "repr": "0.6371964162232341"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 12, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffc3be8b59bc9e0", "repr": "1.7646262258609724"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 14, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffa888850159cb7", "repr": "1.6583331230447536"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3feb1adfae2edc16", "repr": "0.8470304872524845"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 19, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fff97b45b914c5a", "repr": "1.974537236867738"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 2, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400393ffe1e61e87", "repr": "2.447265400729353"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 21, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4000d5c6634314b4", "repr": "2.1043823008390863"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 10, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffaaff8a3cf4a24", "repr": "1.6679617308442483"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 11, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4000825137bc8ead", "repr": "2.063631473008931"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 13, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff0bf7d12cbb09e", "repr": "1.0467501386838545"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 7, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe08e8421416b27", "repr": "0.5173969888231554"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 1, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff54ba4cfe48252", "repr": "1.330967723923227"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 17, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff57aaa5b769504", "repr": "1.3424476216108028"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fb6946fb41f3db0", "repr": "0.08820245883474942"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 0, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffa0ccdd7a93d2f", "repr": "1.628125994135029"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 22, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4000c909c12cfe87", "repr": "2.0981631366592555"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 14, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffac0256af45940", "repr": "1.6719106843862193"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 11, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4002ad9c1e4657b9", "repr": "2.3347704282013777"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 23, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff7c1d216c70772", "repr": "1.4848194970840862"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 8, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe7b322ff6ed694", "repr": "0.740617274181846"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 4, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fecd744e7ab7b85", "repr": "0.9012779736329867"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 5, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400680137a049311", "repr": "2.812537148727991"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 9, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4007a0a5c4b3c737", "repr": "2.953441178070445"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 4, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff352d267c527e6", "repr": "1.2077201894303413"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 16, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3f694dd1f98fb900", "repr": "0.0030888653823161194"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 23, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffe5c362629e9d6", "repr": "1.8975125780840378"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 21, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd28f6838bd2916", "repr": "0.2900028757182026"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 16, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fdd4646d900c42a", "repr": "0.45741435233782346"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 19, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd120f16fa8522a", "repr": "0.2676356878667173"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff09f2e48d8ee80", "repr": "1.038862499771227"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 20, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd707e636f92422", "repr": "0.3598571335647326"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 22, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff928e06ed906b0", "repr": "1.5724796609869536"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 18, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400644aadf6be3df", "repr": "2.783529038887067"}
+     ]
+    ]
+   },
+   "result": [
+    "tuple",
+    [
+     "list",
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 2, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 3, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 4, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 5, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 6, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 7, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 8, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 9, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 10, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 11, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 12, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 13, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 14, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 15, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 16, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 17, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 18, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 19, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 20, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 21, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 22, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 23, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 0, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 3, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 4, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 5, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 6, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 7, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 8, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 9, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 10, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 11, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 12, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 13, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 14, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 15, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 16, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 17, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 18, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 19, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 20, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 21, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 22, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 23, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 28, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 28, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ],
+    [
+     "list",
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff09f2e48d8ee80", "repr": "1.038862499771227"},
+     {"$f64": "4002f5698c5eb869", "repr": "2.369830223694454"},
+     {"$f64": "401344b4b7226b78", "repr": "4.817095624423807"},
+     {"$f64": "401b84ae2c4143fb", "repr": "6.879570666774266"},
+     {"$f64": "401f1f96c936b36c", "repr": "7.780848640407253"},
+     {"$f64": "402233da2aa34499", "repr": "9.101273853712245"},
+     {"$f64": "40259567a2ef0ce2", "repr": "10.791806308442066"},
+     {"$f64": "402a9aa2b9ddb798", "repr": "13.30202275115498"},
+     {"$f64": "402be0e155af54e1", "repr": "13.939219167378214"},
+     {"$f64": "4030aec73a5a6f8b", "repr": "16.68272747714904"},
+     {"$f64": "4031a1024445ffec", "repr": "17.628940836992044"},
+     {"$f64": "4033f6b5c80ecae3", "repr": "19.96371126519342"},
+     {"$f64": "403589b63ef8c21e", "repr": "21.5379371030159"},
+     {"$f64": "403695ae10257d28", "repr": "22.584687241699754"},
+     {"$f64": "403841b066d4c2bc", "repr": "24.256597926085973"},
+     {"$f64": "4039b6d59c1a1d63", "repr": "25.71419692647522"},
+     {"$f64": "403a2beeb77e2074", "repr": "26.171611278813046"},
+     {"$f64": "403b83995d3589c4", "repr": "27.514058900423848"},
+     {"$f64": "403e4c2eb9230640", "repr": "30.297587939310915"},
+     {"$f64": "404022d4ff6e0d83", "repr": "32.272125176178655"},
+     {"$f64": "404050e4cbdbffcb", "repr": "32.631982309743385"},
+     {"$f64": "40415e4132103116", "repr": "34.73636461058247"},
+     {"$f64": "40426ad1ce2300fe", "repr": "36.83452774724172"},
+     {"$f64": "404328e05ed9393a", "repr": "38.31934724432581"},
+     {"$f64": "4043342a96b348d9", "repr": "38.40754970316056"},
+     {"$f64": "4044090661f0e198", "repr": "40.0705072809389"},
+     {"$f64": "40447571e0a99d08", "repr": "40.91753776819138"},
+     {"$f64": "404545d84f66e6f1", "repr": "42.545663762326406"},
+     {"$f64": "4045d7e100b09cbb", "repr": "43.6865540373196"},
+     {"$f64": "4046727793eec5fa", "repr": "44.89427422674994"},
+     {"$f64": "4047da78cb8f0f2b", "repr": "47.70681137547793"},
+     {"$f64": "404944fe1cded567", "repr": "50.53900490646884"},
+     {"$f64": "404987382d63db14", "repr": "51.056401895292"},
+     {"$f64": "4049e604b961966e", "repr": "51.79701916947384"},
+     {"$f64": "404b600f15acd2e1", "repr": "54.75046034754428"},
+     {"$f64": "404c358edacb4d32", "repr": "56.41842207838853"},
+     {"$f64": "404d3db3ee47161d", "repr": "58.48205355139746"},
+     {"$f64": "404e1f9333f3f46c", "repr": "60.246679777258436"},
+     {"$f64": "404e4e833a95be47", "repr": "60.61337978660281"},
+     {"$f64": "404f22c77d166b2d", "repr": "62.27171290964757"},
+     {"$f64": "404f335a8aa5b6af", "repr": "62.40120061007962"},
+     {"$f64": "404f33bfc1ed9cee", "repr": "62.40428947546194"},
+     {"$f64": "404f3b53195a4250", "repr": "62.46347348124675"},
+     {"$f64": "404ffc9d62b20cea", "repr": "63.9735530251872"},
+     {"$f64": "40500f6fa2c8aec7", "repr": "64.24118871305392"},
+     {"$f64": "4050162d9d613b06", "repr": "64.34653410430118"},
+     {"$f64": "405028bd0599f82f", "repr": "64.63653698001939"},
+     {"$f64": "40508d6087555c4a", "repr": "66.20901664100634"},
+     {"$f64": "405106d15fee03f1", "repr": "68.10652921909038"},
+     {"$f64": "405130319a66f099", "repr": "68.75302753498762"}
+    ]
+   ]
+  },
+  {
+   "label": "hour given twice, last value and date",
+   "args": {
+    "hours": [
+     "list",
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff09f2e48d8ee80", "repr": "1.038862499771227"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 1, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff54ba4cfe48252", "repr": "1.330967723923227"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 2, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400393ffe1e61e87", "repr": "2.447265400729353"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 3, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "40007ff2ea3db106", "repr": "2.062475042350459"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 4, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fecd744e7ab7b85", "repr": "0.9012779736329867"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 5, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff52076303f571a", "repr": "1.320425213304992"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 6, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffb0c6bc25e4244", "repr": "1.6905324547298202"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 7, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400414ec5bbaaad7", "repr": "2.5102164427129128"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 8, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe463e9bd19d489", "repr": "0.6371964162232341"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 9, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4005f2b47c1628d6", "repr": "2.743508309770827"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 3, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4058c00000000000", "repr": "99.0"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 3, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "401c000000000000", "repr": "7.0"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 10, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fee47613d720c2f", "repr": "0.9462133598430053"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 11, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4002ad9c1e4657b9", "repr": "2.3347704282013777"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 12, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff930076e9f73b6", "repr": "1.5742258378224796"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 13, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff0bf7d12cbb09e", "repr": "1.0467501386838545"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 14, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffac0256af45940", "repr": "1.6719106843862193"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 15, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff752535455aa76", "repr": "1.4575990003892492"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 16, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fdd4646d900c42a", "repr": "0.45741435233782346"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 17, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff57aaa5b769504", "repr": "1.3424476216108028"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 18, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400644aadf6be3df", "repr": "2.783529038887067"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 19, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fff97b45b914c5a", "repr": "1.974537236867738"}
+     ]
+    ]
+   },
+   "result": [
+    "tuple",
+    [
+     "list",
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 2, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 3, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 4, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 5, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 6, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 7, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 8, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 9, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 10, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 11, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 12, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 13, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 14, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 15, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 16, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 17, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 18, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 19, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 20, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ],
+    [
+     "list",
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff09f2e48d8ee80", "repr": "1.038862499771227"},
+     {"$f64": "4002f5698c5eb869", "repr": "2.369830223694454"},
+     {"$f64": "401344b4b7226b78", "repr": "4.817095624423807"},
+     {"$f64": "4027a25a5b9135bc", "repr": "11.817095624423807"},
+     {"$f64": "40296fceaa0bed74", "repr": "12.718373598056793"},
+     {"$f64": "402c13dd7013d857", "repr": "14.038798811361785"},
+     {"$f64": "402f756ae85fa0a0", "repr": "15.729331266091606"},
+     {"$f64": "40323d52ffa725ab", "repr": "18.23954770880452"},
+     {"$f64": "4032e0724d8ff44f", "repr": "18.876744125027752"},
+     {"$f64": "40359ec8dd12b96a", "repr": "21.62025243479858"},
+     {"$f64": "40369103e6fe49cb", "repr": "22.566465794641584"},
+     {"$f64": "4038e6b76ac714c2", "repr": "24.90123622284296"},
+     {"$f64": "403a79b7e1b10bfd", "repr": "26.47546206066544"},
+     {"$f64": "403b85afb2ddc707", "repr": "27.522212199349294"},
+     {"$f64": "403d31b2098d0c9b", "repr": "29.194122883735513"},
+     {"$f64": "403ea6d73ed26742", "repr": "30.65172188412476"},
+     {"$f64": "403f1bf05a366a53", "repr": "31.109136236462586"},
+     {"$f64": "404039cd7ff6e9d2", "repr": "32.45158385807339"},
+     {"$f64": "40419e182deda810", "repr": "35.23511289696046"},
+     {"$f64": "40429ad5d0ca3273", "repr": "37.2096501338282"}
+    ]
+   ]
+  },
+  {
+   "label": "stdlib Berlin, fall back (wall clock)",
+   "args": {
+    "hours": [
+     "list",
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 0, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff5c582615f1aa3", "repr": "1.3607200435232378"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 1, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff5d0f53d3bdf1c", "repr": "1.363515128321473"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 2, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "40072f8dff8c17fe", "repr": "2.8982200588825426"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 3, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe257aa8b3c6f24", "repr": "0.5732014388517865"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 4, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "40045efc84b2c4ee", "repr": "2.5463800780349777"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 5, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "4002a1cbe524cd1a", "repr": "2.329002180276473"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 6, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "400347bebd08bb6c", "repr": "2.4100317734041052"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 7, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "40065ce377f278a4", "repr": "2.7953557368155817"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 8, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe3e29fcfe2dd01", "repr": "0.6214140949513479"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 9, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "400794b2568eecfa", "repr": "2.947605777966257"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 10, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff107c773de38c4", "repr": "1.064399197206101"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 11, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "4007fdfd7ce73a8e", "repr": "2.9990186460557373"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 12, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3febd2ae9e39a678", "repr": "0.8694680300079218"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 13, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fea31ca98b94942", "repr": "0.818578050888654"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 14, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff6ed8dec0f7f80", "repr": "1.43299667559765"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 15, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffc499d27bd1a18", "repr": "1.7679721405307927"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 16, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fcec9df0d3c3748", "repr": "0.24053562303782372"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 17, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe5a13ebddf4ea9", "repr": "0.675933237881016"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 18, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fffb10d4015a992", "repr": "1.9807255271249216"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 19, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fff65481599f6d4", "repr": "1.962226948147351"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 20, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffb808c3fc8bb11", "repr": "1.7188837520186022"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 21, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffaa74d1292c48a", "repr": "1.6658449864883402"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 22, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "4001a70ba7b4a614", "repr": "2.206565199089491"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 23, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "4005b0cffd659636", "repr": "2.711334209120447"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe7e1a4f00d47ce", "repr": "0.7462944687379094"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 1, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff9990cae3e5c91", "repr": "1.5998656088247893"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 2, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff5b453eba2ba2c", "repr": "1.3565253452794748"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 2, 0, 0, 0],
+       1,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "4005871ec8479798", "repr": "2.69097668140871"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff2f4d2cdc048c8", "repr": "1.1847713505890614"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 4, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "4003cab9b31d2f05", "repr": "2.4739870065003537"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 5, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "4005c5e1ff812246", "repr": "2.7216224633487256"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 6, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "40002789a5ad44ad", "repr": "2.019305509901264"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 7, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "40057d73f305d2d7", "repr": "2.6862563120033474"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 8, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "4002df6ada7f8acc", "repr": "2.359090525643614"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 9, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "40025f62c45a0936", "repr": "2.2965751018502045"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 10, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fde81d00fde7cfa", "repr": "0.47667314099994906"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 11, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd419dee1d8d434", "repr": "0.31407901816720885"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 12, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe5fa97fe89f885", "repr": "0.6868400546516261"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 13, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff5b2341bebbffe", "repr": "1.3560067263279048"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 14, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff360fe5e29ee2e", "repr": "1.2111800840638227"}
+     ]
+    ]
+   },
+   "result": [
+    "tuple",
+    [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 0, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 1, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 2, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 3, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 4, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 5, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 6, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 7, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 8, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 9, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 10, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 11, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 12, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 13, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 14, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 15, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 16, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 17, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 18, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 19, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 20, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 21, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 22, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 23, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 0, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 1, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 2, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 3, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 3, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 4, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 5, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 6, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 7, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 8, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 9, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 10, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 11, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 12, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 13, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 14, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 15, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ]
+    ],
+    [
+     "list",
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff5c582615f1aa3", "repr": "1.3607200435232378"},
+     {"$f64": "4005cb3bcf4d7ce0", "repr": "2.724235171844711"},
+     {"$f64": "40167d64e76cca6f", "repr": "5.622455230727254"},
+     {"$f64": "4018c85a38d45854", "repr": "6.195656669579041"},
+     {"$f64": "40217bec3d96dd66", "repr": "8.74203674761402"},
+     {"$f64": "4026245f36e010ac", "repr": "11.071038927890491"},
+     {"$f64": "402af64ee6223f87", "repr": "13.481070701294597"},
+     {"$f64": "403046c3e20f6ed8", "repr": "16.276426438110178"},
+     {"$f64": "4030e5d8e08e85c0", "repr": "16.897840533061526"},
+     {"$f64": "4033d86f2b60635f", "repr": "19.845446311027782"},
+     {"$f64": "4034e8eba29e46eb", "repr": "20.909845508233882"},
+     {"$f64": "4037e8ab523b2e3d", "repr": "23.90886415428962"},
+     {"$f64": "4038c740c72cfb71", "repr": "24.778332184297543"},
+     {"$f64": "403998cf1bf2c5bb", "repr": "25.596910235186197"},
+     {"$f64": "403b07a7fab3bdb3", "repr": "27.029906910783847"},
+     {"$f64": "403ccc41cd2f8f54", "repr": "28.797879051314638"},
+     {"$f64": "403d09d58b4a07c3", "repr": "29.038414674352463"},
+     {"$f64": "403db6df81390238", "repr": "29.714347912233478"},
+     {"$f64": "403fb1f0553a5cd1", "repr": "31.6950734393584"},
+     {"$f64": "4040d4226b49fe1f", "repr": "33.65730038750575"},
+     {"$f64": "4041b026cd4843f8", "repr": "35.376184139524355"},
+     {"$f64": "4042856135dcda1c", "repr": "37.04202912601269"},
+     {"$f64": "40439fd1f058247d", "repr": "39.24859432510218"},
+     {"$f64": "4044fadef02e7de0", "repr": "41.95992853422263"},
+     {"$f64": "40455a6583eeb2ff", "repr": "42.706223002960535"},
+     {"$f64": "4046272de960a5e4", "repr": "44.30608861178533"},
+     {"$f64": "4046d4d088bdbbb5", "repr": "45.6626139570648"},
+     {"$f64": "40482d427542352e", "repr": "48.353590638473506"},
+     {"$f64": "4048c4e90bb03774", "repr": "49.538361989062565"},
+     {"$f64": "404a0194a6e20a64", "repr": "52.01234899556292"},
+     {"$f64": "404b5df2c6da1c88", "repr": "54.73397145891164"},
+     {"$f64": "404c606b6134f0d3", "repr": "56.753276968812905"},
+     {"$f64": "404db842a0654e00", "repr": "59.43953328081625"},
+     {"$f64": "404ee6394e0d46ad", "repr": "61.798623806459865"},
+     {"$f64": "40500617bd2973a0", "repr": "64.09519890831007"},
+     {"$f64": "405024998d39521d", "repr": "64.57187204931002"},
+     {"$f64": "405038b36c1b2af1", "repr": "64.88595106747722"},
+     {"$f64": "405064a89c183ee2", "repr": "65.57279112212885"},
+     {"$f64": "4050bb716c87ede2", "repr": "66.92879784845675"},
+     {"$f64": "405108f56600959b", "repr": "68.13997793252058"}
+    ]
+   ]
+  },
+  {
+   "label": "stdlib Berlin, spring forward",
+   "args": {
+    "hours": [
+     "list",
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 0, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fdb76176801140a", "repr": "0.42908272892628985"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 1, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffb28ff5c95f3a9", "repr": "1.697509156859477"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 2, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffaf8cbe85cb070", "repr": "1.6857413365023852"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 3, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd64c7147492d20", "repr": "0.348415679564555"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 4, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe26f1b21582777", "repr": "0.5760627413994673"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 5, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "40036a273cf83e91", "repr": "2.4268326533563784"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 6, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe43e6086ec4d23", "repr": "0.6326143870559559"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 7, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fffe774c9e59de5", "repr": "1.994007862720417"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 8, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "4002fd82145e2b2d", "repr": "2.373783263324546"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 9, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe42297768107cf", "repr": "0.6292226137668367"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 10, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fc876d3d0a80e10", "repr": "0.19112632454208311"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 11, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "4004d403e2b19317", "repr": "2.6035230360452135"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 12, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "40042906cfe13abc", "repr": "2.5200325241670196"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 13, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fde5c17ceb0a672", "repr": "0.4743709104974193"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 14, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "4007642b5d04125c", "repr": "2.923910834013709"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 15, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "4003a3e5db785211", "repr": "2.4550282617658543"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 16, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "400193afb69c9218", "repr": "2.1971124903232173"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 17, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fed5a3c4a331c5e", "repr": "0.9172650765621133"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 18, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff0124371fe7d44", "repr": "1.00445885209031"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 19, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3feeefd3d6ff0548", "repr": "0.9667758177894621"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 20, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe5da938195d37f", "repr": "0.6829316645586089"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 21, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffb11bcf4fe211d", "repr": "1.691830594065386"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 22, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "40034427fd5a113a", "repr": "2.408279399214874"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 23, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff6f058366e4595", "repr": "1.4336778761101858"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 0, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff00a314ac7c909", "repr": "1.0024884148702446"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 1, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "40023ebd05d28344", "repr": "2.280633969771232"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 3, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff76ac0f76fc2cf", "repr": "1.46356293349179"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 4, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3febcaa5f2864d95", "repr": "0.868487332993413"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 5, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "400605b3d2fc5e00", "repr": "2.7527843936220506"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 6, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "40062e1951e3ea96", "repr": "2.7725092313460875"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 7, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff83d8ed3eac4d8", "repr": "1.51502878933052"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 8, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff418b81c3c7ee4", "repr": "1.256034956262675"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 9, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe323c0cc0eb827", "repr": "0.5981143937585828"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 10, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffec7b169d4597a", "repr": "1.9237531789745774"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 11, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffa9c7429ee6d86", "repr": "1.6631967199271869"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 12, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fb9ce2a026c5578", "repr": "0.10080206450614593"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 13, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "4006f36b64ad8216", "repr": "2.8688571801615224"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 14, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd14e688f09671a", "repr": "0.2704106709330617"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 15, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3fec0f5f960b48f4", "repr": "0.8768766336964107"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 3, 31, 16, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff9055067453940", "repr": "1.5637973817825497"}
+     ]
+    ]
+   },
+   "result": [
+    "tuple",
+    [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 0, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 1, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 2, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 3, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 4, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 5, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 6, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 7, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 8, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 9, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 10, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 11, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 12, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 13, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 14, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 15, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 16, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 17, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 18, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 19, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 20, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 21, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 22, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 30, 23, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 0, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 1, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 2, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 4, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 5, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 6, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 7, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 8, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 9, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 10, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 11, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 12, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 13, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 14, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 15, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 16, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 17, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ]
+    ],
+    [
+     "list",
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3fdb76176801140a", "repr": "0.42908272892628985"},
+     {"$f64": "400103429b4b1c56", "repr": "2.126591885785767"},
+     {"$f64": "400e7fa88f79748e", "repr": "3.812333222288152"},
+     {"$f64": "4010a49b5c314d19", "repr": "4.160748901852707"},
+     {"$f64": "4012f27ec05c5208", "repr": "4.7368116432521745"},
+     {"$f64": "401ca7925ed87150", "repr": "7.1636442966085525"},
+     {"$f64": "401f2f5e6fb5faf4", "repr": "7.796258683664508"},
+     {"$f64": "4023949dd117b137", "repr": "9.790266546384926"},
+     {"$f64": "402853fe562f3c02", "repr": "12.164049809709471"},
+     {"$f64": "40299627cd974c7f", "repr": "12.793272423476308"},
+     {"$f64": "4029f8031cd9ecb7", "repr": "12.984398748018391"},
+     {"$f64": "402f2d041586517d", "repr": "15.587921784063605"},
+     {"$f64": "40321ba2e4bf5016", "repr": "18.107954308230624"},
+     {"$f64": "4032951343fa12b0", "repr": "18.582325218728045"},
+     {"$f64": "40358198af9a94fc", "repr": "21.506236052741755"},
+     {"$f64": "4037f6156b099f3e", "repr": "23.96126431450761"},
+     {"$f64": "403a288b61dd3181", "repr": "26.158376804830827"},
+     {"$f64": "403b135d442eca64", "repr": "27.07564188139294"},
+     {"$f64": "403c14817b4eb238", "repr": "28.08010073348325"},
+     {"$f64": "403d0c001a06aa62", "repr": "29.04687655127271"},
+     {"$f64": "403dbad4b61358fe", "repr": "29.72980821583132"},
+     {"$f64": "403f6bf085633b10", "repr": "31.421638809896706"},
+     {"$f64": "4040ea3ac2873e9c", "repr": "33.82991820911158"},
+     {"$f64": "4041a1bd843ab0c9", "repr": "35.26359608522177"},
+     {"$f64": "4042220f0e90ef11", "repr": "36.26608450009201"},
+     {"$f64": "404345fadeee1745", "repr": "38.546718469863244"},
+     {"$f64": "40440150e6a9955b", "repr": "40.01028140335503"},
+     {"$f64": "4044707b7e73ae91", "repr": "40.87876873634844"},
+     {"$f64": "4045d0d6bba37471", "repr": "43.63155312997049"},
+     {"$f64": "404733b850c1b31a", "repr": "46.404062361316576"},
+     {"$f64": "4047f5a4c7610941", "repr": "47.9190911506471"},
+     {"$f64": "4048966a8842ed38", "repr": "49.17512610690977"},
+     {"$f64": "4048e2f98b732819", "repr": "49.77324050066836"},
+     {"$f64": "4049d93716c1cae5", "repr": "51.69699367964294"},
+     {"$f64": "404aae1ab8113e51", "repr": "53.36019039957012"},
+     {"$f64": "404abb01cd12747c", "repr": "53.46099246407627"},
+     {"$f64": "404c2a38835d4c9d", "repr": "56.32984964423779"},
+     {"$f64": "404c4cd5547b5f6b", "repr": "56.60026031517085"},
+     {"$f64": "404cbd12d2d38c8f", "repr": "57.47713694886726"},
+     {"$f64": "404d853d560db659", "repr": "59.04093433064981"}
+    ]
+   ]
+  },
+  {
+   "label": "pendulum Berlin, fall back",
+   "args": {
+    "hours": [
+     "list",
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fca046fb6fec194", "repr": "0.2032603877573932"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 1, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4006768d5f4b9b58", "repr": "2.807886833662831"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 2, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4001750c4884c55f", "repr": "2.182152334739541"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 3, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fff907cb0bd8b2c", "repr": "1.9727751640245499"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 4, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4000598096104a3f", "repr": "2.0437022899361916"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 5, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4006616c8427d8cc", "repr": "2.797570259538679"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 6, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400597c717112958", "repr": "2.6991102029907488"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 7, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fcdea77566e4ce4", "repr": "0.23371783943421243"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 8, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fe224ed3c4acac0", "repr": "0.5670076539593865"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 9, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd9004e7475a1dc", "repr": "0.39064370511053226"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 10, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3febe934fe7d318b", "repr": "0.8722176523674973"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 11, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "40009f1c9eaedb50", "repr": "2.0776913067924525"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 12, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff148450dc1b86a", "repr": "1.0801439797756083"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 13, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffc151a83013810", "repr": "1.7551522366879944"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 14, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffd4f98327e22f4", "repr": "1.8319322559711368"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 15, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff6ff4a266c575b", "repr": "1.4373265744120178"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 16, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff4cee67736fa57", "repr": "1.3005127579523525"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 17, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "40037d95a2e64f69", "repr": "2.4363205648932547"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 18, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4005cefc5f9da14a", "repr": "2.7260673017482633"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 19, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4001f4c53342e538", "repr": "2.2445167546071865"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 20, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff8a3ce23e3ce92", "repr": "1.539991512484367"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 21, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fda2b8777c3ed46", "repr": "0.4089068097670928"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 22, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd775ccb823c772", "repr": "0.366564922164904"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 23, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffd8c4f45cf1a65", "repr": "1.8467552878297735"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffe1a20bd3c006a", "repr": "1.8813788787811299"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 1, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd5917d109c735e", "repr": "0.33700491544896305"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4005d835adcfd1b1", "repr": "2.7305711344763144"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 0, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffea0bed70890c2", "repr": "1.9142444991821752"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fd727cad28f3592", "repr": "0.36180372774546143"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 4, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "40054d48c73ee630", "repr": "2.662736469847708"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 5, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "40055fd6c23bd0ce", "repr": "2.671796338510922"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 6, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffef26446caffcc", "repr": "1.9341776624059888"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 7, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400347b18769f915", "repr": "2.410006578370608"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 8, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ffac2522f927ede", "repr": "1.6724416597643805"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 9, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff6ce7c90b0d1d6", "repr": "1.4254117633801022"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 10, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "400405708f57d18b", "repr": "2.502656097285756"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 11, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fedea2934e55e4d", "repr": "0.9348341019749086"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 12, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3febff3cc3b12e71", "repr": "0.8749069044219607"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 13, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4005c12a271a8f4e", "repr": "2.719318681238213"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 14, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "4001cf59414fd3cd", "repr": "2.2262444593893407"}
+     ]
+    ]
+   },
+   "result": [
+    "tuple",
+    [
+     "list",
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 2, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 3, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 4, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 5, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 6, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 7, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 8, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 9, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 10, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 11, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 12, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 13, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 14, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 15, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 16, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 17, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 18, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 19, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 20, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 21, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 22, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 23, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 0, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 3, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 4, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 5, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 6, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 7, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 8, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 9, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 10, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 11, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 12, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 13, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 14, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 15, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ],
+    [
+     "list",
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3fca046fb6fec194", "repr": "0.2032603877573932"},
+     {"$f64": "400816d45abb8771", "repr": "3.011147221420224"},
+     {"$f64": "4014c5f051a02668", "repr": "5.193299556159765"},
+     {"$f64": "401caa0f7dcf8933", "repr": "7.166074720184315"},
+     {"$f64": "40226b67e46bd729", "repr": "9.209777010120506"},
+     {"$f64": "402803c30575cd5c", "repr": "12.007347269659185"},
+     {"$f64": "402d69b4cb3a17b2", "repr": "14.706457472649934"},
+     {"$f64": "402de15ea893d0e6", "repr": "14.940175312084147"},
+     {"$f64": "402f03ad7c587d92", "repr": "15.507182966043533"},
+     {"$f64": "402fcbafeffc2aa1", "repr": "15.897826671154066"},
+     {"$f64": "4030c5219ff1fedd", "repr": "16.770044323521564"},
+     {"$f64": "4032d90533c7da47", "repr": "18.847735630314016"},
+     {"$f64": "4033ed8984a3f5ce", "repr": "19.927879610089626"},
+     {"$f64": "4035aedb2cd4094f", "repr": "21.68303184677762"},
+     {"$f64": "403783d4affbeb7e", "repr": "23.514964102748756"},
+     {"$f64": "4038f3c95262b0f4", "repr": "24.952290677160775"},
+     {"$f64": "403a40b7b9d62099", "repr": "26.252803435113126"},
+     {"$f64": "403cb06a6e32ea86", "repr": "28.68912400000638"},
+     {"$f64": "403f6a49fa269eaf", "repr": "31.415191301754643"},
+     {"$f64": "4040d47150477dab", "repr": "33.65970805636183"},
+     {"$f64": "4041998fc1669c20", "repr": "35.1996995688462"},
+     {"$f64": "4041cde6d05623fb", "repr": "35.608606378613295"},
+     {"$f64": "4041fcd269c66b8a", "repr": "35.9751713007782"},
+     {"$f64": "4042e934e3f4e45d", "repr": "37.82192658860797"},
+     {"$f64": "4043da05e9dec460", "repr": "39.7033054673891"},
+     {"$f64": "40440528e3fffd47", "repr": "40.040310382838065"},
+     {"$f64": "404562ac3edcfa62", "repr": "42.77088151731438"},
+     {"$f64": "404657b235953ee8", "repr": "44.685126016496554"},
+     {"$f64": "40468601cb3a5d53", "repr": "45.046929744242014"},
+     {"$f64": "4047dad657ae4bb6", "repr": "47.70966621408972"},
+     {"$f64": "404930d3c3d208c3", "repr": "50.381462552600645"},
+     {"$f64": "404a2866e60860c1", "repr": "52.31564021500663"},
+     {"$f64": "404b5ce1fe7f0052", "repr": "54.72564679337724"},
+     {"$f64": "404c32f48ffb9449", "repr": "56.39808845314162"},
+     {"$f64": "404ce96874811ad8", "repr": "57.82350021652172"},
+     {"$f64": "404e29bf7d7697f1", "repr": "60.32615631380748"},
+     {"$f64": "404ea168224a2d6a", "repr": "61.26099041578239"},
+     {"$f64": "404f11651558f224", "repr": "62.13589732020435"},
+     {"$f64": "405036bbdbe54d8c", "repr": "64.85521600144256"},
+     {"$f64": "4050c536a5efcc2a", "repr": "67.08146046083189"}
+    ]
+   ]
+  },
+  {
+   "label": "stdlib UTC, half hours",
+   "args": {
+    "hours": [
+     "list",
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 25, 22, 30, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      {"$f64": "3fd12aa6a67a3e70", "repr": "0.26822820909089895"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 25, 23, 30, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      {"$f64": "3fd5cf2254f911f6", "repr": "0.3407674627126477"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 0, 30, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      {"$f64": "3fe8354b121e24ee", "repr": "0.7565055230963063"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 1, 30, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      {"$f64": "4004e59a7587063e", "repr": "2.6121110135871097"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 2, 30, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      {"$f64": "4000de63bdac0f1e", "repr": "2.1085886781819587"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 26, 3, 30, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      {"$f64": "400195090fc01f97", "repr": "2.197771189737931"}
+     ]
+    ]
+   },
+   "result": [
+    "tuple",
+    [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 25, 22, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 25, 23, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 0, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 1, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 2, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 3, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 26, 4, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    ],
+    [
+     "list",
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3fd12aa6a67a3e70", "repr": "0.26822820909089895"},
+     {"$f64": "3fe37ce47db9a833", "repr": "0.6089956718035466"},
+     {"$f64": "3ff5d917c7ebe690", "repr": "1.3655011948998528"},
+     {"$f64": "400fd226597cf986", "repr": "3.9776122084869625"},
+     {"$f64": "401858450b948452", "repr": "6.086200886668921"},
+     {"$f64": "40209164c9ba4a0f", "repr": "8.283972076406853"}
+    ]
+   ]
+  },
+  {
+   "label": "naive, local time UTC",
+   "args": {
+    "hours": [
+     "list",
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       null
+      ],
+      {"$f64": "3fe8000000000000", "repr": "0.75"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 1, 0, 0, 0],
+       0,
+       null
+      ],
+      {"$f64": "3fd0000000000000", "repr": "0.25"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 2, 0, 0, 0],
+       0,
+       null
+      ],
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    ]
+   },
+   "result": [
+    "tuple",
+    [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 1, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 2, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 3, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 4, 0, 0, 0],
+      0,
+      null
+     ]
+    ],
+    [
+     "list",
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"},
+     {"$f64": "3ff8000000000000", "repr": "1.5"}
+    ]
+   ]
+  },
+  {
+   "label": "special energies",
+   "args": {
+    "hours": [
+     "list",
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fb999999999999a", "repr": "0.1"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 1, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 2, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3fc999999999999a", "repr": "0.2"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 3, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 4, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 5, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 10, 26, 6, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+     ]
+    ]
+   },
+   "result": [
+    "tuple",
+    [
+     "list",
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 2, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 3, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 4, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 5, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 6, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2024, 10, 26, 7, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ],
+    [
+     "list",
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "7ff8000000000000", "repr": "nan"},
+     {"$f64": "7ff8000000000000", "repr": "nan"},
+     {"$f64": "7ff8000000000000", "repr": "nan"},
+     {"$f64": "7ff8000000000000", "repr": "nan"},
+     {"$f64": "7ff8000000000000", "repr": "nan"},
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ]
+   ]
+  },
+  {
+   "label": "end of year 9999",
+   "args": {
+    "hours": [
+     "list",
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [9999, 12, 31, 22, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "stdlib",
+       [9999, 12, 31, 23, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "before 1970",
+   "args": {
+    "hours": [
+     "list",
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [1969, 12, 31, 23, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff731cad1717ebe", "repr": "1.4496563130741573"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [1970, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff2d5ae0180d9d0", "repr": "1.1771678980563713"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [1970, 1, 1, 1, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff55ae01ce19ea4", "repr": "1.334686386888202"}
+     ],
+     [
+      "tuple",
+      [
+       "datetime",
+       "pendulum",
+       [1970, 1, 1, 2, 0, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      {"$f64": "3ff8b5dbbc307c7e", "repr": "1.5443990088604376"}
+     ]
+    ]
+   },
+   "result": [
+    "tuple",
+    [
+     "list",
+     [
+      "datetime",
+      "pendulum",
+      [1969, 12, 31, 23, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [1970, 1, 1, 0, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [1970, 1, 1, 1, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [1970, 1, 1, 2, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [1970, 1, 1, 3, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ],
+    [
+     "list",
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff731cad1717ebe", "repr": "1.4496563130741573"},
+     {"$f64": "400503bc69792c47", "repr": "2.6268242111305287"},
+     {"$f64": "400fb12c77e9fb99", "repr": "3.9615105980187306"},
+     {"$f64": "4016060d2b011cec", "repr": "5.505909606879168"}
+    ]
+   ]
+  }
+ ]
+}

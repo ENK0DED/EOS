@@ -1,0 +1,23 @@
+[package]
+name = "eos-measurement"
+description = "The quality-aware energy conversion of raw measurement samples of EOS"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-numeric.workspace = true
+eos-pydantic.workspace = true
+eos-thermal.workspace = true
+eos-time.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true
+eos-pydantic-time.workspace = true
+num-bigint.workspace = true
