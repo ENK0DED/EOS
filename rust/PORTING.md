@@ -5481,9 +5481,17 @@ init values and JSON files, golden `parity/golden/settings/sources`) and
 `parity/targets/settingseos.py` (the functions of `config.py` in temporary folders, golden
 `parity/golden/settings/eos`); no case uses a tolerance.
 
-**Inputs.** Nothing reads the process. The environment is a list of pairs in the order of
-`os.environ` (`settings::Inputs::environ`), the working folder a path
+**Inputs.** Nothing reads the environment of the process. The environment is a list of
+pairs in the order of `os.environ` (`settings::Inputs::environ`), the working folder a path
 (`Inputs::cwd`, relative paths count from it), the files are read from the disk below it.
+Where `Inputs::cwd` is the working directory of the process (the same device and inode as
+`.`), a relative name goes to the system as it is, as in Python (`fs::on_disk`); else it
+is joined to `Inputs::cwd`, and a relative name that is below `PATH_MAX` only by itself
+then fails with `ENAMETOOLONG` where Python finds nothing (`std` has no `openat`, the
+crate no `unsafe` and no binding to it). Case `json/build` "JsonRelativeLong no folder
+a", "JsonRelativeLong a file a" (4,081 bytes, `{}`) and "JsonRelativeTooLong no folder
+a" (4,097 bytes, `OSError: [Errno 36]`), replayed in a child process whose working
+directory is the folder of each call.
 For `config.py` the platform folders (`platformdirs.user_data_dir`, `user_config_dir`),
 `__version__` and `tempfile.mkdtemp` are arguments too. The functions that create folders
 and files (`default_data_folder_path`, `setup_config_file`) do so, as the reference does.

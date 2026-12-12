@@ -68,7 +68,7 @@ impl JsonConfigSettingsSource {
         let mut existing: Vec<(PathBuf, String)> = Vec::new();
         for file in &files {
             let path = expanduser(&PathObject::new(file, true).text, environ)?;
-            let on_disk = cwd.join(&path);
+            let on_disk = crate::fs::on_disk(cwd, Path::new(&path)).into_owned();
             if crate::fs::is_file(&on_disk, OsStr::new(&path))? {
                 existing.push((on_disk, path));
             }
@@ -304,8 +304,9 @@ pub fn dict_update(vars: &mut Dict, data: Value) -> Result<(), Error> {
     Ok(())
 }
 
-/// The path on disk of a path the reference opens relative to its working directory.
+/// The path on disk of a path the reference opens relative to its working directory
+/// ([`crate::fs::on_disk`]).
 #[must_use]
 pub fn on_disk(cwd: &Path, path: &str) -> PathBuf {
-    cwd.join(path)
+    crate::fs::on_disk(cwd, Path::new(path)).into_owned()
 }

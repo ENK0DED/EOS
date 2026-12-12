@@ -285,6 +285,18 @@ class JsonLongName(JsonHome):
     model_config = SettingsConfigDict(json_file=["config.json", "x" * 300])
 
 
+class JsonRelativeLong(JsonHome):
+    """A relative name of 4,081 bytes: below ``PATH_MAX``, above it with the working folder."""
+
+    model_config = SettingsConfigDict(json_file="a/" * 2040 + "x")
+
+
+class JsonRelativeTooLong(JsonHome):
+    """A relative name of 4,097 bytes, above ``PATH_MAX`` by itself."""
+
+    model_config = SettingsConfigDict(json_file="a/" * 2048 + "x")
+
+
 class JsonClosed(JsonHome):
     """A JSON file in a folder that may not be searchable."""
 
@@ -460,6 +472,8 @@ SETTINGS: dict[str, type[BaseSettings]] = {
         FromJsonList,
         JsonHome,
         JsonLongName,
+        JsonRelativeLong,
+        JsonRelativeTooLong,
         JsonClosed,
         JsonNotThere,
         JsonEncodingUpper,
@@ -1350,6 +1364,9 @@ def _json_files(case: Case) -> None:
         [("long name after a broken file", [], {})],
         files={"config.json": b"{"},
     )
+    _calls(case, "JsonRelativeLong", [("no folder a", [], {})])
+    _calls(case, "JsonRelativeLong", [("a file a", [], {})], files={"a": b"{}"})
+    _calls(case, "JsonRelativeTooLong", [("no folder a", [], {})])
     _calls(
         case,
         "JsonClosed",

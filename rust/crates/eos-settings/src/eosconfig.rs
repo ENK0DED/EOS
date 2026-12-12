@@ -237,7 +237,7 @@ pub fn resolve(path: &PathObject, cwd: &Path) -> Result<PathBuf, Error> {
 }
 
 fn on_disk(path: &PathObject, cwd: &Path) -> PathBuf {
-    cwd.join(&path.text)
+    crate::fs::on_disk(cwd, Path::new(&path.text)).into_owned()
 }
 
 /// `path.mkdir(parents=True, exist_ok=True)` of the folder at `path` (relative to the
@@ -422,7 +422,7 @@ pub fn setup_config_file(
         .into());
     }
     let content = config_minimum_content(version);
-    let on_disk_file = cwd.join(&file);
+    let on_disk_file = crate::fs::on_disk(cwd, &file);
     let written = on_disk_file
         .parent()
         .is_none_or(|folder| std::fs::create_dir_all(folder).is_ok())

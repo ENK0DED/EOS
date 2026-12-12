@@ -5,8 +5,10 @@
 //! `EBADF` and `ELOOP`. Every other error of `os.stat` is raised. A name with a NUL makes
 //! `os.stat` raise `ValueError`, which the checks also take as "not there".
 
+use std::borrow::Cow;
 use std::ffi::OsStr;
 use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
 use eos_pydantic::ext::PathObject;
@@ -82,6 +84,29 @@ pub fn os_error(error: &std::io::Error, shown: &OsStr) -> Error {
         class,
         format!("[Errno {errno}] {text}: {name}"),
     ))
+}
+
+/// The name the system gets for `name`, which the reference resolves against its working
+/// directory `cwd`. Where `cwd` is the working directory of this process (the same folder
+/// as `.`), a relative name is handed to the system as it is, as Python does, so that a
+/// name below `PATH_MAX` by itself stays below it; otherwise it is joined to `cwd`, and a
+/// relative name near `PATH_MAX` can then fail with `ENAMETOOLONG` where Python's does not.
+#[must_use]
+pub fn on_disk<'a>(cwd: &Path, name: &'a Path) -> Cow<'a, Path> {
+    if name.is_absolute() || is_working_directory(cwd) {
+        Cow::Borrowed(name)
+    } else {
+        Cow::Owned(cwd.join(name))
+    }
+}
+
+/// Whether `folder` is the working directory of this process: the device and inode of
+/// `.`.
+fn is_working_directory(folder: &Path) -> bool {
+    match (std::fs::metadata(folder), std::fs::metadata(".")) {
+        (Ok(folder), Ok(dot)) => folder.dev() == dot.dev() && folder.ino() == dot.ino(),
+        _ => false,
+    }
 }
 
 /// `Path(os.fsdecode(path))` as text, where Python's result holds the path.

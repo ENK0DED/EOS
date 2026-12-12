@@ -440,6 +440,8 @@ fn classes() -> &'static Classes {
                 "JsonLongName",
                 vec!["config.json".to_owned(), "x".repeat(300)],
             ),
+            ("JsonRelativeLong", vec!["a/".repeat(2040) + "x"]),
+            ("JsonRelativeTooLong", vec!["a/".repeat(2048) + "x"]),
             ("JsonClosed", vec!["closed/c.json".to_owned()]),
             (
                 "JsonNotThere",
@@ -752,7 +754,9 @@ fn map_arg<'a>(call: &'a Call, name: &str) -> Result<&'a Map, Error> {
 }
 
 /// `build(settings, environ, files, unreadable, init, options)`.
-fn build(call: &Call) -> Result<Result<(), eos_parity::Mismatch>, Error> {
+/// Builds the class of `call` in its world; with `in_world`, the working directory of the
+/// process is the world while it builds, as in the recorder.
+fn build(call: &Call, in_world: bool) -> Result<Result<(), eos_parity::Mismatch>, Error> {
     let registry = &classes().registry;
     let class = settings_class(call.arg("settings")?.as_str()?);
     let world = World::new(map_arg(call, "files")?, call.arg("unreadable")?.as_list()?)?;
@@ -773,6 +777,11 @@ fn build(call: &Call) -> Result<Result<(), eos_parity::Mismatch>, Error> {
         environ: &environ,
         cwd: Path::new(&root),
     };
+    let io = |e: std::io::Error| Error::Value(e.to_string());
+    let saved_cwd = std::env::current_dir().map_err(io)?;
+    if in_world {
+        std::env::set_current_dir(&world.root).map_err(io)?;
+    }
     let outcome = (|| -> Result<Golden, SettingsError> {
         let (sources, init_kwargs) = settings::settings_init_sources(class, &args, inputs)?;
         let built = settings::settings_build_values(class, &sources, &init_kwargs)?;
@@ -804,6 +813,7 @@ fn build(call: &Call) -> Result<Result<(), eos_parity::Mismatch>, Error> {
             ("outcome", validated),
         ]))
     })();
+    std::env::set_current_dir(saved_cwd).map_err(io)?;
     drop(world);
     Ok(match outcome {
         Ok(result) => call.compare_result(result),
@@ -857,7 +867,7 @@ fn construct() -> Result<(), Error> {
 fn replay_build(name: &str) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
-        report.add(build(call)?);
+        report.add(build(call, false)?);
     }
     report.finish();
     Ok(())
@@ -868,9 +878,20 @@ fn sources_of_settings_classes() -> Result<(), Error> {
     replay_build("settings/sources/build")
 }
 
+/// The build of each class with a JSON file in a child process whose working directory
+/// is the world of the call, as in the recorder, so that relative names reach the system
+/// as they are (a name of 4,081 bytes is below `PATH_MAX` only by itself). The other
+/// build cases pass a working folder that is not that of the process.
 #[test]
-fn json_files() -> Result<(), Error> {
-    replay_build("settings/sources/json/build")
+fn json_files() {
+    child::on_small_stack("json_files", || -> Result<(), Error> {
+        let mut report = Report::new();
+        for call in &Case::load("settings/sources/json/build")?.calls {
+            report.add(build(call, true)?);
+        }
+        report.finish();
+        Ok(())
+    });
 }
 
 /// Nesting up to which `shape` gives the whole value.
