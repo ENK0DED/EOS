@@ -485,6 +485,29 @@
     "path": ["path", "PosixPath", "<root>"],
     "is_dir": true
    }
+  },
+  {
+   "label": "link not UTF-8",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "link"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {
+     "link": {"$bytes": "dGFyZ2V0Lf8="}
+    },
+    "modes": {},
+    "user_data_dir": "u"
+   },
+   "result": {
+    "path": [
+     "path",
+     "PosixPath",
+     {"$bytes": "PHJvb3Q+L3RhcmdldC3/"}
+    ],
+    "is_dir": true
+   }
   }
  ]
 }

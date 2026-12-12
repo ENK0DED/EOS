@@ -56,6 +56,10 @@ pub enum Error {
     /// A feature of pydantic-settings the port leaves out (`rust/PORTING.md`), or a part of
     /// EOS that another package ports; the text names it.
     NotPorted(&'static str),
+    /// A path in Python's result whose name is not UTF-8: Python holds it as a `str` with
+    /// surrogates (`surrogateescape`), which a `String` cannot. The path holds the bytes;
+    /// what Python does on disk before it returns is done.
+    NotUtf8Path(std::path::PathBuf),
 }
 
 impl Error {
@@ -76,7 +80,7 @@ impl Error {
             Self::Json(error) => error.is_value_error(),
             Self::Py(error) => matches!(error.class, "ValueError" | "UnicodeDecodeError"),
             Self::Raised(error) => error.class == "ValueError",
-            Self::Serialization(_) | Self::NotPorted(_) => false,
+            Self::Serialization(_) | Self::NotPorted(_) | Self::NotUtf8Path(_) => false,
         }
     }
 }
@@ -118,6 +122,11 @@ impl fmt::Display for Error {
             Self::Serialization(error) => write!(f, "{error}"),
             Self::Py(error) => f.write_str(&error.message),
             Self::NotPorted(what) => write!(f, "not ported: {what}"),
+            Self::NotUtf8Path(path) => write!(
+                f,
+                "a path that is not UTF-8: {}",
+                crate::fs::repr(path.as_os_str())
+            ),
         }
     }
 }
@@ -149,6 +158,7 @@ impl PyException for Error {
             Self::Serialization(error) => error.class_name(),
             Self::Py(error) => error.class,
             Self::NotPorted(_) => "NotPorted",
+            Self::NotUtf8Path(_) => "NotUtf8Path",
         }
     }
 

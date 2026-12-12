@@ -294,6 +294,43 @@
    }
   },
   {
+   "label": "link not UTF-8",
+   "args": {
+    "environ": [
+     ["EOS_CONFIG_DIR", "link"]
+    ],
+    "folders": [
+     {"$bytes": "dC3/"}
+    ],
+    "files": {},
+    "links": {
+     "link": {"$bytes": "dC3/"}
+    },
+    "modes": {},
+    "user_config_dir": "u",
+    "version": "1.2.3",
+    "mkdtemp": "<root>/tmp"
+   },
+   "result": {
+    "path": [
+     "path",
+     "PosixPath",
+     {"$bytes": "PHJvb3Q+L3Qt/y9FT1MuY29uZmlnLmpzb24="}
+    ],
+    "text": "{ \"general\": { \"version\": \"1.2.3\" } }",
+    "folder": [
+     "path",
+     "PosixPath",
+     {"$bytes": "PHJvb3Q+L3Qt/w=="}
+    ],
+    "file": [
+     "path",
+     "PosixPath",
+     {"$bytes": "PHJvb3Q+L3Qt/y9FT1MuY29uZmlnLmpzb24="}
+    ]
+   }
+  },
+  {
    "label": "read-only and a file as temporary folder",
    "args": {
     "environ": [

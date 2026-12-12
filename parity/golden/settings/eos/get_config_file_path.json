@@ -486,6 +486,56 @@
    "result": {
     "error": ["ValueError", "lstat: embedded null character in path"]
    }
+  },
+  {
+   "label": "link not UTF-8",
+   "args": {
+    "environ": [
+     ["EOS_CONFIG_DIR", "link"]
+    ],
+    "folders": [
+     {"$bytes": "dC3/"}
+    ],
+    "files": {},
+    "links": {
+     "link": {"$bytes": "dC3/"}
+    },
+    "modes": {},
+    "user_config_dir": "u"
+   },
+   "result": [
+    [
+     "path",
+     "PosixPath",
+     {"$bytes": "PHJvb3Q+L3Qt/y9FT1MuY29uZmlnLmpzb24="}
+    ],
+    false
+   ]
+  },
+  {
+   "label": "link not UTF-8 after the file",
+   "args": {
+    "environ": [
+     ["EOS_CONFIG_DIR", "c"],
+     ["EOS_DIR", "link"]
+    ],
+    "folders": [
+     "c",
+     {"$bytes": "dC3/"}
+    ],
+    "files": {
+     "c/EOS.config.json": "{}"
+    },
+    "links": {
+     "link": {"$bytes": "dC3/"}
+    },
+    "modes": {},
+    "user_config_dir": "u"
+   },
+   "result": [
+    ["path", "PosixPath", "<root>/c/EOS.config.json"],
+    true
+   ]
   }
  ]
 }

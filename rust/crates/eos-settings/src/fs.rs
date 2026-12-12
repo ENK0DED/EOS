@@ -9,6 +9,8 @@ use std::ffi::OsStr;
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 
+use eos_pydantic::ext::PathObject;
+
 use crate::exceptions::{Error, PyError};
 
 /// `pathlib._abc._IGNORED_ERRNOS` with the numbers of Linux: `ENOENT`, `EBADF`,
@@ -80,6 +82,18 @@ pub fn os_error(error: &std::io::Error, shown: &OsStr) -> Error {
         class,
         format!("[Errno {errno}] {text}: {name}"),
     ))
+}
+
+/// `Path(os.fsdecode(path))` as text, where Python's result holds the path.
+///
+/// # Errors
+///
+/// [`Error::NotUtf8Path`] for a name that is not UTF-8.
+pub fn path_object(path: &Path) -> Result<PathObject, Error> {
+    match path.to_str() {
+        Some(text) => Ok(PathObject::new(text, true)),
+        None => Err(Error::NotUtf8Path(path.to_path_buf())),
+    }
 }
 
 /// `repr(os.fsdecode(name))`: a byte that is no part of UTF-8 shows as the escape of its

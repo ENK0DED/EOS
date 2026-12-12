@@ -5,6 +5,8 @@ mod child;
 #[path = "../../eos-pydantic/tests/common/mod.rs"]
 mod common;
 
+use std::ffi::{OsStr, OsString};
+use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -52,7 +54,7 @@ impl World {
         let has = |name: &str| call.arg(name).is_ok();
         if has("folders") {
             for name in call.arg("folders")?.as_list()? {
-                std::fs::create_dir_all(world.root.join(name.as_str()?)).map_err(|e| io(&e))?;
+                std::fs::create_dir_all(world.root.join(name_of(name)?)).map_err(|e| io(&e))?;
             }
         }
         if has("files") {
@@ -66,11 +68,10 @@ impl World {
         }
         if has("links") {
             for (name, target) in map(call.arg("links")?)?.iter() {
-                std::os::unix::fs::symlink(
-                    world.rooted_in(target.as_str()?),
-                    world.root.join(name),
-                )
-                .map_err(|e| io(&e))?;
+                let target = name_of(target)?;
+                let target = replace(target.as_bytes(), b"<root>", world.text.as_bytes());
+                std::os::unix::fs::symlink(OsString::from_vec(target), world.root.join(name))
+                    .map_err(|e| io(&e))?;
             }
         }
         if has("modes") {
@@ -113,6 +114,19 @@ impl World {
         ])
     }
 
+    /// The recorder's path of a name that is not UTF-8: its bytes with `<root>`.
+    fn path_bytes(&self, path: &Path) -> Golden {
+        Golden::List(vec![
+            Golden::Str("path".into()),
+            Golden::Str("PosixPath".into()),
+            Golden::Bytes(replace(
+                path.as_os_str().as_bytes(),
+                self.text.as_bytes(),
+                b"<root>",
+            )),
+        ])
+    }
+
     /// `{"error": [class, message]}` of the recorder, the message with `<root>`.
     fn error(&self, error: &eos_settings::exceptions::Error) -> Golden {
         Golden::map([(
@@ -136,6 +150,30 @@ impl Drop for World {
         }
         let _ = std::fs::remove_dir_all(&self.root);
     }
+}
+
+/// A folder or link target of the recorder: text, or bytes for a name that is not UTF-8.
+fn name_of(value: &Golden) -> Result<&OsStr, Error> {
+    match value {
+        Golden::Bytes(bytes) => Ok(OsStr::from_bytes(bytes)),
+        other => Ok(OsStr::new(other.as_str()?)),
+    }
+}
+
+/// `text` with each `from` replaced by `to`, as bytes.
+fn replace(text: &[u8], from: &[u8], to: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(text.len());
+    let mut at = 0;
+    while at < text.len() {
+        if text[at..].starts_with(from) {
+            out.extend_from_slice(to);
+            at += from.len();
+        } else {
+            out.push(text[at]);
+            at += 1;
+        }
+    }
+    out
 }
 
 fn map(value: &Golden) -> Result<&Map, Error> {
@@ -211,6 +249,14 @@ fn default_data_folder_path() -> Result<(), Error> {
         let user = world.rooted_in(str_arg(call, "user_data_dir")?);
         let path = match eosconfig::default_data_folder_path(&world.environ, &user, world.cwd()) {
             Ok(path) => path,
+            // Python's path, not UTF-8: the bytes and whether it is a folder now.
+            Err(eos_settings::exceptions::Error::NotUtf8Path(path)) => {
+                report.add(call.compare_result(Golden::map([
+                    ("path", world.path_bytes(&path)),
+                    ("is_dir", Golden::Bool(path.is_dir())),
+                ])));
+                continue;
+            }
             Err(error) => {
                 report.add(call.compare_result(world.error(&error)));
                 continue;
@@ -270,6 +316,16 @@ fn get_config_file_path() -> Result<(), Error> {
                 Ok((path, exists)) => {
                     call.compare_result(Golden::List(vec![world.path(&path), Golden::Bool(exists)]))
                 }
+                // Python's path, not UTF-8: the bytes of the same lookup.
+                Err(eos_settings::exceptions::Error::NotUtf8Path(_)) => {
+                    match eosconfig::get_config_file_path_os(&world.environ, &user, world.cwd()) {
+                        Ok((path, exists)) => call.compare_result(Golden::List(vec![
+                            world.path_bytes(&path),
+                            Golden::Bool(exists),
+                        ])),
+                        Err(error) => call.compare_result(world.error(&error)),
+                    }
+                }
                 Err(error) => call.compare_result(world.error(&error)),
             },
         );
@@ -295,6 +351,24 @@ fn setup(call: &Call, package_root: Option<&str>) -> Result<Golden, Error> {
     );
     let path = match result {
         Ok(path) => path,
+        // Python's path, not UTF-8: the bytes, the file written there and its folder.
+        Err(eos_settings::exceptions::Error::NotUtf8Path(path)) => {
+            let text = std::fs::read_to_string(&path).map_or(Golden::Null, Golden::Str);
+            let folder = path.parent().unwrap_or(&path);
+            return Ok(match package_root {
+                None => Golden::map([
+                    ("path", world.path_bytes(&path)),
+                    ("text", text),
+                    ("folder", world.path_bytes(folder)),
+                    ("file", world.path_bytes(&path)),
+                ]),
+                Some(_) => Golden::map([
+                    ("settings", Golden::Map(Map::new())),
+                    ("path", world.path_bytes(&path)),
+                    ("text", text),
+                ]),
+            });
+        }
         Err(error) => return Ok(world.error(&error)),
     };
     let text = if path.text.starts_with(&world.text) {

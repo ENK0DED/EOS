@@ -23,7 +23,7 @@ import os
 import tempfile
 import types
 from pathlib import Path
-from typing import Any, Callable, Iterator, Optional
+from typing import Any, Callable, Iterator, Mapping, Optional, Sequence
 from unittest import mock
 
 from akkudoktoreos.config import config, configabc
@@ -37,12 +37,28 @@ ROOT = "<root>"
 # --------------------------------------------------------------------------------------
 # The world of a call
 # --------------------------------------------------------------------------------------
+def _text(text: str) -> str | bytes:
+    """``text``, or ``os.fsencode(text)`` where it holds a surrogate of a byte of a name.
+
+    A file name that is not UTF-8 reaches Python as ``str`` with surrogates
+    (``surrogateescape``), which a golden file cannot hold as text.
+    """
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return os.fsencode(text)
+    return text
+
+
 def _rooted(value: Any, root: str) -> Any:
-    """Return ``value`` with the temporary folder ``root`` written as ``<root>``."""
+    """Return ``value`` with the temporary folder ``root`` written as ``<root>``.
+
+    A name that is not UTF-8 is returned as its bytes (``_text``).
+    """
     if isinstance(value, str):
-        return value.replace(root, ROOT)
+        return _text(value.replace(root, ROOT))
     if isinstance(value, Path):
-        return ["path", type(value).__name__, str(value).replace(root, ROOT)]
+        return ["path", type(value).__name__, _text(str(value).replace(root, ROOT))]
     if isinstance(value, dict):
         return {key: _rooted(item, root) for key, item in value.items()}
     if isinstance(value, list):
@@ -53,28 +69,31 @@ def _rooted(value: Any, root: str) -> Any:
 @contextlib.contextmanager
 def world(
     environ: list[list[str]],
-    folders: list[str],
+    folders: Sequence[str | bytes],
     files: dict[str, str],
-    links: dict[str, str],
+    links: Mapping[str, str | bytes],
     modes: dict[str, int],
 ) -> Iterator[str]:
     """Run in a temporary working folder with ``environ`` as ``os.environ``.
 
     Creates the ``folders``, the ``files`` (text), the symbolic ``links`` (name to target)
     and sets the ``modes``, in that order; ``<root>`` in the environment and in link
-    targets is the folder. Yields its real path and restores everything afterwards.
+    targets is the folder. A folder or link target given as ``bytes`` is a name that need
+    not be UTF-8. Yields its real path and restores everything afterwards.
     """
     saved_environ = dict(os.environ)
     saved_cwd = os.getcwd()
     with tempfile.TemporaryDirectory(prefix="eos-settings-") as folder:
         root = os.path.realpath(folder)
         for name in folders:
-            Path(root, name).mkdir(parents=True, exist_ok=True)
+            os.makedirs(os.path.join(os.fsencode(root), os.fsencode(name)), exist_ok=True)
         for name, text in files.items():
             Path(root, name).parent.mkdir(parents=True, exist_ok=True)
             Path(root, name).write_text(text, encoding="utf-8")
         for name, target in links.items():
-            Path(root, name).symlink_to(target.replace(ROOT, root))
+            os.symlink(
+                os.fsencode(target).replace(ROOT.encode(), os.fsencode(root)), Path(root, name)
+            )
         for name, mode in modes.items():
             Path(root, name).chmod(mode)
         os.environ.clear()
@@ -375,11 +394,11 @@ def _env(*pairs: str) -> list[list[str]]:
 
 
 def _place(
-    folders: Optional[list[str]] = None,
+    folders: Optional[list[str | bytes]] = None,
     files: Optional[dict[str, str]] = None,
-    links: Optional[dict[str, str]] = None,
+    links: Optional[dict[str, str | bytes]] = None,
     modes: Optional[dict[str, int]] = None,
-) -> tuple[list[str], dict[str, str], dict[str, str], dict[str, int]]:
+) -> tuple[list[str | bytes], dict[str, str], dict[str, str | bytes], dict[str, int]]:
     return folders or [], files or {}, links or {}, modes or {}
 
 
@@ -411,6 +430,7 @@ DATA_FOLDER_CALLS: list[tuple[str, list[list[str]], tuple[Any, ...], str]] = [
     ("double slash", _env("EOS_DATA_DIR=<root>//d//e"), _place(), "u"),
     ("not searchable", _env("EOS_DATA_DIR=closed/x"), _place(["closed"], modes={"closed": 0}), "u"),
     ("platform folder with NUL", [], _place(), "u\0x"),
+    ("link not UTF-8", _env("EOS_DATA_DIR=link"), _place(links={"link": b"target-\xff"}), "u"),
 ]
 
 CONFIG_FILE_CALLS: list[tuple[str, list[list[str]], tuple[Any, ...], str]] = [
@@ -469,6 +489,18 @@ CONFIG_FILE_CALLS: list[tuple[str, list[list[str]], tuple[Any, ...], str]] = [
     ("link loop", _env("EOS_CONFIG_DIR=l1"), _place(links={"l1": "l2", "l2": "l1"}), "u"),
     ("file in the way", _env("EOS_CONFIG_DIR=f/c"), _place(files={"f": "x"}), "u"),
     ("platform folder with NUL", [], _place(), "u\0x"),
+    (
+        "link not UTF-8",
+        _env("EOS_CONFIG_DIR=link"),
+        _place([b"t-\xff"], links={"link": b"t-\xff"}),
+        "u",
+    ),
+    (
+        "link not UTF-8 after the file",
+        _env("EOS_CONFIG_DIR=c", "EOS_DIR=link"),
+        _place(["c", b"t-\xff"], files={f"c/{CONFIG_FILE}": "{}"}, links={"link": b"t-\xff"}),
+        "u",
+    ),
 ]
 
 
@@ -545,6 +577,7 @@ def record() -> list[Case]:
         ("read-only folder", _env("EOS_CONFIG_DIR=ro"), _place(["ro", "tmp"], modes={"ro": 0o500}), "u"),
         ("read-only and no temporary folder", _env("EOS_CONFIG_DIR=ro"), _place(["ro"], modes={"ro": 0o500}), "u"),
         ("config dir not searchable", _env("EOS_CONFIG_DIR=closed"), _place(["closed", "tmp"], modes={"closed": 0}), "u"),
+        ("link not UTF-8", _env("EOS_CONFIG_DIR=link"), _place([b"t-\xff"], links={"link": b"t-\xff"}), "u"),
     ]:  # fmt: skip
         setup.call(label, environ, *place, user_dir, "1.2.3", "<root>/tmp")
     setup.call(

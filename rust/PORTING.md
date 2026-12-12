@@ -5591,7 +5591,14 @@ that was made to the port, and the first call that then failed.
   "no link", a NUL raises `ValueError: lstat: embedded null character in path` (case
   `get_config_file_path` "platform folder with NUL"). Where `resolve()` of `EOS_DATA_DIR` or
   `EOS_DIR` raises before `data_dir` was bound, the warning of the `except` clause raises
-  `UnboundLocalError`; `os.environ` holds no NUL, so this is not recorded. Case
+  `UnboundLocalError`; `os.environ` holds no NUL, so this is not recorded. `realpath`,
+  `mkdir` and the lookup of the configuration file keep names as bytes (`PathBuf`), as
+  Python's `str` with surrogates (`surrogateescape`) does; where Python returns a path
+  whose name is not UTF-8, the port has done the same on disk and returns
+  `Error::NotUtf8Path` with the bytes (`get_config_file_path_os` returns them as a
+  `PathBuf`). The replay compares those bytes with the recorded ones (cases
+  `default_data_folder_path`, `get_config_file_path`, `setup_config_file` "link not UTF-8";
+  `get_config_file_path` "link not UTF-8 after the file" returns the file found first). Case
   `settings/eos/default_data_folder_path` (`..` kept: call 6 "data dir relative"; order
   swapped: call 9 "data dir before eos dir"; absolute link target appended: call 16 "link
   absolute"). `lazy_data_folder_path_settings` (`config.py:863-876`): case

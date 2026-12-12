@@ -11,6 +11,8 @@
 //! as a singleton with its file life cycle (`config.py:615-1754` apart from the functions
 //! below), `configmigrate.py`.
 
+use std::ffi::{OsStr, OsString};
+use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
 
 use eos_pydantic::ext::PathObject;
@@ -135,25 +137,33 @@ pub fn get_absolute_path(
 
 /// `os.path.realpath(path)` of Python 3.13 (not strict), `Path.resolve()`: symbolic links
 /// on the file system resolved, `..` taken lexically after them, a relative path counted
-/// from `cwd`. Every `OSError` of `os.lstat` and `os.readlink` counts as "no link".
+/// from `cwd`. Every `OSError` of `os.lstat` and `os.readlink` counts as "no link". The
+/// names are bytes throughout, as Python's `str` with surrogates (`surrogateescape`) is:
+/// a link target that is not UTF-8 stays what it is.
 ///
 /// # Errors
 ///
 /// `ValueError: lstat: embedded null character in path` for a NUL in `path`: `os.lstat`
 /// raises it for the part that holds it, and every part that is not empty, `.` or `..`
 /// reaches `os.lstat`.
-pub fn realpath(path: &str, cwd: &Path) -> Result<String, Error> {
+pub fn realpath(path: &str, cwd: &Path) -> Result<PathBuf, Error> {
     if path.contains('\0') {
         return Err(PyError::new("ValueError", "lstat: embedded null character in path").into());
     }
-    let mut rest: Vec<Option<String>> = path.split('/').rev().map(|p| Some(p.to_owned())).collect();
-    let mut part_count = rest.len();
-    let mut resolved = if path.starts_with('/') {
-        "/".to_owned()
-    } else {
-        cwd.to_string_lossy().into_owned()
+    let parts_of = |text: &[u8]| -> Vec<Option<Vec<u8>>> {
+        text.split(|&b| b == b'/')
+            .rev()
+            .map(|p| Some(p.to_vec()))
+            .collect()
     };
-    let mut seen: Vec<(String, Option<String>)> = Vec::new();
+    let mut rest = parts_of(path.as_bytes());
+    let mut part_count = rest.len();
+    let mut resolved: Vec<u8> = if path.starts_with('/') {
+        b"/".to_vec()
+    } else {
+        cwd.as_os_str().as_bytes().to_vec()
+    };
+    let mut seen: Vec<(Vec<u8>, Option<Vec<u8>>)> = Vec::new();
     while part_count > 0 {
         let Some(name) = rest.pop() else { break };
         let Some(name) = name else {
@@ -166,22 +176,23 @@ pub fn realpath(path: &str, cwd: &Path) -> Result<String, Error> {
             continue;
         };
         part_count -= 1;
-        if name.is_empty() || name == "." {
+        if name.is_empty() || name == b"." {
             continue;
         }
-        if name == ".." {
-            resolved = match resolved.rfind('/') {
-                Some(0) | None => "/".to_owned(),
-                Some(at) => resolved[..at].to_owned(),
+        if name == b".." {
+            resolved = match resolved.iter().rposition(|&b| b == b'/') {
+                Some(0) | None => b"/".to_vec(),
+                Some(at) => resolved[..at].to_vec(),
             };
             continue;
         }
-        let newpath = if resolved == "/" {
-            format!("/{name}")
-        } else {
-            format!("{resolved}/{name}")
-        };
-        let Ok(meta) = std::fs::symlink_metadata(&newpath) else {
+        let mut newpath = resolved.clone();
+        if newpath != b"/" {
+            newpath.push(b'/');
+        }
+        newpath.extend_from_slice(&name);
+        let on_disk = Path::new(OsStr::from_bytes(&newpath));
+        let Ok(meta) = std::fs::symlink_metadata(on_disk) else {
             resolved = newpath;
             continue;
         };
@@ -196,26 +207,22 @@ pub fn realpath(path: &str, cwd: &Path) -> Result<String, Error> {
             }
             continue;
         }
-        let Ok(target) = std::fs::read_link(&newpath) else {
+        let Ok(target) = std::fs::read_link(on_disk) else {
             resolved = newpath;
             continue;
         };
-        let target = target.to_string_lossy().into_owned();
-        if target.starts_with('/') {
-            resolved = "/".to_owned();
+        let target = target.into_os_string().into_vec();
+        if target.starts_with(b"/") {
+            resolved = b"/".to_vec();
         }
         seen.push((newpath.clone(), None));
         rest.push(Some(newpath));
         rest.push(None);
-        let parts: Vec<Option<String>> = target
-            .split('/')
-            .rev()
-            .map(|p| Some(p.to_owned()))
-            .collect();
+        let parts = parts_of(&target);
         part_count += parts.len();
         rest.extend(parts);
     }
-    Ok(resolved)
+    Ok(PathBuf::from(OsString::from_vec(resolved)))
 }
 
 /// `Path(text).resolve()`.
@@ -223,17 +230,18 @@ pub fn realpath(path: &str, cwd: &Path) -> Result<String, Error> {
 /// # Errors
 ///
 /// As [`realpath`].
-pub fn resolve(path: &PathObject, cwd: &Path) -> Result<PathObject, Error> {
-    Ok(PathObject::new(&realpath(&path.text, cwd)?, true))
+pub fn resolve(path: &PathObject, cwd: &Path) -> Result<PathBuf, Error> {
+    realpath(&path.text, cwd)
 }
 
 fn on_disk(path: &PathObject, cwd: &Path) -> PathBuf {
     cwd.join(&path.text)
 }
 
-/// `path.mkdir(parents=True, exist_ok=True)`.
-fn mkdir_parents(path: &PathObject, cwd: &Path) -> bool {
-    std::fs::create_dir_all(on_disk(path, cwd)).is_ok()
+/// `path.mkdir(parents=True, exist_ok=True)` of the folder at `path` (relative to the
+/// working directory): whether it is a folder afterwards.
+fn mkdir_parents(path: &Path) -> bool {
+    std::fs::create_dir_all(path).is_ok()
 }
 
 /// `config.py:default_data_folder_path()`: `/data` for the Home Assistant add-on, else
@@ -259,8 +267,8 @@ pub fn default_data_folder_path(
             match resolve(&PathObject::new(dir, true), cwd) {
                 Ok(data_dir) => {
                     bound = true;
-                    if mkdir_parents(&data_dir, cwd) {
-                        return Ok(data_dir);
+                    if mkdir_parents(&data_dir) {
+                        return crate::fs::path_object(&data_dir);
                     }
                 }
                 Err(_) if bound => {}
@@ -276,10 +284,10 @@ pub fn default_data_folder_path(
         }
     }
     let data_dir = PathObject::new(user_data_dir, true);
-    if mkdir_parents(&data_dir, cwd) {
+    if mkdir_parents(&on_disk(&data_dir, cwd)) {
         return Ok(data_dir);
     }
-    Ok(PathObject::new(&cwd.to_string_lossy(), true))
+    crate::fs::path_object(cwd)
 }
 
 /// `ConfigEOS._get_config_file_path()`: the first configuration file found, or the
@@ -292,21 +300,34 @@ pub fn default_data_folder_path(
 ///
 /// The `ValueError` of `Path.resolve()` for a NUL in a folder name, the `OSError` of
 /// `Path.exists()` (`PermissionError` of a folder that cannot be searched, `[Errno 36]
-/// File name too long`), `IndexError` if not even the working directory exists.
+/// File name too long`), `IndexError` if not even the working directory exists,
+/// [`Error::NotUtf8Path`] where the path returned is not UTF-8.
 pub fn get_config_file_path(
     environ: &[(String, String)],
     user_config_dir: &str,
     cwd: &Path,
 ) -> Result<(PathObject, bool), Error> {
-    let exists = |path: &PathObject| {
-        crate::fs::exists(&on_disk(path, cwd), std::ffi::OsStr::new(&path.text))
-    };
+    let (file, exists) = get_config_file_path_os(environ, user_config_dir, cwd)?;
+    Ok((crate::fs::path_object(&file)?, exists))
+}
+
+/// [`get_config_file_path`] with the path as bytes, also where it is not UTF-8.
+///
+/// # Errors
+///
+/// As [`get_config_file_path`], without [`Error::NotUtf8Path`].
+pub fn get_config_file_path_os(
+    environ: &[(String, String)],
+    user_config_dir: &str,
+    cwd: &Path,
+) -> Result<(PathBuf, bool), Error> {
+    let exists = |path: &Path| crate::fs::exists(&cwd.join(path), path.as_os_str());
     if is_home_assistant_addon(environ) {
-        let file = PathObject::new(&format!("/data/config/{CONFIG_FILE_NAME}"), true);
+        let file = PathBuf::from(format!("/data/config/{CONFIG_FILE_NAME}"));
         let found = exists(&file)?;
         return Ok((file, found));
     }
-    let mut dirs: Vec<PathObject> = Vec::new();
+    let mut dirs: Vec<PathBuf> = Vec::new();
     let config_dir = getenv(environ, EOS_CONFIG_DIR).filter(|d| !d.is_empty());
     if let Some(dir) = config_dir {
         let dir = resolve(&PathObject::new(dir, true), cwd)?;
@@ -336,12 +357,12 @@ pub fn get_config_file_path(
     if exists(&user)? {
         dirs.push(user);
     }
-    let here = PathObject::new(&cwd.to_string_lossy(), true);
+    let here = cwd.to_path_buf();
     if exists(&here)? {
         dirs.push(here);
     }
     for dir in &dirs {
-        let file = join(dir, &PathObject::new(CONFIG_FILE_NAME, true));
+        let file = dir.join(CONFIG_FILE_NAME);
         if exists(&file)? {
             return Ok((file, true));
         }
@@ -349,7 +370,7 @@ pub fn get_config_file_path(
     let Some(first) = dirs.first() else {
         return Err(PyError::new("IndexError", "list index out of range").into());
     };
-    Ok((join(first, &PathObject::new(CONFIG_FILE_NAME, true)), false))
+    Ok((first.join(CONFIG_FILE_NAME), false))
 }
 
 /// The content of a new configuration file (`config.py:833`, `1557`).
@@ -380,33 +401,37 @@ pub fn setup_config_file(
     package_root: Option<&str>,
     mkdtemp: &mut dyn FnMut() -> Result<String, Error>,
 ) -> Result<PathObject, Error> {
-    let (mut file, exists) = get_config_file_path(environ, user_config_dir, cwd)?;
-    if !exists {
-        if let Some(root) = package_root
-            && is_relative_to(&file.text, root)
-        {
-            return Err(PyError::new(
-                "RuntimeError",
-                format!(
-                    "Could not create minimum config file. Config file path '{}' is within \
-                     package root '{}'",
-                    file.text,
-                    PathObject::new(root, true).text
-                ),
-            )
-            .into());
-        }
-        let content = config_minimum_content(version);
-        let parent = parent(&file);
-        let written = std::fs::create_dir_all(on_disk(&parent, cwd)).is_ok()
-            && std::fs::write(on_disk(&file, cwd), &content).is_ok();
-        if !written {
-            let temp = PathObject::new(&mkdtemp()?, true);
-            file = join(&temp, &PathObject::new(CONFIG_FILE_NAME, true));
-            std::fs::write(on_disk(&file, cwd), &content)
-                .map_err(|e| crate::json::os_error(&e, &file.text))?;
-        }
+    let (file, exists) = get_config_file_path_os(environ, user_config_dir, cwd)?;
+    if exists {
+        return crate::fs::path_object(&file);
     }
+    if let Some(root) = package_root
+        && is_relative_to(file.as_os_str().as_bytes(), root)
+    {
+        return Err(PyError::new(
+            "RuntimeError",
+            format!(
+                "Could not create minimum config file. Config file path '{}' is within \
+                 package root '{}'",
+                crate::fs::path_object(&file)?.text,
+                PathObject::new(root, true).text
+            ),
+        )
+        .into());
+    }
+    let content = config_minimum_content(version);
+    let on_disk_file = cwd.join(&file);
+    let written = on_disk_file
+        .parent()
+        .is_none_or(|folder| std::fs::create_dir_all(folder).is_ok())
+        && std::fs::write(&on_disk_file, &content).is_ok();
+    if written {
+        return crate::fs::path_object(&file);
+    }
+    let temp = PathObject::new(&mkdtemp()?, true);
+    let file = join(&temp, &PathObject::new(CONFIG_FILE_NAME, true));
+    std::fs::write(on_disk(&file, cwd), &content)
+        .map_err(|e| crate::json::os_error(&e, &file.text))?;
     Ok(file)
 }
 
@@ -421,13 +446,15 @@ pub fn parent(path: &PathObject) -> PathObject {
     }
 }
 
-/// `PurePath(path).is_relative_to(root)`.
-fn is_relative_to(path: &str, root: &str) -> bool {
+/// `PurePath(path).is_relative_to(root)` of a resolved `path` (no `//`, `.` or trailing
+/// `/`), its name as bytes.
+fn is_relative_to(path: &[u8], root: &str) -> bool {
     let root = PathObject::new(root, true).text;
     if root == "/" {
-        return path.starts_with('/');
+        return path.starts_with(b"/");
     }
-    path == root || path.starts_with(&format!("{root}/"))
+    let root = root.as_bytes();
+    path == root || (path.starts_with(root) && path.get(root.len()) == Some(&b'/'))
 }
 
 /// `lazy_data_folder_path_settings()`.
