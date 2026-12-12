@@ -684,3 +684,20 @@ async def test_planned_soc_attributes(hass: HomeAssistant, loaded: MockConfigEnt
     assert "at_end" not in state.attributes
     assert state.attributes["at_start_of_last_slot"] == round(forecast[-1]["value"], 1)
     assert state.attributes["last_slot_start"] == forecast[-1]["start"]
+
+
+async def test_amounts_are_euros(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, server: AiohttpClientMocker
+) -> None:
+    """Costs and prices stay in euros, the currency the server computes in."""
+    hass.config.currency = "USD"
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    for key in ("planned_costs", "planned_revenue", "planned_net_costs", "planned_savings"):
+        assert hass.states.get(f"sensor.{SYSTEM}_{key}").attributes["unit_of_measurement"] == (
+            "EUR"
+        )
+    for key in ("electricity_price", "feed_in_tariff"):
+        assert hass.states.get(f"sensor.{SYSTEM}_{key}").attributes["unit_of_measurement"] == (
+            "EUR/kWh"
+        )

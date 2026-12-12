@@ -202,6 +202,10 @@ id because the server has none.
 | calendar (1) | energy plan |
 | event (1) | plan updates |
 
+Amounts (costs, revenue, savings, prices) are labelled EUR (EUR/kWh for prices),
+not with the currency of Home Assistant: the server computes in euros and its
+price providers deliver euros. There is no conversion.
+
 Forecast sensors show the value of the current slot. The attribute `forecast`
 holds the series as a list of `{"start", "end", "value"}` (the form chart
 cards such as ApexCharts read with a data generator). PV and load add the

@@ -69,17 +69,12 @@ class WattwerkPlanSensorDescription(SensorEntityDescription):
 
     value_fn: PlanValue
     attributes_fn: PlanAttributes | None = None
-    currency: str | None = None
 
 
-def _currency_unit(hass: HomeAssistant, suffix: str = "") -> str:
-    """Return the currency of Home Assistant, optionally per unit.
-
-    Args:
-        hass: Home Assistant.
-        suffix: E.g. ``/kWh``.
-    """
-    return f"{hass.config.currency}{suffix}"
+#: Amounts are in euros: the server computes costs in EUR and its price providers
+#: deliver EUR. They are shown as such, whatever the currency of Home Assistant.
+CURRENCY = "EUR"
+PRICE_UNIT = f"{CURRENCY}/{UnitOfEnergy.KILO_WATT_HOUR}"
 
 
 def _forecast_value(key: str, scale: float = 1.0) -> PlanValue:
@@ -202,7 +197,7 @@ SYSTEM_SENSORS: tuple[WattwerkPlanSensorDescription, ...] = (
         key="costs",
         translation_key="costs",
         device_class=SensorDeviceClass.MONETARY,
-        currency="",
+        native_unit_of_measurement=CURRENCY,
         suggested_display_precision=2,
         value_fn=_total("costs"),
     ),
@@ -210,7 +205,7 @@ SYSTEM_SENSORS: tuple[WattwerkPlanSensorDescription, ...] = (
         key="revenue",
         translation_key="revenue",
         device_class=SensorDeviceClass.MONETARY,
-        currency="",
+        native_unit_of_measurement=CURRENCY,
         suggested_display_precision=2,
         value_fn=_total("revenue"),
     ),
@@ -218,7 +213,7 @@ SYSTEM_SENSORS: tuple[WattwerkPlanSensorDescription, ...] = (
         key="net_costs",
         translation_key="net_costs",
         device_class=SensorDeviceClass.MONETARY,
-        currency="",
+        native_unit_of_measurement=CURRENCY,
         suggested_display_precision=2,
         value_fn=_total("net_costs"),
     ),
@@ -226,7 +221,7 @@ SYSTEM_SENSORS: tuple[WattwerkPlanSensorDescription, ...] = (
         key="savings",
         translation_key="savings",
         device_class=SensorDeviceClass.MONETARY,
-        currency="",
+        native_unit_of_measurement=CURRENCY,
         suggested_display_precision=2,
         value_fn=_total("savings"),
         attributes_fn=lambda sensor, data, now: {
@@ -264,7 +259,7 @@ SYSTEM_SENSORS: tuple[WattwerkPlanSensorDescription, ...] = (
     WattwerkPlanSensorDescription(
         key="electricity_price",
         translation_key="electricity_price",
-        currency="/kWh",
+        native_unit_of_measurement=PRICE_UNIT,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=4,
         value_fn=_forecast_value(FORECAST_KEYS[FORECAST_PRICE]),
@@ -273,7 +268,7 @@ SYSTEM_SENSORS: tuple[WattwerkPlanSensorDescription, ...] = (
     WattwerkPlanSensorDescription(
         key="feed_in_tariff",
         translation_key="feed_in_tariff",
-        currency="/kWh",
+        native_unit_of_measurement=PRICE_UNIT,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=4,
         value_fn=_forecast_value(FORECAST_KEYS[FORECAST_FEED_IN]),
@@ -552,13 +547,6 @@ class WattwerkPlanSensor(WattwerkPlanEntity, SensorEntity):
         """
         super().__init__(entry, kind, device_id, description.key)
         self.entity_description = description
-
-    @property
-    def native_unit_of_measurement(self) -> str | None:
-        """Unit; the currency of Home Assistant for money."""
-        if self.entity_description.currency is not None:
-            return _currency_unit(self.hass, self.entity_description.currency)
-        return self.entity_description.native_unit_of_measurement
 
     @property
     def native_value(self) -> StateType | datetime:
