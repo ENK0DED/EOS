@@ -71,7 +71,10 @@ pub fn depth(value: &Value, limit: usize) -> usize {
     let mut stack: Vec<(&Value, usize)> = vec![(value, 1)];
     while let Some((value, level)) = stack.pop() {
         match value {
-            Value::List(items) | Value::Tuple(items) | Value::Set(items) | Value::FrozenSet(items) => {
+            Value::List(items)
+            | Value::Tuple(items)
+            | Value::Set(items)
+            | Value::FrozenSet(items) => {
                 stack.extend(items.iter().map(|item| (item, level + 1)));
             }
             Value::Dict(dict) => {
@@ -217,7 +220,8 @@ impl<'a> MergeFrame<'a> {
         };
         for (position, (key, _)) in update.iter().enumerate() {
             let found = if all_str {
-                key.as_str_like().and_then(|text| by_text.get(text).copied())
+                key.as_str_like()
+                    .and_then(|text| by_text.get(text).copied())
             } else {
                 source.iter().position(|(existing, _)| py_eq(existing, key))
             };
@@ -445,7 +449,10 @@ fn tuple_value_hash(items: &[Value]) -> PyResult<i64> {
     let mut frames: Vec<(&[Value], Vec<i64>)> = vec![(items, Vec::with_capacity(items.len()))];
     loop {
         let Some((items, lanes)) = frames.last_mut() else {
-            return Err(PyError::new("RuntimeError", "the hash of a tuple lost its place"));
+            return Err(PyError::new(
+                "RuntimeError",
+                "the hash of a tuple lost its place",
+            ));
         };
         let Some(item) = items.get(lanes.len()) else {
             let hash = crate::pyhash::tuple_hash(lanes);
@@ -1491,7 +1498,8 @@ fn with_mut<R>(root: &mut Value, steps: &[Step], f: impl FnOnce(&mut Value) -> R
             None => Some(&mut *root),
             Some((pairs, entry)) => Some(&mut pairs[*entry].1),
         };
-        let Some(Value::Dict(dict)) = base.and_then(|base| resolve_mut(base, &steps[from..position]))
+        let Some(Value::Dict(dict)) =
+            base.and_then(|base| resolve_mut(base, &steps[from..position]))
         else {
             lost = true;
             break;

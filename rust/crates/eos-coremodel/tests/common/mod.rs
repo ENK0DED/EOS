@@ -717,7 +717,11 @@ fn build_registry() -> Registry {
     add(&aliased);
 
     let any_items = pydantic_base_model("AnyItems")
-        .field("a", Type::list(Type::Any), Field::factory("list", empty_list))
+        .field(
+            "a",
+            Type::list(Type::Any),
+            Field::factory("list", empty_list),
+        )
         .field(
             "b",
             Type::list(Type::annotated(Type::Int, vec![Meta::Ge(Value::from(0))])),
@@ -733,8 +737,7 @@ fn build_registry() -> Registry {
                 Builtin::List,
                 vec![Hint::Annotated(
                     Box::new(builtin(Builtin::Int)),
-                    "FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=0)])"
-                        .to_owned(),
+                    "FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=0)])".to_owned(),
                 )],
             ),
         )],
