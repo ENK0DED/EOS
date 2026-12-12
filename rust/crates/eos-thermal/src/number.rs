@@ -215,7 +215,7 @@ fn int_true_div(numerator: &Int, divisor: u32) -> Result<f64> {
 /// `value * 2**exponent`, exact until it overflows to infinity (the callers stay far
 /// above the subnormal range).
 fn times_power_of_two(mut value: f64, mut exponent: i64) -> f64 {
-    let step = 2f64.powi(1000);
+    let step = power_of_two(1000);
     while exponent > 1000 && value.is_finite() {
         value *= step;
         exponent -= 1000;
@@ -229,7 +229,15 @@ fn times_power_of_two(mut value: f64, mut exponent: i64) -> f64 {
         reason = "between -1000 and 1000 here"
     )]
     let exponent = exponent as i32;
-    value * 2f64.powi(exponent)
+    value * power_of_two(exponent)
+}
+
+/// `2.0**exponent` for an exponent from -1000 to 1000 (the callers' range), built from its
+/// bits: the exponent field holds `exponent + 1023`, the mantissa is zero.
+fn power_of_two(exponent: i32) -> f64 {
+    #[allow(clippy::cast_sign_loss, reason = "between 23 and 2023 here")]
+    let biased = (exponent + 1023) as u64;
+    f64::from_bits(biased << 52)
 }
 
 /// The `OverflowError` of `float(int)` beyond the float range.
