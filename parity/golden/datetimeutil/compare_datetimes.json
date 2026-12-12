@@ -661,6 +661,422 @@
    }
   },
   {
+   "label": "test_compare_datetimes_equal 0, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 0 reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 0, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 0 reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 0, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 0 reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 0, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 0 reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
    "label": "test_compare_datetimes_equal 1, tolerance None",
    "args": {
     "ctx": {
@@ -1290,6 +1706,422 @@
     "le": true,
     "lt": false,
     "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 1, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 1 reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 1, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 1 reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 1, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 1 reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 1, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 1 reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 4, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1712181600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
    }
   },
   {
@@ -1925,6 +2757,422 @@
    }
   },
   {
+   "label": "test_compare_datetimes_equal 2, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1710486000000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 7, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710486000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 2 reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 7, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710486000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1710486000000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 2, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1710486000000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 7, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710486000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 2 reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 7, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710486000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1710486000000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 2, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1710486000000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 7, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710486000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 2 reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 7, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710486000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1710486000000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 2, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1710486000000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 7, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710486000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 2 reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 7, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710486000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1710486000000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
    "label": "test_compare_datetimes_equal 3, tolerance None",
    "args": {
     "ctx": {
@@ -2554,6 +3802,422 @@
     "le": true,
     "lt": false,
     "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 3, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710504000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 3 reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710504000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 3, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710504000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 3 reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710504000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 3, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710504000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 3 reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710504000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 3, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710504000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_equal 3 reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 8, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710504000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
    }
   },
   {
@@ -3189,6 +4853,422 @@
    }
   },
   {
+   "label": "test_compare_datetimes_lt 0, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 11, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710500400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-3600, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 0 reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 11, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710500400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=3600, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 0, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 11, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710500400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-3600, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 0 reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 11, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710500400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=3600, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 0, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 11, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710500400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-3600, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 0 reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 11, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710500400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=3600, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 0, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 11, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710500400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-3600, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 0 reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 11, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710500400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=3600, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
    "label": "test_compare_datetimes_lt 1, tolerance None",
    "args": {
     "ctx": {
@@ -3818,6 +5898,422 @@
     "le": false,
     "lt": false,
     "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=7200, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 1, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 6, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710496800000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -7200,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-7200, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 1 reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 6, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710496800000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 7200,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=7200, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 1, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 6, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710496800000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -7200,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-7200, timezone_diff=True, dst_diff=True, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 1 reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 6, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710496800000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 7200,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=7200, timezone_diff=True, dst_diff=True, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 1, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 6, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710496800000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -7200,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-7200, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 1 reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 6, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710496800000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 7200,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=7200, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 1, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 6, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710496800000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -7200,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-7200, timezone_diff=True, dst_diff=True, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 1 reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 6, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710496800000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 7200,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=7200, timezone_diff=True, dst_diff=True, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
    }
   },
   {
@@ -4453,6 +6949,422 @@
    }
   },
   {
+   "label": "test_compare_datetimes_lt 2, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 1, 59, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1710053940000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 3, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710054000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -60,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-60, timezone_diff=False, dst_diff=True, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 2 reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 3, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710054000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 1, 59, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1710053940000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 60,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=60, timezone_diff=False, dst_diff=True, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 2, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 1, 59, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1710053940000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 3, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710054000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -60,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-60, timezone_diff=False, dst_diff=True, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 2 reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 3, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710054000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 1, 59, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1710053940000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 60,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=60, timezone_diff=False, dst_diff=True, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 2, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 1, 59, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1710053940000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 3, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710054000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -60,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-60, timezone_diff=False, dst_diff=True, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 2 reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 3, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710054000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 1, 59, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1710053940000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 60,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=60, timezone_diff=False, dst_diff=True, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 2, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 1, 59, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1710053940000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 3, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710054000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -60,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-60, timezone_diff=False, dst_diff=True, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 2 reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 3, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1710054000000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 1, 59, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1710053940000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 60,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=60, timezone_diff=False, dst_diff=True, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
    "label": "test_compare_datetimes_lt 3, tolerance None",
    "args": {
     "ctx": {
@@ -5082,6 +7994,422 @@
     "le": false,
     "lt": false,
     "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1800, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 3, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730613600000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730615400000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -1800,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-1800, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 3 reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730615400000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730613600000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 1800,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1800, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 3, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730613600000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730615400000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -1800,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-1800, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 3 reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730615400000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730613600000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 1800,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1800, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 3, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730613600000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730615400000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -1800,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-1800, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 3 reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730615400000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730613600000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 1800,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1800, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 3, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730613600000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730615400000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -1800,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-1800, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_lt 3 reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730615400000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1730613600000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 1800,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1800, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
    }
   },
   {
@@ -5717,6 +9045,422 @@
    }
   },
   {
+   "label": "test_compare_datetimes_gt 0, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 13, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710507600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=3600, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_gt 0 reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 13, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710507600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-3600, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_gt 0, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 13, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710507600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=3600, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_gt 0 reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 13, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710507600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-3600, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_gt 0, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 13, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710507600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=3600, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_gt 0 reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 13, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710507600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-3600, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_gt 0, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 13, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710507600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=3600, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "test_compare_datetimes_gt 0 reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710504000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 15, 13, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1710507600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -3600,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-3600, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
    "label": "fold 0 vs fold 1, tolerance None",
    "args": {
     "ctx": {
@@ -6250,6 +9994,358 @@
     "le": false,
     "lt": false,
     "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=3600, timezone_diff=False, dst_diff=True, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "fold 0 vs fold 1, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -3600,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-3600, timezone_diff=False, dst_diff=True, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "fold 0 vs fold 1 reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 3600,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=3600, timezone_diff=False, dst_diff=True, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "fold 0 vs fold 1, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -3600,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-3600, timezone_diff=False, dst_diff=True, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "fold 0 vs fold 1 reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 3600,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=3600, timezone_diff=False, dst_diff=True, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "fold 0 vs fold 1, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -3600,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-3600, timezone_diff=False, dst_diff=True, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "fold 0 vs fold 1 reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 3600,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=3600, timezone_diff=False, dst_diff=True, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "fold 0 vs fold 1, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -3600,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-3600, timezone_diff=False, dst_diff=True, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "fold 0 vs fold 1 reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 3600,
+    "timezone_diff": false,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=3600, timezone_diff=False, dst_diff=True, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
    }
   },
   {
@@ -6789,6 +10885,358 @@
    }
   },
   {
+   "label": "gap, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 2, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 7, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "gap reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 7, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 2, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "gap, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 2, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 7, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "gap reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 7, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 2, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "gap, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 2, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 7, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "gap reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 7, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 2, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "gap, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 2, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 7, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "gap reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 7, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 2, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=False, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
    "label": "zoneinfo vs pendulum, tolerance None",
    "args": {
     "ctx": {
@@ -7198,6 +11646,278 @@
      "class": "pendulum",
      "seconds": 7200
     }
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'in_tz'"
+   }
+  },
+  {
+   "label": "zoneinfo vs pendulum, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 6, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'in_tz'"
+   }
+  },
+  {
+   "label": "zoneinfo vs pendulum reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 6, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'in_tz'"
+   }
+  },
+  {
+   "label": "zoneinfo vs pendulum, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 6, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'in_tz'"
+   }
+  },
+  {
+   "label": "zoneinfo vs pendulum reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 6, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'in_tz'"
+   }
+  },
+  {
+   "label": "zoneinfo vs pendulum, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 6, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'in_tz'"
+   }
+  },
+  {
+   "label": "zoneinfo vs pendulum reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 6, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'in_tz'"
+   }
+  },
+  {
+   "label": "zoneinfo vs pendulum, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "America/New_York"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 6, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'in_tz'"
+   }
+  },
+  {
+   "label": "zoneinfo vs pendulum reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 6, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "America/New_York"
+     }
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
    },
    "raises": {
     "type": "AttributeError",
@@ -7741,6 +12461,358 @@
    }
   },
   {
+   "label": "fixed vs zone, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 7200
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "fixed vs zone reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 7200
+     }
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "fixed vs zone, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 7200
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "fixed vs zone reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 7200
+     }
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "fixed vs zone, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 7200
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "fixed vs zone reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 7200
+     }
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=True, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "fixed vs zone, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 7200
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
+   "label": "fixed vs zone reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 7200
+     }
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": true,
+    "same_instant": true,
+    "time_diff": 0,
+    "timezone_diff": true,
+    "dst_diff": true,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": false,
+    "le": true,
+    "lt": false,
+    "repr": "ComparisonResult(equal=True, same_instant=True, time_diff=0, timezone_diff=True, dst_diff=True, approximately_equal=False, ge=True, gt=False, le=True, lt=False)"
+   }
+  },
+  {
    "label": "naive vs aware, tolerance None",
    "args": {
     "ctx": {
@@ -8121,6 +13193,254 @@
    }
   },
   {
+   "label": "naive vs aware, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs aware reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs aware, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs aware reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs aware, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs aware reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs aware, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs aware reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
    "label": "naive vs naive, tolerance None",
    "args": {
     "ctx": {
@@ -8458,6 +13778,230 @@
      "class": "pendulum",
      "seconds": 7200
     }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs naive, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 13],
+     "fold": 0,
+     "tz": null
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs naive reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 13],
+     "fold": 0,
+     "tz": null
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs naive, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 13],
+     "fold": 0,
+     "tz": null
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs naive reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 13],
+     "fold": 0,
+     "tz": null
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs naive, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 13],
+     "fold": 0,
+     "tz": null
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs naive reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 13],
+     "fold": 0,
+     "tz": null
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs naive, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 13],
+     "fold": 0,
+     "tz": null
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't subtract offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "naive vs naive reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 13],
+     "fold": 0,
+     "tz": null
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
    },
    "raises": {
     "type": "TypeError",
@@ -9001,6 +14545,358 @@
    }
   },
   {
+   "label": "microseconds, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 0, 999999],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-1, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "microseconds reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 0, 999999],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "microseconds, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 0, 999999],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-1, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "microseconds reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 0, 999999],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "microseconds, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 0, 999999],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-1, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "microseconds reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 0, 999999],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "microseconds, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 0, 999999],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-1, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "microseconds reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 0, 999999],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
    "label": "before 1970, tolerance None",
    "args": {
     "ctx": {
@@ -9534,6 +15430,358 @@
     "le": false,
     "lt": false,
     "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "before 1970, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1969, 12, 31, 23, 59, 59, 500000],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1970, 1, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-1, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "before 1970 reversed, tolerance '9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1970, 1, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1969, 12, 31, 23, 59, 59, 500000],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "before 1970, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1969, 12, 31, 23, 59, 59, 500000],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1970, 1, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-1, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "before 1970 reversed, tolerance '-9999999999999999999999999999999999999999'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1970, 1, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1969, 12, 31, 23, 59, 59, 500000],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": "-9999999999999999999999999999999999999999"
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "before 1970, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1969, 12, 31, 23, 59, 59, 500000],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1970, 1, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-1, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "before 1970 reversed, tolerance 1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1970, 1, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1969, 12, 31, 23, 59, 59, 500000],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "45208b2a2c280291", "repr": "1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": true,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1, timezone_diff=False, dst_diff=False, approximately_equal=True, ge=True, gt=True, le=False, lt=False)"
+   }
+  },
+  {
+   "label": "before 1970, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1969, 12, 31, 23, 59, 59, 500000],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1970, 1, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": -1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": false,
+    "gt": false,
+    "le": true,
+    "lt": true,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=-1, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=False, gt=False, le=True, lt=True)"
+   }
+  },
+  {
+   "label": "before 1970 reversed, tolerance -1e+25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "dt1": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1970, 1, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "dt2": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1969, 12, 31, 23, 59, 59, 500000],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "tolerance": {"$f64": "c5208b2a2c280291", "repr": "-1e+25"}
+   },
+   "result": {
+    "kind": "comparison",
+    "equal": false,
+    "same_instant": false,
+    "time_diff": 1,
+    "timezone_diff": false,
+    "dst_diff": false,
+    "approximately_equal": false,
+    "ge": true,
+    "gt": true,
+    "le": false,
+    "lt": false,
+    "repr": "ComparisonResult(equal=False, same_instant=False, time_diff=1, timezone_diff=False, dst_diff=False, approximately_equal=False, ge=True, gt=True, le=False, lt=False)"
    }
   }
  ]

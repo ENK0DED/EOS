@@ -514,6 +514,11 @@ fn process_to_duration() -> Result<(), Error> {
     replay("process_to_duration", to_duration_call)
 }
 
+#[test]
+fn process_datetime_method() -> Result<(), Error> {
+    replay("process_datetime_method", datetime_method_call)
+}
+
 fn to_datetime_call(call: &Call) -> Result<PyResult<Value>, Error> {
     {
         let (value, as_string, zone) = (

@@ -1934,6 +1934,11 @@ def _compare_case(tests: types.ModuleType) -> Case:
             -1,
             1.9,
             {"kind": "duration", "class": "pendulum", "seconds": 7200},
+            # Python ints have no limit: tolerances beyond 64 bits.
+            "9" * 100,
+            "-" + "9" * 40,
+            1e25,
+            -1e25,
         ):
             case.call(f"{label}, tolerance {tolerance!r}", _ctx(), a, b, tolerance)
             case.call(f"{label} reversed, tolerance {tolerance!r}", _ctx(), b, a, tolerance)
@@ -3065,6 +3070,7 @@ def _process_cases() -> list[Case]:
             ("to_datetime", to_datetime),
             ("to_time", to_time),
             ("to_duration", to_duration),
+            ("datetime_method", datetime_method),
         )
     }
 
@@ -3111,6 +3117,31 @@ def _process_cases() -> list[Case]:
                     (_dt((2024, 3, 31, 2, 30), None, "stdlib"), "Europe/Berlin"),
                 ):
                     call("to_datetime", f"{where} {args!r}", ctx, *args)
+    # The limits of the C library: gmtime of huge timestamps, and naive timestamp() whose
+    # year leaves 1..9999 in the local zone of TZ.
+    for tz in ("UTC", "America/New_York", "<+03>-3", "Pacific/Kiritimati"):
+        ctx = _ctx(tz=tz)
+        for args in (
+            (-(2**63), "UTC"),
+            (2**63 - 1, "UTC"),
+            (-(2**63) + 86400, "UTC"),
+            (-62135596801, "UTC"),
+            (253402300800, "UTC"),
+            (float(2**63), "UTC"),
+        ):
+            call("to_datetime", f"limit TZ={tz!r} {args!r}", ctx, *args)
+        for fields, fold in (
+            ((1, 1, 1), 0),
+            ((1, 1, 1, 12), 0),
+            ((1, 1, 2), 0),
+            ((9999, 12, 31, 23, 59, 59, 999999), 0),
+            ((9999, 12, 31, 23, 59, 59, 999999), 1),
+            ((9999, 12, 31, 12), 0),
+        ):
+            for cls in ("stdlib", "pendulum"):
+                value = _dt(fields, None, cls, fold)
+                label = f"limit TZ={tz!r} {cls} {fields} fold {fold} timestamp"
+                call("datetime_method", label, ctx, value, "timestamp", [])
     # An advancing clock: the calls record how often they read it.
     for local in ("UTC", "Europe/Berlin", "Pacific/Kiritimati"):
         for now in (new_year - hour - 1, NOW):
