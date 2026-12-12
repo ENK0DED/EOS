@@ -38,8 +38,10 @@ from akkudoktoreos.devices.profile.profilestore import (
     ProfileStore,
     profile_kind,
 )
+from akkudoktoreos.devices.profile.batteryprofileruntime import Interpolation
+from akkudoktoreos.devices.profile.profilecurve import CurveInterpolation, OutOfRangeBehavior
 from parity.case import Case
-from parity.pydanticcodec import encode
+from parity.pydanticcodec import decode, encode
 
 PACKAGE_ROOT = Path(akkudoktoreos.__file__).parent
 
@@ -53,6 +55,12 @@ KINDS: dict[str, type[ProfileDocument[Any]]] = {
     "inverter": InverterProfileSettings,
 }
 
+ENUMS: dict[str, type[enum.Enum]] = {
+    "CurveInterpolation": CurveInterpolation,
+    "OutOfRangeBehavior": OutOfRangeBehavior,
+    "Interpolation": Interpolation,
+}
+
 _TEMPORARY = re.compile(r"(\.[A-Za-z0-9._-]+\.)[a-z0-9_]{8}(\.tmp)")
 
 
@@ -64,6 +72,11 @@ _TEMPORARY = re.compile(r"(\.[A-Za-z0-9._-]+\.)[a-z0-9_]{8}(\.tmp)")
 def validated_kind(kind: Any, owner: str) -> str:
     """``_validated_kind``."""
     return profilestore._validated_kind(kind, owner)
+
+
+def validated_kind_member(enum_class: str, member: str, owner: str) -> Any:
+    """``_validated_kind`` of a member of a str enum (a str), encoded with its class."""
+    return encode(profilestore._validated_kind(ENUMS[enum_class][member], owner))
 
 
 def profile_kind_of(document_type: str) -> str:
@@ -87,23 +100,64 @@ def options_key(document_type: str, options: dict[str, Any]) -> list[list[Any]]:
     return [list(pair) for pair in profilestore._options_key(TYPES[document_type], options)]
 
 
-def register_subclass(module: str, qualname: str, kind: Any, own_kind: bool) -> dict[str, Any]:
-    """Define a profile type (``__pydantic_init_subclass__`` registers it) and report.
+def _define(module: str, qualname: str, kind: Any, own_kind: bool) -> None:
+    """Define a profile type; ``__pydantic_init_subclass__`` registers it.
 
-    The class has the module and qualified name given and sets ``profile_kind`` to
-    ``kind`` if ``own_kind``. The registry is restored afterwards, so that each call
-    starts from the two profile types of the package.
+    The class has the module and qualified name given, the last part of the qualified
+    name as its name (as a nested ``class`` statement gives), and sets ``profile_kind``
+    to ``kind`` if ``own_kind``; an encoded enum member (``["enum", class, member]``) is
+    decoded.
+    """
+    if isinstance(kind, list):
+        kind = decode(kind, ENUMS, {})
+    namespace: dict[str, Any] = {"__module__": module, "__qualname__": qualname}
+    if own_kind:
+        namespace["profile_kind"] = kind
+    type(qualname.rsplit(".", 1)[-1], (ProfileBaseModel, ProfileDocument[Any]), namespace)
+
+
+def _registry() -> dict[str, Any]:
+    """The registered kinds (encoded, a kind may be an enum member) and their classes."""
+    kinds = profilestore.profile_kinds()
+    return {
+        "kinds": [encode(kind) for kind in kinds],
+        "types": [[encode(kind), profile_type(kind)] for kind in kinds],
+    }
+
+
+def register_subclass(module: str, qualname: str, kind: Any, own_kind: bool) -> dict[str, Any]:
+    """Define a profile type (see ``_define``) and report the registry.
+
+    The registry is restored afterwards, so that each call starts from the two profile
+    types of the package.
     """
     saved = dict(profilestore._PROFILE_TYPES)
     try:
-        namespace: dict[str, Any] = {"__module__": module, "__qualname__": qualname}
-        if own_kind:
-            namespace["profile_kind"] = kind
-        type(qualname, (ProfileBaseModel, ProfileDocument[Any]), namespace)
-        return {
-            "kinds": profilestore.profile_kinds(),
-            "types": {k: profile_type(k) for k in profilestore.profile_kinds()},
-        }
+        _define(module, qualname, kind, own_kind)
+        return _registry()
+    finally:
+        profilestore._PROFILE_TYPES.clear()
+        profilestore._PROFILE_TYPES.update(saved)
+
+
+def register_subclass_sequence(classes: list[list[Any]]) -> dict[str, Any]:
+    """Define profile types one after the other (see ``_define``) and report each outcome.
+
+    Returns:
+        ``outcomes``: per class ``{"ok": None}`` or ``{"raises": {"type", "message"}}``;
+        the registry afterwards. The registry is restored afterwards.
+    """
+    saved = dict(profilestore._PROFILE_TYPES)
+    try:
+        outcomes: list[dict[str, Any]] = []
+        for module, qualname, kind, own_kind in classes:
+            try:
+                _define(module, qualname, kind, own_kind)
+            except ValueError as error:
+                outcomes.append({"raises": {"type": "ValueError", "message": str(error)}})
+            else:
+                outcomes.append({"ok": None})
+        return {"outcomes": outcomes, **_registry()}
     finally:
         profilestore._PROFILE_TYPES.clear()
         profilestore._PROFILE_TYPES.update(saved)
@@ -710,6 +764,16 @@ def record() -> list[Case]:
     ]:
         kinds.call(repr(kind), kind, "Owner")
 
+    members = Case(
+        "profile/store/validated_kind_member",
+        validated_kind_member,
+        "_validated_kind of members of the str enums of the package: a str subclass, matched "
+        "by its value and returned as the member; a value that is no kind.",
+    )
+    for enum_class, members_of in ENUMS.items():
+        for member in members_of:
+            members.call(f"{enum_class}.{member.name}", enum_class, member.name, "Owner")
+
     of = Case(
         "profile/store/profile_kind_of",
         profile_kind_of,
@@ -751,8 +815,60 @@ def record() -> list[Case]:
         ("kind None", "tests.profiles", "Bad", None, True),
         ("kind with newline", "tests.profiles", "Newline", "battery\n", True),
         ("no kind of its own", "tests.profiles", "Plain", None, False),
+        # A nested class: the invalid kind names __name__, a taken kind __qualname__.
+        ("nested class, invalid kind", "tests.profiles", "Outer.Inner", "Heat-Pump", True),
+        ("nested class, taken kind", "tests.profiles", "Outer.Inner", "battery", True),
+        ("nested class, new kind", "tests.profiles", "Outer.Inner", "heatpump", True),
+        (
+            "member of a str enum",
+            "tests.profiles",
+            "Outer.Linear",
+            ["enum", "CurveInterpolation", "LINEAR"],
+            True,
+        ),
+        (
+            "member of a str enum that is no kind",
+            "tests.profiles",
+            "Outer.Clamp",
+            ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+            True,
+        ),
     ]:
         register.call(label, module, qualname, kind, own)
+
+    linear = ["enum", "CurveInterpolation", "LINEAR"]
+    sequence = Case(
+        "profile/store/register_subclass_sequence",
+        register_subclass_sequence,
+        "__pydantic_init_subclass__ of several classes in turn: a str kind and an enum member "
+        "of the same value (the message formats the new kind, the dict keeps the first key), "
+        "the same class again with the other form.",
+    )
+    for label, classes in [
+        (
+            "member, then str",
+            [["tests.profiles", "Outer.Linear", linear, True], ["tests.b", "B", "linear", True]],
+        ),
+        (
+            "str, then member",
+            [["tests.profiles", "A", "linear", True], ["tests.b", "Outer.B", linear, True]],
+        ),
+        (
+            "member, then the same class with a str",
+            [
+                ["tests.profiles", "Outer.Linear", linear, True],
+                ["tests.profiles", "Outer.Linear", "linear", True],
+            ],
+        ),
+        (
+            "str, then the same class with a member",
+            [
+                ["tests.profiles", "Outer.Linear", "linear", True],
+                ["tests.profiles", "Outer.Linear", linear, True],
+            ],
+        ),
+    ]:
+        sequence.call(label, classes)
 
     keys = Case(
         "profile/store/options_key",
@@ -783,4 +899,4 @@ def record() -> list[Case]:
     )
     for label, layout, steps in _scenarios():
         scenarios.call(label, layout, steps)
-    return [kinds, of, types, listed, register, keys, scenarios]
+    return [kinds, members, of, types, listed, register, sequence, keys, scenarios]

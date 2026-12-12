@@ -5120,6 +5120,14 @@ registry functions and the scenarios of the store on disk). Targets:
   `^[a-z][a-z0-9]*$` with `match`, whose `$` accepts one final `\n`, so `battery\n` is a
   valid kind (`validated_kind`). A `KeyError`'s `str()` is the `repr` of its message
   (`profile_type`).
+- A member of a str enum is a `str`: `_validated_kind` matches its value and returns the
+  member, which the registry keeps as its key (`validated_kind_member`, `register_subclass`
+  "member of a str enum"). Keys of the same text are one dict key: registering the same
+  class again keeps the first key, and "already used" formats the *new* kind, which is
+  `CurveInterpolation.LINEAR` for a member of a `(str, Enum)` (`register_subclass_sequence`).
+  The invalid kind names the class by `__name__`, "already used" by `__qualname__`
+  (`register_subclass` "nested class, ..."); `ProfileClass::new` takes `__name__` from the
+  last part of the qualified name, as a nested `class` statement gives it.
 - The cache keys a compiled profile by type, file and the options with the defaults of
   `compile_profile` filled in and sorted (`options_key`); a cached profile is reused while
   the file keeps `st_mtime_ns` **and** `st_size`. A rewrite of the same size and time is

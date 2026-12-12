@@ -50,11 +50,11 @@
    },
    "result": {
     "kinds": ["battery", "heatpump", "inverter"],
-    "types": {
-     "battery": "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings",
-     "heatpump": "tests.profiles.HeatPumpProfileSettings",
-     "inverter": "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"
-    }
+    "types": [
+     ["battery", "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings"],
+     ["heatpump", "tests.profiles.HeatPumpProfileSettings"],
+     ["inverter", "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"]
+    ]
    }
   },
   {
@@ -80,10 +80,10 @@
    },
    "result": {
     "kinds": ["battery", "inverter"],
-    "types": {
-     "battery": "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings",
-     "inverter": "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"
-    }
+    "types": [
+     ["battery", "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings"],
+     ["inverter", "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"]
+    ]
    }
   },
   {
@@ -135,11 +135,11 @@
    },
    "result": {
     "kinds": ["battery", "battery\n", "inverter"],
-    "types": {
-     "battery": "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings",
-     "battery\n": "tests.profiles.Newline",
-     "inverter": "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"
-    }
+    "types": [
+     ["battery", "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings"],
+     ["battery\n", "tests.profiles.Newline"],
+     ["inverter", "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"]
+    ]
    }
   },
   {
@@ -152,10 +152,90 @@
    },
    "result": {
     "kinds": ["battery", "inverter"],
-    "types": {
-     "battery": "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings",
-     "inverter": "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"
-    }
+    "types": [
+     ["battery", "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings"],
+     ["inverter", "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"]
+    ]
+   }
+  },
+  {
+   "label": "nested class, invalid kind",
+   "args": {
+    "module": "tests.profiles",
+    "qualname": "Outer.Inner",
+    "kind": "Heat-Pump",
+    "own_kind": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid profile kind 'Heat-Pump' of Inner: use lowercase letters and digits."
+   }
+  },
+  {
+   "label": "nested class, taken kind",
+   "args": {
+    "module": "tests.profiles",
+    "qualname": "Outer.Inner",
+    "kind": "battery",
+    "own_kind": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Profile kind 'battery' of Outer.Inner is already used by akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings."
+   }
+  },
+  {
+   "label": "nested class, new kind",
+   "args": {
+    "module": "tests.profiles",
+    "qualname": "Outer.Inner",
+    "kind": "heatpump",
+    "own_kind": true
+   },
+   "result": {
+    "kinds": ["battery", "heatpump", "inverter"],
+    "types": [
+     ["battery", "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings"],
+     ["heatpump", "tests.profiles.Outer.Inner"],
+     ["inverter", "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"]
+    ]
+   }
+  },
+  {
+   "label": "member of a str enum",
+   "args": {
+    "module": "tests.profiles",
+    "qualname": "Outer.Linear",
+    "kind": ["enum", "CurveInterpolation", "LINEAR"],
+    "own_kind": true
+   },
+   "result": {
+    "kinds": [
+     "battery",
+     "inverter",
+     ["enum", "CurveInterpolation", "LINEAR"]
+    ],
+    "types": [
+     ["battery", "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings"],
+     ["inverter", "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"],
+     [
+      ["enum", "CurveInterpolation", "LINEAR"],
+      "tests.profiles.Outer.Linear"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "member of a str enum that is no kind",
+   "args": {
+    "module": "tests.profiles",
+    "qualname": "Outer.Clamp",
+    "kind": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+    "own_kind": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid profile kind <OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'> of Clamp: use lowercase letters and digits."
    }
   }
  ]

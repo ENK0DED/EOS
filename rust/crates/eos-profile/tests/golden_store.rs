@@ -13,6 +13,8 @@ use common::encode;
 use common::forms::{battery_form, inverter_form};
 use eos_parity::{Call, Case, Error as CaseError, Report, Value as Golden};
 use eos_profile::Error;
+use eos_profile::batteryprofileruntime::Interpolation;
+use eos_profile::profilecurve::{CurveInterpolation, OutOfRangeBehavior};
 use eos_profile::profilestore::{
     CompileSignature, Compiled, DocumentType, Logged, ProfileClass, ProfileStore, ProfileTypes,
     options_key, validated_kind,
@@ -76,11 +78,21 @@ fn kinds_and_the_registry() {
     replay("profile/store/validated_kind", |call| {
         let kind = plain_value(call.arg("kind")?);
         let owner = call.arg("owner")?.as_str()?;
-        Ok(validated_kind(&kind, owner).map(Golden::Str))
+        Ok(validated_kind(&kind, owner).map(|kind| encode(&kind)))
+    });
+    replay("profile/store/validated_kind_member", |call| {
+        let member = Golden::List(vec![
+            Golden::Str("enum".into()),
+            call.arg("enum_class")?.clone(),
+            call.arg("member")?.clone(),
+        ]);
+        let kind = common::decode(&member, &enums());
+        let owner = call.arg("owner")?.as_str()?;
+        Ok(validated_kind(&kind, owner).map(|kind| encode(&kind)))
     });
     replay("profile/store/profile_kind_of", |call| {
         let class = profile_class(call.arg("document_type")?.as_str()?);
-        Ok(class.profile_kind().map(Golden::Str))
+        Ok(class.profile_kind().map(|kind| encode(&kind)))
     });
     replay("profile/store/profile_type", |call| {
         let kind = call.arg("kind")?.as_str()?;
@@ -89,29 +101,48 @@ fn kinds_and_the_registry() {
             .map(|class| Golden::Str(class.full_name())))
     });
     replay("profile/store/profile_kinds", |_| {
-        Ok(Ok(strings(ProfileTypes::default().profile_kinds())))
+        let kinds = ProfileTypes::default().profile_kinds();
+        Ok(Ok(Golden::List(kinds.iter().map(encode).collect())))
     });
     replay("profile/store/register_subclass", |call| {
-        let module = call.arg("module")?.as_str()?;
-        let qualname = call.arg("qualname")?.as_str()?;
-        let kind = call
-            .arg("own_kind")?
-            .as_bool()?
-            .then(|| plain_value(call.arg("kind").expect("a kind")));
+        let class = defined(
+            call.arg("module")?,
+            call.arg("qualname")?,
+            call.arg("kind")?,
+            call.arg("own_kind")?,
+        )?;
         let mut types = ProfileTypes::default();
         Ok(types
-            .register(ProfileClass::new(module, qualname, kind))
-            .and_then(|()| {
-                let kinds = types.profile_kinds();
-                let mut named = eos_parity::Map::new();
-                for kind in &kinds {
-                    named.insert(kind.clone(), types.profile_type(kind)?.full_name());
-                }
-                Ok(Golden::map([
-                    ("kinds", strings(kinds)),
-                    ("types", Golden::Map(named)),
-                ]))
-            }))
+            .register(class)
+            .and_then(|()| registry_form(&types).map(Golden::Map)))
+    });
+    replay("profile/store/register_subclass_sequence", |call| {
+        let mut types = ProfileTypes::default();
+        let mut outcomes = Vec::new();
+        for class in call.arg("classes")?.as_list()? {
+            let [module, qualname, kind, own_kind] = class.as_list()? else {
+                panic!("a class of four parts");
+            };
+            let outcome = match types.register(defined(module, qualname, kind, own_kind)?) {
+                Ok(()) => Golden::map([("ok", Golden::Null)]),
+                Err(error) => Golden::map([(
+                    "raises",
+                    Golden::map([
+                        ("type", Golden::Str("ValueError".into())),
+                        ("message", Golden::Str(error.to_string())),
+                    ]),
+                )]),
+            };
+            outcomes.push(outcome);
+        }
+        Ok(registry_form(&types).map(|registry| {
+            let mut map = eos_parity::Map::new();
+            map.insert("outcomes", Golden::List(outcomes));
+            for (key, value) in registry.iter() {
+                map.insert(key.clone(), value.clone());
+            }
+            Golden::Map(map)
+        }))
     });
     replay("profile/store/options_key", |call| {
         let signature = match call.arg("document_type")?.as_str()? {
@@ -129,6 +160,54 @@ fn kinds_and_the_registry() {
             )
         }))
     });
+}
+
+/// The str enums of the package, which a kind of a case may be a member of.
+fn enums() -> common::Registry {
+    let mut registry = common::Registry::default();
+    for class in [
+        CurveInterpolation::class(),
+        OutOfRangeBehavior::class(),
+        Interpolation::class(),
+    ] {
+        registry.enums.insert(class.name.clone(), Arc::clone(class));
+    }
+    registry
+}
+
+/// `_define(module, qualname, kind, own_kind)` of the target: the class it defines.
+fn defined(
+    module: &Golden,
+    qualname: &Golden,
+    kind: &Golden,
+    own_kind: &Golden,
+) -> Result<ProfileClass, CaseError> {
+    let kind = own_kind.as_bool()?.then(|| match kind {
+        Golden::List(_) => common::decode(kind, &enums()),
+        other => plain_value(other),
+    });
+    Ok(ProfileClass::new(
+        module.as_str()?,
+        qualname.as_str()?,
+        kind,
+    ))
+}
+
+/// `_registry()` of the target: the kinds and their classes.
+fn registry_form(types: &ProfileTypes) -> Result<eos_parity::Map, Error> {
+    let kinds = types.profile_kinds();
+    let mut named = Vec::new();
+    for kind in &kinds {
+        let text = kind.as_str_like().expect("a validated kind");
+        named.push(Golden::List(vec![
+            encode(kind),
+            Golden::Str(types.profile_type(text)?.full_name()),
+        ]));
+    }
+    let mut map = eos_parity::Map::new();
+    map.insert("kinds", Golden::List(kinds.iter().map(encode).collect()));
+    map.insert("types", Golden::List(named));
+    Ok(map)
 }
 
 fn float_options(options: &Golden) -> Result<Vec<(String, f64)>, CaseError> {

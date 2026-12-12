@@ -55,19 +55,26 @@ fn kind_matches(kind: &str) -> bool {
         && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
 }
 
-/// `_validated_kind(kind, owner)`: `kind` if it is a str of a valid kind.
+/// `_validated_kind(kind, owner)`: `kind` itself if it is a str of a valid kind.
+///
+/// A member of a str enum is a `str` too: its value is matched and the member returned.
 ///
 /// # Errors
 ///
 /// `ValueError` `Invalid profile kind {kind!r} of {owner}: use lowercase letters and digits.`
-pub fn validated_kind(kind: &Value, owner: &str) -> Result<String, Error> {
-    match kind {
-        Value::Str(text) if kind_matches(text) => Ok(text.clone()),
-        other => Err(Error::value(format!(
+pub fn validated_kind(kind: &Value, owner: &str) -> Result<Value, Error> {
+    match kind.as_str_like() {
+        Some(text) if kind_matches(text) => Ok(kind.clone()),
+        _ => Err(Error::value(format!(
             "Invalid profile kind {} of {owner}: use lowercase letters and digits.",
-            other.repr()
+            kind.repr()
         ))),
     }
+}
+
+/// The text of a validated kind (a str or a member of a str enum).
+fn kind_text(kind: &Value) -> &str {
+    kind.as_str_like().unwrap_or_default()
 }
 
 /// A profile type (a `ProfileDocument` subclass) as far as the registry sees it.
@@ -75,19 +82,22 @@ pub fn validated_kind(kind: &Value, owner: &str) -> Result<String, Error> {
 pub struct ProfileClass {
     /// `__module__`.
     pub module: String,
-    /// `__qualname__` (also `__name__` for the classes here).
+    /// `__qualname__`.
     pub qualname: String,
+    /// `__name__`: the last part of the qualified name, as a `class` statement gives.
+    pub name: String,
     /// `profile_kind`, `None` where the class has none.
     pub kind: Option<Value>,
 }
 
 impl ProfileClass {
-    /// A class of the module `module`.
+    /// A class of the module `module`; its `__name__` is the last part of `qualname`.
     #[must_use]
     pub fn new(module: &str, qualname: &str, kind: Option<Value>) -> Self {
         Self {
             module: module.to_owned(),
             qualname: qualname.to_owned(),
+            name: qualname.rsplit('.').next().unwrap_or(qualname).to_owned(),
             kind,
         }
     }
@@ -98,20 +108,24 @@ impl ProfileClass {
         format!("{}.{}", self.module, self.qualname)
     }
 
-    /// `profile_kind(document_type)`: the validated kind.
+    /// `profile_kind(document_type)`: the validated kind, as the class holds it.
     ///
     /// # Errors
     ///
-    /// See [`validated_kind`]; a class without a kind has the kind `None`.
-    pub fn profile_kind(&self) -> Result<String, Error> {
-        validated_kind(self.kind.as_ref().unwrap_or(&Value::None), &self.qualname)
+    /// See [`validated_kind`] (naming `__name__`); a class without a kind has the kind
+    /// `None`.
+    pub fn profile_kind(&self) -> Result<Value, Error> {
+        validated_kind(self.kind.as_ref().unwrap_or(&Value::None), &self.name)
     }
 }
 
-/// The registered profile types by kind (`_PROFILE_TYPES`).
+/// The registered profile types by kind (`_PROFILE_TYPES`), in the order of registration.
+///
+/// A key is a str or a member of a str enum; keys of the same text are the same key, and
+/// the first one stays (a dict keeps its key when a value is assigned again).
 #[derive(Debug, Clone)]
 pub struct ProfileTypes {
-    types: Vec<(String, ProfileClass)>,
+    types: Vec<(Value, ProfileClass)>,
 }
 
 impl Default for ProfileTypes {
@@ -120,7 +134,7 @@ impl Default for ProfileTypes {
         let mut types = Self { types: Vec::new() };
         for document_type in [DocumentType::Battery, DocumentType::Inverter] {
             types.types.push((
-                document_type.kind().to_owned(),
+                Value::from(document_type.kind()),
                 document_type.profile_class(),
             ));
         }
@@ -134,18 +148,25 @@ impl ProfileTypes {
     ///
     /// # Errors
     ///
-    /// The `ValueError` of an invalid kind, and `Profile kind '{kind}' of {qualname} is
-    /// already used by {module}.{qualname}.` for a kind of another class. The same class
-    /// (module and qualified name) replaces the registered one.
+    /// The `ValueError` of an invalid kind (naming `__name__`), and `Profile kind
+    /// '{kind}' of {qualname} is already used by {module}.{qualname}.` for a kind of
+    /// another class (`{kind}` is `format()` of the new kind: `Class.MEMBER` for a member
+    /// of a `(str, Enum)`). The same class (module and qualified name) replaces the
+    /// registered one under the registered key.
     pub fn register(&mut self, class: ProfileClass) -> Result<(), Error> {
         let Some(kind) = &class.kind else {
             return Ok(());
         };
-        let kind = validated_kind(kind, &class.qualname)?;
-        if let Some((_, registered)) = self.types.iter_mut().find(|(k, _)| *k == kind) {
+        let kind = validated_kind(kind, &class.name)?;
+        if let Some((_, registered)) = self
+            .types
+            .iter_mut()
+            .find(|(key, _)| kind_text(key) == kind_text(&kind))
+        {
             if (&registered.module, &registered.qualname) != (&class.module, &class.qualname) {
                 return Err(Error::value(format!(
-                    "Profile kind '{kind}' of {} is already used by {}.",
+                    "Profile kind '{}' of {} is already used by {}.",
+                    kind.str(),
                     class.qualname,
                     registered.full_name()
                 )));
@@ -165,7 +186,7 @@ impl ProfileTypes {
     pub fn profile_type(&self, kind: &str) -> Result<&ProfileClass, Error> {
         self.types
             .iter()
-            .find(|(k, _)| k == kind)
+            .find(|(key, _)| kind_text(key) == kind)
             .map(|(_, class)| class)
             .ok_or_else(|| {
                 Error::py(
@@ -175,11 +196,11 @@ impl ProfileTypes {
             })
     }
 
-    /// `profile_kinds()`: the registered kinds, sorted.
+    /// `profile_kinds()`: the registered kinds as the registry holds them, sorted by text.
     #[must_use]
-    pub fn profile_kinds(&self) -> Vec<String> {
-        let mut kinds: Vec<String> = self.types.iter().map(|(kind, _)| kind.clone()).collect();
-        kinds.sort();
+    pub fn profile_kinds(&self) -> Vec<Value> {
+        let mut kinds: Vec<Value> = self.types.iter().map(|(kind, _)| kind.clone()).collect();
+        kinds.sort_by(|a, b| kind_text(a).cmp(kind_text(b)));
         kinds
     }
 }
