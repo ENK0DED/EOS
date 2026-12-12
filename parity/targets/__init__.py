@@ -302,5 +302,11 @@ TARGETS = {
             "parity.targets.devsettingsformer",
             "akkudoktoreos.devices.settings: formersettings",
         ),
+        Target(
+            "settings_sources",
+            "settings/sources",
+            "parity.targets.settingssources",
+            "pydantic-settings' sources, their merge and validation, and CPython's json.loads",
+        ),
     )
 }

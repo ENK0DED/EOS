@@ -1,0 +1,27 @@
+//! pydantic-settings as EOS uses it, ported by hand.
+//!
+//! Reference: pydantic-settings 2.16.3 (MIT, see `NOTICE`) on top of the pydantic of
+//! `eos-pydantic`, on Python 3.13.13, and `src/akkudoktoreos/config/config.py`. The
+//! environment, the working directory and the files are inputs: nothing here reads the
+//! environment of the process.
+//!
+//! - [`settings`]: `BaseSettings(...)`: the sources, their merge in priority order, the
+//!   validation.
+//! - [`config`][]: `SettingsConfigDict`.
+//! - [`base`]: `InitSettingsSource`, `DefaultSettingsSource` and `deep_update`.
+//! - [`env`][]: `EnvSettingsSource`.
+//! - [`json`][]: `JsonConfigSettingsSource`.
+//! - [`utils`]: the helpers of `sources/utils.py` and `utils.py`.
+//! - [`exceptions`]: `SettingsError` and the exceptions the sources raise.
+//! - [`pyjson`]: `json.loads` of CPython.
+//! - [`pyset`]: the order of a CPython `set` of `str`.
+
+pub mod base;
+pub mod config;
+pub mod env;
+pub mod exceptions;
+pub mod json;
+pub mod pyjson;
+pub mod pyset;
+pub mod settings;
+pub mod utils;

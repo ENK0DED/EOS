@@ -1,0 +1,867 @@
+"""Golden cases of pydantic-settings 2.16.3: the sources of a settings class and their merge.
+
+``rust/crates/eos-settings`` reproduces how a ``BaseSettings`` class of EOS gets its values:
+from the init arguments, the environment and JSON files, merged in priority order with the
+defaults, then validated by pydantic. Each settings class below has a few features (a
+prefix, a nested delimiter, case sensitivity, a JSON file, a source order); the Rust test
+declares the same classes and replays every call.
+
+A call gets the environment as pairs in order and the files as bytes below a temporary
+folder that is the working directory during the call. It returns the values of each source
+by name in priority order (as ``_settings_build_values`` collects them), the merged values
+passed to the model, and the outcome of the validation in the form of
+``parity/pydanticcodec.py``. Exceptions of a source are recorded with their causes.
+
+Besides, ``json.loads`` of CPython, which the environment and the JSON source decode with, and
+the hash of a ``str`` (with ``PYTHONHASHSEED=0``), which orders the sets of
+``_settings_restore_init_kwarg_names``.
+"""
+
+import contextlib
+import enum
+import json
+import os
+import tempfile
+from pathlib import Path
+from typing import Any, Iterator, Literal, Optional, Union
+from unittest import mock
+
+from pydantic import AliasChoices, BaseModel, Field, ValidationError
+from pydantic_settings import (
+    BaseSettings,
+    JsonConfigSettingsSource,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+)
+from pydantic_settings import main as settings_main
+from pydantic_settings.sources.types import EnvNoneType
+
+from parity.case import Case
+from parity.pydanticcodec import decode, encode, error_outcome, instance_outcome
+
+
+# --------------------------------------------------------------------------------------
+# Models and settings classes
+# --------------------------------------------------------------------------------------
+class Color(enum.StrEnum):
+    """A ``StrEnum`` as most enums of EOS are."""
+
+    RED = "red"
+    GREEN = "green"
+
+
+class Deep(BaseModel):
+    """The third level of nesting."""
+
+    z: list[int] = []
+    w: dict[str, float] = {}
+
+
+class Sub(BaseModel):
+    """A nested model with a default for every field."""
+
+    x: int = 1
+    y: str = "a"
+    deep: Optional[Deep] = None
+
+
+class Cat(BaseModel):
+    """A member of a discriminated union."""
+
+    kind: Literal["cat"] = "cat"
+    lives: int = 9
+
+
+class Dog(BaseModel):
+    """The other member of the discriminated union."""
+
+    kind: Literal["dog"] = "dog"
+    bark: bool = True
+
+
+class Flat(BaseSettings):
+    """Scalars, no prefix, the default config."""
+
+    number: int = 1
+    text: str = "x"
+    ratio: Optional[float] = None
+    flag: bool = False
+    color: Color = Color.RED
+
+
+class Nested(BaseSettings):
+    """Nested models, containers, unions, aliases, with a prefix and a nested delimiter."""
+
+    model_config = SettingsConfigDict(env_prefix="APP_", env_nested_delimiter="__")
+
+    sub: Sub = Sub()
+    opt: Optional[Sub] = None
+    items: list[int] = []
+    mapping: dict[str, int] = {}
+    either: Union[int, list[int]] = 0
+    aliased: int = Field(1, alias="ALIASED_KEY")
+    choice: int = Field(0, validation_alias=AliasChoices("first_choice", "second_choice"))
+    pet: Union[Cat, Dog] = Field(Cat(), discriminator="kind")
+
+
+class Partial(BaseSettings):
+    """``Nested`` with ``nested_model_default_partial_update``, as ``SettingsEOS`` has."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="APP_", env_nested_delimiter="__", nested_model_default_partial_update=True
+    )
+
+    sub: Sub = Sub()
+    opt: Optional[Sub] = None
+    items: list[int] = []
+    mapping: dict[str, int] = {}
+    either: Union[int, list[int]] = 0
+    aliased: int = Field(1, alias="ALIASED_KEY")
+    choice: int = Field(0, validation_alias=AliasChoices("first_choice", "second_choice"))
+    pet: Union[Cat, Dog] = Field(Cat(), discriminator="kind")
+
+
+class Sensitive(BaseSettings):
+    """Case-sensitive names with a mixed-case prefix."""
+
+    model_config = SettingsConfigDict(
+        case_sensitive=True, env_prefix="App_", env_nested_delimiter="__"
+    )
+
+    Value: int = 0
+    sub: Sub = Sub()
+
+
+class NoneStr(BaseSettings):
+    """``env_parse_none_str`` and ``env_ignore_empty``."""
+
+    model_config = SettingsConfigDict(
+        env_parse_none_str="null", env_ignore_empty=True, env_nested_delimiter="__"
+    )
+
+    number: Optional[int] = 5
+    sub: Optional[Sub] = None
+    items: Optional[list[int]] = None
+    text: str = "x"
+
+
+class Strict(BaseSettings):
+    """A strict config: environment values are coerced by a ``TypeAdapter`` first."""
+
+    model_config = SettingsConfigDict(strict=True, env_nested_delimiter="__")
+
+    number: int = 0
+    items: list[int] = []
+    ratio: float = 0.0
+    flag: bool = False
+    level: Literal[1, 2] = 1
+
+
+class Split(BaseSettings):
+    """``env_nested_max_split``: a delimiter that is also part of the names."""
+
+    model_config = SettingsConfigDict(env_nested_delimiter="_", env_nested_max_split=1)
+
+    deep: dict[str, str] = {}
+    sub: Sub = Sub()
+
+
+class PrefixAll(BaseSettings):
+    """``env_prefix_target="all"``: the prefix in front of aliases too."""
+
+    model_config = SettingsConfigDict(env_prefix="P_", env_prefix_target="all")
+
+    aliased: int = Field(0, alias="the_alias")
+    plain: int = 0
+
+
+class PrefixAlias(BaseSettings):
+    """``env_prefix_target="alias"``: the prefix only in front of aliases."""
+
+    model_config = SettingsConfigDict(env_prefix="P_", env_prefix_target="alias")
+
+    aliased: int = Field(0, alias="the_alias")
+    plain: int = 0
+
+
+class Populate(BaseSettings):
+    """``populate_by_name``: the field name and the alias both populate the field."""
+
+    model_config = SettingsConfigDict(populate_by_name=True)
+
+    aliased: int = Field(0, alias="the_alias")
+    other: int = Field(0, validation_alias=AliasChoices("o1", "o2"))
+
+
+class NoDecode(BaseSettings):
+    """``enable_decoding=False``: complex values are not decoded from JSON."""
+
+    model_config = SettingsConfigDict(enable_decoding=False)
+
+    items: list[int] = []
+
+
+class FromJson(BaseSettings):
+    """A JSON file below the environment."""
+
+    model_config = SettingsConfigDict(json_file="config.json", env_nested_delimiter="__")
+
+    number: int = 1
+    text: str = "x"
+    sub: Sub = Sub()
+    items: list[int] = []
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        """Init, environment, then the JSON file."""
+        return (init_settings, env_settings, JsonConfigSettingsSource(settings_cls))
+
+
+class FromJsonList(BaseSettings):
+    """Two JSON files, one above the other, with partial updates of nested defaults."""
+
+    model_config = SettingsConfigDict(
+        json_file=["a.json", "b.json"], nested_model_default_partial_update=True
+    )
+
+    number: int = 1
+    sub: Sub = Sub()
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        """The JSON files, then init."""
+        return (JsonConfigSettingsSource(settings_cls), init_settings)
+
+
+class JsonHome(BaseSettings):
+    """A JSON file below the home folder (``~``)."""
+
+    model_config = SettingsConfigDict(json_file="~/home.json")
+
+    number: int = 1
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        """The JSON file only."""
+        return (JsonConfigSettingsSource(settings_cls),)
+
+
+class JsonFirst(BaseSettings):
+    """The JSON file above init and the environment."""
+
+    model_config = SettingsConfigDict(json_file="config.json")
+
+    number: int = 1
+    text: str = "x"
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        """JSON, init, environment."""
+        return (JsonConfigSettingsSource(settings_cls), init_settings, env_settings)
+
+
+SETTINGS: dict[str, type[BaseSettings]] = {
+    cls.__name__: cls
+    for cls in (
+        Flat,
+        Nested,
+        Partial,
+        Sensitive,
+        NoneStr,
+        Strict,
+        Split,
+        PrefixAll,
+        PrefixAlias,
+        Populate,
+        NoDecode,
+        FromJson,
+        FromJsonList,
+        JsonHome,
+        JsonFirst,
+    )
+}
+MODEL_CLASSES: tuple[type[BaseModel], ...] = (Deep, Sub, Cat, Dog, *SETTINGS.values())
+MODELS: dict[str, type[BaseModel]] = {cls.__name__: cls for cls in MODEL_CLASSES}
+ENUMS: dict[str, type[enum.Enum]] = {"Color": Color}
+
+
+# --------------------------------------------------------------------------------------
+# The recorded functions
+# --------------------------------------------------------------------------------------
+def _encode(value: Any) -> Any:
+    """Encode ``value``, an ``EnvNoneType`` as ``["env_none", text]``."""
+    if isinstance(value, EnvNoneType):
+        return ["env_none", str(value)]
+    if type(value) is dict:
+        if all(type(key) is str for key in value):
+            return {key: _encode(item) for key, item in value.items()}
+        return ["dict", *([encode(key), _encode(item)] for key, item in value.items())]
+    if type(value) is list:
+        return ["list", *(_encode(item) for item in value)]
+    return encode(value)
+
+
+@contextlib.contextmanager
+def world(
+    environ: list[list[str]], files: dict[str, bytes], unreadable: list[str]
+) -> Iterator[Path]:
+    """Run with ``environ`` as ``os.environ`` in a temporary working folder with ``files``.
+
+    ``HOME`` in ``environ`` may be ``<root>``, the temporary folder. Restores the
+    environment and the working folder afterwards.
+    """
+    saved_environ = dict(os.environ)
+    saved_cwd = os.getcwd()
+    with tempfile.TemporaryDirectory(prefix="eos-settings-") as folder:
+        root = Path(folder)
+        for name, data in files.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        for name in unreadable:
+            (root / name).chmod(0)
+        os.environ.clear()
+        for key, value in environ:
+            os.environ[key] = value.replace("<root>", folder)
+        os.chdir(root)
+        try:
+            yield root
+        finally:
+            os.chdir(saved_cwd)
+            os.environ.clear()
+            os.environ.update(saved_environ)
+            for name in unreadable:
+                (root / name).chmod(0o600)
+
+
+def build(
+    settings: str,
+    environ: list[list[str]],
+    files: dict[str, bytes],
+    unreadable: list[str],
+    init: Any,
+    options: dict[str, Any],
+) -> dict[str, Any]:
+    """Build the settings class named ``settings`` and return what each step returns.
+
+    ``options`` holds the underscore keywords of ``BaseSettings.__init__``
+    (``_case_sensitive`` and so on). Returns the values of each source by name in priority
+    order, the merged values and the outcome of validating them.
+    """
+    cls = SETTINGS[settings]
+    states: list[list[Any]] = []
+
+    def capture(_cls: type[BaseSettings], collected: dict[str, dict[str, Any]]) -> None:
+        states.extend([name, _encode(state)] for name, state in collected.items())
+
+    with world(environ, files, unreadable):
+        sources, init_kwargs = cls._settings_init_sources(
+            **options, _init_kwargs=decode(init, ENUMS, MODELS)
+        )
+        with (
+            mock.patch.object(settings_main, "_settings_debug_enabled", lambda: True),
+            mock.patch.object(
+                settings_main, "logger", mock.Mock(**{"isEnabledFor.return_value": True})
+            ),
+            mock.patch.object(BaseSettings, "_settings_log_debug", classmethod(capture)),
+        ):
+            values = cls._settings_build_values(sources, init_kwargs)
+        encoded_values = _encode(values)
+        instance = cls.__new__(cls)
+        try:
+            BaseModel.__init__(instance, **values)
+        except ValidationError as error:
+            outcome = {"error": error_outcome(error)}
+        else:
+            outcome = {"ok": instance_outcome(instance)}
+    return {"states": states, "values": encoded_values, "outcome": outcome}
+
+
+LOADS_DEPTH = 50
+"""Nesting up to which ``loads`` returns the whole value."""
+
+
+def loads(text: str) -> Any:
+    """``json.loads(text)`` in the golden form.
+
+    ``{"value": ...}`` encoded, or for a value nested deeper than ``LOADS_DEPTH`` its depth
+    and innermost value (``{"depth": n, "leaf": ...}``). A list or a dict counts one level; the innermost value is the first item of the
+    deepest list or the first value of the deepest dict, the empty one itself.
+    """
+    value = json.loads(text)
+    depth = 0
+    leaf = value
+    while isinstance(leaf, (list, dict)) and leaf:
+        depth += 1
+        leaf = leaf[0] if isinstance(leaf, list) else next(iter(leaf.values()))
+    if isinstance(leaf, (list, dict)):
+        depth += 1
+    if depth <= LOADS_DEPTH:
+        return {"value": encode(value)}
+    return {"depth": depth, "leaf": encode(leaf)}
+
+
+def str_hash(text: str) -> int:
+    """``hash(text)``."""
+    return hash(text)
+
+
+# --------------------------------------------------------------------------------------
+# The calls
+# --------------------------------------------------------------------------------------
+def _env(*pairs: str) -> list[list[str]]:
+    """Return ``"KEY=value"`` texts as pairs."""
+    return [list(pair.split("=", 1)) for pair in pairs]
+
+
+def _calls(
+    case: Case,
+    settings: str,
+    calls: list[tuple[str, list[list[str]], Any]],
+    files: Optional[dict[str, bytes]] = None,
+    options: Optional[dict[str, Any]] = None,
+    unreadable: Optional[list[str]] = None,
+) -> None:
+    """Record ``build`` of ``settings`` for each labelled environment and init values."""
+    for label, environ, init in calls:
+        case.call(
+            f"{settings} {label}",
+            settings,
+            environ,
+            files or {},
+            unreadable or [],
+            encode(init),
+            options or {},
+        )
+
+
+def _flat(case: Case) -> None:
+    _calls(
+        case,
+        "Flat",
+        [
+            ("nothing", [], {}),
+            (
+                "every field",
+                _env("NUMBER=5", "TEXT=hello", "RATIO=0.5", "FLAG=true", "COLOR=green"),
+                {},
+            ),
+            ("lower case", _env("number=7", "text=t"), {}),
+            ("mixed case", _env("NuMbEr=7"), {}),
+            ("lower then upper", _env("number=7", "NUMBER=8"), {}),
+            ("upper then lower", _env("NUMBER=8", "number=7"), {}),
+            ("not an int", _env("NUMBER=abc"), {}),
+            ("empty string", _env("NUMBER=", "TEXT="), {}),
+            ("spaces", _env("NUMBER= 5 ", "TEXT= t "), {}),
+            ("null", _env("RATIO=null", "TEXT=null"), {}),
+            ("enum name", _env("COLOR=RED"), {}),
+            ("bool words", _env("FLAG=yes"), {}),
+            ("bool bad", _env("FLAG=maybe"), {}),
+            ("other variables", _env("OTHER=1", "NUMBERS=2", "_NUMBER=3"), {}),
+            ("init above env", _env("NUMBER=5", "TEXT=env"), {"number": 3}),
+            ("init upper case", [], {"NUMBER": 3}),
+            ("init and its upper case", [], {"number": 3, "NUMBER": 4}),
+            ("init extra", [], {"unknown": 1}),
+            ("init wrong type", [], {"number": "x"}),
+            ("init None", [], {"ratio": None, "number": None}),
+            ("init int key", [], {1: 2}),
+            ("unicode", _env("TEXT=Grüße €"), {}),
+            ("unicode name", _env("TEXTİ=x", "NUMBER=2"), {}),
+        ],
+    )
+    _calls(
+        case, "Flat", [("parse enums", _env("COLOR=RED"), {})], options={"_env_parse_enums": True}
+    )
+    _calls(
+        case,
+        "Flat",
+        [("parse enums value", _env("COLOR=green"), {})],
+        options={"_env_parse_enums": True},
+    )
+    _calls(
+        case,
+        "Flat",
+        [("no parse enums", _env("COLOR=RED"), {})],
+        options={"_env_parse_enums": False},
+    )
+    _calls(
+        case,
+        "Flat",
+        [("prefix", _env("X_NUMBER=4", "NUMBER=5"), {})],
+        options={"_env_prefix": "X_"},
+    )
+    _calls(
+        case,
+        "Flat",
+        [("case sensitive", _env("NUMBER=5", "number=6"), {"NUMBER": 1})],
+        options={"_case_sensitive": True},
+    )
+    _calls(
+        case,
+        "Flat",
+        [("ignore empty", _env("NUMBER=", "TEXT="), {})],
+        options={"_env_ignore_empty": True},
+    )
+    _calls(
+        case,
+        "Flat",
+        [("parse none", _env("RATIO=None", "TEXT=None", "NUMBER=None"), {})],
+        options={"_env_parse_none_str": "None"},
+    )
+
+
+NESTED_CALLS: list[tuple[str, list[list[str]], Any]] = [
+    ("nothing", [], {}),
+    ("one nested value", _env("APP_SUB__X=5"), {}),
+    ("nested json", _env('APP_SUB={"x": 2, "y": "b"}'), {}),
+    ("nested json broken", _env('APP_SUB={"x": 2'), {}),
+    ("nested json and value", _env('APP_SUB={"x": 2}', "APP_SUB__Y=c"), {}),
+    ("value and nested json", _env("APP_SUB__Y=c", 'APP_SUB={"x": 2, "y": "d"}'), {}),
+    ("nested json not an object", _env("APP_SUB=[1]", "APP_SUB__Y=c"), {}),
+    ("nested null", _env("APP_SUB=null"), {}),
+    ("third level list", _env("APP_SUB__DEEP__Z=[1, 2]"), {}),
+    ("third level list broken", _env("APP_SUB__DEEP__Z=[1, 2"), {}),
+    ("third level dict", _env("APP_SUB__DEEP__W__A=1.5", "APP_SUB__DEEP__W__B=2"), {}),
+    ("fourth level", _env("APP_SUB__DEEP__W__A__B=1"), {}),
+    ("unknown nested", _env("APP_SUB__NOPE=1", "APP_SUB__X=2"), {}),
+    ("lower case", _env("app_sub__x=4", "app_items=[7]"), {}),
+    ("optional json", _env('APP_OPT={"x": 1}'), {}),
+    ("optional not json", _env("APP_OPT=not json"), {}),
+    ("optional nested", _env("APP_OPT__X=3"), {}),
+    ("list", _env("APP_ITEMS=[1, 2, 3]"), {}),
+    ("list broken", _env("APP_ITEMS=1,2"), {}),
+    ("list empty string", _env("APP_ITEMS="), {}),
+    ("list nested", _env("APP_ITEMS__0=1"), {}),
+    ("dict", _env('APP_MAPPING={"a": 1}', "APP_MAPPING__B=2"), {}),
+    ("dict only nested", _env("APP_MAPPING__A=1", "APP_MAPPING__B=x"), {}),
+    ("union int", _env("APP_EITHER=5"), {}),
+    ("union list", _env("APP_EITHER=[1, 2]"), {}),
+    ("union not json", _env("APP_EITHER=x"), {}),
+    ("union broken json", _env("APP_EITHER=[1,"), {}),
+    ("alias", _env("ALIASED_KEY=3"), {}),
+    ("alias with prefix", _env("APP_ALIASED_KEY=3"), {}),
+    ("field name of alias", _env("APP_ALIASED=3", "ALIASED=4"), {}),
+    ("choice first", _env("FIRST_CHOICE=1"), {}),
+    ("choice second", _env("SECOND_CHOICE=2"), {}),
+    ("choice both", _env("SECOND_CHOICE=2", "FIRST_CHOICE=1"), {}),
+    ("discriminated json", _env('APP_PET={"kind": "dog"}'), {}),
+    ("discriminated nested", _env("APP_PET__KIND=dog", "APP_PET__BARK=false"), {}),
+    ("discriminated without tag", _env("APP_PET__LIVES=3"), {}),
+    ("discriminated wrong tag", _env("APP_PET__KIND=cow"), {}),
+    ("prefix collision", _env("APP_SUBX=1", "APP_SUB_X=2", "APP_=3", "APPSUB__X=4"), {}),
+    ("delimiters", _env("APP___SUB=1", "APP_SUB__=2", "APP_SUB____X=3"), {}),
+    ("init above env", _env("APP_SUB__X=5", "APP_ITEMS=[1]"), {"sub": {"y": "z"}, "items": [2]}),
+    ("init model", _env("APP_SUB__X=5"), {"sub": Sub(y="m")}),
+    ("init by alias", [], {"ALIASED_KEY": 5, "first_choice": 6}),
+    ("init by field name", [], {"aliased": 5, "choice": 6}),
+    ("init lower alias", [], {"aliased_key": 5, "SECOND_CHOICE": 6}),
+]
+
+
+def _nested(case: Case) -> None:
+    _calls(case, "Nested", NESTED_CALLS)
+    _calls(case, "Partial", NESTED_CALLS)
+    _calls(
+        case,
+        "Partial",
+        [
+            ("partial pet lives", _env("APP_PET__LIVES=3"), {}),
+            ("partial pet to dog", _env("APP_PET__KIND=dog"), {}),
+            ("partial init sub", [], {"sub": {"y": "q"}}),
+            ("partial init and env", _env("APP_SUB__X=4"), {"sub": {"y": "q"}}),
+            ("partial default equal", _env("APP_SUB__X=1"), {}),
+            ("partial init defaults", [], {"sub": {"x": 1, "y": "a", "deep": None}}),
+        ],
+    )
+    _calls(
+        case,
+        "Nested",
+        [("max split", _env("APP_SUB__DEEP__Z=[1]", "APP_MAPPING__A__B=2"), {})],
+        options={"_env_nested_max_split": 1},
+    )
+    _calls(
+        case,
+        "Nested",
+        [("other delimiter", _env("APP_SUB.X=5", "APP_SUB__Y=b"), {})],
+        options={"_env_nested_delimiter": "."},
+    )
+    _calls(
+        case,
+        "Nested",
+        [("nested partial option", _env("APP_SUB__X=5"), {})],
+        options={"_nested_model_default_partial_update": True},
+    )
+    _calls(
+        case,
+        "Nested",
+        [("prefix target all", _env("APP_ALIASED_KEY=3", "APP_FIRST_CHOICE=2"), {})],
+        options={"_env_prefix_target": "all"},
+    )
+
+
+def _others(case: Case) -> None:
+    _calls(
+        case,
+        "Sensitive",
+        [
+            ("exact", _env("App_Value=1", "App_sub__x=2"), {}),
+            ("other case", _env("APP_VALUE=1", "App_value=2", "App_SUB__x=3", "app_Value=4"), {}),
+            ("init other case", [], {"value": 1}),
+            ("init exact", [], {"Value": 1}),
+            ("init int key", [], {1: 1}),
+        ],
+    )
+    _calls(
+        case,
+        "NoneStr",
+        [
+            ("null", _env("NUMBER=null", "SUB=null", "ITEMS=null"), {}),
+            ("null other case", _env("NUMBER=Null", "ITEMS=NULL"), {}),
+            ("null str field", _env("TEXT=null"), {}),
+            ("null nested", _env("SUB__X=null", "SUB__Y=null"), {}),
+            ("null deep", _env("SUB__DEEP__Z=null"), {}),
+            ("empty ignored", _env("NUMBER=", "TEXT=", "SUB__X="), {}),
+            ("values", _env("NUMBER=2", "ITEMS=[1]", 'SUB={"x": 3}'), {}),
+        ],
+    )
+    _calls(
+        case,
+        "Strict",
+        [
+            ("coerced", _env("NUMBER=5", "ITEMS=[1, 2]", "RATIO=1.5", "FLAG=true", "LEVEL=2"), {}),
+            ("not coercible", _env("NUMBER=abc", "RATIO=x", "FLAG=maybe", "LEVEL=3"), {}),
+            ("json texts", _env('ITEMS=["1", 2]', "NUMBER=5.0"), {}),
+            ("init strict", [], {"number": "5"}),
+        ],
+    )
+    _calls(
+        case,
+        "Split",
+        [
+            ("split once", _env("DEEP_VALUE_A_B=x", "DEEP_A=y"), {}),
+            ("split model", _env("SUB_X=3", "SUB_DEEP_Z=[1]"), {}),
+        ],
+    )
+    for name in ("PrefixAll", "PrefixAlias"):
+        _calls(
+            case,
+            name,
+            [
+                ("prefixed", _env("P_THE_ALIAS=1", "P_PLAIN=2"), {}),
+                ("unprefixed", _env("THE_ALIAS=3", "PLAIN=4"), {}),
+                ("both", _env("THE_ALIAS=3", "P_THE_ALIAS=1", "PLAIN=4", "P_PLAIN=2"), {}),
+            ],
+        )
+    _calls(
+        case,
+        "Populate",
+        [
+            ("env alias and name", _env("THE_ALIAS=1", "ALIASED=2", "O2=3", "OTHER=4"), {}),
+            ("init name", [], {"aliased": 1}),
+            ("init alias", [], {"the_alias": 1}),
+            ("init both", [], {"the_alias": 1, "aliased": 2}),
+            ("init both reversed", [], {"aliased": 2, "the_alias": 1}),
+            ("init choices", [], {"o2": 1, "other": 2, "o1": 3}),
+            ("init and env", _env("O1=5"), {"other": 2}),
+        ],
+    )
+    _calls(
+        case,
+        "NoDecode",
+        [("not decoded", _env("ITEMS=[1, 2]"), {}), ("nothing", [], {})],
+    )
+
+
+def _json_files(case: Case) -> None:
+    def files(text: bytes) -> dict[str, bytes]:
+        return {"config.json": text}
+
+    for label, text in [
+        ("object", b'{"number": 2, "sub": {"x": 3}}'),
+        ("empty file", b""),
+        ("blank file", b"  \n\t\r\n "),
+        ("empty object", b"{}"),
+        ("broken", b'{"number": }'),
+        ("trailing comma", b'{"number": 2,}'),
+        ("extra data", b'{"number": 2} {}'),
+        ("bom", b'\xef\xbb\xbf{"number": 2}'),
+        ("invalid utf-8", b'{"text": "a\xffb"}'),
+        ("invalid continuation", b'{"text": "\xc3\x28"}'),
+        ("truncated utf-8", b'{"text": "\xe2\x82'),
+        ("crlf", b'{"number":\r\n2,\r"text": "a"}'),
+        ("control character", b'{"text": "a\tb"}'),
+        ("escapes", b'{"text": "\\u00e9\\ud83d\\ude00\\n"}'),
+        ("bad escape", b'{"text": "\\x"}'),
+        ("extra key", b'{"unknown": 1}'),
+        ("pairs", b"[[1, 2]]"),
+        ("str pairs", b'["ab"]'),
+        ("str", b'"abc"'),
+        ("empty str", b'""'),
+        ("int", b"5"),
+        ("null", b"null"),
+        ("float", b"1.5"),
+        ("true", b"true"),
+        ("list of ints", b"[1]"),
+        ("triple", b"[[1, 2, 3]]"),
+        ("object in list", b'[{"a": 1, "b": 2}]'),
+        ("unhashable", b"[[[1], 2]]"),
+        ("huge float", b'{"number": 1e400}'),
+        ("nan", b'{"number": NaN, "text": "x"}'),
+        ("huge int", b'{"number": ' + b"9" * 4301 + b"}"),
+        ("big int", b'{"number": ' + b"9" * 4300 + b"}"),
+        ("deep", b'{"text": ' + b"[" * 40 + b"]" * 40 + b"}"),
+        ("duplicate keys", b'{"number": 2, "number": 3}'),
+        ("nested list", b'{"items": [1, "2", 3.0]}'),
+    ]:
+        _calls(case, "FromJson", [(f"file {label}", [], {})], files=files(text))
+    _calls(case, "FromJson", [("no file", [], {})])
+    _calls(case, "FromJson", [("directory", [], {})], files={"config.json/inner": b"{}"})
+    _calls(
+        case,
+        "FromJson",
+        [("unreadable", [], {})],
+        files={"config.json": b"{}"},
+        unreadable=["config.json"],
+    )
+    _calls(
+        case,
+        "FromJson",
+        [
+            ("env above file", _env("NUMBER=4", "SUB__Y=b"), {}),
+            ("init above all", _env("NUMBER=4"), {"number": 9, "sub": {"y": "i"}}),
+            ("env json above file", _env('SUB={"y": "j"}'), {}),
+        ],
+        files=files(b'{"number": 2, "sub": {"x": 3, "y": "f"}, "items": [1]}'),
+    )
+    _calls(
+        case,
+        "FromJsonList",
+        [
+            ("two files", [], {}),
+            ("two files and init", [], {"sub": {"x": 7}}),
+        ],
+        files={"a.json": b'{"number": 2, "sub": {"x": 3}}', "b.json": b'{"sub": {"y": "b"}}'},
+    )
+    _calls(
+        case,
+        "FromJsonList",
+        [("second file only", [], {})],
+        files={"b.json": b'{"number": 5}'},
+    )
+    _calls(
+        case,
+        "FromJsonList",
+        [("second file broken", [], {})],
+        files={"a.json": b'{"number": 2}', "b.json": b"{"},
+    )
+    _calls(
+        case,
+        "JsonHome",
+        [
+            ("home", _env("HOME=<root>/home"), {}),
+            ("home with slash", _env("HOME=<root>/home/"), {}),
+            ("other home", _env("HOME=<root>"), {}),
+        ],
+        files={"home/home.json": b'{"number": 3}'},
+    )
+    _calls(
+        case,
+        "JsonFirst",
+        [
+            ("json above init", _env("NUMBER=3", "TEXT=env"), {"number": 2, "text": "init"}),
+        ],
+        files=files(b'{"number": 1}'),
+    )
+
+
+JSON_TEXTS: list[str] = [
+    "0", "-0", "1.5", "-1.5e-3", "1E400", "-1e400", "1e-400", "12345678901234567890",
+    "0.1", "1.0", "1e5", "1E+2", "01", "1.", ".5", "-", "+1", "1e", "1e+", "--1",
+    "true", "false", "null", "NaN", "Infinity", "-Infinity", "nan", "TRUE", "nul",
+    '"a"', '""', '"\\""', '"\\\\"', '"\\/"', '"\\b\\f\\n\\r\\t"', '"\\u0041"', '"\\u00e9"',
+    '"\\ud83d\\ude00"', '"\\u12"', '"\\u12G4"', '"\\x"', '"a',
+    '"a\nb"', '"a\x01"', '"\x7f"', '"é€😀"', "[]", "[1, 2]", "[1,]", "[1 2]", "[", "]",
+    "{}", '{"a": 1}', '{"a": 1,}', '{"a" 1}', '{"a": }', "{a: 1}", "{'a': 1}", '{"a": 1, "a": 2}',
+    '{"b": 1, "a": 2}', '{"a": [1, {"b": null}]}', " \t\n\r 1 \t\n\r ", "", " ", "1 2",
+    "﻿1", " 1", "1 ", "[1]x", '{"a": 1}}', "[\n1,\n2,\n]", '{\n"a":\n}',
+    " 1", "9" * 4300, "9" * 4301, "-" + "9" * 4301, "1" * 30 + ".5", "0x10", "1_000",
+    "[" * 9000 + "]" * 9000, "[" * 10000 + "]" * 10000, '{"a":' * 9000 + "1" + "}" * 9000,
+    '{"a":' * 10000 + "1" + "}" * 10000, "[" * 10000, "[" * 9000, "[{" * 3000,
+    "[" * 9000 + "1" + "]" * 8999 + ",]",
+    '"😀"', "[1, \"x\", 2.5, true, null, [], {}]",
+]  # fmt: skip
+
+HASHED_TEXTS: list[str] = [
+    "", "a", "b", "ab", "number", "the_alias", "aliased", "o1", "o2", "other", "general",
+    "12345678", "123456789", "é", "€", "😀", "aé", "a€", "a😀", "x" * 100, "\x00", "ÿ",
+    "Ā", "￿", "\U00010000", "optimization", "data_folder_path",
+]  # fmt: skip
+
+
+def record() -> list[Case]:
+    """Record the cases of the sources and of the JSON reader."""
+    builds = Case(
+        "settings/sources/build",
+        build,
+        "BaseSettings(...): the values of each source, the merged values and the validation "
+        "of scalar, nested, case-sensitive, prefixed and strict settings classes over many "
+        "environments and init values.",
+        causes=True,
+    )
+    _flat(builds)
+    _nested(builds)
+    _others(builds)
+    json_builds = Case(
+        "settings/sources/json/build",
+        build,
+        "BaseSettings(...) with JSON files: broken, empty and odd files, file errors, the "
+        "order against init and the environment, two files, a file below the home folder.",
+        causes=True,
+    )
+    _json_files(json_builds)
+    json_loads = Case(
+        "settings/sources/pyjson/loads",
+        loads,
+        "json.loads of CPython: numbers, constants, strings and escapes, containers, the "
+        "message and position of each error, the digit limit of ints, and nesting that every "
+        "caller decodes (9000 levels) or that raises for every caller (10000 levels).",
+        causes=True,
+    )
+    for text in JSON_TEXTS:
+        json_loads.call(f"{text[:40]!r} ({len(text)})", text)
+    hashes = Case(
+        "settings/sources/pyset/str_hash",
+        str_hash,
+        "hash() of str with PYTHONHASHSEED=0: SipHash-1-3 over the PEP 393 bytes.",
+    )
+    for text in HASHED_TEXTS:
+        hashes.call(repr(text), text)
+    return [builds, json_builds, json_loads, hashes]

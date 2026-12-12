@@ -1,0 +1,22 @@
+[package]
+name = "eos-settings"
+description = "pydantic-settings as EOS uses it and the settings logic of EOS, ported by hand"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-numeric.workspace = true
+eos-pvlib.workspace = true
+eos-pydantic.workspace = true
+eos-time.workspace = true
+num-bigint.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true

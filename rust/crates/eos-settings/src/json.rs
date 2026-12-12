@@ -1,0 +1,270 @@
+//! `pydantic_settings/sources/providers/json.py:JsonConfigSettingsSource` with the file
+//! handling of `sources/base.py:ConfigFileSourceMixin`: the files that exist are read as
+//! UTF-8 text (universal newlines), decoded with `json.loads` and merged with
+//! `dict.update`; the result is the init values of an `InitSettingsSource`.
+//!
+//! The files are paths the caller names; a relative path counts from `cwd`, a leading `~`
+//! takes `HOME` of the given environment.
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use eos_pydantic::ext::PathObject;
+use eos_pydantic::schema::ModelClass;
+use eos_pydantic::value::{Dict, Value};
+
+use crate::base::InitSettingsSource;
+use crate::config::SettingsConfig;
+use crate::exceptions::{Error, PyError};
+use crate::pyjson;
+
+/// The `json_file=` argument.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum JsonFiles {
+    /// Not given (`DEFAULT_PATH`): `json_file` of the config.
+    FromConfig,
+    /// `None`: no file.
+    Nothing,
+    /// One path or a list of paths.
+    Files(Vec<String>),
+}
+
+/// `JsonConfigSettingsSource`.
+#[derive(Debug, Clone)]
+pub struct JsonConfigSettingsSource {
+    /// `self.json_data`: the merged content of the files.
+    pub json_data: Dict,
+    /// The init source over it.
+    pub init: InitSettingsSource,
+}
+
+impl JsonConfigSettingsSource {
+    /// `JsonConfigSettingsSource(settings_cls, json_file=..., json_file_encoding=None)`.
+    ///
+    /// # Errors
+    ///
+    /// What reading a file raises: `UnicodeDecodeError`, `PermissionError`,
+    /// `JSONDecodeError`, `RecursionError`; the errors of `dict.update` for a file whose
+    /// JSON is no object; `AttributeError` of a key that is no `str` in a case-insensitive
+    /// class; a not ported encoding or home directory.
+    pub fn new(
+        class: &Arc<ModelClass>,
+        config: &SettingsConfig,
+        json_file: &JsonFiles,
+        environ: &[(String, String)],
+        cwd: &Path,
+    ) -> Result<Self, Error> {
+        let files = match json_file {
+            JsonFiles::FromConfig => config.json_file.clone().unwrap_or_default(),
+            JsonFiles::Nothing => Vec::new(),
+            JsonFiles::Files(files) => files.clone(),
+        };
+        if config
+            .json_file_encoding
+            .as_deref()
+            .is_some_and(|e| e != "utf-8")
+        {
+            return Err(Error::NotPorted("json_file_encoding other than utf-8"));
+        }
+        let mut vars = Dict::new();
+        for file in &files {
+            let path = expanduser(&PathObject::new(file, true).text, environ)?;
+            let on_disk = cwd.join(&path);
+            if on_disk.is_file() {
+                let data = read_file(&on_disk, &path)?;
+                dict_update(&mut vars, &data)?;
+            }
+        }
+        let init = InitSettingsSource::new(
+            class,
+            config.case_sensitive,
+            &vars,
+            config.nested_model_default_partial_update,
+        )?;
+        Ok(Self {
+            json_data: vars,
+            init,
+        })
+    }
+
+    /// `source()`.
+    ///
+    /// # Errors
+    ///
+    /// `PydanticSerializationError` of the dump with `nested_model_default_partial_update`.
+    pub fn call(&self) -> Result<Dict, Error> {
+        self.init.call()
+    }
+}
+
+/// `Path.expanduser()` of pathlib 3.13 with `HOME` of the environment; the password
+/// database (`~user`, or no `HOME`) is not ported.
+///
+/// # Errors
+///
+/// `NotPorted` where Python asks the password database.
+pub fn expanduser(path: &str, environ: &[(String, String)]) -> Result<String, Error> {
+    let first = path.split('/').next().unwrap_or("");
+    if path.starts_with('/') || !first.starts_with('~') {
+        return Ok(path.to_owned());
+    }
+    if first != "~" {
+        return Err(Error::NotPorted("Path.expanduser of ~user"));
+    }
+    let Some((_, home)) = environ.iter().find(|(k, _)| k == "HOME") else {
+        return Err(Error::NotPorted("Path.expanduser without HOME"));
+    };
+    let home = home.trim_end_matches('/');
+    let home = if home.is_empty() { "/" } else { home };
+    if home.starts_with('~') {
+        return Err(Error::Py(PyError::new(
+            "RuntimeError",
+            "Could not determine home directory.",
+        )));
+    }
+    let rest = &path[first.len()..];
+    Ok(PathObject::new(&format!("{home}{rest}"), true).text)
+}
+
+/// `ConfigFileSourceMixin._read_file` of the JSON source: the text, `{}` for a blank file.
+///
+/// # Errors
+///
+/// `PermissionError`, `OSError`, `UnicodeDecodeError`, and what `json.loads` raises.
+pub fn read_file(on_disk: &Path, shown: &str) -> Result<Value, Error> {
+    let bytes = std::fs::read(on_disk).map_err(|e| os_error(&e, shown))?;
+    let text = decode_utf8(&bytes)?;
+    let content = universal_newlines(&text);
+    if eos_time::pystr::strip(&content).is_empty() {
+        return Ok(Value::Dict(Dict::new()));
+    }
+    Ok(pyjson::loads(&content)?)
+}
+
+/// The `OSError` subclass and message of a failed `open` (`[Errno 13] Permission denied:
+/// 'path'`).
+#[must_use]
+pub fn os_error(error: &std::io::Error, path: &str) -> Error {
+    let quoted = eos_pvlib::pystr::repr(path);
+    let (class, text) = match error.kind() {
+        std::io::ErrorKind::PermissionDenied => ("PermissionError", "[Errno 13] Permission denied"),
+        std::io::ErrorKind::NotFound => {
+            ("FileNotFoundError", "[Errno 2] No such file or directory")
+        }
+        std::io::ErrorKind::IsADirectory => ("IsADirectoryError", "[Errno 21] Is a directory"),
+        _ => ("OSError", "[Errno 5] Input/output error"),
+    };
+    Error::Py(PyError::new(class, format!("{text}: {quoted}")))
+}
+
+/// `bytes.decode('utf-8')` with the message of CPython's `UnicodeDecodeError`.
+///
+/// # Errors
+///
+/// `UnicodeDecodeError` at the first invalid sequence.
+pub fn decode_utf8(bytes: &[u8]) -> Result<String, Error> {
+    match std::str::from_utf8(bytes) {
+        Ok(text) => Ok(text.to_owned()),
+        Err(error) => {
+            let start = error.valid_up_to();
+            let (end, reason) = match error.error_len() {
+                None => (bytes.len(), "unexpected end of data"),
+                Some(n) => {
+                    let lead = bytes[start];
+                    let reason = if n == 1 && !(0xC2..=0xF4).contains(&lead) {
+                        "invalid start byte"
+                    } else {
+                        "invalid continuation byte"
+                    };
+                    (start + n, reason)
+                }
+            };
+            let message = if end - start == 1 {
+                format!(
+                    "'utf-8' codec can't decode byte 0x{:02x} in position {start}: {reason}",
+                    bytes[start]
+                )
+            } else {
+                format!(
+                    "'utf-8' codec can't decode bytes in position {start}-{}: {reason}",
+                    end - 1
+                )
+            };
+            Err(Error::Py(PyError::new("UnicodeDecodeError", message)))
+        }
+    }
+}
+
+/// The newline translation of a text file opened with `newline=None`: `\r\n` and `\r`
+/// become `\n`.
+#[must_use]
+pub fn universal_newlines(text: &str) -> String {
+    text.replace("\r\n", "\n").replace('\r', "\n")
+}
+
+/// `vars.update(data)` of a dict with what a JSON file holds.
+///
+/// # Errors
+///
+/// `TypeError` and `ValueError` of `dict.update` for data that is no dict and no sequence
+/// of pairs.
+pub fn dict_update(vars: &mut Dict, data: &Value) -> Result<(), Error> {
+    let items: Vec<Value> = match data {
+        Value::Dict(dict) => {
+            for (key, value) in dict.iter() {
+                vars.insert(key.clone(), value.clone());
+            }
+            return Ok(());
+        }
+        Value::List(items) => items.clone(),
+        Value::Str(text) => text.chars().map(|c| Value::Str(c.to_string())).collect(),
+        other => {
+            return Err(PyError::new(
+                "TypeError",
+                format!("'{}' object is not iterable", other.type_name()),
+            )
+            .into());
+        }
+    };
+    for (index, item) in items.iter().enumerate() {
+        let pair: Vec<Value> = match item {
+            Value::List(pair) => pair.clone(),
+            Value::Str(text) => text.chars().map(|c| Value::Str(c.to_string())).collect(),
+            Value::Dict(dict) => dict.iter().map(|(k, _)| k.clone()).collect(),
+            _ => {
+                return Err(PyError::new(
+                    "TypeError",
+                    format!(
+                        "cannot convert dictionary update sequence element #{index} to a sequence"
+                    ),
+                )
+                .into());
+            }
+        };
+        if pair.len() != 2 {
+            return Err(PyError::new(
+                "ValueError",
+                format!(
+                    "dictionary update sequence element #{index} has length {}; 2 is required",
+                    pair.len()
+                ),
+            )
+            .into());
+        }
+        if let Value::List(_) | Value::Dict(_) = &pair[0] {
+            return Err(PyError::new(
+                "TypeError",
+                format!("unhashable type: '{}'", pair[0].type_name()),
+            )
+            .into());
+        }
+        vars.insert(pair[0].clone(), pair[1].clone());
+    }
+    Ok(())
+}
+
+/// The path on disk of a path the reference opens relative to its working directory.
+#[must_use]
+pub fn on_disk(cwd: &Path, path: &str) -> PathBuf {
+    cwd.join(path)
+}

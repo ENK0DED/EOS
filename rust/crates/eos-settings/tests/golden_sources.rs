@@ -1,0 +1,690 @@
+//! Replays the golden cases of `parity/targets/settingssources.py`: the sources of the
+//! settings classes of the target, their merge and validation, `json.loads` and the hash
+//! of a `str`.
+
+#[path = "../../eos-pydantic/tests/common/mod.rs"]
+mod common;
+
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, OnceLock};
+
+use common::Registry;
+use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
+use eos_pydantic::model;
+use eos_pydantic::schema::{Config, Field, ModelBuilder, ModelClass, Type};
+use eos_pydantic::value::{Dict, EnumClass, EnumKind, Value};
+use eos_settings::config::{PrefixTarget, SettingsConfig, base_settings_model_config};
+use eos_settings::env::EnvNone;
+use eos_settings::exceptions::{Error as SettingsError, PyError};
+use eos_settings::json::{JsonConfigSettingsSource, JsonFiles};
+use eos_settings::settings::{
+    self, BuiltinSources, CustomiseFn, InitArgs, Inputs, SettingsClass, Source,
+};
+use eos_settings::{pyjson, pyset};
+
+/// The models and settings classes of the target.
+struct Classes {
+    registry: Registry,
+    settings: Vec<SettingsClass>,
+}
+
+fn instance(class: &Arc<ModelClass>) -> Value {
+    model::model_validate(class, &Value::Dict(Dict::new()), None)
+        .unwrap_or_else(|_| panic!("the default of {}", class.name))
+}
+
+fn empty_list() -> Value {
+    Value::List(Vec::new())
+}
+
+fn empty_dict() -> Value {
+    Value::Dict(Dict::new())
+}
+
+/// A settings model: the config of `BaseSettings` with `strict` and `populate_by_name`.
+fn settings_model(
+    name: &str,
+    strict: bool,
+    populate_by_name: bool,
+    fields: Vec<(&str, Type, Field)>,
+) -> Arc<ModelClass> {
+    let mut builder = ModelBuilder::new(name).config(Config {
+        strict,
+        populate_by_name,
+        ..base_settings_model_config()
+    });
+    for (field, annotation, declared) in fields {
+        builder = builder.field(field, annotation, declared);
+    }
+    builder.build()
+}
+
+fn json_customise(order: &'static str) -> CustomiseFn {
+    Arc::new(
+        move |class: &SettingsClass, builtin: BuiltinSources, inputs: Inputs<'_>| {
+            let json = |class: &SettingsClass| -> Result<Source, SettingsError> {
+                Ok(Source::Json(JsonConfigSettingsSource::new(
+                    &class.model,
+                    &class.config,
+                    &JsonFiles::FromConfig,
+                    inputs.environ,
+                    inputs.cwd,
+                )?))
+            };
+            Ok(match order {
+                "init env json" => vec![builtin.init, builtin.env, json(class)?],
+                "json init" => vec![json(class)?, builtin.init],
+                "json" => vec![json(class)?],
+                _ => vec![json(class)?, builtin.init, builtin.env],
+            })
+        },
+    )
+}
+
+#[allow(
+    clippy::too_many_lines,
+    reason = "one declaration per class of the target"
+)]
+fn classes() -> &'static Classes {
+    static CLASSES: OnceLock<Classes> = OnceLock::new();
+    CLASSES.get_or_init(|| {
+        let mut registry = Registry::default();
+        let color = EnumClass::new(
+            "Color",
+            EnumKind::StrEnum,
+            vec![("RED", Value::from("red")), ("GREEN", Value::from("green"))],
+        );
+        registry
+            .enums
+            .insert("Color".to_owned(), Arc::clone(&color));
+        let deep = ModelBuilder::new("Deep")
+            .field("z", Type::list(Type::Int), Field::default(empty_list()))
+            .field(
+                "w",
+                Type::dict(Type::Str, Type::Float),
+                Field::default(empty_dict()),
+            )
+            .build();
+        let sub = ModelBuilder::new("Sub")
+            .field("x", Type::Int, Field::default(1))
+            .field("y", Type::Str, Field::default("a"))
+            .field(
+                "deep",
+                Type::optional(Type::Model(Arc::clone(&deep))),
+                Field::default(Value::None),
+            )
+            .build();
+        let cat = ModelBuilder::new("Cat")
+            .field(
+                "kind",
+                Type::Literal(vec!["cat".into()]),
+                Field::default("cat"),
+            )
+            .field("lives", Type::Int, Field::default(9))
+            .build();
+        let dog = ModelBuilder::new("Dog")
+            .field(
+                "kind",
+                Type::Literal(vec!["dog".into()]),
+                Field::default("dog"),
+            )
+            .field("bark", Type::Bool, Field::default(true))
+            .build();
+        let sub_type = || Type::Model(Arc::clone(&sub));
+        let nested_fields = || -> Vec<(&str, Type, Field)> {
+            vec![
+                ("sub", sub_type(), Field::default(instance(&sub))),
+                (
+                    "opt",
+                    Type::optional(sub_type()),
+                    Field::default(Value::None),
+                ),
+                ("items", Type::list(Type::Int), Field::default(empty_list())),
+                (
+                    "mapping",
+                    Type::dict(Type::Str, Type::Int),
+                    Field::default(empty_dict()),
+                ),
+                (
+                    "either",
+                    Type::Union(vec![Type::Int, Type::list(Type::Int)]),
+                    Field::default(0),
+                ),
+                ("aliased", Type::Int, Field::default(1).alias("ALIASED_KEY")),
+                (
+                    "choice",
+                    Type::Int,
+                    Field::default(0).validation_alias(&["first_choice", "second_choice"]),
+                ),
+                (
+                    "pet",
+                    Type::Union(vec![
+                        Type::Model(Arc::clone(&cat)),
+                        Type::Model(Arc::clone(&dog)),
+                    ]),
+                    Field::default(instance(&cat)).discriminator("kind"),
+                ),
+            ]
+        };
+        let nested_config = || SettingsConfig {
+            env_prefix: "APP_".into(),
+            env_nested_delimiter: Some("__".into()),
+            ..SettingsConfig::default()
+        };
+        let mut settings = Vec::new();
+        let mut add = |model: Arc<ModelClass>, config: SettingsConfig, customise| {
+            settings.push(SettingsClass {
+                model,
+                config,
+                customise,
+            });
+        };
+        add(
+            settings_model(
+                "Flat",
+                false,
+                false,
+                vec![
+                    ("number", Type::Int, Field::default(1)),
+                    ("text", Type::Str, Field::default("x")),
+                    (
+                        "ratio",
+                        Type::optional(Type::Float),
+                        Field::default(Value::None),
+                    ),
+                    ("flag", Type::Bool, Field::default(false)),
+                    (
+                        "color",
+                        Type::Enum(Arc::clone(&color)),
+                        Field::default(color.member("RED")),
+                    ),
+                ],
+            ),
+            SettingsConfig::default(),
+            None,
+        );
+        add(
+            settings_model("Nested", false, false, nested_fields()),
+            nested_config(),
+            None,
+        );
+        add(
+            settings_model("Partial", false, false, nested_fields()),
+            SettingsConfig {
+                nested_model_default_partial_update: true,
+                ..nested_config()
+            },
+            None,
+        );
+        add(
+            settings_model(
+                "Sensitive",
+                false,
+                false,
+                vec![
+                    ("Value", Type::Int, Field::default(0)),
+                    ("sub", sub_type(), Field::default(instance(&sub))),
+                ],
+            ),
+            SettingsConfig {
+                case_sensitive: true,
+                env_prefix: "App_".into(),
+                env_nested_delimiter: Some("__".into()),
+                ..SettingsConfig::default()
+            },
+            None,
+        );
+        add(
+            settings_model(
+                "NoneStr",
+                false,
+                false,
+                vec![
+                    ("number", Type::optional(Type::Int), Field::default(5)),
+                    (
+                        "sub",
+                        Type::optional(sub_type()),
+                        Field::default(Value::None),
+                    ),
+                    (
+                        "items",
+                        Type::optional(Type::list(Type::Int)),
+                        Field::default(Value::None),
+                    ),
+                    ("text", Type::Str, Field::default("x")),
+                ],
+            ),
+            SettingsConfig {
+                env_parse_none_str: Some("null".into()),
+                env_ignore_empty: true,
+                env_nested_delimiter: Some("__".into()),
+                ..SettingsConfig::default()
+            },
+            None,
+        );
+        add(
+            settings_model(
+                "Strict",
+                true,
+                false,
+                vec![
+                    ("number", Type::Int, Field::default(0)),
+                    ("items", Type::list(Type::Int), Field::default(empty_list())),
+                    ("ratio", Type::Float, Field::default(0.0)),
+                    ("flag", Type::Bool, Field::default(false)),
+                    (
+                        "level",
+                        Type::Literal(vec![Value::from(1), Value::from(2)]),
+                        Field::default(1),
+                    ),
+                ],
+            ),
+            SettingsConfig {
+                env_nested_delimiter: Some("__".into()),
+                ..SettingsConfig::default()
+            },
+            None,
+        );
+        add(
+            settings_model(
+                "Split",
+                false,
+                false,
+                vec![
+                    (
+                        "deep",
+                        Type::dict(Type::Str, Type::Str),
+                        Field::default(empty_dict()),
+                    ),
+                    ("sub", sub_type(), Field::default(instance(&sub))),
+                ],
+            ),
+            SettingsConfig {
+                env_nested_delimiter: Some("_".into()),
+                env_nested_max_split: Some(1),
+                ..SettingsConfig::default()
+            },
+            None,
+        );
+        for (name, target) in [
+            ("PrefixAll", PrefixTarget::All),
+            ("PrefixAlias", PrefixTarget::Alias),
+        ] {
+            add(
+                settings_model(
+                    name,
+                    false,
+                    false,
+                    vec![
+                        ("aliased", Type::Int, Field::default(0).alias("the_alias")),
+                        ("plain", Type::Int, Field::default(0)),
+                    ],
+                ),
+                SettingsConfig {
+                    env_prefix: "P_".into(),
+                    env_prefix_target: target,
+                    ..SettingsConfig::default()
+                },
+                None,
+            );
+        }
+        add(
+            settings_model(
+                "Populate",
+                false,
+                true,
+                vec![
+                    ("aliased", Type::Int, Field::default(0).alias("the_alias")),
+                    (
+                        "other",
+                        Type::Int,
+                        Field::default(0).validation_alias(&["o1", "o2"]),
+                    ),
+                ],
+            ),
+            SettingsConfig::default(),
+            None,
+        );
+        add(
+            settings_model(
+                "NoDecode",
+                false,
+                false,
+                vec![("items", Type::list(Type::Int), Field::default(empty_list()))],
+            ),
+            SettingsConfig {
+                enable_decoding: false,
+                ..SettingsConfig::default()
+            },
+            None,
+        );
+        add(
+            settings_model(
+                "FromJson",
+                false,
+                false,
+                vec![
+                    ("number", Type::Int, Field::default(1)),
+                    ("text", Type::Str, Field::default("x")),
+                    ("sub", sub_type(), Field::default(instance(&sub))),
+                    ("items", Type::list(Type::Int), Field::default(empty_list())),
+                ],
+            ),
+            SettingsConfig {
+                json_file: Some(vec!["config.json".into()]),
+                env_nested_delimiter: Some("__".into()),
+                ..SettingsConfig::default()
+            },
+            Some(json_customise("init env json")),
+        );
+        add(
+            settings_model(
+                "FromJsonList",
+                false,
+                false,
+                vec![
+                    ("number", Type::Int, Field::default(1)),
+                    ("sub", sub_type(), Field::default(instance(&sub))),
+                ],
+            ),
+            SettingsConfig {
+                json_file: Some(vec!["a.json".into(), "b.json".into()]),
+                nested_model_default_partial_update: true,
+                ..SettingsConfig::default()
+            },
+            Some(json_customise("json init")),
+        );
+        add(
+            settings_model(
+                "JsonHome",
+                false,
+                false,
+                vec![("number", Type::Int, Field::default(1))],
+            ),
+            SettingsConfig {
+                json_file: Some(vec!["~/home.json".into()]),
+                ..SettingsConfig::default()
+            },
+            Some(json_customise("json")),
+        );
+        add(
+            settings_model(
+                "JsonFirst",
+                false,
+                false,
+                vec![
+                    ("number", Type::Int, Field::default(1)),
+                    ("text", Type::Str, Field::default("x")),
+                ],
+            ),
+            SettingsConfig {
+                json_file: Some(vec!["config.json".into()]),
+                ..SettingsConfig::default()
+            },
+            Some(json_customise("json init env")),
+        );
+        registry.add(&[&deep, &sub, &cat, &dog]);
+        let models: Vec<Arc<ModelClass>> = settings.iter().map(|s| Arc::clone(&s.model)).collect();
+        registry.add(&models.iter().collect::<Vec<_>>());
+        Classes { registry, settings }
+    })
+}
+
+fn settings_class(name: &str) -> &'static SettingsClass {
+    classes()
+        .settings
+        .iter()
+        .find(|class| class.model.name == name)
+        .unwrap_or_else(|| panic!("no settings class {name}"))
+}
+
+/// `_encode`: the golden form, an `EnvNoneType` as `["env_none", text]`.
+fn encode(value: &Value) -> Golden {
+    let tagged = |tag: &str, items: Vec<Golden>| {
+        let mut list = vec![Golden::Str(tag.to_owned())];
+        list.extend(items);
+        Golden::List(list)
+    };
+    match value {
+        Value::Ext(ext) => match ext.0.as_any().downcast_ref::<EnvNone>() {
+            Some(none) => tagged("env_none", vec![Golden::Str(none.0.clone())]),
+            None => common::encode(value),
+        },
+        Value::Dict(dict) => {
+            if dict.iter().all(|(k, _)| matches!(k, Value::Str(_))) {
+                let mut map = Map::new();
+                for (key, item) in dict.iter() {
+                    if let Value::Str(key) = key {
+                        map.insert(key.clone(), encode(item));
+                    }
+                }
+                Golden::Map(map)
+            } else {
+                tagged(
+                    "dict",
+                    dict.iter()
+                        .map(|(k, v)| Golden::List(vec![common::encode(k), encode(v)]))
+                        .collect(),
+                )
+            }
+        }
+        Value::List(items) => tagged("list", items.iter().map(encode).collect()),
+        _ => common::encode(value),
+    }
+}
+
+/// A temporary working folder with the files of a call, removed when dropped.
+struct World {
+    root: PathBuf,
+    unreadable: Vec<PathBuf>,
+}
+
+impl World {
+    fn new(files: &Map, unreadable: &[Golden]) -> Result<Self, Error> {
+        static COUNT: AtomicUsize = AtomicUsize::new(0);
+        let root = std::env::temp_dir().join(format!(
+            "eos-settings-{}-{}",
+            std::process::id(),
+            COUNT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let io = |e: std::io::Error| Error::Value(e.to_string());
+        std::fs::create_dir_all(&root).map_err(io)?;
+        let mut world = Self {
+            root,
+            unreadable: Vec::new(),
+        };
+        for (name, data) in files.iter() {
+            let path = world.root.join(name);
+            if let Some(parent) = path.parent() {
+                std::fs::create_dir_all(parent).map_err(io)?;
+            }
+            std::fs::write(&path, data.as_bytes()?).map_err(io)?;
+        }
+        for name in unreadable {
+            let path = world.root.join(name.as_str()?);
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o000)).map_err(io)?;
+            world.unreadable.push(path);
+        }
+        Ok(world)
+    }
+}
+
+impl Drop for World {
+    fn drop(&mut self) {
+        for path in &self.unreadable {
+            let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+        }
+        let _ = std::fs::remove_dir_all(&self.root);
+    }
+}
+
+fn init_args(options: &Map, values: Dict) -> Result<InitArgs, Error> {
+    let mut args = InitArgs {
+        values,
+        ..InitArgs::default()
+    };
+    for (key, value) in options.iter() {
+        match key.as_str() {
+            "_case_sensitive" => args.case_sensitive = Some(value.as_bool()?),
+            "_nested_model_default_partial_update" => {
+                args.nested_model_default_partial_update = Some(value.as_bool()?);
+            }
+            "_env_prefix" => args.env_prefix = Some(value.as_str()?.to_owned()),
+            "_env_prefix_target" => {
+                args.env_prefix_target = Some(match value.as_str()? {
+                    "all" => PrefixTarget::All,
+                    "alias" => PrefixTarget::Alias,
+                    _ => PrefixTarget::Variable,
+                });
+            }
+            "_env_ignore_empty" => args.env_ignore_empty = Some(value.as_bool()?),
+            "_env_nested_delimiter" => {
+                args.env_nested_delimiter = Some(value.as_str()?.to_owned());
+            }
+            "_env_nested_max_split" => args.env_nested_max_split = Some(value.as_i64()?),
+            "_env_parse_none_str" => args.env_parse_none_str = Some(value.as_str()?.to_owned()),
+            "_env_parse_enums" => args.env_parse_enums = Some(value.as_bool()?),
+            other => return Err(Error::Value(format!("unknown option {other}"))),
+        }
+    }
+    Ok(args)
+}
+
+fn map_arg<'a>(call: &'a Call, name: &str) -> Result<&'a Map, Error> {
+    match call.arg(name)? {
+        Golden::Map(map) => Ok(map),
+        other => Err(Error::Value(format!("{name}: not a map: {other:?}"))),
+    }
+}
+
+/// `build(settings, environ, files, unreadable, init, options)`.
+fn build(call: &Call) -> Result<Result<(), eos_parity::Mismatch>, Error> {
+    let registry = &classes().registry;
+    let class = settings_class(call.arg("settings")?.as_str()?);
+    let world = World::new(map_arg(call, "files")?, call.arg("unreadable")?.as_list()?)?;
+    let root = world.root.to_string_lossy().into_owned();
+    let mut environ = Vec::new();
+    for pair in call.arg("environ")?.as_list()? {
+        let pair = pair.as_list()?;
+        environ.push((
+            pair[0].as_str()?.to_owned(),
+            pair[1].as_str()?.replace("<root>", &root),
+        ));
+    }
+    let Value::Dict(values) = common::decode(call.arg("init")?, registry) else {
+        return Err(Error::Value("init is not a dict".into()));
+    };
+    let args = init_args(map_arg(call, "options")?, values)?;
+    let inputs = Inputs {
+        environ: &environ,
+        cwd: Path::new(&root),
+    };
+    let outcome = (|| -> Result<Golden, SettingsError> {
+        let (sources, init_kwargs) = settings::settings_init_sources(class, &args, inputs)?;
+        let built = settings::settings_build_values(class, &sources, &init_kwargs)?;
+        let states = built
+            .states
+            .iter()
+            .map(|(name, state)| {
+                Golden::List(vec![
+                    Golden::Str(name.clone()),
+                    encode(&Value::Dict(state.clone())),
+                ])
+            })
+            .collect();
+        let validated = match settings::validate(class, &built.values) {
+            Ok(instance) => Golden::map([("ok", common::instance_outcome(&instance)?)]),
+            Err(SettingsError::Validation(error)) => {
+                let outcome = common::error_outcome(&error)
+                    .map_err(|e| SettingsError::Py(PyError::new("ValueError", e.to_string())))?;
+                Golden::map([("error", outcome)])
+            }
+            Err(other) => return Err(other),
+        };
+        Ok(Golden::map([
+            ("states", Golden::List(states)),
+            ("values", encode(&Value::Dict(built.values))),
+            ("outcome", validated),
+        ]))
+    })();
+    drop(world);
+    Ok(match outcome {
+        Ok(result) => call.compare_result(result),
+        Err(error) => call.compare_raised(&error),
+    })
+}
+
+fn replay_build(name: &str) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        report.add(build(call)?);
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn sources_of_settings_classes() -> Result<(), Error> {
+    replay_build("settings/sources/build")
+}
+
+#[test]
+fn json_files() -> Result<(), Error> {
+    replay_build("settings/sources/json/build")
+}
+
+/// The golden form of `loads`: the value, or the depth and the innermost value of one
+/// nested deeper than `LOADS_DEPTH`.
+fn loads_outcome(value: &Value) -> Golden {
+    const LOADS_DEPTH: i64 = 50;
+    let mut depth = 0;
+    let mut leaf = value;
+    loop {
+        match leaf {
+            Value::List(items) if !items.is_empty() => leaf = &items[0],
+            Value::Dict(dict) if !dict.is_empty() => {
+                leaf = dict.iter().next().map(|(_, v)| v).unwrap_or(leaf);
+            }
+            _ => break,
+        }
+        depth += 1;
+    }
+    if matches!(leaf, Value::List(_) | Value::Dict(_)) {
+        depth += 1;
+    }
+    if depth <= LOADS_DEPTH {
+        Golden::map([("value", common::encode(value))])
+    } else {
+        Golden::map([
+            ("depth", Golden::Int(depth)),
+            ("leaf", common::encode(leaf)),
+        ])
+    }
+}
+
+#[test]
+fn json_loads() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/sources/pyjson/loads")?.calls {
+        let text = call.arg("text")?.as_str()?;
+        report.add(match pyjson::loads(text) {
+            Ok(value) => call.compare_result(loads_outcome(&value)),
+            Err(error) => call.compare_raised(&error),
+        });
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn str_hash() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/sources/pyset/str_hash")?.calls {
+        let text = call.arg("text")?.as_str()?;
+        report.add(call.compare_result(Golden::Int(pyset::str_hash(text))));
+    }
+    report.finish();
+    Ok(())
+}

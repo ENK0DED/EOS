@@ -261,6 +261,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-settings"
+version = "0.0.0"
+dependencies = [
+ "eos-numeric",
+ "eos-parity",
+ "eos-pvlib",
+ "eos-pydantic",
+ "eos-time",
+ "num-bigint",
+]
+
+[[package]]
 name = "eos-time"
 version = "0.0.0"
 dependencies = [

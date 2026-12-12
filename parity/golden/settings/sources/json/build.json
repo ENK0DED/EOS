@@ -1,0 +1,2772 @@
+{
+ "format": "eos-golden/3",
+ "case": "settings/sources/json/build",
+ "function": "parity.targets.settingssources:build",
+ "description": "BaseSettings(...) with JSON files: broken, empty and odd files, file errors, the order against init and the environment, two files, a file below the home folder.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$bytes": "eyJudW1iZXIiOiAyLCAic3ViIjogeyJ4IjogMywgInkiOiAiZiJ9LCAiaXRlbXMiOiBbMV19"}
+ },
+ "calls": [
+  {
+   "label": "FromJson file object",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiAyLCAic3ViIjogeyJ4IjogM319"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 2,
+       "sub": {
+        "x": 3
+       }
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": 2,
+     "sub": {
+      "x": 3
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=2, text='x', sub=Sub(x=3, y='a', deep=None), items=[])",
+      "fields_set": ["number", "sub"],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 2,
+        "text": "x",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 3,
+          "y": "a",
+          "deep": null
+         },
+         ["x"],
+         null
+        ],
+        "items": ["list"]
+       },
+       ["number", "sub"],
+       null
+      ],
+      "dump": {
+       "number": 2,
+       "text": "x",
+       "sub": {
+        "x": 3,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list"]
+      },
+      "dump_json": "{\"number\":2,\"text\":\"x\",\"sub\":{\"x\":3,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file empty file",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": ""}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {},
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=1, text='x', sub=Sub(x=1, y='a', deep=None), items=[])",
+      "fields_set": [],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 1,
+        "text": "x",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ],
+        "items": ["list"]
+       },
+       [],
+       null
+      ],
+      "dump": {
+       "number": 1,
+       "text": "x",
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list"]
+      },
+      "dump_json": "{\"number\":1,\"text\":\"x\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file blank file",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "ICAKCQ0KIA=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {},
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=1, text='x', sub=Sub(x=1, y='a', deep=None), items=[])",
+      "fields_set": [],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 1,
+        "text": "x",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ],
+        "items": ["list"]
+       },
+       [],
+       null
+      ],
+      "dump": {
+       "number": 1,
+       "text": "x",
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list"]
+      },
+      "dump_json": "{\"number\":1,\"text\":\"x\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file empty object",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "e30="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {},
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=1, text='x', sub=Sub(x=1, y='a', deep=None), items=[])",
+      "fields_set": [],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 1,
+        "text": "x",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ],
+        "items": ["list"]
+       },
+       [],
+       null
+      ],
+      "dump": {
+       "number": 1,
+       "text": "x",
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list"]
+      },
+      "dump_json": "{\"number\":1,\"text\":\"x\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file broken",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiB9"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 12 (char 11)"
+   }
+  },
+  {
+   "label": "FromJson file trailing comma",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiAyLH0="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Illegal trailing comma before end of object: line 1 column 13 (char 12)"
+   }
+  },
+  {
+   "label": "FromJson file extra data",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiAyfSB7fQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Extra data: line 1 column 15 (char 14)"
+   }
+  },
+  {
+   "label": "FromJson file bom",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "77u/eyJudW1iZXIiOiAyfQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"
+   }
+  },
+  {
+   "label": "FromJson file invalid utf-8",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJ0ZXh0IjogImH/YiJ9"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "UnicodeDecodeError",
+    "message": "'utf-8' codec can't decode byte 0xff in position 11: invalid start byte"
+   }
+  },
+  {
+   "label": "FromJson file invalid continuation",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJ0ZXh0IjogIsMoIn0="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "UnicodeDecodeError",
+    "message": "'utf-8' codec can't decode byte 0xc3 in position 10: invalid continuation byte"
+   }
+  },
+  {
+   "label": "FromJson file truncated utf-8",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJ0ZXh0IjogIuKC"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "UnicodeDecodeError",
+    "message": "'utf-8' codec can't decode bytes in position 10-11: unexpected end of data"
+   }
+  },
+  {
+   "label": "FromJson file crlf",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOg0KMiwNInRleHQiOiAiYSJ9"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 2,
+       "text": "a"
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": 2,
+     "text": "a"
+    },
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=2, text='a', sub=Sub(x=1, y='a', deep=None), items=[])",
+      "fields_set": ["number", "text"],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 2,
+        "text": "a",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ],
+        "items": ["list"]
+       },
+       ["number", "text"],
+       null
+      ],
+      "dump": {
+       "number": 2,
+       "text": "a",
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list"]
+      },
+      "dump_json": "{\"number\":2,\"text\":\"a\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file control character",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJ0ZXh0IjogImEJYiJ9"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Invalid control character at: line 1 column 12 (char 11)"
+   }
+  },
+  {
+   "label": "FromJson file escapes",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJ0ZXh0IjogIlx1MDBlOVx1ZDgzZFx1ZGUwMFxuIn0="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "text": "\u00e9\ud83d\ude00\n"
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "text": "\u00e9\ud83d\ude00\n"
+    },
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=1, text='\u00e9\ud83d\ude00\\n', sub=Sub(x=1, y='a', deep=None), items=[])",
+      "fields_set": ["text"],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 1,
+        "text": "\u00e9\ud83d\ude00\n",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ],
+        "items": ["list"]
+       },
+       ["text"],
+       null
+      ],
+      "dump": {
+       "number": 1,
+       "text": "\u00e9\ud83d\ude00\n",
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list"]
+      },
+      "dump_json": "{\"number\":1,\"text\":\"\u00e9\ud83d\ude00\\n\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file bad escape",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJ0ZXh0IjogIlx4In0="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Invalid \\escape: line 1 column 11 (char 10)"
+   }
+  },
+  {
+   "label": "FromJson file extra key",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJ1bmtub3duIjogMX0="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "unknown": 1
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "unknown": 1
+    },
+    "outcome": {
+     "error": {
+      "title": "FromJson",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "extra_forbidden",
+        "loc": ["tuple", "unknown"],
+        "msg": "Extra inputs are not permitted",
+        "input": 1,
+        "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+       }
+      ],
+      "str": "1 validation error for FromJson\nunknown\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+      "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"unknown\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file pairs",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "W1sxLCAyXV0="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "FromJson file str pairs",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "WyJhYiJd"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "a": "b"
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "a": "b"
+    },
+    "outcome": {
+     "error": {
+      "title": "FromJson",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "extra_forbidden",
+        "loc": ["tuple", "a"],
+        "msg": "Extra inputs are not permitted",
+        "input": "b",
+        "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+       }
+      ],
+      "str": "1 validation error for FromJson\na\n  Extra inputs are not permitted [type=extra_forbidden, input_value='b', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+      "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"a\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"b\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file str",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "ImFiYyI="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "dictionary update sequence element #0 has length 1; 2 is required"
+   }
+  },
+  {
+   "label": "FromJson file empty str",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "IiI="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {},
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=1, text='x', sub=Sub(x=1, y='a', deep=None), items=[])",
+      "fields_set": [],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 1,
+        "text": "x",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ],
+        "items": ["list"]
+       },
+       [],
+       null
+      ],
+      "dump": {
+       "number": 1,
+       "text": "x",
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list"]
+      },
+      "dump_json": "{\"number\":1,\"text\":\"x\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file int",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "NQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'int' object is not iterable"
+   }
+  },
+  {
+   "label": "FromJson file null",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "bnVsbA=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'NoneType' object is not iterable"
+   }
+  },
+  {
+   "label": "FromJson file float",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "MS41"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'float' object is not iterable"
+   }
+  },
+  {
+   "label": "FromJson file true",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "dHJ1ZQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'bool' object is not iterable"
+   }
+  },
+  {
+   "label": "FromJson file list of ints",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "WzFd"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "cannot convert dictionary update sequence element #0 to a sequence"
+   }
+  },
+  {
+   "label": "FromJson file triple",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "W1sxLCAyLCAzXV0="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "dictionary update sequence element #0 has length 3; 2 is required"
+   }
+  },
+  {
+   "label": "FromJson file object in list",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "W3siYSI6IDEsICJiIjogMn1d"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "a": "b"
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "a": "b"
+    },
+    "outcome": {
+     "error": {
+      "title": "FromJson",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "extra_forbidden",
+        "loc": ["tuple", "a"],
+        "msg": "Extra inputs are not permitted",
+        "input": "b",
+        "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+       }
+      ],
+      "str": "1 validation error for FromJson\na\n  Extra inputs are not permitted [type=extra_forbidden, input_value='b', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+      "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"a\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"b\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file unhashable",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "W1tbMV0sIDJdXQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "FromJson file huge float",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiAxZTQwMH0="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "outcome": {
+     "error": {
+      "title": "FromJson",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "finite_number",
+        "loc": ["tuple", "number"],
+        "msg": "Input should be a finite number",
+        "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+        "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+       }
+      ],
+      "str": "1 validation error for FromJson\nnumber\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+      "json": "[{\"type\":\"finite_number\",\"loc\":[\"number\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file nan",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiBOYU4sICJ0ZXh0IjogIngifQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "text": "x"
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "text": "x"
+    },
+    "outcome": {
+     "error": {
+      "title": "FromJson",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "finite_number",
+        "loc": ["tuple", "number"],
+        "msg": "Input should be a finite number",
+        "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+        "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+       }
+      ],
+      "str": "1 validation error for FromJson\nnumber\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+      "json": "[{\"type\":\"finite_number\",\"loc\":[\"number\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file huge int",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiA5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OX0="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit"
+   }
+  },
+  {
+   "label": "FromJson file big int",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiA5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5fQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": ["int", "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"]
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": ["int", "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"]
+    },
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999, text='x', sub=Sub(x=1, y='a', deep=None), items=[])",
+      "fields_set": ["number"],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": ["int", "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"],
+        "text": "x",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ],
+        "items": ["list"]
+       },
+       ["number"],
+       null
+      ],
+      "dump": {
+       "number": ["int", "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"],
+       "text": "x",
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list"]
+      },
+      "dump_json": "{\"number\":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999,\"text\":\"x\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file deep",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJ0ZXh0IjogW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW11dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV19"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "text": [
+        "list",
+        [
+         "list",
+         [
+          "list",
+          [
+           "list",
+           [
+            "list",
+            [
+             "list",
+             [
+              "list",
+              [
+               "list",
+               [
+                "list",
+                [
+                 "list",
+                 [
+                  "list",
+                  [
+                   "list",
+                   [
+                    "list",
+                    [
+                     "list",
+                     [
+                      "list",
+                      [
+                       "list",
+                       [
+                        "list",
+                        [
+                         "list",
+                         [
+                          "list",
+                          [
+                           "list",
+                           [
+                            "list",
+                            [
+                             "list",
+                             [
+                              "list",
+                              [
+                               "list",
+                               [
+                                "list",
+                                [
+                                 "list",
+                                 [
+                                  "list",
+                                  [
+                                   "list",
+                                   [
+                                    "list",
+                                    [
+                                     "list",
+                                     [
+                                      "list",
+                                      [
+                                       "list",
+                                       [
+                                        "list",
+                                        [
+                                         "list",
+                                         [
+                                          "list",
+                                          [
+                                           "list",
+                                           [
+                                            "list",
+                                            [
+                                             "list",
+                                             [
+                                              "list",
+                                              ["list"]
+                                             ]
+                                            ]
+                                           ]
+                                          ]
+                                         ]
+                                        ]
+                                       ]
+                                      ]
+                                     ]
+                                    ]
+                                   ]
+                                  ]
+                                 ]
+                                ]
+                               ]
+                              ]
+                             ]
+                            ]
+                           ]
+                          ]
+                         ]
+                        ]
+                       ]
+                      ]
+                     ]
+                    ]
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "text": [
+      "list",
+      [
+       "list",
+       [
+        "list",
+        [
+         "list",
+         [
+          "list",
+          [
+           "list",
+           [
+            "list",
+            [
+             "list",
+             [
+              "list",
+              [
+               "list",
+               [
+                "list",
+                [
+                 "list",
+                 [
+                  "list",
+                  [
+                   "list",
+                   [
+                    "list",
+                    [
+                     "list",
+                     [
+                      "list",
+                      [
+                       "list",
+                       [
+                        "list",
+                        [
+                         "list",
+                         [
+                          "list",
+                          [
+                           "list",
+                           [
+                            "list",
+                            [
+                             "list",
+                             [
+                              "list",
+                              [
+                               "list",
+                               [
+                                "list",
+                                [
+                                 "list",
+                                 [
+                                  "list",
+                                  [
+                                   "list",
+                                   [
+                                    "list",
+                                    [
+                                     "list",
+                                     [
+                                      "list",
+                                      [
+                                       "list",
+                                       [
+                                        "list",
+                                        [
+                                         "list",
+                                         [
+                                          "list",
+                                          [
+                                           "list",
+                                           [
+                                            "list",
+                                            ["list"]
+                                           ]
+                                          ]
+                                         ]
+                                        ]
+                                       ]
+                                      ]
+                                     ]
+                                    ]
+                                   ]
+                                  ]
+                                 ]
+                                ]
+                               ]
+                              ]
+                             ]
+                            ]
+                           ]
+                          ]
+                         ]
+                        ]
+                       ]
+                      ]
+                     ]
+                    ]
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    },
+    "outcome": {
+     "error": {
+      "title": "FromJson",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "string_type",
+        "loc": ["tuple", "text"],
+        "msg": "Input should be a valid string",
+        "input": [
+         "list",
+         [
+          "list",
+          [
+           "list",
+           [
+            "list",
+            [
+             "list",
+             [
+              "list",
+              [
+               "list",
+               [
+                "list",
+                [
+                 "list",
+                 [
+                  "list",
+                  [
+                   "list",
+                   [
+                    "list",
+                    [
+                     "list",
+                     [
+                      "list",
+                      [
+                       "list",
+                       [
+                        "list",
+                        [
+                         "list",
+                         [
+                          "list",
+                          [
+                           "list",
+                           [
+                            "list",
+                            [
+                             "list",
+                             [
+                              "list",
+                              [
+                               "list",
+                               [
+                                "list",
+                                [
+                                 "list",
+                                 [
+                                  "list",
+                                  [
+                                   "list",
+                                   [
+                                    "list",
+                                    [
+                                     "list",
+                                     [
+                                      "list",
+                                      [
+                                       "list",
+                                       [
+                                        "list",
+                                        [
+                                         "list",
+                                         [
+                                          "list",
+                                          [
+                                           "list",
+                                           [
+                                            "list",
+                                            [
+                                             "list",
+                                             [
+                                              "list",
+                                              [
+                                               "list",
+                                               ["list"]
+                                              ]
+                                             ]
+                                            ]
+                                           ]
+                                          ]
+                                         ]
+                                        ]
+                                       ]
+                                      ]
+                                     ]
+                                    ]
+                                   ]
+                                  ]
+                                 ]
+                                ]
+                               ]
+                              ]
+                             ]
+                            ]
+                           ]
+                          ]
+                         ]
+                        ]
+                       ]
+                      ]
+                     ]
+                    ]
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        "url": "https://errors.pydantic.dev/2.14/v/string_type"
+       }
+      ],
+      "str": "1 validation error for FromJson\ntext\n  Input should be a valid string [type=string_type, input_value=[[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+      "json": "[{\"type\":\"string_type\",\"loc\":[\"text\"],\"msg\":\"Input should be a valid string\",\"input\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file duplicate keys",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiAyLCAibnVtYmVyIjogM30="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 3
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": 3
+    },
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=3, text='x', sub=Sub(x=1, y='a', deep=None), items=[])",
+      "fields_set": ["number"],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 3,
+        "text": "x",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ],
+        "items": ["list"]
+       },
+       ["number"],
+       null
+      ],
+      "dump": {
+       "number": 3,
+       "text": "x",
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list"]
+      },
+      "dump_json": "{\"number\":3,\"text\":\"x\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson file nested list",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJpdGVtcyI6IFsxLCAiMiIsIDMuMF19"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "items": [
+        "list",
+        1,
+        "2",
+        {"$f64": "4008000000000000", "repr": "3.0"}
+       ]
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "items": [
+      "list",
+      1,
+      "2",
+      {"$f64": "4008000000000000", "repr": "3.0"}
+     ]
+    },
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=1, text='x', sub=Sub(x=1, y='a', deep=None), items=[1, 2, 3])",
+      "fields_set": ["items"],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 1,
+        "text": "x",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ],
+        "items": ["list", 1, 2, 3]
+       },
+       ["items"],
+       null
+      ],
+      "dump": {
+       "number": 1,
+       "text": "x",
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list", 1, 2, 3]
+      },
+      "dump_json": "{\"number\":1,\"text\":\"x\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[1,2,3]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson no file",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {},
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=1, text='x', sub=Sub(x=1, y='a', deep=None), items=[])",
+      "fields_set": [],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 1,
+        "text": "x",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ],
+        "items": ["list"]
+       },
+       [],
+       null
+      ],
+      "dump": {
+       "number": 1,
+       "text": "x",
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list"]
+      },
+      "dump_json": "{\"number\":1,\"text\":\"x\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson directory",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json/inner": {"$bytes": "e30="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {},
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=1, text='x', sub=Sub(x=1, y='a', deep=None), items=[])",
+      "fields_set": [],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 1,
+        "text": "x",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ],
+        "items": ["list"]
+       },
+       [],
+       null
+      ],
+      "dump": {
+       "number": 1,
+       "text": "x",
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list"]
+      },
+      "dump_json": "{\"number\":1,\"text\":\"x\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson unreadable",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "e30="}
+    },
+    "unreadable": ["config.json"],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "PermissionError",
+    "message": "[Errno 13] Permission denied: 'config.json'"
+   }
+  },
+  {
+   "label": "FromJson env above file",
+   "args": {
+    "settings": "FromJson",
+    "environ": [
+     ["NUMBER", "4"],
+     ["SUB__Y", "b"]
+    ],
+    "files": {
+     "config.json": {"$shared": "s0"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "number": "4",
+       "sub": {
+        "y": "b"
+       }
+      }
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 2,
+       "sub": {
+        "x": 3,
+        "y": "f"
+       },
+       "items": ["list", 1]
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": "4",
+     "sub": {
+      "x": 3,
+      "y": "b"
+     },
+     "items": ["list", 1]
+    },
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=4, text='x', sub=Sub(x=3, y='b', deep=None), items=[1])",
+      "fields_set": ["items", "number", "sub"],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 4,
+        "text": "x",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 3,
+          "y": "b",
+          "deep": null
+         },
+         ["x", "y"],
+         null
+        ],
+        "items": ["list", 1]
+       },
+       ["items", "number", "sub"],
+       null
+      ],
+      "dump": {
+       "number": 4,
+       "text": "x",
+       "sub": {
+        "x": 3,
+        "y": "b",
+        "deep": null
+       },
+       "items": ["list", 1]
+      },
+      "dump_json": "{\"number\":4,\"text\":\"x\",\"sub\":{\"x\":3,\"y\":\"b\",\"deep\":null},\"items\":[1]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson init above all",
+   "args": {
+    "settings": "FromJson",
+    "environ": [
+     ["NUMBER", "4"]
+    ],
+    "files": {
+     "config.json": {"$shared": "s0"}
+    },
+    "unreadable": [],
+    "init": {
+     "number": 9,
+     "sub": {
+      "y": "i"
+     }
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "number": 9,
+       "sub": {
+        "y": "i"
+       }
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "number": "4"
+      }
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 2,
+       "sub": {
+        "x": 3,
+        "y": "f"
+       },
+       "items": ["list", 1]
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "items": ["list", 1],
+     "number": 9,
+     "sub": {
+      "x": 3,
+      "y": "i"
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=9, text='x', sub=Sub(x=3, y='i', deep=None), items=[1])",
+      "fields_set": ["items", "number", "sub"],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 9,
+        "text": "x",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 3,
+          "y": "i",
+          "deep": null
+         },
+         ["x", "y"],
+         null
+        ],
+        "items": ["list", 1]
+       },
+       ["items", "number", "sub"],
+       null
+      ],
+      "dump": {
+       "number": 9,
+       "text": "x",
+       "sub": {
+        "x": 3,
+        "y": "i",
+        "deep": null
+       },
+       "items": ["list", 1]
+      },
+      "dump_json": "{\"number\":9,\"text\":\"x\",\"sub\":{\"x\":3,\"y\":\"i\",\"deep\":null},\"items\":[1]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJson env json above file",
+   "args": {
+    "settings": "FromJson",
+    "environ": [
+     ["SUB", "{\"y\": \"j\"}"]
+    ],
+    "files": {
+     "config.json": {"$shared": "s0"}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "y": "j"
+       }
+      }
+     ],
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 2,
+       "sub": {
+        "x": 3,
+        "y": "f"
+       },
+       "items": ["list", 1]
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": 2,
+     "sub": {
+      "x": 3,
+      "y": "j"
+     },
+     "items": ["list", 1]
+    },
+    "outcome": {
+     "ok": {
+      "repr": "FromJson(number=2, text='x', sub=Sub(x=3, y='j', deep=None), items=[1])",
+      "fields_set": ["items", "number", "sub"],
+      "value": [
+       "model",
+       "FromJson",
+       {
+        "number": 2,
+        "text": "x",
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 3,
+          "y": "j",
+          "deep": null
+         },
+         ["x", "y"],
+         null
+        ],
+        "items": ["list", 1]
+       },
+       ["items", "number", "sub"],
+       null
+      ],
+      "dump": {
+       "number": 2,
+       "text": "x",
+       "sub": {
+        "x": 3,
+        "y": "j",
+        "deep": null
+       },
+       "items": ["list", 1]
+      },
+      "dump_json": "{\"number\":2,\"text\":\"x\",\"sub\":{\"x\":3,\"y\":\"j\",\"deep\":null},\"items\":[1]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJsonList two files",
+   "args": {
+    "settings": "FromJsonList",
+    "environ": [],
+    "files": {
+     "a.json": {"$bytes": "eyJudW1iZXIiOiAyLCAic3ViIjogeyJ4IjogM319"},
+     "b.json": {"$bytes": "eyJzdWIiOiB7InkiOiAiYiJ9fQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 2,
+       "sub": {
+        "y": "b"
+       }
+      }
+     ],
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       }
+      }
+     ]
+    ],
+    "values": {
+     "sub": {
+      "x": 1,
+      "y": "b",
+      "deep": null
+     },
+     "number": 2
+    },
+    "outcome": {
+     "ok": {
+      "repr": "FromJsonList(number=2, sub=Sub(x=1, y='b', deep=None))",
+      "fields_set": ["number", "sub"],
+      "value": [
+       "model",
+       "FromJsonList",
+       {
+        "number": 2,
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "b",
+          "deep": null
+         },
+         ["deep", "x", "y"],
+         null
+        ]
+       },
+       ["number", "sub"],
+       null
+      ],
+      "dump": {
+       "number": 2,
+       "sub": {
+        "x": 1,
+        "y": "b",
+        "deep": null
+       }
+      },
+      "dump_json": "{\"number\":2,\"sub\":{\"x\":1,\"y\":\"b\",\"deep\":null}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJsonList two files and init",
+   "args": {
+    "settings": "FromJsonList",
+    "environ": [],
+    "files": {
+     "a.json": {"$bytes": "eyJudW1iZXIiOiAyLCAic3ViIjogeyJ4IjogM319"},
+     "b.json": {"$bytes": "eyJzdWIiOiB7InkiOiAiYiJ9fQ=="}
+    },
+    "unreadable": [],
+    "init": {
+     "sub": {
+      "x": 7
+     }
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 2,
+       "sub": {
+        "y": "b"
+       }
+      }
+     ],
+     [
+      "InitSettingsSource",
+      {
+       "sub": {
+        "x": 7
+       }
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       }
+      }
+     ]
+    ],
+    "values": {
+     "number": 2,
+     "sub": {
+      "x": 7,
+      "y": "b",
+      "deep": null
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": "FromJsonList(number=2, sub=Sub(x=7, y='b', deep=None))",
+      "fields_set": ["number", "sub"],
+      "value": [
+       "model",
+       "FromJsonList",
+       {
+        "number": 2,
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 7,
+          "y": "b",
+          "deep": null
+         },
+         ["deep", "x", "y"],
+         null
+        ]
+       },
+       ["number", "sub"],
+       null
+      ],
+      "dump": {
+       "number": 2,
+       "sub": {
+        "x": 7,
+        "y": "b",
+        "deep": null
+       }
+      },
+      "dump_json": "{\"number\":2,\"sub\":{\"x\":7,\"y\":\"b\",\"deep\":null}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJsonList second file only",
+   "args": {
+    "settings": "FromJsonList",
+    "environ": [],
+    "files": {
+     "b.json": {"$bytes": "eyJudW1iZXIiOiA1fQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 5
+      }
+     ],
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       }
+      }
+     ]
+    ],
+    "values": {
+     "number": 5
+    },
+    "outcome": {
+     "ok": {
+      "repr": "FromJsonList(number=5, sub=Sub(x=1, y='a', deep=None))",
+      "fields_set": ["number"],
+      "value": [
+       "model",
+       "FromJsonList",
+       {
+        "number": 5,
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ]
+       },
+       ["number"],
+       null
+      ],
+      "dump": {
+       "number": 5,
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       }
+      },
+      "dump_json": "{\"number\":5,\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FromJsonList second file broken",
+   "args": {
+    "settings": "FromJsonList",
+    "environ": [],
+    "files": {
+     "a.json": {"$bytes": "eyJudW1iZXIiOiAyfQ=="},
+     "b.json": {"$bytes": "ew=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "JsonHome home",
+   "args": {
+    "settings": "JsonHome",
+    "environ": [
+     ["HOME", "<root>/home"]
+    ],
+    "files": {
+     "home/home.json": {"$bytes": "eyJudW1iZXIiOiAzfQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 3
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": 3
+    },
+    "outcome": {
+     "ok": {
+      "repr": "JsonHome(number=3)",
+      "fields_set": ["number"],
+      "value": [
+       "model",
+       "JsonHome",
+       {
+        "number": 3
+       },
+       ["number"],
+       null
+      ],
+      "dump": {
+       "number": 3
+      },
+      "dump_json": "{\"number\":3}"
+     }
+    }
+   }
+  },
+  {
+   "label": "JsonHome home with slash",
+   "args": {
+    "settings": "JsonHome",
+    "environ": [
+     ["HOME", "<root>/home/"]
+    ],
+    "files": {
+     "home/home.json": {"$bytes": "eyJudW1iZXIiOiAzfQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 3
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": 3
+    },
+    "outcome": {
+     "ok": {
+      "repr": "JsonHome(number=3)",
+      "fields_set": ["number"],
+      "value": [
+       "model",
+       "JsonHome",
+       {
+        "number": 3
+       },
+       ["number"],
+       null
+      ],
+      "dump": {
+       "number": 3
+      },
+      "dump_json": "{\"number\":3}"
+     }
+    }
+   }
+  },
+  {
+   "label": "JsonHome other home",
+   "args": {
+    "settings": "JsonHome",
+    "environ": [
+     ["HOME", "<root>"]
+    ],
+    "files": {
+     "home/home.json": {"$bytes": "eyJudW1iZXIiOiAzfQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {},
+    "outcome": {
+     "ok": {
+      "repr": "JsonHome(number=1)",
+      "fields_set": [],
+      "value": [
+       "model",
+       "JsonHome",
+       {
+        "number": 1
+       },
+       [],
+       null
+      ],
+      "dump": {
+       "number": 1
+      },
+      "dump_json": "{\"number\":1}"
+     }
+    }
+   }
+  },
+  {
+   "label": "JsonFirst json above init",
+   "args": {
+    "settings": "JsonFirst",
+    "environ": [
+     ["NUMBER", "3"],
+     ["TEXT", "env"]
+    ],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiAxfQ=="}
+    },
+    "unreadable": [],
+    "init": {
+     "number": 2,
+     "text": "init"
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 1
+      }
+     ],
+     [
+      "InitSettingsSource",
+      {
+       "number": 2,
+       "text": "init"
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "number": "3",
+       "text": "env"
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": 1,
+     "text": "init"
+    },
+    "outcome": {
+     "ok": {
+      "repr": "JsonFirst(number=1, text='init')",
+      "fields_set": ["number", "text"],
+      "value": [
+       "model",
+       "JsonFirst",
+       {
+        "number": 1,
+        "text": "init"
+       },
+       ["number", "text"],
+       null
+      ],
+      "dump": {
+       "number": 1,
+       "text": "init"
+      },
+      "dump_json": "{\"number\":1,\"text\":\"init\"}"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,233 @@
+{
+ "format": "eos-golden/3",
+ "case": "settings/sources/pyset/str_hash",
+ "function": "parity.targets.settingssources:str_hash",
+ "description": "hash() of str with PYTHONHASHSEED=0: SipHash-1-3 over the PEP 393 bytes.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "''",
+   "args": {
+    "text": ""
+   },
+   "result": 0
+  },
+  {
+   "label": "'a'",
+   "args": {
+    "text": "a"
+   },
+   "result": 4644417185603328019
+  },
+  {
+   "label": "'b'",
+   "args": {
+    "text": "b"
+   },
+   "result": -8420940591063670578
+  },
+  {
+   "label": "'ab'",
+   "args": {
+    "text": "ab"
+   },
+   "result": 6148830537548944441
+  },
+  {
+   "label": "'number'",
+   "args": {
+    "text": "number"
+   },
+   "result": -7429205598113925794
+  },
+  {
+   "label": "'the_alias'",
+   "args": {
+    "text": "the_alias"
+   },
+   "result": -2639789311354926000
+  },
+  {
+   "label": "'aliased'",
+   "args": {
+    "text": "aliased"
+   },
+   "result": -4317299625303771887
+  },
+  {
+   "label": "'o1'",
+   "args": {
+    "text": "o1"
+   },
+   "result": 5136023295872120511
+  },
+  {
+   "label": "'o2'",
+   "args": {
+    "text": "o2"
+   },
+   "result": -4254748429358178118
+  },
+  {
+   "label": "'other'",
+   "args": {
+    "text": "other"
+   },
+   "result": 8115501966856353578
+  },
+  {
+   "label": "'general'",
+   "args": {
+    "text": "general"
+   },
+   "result": 8698715612242023738
+  },
+  {
+   "label": "'12345678'",
+   "args": {
+    "text": "12345678"
+   },
+   "result": 3785724242978802311
+  },
+  {
+   "label": "'123456789'",
+   "args": {
+    "text": "123456789"
+   },
+   "result": 1133797698992234447
+  },
+  {
+   "label": "'\u00e9'",
+   "args": {
+    "text": "\u00e9"
+   },
+   "result": 6047309291227476195
+  },
+  {
+   "label": "'\u20ac'",
+   "args": {
+    "text": "\u20ac"
+   },
+   "result": -5529981157763016009
+  },
+  {
+   "label": "'\ud83d\ude00'",
+   "args": {
+    "text": "\ud83d\ude00"
+   },
+   "result": -3536540696076613844
+  },
+  {
+   "label": "'a\u00e9'",
+   "args": {
+    "text": "a\u00e9"
+   },
+   "result": -4100377394409680542
+  },
+  {
+   "label": "'a\u20ac'",
+   "args": {
+    "text": "a\u20ac"
+   },
+   "result": 5181483246891551849
+  },
+  {
+   "label": "'a\ud83d\ude00'",
+   "args": {
+    "text": "a\ud83d\ude00"
+   },
+   "result": -6970120874385731343
+  },
+  {
+   "label": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+   "args": {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "result": 1359644457043326220
+  },
+  {
+   "label": "'\\x00'",
+   "args": {
+    "text": "\u0000"
+   },
+   "result": 7541581120933061747
+  },
+  {
+   "label": "'\u00ff'",
+   "args": {
+    "text": "\u00ff"
+   },
+   "result": 3476900567878811119
+  },
+  {
+   "label": "'\u0100'",
+   "args": {
+    "text": "\u0100"
+   },
+   "result": 75343234424780393
+  },
+  {
+   "label": "'\\uffff'",
+   "args": {
+    "text": "\uffff"
+   },
+   "result": 2147057924765956750
+  },
+  {
+   "label": "'\ud800\udc00'",
+   "args": {
+    "text": "\ud800\udc00"
+   },
+   "result": 8244560961346649228
+  },
+  {
+   "label": "'optimization'",
+   "args": {
+    "text": "optimization"
+   },
+   "result": 7859227557099140469
+  },
+  {
+   "label": "'data_folder_path'",
+   "args": {
+    "text": "data_folder_path"
+   },
+   "result": 8473134454142187352
+  }
+ ]
+}
