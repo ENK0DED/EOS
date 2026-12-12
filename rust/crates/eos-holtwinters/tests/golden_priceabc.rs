@@ -78,6 +78,7 @@ fn fit_trace() -> Result<(), Error> {
                 Value::from(model.initial().seasonal.clone()),
             ),
             ("start", Value::from(details.start.clone())),
+            ("parameters", Value::from(details.parameters.clone())),
             (
                 "start_objective",
                 Value::from(model.objective(&details.start)),

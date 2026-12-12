@@ -62,6 +62,10 @@ pub struct FitDetails {
     /// The start vector of the minimizer: smoothing level and seasonal smoothing in the
     /// unrestricted space, the initial level and the initial seasonal values.
     pub start: Vec<f64>,
+    /// The whole parameter vector of the smoother when the minimizer starts
+    /// (`HoltWintersArgs.p`): alpha, beta, gamma, level, trend, phi and the seasonal values,
+    /// with NaN for the trend parts and 1.0 for phi.
+    pub parameters: Vec<f64>,
     /// The result of the minimizer, before its smoothing parameters are transformed back.
     pub optimum: OptimizeResult,
     /// The objective after each iteration of the minimizer.
@@ -231,6 +235,7 @@ impl ExponentialSmoothing {
         hw_args.xi.clone_from(&sel);
         hw_args.transform = true;
 
+        let parameters = hw_args.p.clone();
         let mut iteration_objectives = Vec::new();
         let optimum = minimize_lbfgsb(
             |x: &[f64]| sum_of_squared_errors(x, &mut hw_args),
@@ -257,6 +262,7 @@ impl ExponentialSmoothing {
             initial_seasons: fitted[6..].to_vec(),
             details: FitDetails {
                 start: initial_p,
+                parameters,
                 optimum,
                 iteration_objectives,
             },

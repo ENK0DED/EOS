@@ -435,7 +435,9 @@ def fit_trace(history: np.ndarray, seasonal_periods: int, hours: int) -> dict[st
     """Run the steps of ``_predict_ets`` and return what each one produced.
 
     ``scipy.optimize.minimize`` is watched while statsmodels calls it: its start vector, the
-    objective there and after each iteration, and its result before statsmodels transforms it.
+    whole parameter vector of the smoother at that point (``HoltWintersArgs.p``, with the
+    damping ``phi`` that the smoother without trend does not read), the objective there and
+    after each iteration, and its result before statsmodels transforms it.
     """
     watched: dict[str, Any] = {}
     original = sm_model.minimize
@@ -447,6 +449,7 @@ def fit_trace(history: np.ndarray, seasonal_periods: int, hours: int) -> dict[st
             objectives.append(float(intermediate_result.fun))
 
         watched["start"] = np.array(x0, copy=True)
+        watched["parameters"] = np.array(kwargs["args"][0].p, copy=True)
         watched["start_objective"] = float(fun(np.array(x0, copy=True), *kwargs["args"]))
         result = original(fun, x0, callback=callback, **kwargs)
         watched["optimum"] = np.array(result.x, copy=True)
