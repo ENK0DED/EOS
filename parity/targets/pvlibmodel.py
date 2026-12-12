@@ -3373,7 +3373,8 @@ def _database_cases() -> list[Case]:
         "a target. A product whose parameters pandas reads as a bool and a float, and the "
         "two files of the second review in both orders: a Python int rating (object "
         "dtype, a big int and text) and a numpy float rating (float64), compared with an "
-        "int target as numpy compares them (the int rounded to a float).",
+        "int target as numpy compares them (the int rounded to a float), also where the "
+        "int rounds to the float found before it.",
     )
     rated = "Name,I_mp_ref,V_mp_ref\nU,,\nV,,\n"
     merged.call("bool times float", 1, [f"{rated}x,True,41.5\n"], "module")
@@ -3391,6 +3392,18 @@ def _database_cases() -> list[Case]:
         "a Python int, then a numpy float, big target",
         2**53 + 1,
         [exact_int, numpy_float],
+        "module",
+    )
+    # Review 3, finding 3: numpy rounds the Python int 2**53 + 3 up to the float 2**53 + 4
+    # (a tie, to even) and keeps the numpy float found first; an exact comparison would
+    # take the int.
+    merged.call(
+        "a numpy float, then a Python int that rounds to it",
+        0,
+        [
+            "Name,STC,X\nU,,\nV,,\nB,9007199254740996.0,1.0\n",
+            "Name,STC,X\nU,,\nV,,\nA,9007199254740995,text\n",
+        ],
         "module",
     )
 
