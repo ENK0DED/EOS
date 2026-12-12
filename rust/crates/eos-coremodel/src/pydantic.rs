@@ -38,6 +38,7 @@ use eos_time::pystr;
 
 use crate::error::{PyError, PyResult};
 use crate::hint::{Builtin, ClassRef, Hint, field_hint, type_repr};
+use crate::owned::{Owned, dispose};
 use crate::pyhash::str_hash;
 use crate::pyjson;
 
@@ -530,22 +531,27 @@ pub fn model_hash(instance: &Value) -> PyResult<i64> {
 /// The exact behaviour would need a model instance behind a shared handle (an `Arc` with
 /// interior mutability in `eos-pydantic`'s `Value`), so that an entry could hold a `Weak`
 /// reference to its owner, compare with the owner's current state and end with it.
-#[derive(Debug, Clone, Default)]
+///
+/// The store owns the attributes it is given, of any depth, and takes them apart without
+/// recursion when it lets go of them (replaced, deleted, forgotten, the store dropped); a
+/// default of [`PrivateStore::get`] that is not returned too. It has no `Clone`: a copy of
+/// a deep attribute would recurse.
+#[derive(Debug, Default)]
 pub struct PrivateStore {
     entries: Vec<Entry>,
 }
 
 /// An entry of the [`PrivateStore`].
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 struct Entry {
     /// The `_uuid` of the owner (the value itself for a value that is no model).
     uuid: Value,
     /// The address of the owner's `ModelInstance`.
     owner: Option<usize>,
     /// The owner when the store last saw it.
-    snapshot: Value,
+    snapshot: Owned,
     /// The private attributes.
-    attrs: Vec<(String, Value)>,
+    attrs: Vec<(String, Owned)>,
 }
 
 /// The identity of an instance: the address of its `ModelInstance`, which stays where it
@@ -594,7 +600,7 @@ impl PrivateStore {
                 continue;
             }
             if (address.is_some() && entry.owner == address)
-                || same_state(&entry.snapshot, instance)?
+                || same_state(entry.snapshot.get(), instance)?
             {
                 return Ok(Some(position));
             }
@@ -610,7 +616,7 @@ impl PrivateStore {
         self.entries.push(Entry {
             uuid: store_key(instance)?,
             owner: identity(instance),
-            snapshot: checked_clone(instance)?,
+            snapshot: Owned::new(checked_clone(instance)?),
             attrs: Vec::new(),
         });
         Ok(self.entries.len() - 1)
@@ -623,7 +629,7 @@ impl PrivateStore {
         };
         for entry in &mut self.entries {
             if entry.owner == Some(address) {
-                entry.snapshot = checked_clone(instance)?;
+                entry.snapshot = Owned::new(checked_clone(instance)?);
             }
         }
         Ok(())
@@ -663,6 +669,7 @@ impl PrivateStore {
     /// The `TypeError` of an instance without a hash (see [`model_hash`]); `RecursionError`
     /// of an instance deeper than [`DEPTH_LIMIT`].
     pub fn set(&mut self, instance: &Value, key: &str, value: Value) -> PyResult<()> {
+        let value = Owned::new(value);
         let position = self.find_or_make(instance)?;
         let attrs = &mut self.entries[position].attrs;
         match attrs.iter_mut().find(|(name, _)| name == key) {
@@ -679,16 +686,17 @@ impl PrivateStore {
     /// The `TypeError` of an instance without a hash; `RecursionError` of an instance or a
     /// value deeper than [`DEPTH_LIMIT`].
     pub fn get(&self, instance: &Value, key: &str, default: Value) -> PyResult<Value> {
+        let default = Owned::new(default);
         let Some(position) = self.find(instance)? else {
-            return Ok(default);
+            return Ok(default.into_inner());
         };
         match self.entries[position]
             .attrs
             .iter()
             .find(|(name, _)| name == key)
         {
-            Some((_, value)) => checked_clone(value),
-            None => Ok(default),
+            Some((_, value)) => checked_clone(value.get()),
+            None => Ok(default.into_inner()),
         }
     }
 
@@ -1178,121 +1186,256 @@ fn segments(path: &str) -> Vec<&str> {
 }
 
 /// Where `get_nested_value` and `_validate_path_structure` are: a value of the instance,
-/// a value made on the way (a computed field, an initialized value), or `__dict__`.
+/// a value made on the way (a computed field, an initialized value; owned, of any depth),
+/// or `__dict__`.
 enum Node<'a> {
     Held(&'a Value),
-    Made(Value),
+    Made(Owned),
     Fields(&'a ModelInstance),
 }
 
 impl Node<'_> {
+    /// The value of a node that is no `__dict__`.
+    fn value(&self) -> Option<&Value> {
+        match self {
+            Self::Held(value) => Some(value),
+            Self::Made(value) => Some(value.get()),
+            Self::Fields(_) => None,
+        }
+    }
+
     /// `str(node)`.
     fn str(&self) -> PyResult<String> {
         match self {
             Self::Held(value) => checked_str(value),
-            Self::Made(value) => checked_str(value),
+            Self::Made(value) => checked_str(value.get()),
             Self::Fields(model) => checked_str(&fields_dict(model)?),
         }
     }
 
-    /// The node as a value of its own.
+    /// The node as a value of its own: a value of the instance is copied, a made value
+    /// handed over as it is.
     fn into_value(self) -> PyResult<Value> {
         match self {
             Self::Held(value) => checked_clone(value),
-            Self::Made(value) => Ok(value),
+            Self::Made(value) => Ok(value.into_inner()),
             Self::Fields(model) => fields_dict(model),
         }
     }
 }
 
-/// `node[key]` of a dict, `None` for a key it does not have.
+/// `node[key]` of a dict, `None` for a key it does not have (a made value is copied: the
+/// walk of `_validate_path_structure` only meets values it initialized).
 fn dict_item<'a>(node: &Node<'a>, key: &str) -> Option<Node<'a>> {
     match node {
-        Node::Held(Value::Dict(dict)) => dict.get(&Value::Str(key.to_owned())).map(Node::Held),
-        Node::Made(Value::Dict(dict)) => dict
-            .get(&Value::Str(key.to_owned()))
-            .map(|value| Node::Made(value.clone())),
         Node::Fields(model) => model
             .dict
             .iter()
             .find(|(name, _)| name == key)
             .map(|(_, value)| Node::Held(value)),
-        _ => None,
+        Node::Held(Value::Dict(dict)) => dict.get(&Value::Str(key.to_owned())).map(Node::Held),
+        Node::Made(made) => match made.get() {
+            Value::Dict(dict) => dict
+                .get(&Value::Str(key.to_owned()))
+                .map(|value| Node::Made(Owned::new(value.clone()))),
+            _ => None,
+        },
+        Node::Held(_) => None,
     }
 }
 
 /// The list a node is, if it is one.
 fn node_list<'n>(node: &'n Node<'_>) -> Option<&'n [Value]> {
-    match node {
-        Node::Held(Value::List(items)) | Node::Made(Value::List(items)) => Some(items),
+    match node.value() {
+        Some(Value::List(items)) => Some(items),
         _ => None,
     }
 }
 
 /// The dict a node is, if it is one.
 fn is_dict(node: &Node<'_>) -> bool {
-    matches!(
-        node,
-        Node::Held(Value::Dict(_)) | Node::Made(Value::Dict(_)) | Node::Fields(_)
-    )
+    matches!(node, Node::Fields(_)) || matches!(node.value(), Some(Value::Dict(_)))
 }
 
 /// The model a node is, if it is one.
 fn node_model<'n>(node: &'n Node<'_>) -> Option<&'n ModelInstance> {
-    match node {
-        Node::Held(Value::Model(model)) | Node::Made(Value::Model(model)) => Some(model),
+    match node.value() {
+        Some(Value::Model(model)) => Some(model),
         _ => None,
     }
 }
 
-/// `item` of a list node at `position`.
+/// `item` of a list node at `position` (a made value is copied, see [`dict_item`]).
 fn list_item<'a>(node: &Node<'a>, position: usize) -> Node<'a> {
     match node {
         Node::Held(Value::List(items)) => Node::Held(&items[position]),
-        Node::Made(Value::List(items)) => Node::Made(items[position].clone()),
-        _ => Node::Made(Value::None),
+        Node::Made(made) => match made.get() {
+            Value::List(items) => Node::Made(Owned::new(items[position].clone())),
+            _ => Node::Made(Owned::new(Value::None)),
+        },
+        _ => Node::Made(Owned::new(Value::None)),
     }
 }
 
-/// A field, private or extra attribute of a model node.
-fn model_attribute<'a>(node: &Node<'a>, name: &str) -> PyResult<Node<'a>> {
-    match node {
-        Node::Held(Value::Model(model)) => Ok(match attribute(model, name)? {
-            Attribute::Held(value) => Node::Held(value),
-            Attribute::Computed(value) => Node::Made(value),
-            Attribute::Fields(model) => Node::Fields(model),
-        }),
-        Node::Made(Value::Model(model)) => Ok(Node::Made(getattr(model, name)?)),
-        _ => Err(PyError::new(
-            "RuntimeError",
-            "getattr of a value that is no model",
-        )),
-    }
+/// What a step of `get_nested_value` takes from a container.
+enum Choice<'a> {
+    /// The item at a position of a list.
+    Position(usize),
+    /// The item of a key of a dict.
+    Key,
+    /// An attribute of a model.
+    Attribute(Attribute<'a>),
 }
 
-/// One step of `get_nested_value`.
-fn get_step<'a>(node: &Node<'a>, key: &str, path: &str) -> PyResult<Node<'a>> {
-    if let Some(items) = node_list(node) {
-        let position = parse_index(key).and_then(|index| index.position(items.len()));
-        return match position {
-            Ok(position) => Ok(list_item(node, position)),
-            Err(error) => Err(PyError::index(format!(
-                "Invalid list index at '{path}': {key}; {error}"
-            ))),
-        };
-    }
-    if is_dict(node) {
-        return dict_item(node, key).ok_or_else(|| {
-            PyError::key(&format!(
+/// Where a step of `get_nested_value` goes from `value`, with the errors of Python.
+fn choose<'a>(value: &'a Value, key: &str, path: &str) -> PyResult<Choice<'a>> {
+    match value {
+        Value::List(items) => parse_index(key)
+            .and_then(|index| index.position(items.len()))
+            .map(Choice::Position)
+            .map_err(|error| {
+                PyError::index(format!("Invalid list index at '{path}': {key}; {error}"))
+            }),
+        Value::Dict(dict) => match dict.get(&Value::Str(key.to_owned())) {
+            Some(_) => Ok(Choice::Key),
+            None => Err(PyError::key(&format!(
                 "Invalid dict key at '{path}': {key}; {}",
                 PyError::key(key)
-            ))
-        });
+            ))),
+        },
+        Value::Model(model) => attribute(model, key).map(Choice::Attribute),
+        _ => Err(PyError::key(&format!("Key '{key}' not found in model."))),
     }
-    if node_model(node).is_some() {
-        return model_attribute(node, key);
-    }
-    Err(PyError::key(&format!("Key '{key}' not found in model.")))
+}
+
+/// One step of `get_nested_value` on a value of the instance or `__dict__`: borrowed, a
+/// computed field made.
+fn get_step<'a>(node: &Node<'a>, key: &str, path: &str) -> PyResult<Node<'a>> {
+    let value = match node {
+        Node::Held(value) => *value,
+        Node::Fields(_) => {
+            return dict_item(node, key).ok_or_else(|| {
+                PyError::key(&format!(
+                    "Invalid dict key at '{path}': {key}; {}",
+                    PyError::key(key)
+                ))
+            });
+        }
+        Node::Made(_) => {
+            return Err(PyError::new(
+                "RuntimeError",
+                "a made value is walked by take_step",
+            ));
+        }
+    };
+    Ok(match (choose(value, key, path)?, value) {
+        (Choice::Position(position), Value::List(items)) => Node::Held(&items[position]),
+        (Choice::Key, Value::Dict(dict)) => dict
+            .get(&Value::Str(key.to_owned()))
+            .map_or(Node::Made(Owned::new(Value::None)), Node::Held),
+        (Choice::Attribute(Attribute::Held(value)), _) => Node::Held(value),
+        (Choice::Attribute(Attribute::Computed(value)), _) => Node::Made(Owned::new(value)),
+        (Choice::Attribute(Attribute::Fields(model)), _) => Node::Fields(model),
+        _ => return Err(PyError::new("RuntimeError", "the walk lost its place")),
+    })
+}
+
+/// One step of `get_nested_value` on a value made on the way (the value of a computed
+/// field): the item it goes to is taken out, the rest taken apart without recursion, so
+/// that no step copies or recurses into what it leaves.
+fn take_step(made: Owned, key: &str, path: &str) -> PyResult<Owned> {
+    let taken = match choose(made.get(), key, path)? {
+        Choice::Position(position) => Taken::Position(position),
+        Choice::Key => Taken::Key,
+        Choice::Attribute(Attribute::Computed(value)) => return Ok(Owned::new(value)),
+        Choice::Attribute(Attribute::Fields(_)) => Taken::Fields,
+        Choice::Attribute(Attribute::Held(value)) => match made.get() {
+            Value::Model(model) => Taken::Held(
+                model
+                    .dict
+                    .iter()
+                    .chain(model.extra.iter().flatten())
+                    .chain(model.private.iter().flatten())
+                    .position(|(_, item)| std::ptr::eq(item, value)),
+            ),
+            _ => Taken::Held(None),
+        },
+    };
+    let value = made.into_inner();
+    let (found, rest) = match (taken, value) {
+        (Taken::Position(position), Value::List(mut items)) => {
+            let found = std::mem::replace(&mut items[position], Value::None);
+            (Some(found), Value::List(items))
+        }
+        (Taken::Key, Value::Dict(dict)) => {
+            let wanted = Value::Str(key.to_owned());
+            let mut found = None;
+            let mut rest = Vec::new();
+            for (item_key, item) in dict.into_pairs() {
+                if found.is_none() && py_eq(&item_key, &wanted) {
+                    found = Some(item);
+                } else {
+                    rest.push(item);
+                }
+                rest.push(item_key);
+            }
+            (found, Value::List(rest))
+        }
+        (Taken::Fields, Value::Model(model)) => {
+            let ModelInstance {
+                dict,
+                extra,
+                private,
+                ..
+            } = *model;
+            let fields = Value::Dict(Dict::from_str_pairs(dict));
+            let rest = extra
+                .into_iter()
+                .flatten()
+                .chain(private.into_iter().flatten());
+            (
+                Some(fields),
+                Value::List(rest.map(|(_, item)| item).collect()),
+            )
+        }
+        (Taken::Held(wanted), Value::Model(model)) => {
+            let ModelInstance {
+                dict,
+                extra,
+                private,
+                ..
+            } = *model;
+            let mut found = None;
+            let mut rest = Vec::new();
+            let items = dict
+                .into_iter()
+                .chain(extra.into_iter().flatten())
+                .chain(private.into_iter().flatten());
+            for (index, (_, item)) in items.enumerate() {
+                if Some(index) == wanted {
+                    found = Some(item);
+                } else {
+                    rest.push(item);
+                }
+            }
+            (found, Value::List(rest))
+        }
+        (_, other) => (None, other),
+    };
+    dispose(rest);
+    found
+        .map(Owned::new)
+        .ok_or_else(|| PyError::new("RuntimeError", "the walk lost its place"))
+}
+
+/// The part of a made value [`take_step`] takes out.
+enum Taken {
+    Position(usize),
+    Key,
+    Fields,
+    /// A field, extra or private attribute, by its position in the fields, the extra and
+    /// the private attributes of the model.
+    Held(Option<usize>),
 }
 
 /// `PydanticModelNestedValueMixin.get_nested_value(path)`: the value is copied once, at
@@ -1304,11 +1447,19 @@ fn get_step<'a>(node: &Node<'a>, key: &str, path: &str) -> PyResult<Node<'a>> {
 /// `AttributeError` of an attribute a model does not have, `KeyError` below a value that
 /// is no container, `RecursionError` of a value deeper than [`DEPTH_LIMIT`].
 pub fn get_nested_value(instance: &Value, path: &str) -> PyResult<Value> {
+    walk(instance, path)?.into_value()
+}
+
+/// The walk of `get_nested_value`: the node at the end of the path, nothing copied.
+fn walk<'a>(instance: &'a Value, path: &str) -> PyResult<Node<'a>> {
     let mut node = Node::Held(instance);
     for key in segments(path) {
-        node = get_step(&node, key, path)?;
+        node = match node {
+            Node::Made(made) => Node::Made(take_step(made, key, path)?),
+            other => get_step(&other, key, path)?,
+        };
     }
-    node.into_value()
+    Ok(node)
 }
 
 /// `PydanticModelNestedValueMixin._validate_path_structure(path)`: walks the path by the
@@ -1350,14 +1501,16 @@ pub fn validate_path_structure(instance: &Value, path: &str) -> PyResult<()> {
                     .dict
                     .iter()
                     .find(|(name, _)| name == key)
-                    .map(|(_, value)| Node::Made(value.clone())),
+                    .map(|(_, value)| Node::Made(Owned::new(value.clone()))),
             };
             let next = match field {
-                Some(Node::Held(Value::None) | Node::Made(Value::None)) | None => {
+                Some(found) if !matches!(found.value(), Some(Value::None)) => found,
+                _ => {
                     let next_type = type_at(&parent_key_types, parent_key.len() - 1)?;
-                    Node::Made(initialize_value(&next_type)?.unwrap_or(Value::None))
+                    Node::Made(Owned::new(
+                        initialize_value(&next_type)?.unwrap_or(Value::None),
+                    ))
                 }
-                Some(found) => found,
             };
             parent = Some(model);
             next
@@ -1836,11 +1989,11 @@ pub fn set_nested_value(
     check_depth(instance, 0)?;
     let path = path.trim_matches('/');
     // The old value is copied only for callbacks that may be called.
-    let old_value = if store.may_call_back(instance) {
+    let old_value = Owned::new(if store.may_call_back(instance) {
         get_nested_value(instance, path).unwrap_or(Value::None)
     } else {
         Value::None
-    };
+    });
     let before = identity(instance);
     let changed = set_core(instance, path, value);
     store.moved(before, identity(instance));
@@ -1878,7 +2031,7 @@ pub fn set_nested_value(
             {
                 continue;
             }
-            call(callback, instance, path, &old_value, value)?;
+            call(callback, instance, path, old_value.get(), value)?;
             if let Some(id) = id {
                 triggered.push((cb_path.to_owned(), id));
             }

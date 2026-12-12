@@ -11,6 +11,7 @@
 //! - [`pyjson`][]: Python's `json.dumps` and `json.loads`, which the base model's JSON uses.
 //! - [`pyhash`][]: Python's `hash(str)`, which the base model's hash is.
 //! - [`pysort`][]: Python's `list.sort`, with which `json.dumps(sort_keys=True)` orders keys.
+//! - [`owned`][]: the values the crate owns, taken apart without recursion.
 //! - [`types`][]: `core/types.py`.
 //! - [`decorators`][]: `core/decorators.py`.
 //! - [`stringutil`][]: `utils/stringutil.py`.
@@ -20,6 +21,7 @@
 pub mod decorators;
 pub mod error;
 pub mod hint;
+pub mod owned;
 pub mod pydantic;
 pub mod pyhash;
 pub mod pyjson;

@@ -21,6 +21,7 @@ use eos_pydantic::value::{Dict, EnumKind, Int, Value, py_compare, py_eq};
 use num_bigint::BigInt;
 
 use crate::error::{PyError, PyResult};
+use crate::owned::{Owned, OwnedItems, dispose};
 use crate::utils::{NumpyArray, NumpyScalar};
 
 /// The deepest nesting [`loads`] reads: the 501st open array or object raises
@@ -140,26 +141,27 @@ pub fn default_raise(value: &Value) -> PyResult<Value> {
     )))
 }
 
-/// A value the encoder writes: one of the input, or one a `default` returned.
+/// A value the encoder writes: one of the input, or one a `default` returned (owned, and
+/// taken apart without recursion where the encoder lets go of it).
 enum Item<'v> {
     Held(&'v Value),
-    Made(Value),
+    Made(Owned),
 }
 
 impl Item<'_> {
     fn value(&self) -> &Value {
         match self {
             Self::Held(value) => value,
-            Self::Made(value) => value,
+            Self::Made(value) => value.get(),
         }
     }
 }
 
 /// The items of an open array: those of the input are borrowed, those a `default` returned
-/// are taken one after the other (so that a deep value it returned is dropped piecewise).
+/// are taken one after the other (the rest is taken apart if the encoder stops early).
 enum Items<'v> {
     Held(std::slice::Iter<'v, Value>),
-    Made(std::vec::IntoIter<Value>),
+    Made(OwnedItems),
 }
 
 impl<'v> Iterator for Items<'v> {
@@ -532,10 +534,16 @@ impl Encoder<'_, '_> {
                     Item::Held(Value::List(items) | Value::Tuple(items)) => {
                         Items::Held(items.iter())
                     }
-                    Item::Made(Value::List(items) | Value::Tuple(items)) => {
-                        Items::Made(items.into_iter())
-                    }
-                    _ => return Err(lost()),
+                    Item::Made(made) => match made.into_inner() {
+                        Value::List(items) | Value::Tuple(items) => {
+                            Items::Made(OwnedItems::new(items))
+                        }
+                        other => {
+                            dispose(other);
+                            return Err(lost());
+                        }
+                    },
+                    Item::Held(_) => return Err(lost()),
                 };
                 frames.push(Open::Array { items, first: true });
             }
@@ -550,12 +558,20 @@ impl Encoder<'_, '_> {
                         .iter()
                         .map(|(key, value)| (Item::Held(key), Item::Held(value)))
                         .collect(),
-                    Item::Made(Value::Dict(dict)) => dict
-                        .into_pairs()
-                        .into_iter()
-                        .map(|(key, value)| (Item::Made(key), Item::Made(value)))
-                        .collect(),
-                    _ => return Err(lost()),
+                    Item::Made(made) => match made.into_inner() {
+                        Value::Dict(dict) => dict
+                            .into_pairs()
+                            .into_iter()
+                            .map(|(key, value)| {
+                                (Item::Made(Owned::new(key)), Item::Made(Owned::new(value)))
+                            })
+                            .collect(),
+                        other => {
+                            dispose(other);
+                            return Err(lost());
+                        }
+                    },
+                    Item::Held(_) => return Err(lost()),
                 };
                 if self.options.sort_keys {
                     sort_items(&mut entries)?;
@@ -578,7 +594,7 @@ impl Encoder<'_, '_> {
                 {
                     return Err(PyError::value("Circular reference detected"));
                 }
-                let replaced = match self.options.default {
+                let replaced = Owned::new(match self.options.default {
                     // `str` is a type: its call holds one for `PyObject_Str`.
                     JsonDefault::Str => {
                         if frames.len() + 1 > DUMPS_DEPTH_LIMIT {
@@ -597,7 +613,7 @@ impl Encoder<'_, '_> {
                     }
                     JsonDefault::Raise => default_raise(other)?,
                     JsonDefault::Function(function) => function(other)?,
-                };
+                });
                 Self::enter(frames)?;
                 let marker = self.options.check_circular.then_some(item);
                 frames.push(Open::Default { marker });

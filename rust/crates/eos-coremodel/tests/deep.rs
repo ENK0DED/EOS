@@ -390,3 +390,158 @@ fn options(indent: Option<Indent>, default: JsonDefault<'_>) -> DumpsOptions<'_>
         ..DumpsOptions::default()
     }
 }
+
+/// The depth of the values the tests below give the crate to own: far beyond what
+/// `eos-pydantic` drops by recursion on a 2 MiB stack.
+const OWNED: usize = 50_000;
+
+#[test]
+fn the_encoder_lets_go_of_deep_values_a_default_returned() {
+    in_child(
+        "the_encoder_lets_go_of_deep_values_a_default_returned",
+        || {
+            let bytes = Value::Bytes(vec![0, 255]);
+            // An item fails before the deep one is written (Python: the ValueError of NaN).
+            let failing = |_: &Value| Ok(Value::List(vec![Value::Float(f64::NAN), lists(OWNED)]));
+            let strict = DumpsOptions {
+                allow_nan: false,
+                default: JsonDefault::Function(&failing),
+                ..DumpsOptions::default()
+            };
+            let error = pyjson::dumps(&bytes, &strict).expect_err("NaN");
+            assert_eq!(
+                error.message,
+                "Out of range float values are not JSON compliant: nan"
+            );
+            // The value is deeper than the encoder goes.
+            let deep = |_: &Value| Ok(lists(OWNED));
+            encoding_error(pyjson::dumps(
+                &bytes,
+                &options(None, JsonDefault::Function(&deep)),
+            ));
+            // The deep value is that of a skipped key.
+            let skipped = |_: &Value| {
+                let mut dict = Dict::new();
+                dict.insert(Value::Tuple(vec![Value::from(1)]), lists(OWNED));
+                dict.insert(Value::from("a"), Value::from(1));
+                Ok(Value::Dict(dict))
+            };
+            let skipping = DumpsOptions {
+                skipkeys: true,
+                default: JsonDefault::Function(&skipped),
+                ..DumpsOptions::default()
+            };
+            assert_eq!(
+                pyjson::dumps(&bytes, &skipping).expect("skipped"),
+                "{\"a\": 1}"
+            );
+            // A deep value holding an object for `default`, which is then called with an
+            // object of the value it returned; the function refuses it.
+            let calls = std::cell::Cell::new(0);
+            let nested = |_: &Value| {
+                calls.set(calls.get() + 1);
+                if calls.get() > 1 {
+                    return Err(eos_coremodel::error::PyError::new("LookupError", "twice"));
+                }
+                let mut value = Value::Bytes(b"x".to_vec());
+                for _ in 0..OWNED {
+                    value = Value::Tuple(vec![value]);
+                }
+                Ok(Value::List(vec![Value::Bytes(b"y".to_vec()), value]))
+            };
+            let error = pyjson::dumps(&bytes, &options(None, JsonDefault::Function(&nested)))
+                .expect_err("refused");
+            assert_eq!(error.class, "LookupError");
+        },
+    );
+}
+
+#[test]
+fn the_private_store_lets_go_of_deep_attributes() {
+    in_child("the_private_store_lets_go_of_deep_attributes", || {
+        let instance = d_with(Value::None);
+        let mut store = PrivateStore::new();
+        store.set(&instance, "deep", lists(OWNED)).expect("set");
+        // A copy of the attribute is as deep: refused as every copy beyond the bound.
+        recursion_error(store.get(&instance, "deep", Value::None));
+        // Replaced, deleted, a default not used, the store dropped.
+        store
+            .set(&instance, "deep", lists(OWNED))
+            .expect("replaced");
+        store.del(&instance, "deep").expect("deleted");
+        assert!(matches!(
+            store.get(&instance, "deep", Value::None).expect("gone"),
+            Value::None
+        ));
+        store.set(&instance, "flag", Value::from(1)).expect("set");
+        let found = store.get(&instance, "flag", lists(OWNED)).expect("found");
+        assert!(is_int(&found, 1));
+        let default = store
+            .get(&instance, "other", lists(OWNED))
+            .expect("the default");
+        dismantle(default);
+        store.set(&instance, "deep", lists(OWNED)).expect("set");
+        store.forget(&instance);
+        store.set(&instance, "deep", lists(OWNED)).expect("set");
+        drop(store);
+    });
+}
+
+/// `class T(PydanticBaseModel): flag: int = 0` with the computed fields `tree`, `OWNED`
+/// nested lists around `0`, and `forest`, `{"a": tree, "b": [tree, 0]}`.
+fn class_t() -> Arc<ModelClass> {
+    core::pydantic_base_model("T")
+        .field("flag", Type::Int, Field::default(0))
+        .computed_field("tree", Type::Any, None, |_| lists(OWNED))
+        .computed_field("forest", Type::Any, None, |_| {
+            Value::Dict(Dict::from_str_pairs(vec![
+                ("a".to_owned(), lists(OWNED)),
+                (
+                    "b".to_owned(),
+                    Value::List(vec![lists(OWNED), Value::from(0)]),
+                ),
+            ]))
+        })
+        .build()
+}
+
+#[test]
+fn deep_values_of_computed_fields_are_read_without_copies() {
+    in_child(
+        "deep_values_of_computed_fields_are_read_without_copies",
+        || {
+            let mut instance = model::model_construct(&class_t(), Vec::new());
+            // Python: 0.
+            let path = format!("tree{}", "/0".repeat(OWNED));
+            let found = core::get_nested_value(&instance, &path).expect("the innermost item");
+            assert!(is_int(&found, 0));
+            // Each step leaves deep values beside the one it goes to.
+            let found = core::get_nested_value(&instance, "forest/b/1").expect("the int");
+            assert!(is_int(&found, 0));
+            // The value itself, and a part of it, as Python returns them.
+            dismantle(core::get_nested_value(&instance, "tree").expect("the tree"));
+            dismantle(core::get_nested_value(&instance, "tree/0/0").expect("a part"));
+            // set reads the old value before it refuses the computed field, with and without
+            // callbacks.
+            let mut store = PrivateStore::new();
+            let refused = |result: eos_coremodel::error::PyResult<()>| {
+                let error = result.expect_err("read-only");
+                assert_eq!(error.class, "TypeError", "{error}");
+            };
+            refused(core::set_nested_value(
+                &mut instance,
+                &mut store,
+                "tree",
+                &Value::from(3),
+            ));
+            let callback = core::function(|_, _, _, _| Ok(()));
+            core::track_nested_value(&instance, &mut store, "flag", &callback).expect("tracked");
+            refused(core::set_nested_value(
+                &mut instance,
+                &mut store,
+                "tree",
+                &Value::from(3),
+            ));
+        },
+    );
+}
