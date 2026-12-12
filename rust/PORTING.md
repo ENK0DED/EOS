@@ -2759,6 +2759,18 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   one block (`frame[[...]]`) gives a view with a step (`[-14, 1]` for two of seven
   columns reversed) or a copy; these come in through `from_blocks`. `isna`/`notna` keep
   the blocks, each a new array in the order of its memory.
+- **sort_values** by one label (`DataFrame::sort_values`, `pvakkuadaptquality.py:101`):
+  `nargsort` of the column, or of the index if the label is its name and no column, as
+  `Series.sort_values` sorts (numpy's quicksort leaves equal distances in its own
+  order, missing values last). An order of every row in its order returns the frame as
+  it is, blocks and strides included (`is_range_indexer`). Otherwise each block takes
+  the rows (`take_nd`): a block in Fortran order stays in Fortran order, every other
+  one (C order, a step, a zero stride) becomes C order. `KeyError` of a missing label,
+  `ValueError` of a label that occurs twice or is both a column and the index name.
+  Several labels (`lexsort_indexer`), `na_position`, `key` and `ignore_index` are not
+  ported. `frame_sort_values` ("300 comparisons by distance", "transposed, 6 rows, by
+  'c4' descending", "every second row of a transposed frame, descending", "a row
+  broadcast to 2 rows, by 'c4'").
 - **concat(axis=1)** (`_get_combined_index` of the distinct indexes,
   `setops::combined_index`): `_get_distinct_objs` keeps one index per `Index._id`,
   which an Index shares with its views. `Index` holds that `_id`: a clone keeps it (a
@@ -2869,7 +2881,7 @@ Series and `Index.union`/`Index.intersection` are ported. Not ported: `DataFrame
 `iloc` with row indexers, assignment and `DataFrame.where`; `concat` along rows and of
 DataFrames; frame arithmetic (`mul(axis=0)`), `combine_first`, frame `reindex`, fills
 and `drop`; frame constructors from records or scalars, `pop`, `insert`, `astype` of a
-frame; `sort_values` by columns, `drop_duplicates(subset=...)`, column reductions,
+frame; `sort_values` by several columns, `drop_duplicates(subset=...)`, column reductions,
 transpose, `to_numpy` of a frame and iteration; `Series.between`, `map`,
 `value_counts`, `unique`, `tail`, `rename`, flex comparisons (`ge`, `le`, `eq`);
 `Index.difference`, `searchsorted`; `set_axis`.

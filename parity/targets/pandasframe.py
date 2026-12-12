@@ -5,7 +5,8 @@ Every recorded function takes and returns the plain forms of ``parity/pandascode
 
 The reference builds frames of float64 columns from Series (``pd.concat(axis=1)``, the
 ``DataFrame`` constructor), reduces them along the rows (``sum(axis=1, min_count=n)``,
-``mean``, ``max``, ``min``), and checks rows with ``isna().all(axis=1)`` and ``any``.
+``mean``, ``max``, ``min``), checks rows with ``isna().all(axis=1)`` and ``any``, and
+sorts a frame by one column with equal values (``sort_values("distance")``).
 The inputs hold NaN in the middle and at the ends, rows of NaN only, empty frames, one
 column, columns of very different magnitude (to pin the order of the row sum), zeros of
 both signs and infinities.
@@ -55,6 +56,11 @@ def frame_isna(frame: dict[str, Any]) -> Any:
 def frame_notna(frame: dict[str, Any]) -> Any:
     """Return ``frame.notna()``."""
     return encode(decode(frame).notna())
+
+
+def frame_sort_values(frame: dict[str, Any], by: Any, ascending: bool = True) -> Any:
+    """Return ``frame.sort_values(by, ascending=ascending)`` of one label."""
+    return encode(decode(frame).sort_values(by, ascending=ascending))
 
 
 def concat(
@@ -433,6 +439,95 @@ def _record_concat() -> list[Case]:
     return [case]
 
 
+def _comparisons(rng: np.random.Generator, n: int) -> pd.DataFrame:
+    """Return ``n`` rows as ``pvakkuadaptquality.py`` builds them from a list of dicts."""
+    leads = rng.integers(0, 120, n) + rng.choice([0.0, 0.5], n)
+    buckets = np.ceil(leads / 15) * 15
+    return pd.DataFrame(
+        [
+            dict(
+                target=int(rng.integers(0, n // 3 + 1)) * 900_000,
+                bucket=int(bucket),
+                distance=abs(lead - bucket + 7.5),
+                day=f"2026-06-{int(rng.integers(1, 4)):02d}",
+                calibrated=float(rng.random() * 100),
+                local=float(rng.random() * 100),
+            )
+            for lead, bucket in zip(leads, buckets)
+        ]
+    )
+
+
+def _record_sort() -> list[Case]:
+    rng = _rng(42)
+    nan = np.nan
+    case = Case(
+        "pandas/frame/frame_sort_values",
+        frame_sort_values,
+        "DataFrame.sort_values by one label: nargsort of the column (numpy's quicksort, "
+        "NaN last), the rows taken block by block (a block in Fortran order stays so, "
+        "others become C order), the frame as it is if the order is every row in its order.",
+    )
+    for n in (5, 40, 300):
+        comparisons = encode(_comparisons(rng, n))
+        case.call(f"{n} comparisons by distance", comparisons, "distance")
+        case.call(f"{n} comparisons by distance, descending", comparisons, "distance", False)
+        case.call(f"{n} comparisons by day", comparisons, "day")
+        case.call(f"{n} comparisons by bucket", comparisons, "bucket")
+    case.call(
+        "NaN and ties",
+        frame({"a": [2.0, nan, 1.0, 2.0, nan, 1.0], "b": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]}),
+        "a",
+    )
+    case.call(
+        "NaN and ties, descending",
+        frame({"a": [2.0, nan, 1.0, 2.0, nan, 1.0], "b": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]}),
+        "a",
+        False,
+    )
+    case.call("sorted already", frame({"a": [1.0, 2.0, 2.0], "b": [3.0, 2.0, 1.0]}), "a")
+    case.call(
+        "bools, a str column with None",
+        encode(pd.DataFrame({"k": [True, False, True, False], "s": ["a", None, "c", "d"]})),
+        "k",
+    )
+    case.call(
+        "by str with None",
+        encode(pd.DataFrame({"s": ["b", None, "a", "b"], "v": [1, 2, 3, 4]})),
+        "s",
+    )
+    case.call(
+        "object labels and values",
+        encode(pd.DataFrame({"o": pd.Series([2, "a", 1], dtype=object), "v": [1.0, 2.0, 3.0]})),
+        "v",
+    )
+    case.call("no rows", frame({"a": np.zeros(0), "b": np.zeros(0)}), "a")
+    case.call("str index", _float_frames()[9][1], "y", False)
+    case.call("missing label", _float_frames()[3][1], "z")
+    case.call("missing int label", _float_frames()[0][1], 12)
+    case.call("int label", _float_frames()[0][1], 3)
+    twice = encode(pd.DataFrame([[1.0, 2.0], [0.0, 1.0]], columns=["a", "a"]))
+    case.call("a label twice", twice, "a")
+    named = pd.DataFrame({"k": [2.0, 1.0, 3.0]}, index=pd.Index([5, 4, 6], name="k"))
+    case.call("a label that is a column and the index name", encode(named), "k")
+    level = pd.DataFrame({"v": [2.0, 1.0, 3.0]}, index=pd.Index([5, 4, 6], name="k"))
+    case.call("the index name", encode(level), "k")
+    case.call("the index name, descending", encode(level), "k", False)
+    # A block with a step between its columns and rows next to each other: the rows of
+    # a transposed frame with a step are in neither order, so they become C order.
+    table = np.arange(24.0).reshape(6, 4)
+    stepped = pd.DataFrame(table.T.copy(), index=["a", "b", "c", "d"]).T.iloc[::2]
+    case.call("every second row of a transposed frame, descending", encode(stepped), "a", False)
+    # The layouts of the frames the reference builds: c4 rises, the others repeat.
+    for label, value in _layout_frames():
+        if ", 1 rows" not in label:
+            labels = list(decode(value).columns)
+            by = "c4" if "c4" in labels else labels[-1]
+            case.call(f"{label}, by {by!r} descending", value, by, False)
+            case.call(f"{label}, by {by!r}", value, by)
+    return [case]
+
+
 def record() -> list[Case]:
     """Record all cases of the target."""
-    return [*_record_reductions(), *_record_concat()]
+    return [*_record_reductions(), *_record_concat(), *_record_sort()]

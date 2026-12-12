@@ -7,7 +7,7 @@ use crate::column::{Column, Dtype};
 use crate::error::Error;
 use crate::index::Index;
 use crate::scalar::Scalar;
-use crate::series::Series;
+use crate::series::{Series, nargsort};
 
 /// A block of pandas' `BlockManager`: columns of one dtype that pandas keeps in one
 /// two-dimensional array of `columns x rows`.
@@ -440,6 +440,94 @@ impl DataFrame {
             })
             .collect::<Result<Vec<_>, Error>>()?;
         reduce_blocks(RowReduction::Mean, &arrays, rows, skipna, 0)
+    }
+
+    /// Returns `DataFrame.sort_values(by, ascending)` of one label with the defaults
+    /// `kind="quicksort"` and `na_position="last"`.
+    ///
+    /// The values sorted are those of the column `by`, or of the index if `by` is its
+    /// name and no column (`_get_label_or_level_values`), ordered by `nargsort` as
+    /// [`Series::sort_values`] orders them: numpy's quicksort, which leaves equal values
+    /// in its own order, missing values last. If that order is every row in its order the
+    /// frame is returned as it is, blocks and memory included (`is_range_indexer`);
+    /// otherwise every block takes the rows (`take_nd`): a block in Fortran order keeps
+    /// it, every other block becomes a new array in C order, and the index takes the
+    /// labels.
+    ///
+    /// # Errors
+    ///
+    /// `KeyError(by)`; `ValueError("The column label 'a' is not unique.")`;
+    /// `ValueError("'k' is both an index level and a column label, which is
+    /// ambiguous.")`; the errors of [`Series::sort_values`] for values that do not
+    /// compare.
+    pub fn sort_values(&self, by: &Scalar, ascending: bool) -> Result<Self, Error> {
+        let shown = match by {
+            Scalar::Str(text) => text.clone(),
+            other => other.repr(),
+        };
+        let index_level = !matches!(by, Scalar::None) && self.index.name.py_eq(by);
+        let found = self.columns.positions(by);
+        let values = match found.as_slice() {
+            [] if index_level => self.index.column(),
+            [] => return Err(Error::key(&by.repr())),
+            _ if index_level => {
+                return Err(Error::Value(format!(
+                    "'{shown}' is both an index level and a column label, which is ambiguous."
+                )));
+            }
+            [c] => self
+                .data
+                .get(*c)
+                .cloned()
+                .unwrap_or(Column::Float64(Vec::new())),
+            _ => {
+                return Err(Error::Value(format!(
+                    "The column label '{shown}' is not unique."
+                )));
+            }
+        };
+        let order = nargsort(&values, ascending)?;
+        if order.iter().enumerate().all(|(i, &p)| i == p) {
+            return Ok(self.clone());
+        }
+        Ok(self.take_rows(&order))
+    }
+
+    /// Returns the rows at `positions`, which the caller checked are rows of the frame,
+    /// as `BlockManager.take` makes them: each block keeps its columns; one in Fortran
+    /// order becomes a new array in Fortran order, every other one in C order.
+    fn take_rows(&self, positions: &[usize]) -> Self {
+        let blocks = self
+            .blocks
+            .iter()
+            .map(|block| {
+                let width = block.columns.len();
+                let wide = isize::try_from(width).unwrap_or(isize::MAX);
+                // numpy's flag ignores the stride of an axis of length 1: a block of one
+                // column is in Fortran order (its strides along that axis are not read,
+                // so this changes no result). A frame of one row is never taken here: its
+                // order is every row in its order.
+                let fortran = (width <= 1 || block.strides[0] == 1) && block.strides[1] == wide;
+                Block {
+                    columns: block.columns.clone(),
+                    strides: if fortran {
+                        [1, wide]
+                    } else {
+                        c_strides(positions.len())
+                    },
+                }
+            })
+            .collect();
+        Self {
+            index: self.index.take_in_range(positions),
+            columns: self.columns.clone(),
+            data: self
+                .data
+                .iter()
+                .map(|column| column.take_in_range(positions))
+                .collect(),
+            blocks,
+        }
     }
 
     /// Returns `DataFrame.all(axis=1)` or `any(axis=1)` of bool columns, a bool Series

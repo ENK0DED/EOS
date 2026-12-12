@@ -65,6 +65,17 @@ fn frame_column() -> Result<(), Error> {
 }
 
 #[test]
+fn frame_sort_values() -> Result<(), Error> {
+    replay("pandas/frame/frame_sort_values", |call| {
+        let target = frame(call.arg("frame")?)?;
+        let by = scalar(call.arg("by")?)?;
+        Ok(target
+            .sort_values(&by, flag(call, "ascending")?)
+            .map(|sorted| frame_value(&sorted)))
+    })
+}
+
+#[test]
 fn concat() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("pandas/frame/concat")?.calls {
