@@ -957,6 +957,19 @@ def _compile_cases() -> list[Case]:
         document = _dumps(_small_battery(**changes))
         for apply_cutoffs in (True, False):
             maps.call(f"{label} {apply_cutoffs}", document, 1.0, 1.0, apply_cutoffs)
+    # Without cutoffs the temperature grid is arange(-5e-324, -5e307 + 1e308 * 0.5, 1e308) =
+    # arange(-5e-324, 0.0, 1e308): span / step = 5e-324 / 1e308 underflows to 0.0, and
+    # numpy's correction of an underflowed length gives one row, not none.
+    underflow = _dumps(
+        _small_battery(
+            axes={
+                "temperature_degC": [-5e-324, float("nan"), -5e307],
+                "soc_percent": [0.0, 50.0, 100.0],
+            }
+        )
+    )
+    for apply_cutoffs in (True, False):
+        maps.call(f"arange underflow {apply_cutoffs}", underflow, 1e308, 50.0, apply_cutoffs)
     grid_write = Case(
         "profile/runtime/precompute_limit_maps_grid_write",
         precompute_limit_maps_grid_write,

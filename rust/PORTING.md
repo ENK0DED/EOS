@@ -5076,7 +5076,10 @@ registry functions and the scenarios of the store on disk). Targets:
 - `np.arange` of floats is ported in `batteryprofileruntime.rs` (it is not in
   `eos-numeric`): length `ceil((stop - start) / step)`, `arange: cannot compute length`
   for NaN, `Maximum allowed size exceeded` beyond `npy_intp`, one element for a quotient
-  that underflows to `+0.0` from a nonzero span; elements `start + i * delta` with
+  that underflows to `+0.0` from a nonzero span (`precompute_limit_maps` "arange
+  underflow False": temperatures `[-5e-324, NaN, -5e307]`, `t_step=1e308`,
+  `s_step=50`, a charge grid of one row `[[0.1, 0.2, 0.3]]`; without the correction
+  that call fails); elements `start + i * delta` with
   `delta = (start + step) - start`, not `step` (`battery_profile_each`, 18 calls fail
   with `step`).
 - Validation accepts NaN axes and cutoffs and infinite cutoffs; the reference then fails
