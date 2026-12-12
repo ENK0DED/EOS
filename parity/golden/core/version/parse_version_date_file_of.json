@@ -1,0 +1,204 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/version/parse_version_date_file_of",
+ "function": "parity.targets.corever:parse_version_date_file_of",
+ "description": "parse_version_date_file: the file format, other spacing, lines before, the forms of fromisoformat, invalid dates, a date out of range in UTC.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "the file format",
+   "args": {
+    "content": "VERSION_DATE = \"2026-11-12T14:28:49Z\"\n"
+   },
+   "result": "2026-11-12T14:28:49+00:00 datetime.timezone.utc"
+  },
+  {
+   "label": "no spaces",
+   "args": {
+    "content": "VERSION_DATE=\"2026-11-12T14:28:49Z\""
+   },
+   "result": "2026-11-12T14:28:49+00:00 datetime.timezone.utc"
+  },
+  {
+   "label": "tabs and newlines around =",
+   "args": {
+    "content": "VERSION_DATE\t\n=\n  \"2026-11-12T14:28:49Z\""
+   },
+   "result": "2026-11-12T14:28:49+00:00 datetime.timezone.utc"
+  },
+  {
+   "label": "Unicode space",
+   "args": {
+    "content": "VERSION_DATE\u2003=\u00a0\"2026-11-12T14:28:49Z\""
+   },
+   "result": "2026-11-12T14:28:49+00:00 datetime.timezone.utc"
+  },
+  {
+   "label": "a line before",
+   "args": {
+    "content": "# comment\nVERSION_DATE = \"2026-11-12\"\n"
+   },
+   "result": "2026-11-12T00:00:00+00:00 datetime.timezone.utc"
+  },
+  {
+   "label": "indented",
+   "args": {
+    "content": "  VERSION_DATE = \"2026-11-12\"\n"
+   },
+   "result": null
+  },
+  {
+   "label": "a carriage return before",
+   "args": {
+    "content": "# c\rVERSION_DATE = \"2026-11-12\"\n"
+   },
+   "result": null
+  },
+  {
+   "label": "two assignments",
+   "args": {
+    "content": "VERSION_DATE = \"bad\"\nVERSION_DATE = \"2026-11-12\"\n"
+   },
+   "result": null
+  },
+  {
+   "label": "naive with fraction",
+   "args": {
+    "content": "VERSION_DATE = \"2026-11-12 14:28:49.5\""
+   },
+   "result": "2026-11-12T14:28:49.500000+00:00 datetime.timezone.utc"
+  },
+  {
+   "label": "offset",
+   "args": {
+    "content": "VERSION_DATE = \"2026-11-12T14:28:49+05:30\""
+   },
+   "result": "2026-11-12T08:58:49+00:00 datetime.timezone.utc"
+  },
+  {
+   "label": "offset with seconds",
+   "args": {
+    "content": "VERSION_DATE = \"2026-11-12T14:28:49-01:02:03.000004\""
+   },
+   "result": "2026-11-12T15:30:52.000004+00:00 datetime.timezone.utc"
+  },
+  {
+   "label": "week date",
+   "args": {
+    "content": "VERSION_DATE = \"2026-W46-4T14\""
+   },
+   "result": "2026-11-12T14:00:00+00:00 datetime.timezone.utc"
+  },
+  {
+   "label": "compact",
+   "args": {
+    "content": "VERSION_DATE = \"20261112T142849Z\""
+   },
+   "result": "2026-11-12T14:28:49+00:00 datetime.timezone.utc"
+  },
+  {
+   "label": "invalid",
+   "args": {
+    "content": "VERSION_DATE = \"2026-13-12\""
+   },
+   "result": null
+  },
+  {
+   "label": "not a date",
+   "args": {
+    "content": "VERSION_DATE = \"now\""
+   },
+   "result": null
+  },
+  {
+   "label": "empty quotes",
+   "args": {
+    "content": "VERSION_DATE = \"\""
+   },
+   "result": null
+  },
+  {
+   "label": "a newline inside",
+   "args": {
+    "content": "VERSION_DATE = \"2026-11-12\n\""
+   },
+   "result": null
+  },
+  {
+   "label": "no assignment",
+   "args": {
+    "content": "nothing here\n"
+   },
+   "result": null
+  },
+  {
+   "label": "empty",
+   "args": {
+    "content": ""
+   },
+   "result": null
+  },
+  {
+   "label": "year 1 east of UTC",
+   "args": {
+    "content": "VERSION_DATE = \"0001-01-01T00:00:00+01:00\""
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "year 9999 west of UTC",
+   "args": {
+    "content": "VERSION_DATE = \"9999-12-31T23:59:59-01:00\""
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "lower case name",
+   "args": {
+    "content": "version_date = \"2026-11-12\""
+   },
+   "result": null
+  }
+ ]
+}

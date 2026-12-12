@@ -156,6 +156,12 @@ TARGETS = {
             "scipy's expm, least_squares and RegularGridInterpolator as the reference uses them",
         ),
         Target(
+            "core_version",
+            "core/version",
+            "parity.targets.corever",
+            "akkudoktoreos.core.version: file tree hash, version date and version string",
+        ),
+        Target(
             "datetimeutil",
             "datetimeutil",
             "parity.targets.datetimeutil",

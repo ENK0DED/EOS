@@ -1,0 +1,21 @@
+[package]
+name = "eos-core"
+description = "Small core modules of Akkudoktor-EOS: version, logging, the grid interpolator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-numeric.workspace = true
+# Python's str functions, re patterns, int(), datetime, strftime and OSError texts.
+eos-time.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true

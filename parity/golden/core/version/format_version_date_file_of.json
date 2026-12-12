@@ -1,0 +1,127 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/version/format_version_date_file_of",
+ "function": "parity.targets.corever:format_version_date_file_of",
+ "description": "format_version_date_file of naive and aware dates, offsets of hours, seconds and microseconds, years below 1000 and dates that leave the range in UTC.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "naive",
+   "args": {
+    "version_date": [2026, 11, 12, 14, 28, 49, 0, null]
+   },
+   "result": "VERSION_DATE = \"2026-11-12T14:28:49Z\"\n"
+  },
+  {
+   "label": "naive with microseconds",
+   "args": {
+    "version_date": [2026, 11, 12, 14, 28, 49, 999999, null]
+   },
+   "result": "VERSION_DATE = \"2026-11-12T14:28:49Z\"\n"
+  },
+  {
+   "label": "UTC",
+   "args": {
+    "version_date": [2026, 11, 12, 14, 28, 49, 0, 0]
+   },
+   "result": "VERSION_DATE = \"2026-11-12T14:28:49Z\"\n"
+  },
+  {
+   "label": "+05:30",
+   "args": {
+    "version_date": [2026, 1, 1, 2, 0, 0, 0, 19800000000]
+   },
+   "result": "VERSION_DATE = \"2025-12-31T20:30:00Z\"\n"
+  },
+  {
+   "label": "-01:00 into the next day",
+   "args": {
+    "version_date": [2026, 12, 31, 23, 30, 0, 0, -3600000000]
+   },
+   "result": "VERSION_DATE = \"2027-01-01T00:30:00Z\"\n"
+  },
+  {
+   "label": "offset with seconds and microseconds",
+   "args": {
+    "version_date": [2026, 6, 1, 0, 0, 0, 5, 3723000001]
+   },
+   "result": "VERSION_DATE = \"2026-05-31T22:57:57Z\"\n"
+  },
+  {
+   "label": "year 1",
+   "args": {
+    "version_date": [1, 2, 3, 4, 5, 6, 0, null]
+   },
+   "result": "VERSION_DATE = \"1-02-03T04:05:06Z\"\n"
+  },
+  {
+   "label": "year 999",
+   "args": {
+    "version_date": [999, 12, 31, 23, 59, 59, 0, 0]
+   },
+   "result": "VERSION_DATE = \"999-12-31T23:59:59Z\"\n"
+  },
+  {
+   "label": "year 1 east of UTC",
+   "args": {
+    "version_date": [1, 1, 1, 0, 0, 0, 0, 3600000000]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "year 9999 west of UTC",
+   "args": {
+    "version_date": [9999, 12, 31, 23, 0, 0, 0, -3600000000]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "year 9999",
+   "args": {
+    "version_date": [9999, 12, 31, 23, 59, 59, 999999, null]
+   },
+   "result": "VERSION_DATE = \"9999-12-31T23:59:59Z\"\n"
+  }
+ ]
+}

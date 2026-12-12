@@ -1,0 +1,564 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/version/hash_tree_tree",
+ "function": "parity.targets.corever:hash_tree_tree",
+ "description": "hash_tree: digest and files of a tree, with and without excluded files.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "exclusions",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXw=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXy9jLnB5"},
+      "data": {"$bytes": "Y2FjaGU="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVwL2cucHk="},
+      "data": {"$bytes": "Z2Vu"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZA=="},
+      "data": {"$bytes": "bm90IGEgZm9sZGVy"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZC5weQ=="},
+      "data": {"$bytes": "YSBmaWxl"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9rZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2sucHk="},
+      "data": {"$bytes": "a2VlcA0K"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2V4Y2x1ZGVkLnB5"},
+      "data": {"$bytes": "ZXhjbHVkZWQ="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2xpbmsucHk="},
+      "target": {"$bytes": "ay5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2Jyb2tlbi5weQ=="},
+      "target": {"$bytes": "bWlzc2luZy5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZWRfZ2VuZXJhdGVk"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZGly"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "b3V0c2lkZS9vLnB5"},
+      "data": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL291dC5weQ=="},
+      "target": {"$bytes": "Li4vLi4vb3V0c2lkZS9vLnB5"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0vcy5qc29u"},
+      "data": {"$bytes": "e30="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3g="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3gvbi5weQ=="},
+      "data": {"$bytes": "bm90IGV4Y2x1ZGVk"}
+     }
+    ],
+    "paths": [
+     {"$bytes": "cA=="}
+    ],
+    "allowed_suffixes": [".py", ".md", ".json"],
+    "excluded_dir_patterns": ["*_autosum", "*__pycache__", "*_generated"],
+    "excluded_files": [
+     {"$bytes": "cC9rZWVwL2V4Y2x1ZGVkLnB5"}
+    ]
+   },
+   "result": [
+    "153828bbaeb295ba2e75e2b0f03c9f6a1a5b03125a48ee1b4858516c9e19df4a",
+    [
+     {"$bytes": "b3V0c2lkZS9vLnB5"},
+     {"$bytes": "cC9fX3B5Y2FjaGVfX3gvbi5weQ=="},
+     {"$bytes": "cC9maWxlX2dlbmVyYXRlZC5weQ=="},
+     {"$bytes": "cC9rZWVwL2sucHk="},
+     {"$bytes": "cC9rZWVwL2sucHk="}
+    ]
+   ]
+  },
+  {
+   "label": "no excluded files",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXw=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXy9jLnB5"},
+      "data": {"$bytes": "Y2FjaGU="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVwL2cucHk="},
+      "data": {"$bytes": "Z2Vu"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZA=="},
+      "data": {"$bytes": "bm90IGEgZm9sZGVy"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZC5weQ=="},
+      "data": {"$bytes": "YSBmaWxl"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9rZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2sucHk="},
+      "data": {"$bytes": "a2VlcA0K"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2V4Y2x1ZGVkLnB5"},
+      "data": {"$bytes": "ZXhjbHVkZWQ="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2xpbmsucHk="},
+      "target": {"$bytes": "ay5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2Jyb2tlbi5weQ=="},
+      "target": {"$bytes": "bWlzc2luZy5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZWRfZ2VuZXJhdGVk"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZGly"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "b3V0c2lkZS9vLnB5"},
+      "data": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL291dC5weQ=="},
+      "target": {"$bytes": "Li4vLi4vb3V0c2lkZS9vLnB5"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0vcy5qc29u"},
+      "data": {"$bytes": "e30="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3g="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3gvbi5weQ=="},
+      "data": {"$bytes": "bm90IGV4Y2x1ZGVk"}
+     }
+    ],
+    "paths": [
+     {"$bytes": "cA=="}
+    ],
+    "allowed_suffixes": [".py", ".md", ".json"],
+    "excluded_dir_patterns": ["*_autosum", "*__pycache__", "*_generated"],
+    "excluded_files": null
+   },
+   "result": [
+    "388844e170ba07eda8d271ae76427189484befe7ace0ca00d686e2e416cedfd6",
+    [
+     {"$bytes": "b3V0c2lkZS9vLnB5"},
+     {"$bytes": "cC9fX3B5Y2FjaGVfX3gvbi5weQ=="},
+     {"$bytes": "cC9maWxlX2dlbmVyYXRlZC5weQ=="},
+     {"$bytes": "cC9rZWVwL2V4Y2x1ZGVkLnB5"},
+     {"$bytes": "cC9rZWVwL2sucHk="},
+     {"$bytes": "cC9rZWVwL2sucHk="}
+    ]
+   ]
+  },
+  {
+   "label": "sorting",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cg=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "ci9h"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "ci9hLWI="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "ci9hLmI="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci9hL3oucHk="},
+      "data": {"$bytes": "MQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci9hLWIveS5weQ=="},
+      "data": {"$bytes": "Mg=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci9hLmIveC5weQ=="},
+      "data": {"$bytes": "Mw=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci9hLnB5"},
+      "data": {"$bytes": "NA=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci9BLlBZ"},
+      "data": {"$bytes": "NQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci/DqS5weQ=="},
+      "data": {"$bytes": "Ng=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci/ugIAucHk="},
+      "data": {"$bytes": "Nw=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci//LnB5"},
+      "data": {"$bytes": "OA=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci/toIAucHk="},
+      "data": {"$bytes": "OQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci96LlB5"},
+      "data": {"$bytes": "MTA="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci8uaGlkZGVuLnB5"},
+      "data": {"$bytes": "MTE="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci8ucHk="},
+      "data": {"$bytes": "MTI="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci9ub2V4dA=="},
+      "data": {"$bytes": "MTM="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci90cmFpbC4="},
+      "data": {"$bytes": "MTQ="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci94Lmpzb24="},
+      "data": {"$bytes": "MTU="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci94Lm1k"},
+      "data": {"$bytes": "MTY="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci94LnR4dA=="},
+      "data": {"$bytes": "MTc="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci94LnB5LmJhaw=="},
+      "data": {"$bytes": "MTg="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci94LkpTT04="},
+      "data": {"$bytes": "MTk="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "ci/EsC5QxLA="},
+      "data": {"$bytes": "MjA="}
+     }
+    ],
+    "paths": [
+     {"$bytes": "cg=="}
+    ],
+    "allowed_suffixes": [".py", ".md", ".json"],
+    "excluded_dir_patterns": ["*_autosum", "*__pycache__", "*_generated"],
+    "excluded_files": []
+   },
+   "result": [
+    "662ee22ede772466f3eef8dd9ff931e4e80224ac6ab913016c1623401eecbaf6",
+    [
+     {"$bytes": "ci8uaGlkZGVuLnB5"},
+     {"$bytes": "ci9BLlBZ"},
+     {"$bytes": "ci9hL3oucHk="},
+     {"$bytes": "ci9hLWIveS5weQ=="},
+     {"$bytes": "ci9hLmIveC5weQ=="},
+     {"$bytes": "ci9hLnB5"},
+     {"$bytes": "ci94LkpTT04="},
+     {"$bytes": "ci94Lmpzb24="},
+     {"$bytes": "ci94Lm1k"},
+     {"$bytes": "ci96LlB5"},
+     {"$bytes": "ci/DqS5weQ=="},
+     {"$bytes": "ci/toIAucHk="},
+     {"$bytes": "ci//LnB5"},
+     {"$bytes": "ci/ugIAucHk="}
+    ]
+   ]
+  },
+  {
+   "label": "a path that does not exist",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXw=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXy9jLnB5"},
+      "data": {"$bytes": "Y2FjaGU="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVwL2cucHk="},
+      "data": {"$bytes": "Z2Vu"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZA=="},
+      "data": {"$bytes": "bm90IGEgZm9sZGVy"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZC5weQ=="},
+      "data": {"$bytes": "YSBmaWxl"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9rZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2sucHk="},
+      "data": {"$bytes": "a2VlcA0K"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2V4Y2x1ZGVkLnB5"},
+      "data": {"$bytes": "ZXhjbHVkZWQ="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2xpbmsucHk="},
+      "target": {"$bytes": "ay5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2Jyb2tlbi5weQ=="},
+      "target": {"$bytes": "bWlzc2luZy5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZWRfZ2VuZXJhdGVk"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZGly"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "b3V0c2lkZS9vLnB5"},
+      "data": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL291dC5weQ=="},
+      "target": {"$bytes": "Li4vLi4vb3V0c2lkZS9vLnB5"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0vcy5qc29u"},
+      "data": {"$bytes": "e30="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3g="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3gvbi5weQ=="},
+      "data": {"$bytes": "bm90IGV4Y2x1ZGVk"}
+     }
+    ],
+    "paths": [
+     {"$bytes": "bm9wZQ=="}
+    ],
+    "allowed_suffixes": [".py", ".md", ".json"],
+    "excluded_dir_patterns": ["*_autosum", "*__pycache__", "*_generated"],
+    "excluded_files": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Path does not exist: nope"
+   }
+  }
+ ]
+}
