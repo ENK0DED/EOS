@@ -2899,6 +2899,1626 @@
      "max_inverters": 3
     }
    }
+  },
+  {
+   "label": "failing batteries electric_vehicles",
+   "args": {
+    "devices": {
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     }
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x batteries electric_vehicles y",
+   "args": {
+    "devices": {
+     "x": 1,
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "y": 2
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing batteries inverters",
+   "args": {
+    "devices": {
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     }
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x batteries inverters y",
+   "args": {
+    "devices": {
+     "x": 1,
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "y": 2
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing electric_vehicles batteries",
+   "args": {
+    "devices": {
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     }
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x electric_vehicles batteries y",
+   "args": {
+    "devices": {
+     "x": 1,
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "y": 2
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing electric_vehicles inverters",
+   "args": {
+    "devices": {
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     }
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ac_to_dc_efficiency' must not be empty."
+   }
+  },
+  {
+   "label": "failing x electric_vehicles inverters y",
+   "args": {
+    "devices": {
+     "x": 1,
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "y": 2
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ac_to_dc_efficiency' must not be empty."
+   }
+  },
+  {
+   "label": "failing inverters batteries",
+   "args": {
+    "devices": {
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     }
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x inverters batteries y",
+   "args": {
+    "devices": {
+     "x": 1,
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "y": 2
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing inverters electric_vehicles",
+   "args": {
+    "devices": {
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     }
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'charging_efficiency' must not be empty."
+   }
+  },
+  {
+   "label": "failing x inverters electric_vehicles y",
+   "args": {
+    "devices": {
+     "x": 1,
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "y": 2
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ac_to_dc_efficiency' must not be empty."
+   }
+  },
+  {
+   "label": "failing batteries electric_vehicles inverters",
+   "args": {
+    "devices": {
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     }
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x batteries electric_vehicles inverters y",
+   "args": {
+    "devices": {
+     "x": 1,
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "y": 2
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing batteries inverters electric_vehicles",
+   "args": {
+    "devices": {
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     }
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x batteries inverters electric_vehicles y",
+   "args": {
+    "devices": {
+     "x": 1,
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "y": 2
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing electric_vehicles batteries inverters",
+   "args": {
+    "devices": {
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     }
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x electric_vehicles batteries inverters y",
+   "args": {
+    "devices": {
+     "x": 1,
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "y": 2
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing electric_vehicles inverters batteries",
+   "args": {
+    "devices": {
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     }
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x electric_vehicles inverters batteries y",
+   "args": {
+    "devices": {
+     "x": 1,
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "y": 2
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing inverters batteries electric_vehicles",
+   "args": {
+    "devices": {
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     }
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x inverters batteries electric_vehicles y",
+   "args": {
+    "devices": {
+     "x": 1,
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "y": 2
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing inverters electric_vehicles batteries",
+   "args": {
+    "devices": {
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     }
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x inverters electric_vehicles batteries y",
+   "args": {
+    "devices": {
+     "x": 1,
+     "inverters": {
+      "i": {
+       "ac_to_dc_efficiency": null
+      }
+     },
+     "electric_vehicles": {
+      "ev": {
+       "charging_efficiency": null
+      }
+     },
+     "batteries": {
+      "b": {
+       "capacity_wh": null
+      }
+     },
+     "y": 2
+    },
+    "current": {
+     "batteries": {
+      "bat1": {
+       "device_id": "bat1",
+       "battery_profile": "legacy-flat",
+       "profile_adjustment": {
+        "nominal_capacity_wh": 10000,
+        "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_discharge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"}
+       }
+      },
+      "bat2": {
+       "device_id": "bat2",
+       "battery_profile": "lfp-own",
+       "profile_adjustment": {
+        "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
+       }
+      }
+     },
+     "electric_vehicles": {
+      "ev1": {
+       "device_id": "ev1",
+       "battery_profile": "generic-lfp",
+       "profile_adjustment": {}
+      }
+     },
+     "inverters": {
+      "inv1": {
+       "device_id": "inv1"
+      },
+      "inv2": {
+       "device_id": "inv2",
+       "inverter_profile": "hybrid-10k"
+      }
+     },
+     "grid_connection": {
+      "import_limit_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "export_limit_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+     }
+    },
+    "replace": true,
+    "former_version": false,
+    "direct_marketing": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
   }
  ]
 }

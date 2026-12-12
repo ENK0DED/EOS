@@ -566,6 +566,31 @@ pub fn move_former_import_limit(devices: &Dict) -> Result<Option<Dict>, FormerEr
     Ok(Some(result))
 }
 
+/// `FORMER_FIELDS.keys() & devices.keys()` in the order Python iterates it with
+/// `PYTHONHASHSEED=0`. `_PyDictView_Intersect` walks the smaller view (the right one when
+/// both are as long), adds the keys the other holds to a new set one by one, and the set is
+/// iterated in the order of its table (`pyset::StrSet`).
+fn former_groups(devices: &Dict) -> Vec<&'static str> {
+    let walked: Vec<&'static str> = if devices.len() > FORMER_GROUPS.len() {
+        FORMER_GROUPS
+            .into_iter()
+            .filter(|group| devices.get_str(group).is_some())
+            .collect()
+    } else {
+        devices
+            .iter()
+            .filter_map(|(key, _)| {
+                let key = key.as_str_like()?;
+                FORMER_GROUPS.into_iter().find(|group| *group == key)
+            })
+            .collect()
+    };
+    let set = crate::pyset::StrSet::from_items(walked);
+    set.iter()
+        .filter_map(|key| FORMER_GROUPS.into_iter().find(|group| *group == key))
+        .collect()
+}
+
 /// `convert_former_source`: the settings of a settings source, e.g. the environment, with
 /// the device fields converted. The import limit is moved later, as the lowest limit of all
 /// sources applies.
@@ -580,7 +605,7 @@ pub fn convert_former_source(settings: &Dict) -> Result<Dict, FormerError> {
         return Ok(settings.clone());
     };
     let mut devices = given.clone();
-    for group in FORMER_GROUPS {
+    for group in former_groups(given) {
         let Some(Value::Dict(items)) = given.get_str(group) else {
             continue;
         };
@@ -675,7 +700,7 @@ pub fn convert_client_devices(
 ) -> Result<ClientDevices, FormerError> {
     let mut result = devices.clone();
     let mut changed = false;
-    for group in FORMER_GROUPS {
+    for group in former_groups(devices) {
         let Some(Value::Dict(items)) = devices.get_str(group) else {
             continue;
         };

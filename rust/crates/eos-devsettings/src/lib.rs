@@ -42,3 +42,4 @@ pub mod numpyarray;
 pub mod numpysort;
 pub mod profile;
 pub mod pyjson;
+pub mod pyset;

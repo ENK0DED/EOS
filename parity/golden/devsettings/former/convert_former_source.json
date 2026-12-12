@@ -637,6 +637,642 @@
     "type": "ValueError",
     "message": "'ac_to_dc_efficiency' must not be empty."
    }
+  },
+  {
+   "label": "failing batteries electric_vehicles",
+   "args": {
+    "settings": {
+     "devices": {
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x batteries electric_vehicles y",
+   "args": {
+    "settings": {
+     "devices": {
+      "x": 1,
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "y": 2
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing batteries inverters",
+   "args": {
+    "settings": {
+     "devices": {
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x batteries inverters y",
+   "args": {
+    "settings": {
+     "devices": {
+      "x": 1,
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "y": 2
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing electric_vehicles batteries",
+   "args": {
+    "settings": {
+     "devices": {
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x electric_vehicles batteries y",
+   "args": {
+    "settings": {
+     "devices": {
+      "x": 1,
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "y": 2
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing electric_vehicles inverters",
+   "args": {
+    "settings": {
+     "devices": {
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ac_to_dc_efficiency' must not be empty."
+   }
+  },
+  {
+   "label": "failing x electric_vehicles inverters y",
+   "args": {
+    "settings": {
+     "devices": {
+      "x": 1,
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "y": 2
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ac_to_dc_efficiency' must not be empty."
+   }
+  },
+  {
+   "label": "failing inverters batteries",
+   "args": {
+    "settings": {
+     "devices": {
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x inverters batteries y",
+   "args": {
+    "settings": {
+     "devices": {
+      "x": 1,
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "y": 2
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing inverters electric_vehicles",
+   "args": {
+    "settings": {
+     "devices": {
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'charging_efficiency' must not be empty."
+   }
+  },
+  {
+   "label": "failing x inverters electric_vehicles y",
+   "args": {
+    "settings": {
+     "devices": {
+      "x": 1,
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "y": 2
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ac_to_dc_efficiency' must not be empty."
+   }
+  },
+  {
+   "label": "failing batteries electric_vehicles inverters",
+   "args": {
+    "settings": {
+     "devices": {
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x batteries electric_vehicles inverters y",
+   "args": {
+    "settings": {
+     "devices": {
+      "x": 1,
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "y": 2
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing batteries inverters electric_vehicles",
+   "args": {
+    "settings": {
+     "devices": {
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x batteries inverters electric_vehicles y",
+   "args": {
+    "settings": {
+     "devices": {
+      "x": 1,
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "y": 2
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing electric_vehicles batteries inverters",
+   "args": {
+    "settings": {
+     "devices": {
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x electric_vehicles batteries inverters y",
+   "args": {
+    "settings": {
+     "devices": {
+      "x": 1,
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "y": 2
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing electric_vehicles inverters batteries",
+   "args": {
+    "settings": {
+     "devices": {
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x electric_vehicles inverters batteries y",
+   "args": {
+    "settings": {
+     "devices": {
+      "x": 1,
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "y": 2
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing inverters batteries electric_vehicles",
+   "args": {
+    "settings": {
+     "devices": {
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x inverters batteries electric_vehicles y",
+   "args": {
+    "settings": {
+     "devices": {
+      "x": 1,
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "y": 2
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing inverters electric_vehicles batteries",
+   "args": {
+    "settings": {
+     "devices": {
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
+  },
+  {
+   "label": "failing x inverters electric_vehicles batteries y",
+   "args": {
+    "settings": {
+     "devices": {
+      "x": 1,
+      "inverters": {
+       "i": {
+        "ac_to_dc_efficiency": null
+       }
+      },
+      "electric_vehicles": {
+       "ev": {
+        "charging_efficiency": null
+       }
+      },
+      "batteries": {
+       "b": {
+        "capacity_wh": null
+       }
+      },
+      "y": 2
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'capacity_wh' must not be empty."
+   }
   }
  ]
 }

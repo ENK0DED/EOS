@@ -16,6 +16,7 @@ seed; the cases raise an error in one collection at most, so the outcome does no
 it.
 """
 
+import itertools
 import types
 from typing import Any, Optional
 
@@ -705,7 +706,33 @@ def _convert_former_source_case() -> Case:
     ]
     for label, settings in inputs:
         case.call(label, settings)
+    for label, devices in _failing_group_inputs():
+        case.call(label, {"devices": devices})
     return case
+
+
+# One failing device per collection: the first error tells which collection Python
+# converts first, the order of ``FORMER_FIELDS.keys() & devices.keys()``.
+FAILING_GROUPS: dict[str, Any] = {
+    "batteries": {"b": {"capacity_wh": None}},
+    "electric_vehicles": {"ev": {"charging_efficiency": None}},
+    "inverters": {"i": {"ac_to_dc_efficiency": None}},
+}
+
+
+def _failing_group_inputs() -> list[tuple[str, dict[str, Any]]]:
+    """Return devices with two or three failing collections in every order.
+
+    Each also beside other keys: more than three keys swap the operands of ``&``.
+    """
+    inputs: list[tuple[str, dict[str, Any]]] = []
+    for count in (2, 3):
+        for groups in itertools.permutations(FAILING_GROUPS, count):
+            devices = {group: FAILING_GROUPS[group] for group in groups}
+            inputs.append((f"failing {' '.join(groups)}", devices))
+            wide = {"x": 1, **devices, "y": 2}
+            inputs.append((f"failing x {' '.join(groups)} y", wide))
+    return inputs
 
 
 def _convert_former_source_curve_depth_case() -> Case:
@@ -1077,6 +1104,8 @@ def _convert_client_devices_case() -> Case:
     ]
     for label, devices, current, replace, former_version, direct_marketing in inputs:
         case.call(label, devices, CURRENTS[current], replace, former_version, direct_marketing)
+    for label, devices in _failing_group_inputs():
+        case.call(label, devices, CURRENTS["main"], True, False, False)
     return case
 
 
