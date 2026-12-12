@@ -1080,10 +1080,41 @@ def _group_d() -> list[Scenario]:
         "pvforecast_ac_power": [float(10 * hour) for hour in range(48)],
         "pvforecast_dc_power": [float(11 * hour) for hour in range(48)],
     }
+    start, end = f"2026-09-16T00:00:00{q}00:00", f"2026-09-16T08:00:00{q}00:00"
+    m_series = "/v1/measurement/series?key=load0_emr"
+    reads_settings = {
+        "measurement": MEASUREMENT_SETTINGS,
+        "devices": {"batteries": {"bat1": BATTERY}},
+        "pvforecast": {
+            "planes": [
+                {
+                    "peakpower": 5.0,
+                    "surface_azimuth": 180.0,
+                    "surface_tilt": 30.0,
+                    "measurement_key": "pv1_power_w",
+                    "curtailment_key": "pv1_curtailed",
+                }
+            ]
+        },
+    }
+    status_a = {
+        "type": "PowerMeasurement",
+        "measurement_timestamp": "2026-09-16T10:00:00+02:00",
+        "values": [{"commodity_quantity": "ELECTRIC.POWER.L1", "value": 1200.0}],
+    }
+    status_b = {
+        **status_a,
+        "values": [{"commodity_quantity": "ELECTRIC.POWER.L1", "value": -300.0}],
+    }
+    pv_samples = [
+        {"date_time": f"2026-09-1{day_}T{hour:02d}:00:00+00:00", "key": "pv1_power_w", "value": v}
+        for day_ in (4, 5)
+        for hour, v in ((6, 120.0), (9, 2400.0), (12, 3900.0), (15, 1800.0), (18, 60.0))
+    ]
     day = f"start_datetime=2026-09-16T11:00:00{q}02:00&end_datetime=2026-09-16T15:00:00{q}02:00"
-    series = "/v1/prediction/series?key=pvforecast_ac_power"
-    frame = "/v1/prediction/dataframe?keys=pvforecast_ac_power"
-    listed = "/v1/prediction/list?key=pvforecast_ac_power"
+    p_series = "/v1/prediction/series?key=pvforecast_ac_power"
+    p_frame = "/v1/prediction/dataframe?keys=pvforecast_ac_power"
+    p_listed = "/v1/prediction/list?key=pvforecast_ac_power"
     update_day = (
         f"start_datetime=2024-12-10T00:00:00{q}01:00&end_datetime=2024-12-11T00:00:00{q}01:00"
     )
@@ -1343,6 +1374,215 @@ def _group_d() -> list[Scenario]:
             ),
         ),
         Scenario(
+            "d/measurement_reads",
+            "Measurement branches after valid set-up: one timestamp overwritten as value, "
+            "series and data frame; a series without its key; a data frame with a failing "
+            "column and the read after it; nulls in a raw read; linear and time fill; a DST "
+            "fold with both offsets; deletes with one and an invalid bound; samples, energy "
+            "and household with the default interval and edge windows; a capacity estimate "
+            "with the bms reference; two actuators of one resource and a second status "
+            "type; the adaptive PV forecast with a string and valid samples.",
+            (
+                Step("configure", "PUT", "/v1/config", json=reads_settings),
+                Step(
+                    "value",
+                    "PUT",
+                    "/v1/measurement/value?datetime=2026-09-16T01:00:00Z&key=load0_emr&value=1000",
+                ),
+                Step(
+                    "series over the value",
+                    "PUT",
+                    "/v1/measurement/series?key=load0_emr",
+                    json={
+                        "data": {
+                            "2026-09-16T01:00:00+00:00": 1001.0,
+                            "2026-09-16T02:00:00+00:00": None,
+                            "2026-09-16T03:00:00+00:00": 1003.0,
+                        },
+                        "dtype": "float64",
+                        "tz": "UTC",
+                    },
+                ),
+                Step(
+                    "data frame over the series",
+                    "PUT",
+                    "/v1/measurement/dataframe",
+                    json={
+                        "data": {"2026-09-16T03:00:00+00:00": {"load0_emr": 1003.5}},
+                        "dtypes": {"load0_emr": "float64"},
+                        "tz": "UTC",
+                        "datetime_columns": [],
+                    },
+                ),
+                _get("raw with nulls", f"{m_series}&dropna=false"),
+                _get("raw", m_series),
+                Step(
+                    "series without its key",
+                    "PUT",
+                    "/v1/measurement/series",
+                    json={
+                        "data": {"2026-09-16T04:00:00+00:00": 1.0},
+                        "dtype": "float64",
+                        "tz": "UTC",
+                    },
+                ),
+                Step(
+                    "data frame with a failing column",
+                    "PUT",
+                    "/v1/measurement/dataframe",
+                    json={
+                        "data": {"2026-09-16T04:00:00+00:00": {"load0_emr": 1004.0, "nope": 1.0}},
+                        "dtypes": {"load0_emr": "float64", "nope": "float64"},
+                        "tz": "UTC",
+                        "datetime_columns": [],
+                    },
+                ),
+                _get("raw after the failing column", m_series),
+                _get(
+                    "linear fill",
+                    f"{m_series}&processing=resampled&interval=30%20minutes&fill_method=linear"
+                    "&start_datetime=2026-09-16T01:00:00Z&end_datetime=2026-09-16T04:00:00Z",
+                ),
+                _get(
+                    "time fill",
+                    f"{m_series}&processing=resampled&interval=20%20minutes&fill_method=time"
+                    "&start_datetime=2026-09-16T01:00:00Z&end_datetime=2026-09-16T04:00:00Z",
+                ),
+                Step(
+                    "a DST fold",
+                    "PUT",
+                    "/v1/measurement/series?key=grid_import_emr",
+                    json={
+                        "data": {
+                            "2026-10-25T02:30:00+02:00": 10.0,
+                            "2026-10-25T02:30:00+01:00": 11.0,
+                            "2026-10-25T03:30:00+01:00": 12.0,
+                        },
+                        "dtype": "float64",
+                        "tz": "Europe/Berlin",
+                    },
+                ),
+                _get("the fold", "/v1/measurement/series?key=grid_import_emr"),
+                Step(
+                    "delete from a start",
+                    "DELETE",
+                    "/v1/measurement/range?key=grid_import_emr&start_datetime=2026-10-25T01:00:00Z",
+                ),
+                Step(
+                    "delete to an end",
+                    "DELETE",
+                    "/v1/measurement/range?key=load0_emr&end_datetime=2026-09-16T02:00:00Z",
+                ),
+                Step(
+                    "delete with a bad end",
+                    "DELETE",
+                    "/v1/measurement/range?key=load0_emr&end_datetime=later",
+                ),
+                _get("raw after the deletes", m_series),
+                _get("fold after the delete", "/v1/measurement/series?key=grid_import_emr"),
+                Step("samples", "PUT", "/v1/measurement/samples", json=samples),
+                _get(
+                    "energy with the default interval",
+                    f"/v1/measurement/energy?key=grid_power_w&{window}",
+                ),
+                _get("household with the default interval", f"/v1/measurement/household?{window}"),
+                _get(
+                    "energy of a reversed window",
+                    f"/v1/measurement/energy?key=grid_power_w&start={end}&end={start}",
+                ),
+                _get(
+                    "energy without an end",
+                    f"/v1/measurement/energy?key=grid_power_w&start={start}",
+                ),
+                _get(
+                    "energy beyond the data",
+                    f"/v1/measurement/energy?key=grid_power_w&start=2026-09-16T06:00:00{q}00:00&end=2026-09-16T10:00:00{q}00:00&interval_seconds=3600",
+                ),
+                Step(
+                    "negative power",
+                    "PUT",
+                    "/v1/measurement/samples",
+                    json=[
+                        {
+                            "date_time": "2026-09-16T08:00:00+00:00",
+                            "key": "grid_power_w",
+                            "value": -400.0,
+                        }
+                    ],
+                ),
+                _get(
+                    "energy with negative power",
+                    f"/v1/measurement/energy?key=grid_power_w&start=2026-09-16T06:00:00{q}00:00&end=2026-09-16T10:00:00{q}00:00&interval_seconds=3600",
+                ),
+                Step(
+                    "capacity with the bms reference",
+                    "POST",
+                    "/v1/measurement/battery-capacity/bat1",
+                    json={**anchors, "end_soc_percentage": 80.0},
+                ),
+                Step(
+                    "status of actuator a",
+                    "PUT",
+                    "/v1/resource/status?resource_id=bat1&actuator_id=a",
+                    json=status_a,
+                ),
+                Step(
+                    "status of actuator b",
+                    "PUT",
+                    "/v1/resource/status?resource_id=bat1&actuator_id=b",
+                    json=status_b,
+                ),
+                Step(
+                    "older status of actuator a",
+                    "PUT",
+                    "/v1/resource/status?resource_id=bat1&actuator_id=a",
+                    json={**status_a, "measurement_timestamp": "2026-09-16T09:00:00+02:00"},
+                ),
+                _get("status of a", "/v1/resource/status?resource_id=bat1&actuator_id=a"),
+                _get("status of b", "/v1/resource/status?resource_id=bat1&actuator_id=b"),
+                _get("status without actuator", "/v1/resource/status?resource_id=bat1"),
+                Step(
+                    "energy status",
+                    "PUT",
+                    "/v1/resource/status?resource_id=bat1",
+                    json={**status_a, "type": "EnergyMeasurement"},
+                ),
+                _get("energy status back", "/v1/resource/status?resource_id=bat1"),
+                Step("pv samples", "PUT", "/v1/prediction/pv-adaptive/samples", json=pv_samples),
+                Step(
+                    "pv samples with negative power",
+                    "PUT",
+                    "/v1/prediction/pv-adaptive/samples",
+                    json=[{**pv_samples[0], "value": -1.0}],
+                ),
+                Step(
+                    "pv samples of a wrong key",
+                    "PUT",
+                    "/v1/prediction/pv-adaptive/samples",
+                    json=[{**pv_samples[0], "key": "nope"}],
+                ),
+                Step(
+                    "pv samples with a bad flag",
+                    "PUT",
+                    "/v1/prediction/pv-adaptive/samples",
+                    json=[{**pv_samples[0], "key": "pv1_curtailed", "value": 0.5}],
+                ),
+                _get("pv status", "/v1/prediction/pv-adaptive/status"),
+                _get(
+                    "pv comparisons",
+                    "/v1/prediction/pv-adaptive/comparisons?days=30&limit=20000&since_ms=1",
+                ),
+                _get(
+                    "pv comparisons with limit 0", "/v1/prediction/pv-adaptive/comparisons?limit=0"
+                ),
+                _get(
+                    "pv comparisons beyond the limit",
+                    "/v1/prediction/pv-adaptive/comparisons?limit=20001",
+                ),
+                _get("pv latest", "/v1/prediction/pv-adaptive/latest"),
+            ),
+        ),
+        Scenario(
             "d/update",
             "Prediction updates with two enabled providers answered by fixtures (Akkudoktor "
             "prices and PV forecast of tests/testdata, at the date of the prices): both update "
@@ -1448,38 +1688,38 @@ def _group_d() -> list[Scenario]:
                         "tz": "Europe/Berlin",
                     },
                 ),
-                _get("series with a bad start", f"{series}&start_datetime=soon"),
-                _get("series with a bad end", f"{series}&end_datetime=later"),
+                _get("series with a bad start", f"{p_series}&start_datetime=soon"),
+                _get("series with a bad end", f"{p_series}&end_datetime=later"),
                 _get(
                     "series with a bad interval",
-                    f"{series}&processing=resampled&interval=fortnight",
+                    f"{p_series}&processing=resampled&interval=fortnight",
                 ),
-                _get("dataframe with a bad start", f"{frame}&start_datetime=soon"),
-                _get("dataframe with a bad interval", f"{frame}&interval=fortnight"),
-                _get("list with a bad start", f"{listed}&start_datetime=soon"),
-                _get("list with a bad interval", f"{listed}&interval=fortnight"),
-                _get("dataframe with an unknown key", f"{frame}&keys=nope"),
+                _get("dataframe with a bad start", f"{p_frame}&start_datetime=soon"),
+                _get("dataframe with a bad interval", f"{p_frame}&interval=fortnight"),
+                _get("list with a bad start", f"{p_listed}&start_datetime=soon"),
+                _get("list with a bad interval", f"{p_listed}&interval=fortnight"),
+                _get("dataframe with an unknown key", f"{p_frame}&keys=nope"),
                 _get(
                     "list with reversed bounds",
                     "/v1/prediction/list?key=pvforecast_ac_power&start_datetime=2026-09-16T16:00:00%2B02:00&end_datetime=2026-09-16T12:00:00%2B02:00",
                 ),
-                _get("series raw with an interval", f"{series}&{day}&interval=2%20hours"),
+                _get("series raw with an interval", f"{p_series}&{day}&interval=2%20hours"),
                 _get(
                     "series resampled, every parameter",
-                    f"{series}&{day}&processing=resampled&interval=30%20minutes&fill_method=linear"
+                    f"{p_series}&{day}&processing=resampled&interval=30%20minutes&fill_method=linear"
                     "&resample_method=interval_mean&dropna=false&boundary=strict&align_to_interval=true",
                 ),
                 _get(
                     "series resampled with time fill",
-                    f"{series}&{day}&processing=resampled&interval=20%20minutes&fill_method=time",
+                    f"{p_series}&{day}&processing=resampled&interval=20%20minutes&fill_method=time",
                 ),
                 _get(
                     "dataframe from a start",
-                    f"{frame}&start_datetime=2026-09-16T20:00:00%2B02:00&interval=2%20hours",
+                    f"{p_frame}&start_datetime=2026-09-16T20:00:00%2B02:00&interval=2%20hours",
                 ),
                 _get(
                     "list with ffill and first",
-                    f"{listed}&{day}&interval=30%20minutes&fill_method=ffill&resample_method=first&dropna=false",
+                    f"{p_listed}&{day}&interval=30%20minutes&fill_method=ffill&resample_method=first&dropna=false",
                 ),
                 Step(
                     "delete from a start",
