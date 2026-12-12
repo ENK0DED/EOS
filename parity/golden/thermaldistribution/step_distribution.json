@@ -11062,6 +11062,270 @@
     },
     "dump_json": "{\"state_names\":[\"room_temperature_c\",\"mass_temperature_c\",\"water_temperature_c\",\"emitter_temperature_c\",\"buffer_temperature_c\"],\"temperatures_c\":[30.436738128170987,29.51174208390702,41.01493907194288,36.514095790670545,44.18606738933384],\"source_thermal_energy_j\":4500000.0,\"delivered_to_room_energy_j\":3277164.1896240544,\"outdoor_heat_loss_j\":1528966.6411426477,\"stored_energy_change_j\":2971033.3588572945,\"building_stored_energy_change_j\":1748197.5484814055,\"distribution_stored_energy_change_j\":1222835.8103758895,\"total_energy_balance_error_j\":-5.774199962615967e-8,\"building_energy_balance_error_j\":-1.1641532182693481e-9,\"buffer_to_water_energy_j\":5517415.763332652,\"modeled_return_temperature_c\":41.01493907194288,\"return_temperature_is_measured\":false,\"source_flow_conductance_w_per_k\":1255.8,\"endpoint_temperature_bound_violation_c\":0.0,\"quality_flags\":[\"distribution_circulation_operation_unknown\",\"linear_water_emitter_ua_not_full_hydraulics\",\"return_temperature_is_mixed_model_proxy\",\"slab_capacity_must_not_duplicate_building_mass\"]}"
    }
+  },
+  {
+   "label": "air bound overflow",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "air",
+     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+     "air_temperature_bounds": {
+      "min_temperature_c": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+      "max_temperature_c": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+     },
+     "fan_levels": [
+      {
+       "level_id": "low",
+       "conductance_w_per_k": {"$f64": "405e000000000000", "repr": "120.0"}
+      },
+      {
+       "level_id": "high",
+       "conductance_w_per_k": {"$f64": "4075480000000000", "repr": "340.5"},
+       "electric_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+       "electricity_included_in_cop": false
+      },
+      {
+       "level_id": "cop",
+       "conductance_w_per_k": {"$f64": "4069000000000000", "repr": "200.0"},
+       "electric_power_w": {"$f64": "4024000000000000", "repr": "10.0"},
+       "electricity_included_in_cop": true
+      }
+     ],
+     "default_fan_level_id": "low"
+    },
+    "temperatures_c": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "ffe1ccf385ebc8a0", "repr": "-1e+308"}
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+    "seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "1 validation error for DistributionStepResult\nendpoint_temperature_bound_violation_c\n  Input should be a finite number [type=finite_number, input_value=np.float64(inf), input_type=float64]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "underfloor buffer bound overflow",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "underfloor",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+      "max_temperature_c": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "413312d000000000", "repr": "1250000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "max_temperature_c": {"$f64": "4051800000000000", "repr": "70.0"}
+      },
+      "transfer_conductance_w_per_k": {"$f64": "4084500000000000", "repr": "650.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"}
+    },
+    "temperatures_c": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "ffe1ccf385ebc8a0", "repr": "-1e+308"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+    "seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "1 validation error for DistributionStepResult\nendpoint_temperature_bound_violation_c\n  Input should be a finite number [type=finite_number, input_value=np.float64(inf), input_type=float64]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "buffer 1e+306 overflow",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "underfloor",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "413312d000000000", "repr": "1250000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "max_temperature_c": {"$f64": "4051800000000000", "repr": "70.0"}
+      },
+      "transfer_conductance_w_per_k": {"$f64": "4084500000000000", "repr": "650.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"}
+    },
+    "temperatures_c": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "7f76c8e5ca239029", "repr": "1e+306"}
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+    "seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "4 validation errors for DistributionStepResult\nstored_energy_change_j\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\ndistribution_stored_energy_change_j\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\ntotal_energy_balance_error_j\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\nbuffer_to_water_energy_j\n  Input should be a finite number [type=finite_number, input_value=np.float64(inf), input_type=float64]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "buffer 1e+307 overflow",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "underfloor",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "413312d000000000", "repr": "1250000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "max_temperature_c": {"$f64": "4051800000000000", "repr": "70.0"}
+      },
+      "transfer_conductance_w_per_k": {"$f64": "4084500000000000", "repr": "650.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"}
+    },
+    "temperatures_c": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "7fac7b1f3cac7433", "repr": "1e+307"}
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+    "seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "4 validation errors for DistributionStepResult\nstored_energy_change_j\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\ndistribution_stored_energy_change_j\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\ntotal_energy_balance_error_j\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\nbuffer_to_water_energy_j\n  Input should be a finite number [type=finite_number, input_value=np.float64(inf), input_type=float64]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "buffer 1e+308 overflow",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "underfloor",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "413312d000000000", "repr": "1250000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "max_temperature_c": {"$f64": "4051800000000000", "repr": "70.0"}
+      },
+      "transfer_conductance_w_per_k": {"$f64": "4084500000000000", "repr": "650.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"}
+    },
+    "temperatures_c": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+    "seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "4 validation errors for DistributionStepResult\nstored_energy_change_j\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\ndistribution_stored_energy_change_j\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\ntotal_energy_balance_error_j\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\nbuffer_to_water_energy_j\n  Input should be a finite number [type=finite_number, input_value=np.float64(inf), input_type=float64]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
   }
  ]
 }

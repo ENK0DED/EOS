@@ -19,7 +19,7 @@ use eos_scipy::openblas::matrix_dot_vector;
 
 use crate::error::{Error, Result};
 use crate::fields::{
-    build, float_field, float_of, get, items_of, optional_bool_of, optional_float,
+    build_with_numpy, float_field, float_of, get, items_of, optional_bool_of, optional_float,
     optional_float_of, optional_str_of, str_of, str_tuple, strict_finite_float, thermal_config,
     unexpected,
 };
@@ -1111,16 +1111,30 @@ pub fn step_distribution(
     let delta: Vec<f64> = (0..n)
         .map(|k| capacities[k] * (final_[k] - initial[k]))
         .collect();
+    // `max(bound_error, below, above)` keeps the first largest value: the error stays the
+    // Python float 0.0 until a NumPy term exceeds it, and is a NumPy scalar from then on.
     let mut bound_error = 0.0;
+    let mut bound_error_is_numpy = false;
     for (k, (lower, upper)) in distribution_temperature_bounds(distribution)
         .into_iter()
         .enumerate()
     {
         let k = k + 2;
-        bound_error = py::max(
-            py::max(bound_error, lower - py::min(initial[k], final_[k])),
+        for term in [
+            lower - py::min(initial[k], final_[k]),
             py::max(initial[k], final_[k]) - upper,
-        );
+        ] {
+            if term > bound_error {
+                bound_error = term;
+                bound_error_is_numpy = true;
+            }
+        }
+    }
+    // `max(0.0, bound_error)` returns the Python 0.0 unless the error is larger.
+    let bound_error_is_numpy = bound_error_is_numpy && bound_error > 0.0;
+    let mut numpy = vec!["temperatures_c", "buffer_to_water_energy_j"];
+    if bound_error_is_numpy {
+        numpy.push("endpoint_temperature_bound_violation_c");
     }
     let total = njit::sum(&delta);
     let building_sum = njit::sum(&delta[..2]);
@@ -1174,5 +1188,5 @@ pub fn step_distribution(
             str_tuple(&distribution_quality_flags(distribution, flow_or_fan)?),
         ),
     ];
-    build(distribution_step_result(), fields)
+    build_with_numpy(distribution_step_result(), fields, &numpy)
 }

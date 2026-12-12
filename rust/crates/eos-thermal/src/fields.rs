@@ -1,12 +1,14 @@
 //! Reading the fields of validated model instances, in validator closures and in the
 //! conversions of instances to the structs of this crate.
 
+use std::any::Any;
 use std::sync::Arc;
 
+use eos_pydantic::errors::LocItem;
 use eos_pydantic::model::model_validate;
 use eos_pydantic::schema::{Config, Extra, Meta, ModelClass, Type};
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{Dict, Int, Value};
+use eos_pydantic::value::{Dict, ExtObject, ExtValue, Int, Value};
 use eos_pydantic_time::objects::as_datetime;
 use eos_time::datetime::DateTime;
 
@@ -166,6 +168,73 @@ pub(crate) fn str_dict(pairs: Vec<(&str, Value)>) -> Value {
 /// `Model(**fields)`: validation of keyword arguments, as the reference builds its results.
 pub(crate) fn build(class: &Arc<ModelClass>, fields: Vec<(&str, Value)>) -> Result<Value> {
     model_validate(class, &str_dict(fields), None).map_err(Error::from_model)
+}
+
+/// A NumPy `float64` scalar (`np.float64(x)`), as a validation error shows the input of a
+/// field that the reference computes with NumPy and passes to the model unconverted.
+/// Validation itself sees a `float`: `np.float64` subclasses it, and the model stores a
+/// plain `float`.
+#[derive(Debug)]
+struct NumpyFloat64(f64);
+
+impl ExtObject for NumpyFloat64 {
+    fn type_name(&self) -> &str {
+        "float64"
+    }
+
+    fn repr(&self) -> String {
+        format!("np.float64({})", Value::Float(self.0).repr())
+    }
+
+    fn str(&self) -> String {
+        Value::Float(self.0).repr()
+    }
+
+    fn equals(&self, other: &dyn ExtObject) -> bool {
+        other
+            .as_any()
+            .downcast_ref::<Self>()
+            .is_some_and(|other| other.0 == self.0)
+    }
+
+    fn is_instance_of(&self, class: &str) -> bool {
+        matches!(
+            class,
+            "float64" | "float" | "floating" | "number" | "generic"
+        )
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn class_repr(&self) -> String {
+        "<class 'numpy.float64'>".to_owned()
+    }
+}
+
+/// `Model(**fields)` where the floats of the named fields (and of their items) are NumPy
+/// scalars in the reference: a validation error shows such an input as `np.float64`.
+pub(crate) fn build_with_numpy(
+    class: &Arc<ModelClass>,
+    fields: Vec<(&str, Value)>,
+    numpy: &[&str],
+) -> Result<Value> {
+    match build(class, fields) {
+        Err(Error::Validation(mut error)) => {
+            for line in &mut error.errors {
+                let numpy_field = matches!(
+                    line.loc.first(),
+                    Some(LocItem::Str(name)) if numpy.contains(&name.as_str())
+                );
+                if let (true, Value::Float(float)) = (numpy_field, &line.input) {
+                    line.input = Value::Ext(ExtValue(Arc::new(NumpyFloat64(*float))));
+                }
+            }
+            Err(Error::Validation(error))
+        }
+        other => other,
+    }
 }
 
 /// An optional float as a value.

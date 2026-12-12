@@ -384,6 +384,17 @@ def _step_case() -> Case:
               60.0, {})  # fmt: skip
     case.call("light building", buildings["light building"], settings["underfloor buffer"],
               _states("underfloor buffer"), 2500.0, 3.0, 1800.0, {})  # fmt: skip
+    # Results that overflow after the finiteness check: the reference computes the bound
+    # violation and the buffer energy with NumPy scalars, which the error shows as
+    # np.float64, next to fields it converted to Python floats.
+    for label, bounds in (("air", "air_temperature_bounds"),
+                          ("underfloor buffer", "water_temperature_bounds")):  # fmt: skip
+        far = {**settings[label], bounds: {"min_temperature_c": 1e308, "max_temperature_c": 1e308}}
+        state = [0.0, 0.0, -1e308, 0.0, 0.0][: len(_states(label))]
+        case.call(f"{label} bound overflow", building, far, state, 0.0, 0.0, 0.0, {})
+    for buffer in (1e306, 1e307, 1e308):
+        case.call(f"buffer {buffer!r} overflow", building, settings["underfloor buffer"],
+                  [0.0, 0.0, 0.0, 0.0, buffer], 0.0, 0.0, 1.0, {})  # fmt: skip
     return case
 
 
