@@ -4062,8 +4062,9 @@ def _chain_cases() -> list[Case]:
             [TEST_PLANE, {**TEST_PLANE, setting: None}],
         )
     # Review 2, finding 9: settings left out take the defaults of PVForecastPlaneSetting
-    # (surface_tilt 30, surface_azimuth 180, one module per string, one string), unlike
-    # settings given as None.
+    # (surface_tilt 30, surface_azimuth 180, loss 14; modules_per_string and
+    # strings_per_inverter default to None, which the provider refuses), unlike settings
+    # given as None.
     for omitted in (
         ("surface_tilt",),
         ("surface_azimuth",),

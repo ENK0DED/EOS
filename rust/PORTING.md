@@ -817,15 +817,18 @@ cases named are in `parity/golden/pvlib/`.
   -1 is `1 / x`, 1 is `x` and 0 is 1 (`npmath::power_array`). Every other exponent
   (3, 4, -2, 1.5, ...) is `pow` of the C library, and so is an exponent array that is
   not one broadcast value. `x ** y` of a Python float or a numpy scalar is `pow` for
-  every exponent, 2, 0.5 and -1 included (`npmath::power_scalar`). The own loops and
-  `pow` differ in the last bit for about 1 value in 1200 (2) and 1 in 1000 (0.5, -1),
-  so a sweep of a few hundred values does not notice the wrong form. Look at each `**`
-  in the path the reference takes and decide from the type of the operand, not from
-  the function: with a scalar latitude or tilt, terms of an array function are scalars.
-  The ported formulas use the exponents 0.5 and -1 of arrays nowhere today. Proved by
-  `pvlib/npmath/power`, `power_scalars` and `power_floats` (calls with values where the
-  forms differ, the values of the review and edges) and by the large sweeps
-  `pvlib/sweep/*`.
+  every exponent, 2, 0.5 and -1 included (`npmath::power_scalar`); for a Python float
+  only where the result is a real number and Python raises nothing (`0.0 ** -1` raises
+  `ZeroDivisionError`, `1e300 ** 2` `OverflowError`, `(-1.0) ** 0.5` is complex, where
+  `power_scalar` gives infinity, infinity and NaN as a numpy scalar does). The own
+  loops and `pow` differ in the last bit for about 1 value in 1200 (2) and 1 in 1000
+  (0.5, -1), so a sweep of a few hundred values does not notice the wrong form. Look
+  at each `**` in the path the reference takes and decide from the type of the
+  operand, not from the function: with a scalar latitude or tilt, terms of an array
+  function are scalars. The ported formulas use the exponents 0.5 and -1 of arrays
+  nowhere today. Proved by `pvlib/npmath/power`, `power_scalars` and `power_floats`
+  (calls with values where the forms differ, the values of the review and edges) and
+  by the large sweeps `pvlib/sweep/*`.
 - **Large sweeps as digests.** Where an error shows for one input in a thousand, record
   a sweep of tens of thousands of rows as SHA-256 of the result arrays, with inputs both
   sides generate (`_stream` of `parity/targets/pvlibmodel.py`, `stream` of the tests of

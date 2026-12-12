@@ -61,7 +61,7 @@ pub fn calcparams_desoto(
     let temp_ref = 25.0;
 
     // Boltzmann constant in eV/K: pvlib's comment says 8.617332478e-05, its code takes
-    // scipy.constants, 8.617333262e-05 (CODATA 2018).
+    // scipy.constants, 8.617333262145179e-05 (CODATA 2018).
     let k = BOLTZMANN_EV_PER_K;
 
     // reference temperature

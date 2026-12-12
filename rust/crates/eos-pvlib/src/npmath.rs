@@ -73,6 +73,11 @@ pub fn power_array(x: f64, y: f64) -> f64 {
 
 /// Returns `x ** y` of a numpy float scalar or a Python float: `pow` of the C library
 /// for every exponent, 2, 0.5 and -1 included.
+///
+/// For a Python float this holds where Python gives a real number and raises nothing.
+/// Python raises `ZeroDivisionError` for `0.0 ** -1` and `OverflowError` for
+/// `1e300 ** 2`, and gives a complex number for `(-1.0) ** 0.5`; this function gives
+/// infinity, infinity and NaN there, as a numpy scalar does.
 #[must_use]
 pub fn power_scalar(x: f64, y: f64) -> f64 {
     py::pow(x, y)
