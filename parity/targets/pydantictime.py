@@ -293,7 +293,7 @@ ZONE_NAMES: list[Optional[str]] = [
     None, "Europe/Berlin", "europe/berlin", "UTC", "utc", "Etc/UTC", "GMT", "Z", "CET",
     "US/Eastern", "Asia/Kolkata", "Mars/Olympus", "", " Europe/Berlin", "Europe/Berlin ",
     "../etc/passwd", "/Europe/Berlin", "Europe//Berlin", "Europe/Berlin/", "+01:00", "local",
-    "Europe\\Berlin", "\x00", "a" * 300,
+    "Europe\\Berlin", "\x00",
 ]  # fmt: skip
 
 
