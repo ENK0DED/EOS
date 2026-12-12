@@ -323,7 +323,7 @@ pub fn get_config_file_path_os(
     user_config_dir: &str,
     cwd: &Path,
 ) -> Result<(PathBuf, bool), Error> {
-    let exists = |path: &Path| crate::fs::exists(&cwd.join(path), path.as_os_str());
+    let exists = |path: &Path| crate::fs::exists(&crate::fs::on_disk(cwd, path), path.as_os_str());
     if is_home_assistant_addon(environ) {
         let file = PathBuf::from(format!("/data/config/{CONFIG_FILE_NAME}"));
         let found = exists(&file)?;
