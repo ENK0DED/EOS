@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "linprog/solve_heatplan",
  "function": "parity.targets.linprog:solve",
  "description": "The programs plan_heat hands to linprog, captured from the reference: houses with only a heat pump (random weather, prices and comfort bands, seed 20261212; slots of 15, 30 and 60 minutes, two and three states, electric limit, weighted shortfall, blocked period, negative prices) planned from the idle plan, and programs of whole searches of plants with batteries and vehicles (tests/test_searchscenarios.py). The matrices are the entries of heatplan._Rows in coordinate form. Each result was compared with the one plan_heat got.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<i8", "shape": [267], "zlib": "eNp1xVc3EAAYAFA7W7I3qYzI3rMhpLKpUNl773/v2T3nuy83IeG5RE7iZE7hVE4LfsHpnMGZnBWczTmcy3n8MjifX3EBF3JRcDGXcCmXcXlwBVdyFVdzTXAt1/Frruc3wW/5HTdwIzcFN/N7buFW/hDcxu3cwZ3cFdzNPdzLfdwfPMCDPMTDPBI8ymM8zh/5U/Bn/sIT/JUng6d4mr/xDH8P/sE/eZbneD54gRd5iZd5JXiVf/Fv/sNrweu8wX/5H/8P3uQt3uYd3g3e430+4EM+Cj7mEz7lMz4PvuBLvuJrvgm+5Tu+5wd+5Cd0kD8m"}},
@@ -133,6 +145,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [194], "zlib": "eNqbYsRxIXjr5X0Mo2AUjIJRMApGNAAAg0wEOA=="}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -179,6 +210,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [219], "zlib": "eNpjYKAMeMyXuK8vuGUfA42A0sYK9xurjtPM/FEwCkbBKBgFwwsAAP3iCCo="}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -225,6 +275,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [194], "zlib": "eNpjYIAAJ7WdnpO3PtzHMApGwSgYBaNgRAIA/U8EUg=="}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -271,6 +340,25 @@
      "marginals": {"$shared": "s11"}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -317,6 +405,25 @@
      "marginals": {"$shared": "s11"}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -363,6 +470,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [98], "zlib": "eNpjYBgFo2AUwAAAAxAAAQ=="}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -409,6 +535,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [242], "zlib": "eNqb1LDrT3FM3X4GMsHx8tu3nmy6tg+XfFLu/E8/JS7sO3rXu+BR4PV9xJrbsny9yturx/YxjIJRMAqGLXjyLty/vVjiwGhIjIJRwMAAAGxSHqQ="}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -455,6 +600,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [194], "zlib": "eNoLUOeZ9dfbej8DkUDLkKvR72P7/tqPl9fNS+3ef/rBZr1fy/v3+/PsYeosmbS/dOX61z2bpu4/GM9w90fqhP057Ute7SuavJ+bQbI1VbN1/+fJKtsa9z/cx3Xxu99GrWf7YOaqn1/UYTbvyT6GUTAKRsEoGAUDAgBAFTTO"}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -501,6 +665,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [194], "zlib": "eNpjYKAMOHQneVcI7t/HMApGwSgYBaNgSAMARYsDfw=="}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -547,6 +730,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [130], "zlib": "eNrLlbmcdPjh8v2bPj/473Z+6f7LZsxPXqYs3m+4q/C/4KoF+9e9cJ8p8W7WfkPPEgOBwsn7J2ldPiYu3LqfAQdYZNP/85P8o30t7RPEC+Ze2wcT/zljxowtXBf2XTq+Qj/97819DKNgFIyCQQcAbOMzRQ=="}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -593,6 +795,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [130], "zlib": "eNpjYBgFo2AUjAIIAAAEEAAB"}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -639,6 +860,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [531], "zlib": "eNpjYCANTDBT+/VO48I+hgEGEUnJrvvkrw24O0bBKBgFo2AUjIJRMApGwSgYBaNgFIyCUUA+AAAkbwhe"}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -685,6 +925,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [386], "zlib": "eNpjYBgaQCN3iq/N9+37SNXHKfnyaNTdLfsYRsEoGAWjYBSMglEwCkbBKBgFGAAA7HgImA=="}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -731,6 +990,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -777,6 +1055,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [21], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -823,6 +1120,25 @@
      "marginals": {"$shared": "s40"}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -869,6 +1185,25 @@
      "marginals": {"$shared": "s40"}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -915,6 +1250,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [386], "zlib": "eNpjK5t0y0dt1T6GUTAKRsEoGAWjYBSMglEwCkbBiAMAU48Dww=="}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -961,6 +1315,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [435], "zlib": "eNq7Vxc4qfDoy30Mo2AUjIJRMApGwSgYBaNgFIyCUTAKBgQAAHMoBR0="}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1007,6 +1380,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [435], "zlib": "eNrtwUENACAMBLATgBgMgTv+OJgyEnQsaZv0dt/a48wKAABAUx/KwgQJ"}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1053,6 +1445,25 @@
      "marginals": {"$nd": {"dtype": "<f8", "shape": [435], "zlib": "eNrtwTEBAAAAwqD1T20MH6AAAAB4Gg2YAAE="}}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1099,6 +1510,25 @@
      "marginals": {"$shared": "s56"}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1145,6 +1575,25 @@
      "marginals": {"$shared": "s56"}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1191,6 +1640,25 @@
      "marginals": {"$shared": "s56"}
     },
     "warnings": []
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "slack"],
+       ["result", "ineqlin", "residual"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "con"],
+       ["result", "eqlin", "residual"]
+      ]
+     }
+    ]
    }
   }
  ]

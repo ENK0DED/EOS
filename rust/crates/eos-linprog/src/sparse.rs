@@ -11,6 +11,8 @@
 
 use std::fmt;
 
+use eos_numeric::PyException;
+
 /// One entry of a matrix in coordinate form.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Entry {
@@ -84,6 +86,17 @@ impl fmt::Display for SparseError {
 }
 
 impl std::error::Error for SparseError {}
+
+impl PyException for SparseError {
+    /// `ValueError` for the errors of scipy; `RuntimeError` for the two that are not
+    /// scipy's, as [`crate::LinprogError::TooLarge`].
+    fn class_name(&self) -> &'static str {
+        match self {
+            Self::IndexExceedsDimension { .. } | Self::NegativeIndex { .. } => "ValueError",
+            Self::UnsupportedDuplicates { .. } | Self::TooLarge => "RuntimeError",
+        }
+    }
+}
 
 /// Rows above this length are sorted by `std::sort` with a quicksort, shorter ones with an
 /// insertion sort that keeps equal columns in their order (libstdc++ `_S_threshold`).

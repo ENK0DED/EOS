@@ -33,6 +33,7 @@ todo = "deny"
 unimplemented = "deny"
 
 [dependencies]
+eos-numeric.workspace = true
 
 [build-dependencies]
 cc = { workspace = true, features = ["parallel"] }

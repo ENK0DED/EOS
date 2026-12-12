@@ -45,6 +45,7 @@ name = "eos-linprog"
 version = "0.0.0"
 dependencies = [
  "cc",
+ "eos-numeric",
  "eos-parity",
 ]
 

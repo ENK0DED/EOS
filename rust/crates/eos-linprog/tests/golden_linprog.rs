@@ -5,7 +5,7 @@ use eos_linprog::{
     CsrMatrix, Entry, LinprogError, OptimizeResult, Options, Problem, Sensitivity, SparseError,
     check_result, effective_options, highs_input, highs_version, linprog, status_message,
 };
-use eos_parity::{Call, Case, Error, Report, Value};
+use eos_parity::{Alias, Call, Case, Error, Report, Value};
 
 /// A program as the wrappers of the target take it: both matrices in coordinate form.
 #[derive(Debug, Clone)]
@@ -144,26 +144,52 @@ fn result_value(result: &OptimizeResult) -> Value {
     ])
 }
 
-/// Compares an outcome with the recorded one: the result bit for bit, or the class and
-/// the message of the exception.
-fn compare<E: std::fmt::Display>(
-    report: &mut Report,
-    call: &Call,
-    outcome: Result<Value, (&'static str, E)>,
-) {
-    match outcome {
-        Ok(value) => report.add(call.compare_result(value)),
-        Err((kind, error)) => {
-            report.add(call.compare_raised(kind));
-            if let Some(raised) = call.raised() {
-                assert_eq!(raised.message, error.to_string(), "{}", call.place());
+/// Checks the alias groups of a recorded result of `solve`. scipy's `OptimizeResult` holds
+/// `slack` as `ineqlin.residual` and `con` as `eqlin.residual`, one array each
+/// (`_linprog_highs`); the port returns two equal vectors for each pair, which no caller
+/// tells apart: `plan_heat` reads `status`, `message` and `x` only, and writes nothing.
+fn check_aliases_of_solve(call: &Call, outcome: &Result<OptimizeResult, LinprogError>) {
+    let aliases = call.aliases();
+    assert!(
+        aliases.before.is_empty(),
+        "{}: arguments are copies",
+        call.place()
+    );
+    let recorded: Vec<Vec<String>> = aliases
+        .after
+        .iter()
+        .map(|alias| match alias {
+            Alias::Same { paths } => paths.iter().map(ToString::to_string).collect(),
+            Alias::Overlap { .. } => panic!("{}: a result shares no memory", call.place()),
+        })
+        .collect();
+    let mut expected = Vec::new();
+    if let Ok(result) = outcome {
+        for (name, values, residual) in [
+            ("slack", &result.slack, &result.ineqlin.residual),
+            ("con", &result.con, &result.eqlin.residual),
+        ] {
+            let bits = |values: &Option<Vec<f64>>| {
+                values.as_ref().map(|values| {
+                    values
+                        .iter()
+                        .map(|value| value.to_bits())
+                        .collect::<Vec<_>>()
+                })
+            };
+            assert_eq!(bits(values), bits(residual), "{}: {name}", call.place());
+            if values.is_some() {
+                expected.push(vec![
+                    format!("result.{name}"),
+                    format!(
+                        "result.{}lin.residual",
+                        if name == "slack" { "ineq" } else { "eq" }
+                    ),
+                ]);
             }
         }
     }
-}
-
-fn typed(error: LinprogError) -> (&'static str, LinprogError) {
-    (error.python_type(), error)
+    assert_eq!(recorded, expected, "{}", call.place());
 }
 
 fn replay_solve(case: &str) -> Result<(), Error> {
@@ -174,11 +200,8 @@ fn replay_solve(case: &str) -> Result<(), Error> {
             time_limit: call.arg("time_limit")?.as_optional_f64()?,
         };
         let outcome = program.with_problem(|problem| linprog(problem, &options));
-        compare(
-            &mut report,
-            call,
-            outcome.map(|result| result_value(&result)).map_err(typed),
-        );
+        check_aliases_of_solve(call, &outcome);
+        report.add(call.compare_outcome(outcome.map(|result| result_value(&result))));
     }
     assert!(report.compared() > 0);
     report.finish();
@@ -208,35 +231,29 @@ fn highs_input_of_scipy() -> Result<(), Error> {
                     .collect::<Vec<i64>>(),
             )
         };
-        compare(
-            &mut report,
-            call,
-            outcome
-                .map(|input| {
-                    Value::map([
-                        ("c", Value::from(input.c)),
-                        ("indptr", wide(&input.indptr)),
-                        ("indices", wide(&input.indices)),
-                        ("index_type", Value::from("int32")),
-                        ("data", Value::from(input.data)),
-                        ("lhs", Value::from(input.lhs)),
-                        ("rhs", Value::from(input.rhs)),
-                        ("lb", Value::from(input.lb)),
-                        ("ub", Value::from(input.ub)),
-                        ("integrality", Value::from(0_i64)),
-                    ])
-                })
-                .map_err(typed),
-        );
+        report.add(call.compare_outcome(outcome.map(|input| {
+            Value::map([
+                ("c", Value::from(input.c)),
+                ("indptr", wide(&input.indptr)),
+                ("indices", wide(&input.indices)),
+                ("index_type", Value::from("int32")),
+                ("data", Value::from(input.data)),
+                ("lhs", Value::from(input.lhs)),
+                ("rhs", Value::from(input.rhs)),
+                ("lb", Value::from(input.lb)),
+                ("ub", Value::from(input.ub)),
+                ("integrality", Value::from(0_i64)),
+            ])
+        })));
     }
     report.finish();
     Ok(())
 }
 
 #[test]
-fn csr_matrix() -> Result<(), Error> {
+fn csr_from_entries() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("linprog/csr_matrix")?.calls {
+    for call in &Case::load("linprog/csr_from_entries")?.calls {
         let built = matrix(
             &call.arg("value")?.to_f64s()?,
             &call.arg("row")?.to_i64s()?,
@@ -246,19 +263,13 @@ fn csr_matrix() -> Result<(), Error> {
                 call.arg("columns")?.as_usize()?,
             ],
         );
-        compare(
-            &mut report,
-            call,
-            built
-                .map(|matrix| {
-                    Value::map([
-                        ("indptr", integers(matrix.indptr().iter().copied())),
-                        ("indices", integers(matrix.indices().iter().copied())),
-                        ("data", Value::from(matrix.data())),
-                    ])
-                })
-                .map_err(|error| ("ValueError", error)),
-        );
+        report.add(call.compare_outcome(built.map(|matrix| {
+            Value::map([
+                ("indptr", integers(matrix.indptr().iter().copied())),
+                ("indices", integers(matrix.indices().iter().copied())),
+                ("data", Value::from(matrix.data())),
+            ])
+        })));
     }
     report.finish();
     Ok(())
@@ -332,15 +343,11 @@ fn check_results() -> Result<(), Error> {
             &bounds,
             call.arg("message")?.as_str()?,
         );
-        compare(
-            &mut report,
-            call,
-            checked
-                .map(|(status, text)| {
-                    Value::list([Value::from(status), Value::from(text.as_str())])
-                })
-                .map_err(|error| (error.python_type(), error)),
-        );
+        report.add(call.compare_outcome(
+            checked.map(|(status, text)| {
+                Value::list([Value::from(status), Value::from(text.as_str())])
+            }),
+        ));
     }
     report.finish();
     Ok(())
@@ -432,9 +439,9 @@ fn variant(program: &Program, seed: u64, amplitude: f64, parts: i64, levels: i64
 }
 
 #[test]
-fn sweep_heatplan() -> Result<(), Error> {
+fn solve_variants() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("linprog/sweep_heatplan")?.calls {
+    for call in &Case::load("linprog/solve_variants")?.calls {
         let program = Program::of(call)?;
         let seed = u64::try_from(call.arg("seed")?.as_i64()?).expect("a positive seed");
         let amplitude = call.arg("amplitude")?.as_f64()?;

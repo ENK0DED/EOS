@@ -4,14 +4,14 @@
 ``scipy.sparse`` and solves it with ``scipy.optimize.linprog(method="highs")``. The Rust crate
 ``eos-linprog`` is that call and everything below it. The cases record
 
-- ``csr_matrix``: ``scipy.sparse.csr_matrix((value, (row, column)), shape=...)`` as
+- ``csr_from_entries``: ``scipy.sparse.csr_matrix((value, (row, column)), shape=...)`` as
   ``heatplan._Rows.matrix`` calls it,
 - ``highs_options``: the value of every HiGHS option after scipy passed its options,
 - ``highs_input``: the arrays scipy hands to HiGHS for a program,
-- ``solve_*``: the result of ``linprog`` for the programs of the reference (captured from
-  ``plan_heat`` while the search runs), for hand-made programs (infeasible, unbounded,
-  degenerate, invalid arguments) and for random programs,
-- ``sweep_*``: digests of the results of many variants of the captured programs.
+- ``solve_heatplan``, ``solve_other``: the result of ``linprog`` for the programs of the
+  reference (captured from ``plan_heat`` while the search runs), for hand-made programs
+  (infeasible, unbounded, degenerate, invalid arguments) and for random programs,
+- ``solve_variants``: digests of the results of many variants of the captured programs.
 
 The wrappers of this module take a program as arrays: the entries of both matrices in
 coordinate form, as ``_Rows`` holds them. They build the matrices and call ``linprog`` with the
@@ -1095,7 +1095,7 @@ def hand_made() -> list[tuple[str, Program, Optional[float]]]:
 
 def _csr_case() -> Case:
     case = Case(
-        "linprog/csr_matrix",
+        "linprog/csr_from_entries",
         csr_from_entries,
         "csr_matrix((value, (row, column)), shape=(rows, columns)): entries in order, unsorted "
         "columns, the same entry up to 16 times in a row (added in the order of the input), "
@@ -1325,11 +1325,12 @@ def _version_case() -> Case:
 
 def record() -> list[Case]:
     """Record the cases of the solver layer."""
-    sys.path.insert(0, str(reference.ROOT / "tests"))
-    try:
-        scenarios: Any = importlib.import_module("test_searchscenarios")
-    finally:
-        sys.path.pop(0)
+    # tests/ of the checkout the reference is imported from, as the module
+    # ``tests.test_searchscenarios``: ``reference.check_loaded`` then checks its origin.
+    root = str(reference.source_checkout())
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    scenarios: Any = importlib.import_module("tests.test_searchscenarios")
 
     real = [*houses(scenarios), *searches(scenarios)]
     made = hand_made()
@@ -1381,7 +1382,7 @@ def record() -> list[Case]:
             input_case.call(label, *program.arguments())
 
     sweep_case = Case(
-        "linprog/sweep_heatplan",
+        "linprog/solve_variants",
         solve_variants,
         "Digests of the results of variants of captured programs: every value of the chosen "
         "parts (1 cost, 2 matrices, 4 right hand sides, 8 bounds) times a random factor from "

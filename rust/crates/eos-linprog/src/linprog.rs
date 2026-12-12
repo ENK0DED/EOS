@@ -14,6 +14,8 @@
 
 use std::fmt;
 
+use eos_numeric::PyException;
+
 use crate::highs::{
     self, ExceptionKind, FloatEnvironment, MODEL_STATUS_OPTIMAL, Model, SolveError, WrapperResult,
 };
@@ -232,6 +234,12 @@ impl fmt::Display for LinprogError {
 
 impl std::error::Error for LinprogError {}
 
+impl PyException for LinprogError {
+    fn class_name(&self) -> &'static str {
+        self.python_type()
+    }
+}
+
 impl From<SolveError> for LinprogError {
     fn from(error: SolveError) -> Self {
         match error {
@@ -398,6 +406,12 @@ impl fmt::Display for BroadcastError {
 }
 
 impl std::error::Error for BroadcastError {}
+
+impl PyException for BroadcastError {
+    fn class_name(&self) -> &'static str {
+        self.python_type()
+    }
+}
 
 /// Whether every value of `x` lies within its bounds, widened by `tol`:
 /// `np.all((x >= bounds[:, 0] - tol) & (x <= bounds[:, 1] + tol))`, with the broadcasting
