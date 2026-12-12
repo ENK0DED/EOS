@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "pandas/series/series_sort_values",
  "function": "parity.targets.pandasseries:series_sort_values",
- "description": "Series.sort_values of distinct values, NaN last.",
+ "description": "Series.sort_values: nargsort of the values, NaN last; the Series as it is for an order of every position, else the values and `index[indexer]` (no freq).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -55,7 +55,11 @@
   "s12": {"$nd": {"dtype": "|b1", "shape": [300], "zlib": "eNpVjwsWACEIApn7X3pL0diefSRARSB0F+elCQrrTJ1dYu1Ni1c32KPDECbVRzizHq6TbvzgUcsi98XKeWw8ynYXHPSqjioEBKqcS3tKH1M+AI4="}},
   "s13": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNpjYBgFo4B8wDhKj9IDSDON0qM0CTTzKD1K05EGAPJEAcc="}},
   "s14": {"$nd": {"dtype": "|b1", "shape": [300], "zlib": "eNpjYBhQwDiUAAA79wCu"}},
-  "s15": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAFEA="}}
+  "s15": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAAA=="}},
+  "s18": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AIBJgCdMBgAAJN1WKEwGAA=="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAFEA="}}
  },
  "calls": [
   {
@@ -870,6 +874,198 @@
    }
   },
   {
+   "label": "ties in order on RangeIndex(1, 6, 3)",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 1,
+      "stop": 6,
+      "step": 3
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s15"}
+    },
+    "ascending": true
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 1,
+     "stop": 6,
+     "step": 3
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "in order on RangeIndex(1, 6, 3)",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 1,
+      "stop": 6,
+      "step": 3
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s16"}
+    },
+    "ascending": true
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 1,
+     "stop": 6,
+     "step": 3
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "reversed on RangeIndex(1, 6, 3)",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 1,
+      "stop": 6,
+      "step": 3
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "ascending": true
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 4,
+     "stop": -2,
+     "step": -3
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "reversed on an hourly DatetimeIndex",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s18"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s17"}
+    },
+    "ascending": true
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ACTdVihMBgAAgEmAJ0wGAA=="}}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "in order on an hourly DatetimeIndex",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s18"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s16"}
+    },
+    "ascending": true
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "h",
+     "dtype": "datetime64[us]",
+     "values": {"$shared": "s18"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "descending on an hourly DatetimeIndex",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIBJgCdMBgAAJN1WKEwGAADIcC0pTAYA"}}
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABA"}}
+    },
+    "ascending": false
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AMhwLSlMBgAAJN1WKEwGAACASYAnTAYA"}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAEAAAAAAAADwPwAAAAAAAAAA"}}
+   }
+  },
+  {
    "label": "a view of step 2, sorted values",
    "args": {
     "series": {
@@ -883,7 +1079,7 @@
       "step": 1
      },
      "dtype": "float64",
-     "values": {"$shared": "s15"},
+     "values": {"$shared": "s19"},
      "stride": 2
     },
     "ascending": true
@@ -899,7 +1095,7 @@
      "step": 1
     },
     "dtype": "float64",
-    "values": {"$shared": "s15"},
+    "values": {"$shared": "s19"},
     "stride": 2
    }
   },

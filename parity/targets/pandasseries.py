@@ -1472,7 +1472,8 @@ def _record_order() -> list[Case]:
     case = Case(
         "pandas/series/series_sort_values",
         series_sort_values,
-        "Series.sort_values of distinct values, NaN last.",
+        "Series.sort_values: nargsort of the values, NaN last; the Series as it is for an "
+        "order of every position, else the values and `index[indexer]` (no freq).",
     )
     case.call("with NaN", unique)
     case.call("descending", unique, False)
@@ -1496,6 +1497,18 @@ def _record_order() -> list[Case]:
                     series(data, index=index),
                     ascending,
                 )
+    # An order of every position returns the Series as it is (the same index, its stop
+    # kept); another order takes `index[indexer]`, which clears the freq of a
+    # DatetimeIndex where `take` would keep or infer one.
+    stepped = pd.RangeIndex(1, 6, 3)
+    case.call("ties in order on RangeIndex(1, 6, 3)", series([0.0, 0.0], index=stepped))
+    case.call("in order on RangeIndex(1, 6, 3)", series([0.0, 1.0], index=stepped))
+    case.call("reversed on RangeIndex(1, 6, 3)", series([1.0, 0.0], index=stepped))
+    hourly = pd.date_range("2026-03-04", periods=2, freq="h")
+    case.call("reversed on an hourly DatetimeIndex", series([1.0, 0.0], index=hourly))
+    case.call("in order on an hourly DatetimeIndex", series([0.0, 1.0], index=hourly))
+    three = pd.date_range("2026-03-04", periods=3, freq="h")
+    case.call("descending on an hourly DatetimeIndex", series([0.0, 1.0, 2.0], index=three), False)
     cases.append(case)
 
     for function in (series_duplicated, series_drop_duplicates):

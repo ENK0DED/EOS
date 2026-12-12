@@ -2765,6 +2765,12 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   one block (`frame[[...]]`) gives a view with a step (`[-14, 1]` for two of seven
   columns reversed) or a copy; these come in through `from_blocks`. `isna`/`notna` keep
   the blocks, each a new array in the order of its memory.
+- **Series.sort_values**: an order of every position returns the Series as it is, the
+  same index object (`Index::is_`, which `concat` reads) and a `RangeIndex` with its
+  own stop; another order takes `index[indexer]`, a new index without `freq`
+  (`Series.take` and `Index.take` keep or infer it). `series_sort_values` ("ties in
+  order on RangeIndex(1, 6, 3)", "reversed on an hourly DatetimeIndex"), unit test
+  `sort_values_in_order_keeps_the_index_itself`.
 - **sort_values** by one label (`DataFrame::sort_values`, `pvakkuadaptquality.py:101`):
   `nargsort` of the column, or of the index if the label is its name and no column, as
   `Series.sort_values` sorts (numpy's quicksort leaves equal distances in its own

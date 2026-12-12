@@ -1059,15 +1059,24 @@ impl Series {
 
     /// Returns `Series.sort_values(ascending)`: [`nargsort`] of the values, without the
     /// shortcut of `sort_index` for values in order, so numpy's sort decides the order of
-    /// equal values even there. Missing values last; an order that keeps every position
-    /// returns the Series as it is.
+    /// equal values even there. Missing values last.
+    ///
+    /// An order that keeps every position returns the Series as it is, with the same
+    /// index ([`Index::is_`], a `RangeIndex` with its own stop); another order takes the
+    /// values and `index[indexer]`, which clears the `freq` of a `DatetimeIndex` (where
+    /// [`Series::take`] keeps or infers it).
     ///
     /// # Errors
     ///
     /// [`Error::NotPorted`] for values that do not compare.
     pub fn sort_values(&self, ascending: bool) -> Result<Self, Error> {
         let order = nargsort(&self.values, ascending)?;
-        Ok(self.take_in_range(&order))
+        if order.iter().enumerate().all(|(i, &p)| i == p) {
+            return Ok(self.clone());
+        }
+        let mut sorted = self.take_in_range(&order);
+        sorted.index.freq = None;
+        Ok(sorted)
     }
 
     /// Returns `Series.sum(skipna, min_count)`, see [`nanops::sum`].
@@ -2039,6 +2048,30 @@ fn float_operand(column: &Column) -> Option<Vec<f64>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `Series([0, 0], index=[1, 1]).sort_values()` keeps every position: pandas returns
+    /// a view with the same index (`s.index.is_(t.index)`), which `concat(axis=1,
+    /// join="inner")` then counts once; a changed order is a new index.
+    #[test]
+    fn sort_values_in_order_keeps_the_index_itself() {
+        let index = Index::new(Column::Int64(vec![1, 1]), Scalar::None);
+        let same = Series::new(Column::Int64(vec![0, 0]), Some(index.clone()), Scalar::None);
+        let turned = Series::new(Column::Int64(vec![1, 0]), Some(index), Scalar::None);
+        assert!(same.is_ok() && turned.is_ok());
+        let (Ok(same), Ok(turned)) = (same, turned) else {
+            return;
+        };
+        let sorted = same.sort_values(true);
+        assert!(
+            matches!(&sorted, Ok(t) if t.index.is_(&same.index)),
+            "{sorted:?}"
+        );
+        let sorted = turned.sort_values(true);
+        assert!(
+            matches!(&sorted, Ok(t) if !t.index.is_(&turned.index)),
+            "{sorted:?}"
+        );
+    }
 
     /// pandas gives uint64 for an int string past `2**63 - 1` without a negative or
     /// missing value (`['9223372036854775808']` alone, with `'1'`, up to
