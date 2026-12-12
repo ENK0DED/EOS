@@ -1,0 +1,689 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/validate_assignment",
+ "function": "parity.targets.pydanticfeatures:validate_assignment",
+ "description": "__pydantic_validator__.validate_assignment: also without validate_assignment in the config and on a frozen model; frozen fields and unknown attributes.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "IntField x='5'",
+   "args": {
+    "model": "IntField",
+    "data": {
+     "x": 1
+    },
+    "field": "x",
+    "value": "5"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "IntField(x=5)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "IntField",
+      {
+       "x": 5
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 5
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 5
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":5}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "IntField x='x'",
+   "args": {
+    "model": "IntField",
+    "data": {
+     "x": 1
+    },
+    "field": "x",
+    "value": "x"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for IntField\nx\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "IntField(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "IntField",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "IntField y=1",
+   "args": {
+    "model": "IntField",
+    "data": {
+     "x": 1
+    },
+    "field": "y",
+    "value": 1
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "no_such_attribute",
+       "loc": ["tuple", "y"],
+       "msg": "Object has no attribute 'y'",
+       "input": 1,
+       "ctx": {
+        "attribute": "y"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/no_such_attribute"
+      }
+     ],
+     "str": "1 validation error for IntField\ny\n  Object has no attribute 'y' [type=no_such_attribute, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/no_such_attribute",
+     "json": {
+      "ok": "[{\"type\":\"no_such_attribute\",\"loc\":[\"y\"],\"msg\":\"Object has no attribute 'y'\",\"input\":1,\"ctx\":{\"attribute\":\"y\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "IntField(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "IntField",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Frozen a='5'",
+   "args": {
+    "model": "Frozen",
+    "data": {},
+    "field": "a",
+    "value": "5"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "Frozen(a=5)"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "Frozen",
+      {
+       "a": 5
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 5
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 5
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":5}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Frozen a='x'",
+   "args": {
+    "model": "Frozen",
+    "data": {},
+    "field": "a",
+    "value": "x"
+   },
+   "result": {
+    "error": {
+     "title": "Frozen",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "a"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for Frozen\na\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "Frozen(a=0)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 0
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 0
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Frozen b=1",
+   "args": {
+    "model": "Frozen",
+    "data": {},
+    "field": "b",
+    "value": 1
+   },
+   "result": {
+    "error": {
+     "title": "Frozen",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "no_such_attribute",
+       "loc": ["tuple", "b"],
+       "msg": "Object has no attribute 'b'",
+       "input": 1,
+       "ctx": {
+        "attribute": "b"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/no_such_attribute"
+      }
+     ],
+     "str": "1 validation error for Frozen\nb\n  Object has no attribute 'b' [type=no_such_attribute, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/no_such_attribute",
+     "json": {
+      "ok": "[{\"type\":\"no_such_attribute\",\"loc\":[\"b\"],\"msg\":\"Object has no attribute 'b'\",\"input\":1,\"ctx\":{\"attribute\":\"b\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "Frozen(a=0)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 0
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 0
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Excluded fixed='g'",
+   "args": {
+    "model": "Excluded",
+    "data": {},
+    "field": "fixed",
+    "value": "g"
+   },
+   "result": {
+    "error": {
+     "title": "Excluded",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "frozen_field",
+       "loc": ["tuple", "fixed"],
+       "msg": "Field is frozen",
+       "input": "g",
+       "url": "https://errors.pydantic.dev/2.14/v/frozen_field"
+      }
+     ],
+     "str": "1 validation error for Excluded\nfixed\n  Field is frozen [type=frozen_field, input_value='g', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_field",
+     "json": {
+      "ok": "[{\"type\":\"frozen_field\",\"loc\":[\"fixed\"],\"msg\":\"Field is frozen\",\"input\":\"g\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_field\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "Excluded(shown=1, hidden=False, fixed='f')"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "Excluded",
+      {
+       "shown": 1,
+       "hidden": false,
+       "fixed": "f"
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "shown": 1,
+       "fixed": "f"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "shown": 1,
+       "fixed": "f"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"shown\":1,\"fixed\":\"f\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Excluded shown='2'",
+   "args": {
+    "model": "Excluded",
+    "data": {},
+    "field": "shown",
+    "value": "2"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "Excluded(shown=2, hidden=False, fixed='f')"
+     },
+     "fields_set": ["shown"],
+     "value": [
+      "model",
+      "Excluded",
+      {
+       "shown": 2,
+       "hidden": false,
+       "fixed": "f"
+      },
+      ["shown"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "shown": 2,
+       "fixed": "f"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "shown": 2,
+       "fixed": "f"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"shown\":2,\"fixed\":\"f\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow c=1",
+   "args": {
+    "model": "ExtraAllow",
+    "data": {},
+    "field": "c",
+    "value": 1
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "ExtraAllow(a=0, b='', c=1)"
+     },
+     "fields_set": ["c"],
+     "value": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 0,
+       "b": ""
+      },
+      ["c"],
+      {
+       "c": 1
+      }
+     ],
+     "dump": {
+      "ok": {
+       "a": 0,
+       "b": "",
+       "c": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 0,
+       "b": "",
+       "c": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":0,\"b\":\"\",\"c\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Assigned low=5",
+   "args": {
+    "model": "Assigned",
+    "data": {},
+    "field": "low",
+    "value": 5
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "Assigned(low=5, high=10)"
+     },
+     "fields_set": ["low"],
+     "value": [
+      "model",
+      "Assigned",
+      {
+       "low": 5,
+       "high": 10
+      },
+      ["low"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "low": 5,
+       "high": 10
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "low": 5,
+       "high": 10
+      }
+     },
+     "dump_json": {
+      "ok": "{\"low\":5,\"high\":10}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Assigned low=20",
+   "args": {
+    "model": "Assigned",
+    "data": {},
+    "field": "low",
+    "value": 20
+   },
+   "result": {
+    "error": {
+     "title": "Assigned",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, low 20 above high 10",
+       "input": [
+        "model",
+        "Assigned",
+        {
+         "low": 20,
+         "high": 10
+        },
+        ["low"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "low 20 above high 10"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Assigned\n  Value error, low 20 above high 10 [type=value_error, input_value=Assigned(low=20, high=10), input_type=Assigned]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, low 20 above high 10\",\"input\":{\"low\":20,\"high\":10},\"ctx\":{\"error\":\"low 20 above high 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "Assigned(low=20, high=10)"
+     },
+     "fields_set": ["low"],
+     "value": [
+      "model",
+      "Assigned",
+      {
+       "low": 20,
+       "high": 10
+      },
+      ["low"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "low": 20,
+       "high": 10
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "low": 20,
+       "high": 10
+      }
+     },
+     "dump_json": {
+      "ok": "{\"low\":20,\"high\":10}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Privates _cache=2",
+   "args": {
+    "model": "Privates",
+    "data": {},
+    "field": "_cache",
+    "value": 2
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "Privates(x=1, _cache=2)"
+     },
+     "fields_set": ["_cache"],
+     "value": [
+      "model",
+      "Privates",
+      {
+       "x": 1
+      },
+      ["_cache"],
+      {
+       "_cache": 2
+      }
+     ],
+     "dump": {
+      "ok": {
+       "x": 1,
+       "_cache": 2
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1,
+       "_cache": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1,\"_cache\":2}"
+     },
+     "private": {
+      "_cache": 0
+     }
+    }
+   }
+  }
+ ]
+}

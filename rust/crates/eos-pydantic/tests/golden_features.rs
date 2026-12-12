@@ -1365,6 +1365,15 @@ fn assignment() -> Result<(), Error> {
 }
 
 #[test]
+fn core_validate_assignment() -> Result<(), Error> {
+    common::replay_assign_with(
+        "pydantic/features/validate_assignment",
+        registry(),
+        model::validate_assignment,
+    )
+}
+
+#[test]
 fn dump_options() -> Result<(), Error> {
     common::replay_dump("pydantic/features/dump", registry())
 }

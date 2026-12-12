@@ -997,6 +997,20 @@ def assign(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
     return outcome
 
 
+def validate_assignment(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
+    """Validate ``data``, then ``__pydantic_validator__.validate_assignment`` of ``field``."""
+    instance = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
+    outcome: dict[str, Any] = {"ok": True}
+    try:
+        MODELS[model].__pydantic_validator__.validate_assignment(
+            instance, field, decode(value, ENUMS, MODELS)
+        )
+    except ValidationError as error:
+        outcome = {"error": error_outcome(error)}
+    outcome["state"] = instance_outcome(instance)
+    return outcome
+
+
 def dump(model: str, data: Any, options: dict[str, Any]) -> dict[str, Any]:
     """Validate ``data``, then return ``model_dump`` and ``model_dump_json`` with ``options``.
 
@@ -1788,6 +1802,23 @@ def record() -> list[Case]:
             f"{target} {attribute}={assigned!r}", target, start, attribute, encode(assigned)
         )
     cases.append(assignment)
+    core_assignment = Case(
+        "pydantic/features/validate_assignment",
+        validate_assignment,
+        "__pydantic_validator__.validate_assignment: also without validate_assignment in the "
+        "config and on a frozen model; frozen fields and unknown attributes.",
+    )
+    for target, attribute, assigned in (
+        ("IntField", "x", "5"), ("IntField", "x", "x"), ("IntField", "y", 1),
+        ("Frozen", "a", "5"), ("Frozen", "a", "x"), ("Frozen", "b", 1),
+        ("Excluded", "fixed", "g"), ("Excluded", "shown", "2"), ("ExtraAllow", "c", 1),
+        ("Assigned", "low", 5), ("Assigned", "low", 20), ("Privates", "_cache", 2),
+    ):  # fmt: skip
+        core_assignment.call(
+            f"{target} {attribute}={assigned!r}", target, {"x": 1} if target == "IntField" else {},
+            attribute, encode(assigned),
+        )  # fmt: skip
+    cases.append(core_assignment)
 
     dumps = Case(
         "pydantic/features/dump",

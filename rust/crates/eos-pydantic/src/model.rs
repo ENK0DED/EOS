@@ -531,6 +531,35 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
 // Assignment
 // --------------------------------------------------------------------------------------
 
+/// `type(instance).__pydantic_validator__.validate_assignment(instance, name, value)`: the
+/// validation of an assignment without `BaseModel.__setattr__`, so also on a class without
+/// `validate_assignment` and on a frozen class (a frozen field still fails; pydantic does not
+/// put the frozen config into the core schema).
+///
+/// # Errors
+///
+/// The `ValidationError` of an invalid value, a frozen field or an unknown attribute;
+/// `TypeError` for a value that is not a model.
+pub fn validate_assignment(instance: &mut Value, name: &str, value: Value) -> Result<(), Error> {
+    let Value::Model(model) = instance else {
+        return Err(Error::Raised(PyErrorValue {
+            class: "TypeError".into(),
+            message: "validate_assignment of a value that is not a model".into(),
+        }));
+    };
+    let class = Arc::clone(&model.class);
+    let mut state = State::default();
+    assign_outer(
+        &class,
+        &outer_validators(&class),
+        instance,
+        name,
+        &value,
+        &mut state,
+    )
+    .map_err(|e| into_error(e, &class.name, InputType::Python))
+}
+
 /// `setattr(instance, name, value)`: `BaseModel.__setattr__` of pydantic 2.14.4.
 ///
 /// # Errors

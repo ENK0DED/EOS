@@ -444,12 +444,26 @@ fn validated(class: &Arc<ModelClass>, data: &Golden, registry: &Registry) -> Val
 ///
 /// A case that does not load.
 pub fn replay_assign(name: &str, registry: &Registry) -> Result<(), Error> {
+    replay_assign_with(name, registry, model::setattr)
+}
+
+/// Replays a case of `assign(model, data, field, value)` with the assignment `entry`
+/// (`setattr` or `__pydantic_validator__.validate_assignment`).
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_assign_with(
+    name: &str,
+    registry: &Registry,
+    entry: fn(&mut Value, &str, Value) -> Result<(), ModelError>,
+) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
         let class = registry.model(str_arg(call, "model")?);
         let mut instance = validated(class, call.arg("data")?, registry);
         let value = decode(call.arg("value")?, registry);
-        let result = model::setattr(&mut instance, str_arg(call, "field")?, value);
+        let result = entry(&mut instance, str_arg(call, "field")?, value);
         let state = instance_outcome(&instance, registry);
         let outcome = match result {
             Ok(()) => Ok(Golden::map([("ok", Golden::Bool(true)), ("state", state)])),
