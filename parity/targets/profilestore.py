@@ -566,6 +566,17 @@ def _step(
     if name == "utime":
         os.utime(root / args[0], ns=(args[1], args[1]))
         return None
+    if name == "pathlib":
+        # A method of pathlib on a path as written: "$ROOT/..." in the directory of the
+        # scenario, any other text as it is (relative to the working directory).
+        method, written = args
+        path = Path(f"{root}{written[len('$ROOT') :]}" if written.startswith("$ROOT") else written)
+        if method == "mkdir":
+            path.mkdir(parents=True, exist_ok=True)
+            return None
+        if method == "read_text":
+            return path.read_text(encoding="utf-8")
+        return getattr(path, method)()
     if name == "symlink":
         (root / args[0]).symlink_to(root / args[1])
         return None
@@ -752,6 +763,32 @@ def _cache_scenarios() -> list[tuple[str, str, list[list[Any]]]]:
                 ["get", "battery", "a", {}],
                 ["save", "battery", "a", OTHER_JSON],
                 ["read", f"{USER}/a.json"],
+            ],
+        ),
+    ]
+
+
+def _path_scenarios() -> list[tuple[str, str, list[list[Any]]]]:
+    """The scenarios of paths as pathlib takes them."""
+    return [
+        (
+            "paths as pathlib takes them",
+            "temporary",
+            [
+                ["write", "a.json", b"{}"],
+                *[
+                    ["pathlib", method, written]
+                    for written in ("$ROOT/a.json/", "$ROOT/a.json/.", "$ROOT//a.json")
+                    for method in ("exists", "is_file", "is_dir", "read_text")
+                ],
+                # The empty path is the working directory.
+                *[["pathlib", method, ""] for method in ("exists", "is_file", "is_dir")],
+                ["pathlib", "read_text", ""],
+                ["pathlib", "mkdir", ""],
+                ["pathlib", "mkdir", "$ROOT/x/y/"],
+                ["pathlib", "is_dir", "$ROOT/x/y/."],
+                ["pathlib", "mkdir", "$ROOT/a.json/"],
+                ["pathlib", "mkdir", "$ROOT/a.json/b/"],
             ],
         ),
     ]
@@ -1363,7 +1400,7 @@ def record() -> list[Case]:
         "after a change that keeps size and time), the recent checks (their age, the "
         "eviction of the oldest) and the delegates of BatteryProfileSettings.",
     )
-    for label, layout, steps in [*_scenarios(), *_cache_scenarios()]:
+    for label, layout, steps in [*_scenarios(), *_cache_scenarios(), *_path_scenarios()]:
         scenarios.call(label, layout, steps)
     return [
         kinds,

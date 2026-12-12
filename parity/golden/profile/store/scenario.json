@@ -10439,6 +10439,117 @@
      }
     }
    ]
+  },
+  {
+   "label": "paths as pathlib takes them",
+   "args": {
+    "layout": "temporary",
+    "steps": [
+     [
+      "write",
+      "a.json",
+      {"$bytes": "e30="}
+     ],
+     ["pathlib", "exists", "$ROOT/a.json/"],
+     ["pathlib", "is_file", "$ROOT/a.json/"],
+     ["pathlib", "is_dir", "$ROOT/a.json/"],
+     ["pathlib", "read_text", "$ROOT/a.json/"],
+     ["pathlib", "exists", "$ROOT/a.json/."],
+     ["pathlib", "is_file", "$ROOT/a.json/."],
+     ["pathlib", "is_dir", "$ROOT/a.json/."],
+     ["pathlib", "read_text", "$ROOT/a.json/."],
+     ["pathlib", "exists", "$ROOT//a.json"],
+     ["pathlib", "is_file", "$ROOT//a.json"],
+     ["pathlib", "is_dir", "$ROOT//a.json"],
+     ["pathlib", "read_text", "$ROOT//a.json"],
+     ["pathlib", "exists", ""],
+     ["pathlib", "is_file", ""],
+     ["pathlib", "is_dir", ""],
+     ["pathlib", "read_text", ""],
+     ["pathlib", "mkdir", ""],
+     ["pathlib", "mkdir", "$ROOT/x/y/"],
+     ["pathlib", "is_dir", "$ROOT/x/y/."],
+     ["pathlib", "mkdir", "$ROOT/a.json/"],
+     ["pathlib", "mkdir", "$ROOT/a.json/b/"]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": "{}"
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": "{}"
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": "{}"
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": true
+    },
+    {
+     "raises": {
+      "type": "IsADirectoryError",
+      "message": "[Errno 21] Is a directory: '.'"
+     }
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": true
+    },
+    {
+     "raises": {
+      "type": "FileExistsError",
+      "message": "[Errno 17] File exists: '$ROOT/a.json'"
+     }
+    },
+    {
+     "raises": {
+      "type": "NotADirectoryError",
+      "message": "[Errno 20] Not a directory: '$ROOT/a.json/b'"
+     }
+    }
+   ]
   }
  ]
 }

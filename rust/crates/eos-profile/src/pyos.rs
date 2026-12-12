@@ -148,7 +148,12 @@ const IGNORED_ERRNOS: [i32; 4] = [
 /// `Path.stat()` as `Path.exists`, `is_file` and `is_dir` of Python 3.13 see it
 /// (`pathlib._abc.PathBase`): `None` for the errors pathlib ignores and for a path with a
 /// NUL byte (the `ValueError` of `os.stat`, which they catch), every other error raised.
+///
+/// The path is taken as `Path(path)` takes it ([`pure_path`]): `a.json/` and `a.json/.`
+/// are `a.json`, the empty path is `.`. So are the paths of the other functions of
+/// `pathlib` here: [`stat`], [`read_text`], [`mkdir_parents`] and [`unlink`].
 fn stat_or_none(path: &Path) -> Result<Option<fs::Metadata>, Error> {
+    let path = &pure_path(path);
     match fs::metadata(path) {
         Ok(meta) => Ok(Some(meta)),
         Err(error) => match error.raw_os_error() {
@@ -187,12 +192,13 @@ pub fn is_dir(path: &Path) -> Result<bool, Error> {
     Ok(stat_or_none(path)?.is_some_and(|meta| meta.is_dir()))
 }
 
-/// `os.stat(path)`: `(st_mtime_ns, st_size)`.
+/// `Path(path).stat()`: `(st_mtime_ns, st_size)`.
 ///
 /// # Errors
 ///
 /// The `ValueError` of a NUL byte, the `OSError` of `stat`.
 pub fn stat(path: &Path) -> Result<(i128, u64), Error> {
+    let path = &pure_path(path);
     refuse_nul(path, "stat", "path")?;
     let meta = fs::metadata(path).map_err(|error| os_error(&error, path, None))?;
     let mtime_ns = i128::from(meta.mtime()) * 1_000_000_000 + i128::from(meta.mtime_nsec());
@@ -288,6 +294,7 @@ fn decode_message(byte: u8, start: usize, span: usize, reason: &str) -> String {
 /// `ValueError` `embedded null byte` of a NUL byte, the `OSError` of opening or reading
 /// the file, `UnicodeDecodeError` of bytes that are no UTF-8.
 pub fn read_text(path: &Path) -> Result<String, Error> {
+    let path = &pure_path(path);
     if has_nul(path) {
         // `open()`, not a function of `os`.
         return Err(Error::value("embedded null byte"));
@@ -324,15 +331,15 @@ pub fn read_text(path: &Path) -> Result<String, Error> {
 /// The `ValueError` of a NUL byte; the `OSError` of `mkdir`, unless the path is a
 /// directory afterwards; the error of `is_dir` where that check fails.
 pub fn mkdir_parents(path: &Path) -> Result<(), Error> {
+    let path = &pure_path(path);
     // A ValueError is no OSError: no `except` clause takes it.
     refuse_nul(path, "mkdir", "path")?;
     match fs::create_dir(path) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            match path.parent() {
-                Some(parent) if parent != path && !parent.as_os_str().is_empty() => {
-                    mkdir_parents(parent)?;
-                }
+            // `self.parent`: `.` for a single relative part, itself for `.` and `/`.
+            match path.parent().map(pure_path) {
+                Some(parent) if parent != *path => mkdir_parents(&parent)?,
                 _ => return Err(os_error(&error, path, None)),
             }
             // `self.mkdir(parents=False, exist_ok=True)`: a FileNotFoundError is raised.
@@ -529,12 +536,13 @@ pub fn replace(source: &Path, target: &Path) -> Result<(), Error> {
     fs::rename(source, target).map_err(|error| os_error(&error, source, Some(target)))
 }
 
-/// `os.unlink(path)`.
+/// `Path(path).unlink()`.
 ///
 /// # Errors
 ///
 /// The `ValueError` of a NUL byte, the `OSError` of `unlink`.
 pub fn unlink(path: &Path) -> Result<(), Error> {
+    let path = &pure_path(path);
     refuse_nul(path, "unlink", "path")?;
     fs::remove_file(path).map_err(|error| os_error(&error, path, None))
 }

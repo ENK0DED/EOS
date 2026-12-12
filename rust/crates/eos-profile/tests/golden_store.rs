@@ -499,6 +499,21 @@ impl Scenario {
                 self.sync_errno.store(0, AtomicOrdering::SeqCst);
                 saved
             }
+            "pathlib" => {
+                let (method, written) = (text_arg(0)?, text_arg(1)?);
+                let path = match written.strip_prefix("$ROOT") {
+                    Some(rest) => PathBuf::from(format!("{}{rest}", self.root.display())),
+                    None => PathBuf::from(&written),
+                };
+                plain(match method.as_str() {
+                    "exists" => pyos::exists(&path).map(Golden::Bool),
+                    "is_file" => pyos::is_file(&path).map(Golden::Bool),
+                    "is_dir" => pyos::is_dir(&path).map(Golden::Bool),
+                    "read_text" => pyos::read_text(&path).map(Golden::Str),
+                    "mkdir" => pyos::mkdir_parents(&path).map(|()| Golden::Null),
+                    other => panic!("unknown method {other}"),
+                })
+            }
             "symlink" => {
                 let (link, target) = (self.root.join(text_arg(0)?), self.root.join(text_arg(1)?));
                 none(

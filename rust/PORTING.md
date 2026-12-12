@@ -5155,6 +5155,12 @@ registry functions and the scenarios of the store on disk). Targets:
   `embedded null byte` of `open`, `mkdir: embedded null character in path` (likewise
   `stat`, `unlink`, `open` of `mkstemp`, `replace: ... in src`/`dst`); `exists` and
   `is_file` are false for it ("a data folder with a NUL byte").
+- The functions of `pyos` that stand for methods of `Path` (`exists`, `is_file`,
+  `is_dir`, `stat`, `read_text`, `mkdir_parents`, `unlink`) take their path as `Path()`
+  does (`pure_path`): `a.json/` and `a.json/.` are the file `a.json`, the empty path is
+  `.`, and errors name the normalized path; `mkdir_parents` goes up through the parents
+  of the normalized path, `.` for a single relative part ("paths as pathlib takes them").
+  `mkstemp` and `replace` are functions of `os` and take theirs as written.
 - Profile names: `[A-Za-z0-9][A-Za-z0-9._-]{0,99}` with `fullmatch` (`a\n` is invalid,
   100 characters valid, 101 not), `schema` reserved, `Schema` valid ("names"). Kinds:
   `^[a-z][a-z0-9]*$` with `match`, whose `$` accepts one final `\n`, so `battery\n` is a
