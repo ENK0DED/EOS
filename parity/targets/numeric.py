@@ -1645,6 +1645,9 @@ def _reduce_axis_cases(rng: np.random.Generator) -> list[Case]:
         "8 x 3": lambda a: a[:8, :3],
         "8 x 3, transposed": lambda a: a[:8, :3].T,
         "6 x 2 of Fortran order": lambda a: np.asfortranarray(a[:6, :2]),
+        # Zero strides decide nothing in numpy's order of the axes: axis 1 stays inner.
+        "the first row broadcast": lambda a: np.broadcast_to(a[:1], a.shape),
+        "the first column broadcast": lambda a: np.broadcast_to(a[:, :1], a.shape),
     }
     for (base, values), (view, make) in itertools.product(bases.items(), views.items()):
         array = make(values)
@@ -1659,9 +1662,30 @@ def _reduce_axis_cases(rng: np.random.Generator) -> list[Case]:
     ):
         for axis, ufunc in itertools.product((0, 1), ("maximum", "minimum", "fmax", "fmin")):
             case.call(f"80 x 7 zeros, {view}, axis {axis}, {ufunc}", array, axis, ufunc)
+    row = np.broadcast_to([1e16, 1.0, -1e16, 1.0, 1.0, 1.0, 1.0, 1.0], (2, 8))
+    case.call("a row of 8 broadcast to 2 rows, axis 1, add", row, 1, "add")
+    case.call("a row of 8 broadcast to 2 rows, transposed, axis 0, add", row.T, 0, "add")
+    # numpy's strided loop keeps eight running results: of zeros of different sign they
+    # keep the first; combining them, the first value and the rest take the second.
+    for length in (9, 17, 25):
+        for place in range(length):
+            row = np.zeros(length)
+            row[place] = -0.0
+            for view, array in (
+                ("a view of step 2", np.repeat(np.tile(row, (2, 1)), 2, axis=1)[:, ::2]),
+                ("reversed", np.tile(row[::-1], (2, 1))[:, ::-1]),
+            ):
+                for ufunc in ("fmax", "fmin"):
+                    label = f"two rows of {length} zeros, -0.0 at {place}, {view}, {ufunc}"
+                    case.call(label, array, 1, ufunc)
     for label, empty in (("no rows", np.zeros((0, 3))), ("no columns", np.zeros((3, 0)))):
         for ufunc in ("add", "maximum", "fmax"):
             case.call(f"{label}, axis 0, {ufunc}", empty, 0, ufunc)
+    # numpy raises for an empty reduced axis before it looks at the kept one.
+    for shape in ((0, 0), (0, 3), (3, 0)):
+        for axis in (0, 1):
+            for ufunc in ("add", "maximum", "minimum", "fmax", "fmin"):
+                case.call(f"shape {shape}, axis {axis}, {ufunc}", np.zeros(shape), axis, ufunc)
     return [case]
 
 

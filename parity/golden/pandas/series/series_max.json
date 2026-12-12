@@ -2580,6 +2580,27 @@
     "skipna": true
    },
    "result": {"$np": {"dtype": "<i8", "b64": "BAAAAAAAAAA="}, "repr": "4"}
+  },
+  {
+   "label": "a broadcast value, stride 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACA"}},
+     "stride": 0
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAAAIA="}, "repr": "-0.0"}
   }
  ]
 }

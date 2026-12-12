@@ -161,6 +161,19 @@ def _layout_frames() -> list[tuple[str, dict[str, Any]]]:
         )
     )
     frames.append(("zeros of both signs, dict of columns", frame(zeros)))
+    # Views of np.broadcast_to taken without a copy: a block with a zero stride.
+    frames.append(
+        (
+            "a row broadcast to 2 rows",
+            encode(pd.DataFrame(np.broadcast_to(pattern, (2, 8)), columns=names, copy=False)),
+        )
+    )
+    frames.append(
+        (
+            "a column broadcast to 3 columns",
+            encode(pd.DataFrame(np.broadcast_to(np.array(pattern)[:, None], (8, 3)), copy=False)),
+        )
+    )
     return frames
 
 

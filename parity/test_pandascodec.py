@@ -67,3 +67,36 @@ def test_an_object_series_of_strings_stays_object() -> None:
     back = _through_golden(series)
     assert back.dtype == object
     assert back.tolist() == ["1", None]
+
+
+def test_a_broadcast_frame_comes_back_read_only() -> None:
+    """A frame of ``np.broadcast_to`` keeps its zero stride and sums like numpy."""
+    row = [1e16, 1.0, -1e16, 1.0, 1.0, 1.0, 1.0, 1.0]
+    frame = pd.DataFrame(np.broadcast_to(row, (2, 8)), copy=False)
+    back = _through_golden(frame)
+    assert (
+        encode_blocks(back)
+        == encode_blocks(frame)
+        == [{"columns": list(range(8)), "strides": [1, 0]}]
+    )
+    assert not back._mgr.blocks[0].values.flags.writeable
+    assert back.sum(axis=1).tolist() == frame.sum(axis=1).tolist() == [4.0, 4.0]
+
+
+def test_a_broadcast_series_comes_back_read_only() -> None:
+    """A Series of one broadcast value keeps the stride 0."""
+    series = pd.Series(np.broadcast_to([1.0], 6), copy=False)
+    plain = encode(series)
+    assert plain["stride"] == 0
+    back = _through_golden(series)
+    assert back.to_numpy().strides == (0,)
+    assert not back.to_numpy().flags.writeable
+    assert back.tolist() == [1.0] * 6
+
+
+def test_a_zero_stride_over_values_that_differ_is_refused() -> None:
+    """A zero stride says the values repeat: a plain form whose values differ is refused."""
+    plain = encode(pd.DataFrame(np.broadcast_to([[1.0], [2.0]], (2, 3)), copy=False))
+    plain["data"][0]["values"][1] = 9.0
+    with pytest.raises(ValueError, match="repeat values that differ"):
+        decode(plain)

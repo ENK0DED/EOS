@@ -387,6 +387,7 @@ def _call_views(case: Case) -> None:
         case.call(f"a view with NaN {label}", view)
         case.call(f"a view with NaN {label}, skipna=False", view, skipna=False)
     case.call("int64, a view of step 2", series([3, -1, 4, 1, -5], stride=2))
+    case.call("a broadcast value, stride 0", series([-0.0] * 6, stride=0))
 
 
 def _record_reductions() -> list[Case]:

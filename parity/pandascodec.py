@@ -19,13 +19,16 @@ and writes (``tests/common/mod.rs`` there):
   slice with a step, a column of a block in C order) also hold ``"stride"``, the step in
   elements: numpy reduces such a view with another loop than values next to each other
   (``rust/PORTING.md``), so ``decode`` rebuilds the view and checks that pandas kept it.
+  A stride of 0 is a broadcast view of one value (``np.broadcast_to``), rebuilt read-only.
 - a **DataFrame** is ``{"class": "DataFrame", "index", "columns", "data", "blocks"}``
   with one column per entry of ``columns`` in ``data``, and the blocks of its
   ``BlockManager`` in their order: ``{"columns": [<positions>], "strides": [<rows>,
   <columns>]}``, the positions of the columns of the block (its ``mgr_locs``, in the order
   of its rows) and the strides of its two-dimensional values in elements, ``None`` for a
   block of a one-dimensional extension array (``str``). The strides of an axis of one
-  element, and all of an empty block, are written as 0: numpy does not read them. The
+  element, and all of an empty block, are written as 0: numpy does not read them. A
+  stride of 0 along an axis of more than one element is a broadcast view: its values
+  repeat and ``decode`` rebuilds it read-only, the values held once. The
   blocks decide the results of reductions along rows (``rust/PORTING.md``), so ``decode``
   rebuilds them as they were and checks that pandas kept them.
 
@@ -172,25 +175,38 @@ def decode_index(index: dict[str, Any]) -> pd.Index:
 
 
 def _strided_block(columns: list[Any], strides: list[int]) -> np.ndarray:
-    """Return the two-dimensional values of a block with these strides in elements."""
+    """Return the two-dimensional values of a block with these strides in elements.
+
+    A zero stride along an axis of more than one value is a broadcast view
+    (``np.broadcast_to``): the values along it are held once and the view is read-only,
+    as numpy makes it.
+
+    Raises:
+        ValueError: If the values along an axis of zero stride do not repeat, or such a
+            block holds values that are not numbers.
+    """
     dtype = columns[0].dtype
     shape = (len(columns), len(columns[0]))
     if 0 in shape:
         return np.empty(shape, dtype=dtype)
-    if any(stride == 0 and length > 1 for stride, length in zip(strides, shape, strict=True)):
-        raise ValueError(f"the strides {strides} put two values of a block in one place")
-    reach = [abs(stride) * (length - 1) for stride, length in zip(strides, shape, strict=True)]
+    held = tuple(
+        1 if stride == 0 else length for stride, length in zip(strides, shape, strict=True)
+    )
+    reach = [abs(stride) * (length - 1) for stride, length in zip(strides, held, strict=True)]
     start = sum(r for r, stride in zip(reach, strides, strict=True) if stride < 0)
     memory = np.zeros(sum(reach) + 1, dtype=dtype)
-    values = as_strided(
-        memory[start:],
-        shape=shape,
-        strides=[stride * dtype.itemsize for stride in strides],
-        writeable=True,
-    )
-    for row, column in enumerate(columns):
-        values[row] = column
-    return values
+    in_bytes = [stride * dtype.itemsize for stride in strides]
+    values = as_strided(memory[start:], shape=held, strides=in_bytes, writeable=True)
+    for row in range(held[0]):
+        values[row] = columns[row][: held[1]]
+    if held == shape:
+        return values
+    if dtype.kind not in "biufmM":
+        raise ValueError(f"a broadcast block of {dtype} values")
+    view = as_strided(values, shape=shape, strides=in_bytes, writeable=False)
+    if np.ascontiguousarray(view).tobytes() != np.ascontiguousarray(np.stack(columns)).tobytes():
+        raise ValueError(f"the strides {strides} repeat values that differ")
+    return view
 
 
 def decode_frame(value: dict[str, Any]) -> pd.DataFrame:

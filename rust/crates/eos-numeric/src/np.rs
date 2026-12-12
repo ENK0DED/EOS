@@ -1039,7 +1039,12 @@ fn reduce_contiguous_with(values: &[f64], pick: Pick, tail: Pick, finish: Finish
 
 /// Returns the reduction of values that are not next to each other in memory (a view with
 /// a step, a column), as numpy's scalar loop computes it: eight running results.
-fn reduce_strided(values: &[f64], pick: Pick) -> Option<f64> {
+///
+/// `accumulate` is the step of each running result, `pick` the one that combines them,
+/// the first value and the values after the last group of eight. For `fmax` and `fmin`
+/// the two differ for zeros of different sign (measured: the running results keep the
+/// first zero, [`fmax`]; the combination takes the second, as the vector code does).
+fn reduce_strided(values: &[f64], accumulate: Pick, pick: Pick) -> Option<f64> {
     let (&first, rest) = values.split_first()?;
     let (groups, tail) = rest.as_chunks::<8>();
     let mut result = first;
@@ -1047,7 +1052,7 @@ fn reduce_strided(values: &[f64], pick: Pick) -> Option<f64> {
         let mut running = *start;
         for group in groups {
             for (kept, &value) in running.iter_mut().zip(group) {
-                *kept = pick(*kept, value);
+                *kept = accumulate(*kept, value);
             }
         }
         let pairs = [
@@ -1104,14 +1109,14 @@ pub fn min(values: &[f64]) -> Option<f64> {
 /// can differ between the two. `None` for no values.
 #[must_use]
 pub fn max_strided(values: &[f64]) -> Option<f64> {
-    reduce_strided(values, maximum)
+    reduce_strided(values, maximum, maximum)
 }
 
 /// Returns `view.min()` of a one-dimensional view whose values are not next to each other
 /// in memory, see [`max_strided`]. `None` for no values.
 #[must_use]
 pub fn min_strided(values: &[f64]) -> Option<f64> {
-    reduce_strided(values, minimum)
+    reduce_strided(values, minimum, minimum)
 }
 
 /// Returns the reduction along axis 0 of two dimensions in C order.
@@ -1279,7 +1284,8 @@ impl std::error::Error for AxisReduceError {}
 /// - An axis of one element is dropped, so one row or one column is reduced like a
 ///   one-dimensional array ([`sum`], [`max`] or [`max_strided`] and their kin).
 /// - Otherwise the axis with the smaller stride (in absolute value) is the inner one, the
-///   last axis of equal strides. If that is the reduced axis, each result is the
+///   last axis of equal strides. A zero stride (a view of `np.broadcast_to`) decides
+///   nothing: then axis 1 is the inner one. If that is the reduced axis, each result is the
 ///   reduction of its values like a one-dimensional array: [`sum`] (pairwise), the
 ///   vector code of [`max`] if the values are next to each other in memory (a stride of 8
 ///   bytes), else the eight running results of [`max_strided`].
@@ -1289,7 +1295,7 @@ impl std::error::Error for AxisReduceError {}
 ///   sign for `fmax` and `fmin` the one [`fmax_arrays`] gives at that place of the row.
 ///
 /// The sum of an empty axis is `0.0`; the reduction of no values without an identity is
-/// [`AxisReduceError::NoIdentity`].
+/// [`AxisReduceError::NoIdentity`], also where no result is kept (shape `(0, 0)`).
 ///
 /// # Errors
 ///
@@ -1331,14 +1337,15 @@ pub fn reduce_axis(
             data[j * columns + i]
         }
     };
-    if kept == 0 {
-        return Ok(Vec::new());
-    }
+    // numpy raises for an empty reduced axis before it looks at the kept one.
     if reduced == 0 {
         return match ufunc {
             AxisUfunc::Add => Ok(vec![0.0; kept]),
             other => Err(AxisReduceError::NoIdentity(other.name())),
         };
+    }
+    if kept == 0 {
+        return Ok(Vec::new());
     }
     let (vector, scalar, finish) = ufunc.steps();
     let lane = |j: usize| (0..reduced).map(|i| at(i, j)).collect::<Vec<f64>>();
@@ -1348,12 +1355,16 @@ pub fn reduce_axis(
             _ if stride == 8 || values.len() == 1 => {
                 reduce_contiguous_with(values, vector, scalar, finish)
             }
-            _ => reduce_strided(values, vector),
+            _ => reduce_strided(values, scalar, vector),
         }
     };
+    // `npyiter_find_best_axis_ordering` skips an operand with a zero stride (a broadcast
+    // view): with none left to decide, the axes stay in C order, axis 1 innermost.
     let inner_is_reduced = kept == 1
         || (reduced > 1
-            && if axis == 0 {
+            && if reduced_stride == 0 || kept_stride == 0 {
+                axis == 1
+            } else if axis == 0 {
                 reduced_stride.unsigned_abs() < kept_stride.unsigned_abs()
             } else {
                 reduced_stride.unsigned_abs() <= kept_stride.unsigned_abs()

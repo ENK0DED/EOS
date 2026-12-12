@@ -156,7 +156,14 @@
   "s113": {"$nd": {"dtype": "<f8", "shape": [19], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
   "s114": {"$nd": {"dtype": "<f8", "shape": [19], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
   "s115": {"$nd": {"dtype": "<f8", "shape": [19], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAA="}},
-  "s116": {"$nd": {"dtype": "<f8", "shape": [19], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8="}}
+  "s116": {"$nd": {"dtype": "<f8", "shape": [19], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8="}},
+  "s117": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AIDgN3nDQUMAgOA3ecNBQw=="}},
+  "s118": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s119": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AIDgN3nDQcMAgOA3ecNBww=="}},
+  "s120": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAEEAAAAAAAAAQQA=="}},
+  "s121": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8AAAAAAADgPw=="}},
+  "s122": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AIDgN3nDQUMAAAAAAADwPwCA4Dd5w0HDAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s123": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AMDQ0zWlWkMAAAAAAAAIQADA0NM1pVrDAAAAAAAACEAAAAAAAAAIQAAAAAAAAAhAAAAAAAAACEAAAAAAAAAIQA=="}}
  },
  "calls": [
   {
@@ -79577,6 +79584,1491 @@
     },
     "dtype": "float64",
     "values": {"$shared": "s116"}
+   }
+  },
+  {
+   "label": "a row broadcast to 2 rows, sum",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s117"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s119"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    },
+    "how": "sum",
+    "skipna": true,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s120"}
+   }
+  },
+  {
+   "label": "a row broadcast to 2 rows, sum, skipna=False",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s117"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s119"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    },
+    "how": "sum",
+    "skipna": false,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s120"}
+   }
+  },
+  {
+   "label": "a row broadcast to 2 rows, mean",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s117"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s119"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    },
+    "how": "mean",
+    "skipna": true,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s121"}
+   }
+  },
+  {
+   "label": "a row broadcast to 2 rows, mean, skipna=False",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s117"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s119"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    },
+    "how": "mean",
+    "skipna": false,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s121"}
+   }
+  },
+  {
+   "label": "a row broadcast to 2 rows, max",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s117"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s119"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    },
+    "how": "max",
+    "skipna": true,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s117"}
+   }
+  },
+  {
+   "label": "a row broadcast to 2 rows, max, skipna=False",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s117"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s119"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    },
+    "how": "max",
+    "skipna": false,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s117"}
+   }
+  },
+  {
+   "label": "a row broadcast to 2 rows, min",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s117"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s119"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    },
+    "how": "min",
+    "skipna": true,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s119"}
+   }
+  },
+  {
+   "label": "a row broadcast to 2 rows, min, skipna=False",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s117"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s119"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    },
+    "how": "min",
+    "skipna": false,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s119"}
+   }
+  },
+  {
+   "label": "a row broadcast to 2 rows, sum, min_count=1",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s117"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s119"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    },
+    "how": "sum",
+    "skipna": true,
+    "min_count": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s120"}
+   }
+  },
+  {
+   "label": "a row broadcast to 2 rows, sum, min_count=2",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s117"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s119"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    },
+    "how": "sum",
+    "skipna": true,
+    "min_count": 2
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s120"}
+   }
+  },
+  {
+   "label": "a row broadcast to 2 rows, sum, min_count=12",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s117"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s119"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s118"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    },
+    "how": "sum",
+    "skipna": true,
+    "min_count": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s30"}
+   }
+  },
+  {
+   "label": "a column broadcast to 3 columns, sum",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "how": "sum",
+    "skipna": true,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s123"}
+   }
+  },
+  {
+   "label": "a column broadcast to 3 columns, sum, skipna=False",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "how": "sum",
+    "skipna": false,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s123"}
+   }
+  },
+  {
+   "label": "a column broadcast to 3 columns, mean",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "how": "mean",
+    "skipna": true,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s122"}
+   }
+  },
+  {
+   "label": "a column broadcast to 3 columns, mean, skipna=False",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "how": "mean",
+    "skipna": false,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s122"}
+   }
+  },
+  {
+   "label": "a column broadcast to 3 columns, max",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "how": "max",
+    "skipna": true,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s122"}
+   }
+  },
+  {
+   "label": "a column broadcast to 3 columns, max, skipna=False",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "how": "max",
+    "skipna": false,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s122"}
+   }
+  },
+  {
+   "label": "a column broadcast to 3 columns, min",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "how": "min",
+    "skipna": true,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s122"}
+   }
+  },
+  {
+   "label": "a column broadcast to 3 columns, min, skipna=False",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "how": "min",
+    "skipna": false,
+    "min_count": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s122"}
+   }
+  },
+  {
+   "label": "a column broadcast to 3 columns, sum, min_count=1",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "how": "sum",
+    "skipna": true,
+    "min_count": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s123"}
+   }
+  },
+  {
+   "label": "a column broadcast to 3 columns, sum, min_count=2",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "how": "sum",
+    "skipna": true,
+    "min_count": 2
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s123"}
+   }
+  },
+  {
+   "label": "a column broadcast to 3 columns, sum, min_count=12",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 8,
+      "step": 1
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s122"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "how": "sum",
+    "skipna": true,
+    "min_count": 12
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 8,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fw=="}}
    }
   }
  ]
