@@ -39,7 +39,10 @@ pub fn grid_array(grid: &NdArray<f64>, read_only: bool) -> Golden {
 
 pub fn map_form(map: &PrecomputedChargeDischargeLimitMap) -> Golden {
     Golden::map([
-        ("grid", grid_array(&map.grid, true)),
+        (
+            "grid",
+            grid_array(map.grid.array(), map.grid.is_read_only()),
+        ),
         ("t_min", Golden::Float(map.t_min)),
         ("t_step", Golden::Float(map.t_step)),
         ("s_min", Golden::Float(map.s_min)),

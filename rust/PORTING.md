@@ -5002,7 +5002,7 @@ that was made to the port, and the first call that then failed.
 
 `src/akkudoktoreos/devices/profile/`: `profilecurve.py`, `batteryprofileruntime.py`,
 `batteryprofile.py`, `inverterprofile.py` and `profilestore.py`, one Rust module each. The
-golden cases are `profile/runtime/*` (29 cases), `profile/models/*` (validation,
+golden cases are `profile/runtime/*` (31 cases), `profile/models/*` (validation,
 assignment, dumps and field descriptions of the ten models) and `profile/store/*` (the
 registry functions and the scenarios of the store on disk). Targets:
 `parity/targets/profileruntime.py`, `profilemodels.py`, `profilestore.py`.
@@ -5054,6 +5054,13 @@ registry functions and the scenarios of the store on disk). Targets:
   `_bracket` reads `axis[0]` (`IndexError`). Validation never gives an empty axis; the
   case `reference_limit_lookup_axes` replaces the axes of a validated document (reading
   both ends of both axes first fails 21 of its 72 calls).
+- The grids of `precompute_limit_maps` are read-only (`setflags(write=False)`: compiled
+  profiles are cached and shared); a map built from its fields keeps the caller's
+  writeable array. `LimitGrid` holds the mark and gives no mutable access while it is
+  set: `set` is `ValueError: assignment destination is read-only`, checked before the
+  indexes (`precompute_limit_maps_grid_write`, `lookup_limit_grid_write`). The replays
+  take the mark from the value (`map_form`), so a writeable compiled grid fails
+  `precompute_limit_maps` and `compile_battery_profile`.
 - A NaN cell of the grid gives `fill` (`battery_profile_each`, 9 calls).
 - `min(temps[0], charge_below, discharge_below)` is folded from the left with
   `py::min` in the order of the source: with a NaN the order decides

@@ -220,6 +220,16 @@ def precompute_limit_maps(document: str, t_step: float, s_step: float, apply_cut
     )
 
 
+def precompute_limit_maps_grid_write(document: str, row: int, column: int, value: float) -> Any:
+    """``grid[row, column] = value`` on the charge grid of ``precompute_limit_maps``.
+
+    The grids are read-only (``setflags(write=False)``), so the assignment raises.
+    """
+    charge, _ = rt.precompute_limit_maps(BatteryProfileSettings.model_validate_json(document))
+    charge.grid[row, column] = value
+    return form(charge)
+
+
 def precompute_charge_discharge_limit_map(
     document: str, t_step: float, s_step: float, apply_cutoffs: bool
 ) -> Any:
@@ -297,6 +307,18 @@ def _limit_map(
 def lookup_limit(map_fields: dict[str, Any], temperature: float, soc: float) -> Optional[float]:
     """``PrecomputedChargeDischargeLimitMap.lookup`` of a map built from its fields."""
     return _limit_map(**map_fields).lookup(temperature, soc)
+
+
+def lookup_limit_grid_write(
+    map_fields: dict[str, Any], row: int, column: int, value: float, temperature: float, soc: float
+) -> Optional[float]:
+    """``grid[row, column] = value`` on a map built from its fields, then ``lookup``.
+
+    The grid of such a map is the writeable array the caller passed.
+    """
+    limit_map = _limit_map(**{**map_fields, "grid": map_fields["grid"].copy()})
+    limit_map.grid[row, column] = value
+    return limit_map.lookup(temperature, soc)
 
 
 def lookup_limit_each(
@@ -935,6 +957,13 @@ def _compile_cases() -> list[Case]:
         document = _dumps(_small_battery(**changes))
         for apply_cutoffs in (True, False):
             maps.call(f"{label} {apply_cutoffs}", document, 1.0, 1.0, apply_cutoffs)
+    grid_write = Case(
+        "profile/runtime/precompute_limit_maps_grid_write",
+        precompute_limit_maps_grid_write,
+        "An assignment to a grid of precompute_limit_maps: read-only, checked before the index.",
+    )
+    grid_write.call("first cell", small, 0, 0, 1.0)
+    grid_write.call("beyond the grid", small, 999, 999, 1.0)
     delegate.call("small", small, 2.0, 5.0, True)
     delegate.call("small without cutoffs", small, 1.0, 1.0, False)
     delegate.call("zero step", small, 1.0, 0.0, True)
@@ -956,7 +985,7 @@ def _compile_cases() -> list[Case]:
     # The bound method has its self: Python's TypeError of the call, before the body.
     options.call("self", small, {"self": 1.0})
     options.call("self, a bad step and unknown", small, {"zeta": 1.0, "s_step": -1.0, "self": 1.0})
-    return [maps, delegate, compiled, limits, options]
+    return [maps, grid_write, delegate, compiled, limits, options]
 
 
 def _map_cases() -> list[Case]:
@@ -1062,6 +1091,16 @@ def _map_cases() -> list[Case]:
     single.call("SOC beyond the grid", small_grid, -5.3, 60.0)
     single.call("zero counts", {**base, "n_temp": 0, "n_soc": 0}, -5.3, 2.25)
     single.call("negative step", {**base, "t_step": -1.7}, -6.0, 30.0)
+    written = Case(
+        "profile/runtime/lookup_limit_grid_write",
+        lookup_limit_grid_write,
+        "An assignment to the writeable grid of a map built from its fields, then lookup: "
+        "the new value, a negative index, and numpy's IndexError of an index beyond the grid.",
+    )
+    written.call("first cell", base, 0, 0, 42.0, -5.3, 2.25)
+    written.call("negative indexes", base, -1, -1, 43.0, -5.3 + 5 * 1.7, 2.25 + 8 * 11.5)
+    written.call("row beyond the grid", base, 6, 0, 1.0, -5.3, 2.25)
+    written.call("column beyond the grid", base, 0, -10, 1.0, -5.3, 2.25)
     # Rounded indexes beyond 64 bits: numpy converts every index of the tuple before it
     # checks a bound; 2**63 <= i < 2**64 raises OverflowError.
     huge: dict[str, Any] = {
@@ -1104,7 +1143,7 @@ def _map_cases() -> list[Case]:
         np.array([0.0]),
         np.array([0.0]),
     )
-    return [each, many, single]
+    return [each, many, single, written]
 
 
 def _profile_cases() -> list[Case]:

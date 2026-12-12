@@ -9,7 +9,7 @@ use eos_parity::{Array, Call, Case, Error as CaseError, Map, Report, Value as Go
 use eos_profile::Error;
 use eos_profile::batteryprofile::{BatteryDocument, EfficiencyCurveDocument};
 use eos_profile::batteryprofileruntime::{
-    self as rt, PrecomputedChargeDischargeLimitMap, PrecomputedEfficiencyCurve,
+    self as rt, LimitGrid, PrecomputedChargeDischargeLimitMap, PrecomputedEfficiencyCurve,
 };
 use eos_profile::inverterprofile as inv;
 use eos_profile::profilecurve::{
@@ -436,10 +436,11 @@ fn compile_inverter_profile_and_its_curves() {
 fn limit_map(call: &Call) -> Result<PrecomputedChargeDischargeLimitMap, CaseError> {
     let fields = call.arg("map_fields")?;
     let field = |name: &str| fields.get(name);
+    let grid = field("grid")?.as_array()?;
     Ok(PrecomputedChargeDischargeLimitMap {
         // `grid[:3, :4]` of a larger grid is a strided view; the lookups only index it,
-        // so its layout does not change a result.
-        grid: field("grid")?.as_array()?.in_c_order().to_ndarray_f64()?,
+        // so its layout does not change a result. The read-only mark is the recorded one.
+        grid: LimitGrid::new(grid.in_c_order().to_ndarray_f64()?, grid.is_read_only()),
         t_min: number(field("t_min")?)?,
         t_step: number(field("t_step")?)?,
         s_min: number(field("s_min")?)?,
@@ -450,6 +451,30 @@ fn limit_map(call: &Call) -> Result<PrecomputedChargeDischargeLimitMap, CaseErro
         allowed_min_deg_c: field("allowed_min_degC")?.as_optional_f64()?,
         allowed_max_deg_c: field("allowed_max_degC")?.as_optional_f64()?,
     })
+}
+
+#[test]
+fn assignments_to_grids() {
+    replay("profile/runtime/lookup_limit_grid_write", |call| {
+        let mut map = limit_map(call)?;
+        let (row, column) = (call.arg("row")?.as_i64()?, call.arg("column")?.as_i64()?);
+        let value = arg_number(call, "value")?;
+        let (t, s) = (arg_number(call, "temperature")?, arg_number(call, "soc")?);
+        Ok(map
+            .grid
+            .set(row, column, value)
+            .and_then(|()| map.lookup(t, s))
+            .map(optional))
+    });
+    replay("profile/runtime/precompute_limit_maps_grid_write", |call| {
+        let (row, column) = (call.arg("row")?.as_i64()?, call.arg("column")?.as_i64()?);
+        let value = arg_number(call, "value")?;
+        Ok(battery(call)?.and_then(|document| {
+            let (mut charge, _) = rt::precompute_limit_maps(&document, 1.0, 1.0, true)?;
+            charge.grid.set(row, column, value)?;
+            Ok(common::forms::map_form(&charge))
+        }))
+    });
 }
 
 #[test]

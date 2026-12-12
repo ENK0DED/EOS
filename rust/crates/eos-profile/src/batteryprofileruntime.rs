@@ -125,13 +125,71 @@ impl PrecomputedEfficiencyCurve {
     }
 }
 
+/// The grid of a limit map: a numpy array of float64 with its read-only mark.
+///
+/// The maps of [`precompute_limit_maps`] hold read-only grids (`setflags(write=False)`):
+/// a compiled profile is cached and shared. A grid gives mutable access only while it is
+/// writeable.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LimitGrid {
+    array: NdArray<f64>,
+    read_only: bool,
+}
+
+impl LimitGrid {
+    /// A grid with numpy's `writeable` flag unset (`read_only`) or set.
+    #[must_use]
+    pub fn new(array: NdArray<f64>, read_only: bool) -> Self {
+        Self { array, read_only }
+    }
+
+    /// The array, for reading.
+    #[must_use]
+    pub fn array(&self) -> &NdArray<f64> {
+        &self.array
+    }
+
+    /// Whether the grid is read-only (`not grid.flags.writeable`).
+    #[must_use]
+    pub fn is_read_only(&self) -> bool {
+        self.read_only
+    }
+
+    /// `grid.setflags(write=False)`.
+    pub fn set_read_only(&mut self) {
+        self.read_only = true;
+    }
+
+    /// `grid[row, column] = value`, negative indexes counting from the end.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` `assignment destination is read-only` before the indexes are
+    /// checked, numpy's `IndexError` of an index beyond an axis, `Error::Undefined` for an
+    /// array that is not 2-D.
+    pub fn set(&mut self, row: i64, column: i64, value: f64) -> Result<(), Error> {
+        if self.read_only {
+            return Err(Error::value("assignment destination is read-only"));
+        }
+        let [rows, columns] = *self.array.shape() else {
+            return Err(Error::Undefined(format!(
+                "a limit map grid of {} dimensions, not 2",
+                self.array.shape().len()
+            )));
+        };
+        let row = axis_position(row, 0, rows)?;
+        let column = axis_position(column, 1, columns)?;
+        self.array.as_mut_slice()[row * columns + column] = value;
+        Ok(())
+    }
+}
+
 /// Dense, uniformly spaced lookup table of one direction
 /// (`@dataclass(frozen=True) PrecomputedChargeDischargeLimitMap`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct PrecomputedChargeDischargeLimitMap {
-    /// The grid, indexed `grid[temp_index, soc_index]`. The maps of
-    /// [`precompute_limit_maps`] mark theirs read-only in Python.
-    pub grid: NdArray<f64>,
+    /// The grid, indexed `grid[temp_index, soc_index]`.
+    pub grid: LimitGrid,
     /// Lowest temperature of the grid [degC].
     pub t_min: f64,
     /// Temperature spacing of the rows [degC].
@@ -280,7 +338,7 @@ impl PrecomputedChargeDischargeLimitMap {
 
     /// The rows and columns of the grid.
     fn grid_shape(&self) -> Result<(usize, usize), Error> {
-        match self.grid.shape() {
+        match self.grid.array().shape() {
             [rows, columns] => Ok((*rows, *columns)),
             shape => Err(Error::Undefined(format!(
                 "a limit map grid of {} dimensions, not 2",
@@ -317,7 +375,7 @@ impl PrecomputedChargeDischargeLimitMap {
         let (rows, columns) = self.grid_shape()?;
         let row = axis_position(ti, 0, rows)?;
         let column = axis_position(si, 1, columns)?;
-        let value = self.grid.as_slice()[row * columns + column];
+        let value = self.grid.array().as_slice()[row * columns + column];
         if value.is_nan() {
             return Ok(self.fill);
         }
@@ -373,7 +431,7 @@ impl PrecomputedChargeDischargeLimitMap {
         }
         let mut out = vec![f64::NAN; temperatures.len()];
         for (k, &i) in selected.iter().enumerate() {
-            out[i] = self.grid.as_slice()[row_positions[k] * columns + column_positions[k]];
+            out[i] = self.grid.array().as_slice()[row_positions[k] * columns + column_positions[k]];
         }
         if let Some(fill) = self.fill {
             for (value, inside) in out.iter_mut().zip(&in_bounds) {
@@ -818,7 +876,8 @@ pub fn precompute_limit_maps(
             }
         }
         Ok(PrecomputedChargeDischargeLimitMap {
-            grid,
+            // `out.setflags(write=False)`: compiled profiles are cached and shared.
+            grid: LimitGrid::new(grid, true),
             t_min,
             t_step,
             s_min,
