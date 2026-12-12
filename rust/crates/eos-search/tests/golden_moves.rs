@@ -91,7 +91,7 @@ fn storage_helpers_match_python() -> Result<(), Error> {
         let actual = setup.context().target_penalty(index(call, "storage")?).map(
             |(deadline, target, per_wh)| {
                 Value::List(vec![
-                    Value::from(deadline),
+                    Value::from(i64::try_from(deadline).expect("an int of 64 bits")),
                     Value::from(target),
                     Value::from(per_wh),
                 ])

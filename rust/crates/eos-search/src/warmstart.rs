@@ -31,9 +31,9 @@ pub const HEAT_SEED_WINDOW_SLOTS: usize = 192;
 
 /// Returns the bounds `start..stop` of the numpy slice `[start:stop]` of an axis of
 /// `size` (negative bounds from the end, both cut to the axis).
-fn slice_bounds(start: i64, stop: i64, size: usize) -> (usize, usize) {
-    let size_signed = size as i64;
-    let cut = |bound: i64| {
+fn slice_bounds(start: i128, stop: i128, size: usize) -> (usize, usize) {
+    let size_signed = size as i128;
+    let cut = |bound: i128| {
         let bound = if bound < 0 {
             bound + size_signed
         } else {
@@ -73,7 +73,7 @@ fn shift_rows<T: Copy>(
     if rows != source_rows {
         return Ok(());
     }
-    let (start, stop) = slice_bounds(shift as i64, (shift + keep) as i64, source_width);
+    let (start, stop) = slice_bounds(shift as i128, (shift + keep) as i128, source_width);
     let available = stop - start;
     if available != keep && available != 1 {
         return Err(Error::value(format!(
@@ -237,7 +237,7 @@ pub fn vehicle_rule_plan(
             &available.as_slice()[(batteries + index) * width..(batteries + index + 1) * width];
         let slots: Vec<usize> = (0..width)
             .filter(|&slot| row[slot] > 0.0)
-            .filter(|&slot| deadline.is_none_or(|deadline| slot as i64 <= deadline))
+            .filter(|&slot| deadline.is_none_or(|deadline| slot as i128 <= deadline))
             .collect();
         let top = rates[rates.len() - 1];
         let order_price: Vec<f64> = if noise == 0.0 {
@@ -289,7 +289,7 @@ pub fn vehicle_rule_plan(
         let rows: Vec<&[f64]> = values.as_slice().chunks(N_VALUE_COLUMNS).collect();
         for &slot in &cheapest {
             if plan.vehicle_charge.as_slice()[index * slots_total + slot] > 0.0
-                || deadline.is_some_and(|deadline| slot as i64 >= deadline)
+                || deadline.is_some_and(|deadline| slot as i128 >= deadline)
             {
                 continue;
             }
@@ -593,12 +593,14 @@ pub fn secure_full_charge(
         if !ac_charge_possible(problem, battery) {
             continue;
         }
-        let last = py::min(deadline, slots as i64);
+        let last = py::min(deadline, slots as i128);
         let levels = positive_levels(&problem.batteries[battery].charge_rates);
         if automatic && seed_excess.is_none() && problem.grid.import_limit_w.is_some() {
             seed_excess = Some(simulate(problem, plan, 0, None, None, None)?.import_excess_wh);
         }
-        let window = objective.full_charge_window(battery)?;
+        // A hold of 2^63 slots (the most the float column gives) holds longer than any
+        // number of states, as every hold from i64::MAX on.
+        let window = i64::try_from(objective.full_charge_window(battery)?).unwrap_or(i64::MAX);
         let capacity = problem.batteries[battery].capacity_wh;
         // The highest state of charge up to the deadline, and the state at its end.
         let reach = |candidate: &Plan| -> Result<(f64, f64), Error> {
@@ -618,7 +620,7 @@ pub fn secure_full_charge(
             let states = &row[start..stop];
             let mut end = *states.last().ok_or_else(|| Error::numpy_index(-1, 0, 0))?;
             let mut final_pct = f64::NAN;
-            if deadline >= slots as i64 {
+            if deadline >= slots as i128 {
                 // the state after the last slot counts as well
                 final_pct = py::true_div(result.final_soc_wh[battery], capacity)? * 100.0;
                 end = final_pct;
@@ -649,7 +651,7 @@ pub fn secure_full_charge(
                     .copied()
                     .filter(|&slot| base.battery_grid_charge.as_slice()[at(slot)] == 0.0)
                     .collect();
-                let (start, stop) = slice_bounds(0, width, free.len());
+                let (start, stop) = slice_bounds(0, i128::from(width), free.len());
                 free[start..stop].to_vec()
             } else {
                 let Some(slot) = remaining.next() else {
@@ -666,7 +668,7 @@ pub fn secure_full_charge(
                     let mut trial = base.copy();
                     trial.battery_grid_charge.as_mut_slice()[at(slot)] = level;
                     // The battery holds its charge from here to the deadline.
-                    let (from, to) = slice_bounds(slot as i64, last, columns);
+                    let (from, to) = slice_bounds(slot as i128, last, columns);
                     trial.battery_discharge_limit.as_mut_slice()[at(from)..at(to)].fill(0.0);
                     trial.battery_export.as_mut_slice()[at(from)..at(to)].fill(0.0);
                     trial.battery_pv_charge.as_mut_slice()[at(slot)] = 1.0;

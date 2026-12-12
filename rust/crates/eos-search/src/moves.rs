@@ -204,7 +204,7 @@ impl<'a> MoveContext<'a> {
     /// # Errors
     ///
     /// Those of the accessors of the objective.
-    pub fn target_penalty(&self, storage: usize) -> Result<(i64, f64, f64), Error> {
+    pub fn target_penalty(&self, storage: usize) -> Result<(i128, f64, f64), Error> {
         let miss = self.objective.settings();
         if storage < self.batteries {
             let full = self.objective.full_charge_target(storage)?;
@@ -333,10 +333,10 @@ impl<'a> MoveContext<'a> {
         let (mut flag_target_wh, mut flag_last) = (0.0, 0);
         if storage < self.batteries && target_wh > 0.0 && per_wh > 0.0 {
             flag_target_wh = target_wh;
-            flag_last = if deadline < 0 || deadline >= slots as i64 {
+            flag_last = if deadline < 0 || deadline >= slots as i128 {
                 slots as i64
             } else {
-                deadline
+                deadline as i64
             };
             (deadline, target_wh) = (-1, 0.0);
         }
@@ -386,7 +386,7 @@ impl<'a> MoveContext<'a> {
             nodes.extend(kinks);
             nodes = unique(nodes);
         }
-        let at_end = deadline == -1 || deadline >= slots as i64;
+        let at_end = deadline == -1 || deadline >= slots as i128;
         let mut value_end = vec![0.0; nodes.len()];
         for (value, &node) in value_end.iter_mut().zip(&nodes) {
             if storage < self.batteries {
@@ -406,8 +406,8 @@ impl<'a> MoveContext<'a> {
             }
         }
         // A deadline at or after the end of the horizon is a penalty of the final state.
-        let dp_deadline = if 0 < deadline && deadline < slots as i64 {
-            deadline
+        let dp_deadline = if 0 < deadline && deadline < slots as i128 {
+            deadline as i64
         } else {
             -1
         };
@@ -608,12 +608,12 @@ impl<'a> MoveContext<'a> {
                 geometry_row[G_VEHICLE] = 1.0;
                 geometry_row[G_TARGET] = target_wh;
                 geometry_row[G_PENALTY] = per_wh;
-                deadlines[row] = if 0 < deadline && deadline < slots as i64 {
-                    deadline
+                deadlines[row] = if 0 < deadline && deadline < slots as i128 {
+                    deadline as i64
                 } else {
                     -1
                 };
-                let at_end = deadline == -1 || deadline >= slots as i64;
+                let at_end = deadline == -1 || deadline >= slots as i128;
                 final_penalty[row] = target_wh > 0.0 && at_end;
                 final_value[row] = values[row].shape()[0] > 0 && at_end;
             }
