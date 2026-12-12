@@ -246,6 +246,21 @@ def simulate_thermal_from(
     return simulate_thermal_of(problem, Plan.idle(problem), 2**power + more, start)
 
 
+def simulate_batch_starts(scenario: str, count: int, power: int) -> BatchResult:
+    """Call ``simulate_batch`` with idle plans whose appliance starts have ``2**power`` columns.
+
+    The plans are ``count`` idle plans of a problem without appliances, each with
+    ``appliance_starts`` of shape ``(0, 2**power)``: an array without elements.
+    """
+    problem = ks.scenario(scenario)
+    plans = []
+    for _ in range(count):
+        plan = Plan.idle(problem)
+        plan.appliance_starts = np.empty((0, 2**power), dtype=np.int64)
+        plans.append(plan)
+    return simulate_plans(problem, plans)
+
+
 def _thermal_result(
     start_slot: int,
     share: np.ndarray,
@@ -656,6 +671,21 @@ def _thermal_from_case() -> Case:
     return case
 
 
+def _batch_starts_case() -> Case:
+    case = Case(
+        "kernel/simulate/simulate_batch_starts",
+        simulate_batch_starts,
+        "Idle plans of the problem bare (no appliance) whose appliance starts have no row "
+        "and 2**59 columns, which is an array of numpy. A batch stacks the starts of its "
+        "plans: two plans times 2**59 columns of 8 bytes are more bytes than 63 bits count "
+        "(ValueError of numpy), although the stack has no element either. One plan fits.",
+    )
+    case.call("two plans, starts of shape (0, 2**59)", "bare", 2, 59)
+    case.call("one plan, starts of shape (0, 2**59)", "bare", 1, 59)
+    case.call("two plans, starts of shape (0, 2**58)", "bare", 2, 58)
+    return case
+
+
 def _thermal_cases(rng: np.random.Generator) -> list[Case]:
     run = Case(
         "kernel/simulate/simulate_thermal",
@@ -906,4 +936,5 @@ def record() -> list[Case]:
         *_small_cases(),
         *_thermal_cases(rng),
         _thermal_from_case(),
+        _batch_starts_case(),
     ]

@@ -18,8 +18,18 @@ from parity import codec, reference
 TYPING_MESSAGE = "numba cannot compile the function for the types of these arguments"
 """Recorded as the message of a ``TypingError`` of numba.
 
-The text numba writes lists the types of the call and paths of the installation, so it is
-not behaviour of the reference a port could return; the class is.
+The text of a ``TypingError`` is exempt from "the same message": it is the report of a
+failed compilation. For ``table_entry`` of a two-dimensional array it starts::
+
+    Failed in nopython mode pipeline (step: nopython frontend)
+    No implementation of function Function(<built-in function getitem>) found for signature:
+
+     >>> getitem(array(float64, 2d, C), Tuple(int64, int64, Literal[int](0)))
+
+and goes on with every candidate numba tried, each with a path below ``site-packages/numba``
+of the installation, and the source lines of the reference. A port reproduces the class and
+the moment (before an argument is converted, before the function runs), with a text of its
+own, here ``tables has 2 dimensions, the compiled reference is written for 3``.
 """
 
 
@@ -316,6 +326,7 @@ class Case:
         elif swept is not None:
             raise ValueError(f"case {self.name}, {label!r}: a sweep must not raise") from error
         else:
+            # The one exemption from the recorded message, see TYPING_MESSAGE.
             message = TYPING_MESSAGE if isinstance(error, TypingError) else str(error)
             record["raises"] = {"type": type(error).__name__, "message": message}
         after = {name: codec.encode(value) for name, value in bound.arguments.items()}

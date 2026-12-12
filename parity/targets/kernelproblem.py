@@ -111,7 +111,8 @@ def _scenarios_case() -> Case:
         ks.scenario,
         "The problems of parity.targets.kernelscenarios by name: the valid ones (house, many, "
         "quarter, heated, pvonly, derated, moment, rough, small, nothing) and the ones the "
-        "kernel fails on (stalled, tables, stepless, nanstep, nantable). Other cases name "
+        "kernel fails on (stalled, tables, stepless, nanstep, nantable, nanrange). Other cases "
+        "name "
         "their problem.",
     )
     for name in ks.names():
@@ -259,7 +260,8 @@ def _arrays_case() -> Case:
         "for: a limit table of two values, and a charge power step of 0 W with a grid import "
         "limit (Python's own division by zero, with its message); the same two behind a "
         "battery with the charge rates NaN and 1, whose order does not follow from the values "
-        "(the error does).",
+        "(the error does); and the rates NaN, 0.5 and 1 with a step of 2**-65 W, where every "
+        "order of the two positive rates asks np.arange for more elements than it allows.",
     )
     for name in ks.names():
         case.call(name, name)

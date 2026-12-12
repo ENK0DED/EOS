@@ -270,6 +270,16 @@
     "scenario": "bare"
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "nanrange",
+   "args": {
+    "scenario": "nanrange"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum allowed size exceeded"
+   }
   }
  ]
 }

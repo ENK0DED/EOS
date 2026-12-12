@@ -878,6 +878,17 @@
    ]
   },
   {
+   "label": "nanrange",
+   "args": {
+    "scenario": "nanrange",
+    "load": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum allowed size exceeded"
+   }
+  },
+  {
    "label": "many: another load",
    "args": {
     "scenario": "many",

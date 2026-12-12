@@ -15,11 +15,12 @@
 /// wraps (measured on numba 0.68.1, golden case `numeric/njit_range`). So
 /// `range(1, i64::MIN)` takes `i64::MAX` positions from 1 on, which is how a count that
 /// `int()` made of a NaN runs a loop, and `range(-1, i64::MAX)` takes none. Python itself
-/// takes no position for a stop below the start and all of them for the second.
+/// takes no position for a stop below the start and all of them for the second. The
+/// positions wrap like the difference: `range(i64::MAX, i64::MIN + 1)` takes two,
+/// `i64::MAX` and then `i64::MIN`.
 pub fn range(start: i64, stop: i64) -> impl Iterator<Item = i64> {
     let count = stop.wrapping_sub(start).max(0);
-    // The last position is `start + count - 1`, which fits: for a difference that did not
-    // wrap it is `stop - 1`, and a wrapped one is `stop - start` minus or plus 2^64.
+    // The counter of compiled code wraps: after `i64::MAX` comes `i64::MIN`.
     (0..count).map(move |step| start.wrapping_add(step))
 }
 

@@ -438,17 +438,6 @@
    "result": {"$f64": "4034000000000000", "repr": "20.0"}
   },
   {
-   "label": "count -2**63, 1 columns: between the first and the last point of the row",
-   "args": {
-    "op_heat": {"$shared": "s3"},
-    "op_electric": {"$shared": "s4"},
-    "op_count": {"$shared": "s5"},
-    "slot": 1,
-    "heat_w": {"$f64": "4002000000000000", "repr": "2.25"}
-   },
-   "result": {"$f64": "bff0000000000000", "repr": "-1.0"}
-  },
-  {
    "label": "count -2**63, 1 columns: the last point of the row",
    "args": {
     "op_heat": {"$shared": "s3"},

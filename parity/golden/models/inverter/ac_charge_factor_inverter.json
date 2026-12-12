@@ -1,0 +1,87 @@
+{
+ "format": "eos-golden/1",
+ "case": "models/inverter/ac_charge_factor_inverter",
+ "function": "parity.targets.modelsinverter:ac_charge_factor_inverter",
+ "description": "An inverter of 2**63, which no signed int holds: OverflowError for fields of two dimensions. With fields of three or of one dimension numba cannot compile the function (TypingError), and that comes first.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [1, 1, 1], "b64": "AAAAAAAA8D8="}}
+ },
+ "calls": [
+  {
+   "label": "fields of two dimensions, inverter 2**63",
+   "args": {
+    "fields": {"$nd": {"dtype": "<f8", "shape": [9, 8], "zlib": "eNpjYACCjs0OaWDwzv7wV42Y/kNv7RnA4Ec9AzHAYb8DhPHBHoUuWI4mLgHlCzigq+O6vrjAlus9qn6C9n/YD1G2Ec0eGMDQ70DAPHvs5hCQd1iP3f8O/Wj2caD5HwoKtmPXzxB5AFW/AHb9wPjDrh/d/5TqR/cHAwMAosk8EQ=="}},
+    "max_charge_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "power": 63,
+    "factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too big to convert"
+   }
+  },
+  {
+   "label": "fields of three dimensions, inverter 2**63",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "max_charge_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "power": 63,
+    "factor": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "fields of one dimension, inverter 2**63",
+   "args": {
+    "fields": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "max_charge_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "power": 63,
+    "factor": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "fields of three dimensions, inverter 1",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "max_charge_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "power": 0,
+    "factor": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  }
+ ]
+}

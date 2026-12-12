@@ -1,0 +1,103 @@
+{
+ "format": "eos-golden/1",
+ "case": "numeric/numpy_zeros_rank",
+ "function": "parity.targets.numeric:numpy_zeros_rank",
+ "description": "np.zeros of 64, 65 and 66 dimensions: numpy has no array of more than 64, and says so before it looks at a length (a negative one, 0).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "64 dimensions, the first of length 1",
+   "args": {
+    "rank": 64,
+    "first": 1
+   },
+   "result": 1
+  },
+  {
+   "label": "65 dimensions, the first of length 1",
+   "args": {
+    "rank": 65,
+    "first": 1
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "maximum supported dimension for an ndarray is currently 64, found 65"
+   }
+  },
+  {
+   "label": "66 dimensions, the first of length 1",
+   "args": {
+    "rank": 66,
+    "first": 1
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "maximum supported dimension for an ndarray is currently 64, found 66"
+   }
+  },
+  {
+   "label": "65 dimensions, the first of length -1",
+   "args": {
+    "rank": 65,
+    "first": -1
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "maximum supported dimension for an ndarray is currently 64, found 65"
+   }
+  },
+  {
+   "label": "65 dimensions, the first of length 0",
+   "args": {
+    "rank": 65,
+    "first": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "maximum supported dimension for an ndarray is currently 64, found 65"
+   }
+  },
+  {
+   "label": "64 dimensions, the first of length -1",
+   "args": {
+    "rank": 64,
+    "first": -1
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "negative dimensions are not allowed"
+   }
+  },
+  {
+   "label": "64 dimensions, the first of length 0",
+   "args": {
+    "rank": 64,
+    "first": 0
+   },
+   "result": 0
+  }
+ ]
+}

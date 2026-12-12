@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "models/inverter/interpolate_curve_points",
  "function": "akkudoktoreos.devices.models.inverter:interpolate_curve_points",
- "description": "Curves of six, four and one point and one with a repeated load fraction: at the points, next to them, between them, outside and at NaN and infinities. Also with fewer points than the curve has. Then efficiencies of four and five dimensions: the result is an array, of the shape of the dimensions behind the third (also without elements); and curves of fewer dimensions, which fail the compilation (TypingError).",
+ "description": "Curves of six, four and one point and one with a repeated load fraction: at the points, next to them, between them, outside and at NaN and infinities. Also with fewer points than the curve has. Then efficiencies of four and five dimensions: the result is an array, of the shape of the dimensions behind the third (also without elements); and curves of fewer dimensions, which fail the compilation (TypingError). Then load fractions of more dimensions too: a point of them is an array that the code compares, so it needs one element (else the ValueError of numpy for the truth value of an array), and the function compiles if the efficiencies have at least as many dimensions as the load fractions.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -48,7 +48,27 @@
   "s5": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ZmZmZmZm7j9mZmZmZmb+Pw=="}},
   "s6": {"$nd": {"dtype": "<f8", "shape": [1, 1, 3, 1], "b64": "mpmZmZmZ6T/NzMzMzMzsP2ZmZmZmZu4/"}},
   "s7": {"$nd": {"dtype": "<f8", "shape": [1, 1, 3, 2, 2], "b64": "mpmZmZmZ6T+amZmZmZn5PzQzMzMzMwNAmpmZmZmZCUDNzMzMzMzsP83MzMzMzPw/mpmZmZmZBUDNzMzMzMwMQGZmZmZmZu4/ZmZmZmZm/j/MzMzMzMwGQGZmZmZmZg5A"}},
-  "s8": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "ZmZmZmZm7j9mZmZmZmb+P8zMzMzMzAZAZmZmZmZmDkA="}}
+  "s8": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "ZmZmZmZm7j9mZmZmZmb+P8zMzMzMzAZAZmZmZmZmDkA="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1, 1], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA4D8="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAAAAA="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1, 1, 1], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1], "b64": "AAAAAAAA0D8AAAAAAADoPw=="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 2], "b64": "mpmZmZmZuT9f8RVf8RXPP/iKr/iKr9g/oQ7qoA7q4D8="}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 2, 2], "b64": "mpmZmZmZuT9f8RVf8RXPP/iKr/iKr9g/oQ7qoA7q4D/FV3zFV3zlP+qgDuqgDuo/DuqgDuqg7j+amZmZmZnxPw=="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAA4D8kSZIkSZLkP0iSJEmSJOk/btu2bdu27T8="}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "mpmZmZmZuT9f8RVf8RXPP/iKr/iKr9g/oQ7qoA7q4D8="}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "xVd8xVd85T/qoA7qoA7qPw7qoA7qoO4/mpmZmZmZ8T8="}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 3, 1, 2], "b64": "mpmZmZmZuT9f8RVf8RXPP/iKr/iKr9g/oQ7qoA7q4D/FV3zFV3zlP+qgDuqgDuo/DuqgDuqg7j+amZmZmZnxPyy+4iu+4vM/v+IrvuIr9j9RB3VQB3X4P+MrvuIrvvo/"}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [3, 1, 2], "b64": "ZmZmZmZm5j+Lr/iKr/jqP6/4iq/4iu8/6qAO6qAO8j98xVd8xVf0Pw7qoA7qoPY/"}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [3, 1, 2], "b64": "mpmZmZmZuT9f8RVf8RXPP/iKr/iKr9g/oQ7qoA7q4D/FV3zFV3zlP+qgDuqgDuo/"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [3, 1, 2], "b64": "DuqgDuqg7j+amZmZmZnxPyy+4iu+4vM/v+IrvuIr9j9RB3VQB3X4P+MrvuIrvvo/"}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 2], "b64": "AAAAAAAA0D8AAAAAAADQPwAAAAAAAOg/AAAAAAAA6D8="}},
+  "s27": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1, 1], "b64": "AAAAAAAA0D8AAAAAAADoPw=="}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1, 2], "b64": "AAAAAAAA0D8AAAAAAADQPwAAAAAAAOg/AAAAAAAA6D8="}}
  },
  "calls": [
   {
@@ -1231,6 +1251,1179 @@
    "raises": {
     "type": "TypingError",
     "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 2, 1), points that are no binary fractions",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2], "b64": "0/64N44I5D988kjAsrznPw=="}},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1], "b64": "aLtoTdI4vT8SnsuKI8/tPw=="}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe6c4f4c2355e92", "repr": "0.7115424912580741"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "sKBOjYT55j8="}}
+  },
+  {
+   "label": "load fractions of 4 and efficiencies of 4 dimensions at 0.5",
+   "args": {
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s9"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4D8="}}
+  },
+  {
+   "label": "load fractions of 4 and efficiencies of 4 dimensions at -1.0",
+   "args": {
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s9"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "load fractions of 4 and efficiencies of 4 dimensions at 2.0",
+   "args": {
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s9"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "load fractions of 4 and efficiencies of 5 dimensions at 0.5",
+   "args": {
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s10"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$shared": "s11"}
+  },
+  {
+   "label": "load fractions of 4 and efficiencies of 5 dimensions at -1.0",
+   "args": {
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s10"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": {"$shared": "s12"}
+  },
+  {
+   "label": "load fractions of 4 and efficiencies of 5 dimensions at 2.0",
+   "args": {
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s10"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$shared": "s13"}
+  },
+  {
+   "label": "load fractions of 5 and efficiencies of 5 dimensions at 0.5",
+   "args": {
+    "curve_x": {"$shared": "s10"},
+    "curve_y": {"$shared": "s10"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$shared": "s11"}
+  },
+  {
+   "label": "load fractions of 5 and efficiencies of 5 dimensions at -1.0",
+   "args": {
+    "curve_x": {"$shared": "s10"},
+    "curve_y": {"$shared": "s10"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": {"$shared": "s12"}
+  },
+  {
+   "label": "load fractions of 5 and efficiencies of 5 dimensions at 2.0",
+   "args": {
+    "curve_x": {"$shared": "s10"},
+    "curve_y": {"$shared": "s10"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$shared": "s13"}
+  },
+  {
+   "label": "load fractions of 4 and efficiencies of 6 dimensions at 0.5",
+   "args": {
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s14"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 1, 1], "b64": "AAAAAAAA4D8="}}
+  },
+  {
+   "label": "load fractions of 4 and efficiencies of 6 dimensions at -1.0",
+   "args": {
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s14"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 1, 1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "load fractions of 4 and efficiencies of 6 dimensions at 2.0",
+   "args": {
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s14"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 1, 1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "load fractions of 4 and efficiencies of 3 dimensions at 0.5",
+   "args": {
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s15"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "load fractions of 4 and efficiencies of 3 dimensions at -1.0",
+   "args": {
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s15"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "load fractions of 4 and efficiencies of 3 dimensions at 2.0",
+   "args": {
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s15"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "load fractions of 5 and efficiencies of 4 dimensions at 0.5",
+   "args": {
+    "curve_x": {"$shared": "s10"},
+    "curve_y": {"$shared": "s9"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "load fractions of 5 and efficiencies of 4 dimensions at -1.0",
+   "args": {
+    "curve_x": {"$shared": "s10"},
+    "curve_y": {"$shared": "s9"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "load fractions of 5 and efficiencies of 4 dimensions at 2.0",
+   "args": {
+    "curve_x": {"$shared": "s10"},
+    "curve_y": {"$shared": "s9"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "load fractions of 6 and efficiencies of 5 dimensions at 0.5",
+   "args": {
+    "curve_x": {"$shared": "s14"},
+    "curve_y": {"$shared": "s10"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "load fractions of 6 and efficiencies of 5 dimensions at -1.0",
+   "args": {
+    "curve_x": {"$shared": "s14"},
+    "curve_y": {"$shared": "s10"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "load fractions of 6 and efficiencies of 5 dimensions at 2.0",
+   "args": {
+    "curve_x": {"$shared": "s14"},
+    "curve_y": {"$shared": "s10"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s16"},
+    "curve_y": {"$shared": "s17"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "MzMzMzMz0z98xVd8xVfcPw=="}}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s16"},
+    "curve_y": {"$shared": "s17"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "mpmZmZmZuT9f8RVf8RXPPw=="}}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s16"},
+    "curve_y": {"$shared": "s17"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "+Iqv+Iqv2D+hDuqgDurgPw=="}}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s16"},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "result": {"$shared": "s19"}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s16"},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "result": {"$shared": "s20"}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s16"},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "result": {"$shared": "s21"}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s16"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s16"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s16"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s16"},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "result": {"$shared": "s23"}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s16"},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "result": {"$shared": "s24"}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s16"},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "result": {"$shared": "s25"}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 2) and efficiencies of shape (1, 1, 2, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s26"},
+    "curve_y": {"$shared": "s17"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 2) and efficiencies of shape (1, 1, 2, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s26"},
+    "curve_y": {"$shared": "s17"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 2) and efficiencies of shape (1, 1, 2, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s26"},
+    "curve_y": {"$shared": "s17"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 2) and efficiencies of shape (1, 1, 2, 2, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s26"},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 2) and efficiencies of shape (1, 1, 2, 2, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s26"},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 2) and efficiencies of shape (1, 1, 2, 2, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s26"},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 2) and efficiencies of shape (1, 1, 2, 0, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s26"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 2) and efficiencies of shape (1, 1, 2, 0, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s26"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 2) and efficiencies of shape (1, 1, 2, 0, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s26"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 2) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s26"},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 2) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s26"},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 2) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s26"},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 2) at 0.6",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_y": {"$shared": "s17"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 2) at 0.1",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_y": {"$shared": "s17"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 2) at 0.9",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_y": {"$shared": "s17"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 2, 2) at 0.6",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 2, 2) at 0.1",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 2, 2) at 0.9",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 0, 2) at 0.6",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 0, 2) at 0.1",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 0, 2) at 0.9",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.6",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.1",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.9",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s27"},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "result": {"$shared": "s19"}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s27"},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "result": {"$shared": "s20"}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s27"},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "result": {"$shared": "s21"}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s27"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s27"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s27"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s27"},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "result": {"$shared": "s23"}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s27"},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "result": {"$shared": "s24"}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s27"},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "result": {"$shared": "s25"}
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 2, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s28"},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 2, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s28"},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 2, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s28"},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 0, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s28"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 0, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s28"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 0, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s28"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.6",
+   "args": {
+    "curve_x": {"$shared": "s28"},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.1",
+   "args": {
+    "curve_x": {"$shared": "s28"},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.9",
+   "args": {
+    "curve_x": {"$shared": "s28"},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.6",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.1",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.9",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_y": {"$shared": "s18"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.6",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.1",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.9",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.6",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.1",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
+  },
+  {
+   "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.9",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_y": {"$shared": "s22"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 2,
+    "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
    }
   }
  ]

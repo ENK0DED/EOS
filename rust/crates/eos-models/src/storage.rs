@@ -444,7 +444,11 @@ impl Multiples {
 ///   level of its list by the step, so a step of 0 is the `ZeroDivisionError` whatever the
 ///   order, and so is the `ValueError` or the `OverflowError` of the conversion if the
 ///   quotient of every positive level (or of all but one, with two or more) is NaN, or is
-///   infinite. Measured for one to three positive rates beside a NaN.
+///   infinite. Then it asks `np.arange` for the multiples between the two, and where every
+///   pair of positive levels is refused in the same way, that `ValueError` is the result:
+///   the rates NaN, 0.5 and 1 at 1 W with a step of 2^-65 W are "Maximum allowed size
+///   exceeded" from 0.5 to 1 and from 1 to 0.5. Measured for one to three positive rates
+///   beside a NaN.
 /// - More multiples than fit 2^35 bytes (32 GiB) of the arrays of the reference: 8 bytes
 ///   per multiple, and 16 more per multiple and positive level. Below 2^60 multiples numpy
 ///   tries to allocate them, and on the machine of the golden cases (26 GB, no swap)
@@ -518,12 +522,19 @@ fn multiple_of(storage: &StorageParams, step_w: f64, level: f64) -> Result<f64, 
 /// rates, `None` if the outcome depends on the order. For charge rates of
 /// [`rates_without_order`].
 ///
-/// The reference takes the positive members of the sorted set in their order and converts
-/// `ceil(first * power / step)` and then `floor(last * power / step)` to ints. With one
-/// positive level both are that level. With several, any two different ones can be the
-/// first and the last, so the exception is the same for every order if every level raises
-/// it, or all but one do (that one is then the first or the last of a pair, and the other
-/// one raises).
+/// The reference takes the positive members of the sorted set in their order, converts
+/// `ceil(first * power / step)` and then `floor(last * power / step)` to ints and asks
+/// `np.arange` for the ints from the one to the other. With one positive level both are
+/// that level. With several, any two different ones can be the first and the last
+/// (measured for one to three positive rates beside a NaN). So the function goes through
+/// every such pair in that order of the reference, and the exception is that of every
+/// order if every pair raises the same one: a conversion every level fails, or all but one
+/// (that one is then the first or the last of a pair, and the other one raises), or a
+/// range of `np.arange` that is too long whichever level it starts from.
+///
+/// The pairs are the square of the number of positive rates. The search ends at the first
+/// pair that raises nothing or something else, which is the first pair for charge rates
+/// whose step fits them.
 fn error_of_every_order(storage: &StorageParams) -> Option<Error> {
     let step_w = storage.charge_power_step_w?;
     let mut positive: Vec<f64> = Vec::new();
@@ -536,19 +547,33 @@ fn error_of_every_order(storage: &StorageParams) -> Option<Error> {
     if positive.is_empty() || storage.max_charge_power_w <= 0.0 {
         return None;
     }
-    // ceil() and floor() fail for the same quotients: NaN and the infinities.
-    let raised: Vec<Option<Error>> = positive
-        .iter()
-        .map(|&level| {
-            multiple_of(storage, step_w, level)
-                .and_then(python_whole)
-                .err()
-        })
-        .collect();
-    let error = raised.iter().flatten().next()?;
-    let same = raised.iter().flatten().all(|other| other == error);
-    let silent = raised.iter().filter(|raised| raised.is_none()).count();
-    (same && (silent == 0 || (silent == 1 && positive.len() > 1))).then(|| error.clone())
+    // What the reference raises with these two levels as the first and the last one.
+    let raised = |first: f64, last: f64| -> Option<Error> {
+        let first =
+            multiple_of(storage, step_w, first).and_then(|quotient| python_whole(quotient.ceil()));
+        let last = || {
+            multiple_of(storage, step_w, last).and_then(|quotient| python_whole(quotient.floor()))
+        };
+        first
+            .and_then(|first| Multiples::arange(first, last()?))
+            .err()
+    };
+    let single = positive.len() == 1;
+    let mut common: Option<Error> = None;
+    for (first_index, &first) in positive.iter().enumerate() {
+        for (last_index, &last) in positive.iter().enumerate() {
+            if first_index == last_index && !single {
+                continue;
+            }
+            let error = raised(first, last)?;
+            match &common {
+                Some(other) if *other != error => return None,
+                Some(_) => {}
+                None => common = Some(error),
+            }
+        }
+    }
+    common
 }
 
 /// Interpolates an efficiency curve at every power percent 0 ... 100.
@@ -1077,8 +1102,10 @@ pub fn discharge(
 /// Nothing was updated then.
 ///
 /// With an efficiency curve the table index is read unchecked, as in [`discharge`]. A
-/// negative index that is a number counts from the end and, below -101, reads the table
-/// before: -199 is entry 3 of the charge limits. The index of a NaN energy (a NaN PV
+/// negative index that is a number counts from the end and, below -101, reads a table
+/// before: -199 is entry 3 of the discharge limits, the table before the charging
+/// efficiencies (measured: 104 of `arange(404).reshape(1, 4, 101)[0, 2, -199]`), and a
+/// more negative one goes back further. The index of a NaN energy (a NaN PV
 /// surplus) and of an overflow (`100 / rated energy` of a tiny rated power is infinite)
 /// has no int and is `i64::MIN`, which is the first entry of the table after the charging
 /// efficiencies: the discharging efficiency at no power. Inside `tables` the value there

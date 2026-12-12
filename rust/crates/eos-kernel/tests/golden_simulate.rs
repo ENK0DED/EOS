@@ -230,6 +230,27 @@ fn simulate_batch() -> Result<(), Error> {
     })
 }
 
+/// Idle plans whose appliance starts have no row and 2**power columns: the stack of a
+/// batch is refused by its bytes, although it has no element.
+#[test]
+fn simulate_batch_starts() -> Result<(), Error> {
+    let mut scenarios = Scenarios::load()?;
+    replay("kernel/simulate/simulate_batch_starts", |call, report| {
+        let problem = scenarios.of(call)?;
+        let columns = two_to(call.arg("power")?, 0)?;
+        let mut plan = Plan::idle(problem).expect("the arrays of a small problem");
+        plan.appliance_starts =
+            NdArray::from_vec(&[0, columns], Vec::new()).expect("an array of numpy");
+        let batch = vec![plan; call.arg("count")?.as_usize()?];
+        let actual = simulate::simulate_batch(problem, &batch);
+        report.add(compare_outcome(
+            call,
+            actual.map(|result| batch_value(&result)),
+        ));
+        Ok(())
+    })
+}
+
 #[test]
 fn shared_thermal_load() -> Result<(), Error> {
     let mut scenarios = Scenarios::load()?;

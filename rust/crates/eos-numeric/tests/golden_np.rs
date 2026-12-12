@@ -1,68 +1,7 @@
 //! Replays the golden cases of the numpy functions (outside compiled code).
 
-use eos_numeric::{NdArray, np, py};
-use eos_parity::{Array, Call, Case, DType, Error, Exception, Layout, Report, Value};
-
-/// Returns a float array argument of a call.
-fn floats(call: &Call, name: &str) -> Result<Vec<f64>, Error> {
-    call.arg(name)?.to_f64s()
-}
-
-/// Returns indexes as the int64 values of numpy.
-fn indexes(values: impl IntoIterator<Item = usize>) -> Vec<i64> {
-    values
-        .into_iter()
-        .map(|index| i64::try_from(index).expect("an index fits"))
-        .collect()
-}
-
-/// Returns the transpose of an array of two dimensions.
-fn transpose(values: &NdArray<f64>) -> NdArray<f64> {
-    let (rows, columns) = (values.shape()[0], values.shape()[1]);
-    let mut data = Vec::with_capacity(values.len());
-    for column in 0..columns {
-        for row in 0..rows {
-            data.push(values[[row, column]]);
-        }
-    }
-    NdArray::from_vec(&[columns, rows], data).expect("as many elements")
-}
-
-/// An array argument of two dimensions as numpy reduces it.
-///
-/// numpy walks an array in the order of its memory. An array in Fortran order reduces
-/// like its transpose in C order with the other axis, so that is what a port computes.
-struct Matrix {
-    /// The array in C order, transposed if the recorded array is in Fortran order.
-    values: NdArray<f64>,
-    /// Whether `values` is the transpose.
-    transposed: bool,
-}
-
-impl Matrix {
-    fn of(call: &Call, name: &str) -> Result<Self, Error> {
-        let array = call.arg(name)?.as_array()?;
-        match array.layout() {
-            Layout::C => Ok(Self {
-                values: array.to_ndarray_f64()?,
-                transposed: false,
-            }),
-            Layout::Fortran => Ok(Self {
-                values: transpose(&array.in_c_order().to_ndarray_f64()?),
-                transposed: true,
-            }),
-            Layout::Strided(strides) => Err(Error::Value(format!(
-                "{}: no rule for an array with the strides {strides:?}",
-                call.place()
-            ))),
-        }
-    }
-
-    /// Returns the axis of `values` that is the given axis of the recorded array.
-    fn axis(&self, axis: i64) -> i64 {
-        if self.transposed { 1 - axis } else { axis }
-    }
-}
+use eos_numeric::{NdArray, np};
+use eos_parity::{Case, Error, Report, Value};
 
 #[test]
 fn interp_is_that_of_numpy() -> Result<(), Error> {
@@ -110,6 +49,48 @@ fn interp_without_points_is_the_error_of_numpy() {
         assert_eq!(lengths.to_string(), "fp and xp are not of the same length.");
     }
     assert_eq!(np::interp_array(&[], &[], &[]), Err(np::InterpError::Empty));
+    // No points and one value: numpy looks at the points first (measured:
+    // `np.interp(0.5, [], [1.0])` raises "array of sample points is empty").
+    assert_eq!(np::interp(0.5, &[], &[1.0]), Err(np::InterpError::Empty));
+    assert_eq!(
+        np::interp_array(&[0.5], &[], &[1.0]),
+        Err(np::InterpError::Empty)
+    );
+}
+
+/// numpy has no array of more than 64 dimensions and refuses the shape before it looks
+/// at a length.
+#[test]
+fn an_array_has_at_most_64_dimensions() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("numeric/numpy_zeros_rank")?.calls {
+        let rank = call.arg("rank")?.as_usize()?;
+        let mut dimensions = vec![1_i128; rank];
+        dimensions[0] = i128::from(call.arg("first")?.as_i64()?);
+        match NdArray::try_filled_signed(&dimensions, 0.0) {
+            Ok(array) => {
+                let elements = i64::try_from(array.len()).expect("a few elements");
+                report.add(call.compare_result(elements));
+            }
+            Err(error) => {
+                report.add(call.compare_raised("ValueError"));
+                let raised = call.raised().expect("compare_raised found an exception");
+                assert_eq!(raised.message, error.to_string(), "{}", call.place());
+            }
+        }
+        // The array of that shape over given elements: as numpy holds it or not at all.
+        if let Ok(shape) = dimensions
+            .iter()
+            .map(|&length| usize::try_from(length))
+            .collect::<Result<Vec<_>, _>>()
+        {
+            let elements = usize::from(!shape.contains(&0));
+            let held = NdArray::from_vec(&shape, vec![0.0; elements]);
+            assert_eq!(held.is_ok(), rank <= 64, "{}", call.place());
+        }
+    }
+    report.finish();
+    Ok(())
 }
 
 #[test]

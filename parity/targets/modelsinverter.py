@@ -14,11 +14,12 @@ Two kinds of cases:
 """
 
 import math
-from typing import Iterable
+from typing import Any, Iterable
 
 import numpy as np
 
 from akkudoktoreos.devices.models import inverter as inv
+from akkudoktoreos.devices.models.jit import njit
 from parity import codec
 from parity.case import Case
 
@@ -207,11 +208,57 @@ def solve_ac_for_charge_dc_energy_each(
 _SPECIAL = (math.nan, math.inf, -math.inf, 0.0, -0.0)
 
 
-def _unequal_width_curves() -> tuple[np.ndarray, np.ndarray]:
-    """Return curve arrays of one inverter with three and with four columns."""
-    narrow = np.tile(np.array([0.0, 0.1, 0.2]), (1, 2, 1))
-    wide = np.tile(np.array([0.5, 0.75, 0.875, 1.0]), (1, 2, 1))
-    return narrow, wide
+@njit
+def _curve_of_compiled_shape(shape: Any, points: int, load_fraction: float) -> Any:
+    """Return the shape of the efficiency for a curve that compiled code makes."""
+    curve_x = np.ones((1, 1, 2))
+    curve_x[0, 0, 0] = 0.0
+    curve_y = np.empty(shape)
+    # An array here, where the reference is annotated for the float of its own callers.
+    value: Any = inv.interpolate_curve_points(curve_x, curve_y, 0, 0, points, load_fraction)
+    return value.shape
+
+
+def interpolate_curve_points_compiled(
+    shape: tuple[int, ...], points: int, load_fraction: float
+) -> tuple[int, ...]:
+    """Return the shape of ``inv.interpolate_curve_points`` for efficiencies made in compiled code.
+
+    Compiled code makes arrays numpy has none of: without elements and with dimensions
+    whose product numpy refuses, like ``(1, 1, 1, 0, 2**60)``. The load fractions are 0 and
+    1 for the one inverter and the one kind of the efficiencies.
+
+    Args:
+        shape: The shape of the efficiencies, ``np.empty(shape)`` in compiled code.
+        points: As ``inv.interpolate_curve_points``.
+        load_fraction: As ``inv.interpolate_curve_points``.
+
+    Returns:
+        The shape of the result.
+    """
+    return tuple(int(length) for length in _curve_of_compiled_shape(shape, points, load_fraction))
+
+
+def ac_charge_factor_inverter(
+    fields: np.ndarray, max_charge_w: float, power: int, factor: float
+) -> float:
+    """Return ``inv.ac_charge_factor`` for the inverter ``2**power``.
+
+    A golden value holds ints of 64 bits with a sign, so an inverter of 2**63 is given by
+    its power. The function is called for inverter 0 of fields of two dimensions first:
+    that compiles it for signed ints, as every use by the reference does.
+
+    Args:
+        fields: As ``inv.ac_charge_factor``.
+        max_charge_w: As ``inv.ac_charge_factor``.
+        power: The inverter is ``2**power``.
+        factor: As ``inv.ac_charge_factor``.
+
+    Returns:
+        What ``inv.ac_charge_factor`` returns.
+    """
+    inv.ac_charge_factor(np.ones((1, inv.N_FIELDS)), max_charge_w, 0, factor)
+    return float(inv.ac_charge_factor(fields, max_charge_w, 2**power, factor))
 
 
 def _number(value: float) -> str:
@@ -266,7 +313,10 @@ def _interpolate_case(curve_x: np.ndarray, curve_y: np.ndarray, fields: np.ndarr
         "fewer points than the curve has. Then efficiencies of four and five dimensions: "
         "the result is an array, of the shape of the dimensions behind the third (also "
         "without elements); and curves of fewer dimensions, which fail the compilation "
-        "(TypingError).",
+        "(TypingError). Then load fractions of more dimensions too: a point of them is an "
+        "array that the code compares, so it needs one element (else the ValueError of "
+        "numpy for the truth value of an array), and the function compiles if the "
+        "efficiencies have at least as many dimensions as the load fractions.",
     )
     for index, kind, name, neighbours in (
         (1, inv.DC_TO_AC, "dc to ac", True),
@@ -326,6 +376,75 @@ def _interpolate_case(curve_x: np.ndarray, curve_y: np.ndarray, fields: np.ndarr
         "efficiencies of two dimensions",
         xs, np.array([[0.8, 0.9, 0.95]]), 0, inv.DC_TO_AC, 3, 0.25,
     )  # fmt: skip
+    # Spacings that are no powers of two: the weight is a division, and a product with the
+    # reciprocal rounds the last bit of this result the other way.
+    case.call(
+        "efficiencies of shape (1, 1, 2, 1), points that are no binary fractions",
+        np.array([[[0.6260443771679668, 0.7417844539227896]]]),
+        np.array([[[[0.11414827718611564], [0.9315355025145797]]]]),
+        0, inv.DC_TO_AC, 2, 0.7115424912580741,
+    )  # fmt: skip
+    # Load fractions of more than three dimensions as well. numba compiles the function if
+    # the type of every return is the same array: the efficiencies need at least as many
+    # dimensions as the load fractions.
+    line = np.array([0.0, 1.0])
+    for x_rank, y_rank in ((4, 4), (4, 5), (5, 5), (4, 6), (4, 3), (5, 4), (6, 5)):
+        for fraction in (0.5, -1.0, 2.0):
+            case.call(
+                f"load fractions of {x_rank} and efficiencies of {y_rank} dimensions "
+                f"at {_number(fraction)}",
+                line.reshape((1, 1, 2) + (1,) * (x_rank - 3)),
+                line.reshape((1, 1, 2) + (1,) * (y_rank - 3)),
+                0, inv.DC_TO_AC, 2, fraction,
+            )  # fmt: skip
+    # A point of the load fractions with one element, several and none, against
+    # efficiencies of several shapes.
+    quarters = np.array([0.25, 0.75])
+    for x_tail in ((1,), (2,), (0,), (1, 1), (1, 2), (0, 1)):
+        for y_tail in ((2,), (2, 2), (0, 2), (3, 1, 2)):
+            if len(y_tail) < len(x_tail):
+                continue
+            wide_x = np.ascontiguousarray(
+                np.broadcast_to(
+                    quarters.reshape((1, 1, 2) + (1,) * len(x_tail)), (1, 1, 2, *x_tail)
+                )
+            )
+            count = int(np.prod(y_tail))
+            wide_y = np.arange(2.0 * count).reshape((1, 1, 2, *y_tail)) / 7.0 + 0.1
+            for fraction in (0.6, 0.1, 0.9):
+                case.call(
+                    f"load fractions of shape {(1, 1, 2, *x_tail)} and efficiencies of shape "
+                    f"{(1, 1, 2, *y_tail)} at {fraction}",
+                    wide_x, wide_y, 0, inv.DC_TO_AC, 2, fraction,
+                )  # fmt: skip
+    return case
+
+
+def _interpolate_compiled_case() -> Case:
+    case = Case(
+        "models/inverter/interpolate_curve_points_compiled",
+        interpolate_curve_points_compiled,
+        "Efficiencies that compiled code makes and numpy cannot: without elements, with "
+        "dimensions whose bytes numpy refuses. Where the function returns a point of the "
+        "curve, the result has the shape of that point. Where it interpolates, numba makes "
+        "a new array and checks the product of its dimensions in their order: (2**62, 4, "
+        "0) is too big, (0, 2**62, 4) is not.",
+    )
+    for shape in (
+        (1, 1, 1, 0, 2),
+        (1, 1, 1, 0, 2**60),
+        (1, 1, 2, 0, 2**60),
+        (1, 1, 2, 2**60, 0),
+        (0, 1, 1, 2**62, 4, 0),
+        (1, 1, 2, 0, 2**62, 4),
+    ):
+        for points, fraction, what in (
+            (1, 0.5, "one point"),
+            (2, 0.5, "between the points"),
+            (2, -1.0, "below the first point"),
+            (2, 2.0, "above the last point"),
+        ):
+            case.call(f"shape {shape}, {what}", shape, points, fraction)
     return case
 
 
@@ -358,10 +477,11 @@ def _efficiency_at_case(fields: np.ndarray, curve_x: np.ndarray, curve_y: np.nda
                     scale,
                 )
     # A number of points that is no count. The reference takes int() of the field and runs
-    # range(1, points): a negative number gives no position, and what has no 64 bit int
-    # (NaN, infinities, 1e300) is -2**63 in compiled code, from which range(1, ...) does
-    # not end: the loop then walks along the curve until a load fraction is not below the
-    # point. (Above the last point it would leave the arrays: not recorded.)
+    # range(1, points). A negative number above -2**63 gives no position. What has no 64
+    # bit int (NaN, infinities, 1e300) is -2**63 in compiled code, and so is the float
+    # -2**63 itself: range(1, -2**63) has 2**63 - 1 positions, so the loop walks along the
+    # curve until the load fraction is not above a point (load_fraction <= fraction), far
+    # before its end. (Above the last point it would leave the arrays: not recorded.)
     small = np.zeros((1, fields.shape[1]))
     small[0, inv.F_MAX_POWER_W] = 1.0
     small[0, inv.F_DC_TO_AC_EFFICIENCY] = 0.5
@@ -399,6 +519,21 @@ def _charge_factor_case(fields: np.ndarray) -> Case:
                     index,
                     factor,
                 )
+    return case
+
+
+def _charge_factor_inverter_case(fields: np.ndarray) -> Case:
+    case = Case(
+        "models/inverter/ac_charge_factor_inverter",
+        ac_charge_factor_inverter,
+        "An inverter of 2**63, which no signed int holds: OverflowError for fields of two "
+        "dimensions. With fields of three or of one dimension numba cannot compile the "
+        "function (TypingError), and that comes first.",
+    )
+    case.call("fields of two dimensions, inverter 2**63", fields, 2000.0, 63, 0.5)
+    case.call("fields of three dimensions, inverter 2**63", np.ones((1, 1, 1)), 1.0, 63, 1.0)
+    case.call("fields of one dimension, inverter 2**63", np.ones(1), 1.0, 63, 1.0)
+    case.call("fields of three dimensions, inverter 1", np.ones((1, 1, 1)), 1.0, 0, 1.0)
     return case
 
 
@@ -646,8 +781,10 @@ def record() -> list[Case]:
         _pack_case(),
         _reference_case(),
         _interpolate_case(curve_x, curve_y, fields),
+        _interpolate_compiled_case(),
         _efficiency_at_case(fields, curve_x, curve_y),
         _charge_factor_case(fields),
+        _charge_factor_inverter_case(fields),
         _solve_discharge_case(rng, fields, curve_x, curve_y),
         _solve_charge_case(rng, fields, curve_x, curve_y),
         *_each_cases(rng),

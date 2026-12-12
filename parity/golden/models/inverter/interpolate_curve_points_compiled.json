@@ -1,0 +1,251 @@
+{
+ "format": "eos-golden/1",
+ "case": "models/inverter/interpolate_curve_points_compiled",
+ "function": "parity.targets.modelsinverter:interpolate_curve_points_compiled",
+ "description": "Efficiencies that compiled code makes and numpy cannot: without elements, with dimensions whose bytes numpy refuses. Where the function returns a point of the curve, the result has the shape of that point. Where it interpolates, numba makes a new array and checks the product of its dimensions in their order: (2**62, 4, 0) is too big, (0, 2**62, 4) is not.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "shape (1, 1, 1, 0, 2), one point",
+   "args": {
+    "shape": [1, 1, 1, 0, 2],
+    "points": 1,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": [0, 2]
+  },
+  {
+   "label": "shape (1, 1, 1, 0, 2), between the points",
+   "args": {
+    "shape": [1, 1, 1, 0, 2],
+    "points": 2,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": [0, 2]
+  },
+  {
+   "label": "shape (1, 1, 1, 0, 2), below the first point",
+   "args": {
+    "shape": [1, 1, 1, 0, 2],
+    "points": 2,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": [0, 2]
+  },
+  {
+   "label": "shape (1, 1, 1, 0, 2), above the last point",
+   "args": {
+    "shape": [1, 1, 1, 0, 2],
+    "points": 2,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": [0, 2]
+  },
+  {
+   "label": "shape (1, 1, 1, 0, 1152921504606846976), one point",
+   "args": {
+    "shape": [1, 1, 1, 0, 1152921504606846976],
+    "points": 1,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": [0, 1152921504606846976]
+  },
+  {
+   "label": "shape (1, 1, 1, 0, 1152921504606846976), between the points",
+   "args": {
+    "shape": [1, 1, 1, 0, 1152921504606846976],
+    "points": 2,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": [0, 1152921504606846976]
+  },
+  {
+   "label": "shape (1, 1, 1, 0, 1152921504606846976), below the first point",
+   "args": {
+    "shape": [1, 1, 1, 0, 1152921504606846976],
+    "points": 2,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": [0, 1152921504606846976]
+  },
+  {
+   "label": "shape (1, 1, 1, 0, 1152921504606846976), above the last point",
+   "args": {
+    "shape": [1, 1, 1, 0, 1152921504606846976],
+    "points": 2,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": [0, 1152921504606846976]
+  },
+  {
+   "label": "shape (1, 1, 2, 0, 1152921504606846976), one point",
+   "args": {
+    "shape": [1, 1, 2, 0, 1152921504606846976],
+    "points": 1,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": [0, 1152921504606846976]
+  },
+  {
+   "label": "shape (1, 1, 2, 0, 1152921504606846976), between the points",
+   "args": {
+    "shape": [1, 1, 2, 0, 1152921504606846976],
+    "points": 2,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": [0, 1152921504606846976]
+  },
+  {
+   "label": "shape (1, 1, 2, 0, 1152921504606846976), below the first point",
+   "args": {
+    "shape": [1, 1, 2, 0, 1152921504606846976],
+    "points": 2,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": [0, 1152921504606846976]
+  },
+  {
+   "label": "shape (1, 1, 2, 0, 1152921504606846976), above the last point",
+   "args": {
+    "shape": [1, 1, 2, 0, 1152921504606846976],
+    "points": 2,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": [0, 1152921504606846976]
+  },
+  {
+   "label": "shape (1, 1, 2, 1152921504606846976, 0), one point",
+   "args": {
+    "shape": [1, 1, 2, 1152921504606846976, 0],
+    "points": 1,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": [1152921504606846976, 0]
+  },
+  {
+   "label": "shape (1, 1, 2, 1152921504606846976, 0), between the points",
+   "args": {
+    "shape": [1, 1, 2, 1152921504606846976, 0],
+    "points": 2,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": [1152921504606846976, 0]
+  },
+  {
+   "label": "shape (1, 1, 2, 1152921504606846976, 0), below the first point",
+   "args": {
+    "shape": [1, 1, 2, 1152921504606846976, 0],
+    "points": 2,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": [1152921504606846976, 0]
+  },
+  {
+   "label": "shape (1, 1, 2, 1152921504606846976, 0), above the last point",
+   "args": {
+    "shape": [1, 1, 2, 1152921504606846976, 0],
+    "points": 2,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": [1152921504606846976, 0]
+  },
+  {
+   "label": "shape (0, 1, 1, 4611686018427387904, 4, 0), one point",
+   "args": {
+    "shape": [0, 1, 1, 4611686018427387904, 4, 0],
+    "points": 1,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": [4611686018427387904, 4, 0]
+  },
+  {
+   "label": "shape (0, 1, 1, 4611686018427387904, 4, 0), between the points",
+   "args": {
+    "shape": [0, 1, 1, 4611686018427387904, 4, 0],
+    "points": 2,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+   }
+  },
+  {
+   "label": "shape (0, 1, 1, 4611686018427387904, 4, 0), below the first point",
+   "args": {
+    "shape": [0, 1, 1, 4611686018427387904, 4, 0],
+    "points": 2,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": [4611686018427387904, 4, 0]
+  },
+  {
+   "label": "shape (0, 1, 1, 4611686018427387904, 4, 0), above the last point",
+   "args": {
+    "shape": [0, 1, 1, 4611686018427387904, 4, 0],
+    "points": 2,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": [4611686018427387904, 4, 0]
+  },
+  {
+   "label": "shape (1, 1, 2, 0, 4611686018427387904, 4), one point",
+   "args": {
+    "shape": [1, 1, 2, 0, 4611686018427387904, 4],
+    "points": 1,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": [0, 4611686018427387904, 4]
+  },
+  {
+   "label": "shape (1, 1, 2, 0, 4611686018427387904, 4), between the points",
+   "args": {
+    "shape": [1, 1, 2, 0, 4611686018427387904, 4],
+    "points": 2,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": [0, 4611686018427387904, 4]
+  },
+  {
+   "label": "shape (1, 1, 2, 0, 4611686018427387904, 4), below the first point",
+   "args": {
+    "shape": [1, 1, 2, 0, 4611686018427387904, 4],
+    "points": 2,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": [0, 4611686018427387904, 4]
+  },
+  {
+   "label": "shape (1, 1, 2, 0, 4611686018427387904, 4), above the last point",
+   "args": {
+    "shape": [1, 1, 2, 0, 4611686018427387904, 4],
+    "points": 2,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": [0, 4611686018427387904, 4]
+  }
+ ]
+}

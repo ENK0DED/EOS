@@ -262,6 +262,19 @@ def njit_range(start: np.ndarray, stop: np.ndarray, limit: int) -> np.ndarray:
     )
 
 
+def numpy_zeros_rank(rank: int, first: int) -> int:
+    """Return the number of elements of ``np.zeros`` for ``rank`` dimensions.
+
+    Args:
+        rank: The number of dimensions.
+        first: The length of the first dimension; the others have the length 1.
+
+    Returns:
+        The number of elements of the array.
+    """
+    return int(np.zeros((first,) + (1,) * (rank - 1)).size)
+
+
 def njit_int(x: np.ndarray) -> np.ndarray:
     """Return ``int(x)`` of each float as compiled code computes it."""
     return np.array([_njit_int(float(value)) for value in x], dtype=np.int64)
@@ -878,8 +891,9 @@ def _int_and_round_cases(rng: np.random.Generator) -> list[Case]:
         njit_range,
         "range(start, stop) in compiled code takes stop - start positions, and none if that "
         "difference is not positive. The difference is taken in 64 bits: where it does not "
-        "fit, it wraps. So range(1, -2**63) does not end (2**63 - 1 positions from 1 on), "
-        "and range(-1, 2**63 - 1) takes no position. The loops stop after 5 positions.",
+        "fit, it wraps. So range(1, -2**63) takes 2**63 - 1 positions from 1 on, "
+        "range(-1, 2**63 - 1) takes none, and range(2**63 - 1, -2**63 + 1) takes two: its "
+        "second position wraps to -2**63. The loops stop after 5 positions.",
     )
     low, high = -(2**63), 2**63 - 1
     pairs = np.array(
@@ -887,11 +901,20 @@ def _int_and_round_cases(rng: np.random.Generator) -> list[Case]:
             (1, 4), (1, 1), (5, 3), (0, 0), (-3, 2), (0, high), (1, high), (low, low + 3),
             (1, low), (2, low), (0, low), (1, low + 1), (1, low + 2), (7, low + 5),
             (high, low), (-1, high), (-2, high), (-1, high - 1), (low, high), (low, 0),
-            (low, -1), (low, -2), (low + 1, high),
+            (low, -1), (low, -2), (low + 1, high), (high, low + 1), (high - 1, low + 1),
         ],
         dtype=np.int64,
     )  # fmt: skip
     case.call("pairs up to the ends of 64 bits", pairs[:, 0], pairs[:, 1], 5)
+    cases.append(case)
+    case = Case(
+        "numeric/numpy_zeros_rank",
+        numpy_zeros_rank,
+        "np.zeros of 64, 65 and 66 dimensions: numpy has no array of more than 64, and says "
+        "so before it looks at a length (a negative one, 0).",
+    )
+    for rank, first in ((64, 1), (65, 1), (66, 1), (65, -1), (65, 0), (64, -1), (64, 0)):
+        case.call(f"{rank} dimensions, the first of length {first}", rank, first)
     cases.append(case)
     case = Case("numeric/python_int", python_int, "int() of Python floats truncates.")
     case.sweep("in range", ("x",), in_range)

@@ -568,6 +568,40 @@ _WIDE_LEVELS: tuple[tuple[str, dict[str, Any]], ...] = (
             "charge_power_step_w": 2e-9,
         },
     ),
+    # Two positive rates beside a NaN: either can be the first of the sorted set. For
+    # these steps np.arange refuses both orders in the same way.
+    (
+        "rates NaN, 0.5 and 1, a step of 2^-65 W: too many multiples in either order",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (math.nan, 0.5, 1.0),
+            "charge_power_step_w": 2.0**-65,
+        },
+    ),
+    (
+        "rates NaN, 0.5 and 1, a step of 2^-66 W: too many multiples in either order",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (math.nan, 0.5, 1.0),
+            "charge_power_step_w": 2.0**-66,
+        },
+    ),
+    (
+        "rates NaN, 0.5 and 1, a step of -2^-66 W: too many multiples in either order",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (math.nan, 0.5, 1.0),
+            "charge_power_step_w": -(2.0**-66),
+        },
+    ),
+    (
+        "rates 1, NaN and 0.5, a step of 2^-65 W: too many multiples in either order",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (1.0, math.nan, 0.5),
+            "charge_power_step_w": 2.0**-65,
+        },
+    ),
     ("one charge rate, NaN", {"charge_rates": (math.nan,), "charge_power_step_w": 100.0}),
     ("one charge rate, NaN, no step", {"charge_rates": (math.nan,)}),
     ("a charge power of NaN", {"max_charge_power_w": math.nan, "charge_power_step_w": 100.0}),

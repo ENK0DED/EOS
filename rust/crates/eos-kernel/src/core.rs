@@ -43,7 +43,7 @@
 
 use eos_models::Error;
 use eos_models::appliance::appliance_load_of_row_wh;
-use eos_models::error::compiled_ints;
+use eos_models::error::{compiled_ints, truth_element};
 use eos_models::{inverter as inv, storage as sto};
 use eos_numeric::unchecked::{Leading, LeadingMut, Position, Unchecked, UncheckedMut};
 use eos_numeric::{NdArray, View2, py};
@@ -315,19 +315,7 @@ impl<'a> BatchViews<'a> {
 /// and takes its truth value (measured on numba 0.68.1): the comparison of its element if
 /// it has one, else the `ValueError` of numpy.
 fn is_zero(part: &[f64]) -> Result<bool, Error> {
-    match part {
-        [value] => Ok(*value == 0.0),
-        [] => Err(Error::Value(
-            "The truth value of an empty array is ambiguous. Use `array.size > 0` to check \
-             that an array is not empty."
-                .to_owned(),
-        )),
-        _ => Err(Error::Value(
-            "The truth value of an array with more than one element is ambiguous. Use a.any() \
-             or a.all()"
-                .to_owned(),
-        )),
-    }
+    Ok(truth_element(part)? == 0.0)
 }
 
 /// Returns `np.zeros(length)` of compiled code.

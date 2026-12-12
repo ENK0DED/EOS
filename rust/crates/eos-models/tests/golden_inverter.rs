@@ -2,8 +2,9 @@
 
 mod common;
 
-use common::{compare_outcome, each};
+use common::{compare_outcome, each, two_to};
 use eos_models::inverter::{self, CurveValue, InverterParams};
+use eos_numeric::NdArray;
 use eos_parity::{Call, Case, Error, Report, Value};
 
 /// Returns the curve of a recorded dataclass field: a list of points or `None`.
@@ -105,6 +106,46 @@ fn interpolate_curve_points() -> Result<(), Error> {
     Ok(())
 }
 
+/// Efficiencies as compiled code makes them: without elements, of shapes numpy has no
+/// array of. The recorder makes them inside compiled code and records the shape of the
+/// result; nothing here takes memory by the size of a dimension.
+#[test]
+fn interpolate_curve_points_compiled() -> Result<(), Error> {
+    let mut report = Report::new();
+    let curve_x = NdArray::from_vec(&[1, 1, 2], vec![0.0, 1.0]).expect("two load fractions");
+    for call in &Case::load("models/inverter/interpolate_curve_points_compiled")?.calls {
+        let shape: Vec<usize> = call
+            .arg("shape")?
+            .as_list()?
+            .iter()
+            .map(Value::as_usize)
+            .collect::<Result<_, _>>()?;
+        let curve_y = NdArray::try_filled_compiled(&shape, 0.0).expect("an array of numba");
+        let actual = inverter::interpolate_curve_points(
+            &curve_x,
+            &curve_y,
+            0,
+            0,
+            call.arg("points")?.as_usize()?,
+            float(call, "load_fraction")?,
+        );
+        report.add(compare_outcome(
+            call,
+            actual.map(|value| match value {
+                CurveValue::Array(efficiencies) => {
+                    assert!(efficiencies.is_empty(), "{}", call.place());
+                    Value::list(efficiencies.shape().iter().map(|&length| {
+                        Value::from(i64::try_from(length).expect("a length of 63 bits"))
+                    }))
+                }
+                CurveValue::Float(_) => panic!("{}: a number", call.place()),
+            }),
+        ));
+    }
+    report.finish();
+    Ok(())
+}
+
 /// Returns what `interpolate_curve_points` returned as the recorder writes it: a float,
 /// or the array of a `curve_y` of more than three dimensions.
 fn curve_value(value: CurveValue) -> Value {
@@ -141,6 +182,24 @@ fn ac_charge_factor() -> Result<(), Error> {
             &call.arg("fields")?.to_ndarray_f64()?,
             float(call, "max_charge_w")?,
             call.arg("inverter")?.as_usize()?,
+            float(call, "factor")?,
+        );
+        report.add(compare_outcome(call, actual));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// An inverter of 2**63, with fields of the dimensions of the reference (the conversion
+/// of the int fails) and of others (the compilation fails, which comes first).
+#[test]
+fn ac_charge_factor_inverter() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/inverter/ac_charge_factor_inverter")?.calls {
+        let actual = inverter::ac_charge_factor(
+            &call.arg("fields")?.to_ndarray_f64()?,
+            float(call, "max_charge_w")?,
+            two_to(call.arg("power")?, 0)?,
             float(call, "factor")?,
         );
         report.add(compare_outcome(call, actual));

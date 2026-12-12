@@ -334,12 +334,16 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
   differences of indices that cannot leave 64 bits (`point - 1` in a loop from 1,
   `position + 1`, `start + offset` below a length) stay plain.
 - **`range(start, stop)` in compiled code** takes `stop - start` positions, wrapping in
-  64 bits: `range(1, i64::MIN)` does not end, where Python takes no position. Use
+  64 bits: `range(1, i64::MIN)` takes 2^63 - 1 positions, where Python takes none (a
+  loop over it ends where its body returns or leaves the arrays, long before its last
+  position). The positions wrap too: `range(i64::MAX, i64::MIN + 1)` takes `i64::MAX`
+  and then `i64::MIN`. Use
   `njit::range` where the stop comes from an array or from `int()` of a float: the count
   of operating points (`thermal.py:base_electric_w`) and the number of curve points that
-  `inverter.py:dc_to_ac_efficiency_at` makes of a field (a NaN there walks the whole
-  curve). Cases `numeric/njit_range`, `models/inverter/dc_to_ac_efficiency_at`
-  "nan points, ...".
+  `inverter.py:dc_to_ac_efficiency_at` makes of a field (a NaN there, like the float
+  -2^63 itself, walks the curve until the load fraction is not above a point; every other
+  negative number takes no position). Cases `numeric/njit_range`,
+  `models/inverter/dc_to_ac_efficiency_at` "nan points, ...".
 - **`eos_numeric::unchecked` reads elements of 8 bytes and of 1 byte** (`f64`, `i64`,
   `bool`: the trait `unchecked::Element`). The address rule is proven for these sizes
   only, and another element type does not compile.
@@ -367,7 +371,10 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
   the reference computes and that can be negative) or `try_filled_compiled` (numba)
   where a dimension comes from an argument. They return what the reference raises
   (measured, numpy 2.4.6 and numba 0.68.1):
-  - numpy: a dimension outside 64 bits with a sign is `ValueError("Maximum allowed
+  - numpy: more than 64 dimensions are `ValueError("maximum supported dimension for an
+    ndarray is currently 64, found 65")`, before any length is looked at
+    (`CreateError::Rank`, case `numeric/numpy_zeros_rank`). A dimension outside 64 bits
+    with a sign is `ValueError("Maximum allowed
     dimension exceeded")`, whatever the other dimensions are. Then the dimensions in
     their order: a negative one is `negative dimensions are not allowed`, and the
     product of the others (those of 0 left out) times the element size above
@@ -376,9 +383,16 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
   - numba: the product of all dimensions and of the element size above `i64::MAX` is
     the same `array is too big; ...`, but a dimension of 0 does not end the check:
     `(2**58, 9, 0)` exists, `(2**60 - 1, 9, 0)` is too big.
-  - An array numpy cannot have is no `NdArray`: `NdArray::from_vec` refuses its shape.
-  - Above 2^35 bytes, or what this machine cannot reserve, the result is
-    `Error::Undefined`: Python raises `MemoryError` or not by its machine.
+  - Two kinds of array follow from that. What Python passes to the reference is an
+    array numpy can build: `NdArray::from_vec`, `filled` and `try_filled` refuse every
+    other shape. An array made inside compiled code (`try_filled_compiled`), a part of
+    one and the result of arithmetic on such parts (`NdArray::from_vec_compiled`) can
+    have a shape numpy has none of, always without elements: `(1, 1, 1, 0, 2**60)`, and
+    its part `(0, 2**60)` (case `models/inverter/interpolate_curve_points_compiled`).
+    Code that takes an `NdArray` must not assume numpy's limits for it.
+  - Above 2^35 bytes the result is `Error::Undefined`: Python raises `MemoryError` or
+    not by its machine. So it is where this machine does not reserve the memory, which
+    can happen at or below the bound too.
   `np.empty` holds old memory in Python; the reference must write every element before
   reading it.
 - **A number assigned to a part of an array fills it.** Where compiled code assigns a
@@ -388,8 +402,15 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
   of its element, or numpy's `ValueError` for none or several. Only where the reference
   does nothing else with the array: `series`, `device` and `totals` of
   `core.py:run_plan` and `run_batch`, `s_available` and the PV charge permissions of a
-  batch (`unchecked::Leading`, `LeadingMut`). Every other array needs its exact number
-  of dimensions.
+  batch (`unchecked::Leading`, `LeadingMut`). Two more groups take other numbers of
+  dimensions: the curves of `inverter.py:interpolate_curve_points`, whose result is then
+  an array (`curve_y` of three or more dimensions; `curve_x` of more than three if
+  `curve_y` has at least as many, because every `return` must have one type; a point of
+  such a `curve_x` is compared in an `if` and needs one element; case
+  `models/inverter/interpolate_curve_points` "load fractions of ..."), and an array a
+  function hands on or leaves alone without indexing it (the dynamics of
+  `thermal.py:heat_share`). Every other array a compiled function indexes needs its exact
+  number of dimensions.
 - Element types: a `float32` or `int32` array computes in that type. All arrays of the
   kernels are `float64`, `int64` and `bool`; check with `dtype` where an array comes from
   pandas or JSON.
@@ -468,8 +489,8 @@ Rules found while porting `devices/models/storage.py`, `devices/models/thermal.p
 | numpy raises while the reference builds arrays | the message as a `ValueError` | The texts are behavior too: `could not broadcast input array from shape (2,) into shape (101,)` (an assignment of another length; length 1 broadcasts), `negative dimensions are not allowed` (`np.zeros` with a negative count), `Maximum allowed dimension exceeded` and `array is too big; ...` (a dimension from an argument, see "Arrays"). The range of a dimension is checked before its sign: a start slot of 2^63 + 25 on 24 slots is no dimension, 2^63 + 24 a negative one. | `kernel/problem/kernel_arrays` "tables", `kernel/simulate/simulate_thermal` "heated: a start behind the horizon", `kernel/simulate/simulate_thermal_from`, `models/storage/pack_storages_slots`, `models/storage/pack_discharge_floors_slots`, `models/appliance/pack_appliances_slots`, `kernel/problem/idle_cycles` |
 | An index in compiled code | `eos_numeric::unchecked::{Unchecked, UncheckedMut}`: `array.get((i, j))?`, `array.set(i, value)?` with signed or unsigned positions | No index is checked. A negative signed index gets the length of its axis added once, then the element at the flat offset (row-major, 64 bit wrapping) is read or written. So `-1` is the last element, `-102` in a table of 101 the last element of the table before, and the int of a NaN, of an infinity or of a float beyond 64 bits (`i64::MIN` on x86-64) the first element of the next table. Inside the memory of the array that value is the result, as in the reference. Outside it Python reads what the process holds there (often 0.0, then a `ZeroDivisionError`) or corrupts its heap: the port returns `Error::Undefined` with the array, the index and the shape. | `models/storage/discharge` "storage 1, table index -1" to "table index -101", `kernel/selfconsumption/expected_direct_power_w` "an axis of one value", `kernel/simulate/simulate` scenarios `spill...`, `kernel/core/run_batch` "totals of three columns and four rows"; outside the memory: `rust/crates/eos-kernel/tests/undefined.rs` |
 | An index or a shape in plain Python and numpy code | the exception as `eos_models::Error::Index` or `Error::Value` with numpy's text | numpy checks and broadcasts: `index 3 is out of bounds for axis 0 with size 1`, `tuple index out of range` (a Python tuple), `operands could not be broadcast together with shapes (3,) () (2,) ` (one entry per operand, `()` for a scalar, and a blank at the end), `could not broadcast input array from shape (3,) into shape (2,)`, `all the input array dimensions except for the concatenation axis must match exactly, ...`. An array of length 1 is repeated instead. For every argument of a public function ask what Python does with another length, and record it. | `models/thermal/unsupported_heat`, `models/thermal/heat_range_w`, `models/thermal/clip_heat_plan` "two slots: three values", `kernel/simulate/simulate_thermal` "heated: a start state without entries", `kernel/simulate/started` |
-| numba refuses the types of a call | `eos_models::Error::Typing`, `Error::Overflow("int too big to convert")`: first the dimensions of every array the function indexes (`Unchecked::of`), then `compiled_ints` | A compiled function is compiled for the number of dimensions of its arrays and for 64 bit signed ints. An array of another number of dimensions raises numba's `TypingError` when the function is called, after the Python code before the call has run and before any int is converted, also when the function would do nothing (a batch without plans). It is raised only for an array that the function or one it calls indexes: `heat_share` takes dynamics of any number of dimensions. Its text lists numba's types and the paths of its installation, so the recorder writes the class with a text of its own and the replay compares the class. An int from 2^63 on raises `OverflowError: int too big to convert` once the function is compiled for signed ints, which every regular call before has done; this is what the port compares with. (In a fresh process a first call with 2^63 compiles the function for unsigned ints and returns a value: 1.0 for `table_entry` on ones, 0.0 for `base_electric_w` without heat.) | `models/storage/table_entry_storage`, `models/thermal/base_electric_w_slot`, `models/thermal/heat_share` "one point: ...", `kernel/core/run_plan_given`, `kernel/core/run_batch_given` "bare: no plan, storage tables of one dimension"; `kernel/simulate/simulate_thermal` "heated: a heat plan of three dimensions, a start state without entries" (the error before the call) |
-| The result does not follow from the source and the input | `eos_models::Error::Undefined(text)` | Not an exception of the reference. Three inputs, and no other, are reported so: compiled code reads or writes outside the memory of an array (above); several charge rates of which one is NaN (the order of a Python set with a NaN follows from the addresses of its floats; a single NaN rate is defined); and an array of more than 2^35 bytes (32 GiB), where the reference ends for lack of memory in a way that depends on its machine: the multiples of a charge power step, and every array whose size comes from an argument. An exception that every order of the rates raises comes first: with the rates NaN and 1, a step of 0 W is `ZeroDivisionError`, a NaN step `ValueError("cannot convert float NaN to integer")` and a step of 1e-320 W `OverflowError`, and so is an exception of a later storage of the same call. The text names the input and the reason. Everything else an input can do is ported, however odd. | `rust/crates/eos-kernel/tests/undefined.rs`, `rust/crates/eos-models/tests/golden_storage.rs` "levels_that_python_does_not_define_are_errors", "arrays_of_more_memory_than_the_bound_are_undefined"; the exceptions that come first: `models/storage/levels_with_steps` "a NaN and one positive rate, step 0" to "a NaN, a finite and an infinite rate, an infinite step", `models/storage/pack_storages` "several rates with a NaN, then ...", `kernel/problem/kernel_arrays` "nanstep", "nantable" |
+| numba refuses the types of a call | `eos_models::Error::Typing`, `Error::Overflow("int too big to convert")`: first the dimensions of every array the function indexes (`Unchecked::of`), then `compiled_ints` | A compiled function is compiled for the number of dimensions of its arrays and for 64 bit signed ints. An array of another number of dimensions raises numba's `TypingError` when the function is called, after the Python code before the call has run and before any int is converted, also when the function would do nothing (a batch without plans). It is raised only for an array that the function or one it calls indexes: `heat_share` takes dynamics of any number of dimensions. **The text of a `TypingError` is exempt from the comparison**: it is the report of a failed compilation, with numba's internal signatures, the candidates it tried and the paths of its installation and of the sources (for `table_entry` of a two-dimensional array it starts `Failed in nopython mode pipeline (step: nopython frontend)`, `No implementation of function Function(<built-in function getitem>) found for signature:`, `>>> getitem(array(float64, 2d, C), Tuple(int64, int64, Literal[int](0)))` and goes on for 50 lines that end in paths below `site-packages/numba`). The port reproduces the class and the moment (before any int is converted and before the function runs) with a text of its own (`tables has 2 dimensions, the compiled reference is written for 3`); the recorder writes the class with a fixed text (`parity.case.TYPING_MESSAGE`) and the replay compares the class. An int from 2^63 on raises `OverflowError: int too big to convert` once the function is compiled for signed ints, which every regular call before has done; this is what the port compares with. (In a fresh process a first call with 2^63 compiles the function for unsigned ints and returns a value: 1.0 for `table_entry` on ones, 0.0 for `base_electric_w` without heat.) | `models/storage/table_entry_storage`, `models/thermal/base_electric_w_slot`, `models/inverter/ac_charge_factor_inverter`, `models/thermal/heat_share` "one point: ...", `kernel/core/run_plan_given`, `kernel/core/run_batch_given` "bare: no plan, storage tables of one dimension"; `kernel/simulate/simulate_thermal` "heated: a heat plan of three dimensions, a start state without entries" (the error before the call) |
+| The result does not follow from the source and the input | `eos_models::Error::Undefined(text)` | Not an exception of the reference. Three inputs, and no other, are reported so: compiled code reads or writes outside the memory of an array (above); several charge rates of which one is NaN (the order of a Python set with a NaN follows from the addresses of its floats; a single NaN rate is defined); and an array of more than 2^35 bytes (32 GiB), or one this machine does not reserve (which can be at or below that bound), where the reference ends for lack of memory in a way that depends on its machine: the multiples of a charge power step, and every array whose size comes from an argument. An exception that every order of the rates raises comes first: with the rates NaN and 1, a step of 0 W is `ZeroDivisionError`, a NaN step `ValueError("cannot convert float NaN to integer")` and a step of 1e-320 W `OverflowError`; with the rates NaN, 0.5 and 1 at 1 W, a step of 2^-65 W is `ValueError("Maximum allowed size exceeded")` of `np.arange` from either positive rate to the other; and so is an exception of a later storage of the same call. The text names the input and the reason. Everything else an input can do is ported, however odd. | `rust/crates/eos-kernel/tests/undefined.rs`, `rust/crates/eos-models/tests/golden_storage.rs` "levels_that_python_does_not_define_are_errors", "arrays_of_more_memory_than_the_bound_are_undefined"; the exceptions that come first: `models/storage/levels_with_steps` "a NaN and one positive rate, step 0" to "a NaN, a finite and an infinite rate, an infinite step", `models/storage/levels_with_steps` "rates NaN, 0.5 and 1, ...", `models/storage/pack_storages` "several rates with a NaN, then ...", `kernel/problem/kernel_arrays` "nanstep", "nantable", "nanrange" |
 
 ### Numbers and shapes in messages
 

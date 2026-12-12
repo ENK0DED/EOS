@@ -23,7 +23,7 @@
 use eos_numeric::unchecked::{Leading, Unchecked};
 use eos_numeric::{NdArray, njit, py};
 
-use crate::error::{Error, compiled_ints, signed};
+use crate::error::{Error, compiled_ints, signed, truth_element};
 
 /// Column of `fields`: maximum AC power \[W\].
 pub const F_MAX_POWER_W: usize = 0;
@@ -392,6 +392,7 @@ pub enum CurveValue {
     Float(f64),
     /// One efficiency per element of a point, for a `curve_y` of more than three
     /// dimensions: the array numba returns then, of the shape of the further dimensions.
+    /// That shape can be one only compiled code has, see [`NdArray::from_vec_compiled`].
     Array(NdArray<f64>),
 }
 
@@ -399,17 +400,33 @@ pub enum CurveValue {
 ///
 /// Port of `inverter.py:interpolate_curve_points`, compiled code.
 ///
-/// The function takes a `curve_y` of more than three dimensions too, as numba compiles
-/// the reference for one (measured for four and five dimensions): a point
-/// `curve_y[inverter, kind, position]` is then an array, the arithmetic is that of each
-/// of its elements, and the result is an array. The other compiled functions of the
-/// reference need a number there and call [`curve_efficiency_at`].
+/// The function takes curves of more than three dimensions too, as numba compiles the
+/// reference for them (measured for three to six dimensions of each curve):
+///
+/// - A point `curve_y[inverter, kind, position]` of a `curve_y` of more dimensions is an
+///   array. The arithmetic is that of each of its elements, and the result is an array of
+///   the shape of the further dimensions.
+/// - A point of a `curve_x` of more dimensions is an array too, and the code compares it
+///   in an `if`: it needs one element ([`truth_element`]), and the weight of the
+///   interpolation is that of this element.
+/// - numba compiles the function if every `return` has the same type. A point of the
+///   curve and the interpolated value are the same kind of array only if `curve_y` has at
+///   least as many dimensions as `curve_x`; with a `curve_x` of three dimensions any
+///   `curve_y` of three or more does.
+///
+/// The other compiled functions of the reference need a number there and call
+/// [`curve_efficiency_at`].
 ///
 /// # Errors
 ///
 /// See [`Error`]: the inverter or the kind outside the arrays, or more points than the
-/// arrays hold. `TypingError` for a `curve_x` of another number of dimensions than three
-/// and a `curve_y` of fewer.
+/// arrays hold. `TypingError` for a curve of fewer than three dimensions and for a
+/// `curve_x` of more than three with a `curve_y` of fewer than `curve_x`. `ValueError` of
+/// numpy for a point of `curve_x` that is an array without elements or with several, and
+/// of numba ("array is too big; ...") where the interpolated value is an array of more
+/// elements than `i64::MAX` by the product of its dimensions in their order, which only an
+/// array without elements that compiled code made can ask for. [`Error::Undefined`] for
+/// an interpolated value of more than 2^35 bytes, like every array the port makes.
 pub fn interpolate_curve_points(
     curve_x: &NdArray<f64>,
     curve_y: &NdArray<f64>,
@@ -418,45 +435,59 @@ pub fn interpolate_curve_points(
     points: usize,
     load_fraction: f64,
 ) -> Result<CurveValue, Error> {
-    let curve_x_at: Unchecked<'_, f64, 3> = Unchecked::of("curve_x", curve_x)?;
+    let curve_x_at: Leading<'_, f64, 3> = Leading::of("curve_x", curve_x)?;
     let curve_y_at: Leading<'_, f64, 3> = Leading::of("curve_y", curve_y)?;
+    let (x_shape, shape) = (curve_x_at.rest(), curve_y_at.rest());
+    if !x_shape.is_empty() && shape.len() < x_shape.len() {
+        return Err(Error::Typing(format!(
+            "curve_x has {} dimensions and curve_y has {}: a point of the curve and the \
+             interpolated value are arrays of different dimensions, and the compiled \
+             reference returns one type",
+            curve_x.shape().len(),
+            curve_y.shape().len()
+        )));
+    }
     compiled_ints(&[inverter, kind, points])?;
-    let shape = curve_y_at.rest();
-    if shape.is_empty() {
+    if x_shape.is_empty() && shape.is_empty() {
         return curve_efficiency_at(curve_x, curve_y, inverter, kind, points, load_fraction)
             .map(CurveValue::Float);
     }
-    // A point is a view of `curve_y`: its elements are read where the code calculates
-    // with them or returns them, not where it takes the view.
+    // A point is a view of its curve: its elements are read where the code calculates
+    // with them, compares them or returns them, not where it takes the view. A part that
+    // lies inside its array has the elements of its shape.
     let array = |values: Vec<f64>| {
-        CurveValue::Array(NdArray::from_vec(shape, values).expect("the elements of a part"))
+        NdArray::from_vec_compiled(shape, values)
+            .map(CurveValue::Array)
+            .map_err(|error| Error::Undefined(error.to_string()))
     };
-    let mut first_fraction = curve_x_at.get([inverter, kind, 0])?;
+    let mut first_fraction = truth_element(curve_x_at.part([inverter, kind, 0])?)?;
     let mut first_position = 0;
     if load_fraction <= first_fraction {
-        return Ok(array(curve_y_at.part([inverter, kind, 0])?.to_vec()));
+        return array(curve_y_at.part([inverter, kind, 0])?.to_vec());
     }
     for position in 1..points {
-        let fraction = curve_x_at.get([inverter, kind, position])?;
+        let fraction = truth_element(curve_x_at.part([inverter, kind, position])?)?;
         if load_fraction <= fraction {
             // The divisor is not 0: first_fraction < load_fraction <= fraction.
             let weight = (load_fraction - first_fraction) / (fraction - first_fraction);
             let first = curve_y_at.part([inverter, kind, first_position])?;
             let efficiency = curve_y_at.part([inverter, kind, position])?;
-            return Ok(array(
-                first
-                    .iter()
-                    .zip(efficiency)
-                    .map(|(&first, &efficiency)| first + weight * (efficiency - first))
-                    .collect(),
-            ));
+            // numba makes a new array for the value, and checks its shape as for every
+            // array it makes.
+            let mut value = NdArray::try_filled_compiled(shape, 0.0)?;
+            for (value, (&first, &efficiency)) in value
+                .as_mut_slice()
+                .iter_mut()
+                .zip(first.iter().zip(efficiency))
+            {
+                *value = first + weight * (efficiency - first);
+            }
+            return Ok(CurveValue::Array(value));
         }
         first_fraction = fraction;
         first_position = position;
     }
-    Ok(array(
-        curve_y_at.part([inverter, kind, first_position])?.to_vec(),
-    ))
+    array(curve_y_at.part([inverter, kind, first_position])?.to_vec())
 }
 
 /// Returns [`interpolate_curve_points`] for curves of three dimensions: the efficiency as

@@ -16,9 +16,11 @@ use crate::unchecked::{self, Element, Leading, Position, Unchecked};
 /// array, as numba does.
 ///
 /// Two views are equal if they have the same shape and the same elements
-/// (`np.array_equal`), whatever arrays they belong to. A view that lies outside its array
-/// (possible only for one of [`View2::plane_unchecked`]) has no elements to compare and is
-/// equal to nothing, itself included.
+/// (`np.array_equal`), whatever arrays they belong to. A view of
+/// [`View2::plane_unchecked`] is the plane its address reaches: `a[2**61]` of 8 byte
+/// elements is `a[0]`. A view that lies outside its array, or only partly inside (possible
+/// only for one of [`View2::plane_unchecked`]), has no elements to compare and is equal to
+/// nothing, itself included.
 #[derive(Debug, Clone, Copy)]
 pub struct View2<'a, T> {
     /// The elements of the array the view belongs to.
@@ -168,11 +170,14 @@ impl<'a, T: Element> View2<'a, T> {
 }
 
 impl<'a, T: Element> From<Unchecked<'a, T, 2>> for View2<'a, T> {
+    /// The start becomes the element its address reaches: an address wraps at 2^64 bytes,
+    /// so `a[2**61]` of 8 byte elements is `a[0]` (see [`unchecked`]). A start that reaches
+    /// no element of the array stays outside.
     fn from(view: Unchecked<'a, T, 2>) -> Self {
         let (memory, start, [rows, columns]) = view.parts();
         Self {
             memory,
-            start,
+            start: start & (u64::MAX >> T::SIZE_BITS),
             rows,
             columns,
         }
@@ -272,5 +277,28 @@ mod tests {
         assert_ne!(beyond, beyond);
         let nothing = NdArray::<f64>::filled(&[2, 0, 3], 0.0);
         assert_eq!(View2::plane(&nothing, 0), View2::plane(&nothing, 1));
+    }
+
+    // `np.array_equal(a[2**61], a[0])` is true in compiled code for `a = np.ones((1, 1,
+    // 1))` (measured on numba 0.68.1): 2^61 elements of 8 bytes are 2^64 bytes, and the
+    // address wraps to the start of the array.
+    #[test]
+    fn a_plane_whose_address_wraps_is_the_plane_it_reaches() {
+        let ones = NdArray::filled(&[1, 1, 1], 1.0);
+        let wrapped = View2::plane_unchecked("a", &ones, 1_i64 << 61).unwrap();
+        assert_eq!(wrapped.unchecked("a").get([0_usize, 0]), Ok(1.0));
+        assert_eq!(wrapped, View2::plane(&ones, 0));
+        assert_eq!(wrapped[[0, 0]], 1.0);
+        assert_eq!(wrapped.row(0), &[1.0]);
+        let planes = NdArray::from_vec(&[2, 1, 2], vec![1.0, 2.0, 3.0, 4.0]).unwrap();
+        let second = View2::plane_unchecked("a", &planes, (1_i64 << 60) + 1).unwrap();
+        assert_eq!(second, View2::plane(&planes, 1));
+        // 2^60 planes of one element are 2^63 bytes away: outside.
+        let outside = View2::plane_unchecked("a", &ones, 1_i64 << 60).unwrap();
+        assert_ne!(outside, outside);
+        // One byte elements wrap at 2^64 of them, which no index reaches.
+        let flags = NdArray::filled(&[1, 1, 1], true);
+        let far = View2::plane_unchecked("a", &flags, 1_i64 << 61).unwrap();
+        assert_ne!(far, far);
     }
 }

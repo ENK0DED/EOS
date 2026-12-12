@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "kernel/problem/kernel_arrays",
  "function": "parity.targets.kernelproblem:kernel_arrays",
- "description": "The arrays of every problem of kernelscenarios, and the ones they cannot be built for: a limit table of two values, and a charge power step of 0 W with a grid import limit (Python's own division by zero, with its message); the same two behind a battery with the charge rates NaN and 1, whose order does not follow from the values (the error does).",
+ "description": "The arrays of every problem of kernelscenarios, and the ones they cannot be built for: a limit table of two values, and a charge power step of 0 W with a grid import limit (Python's own division by zero, with its message); the same two behind a battery with the charge rates NaN and 1, whose order does not follow from the values (the error does); and the rates NaN, 0.5 and 1 with a step of 2**-65 W, where every order of the two positive rates asks np.arange for more elements than it allows.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -700,6 +700,16 @@
     "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
     "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
     "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "nanrange",
+   "args": {
+    "scenario": "nanrange"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum allowed size exceeded"
    }
   }
  ]

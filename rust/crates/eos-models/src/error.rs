@@ -23,9 +23,10 @@ pub enum Error {
     /// `IndexError` with its message, of numpy or of a Python tuple.
     Index(String),
     /// `TypingError` of numba: a compiled function was called with an array of another
-    /// number of dimensions than its code handles. The class is that of the reference, the
-    /// text is not: numba's message lists its internal types and the paths of its
-    /// installation.
+    /// number of dimensions than its code handles. The class and the moment (before an int
+    /// is converted and before the function runs) are those of the reference, the text is
+    /// not, by an explicit exemption: numba's message is the report of the failed
+    /// compilation, with its internal signatures and the paths of its installation.
     Typing(String),
     /// Not an exception: an input for which the result of the reference does not follow
     /// from its source and its input. There are two kinds, and the text says which input
@@ -38,10 +39,16 @@ pub enum Error {
     ///
     /// One more input is reported so, as it is the same in kind: an array of more than
     /// 2^35 bytes ([`eos_numeric::MEMORY_BOUND`]), which Python gets or not depending on
-    /// the memory of its machine (`MemoryError`, or the end of the process). That is an
+    /// the memory of its machine (`MemoryError`, or the end of the process), and an array
+    /// this machine does not reserve, which can be at or below that bound. That is an
     /// array whose size comes from an argument (a number of slots, of appliance cycles, of
-    /// storages) and the charge levels of
-    /// [`levels_with_steps`](crate::storage::levels_with_steps).
+    /// storages), the charge levels of
+    /// [`levels_with_steps`](crate::storage::levels_with_steps), and an array compiled
+    /// code makes from the shape of an array it was given (the results of a batch, an
+    /// interpolated curve value). The sizes numpy and numba refuse themselves are not
+    /// among them: those are their `ValueError`, for arrays Python can pass (numpy's
+    /// rule) and for arrays made inside compiled code (numba's rule, which also makes
+    /// arrays without elements that numpy has none of).
     Undefined(String),
 }
 
@@ -99,11 +106,40 @@ impl From<unchecked::Error> for Error {
 impl From<CreateError> for Error {
     fn from(error: CreateError) -> Self {
         match error {
-            CreateError::Dimension | CreateError::Negative | CreateError::TooBig => {
-                Self::Value(error.to_string())
-            }
+            CreateError::Rank { .. }
+            | CreateError::Dimension
+            | CreateError::Negative
+            | CreateError::TooBig => Self::Value(error.to_string()),
             CreateError::Memory { .. } => Self::Undefined(error.to_string()),
         }
+    }
+}
+
+/// Returns the one element of a part `a[i, j]` that compiled code compares in the
+/// condition of an `if`.
+///
+/// Of an array with exactly the dimensions the code has positions for, the part is one
+/// number. Of one with more it is an array: numba compiles the comparison of an array and
+/// takes its truth value (measured on numba 0.68.1), which is the comparison of its
+/// element if it has one.
+///
+/// # Errors
+///
+/// The `ValueError` of numpy for the truth value of an array without elements or with
+/// several.
+pub fn truth_element(part: &[f64]) -> Result<f64, Error> {
+    match part {
+        [value] => Ok(*value),
+        [] => Err(Error::Value(
+            "The truth value of an empty array is ambiguous. Use `array.size > 0` to check \
+             that an array is not empty."
+                .to_owned(),
+        )),
+        _ => Err(Error::Value(
+            "The truth value of an array with more than one element is ambiguous. Use a.any() \
+             or a.all()"
+                .to_owned(),
+        )),
     }
 }
 

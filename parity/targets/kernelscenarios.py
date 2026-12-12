@@ -46,6 +46,10 @@ and problems that are not valid, to record how the kernel fails:
   levels does not follow from the values), and behind it a battery the arrays cannot be
   built for: a charge power step of 0 W with a grid import limit, a limit table of two
   values. The error of the second battery does not depend on that order.
+- ``nanrange``: a grid import limit and one battery with the charge rates NaN, 0.5 and 1 and
+  a charge power step of 2**-65 W at 1 W. Whichever of the two positive rates comes first,
+  the multiples of the step between them are more than an array can have (the arrays
+  cannot be built).
 
 and problems of one slot around a storage of 1 Wh and 1 W, ``EDGES``. Each shows one
 decision of the kernel that no other problem shows (the cases that use them say which):
@@ -779,6 +783,24 @@ def _nantable() -> PlanningProblem:
     return _pair(StorageParams(capacity_wh=8000.0, charge_power_limit_w_by_soc=(3000.0, 1000.0)))
 
 
+def _nanrange() -> PlanningProblem:
+    """Return a problem of six hour slots: a battery with the rates NaN, 0.5 and 1 and a tiny step."""
+    series = forecasts(SEED + 13, 6, 1.0)
+    battery = StorageParams(
+        capacity_wh=8000.0,
+        max_charge_power_w=1.0,
+        charge_rates=(math.nan, 0.5, 1.0),
+        charge_power_step_w=2.0**-65,
+    )
+    return PlanningProblem(
+        slot_duration_h=1.0,
+        **series,
+        batteries=(battery,),
+        inverters=(InverterParams(max_power_w=5000.0, battery_index=0),),
+        grid=GridConnection(import_limit_w=1.0),
+    )
+
+
 def _bare() -> PlanningProblem:
     """Return a problem of one slot without PV, load and prices: an inverter without battery."""
     zero = np.zeros(1)
@@ -947,6 +969,7 @@ _BUILDERS = {
     "nanstep": _nanstep,
     "nantable": _nantable,
     "bare": _bare,
+    "nanrange": _nanrange,
 }
 
 # The problems of one slot that each show one decision of the kernel. Not in ``VALID``: the

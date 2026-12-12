@@ -241,8 +241,8 @@ def run_plan_given(
             those of ``simulate._kernel_arguments(problem)``.
         start_power: None for the start slot 0, else the start slot is ``2**start_power``
             (a golden value holds ints of 64 bits with a sign). The function is then called
-            from slot 0 with copies first: that compiles it for signed ints, as every use by
-            the reference does.
+            from slot 0 with copies and the arrays of the problem first: that compiles it for
+            signed ints, as every use by the reference does.
         soc: As ``core.run_plan``.
         plan_grid_charge: As ``core.run_plan``.
         plan_discharge_limit: As ``core.run_plan``.
@@ -261,9 +261,11 @@ def run_plan_given(
     )  # fmt: skip
     start_slot = 0
     if start_power is not None:
+        # With the arrays of the problem: a given array of other dimensions would fail the
+        # compilation of this call already, and the call below would not be reached.
         warm: tuple[Any, ...] = (
-            0, soc.copy(), *arguments, *plan, series.copy(), device.copy(), totals.copy(), None,
-            math.inf,
+            0, soc.copy(), *_given(scenario, {}), *plan, series.copy(), device.copy(),
+            totals.copy(), None, math.inf,
         )  # fmt: skip
         core.run_plan(*warm)
         start_slot = 2**start_power

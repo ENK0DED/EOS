@@ -1,0 +1,79 @@
+{
+ "format": "eos-golden/1",
+ "case": "kernel/simulate/simulate_batch_starts",
+ "function": "parity.targets.kernelsimulate:simulate_batch_starts",
+ "description": "Idle plans of the problem bare (no appliance) whose appliance starts have no row and 2**59 columns, which is an array of numpy. A batch stacks the starts of its plans: two plans times 2**59 columns of 8 bytes are more bytes than 63 bits count (ValueError of numpy), although the stack has no element either. One plan fits.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}}
+ },
+ "calls": [
+  {
+   "label": "two plans, starts of shape (0, 2**59)",
+   "args": {
+    "scenario": "bare",
+    "count": 2,
+    "power": 59
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+   }
+  },
+  {
+   "label": "one plan, starts of shape (0, 2**59)",
+   "args": {
+    "scenario": "bare",
+    "count": 1,
+    "power": 59
+   },
+   "result": {
+    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_export_curtailed_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "two plans, starts of shape (0, 2**58)",
+   "args": {
+    "scenario": "bare",
+    "count": 2,
+    "power": 58
+   },
+   "result": {
+    "total_cost_eur": {"$shared": "s0"},
+    "total_revenue_eur": {"$shared": "s0"},
+    "total_balance_eur": {"$shared": "s0"},
+    "total_losses_wh": {"$shared": "s0"},
+    "total_import_excess_wh": {"$shared": "s0"},
+    "total_export_curtailed_wh": {"$shared": "s0"}
+   }
+  }
+ ]
+}

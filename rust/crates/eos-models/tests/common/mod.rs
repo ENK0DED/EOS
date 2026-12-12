@@ -143,9 +143,16 @@ pub fn appliance_params(value: &Value) -> Result<ApplianceParams, Error> {
 
 /// Checks a failure against the recorded exception: its class and its message.
 ///
-/// Of a `TypingError` only the class: the text numba writes lists its types and the paths
-/// of its installation, so the recorder keeps a text of its own for it and the port
-/// another one.
+/// Of a `TypingError` only the class, the one exemption from the message: the text numba
+/// writes is the report of a failed compilation. For `table_entry` of a two-dimensional
+/// array it starts "Failed in nopython mode pipeline (step: nopython frontend)", "No
+/// implementation of function Function(<built-in function getitem>) found for
+/// signature:", ">>> getitem(array(float64, 2d, C), Tuple(int64, int64,
+/// Literal\[int\](0)))" and goes on with every candidate numba tried and paths of its
+/// installation. The port says "tables has 2 dimensions, the compiled reference is
+/// written for 3", and the recorder keeps a fixed text (`parity.case.TYPING_MESSAGE`).
+/// What is compared besides the class is the moment: a call that raises it has written
+/// nothing (`after` of the record) and converted no int.
 ///
 /// # Panics
 ///

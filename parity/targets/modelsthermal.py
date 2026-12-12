@@ -629,6 +629,8 @@ def _electric_cases(rng: np.random.Generator) -> list[Case]:
             ("the last point", 2.0 * width),
             ("above the last point", 2.0 * width + 1.0),
         ):
+            if width == 1 and label.startswith("between"):
+                continue  # one point: nothing lies between the first and the last
             base.call(
                 f"count -2**63, {width} columns: {label} of the row",
                 table, 10.0 * table, counts, 1, value,
