@@ -105,6 +105,26 @@ fn shown(value: Option<&str>) -> &str {
 /// is forced to `INFO` with an error whose text for the file handler shows the console
 /// level; the file handler is added only with a file level and a file path.
 ///
+/// # Validated values
+///
+/// The plan does not validate. In the reference every assignment to
+/// `config_eos.logging` runs `LoggingCommonSettings.validate_level`
+/// (`core/logsettings.py`): it upper-cases the level, gives `None` for `NONE` and raises
+/// for any other text outside [`LOGGING_LEVELS`]. So `logging` holds the levels as the
+/// model holds them (an upper-cased level of [`LOGGING_LEVELS`] or `None`) and
+/// `env_level` is `EOS_LOGGING__LEVEL` as the model would store it; the caller validates
+/// it first. With both levels unset:
+///
+/// - `EOS_LOGGING__LEVEL=debug`: the model stores `DEBUG` in both levels; pass
+///   `Some("DEBUG")` (`Some("debug")` plans an error and `INFO`).
+/// - `EOS_LOGGING__LEVEL=invalid`: the model raises `ValidationError` on `console_level`,
+///   before any handler is removed; the plan is not called.
+/// - `EOS_LOGGING__LEVEL=NONE`: the model stores `None`; pass `None` (`Some("NONE")`
+///   plans an error that shows `NONE`).
+///
+/// The cases (`core/logging/logging_track_config_state`) record the plan with raw values
+/// on a stand-in of the model: they test the plan, not the validation.
+///
 /// # Errors
 ///
 /// `ValueError: Logging shall not track '<path>'` for another path, before anything
