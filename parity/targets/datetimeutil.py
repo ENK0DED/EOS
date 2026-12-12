@@ -2173,6 +2173,11 @@ def _time_cases(tests: types.ModuleType) -> list[Case]:
         "fixed named": eos((8, 0, 0, 0), {"type": "FixedTimezone", "offset": 3600, "name": "CET"}),
         "timezone": eos((8, 0, 0, 0), {"type": "timezone", "offset_us": 3600000000}),
         "none": None,
+        # Outside the annotation: Python calls value.format, which only pendulum has.
+        "stdlib naive": {"kind": "time", "class": "stdlib", "fields": [2, 30, 10, 123]},
+        "stdlib utc": {"kind": "time", "class": "stdlib", "fields": [2, 30, 10, 123], "tz": utc},
+        "pendulum naive": {"kind": "time", "class": "pendulum", "fields": [1, 2, 3, 4]},
+        "pendulum utc": {"kind": "time", "class": "pendulum", "fields": [1, 2, 0, 0], "tz": utc},
     }.items():
         serialize.call(name, _ctx(), value)
 
@@ -2213,6 +2218,35 @@ def _time_cases(tests: types.ModuleType) -> list[Case]:
                 ("eq", ["14:30"]),
             ):
                 method.call(f"{name} {m} {args!r} local {local}", _ctx(local), value, m, args)
+    # in_timezone arguments outside the annotation: pendulum._safe_timezone, then replace.
+    zone_arg: Any
+    for zone_arg in (
+        None,
+        1,
+        1.5,
+        -3.5,
+        True,
+        False,
+        float("nan"),
+        float("inf"),
+        30,
+        [],
+        {"kind": "tuple", "items": []},
+        {},
+        "local",
+        "",
+        "UTC",
+        _dt((2024, 1, 1), None, "stdlib"),
+        {"kind": "date", "class": "stdlib", "fields": [2024, 1, 1]},
+        {"kind": "time", "class": "stdlib", "fields": [1, 0, 0, 0]},
+        {"kind": "duration", "class": "timedelta", "days": 1},
+        {"kind": "zone", "tz": {"type": "timezone", "offset_us": 0, "name": "UTC"}},
+        {"kind": "zone", "tz": {"type": "timezone", "offset_us": 7_200_000_000, "name": "X"}},
+    ):
+        for name in ("naive", "utc", "berlin"):
+            method.call(
+                f"{name} in_timezone {zone_arg!r}", _ctx(), values[name], "in_timezone", [zone_arg]
+            )
     for args in (
         [14, 30, None],
         [14, 30, "Europe/Berlin"],

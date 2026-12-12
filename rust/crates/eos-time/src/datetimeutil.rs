@@ -463,6 +463,13 @@ pub fn time_serialize(value: Option<&Time>) -> PyResult<String> {
     let Some(t) = value else {
         return Ok(String::new());
     };
+    if t.class == TimeClass::Stdlib {
+        // Every branch calls `value.format(...)`, which `datetime.time` lacks.
+        return Err(PyError::new(
+            Kind::AttributeError,
+            "'datetime.time' object has no attribute 'format'",
+        ));
+    }
     let Some(tz) = &t.tz else {
         return format_time(t, "HH:mm:ss.SSSSSS");
     };
@@ -499,18 +506,6 @@ pub fn time_validate(value: &Input) -> PyResult<Time> {
     }
 }
 
-/// The zone of `Time.in_timezone`: a name becomes `pendulum.timezone(name)`.
-fn zone_of(timezone: &Input) -> PyResult<Tz> {
-    match timezone {
-        Input::Str(s) => tz::timezone(s),
-        Input::Zone(z) => Ok(z.clone()),
-        other => Err(PyError::new(
-            Kind::NotImplementedError,
-            format!("in_timezone({}) is not ported", other.short_type()),
-        )),
-    }
-}
-
 /// `pendulum.today(tz).at(t)`: today's date in the zone of `t` with its clock time.
 fn today_at(t: &Time, zone: &Tz) -> PyResult<DateTime> {
     let today = DateTime::now(&TzArg::Tz(zone.clone()))?.start_of("day")?;
@@ -522,25 +517,54 @@ fn today_at(t: &Time, zone: &Tz) -> PyResult<DateTime> {
     )
 }
 
-/// `Time.in_timezone(timezone)`: aware times convert on today's date; naive ones get
-/// the local zone.
+/// `Time.in_timezone(timezone)`: a name first becomes `pendulum.timezone(name)`; an aware
+/// time converts on today's date with `DateTime.in_timezone(timezone)` (pendulum's
+/// `_safe_timezone`), then takes `replace(tzinfo=timezone)`; a naive one gets the local
+/// zone whatever the argument.
 ///
 /// # Errors
 ///
-/// Errors of the zone lookup and conversion.
+/// Errors of the zone lookup and conversion; `AttributeError` "'list' object has no
+/// attribute 'lower'" and the like for arguments `_safe_timezone` passes to
+/// `pendulum.timezone`; `TypeError` of `replace` for a number (`True` keeps the naive
+/// time of `dt.time()`).
 pub fn eos_in_timezone(t: &Time, timezone: &Input) -> PyResult<Time> {
-    let target = zone_of(timezone)?;
-    match &t.tz {
-        Some(own) => {
-            let dt = today_at(t, own)?.in_timezone(&TzArg::Tz(target.clone()))?;
-            let local = dt.time();
-            Ok(create_from_pendulum_time(&Time {
-                tz: Some(target),
-                ..local
-            }))
+    let timezone = match timezone {
+        Input::Str(name) => Input::Zone(tz::timezone(name)?),
+        other => other.clone(),
+    };
+    let Some(own) = &t.tz else {
+        return time_replace_tz(t, Some(tz::local_timezone()?));
+    };
+    let today = today_at(t, own)?;
+    let arg = match &timezone {
+        Input::None => TzArg::Local,
+        Input::Zone(z) => TzArg::Tz(z.clone()),
+        Input::Bool(b) => TzArg::Hours(Num::Int(i64::from(*b))),
+        Input::Int(i) => TzArg::Hours(Num::Int(*i)),
+        Input::Float(f) => TzArg::Hours(Num::Float(*f)),
+        // `pendulum.timezone(obj)` calls `obj.lower()`.
+        other => {
+            return Err(PyError::new(
+                Kind::AttributeError,
+                format!("'{}' object has no attribute 'lower'", other.short_type()),
+            ));
         }
-        None => time_replace_tz(t, Some(tz::local_timezone()?)),
-    }
+    };
+    let local = today.in_timezone(&arg)?.time();
+    let tz = match &timezone {
+        Input::None => None,
+        // `replace(tzinfo=True)` keeps the zone of `dt.time()`.
+        Input::Bool(true) => local.tz.clone(),
+        Input::Zone(z) => Some(z.clone()),
+        other => {
+            return Err(PyError::type_error(format!(
+                "tzinfo argument must be None or of a tzinfo subclass, not type '{}'",
+                other.short_type()
+            )));
+        }
+    };
+    Ok(create_from_pendulum_time(&Time { tz, ..local }))
 }
 
 /// `Time.to_local()`.

@@ -3837,6 +3837,1804 @@
    "result": false
   },
   {
+   "label": "naive in_timezone None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [null]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [null]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "berlin in_timezone None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [null]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [21, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "naive in_timezone 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [1]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [1]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "tzinfo argument must be None or of a tzinfo subclass, not type 'int'"
+   }
+  },
+  {
+   "label": "berlin in_timezone 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [1]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "tzinfo argument must be None or of a tzinfo subclass, not type 'int'"
+   }
+  },
+  {
+   "label": "naive in_timezone 1.5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"}
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone 1.5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"}
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "tzinfo argument must be None or of a tzinfo subclass, not type 'float'"
+   }
+  },
+  {
+   "label": "berlin in_timezone 1.5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"}
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "tzinfo argument must be None or of a tzinfo subclass, not type 'float'"
+   }
+  },
+  {
+   "label": "naive in_timezone -3.5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [
+     {"$f64": "c00c000000000000", "repr": "-3.5"}
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone -3.5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {"$f64": "c00c000000000000", "repr": "-3.5"}
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "tzinfo argument must be None or of a tzinfo subclass, not type 'float'"
+   }
+  },
+  {
+   "label": "berlin in_timezone -3.5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {"$f64": "c00c000000000000", "repr": "-3.5"}
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "tzinfo argument must be None or of a tzinfo subclass, not type 'float'"
+   }
+  },
+  {
+   "label": "naive in_timezone True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [true]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [true]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [15, 30, 15, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "berlin in_timezone True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [true]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [22, 30, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "naive in_timezone False",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [false]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone False",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "tzinfo argument must be None or of a tzinfo subclass, not type 'bool'"
+   }
+  },
+  {
+   "label": "berlin in_timezone False",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "tzinfo argument must be None or of a tzinfo subclass, not type 'bool'"
+   }
+  },
+  {
+   "label": "naive in_timezone nan",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone nan",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "berlin in_timezone nan",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "naive in_timezone inf",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [
+     {"$f64": "7ff0000000000000", "repr": "inf"}
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone inf",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {"$f64": "7ff0000000000000", "repr": "inf"}
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "berlin in_timezone inf",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {"$f64": "7ff0000000000000", "repr": "inf"}
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "naive in_timezone 30",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [30]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone 30",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [30]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "tzinfo argument must be None or of a tzinfo subclass, not type 'int'"
+   }
+  },
+  {
+   "label": "berlin in_timezone 30",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [30]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "tzinfo argument must be None or of a tzinfo subclass, not type 'int'"
+   }
+  },
+  {
+   "label": "naive in_timezone []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [
+     []
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     []
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'list' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "berlin in_timezone []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     []
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'list' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "naive in_timezone {'kind': 'tuple', 'items': []}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "tuple",
+      "items": []
+     }
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone {'kind': 'tuple', 'items': []}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "tuple",
+      "items": []
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'tuple' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "berlin in_timezone {'kind': 'tuple', 'items': []}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "tuple",
+      "items": []
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'tuple' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "naive in_timezone {}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [
+     {}
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone {}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {}
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'dict' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "berlin in_timezone {}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {}
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'dict' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "naive in_timezone 'local'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": ["local"]
+   },
+   "raises": {
+    "type": "InvalidTimezone",
+    "message": "local"
+   }
+  },
+  {
+   "label": "utc in_timezone 'local'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": ["local"]
+   },
+   "raises": {
+    "type": "InvalidTimezone",
+    "message": "local"
+   }
+  },
+  {
+   "label": "berlin in_timezone 'local'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": ["local"]
+   },
+   "raises": {
+    "type": "InvalidTimezone",
+    "message": "local"
+   }
+  },
+  {
+   "label": "naive in_timezone ''",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [""]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "ZoneInfo keys must be normalized relative paths, got: "
+   }
+  },
+  {
+   "label": "utc in_timezone ''",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [""]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "ZoneInfo keys must be normalized relative paths, got: "
+   }
+  },
+  {
+   "label": "berlin in_timezone ''",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [""]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "ZoneInfo keys must be normalized relative paths, got: "
+   }
+  },
+  {
+   "label": "naive in_timezone 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "berlin in_timezone 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [21, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "naive in_timezone {'kind': 'datetime', 'class': 'stdlib', 'fields': [2024, 1, 1], 'fold': 0, 'tz': None}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone {'kind': 'datetime', 'class': 'stdlib', 'fields': [2024, 1, 1], 'fold': 0, 'tz': None}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "berlin in_timezone {'kind': 'datetime', 'class': 'stdlib', 'fields': [2024, 1, 1], 'fold': 0, 'tz': None}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "naive in_timezone {'kind': 'date', 'class': 'stdlib', 'fields': [2024, 1, 1]}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "date",
+      "class": "stdlib",
+      "fields": [2024, 1, 1]
+     }
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone {'kind': 'date', 'class': 'stdlib', 'fields': [2024, 1, 1]}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "date",
+      "class": "stdlib",
+      "fields": [2024, 1, 1]
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.date' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "berlin in_timezone {'kind': 'date', 'class': 'stdlib', 'fields': [2024, 1, 1]}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "date",
+      "class": "stdlib",
+      "fields": [2024, 1, 1]
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.date' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "naive in_timezone {'kind': 'time', 'class': 'stdlib', 'fields': [1, 0, 0, 0]}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "time",
+      "class": "stdlib",
+      "fields": [1, 0, 0, 0]
+     }
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone {'kind': 'time', 'class': 'stdlib', 'fields': [1, 0, 0, 0]}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "time",
+      "class": "stdlib",
+      "fields": [1, 0, 0, 0]
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.time' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "berlin in_timezone {'kind': 'time', 'class': 'stdlib', 'fields': [1, 0, 0, 0]}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "time",
+      "class": "stdlib",
+      "fields": [1, 0, 0, 0]
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.time' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "naive in_timezone {'kind': 'duration', 'class': 'timedelta', 'days': 1}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": 1
+     }
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone {'kind': 'duration', 'class': 'timedelta', 'days': 1}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": 1
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.timedelta' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "berlin in_timezone {'kind': 'duration', 'class': 'timedelta', 'days': 1}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": 1
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.timedelta' object has no attribute 'lower'"
+   }
+  },
+  {
+   "label": "naive in_timezone {'kind': 'zone', 'tz': {'type': 'timezone', 'offset_us': 0, 'name': 'UTC'}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone {'kind': 'zone', 'tz': {'type': 'timezone', 'offset_us': 0, 'name': 'UTC'}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC"
+    }
+   }
+  },
+  {
+   "label": "berlin in_timezone {'kind': 'zone', 'tz': {'type': 'timezone', 'offset_us': 0, 'name': 'UTC'}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [21, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC"
+    }
+   }
+  },
+  {
+   "label": "naive in_timezone {'kind': 'zone', 'tz': {'type': 'timezone', 'offset_us': 7200000000, 'name': 'X'}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 7200000000,
+       "name": "X"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [14, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "utc in_timezone {'kind': 'zone', 'tz': {'type': 'timezone', 'offset_us': 7200000000, 'name': 'X'}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 7200000000,
+       "name": "X"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [16, 30, 15, 0],
+    "fold": 0,
+    "tz": {
+     "type": "timezone",
+     "offset_us": 7200000000,
+     "name": "X"
+    }
+   }
+  },
+  {
+   "label": "berlin in_timezone {'kind': 'zone', 'tz': {'type': 'timezone', 'offset_us': 7200000000, 'name': 'X'}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "in_timezone",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 7200000000,
+       "name": "X"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [23, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "timezone",
+     "offset_us": 7200000000,
+     "name": "X"
+    }
+   }
+  },
+  {
    "label": "new [14, 30, None]",
    "args": {
     "ctx": {

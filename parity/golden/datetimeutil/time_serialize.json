@@ -188,6 +188,80 @@
     "value": null
    },
    "result": ""
+  },
+  {
+   "label": "stdlib naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "stdlib",
+     "fields": [2, 30, 10, 123]
+    }
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.time' object has no attribute 'format'"
+   }
+  },
+  {
+   "label": "stdlib utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "stdlib",
+     "fields": [2, 30, 10, 123],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.time' object has no attribute 'format'"
+   }
+  },
+  {
+   "label": "pendulum naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "pendulum",
+     "fields": [1, 2, 3, 4]
+    }
+   },
+   "result": "01:02:03.000004"
+  },
+  {
+   "label": "pendulum utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "pendulum",
+     "fields": [1, 2, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": "01:02:00.000000 UTC"
   }
  ]
 }
