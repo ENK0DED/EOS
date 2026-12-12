@@ -10274,6 +10274,164 @@
      "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` argument must be a set or dict."]
     }
    }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': frozenset({-1})}} unresolved",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": ["frozenset", -1]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'exclude': {'x': frozenset({0, -1})}} unresolved",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": ["frozenset", 0, -1]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': [-1, 1]}} unresolved",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": ["list", -1, 1]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'exclude': {'x': (-1,)}} unresolved",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": ["tuple", -1]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       },
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2},{\"m\":3,\"n\":4}]}"
+    }
+   }
   }
  ]
 }

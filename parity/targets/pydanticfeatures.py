@@ -2776,6 +2776,12 @@ def record() -> list[Case]:
             dumps.call(
                 f"{model_name} {data!r} {rule!r} {dump_mode!r}", model_name, encode(data), option
             )
+    # `map_negative_indices` resolves the indices of a dict or set rule only: -1 in a
+    # frozenset, list or tuple rule names no item.
+    for rule in ({"include": {"x": frozenset({-1})}}, {"exclude": {"x": frozenset({-1, 0})}},
+                 {"include": {"x": [-1, 1]}}, {"exclude": {"x": (-1,)}}):  # fmt: skip
+        option = {key: encode(value) for key, value in rule.items()}
+        dumps.call(f"AnyField pairs {rule!r} unresolved", "AnyField", encode(pairs), option)
     cases.append(dumps)
 
     entries = Case(

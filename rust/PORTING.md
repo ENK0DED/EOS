@@ -4691,7 +4691,10 @@ that was made to the port, and the first call that then failed.
   index, bytes for an index from 256), raises `TypeError` "`include` argument must be a
   set or dict." (or `exclude`). `model_dump_json` wraps each in "Error serializing to
   JSON: ". Case `pydantic/features/dump`, calls 171 to 242 (as_dict taking a frozenset
-  fails call 187, the error of a dict merge swallowed fails 171).
+  fails call 187, the error of a dict merge swallowed fails 171). A list or tuple filters
+  its items by index after `map_negative_indices`, which resolves the int keys of a dict
+  or set rule only: -1 in a frozenset, list or tuple rule names no item (calls 243 to 246;
+  resolving a frozenset fails 243).
 - **Unknown types** in the dumps raise `PydanticSerializationError` "Unable to serialize
   unknown type: <class '...'>"; `ValidationError.json()` writes their `str`. Case
   `none_any_optional/validate`.

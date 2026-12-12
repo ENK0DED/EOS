@@ -606,9 +606,10 @@ fn merge_dicts(mut item: Dict, all: &Value) -> Result<Dict, PyErrorValue> {
     Ok(item)
 }
 
-/// `map_negative_indices` for a sequence of `len` items: each int key of a rule becomes
-/// `key % len` (Python's modulo: -1 is the last item, `len + 1` the second); other keys
-/// stay, as an int key does where `len` is 0 (`__mod__` raises and the key is kept).
+/// `map_negative_indices` for a sequence of `len` items: each int key of a dict or set
+/// rule becomes `key % len` (Python's modulo: -1 is the last item, `len + 1` the second);
+/// other keys stay, as an int key does where `len` is 0 (`__mod__` raises and the key is
+/// kept).
 fn resolve_indices(rule: Option<&Value>, len: usize) -> Option<Value> {
     let index = |key: &Value| -> Value {
         let int = match key {
@@ -631,7 +632,7 @@ fn resolve_indices(rule: Option<&Value>, len: usize) -> Option<Value> {
             Value::Dict(resolved)
         }
         Value::Set(items) => Value::Set(py_set(items.iter().map(index).collect())),
-        Value::FrozenSet(items) => Value::FrozenSet(py_set(items.iter().map(index).collect())),
+        // A frozenset, list or tuple rule keeps its indices (`downcast::<PySet>` fails).
         other => other.clone(),
     })
 }
