@@ -386,6 +386,70 @@
     "device_type": "module"
    },
    "result": null
+  },
+  {
+   "label": "text rating, float",
+   "args": {
+    "target_power": {"$f64": "4059000000000000", "repr": "100.0"},
+    "models": {
+     "A": {
+      "STC": "300"
+     }
+    },
+    "device_type": "module"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for -: 'str' and 'float'"
+   }
+  },
+  {
+   "label": "text rating, int",
+   "args": {
+    "target_power": 100,
+    "models": {
+     "A": {
+      "STC": "300"
+     }
+    },
+    "device_type": "module"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for -: 'str' and 'int'"
+   }
+  },
+  {
+   "label": "bool rating",
+   "args": {
+    "target_power": 1,
+    "models": {
+     "A": {
+      "STC": true
+     },
+     "B": {
+      "STC": 3
+     }
+    },
+    "device_type": "module"
+   },
+   "result": "A"
+  },
+  {
+   "label": "ints compared exactly",
+   "args": {
+    "target_power": 1152921504606846976,
+    "models": {
+     "A": {
+      "STC": {"$f64": "43b0000000000001", "repr": "1.1529215046068472e+18"}
+     },
+     "B": {
+      "STC": 1152921504606847176
+     }
+    },
+    "device_type": "module"
+   },
+   "result": "B"
   }
  ]
 }

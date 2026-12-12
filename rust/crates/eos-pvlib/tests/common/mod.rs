@@ -24,6 +24,15 @@ pub fn number(value: &Value) -> Result<f64, Error> {
     }
 }
 
+/// Returns an argument that is an int or a float with its Python type.
+pub fn py_number(value: &Value) -> Result<eos_pvlib::prediction::pvforecastpvlib::PyNumber, Error> {
+    use eos_pvlib::prediction::pvforecastpvlib::PyNumber;
+    match value {
+        Value::Int(int) => Ok(PyNumber::Int(*int)),
+        other => Ok(PyNumber::Float(other.as_f64()?)),
+    }
+}
+
 /// Returns the index of the unit `s` that a call recorded as whole seconds since 1970
 /// (`_index` of the target).
 pub fn index(call: &Call, name: &str) -> Result<DatetimeIndex, Error> {
@@ -227,23 +236,24 @@ pub fn sweep(call: &Call) -> Result<(u64, usize), Error> {
     Ok((seed, call.arg("count")?.as_usize()?))
 }
 
-/// Returns a result with every float array replaced by the CRC-32 of its bytes, `_crcs`
-/// of the target: little-endian doubles, every NaN as the quiet NaN `0x7ff8000000000000`.
-pub fn crcs(value: &Value) -> Value {
+/// Returns a result with every float array replaced by the SHA-256 of its bytes,
+/// `_digests` of the target: little-endian doubles, every NaN as the quiet NaN
+/// `0x7ff8000000000000`, the digest in lowercase hex.
+pub fn digests(value: &Value) -> Value {
+    use sha2::{Digest, Sha256};
     match value {
         Value::Map(entries) => Value::map(
             entries
                 .iter()
-                .map(|(name, entry)| (name.clone(), crcs(entry))),
+                .map(|(name, entry)| (name.clone(), digests(entry))),
         ),
         Value::Array(_) => {
-            let values = value.to_f64s().expect("a float array");
-            let mut crc = 0;
-            for value in values {
+            let mut hasher = Sha256::new();
+            for value in value.to_f64s().expect("a float array") {
                 let canonical = if value.is_nan() { f64::NAN } else { value };
-                crc = sam::crc32(crc, &canonical.to_le_bytes());
+                hasher.update(canonical.to_le_bytes());
             }
-            Value::Int(i64::from(crc))
+            Value::Str(sam::hex(&hasher.finalize()))
         }
         other => other.clone(),
     }

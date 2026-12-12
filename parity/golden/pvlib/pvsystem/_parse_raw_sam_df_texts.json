@@ -1,0 +1,6025 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/pvsystem/_parse_raw_sam_df_texts",
+ "function": "parity.targets.pvlibmodel:parse_raw_sam_df_text",
+ "description": "pvlib.pvsystem._parse_raw_sam_df of 400 random small texts (seed salt 23, see _fuzz_text of the target) and the four of the review: quoted fields with line breaks and doubled quotes, an unterminated quote, blank lines and lines of blanks, CRLF and a lone CR, a byte order mark, the dtype after the transpose, the missing values and numbers of pandas (NA, nan, 1e5, 1_000, 0x10, blanks, signs, ints that overflow), repeated names, rows with too few or too many fields. A label with 'unsupported' marks a text the port does not read, recorded with the reason only (see _unsupported).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "review: quoted line break",
+   "args": {
+    "csv": "Name,A\nUnits,\n[0],\nx,\"a\nb\"\n"
+   },
+   "result": {
+    "parameters": ["A"],
+    "names": ["x"],
+    "dtypes": ["str"],
+    "values": [
+     ["a\nb"]
+    ]
+   }
+  },
+  {
+   "label": "review: unterminated quote",
+   "args": {
+    "csv": "Name,A\nUnits,\n[0],\nx,\"a\n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "review: line of blanks",
+   "args": {
+    "csv": "Name,A\nUnits,\n[0],\nx,1\n   \ny,2\n"
+   },
+   "result": {
+    "parameters": ["A"],
+    "names": ["x", "y"],
+    "dtypes": ["int64", "int64"],
+    "values": [
+     [1],
+     [2]
+    ]
+   }
+  },
+  {
+   "label": "review: one dtype after the transpose",
+   "args": {
+    "csv": "Name,A,B\nUnits,,\n[0],,\nx,1,2.5\n"
+   },
+   "result": {
+    "parameters": ["A", "B"],
+    "names": ["x"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 0",
+   "args": {
+    "csv": "Name,B,A.1\nUnits,,\n[0],d,e,\"b\nc\"\n\"q,r\",,nan\n"
+   },
+   "result": {
+    "parameters": ["B", "A.1"],
+    "names": ["q_r"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 1",
+   "args": {
+    "csv": "Name,C_D,C D,C_D\nUnits,,,\n[0],a,,\"b\nc\"\n1.5,NAN,nan,-nan\n\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 2",
+   "args": {
+    "csv": "Name,A,C_D,\"a\nb\"\nUnits,,,\n[0],d,e,\"b\nc\",\"b\nc\"\ninf,30,,\n\t \nnan,-2,1e3,7\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 3",
+   "args": {
+    "csv": "Name,\rUnits,\r[0],d,e\rMaker: B (2.0),TRUE\r1,false\r"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1"],
+    "names": ["Maker__B__2_0_", "1"],
+    "dtypes": ["bool", "bool"],
+    "values": [
+     [true],
+     [false]
+    ]
+   }
+  },
+  {
+   "label": "text 4 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"q,r\"\r\nUnits,\r\n[0],a\r\nz ,-9223372036854775809 \r\n\r\n0x10,#N/A\r\nnan,TRUE\r\nTrue,-2\r\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 5",
+   "args": {
+    "csv": "Name,\nUnits,\n[0],\"b\nc\"\nx,1.5\n   "
+   },
+   "result": {
+    "parameters": ["Unnamed:_1"],
+    "names": ["x"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "3ff8000000000000", "repr": "1.5"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 6",
+   "args": {
+    "csv": "Name,A.1,Unnamed: 2\rUnits,,\r[0],a,\"b\nc\"\rx, +2.5e-3,+0.30000000000000004441 ,tRue\r , \rMaker A, +1.5,123456789012345678901234567890\r\t \rMaker: B (2.0),\t6,1.#IND,1e5\r"
+   },
+   "result": {
+    "parameters": ["Name", "A.1", "Unnamed:_2"],
+    "names": ["x", "_", "Maker_A", "Maker__B__2_0_"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      " +2.5e-3",
+      {"$f64": "3fd3333333333334", "repr": "0.30000000000000004"},
+      "tRue"
+     ],
+     [
+      " ",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      " +1.5",
+      {"$f64": "45f8ee90ff6c373e", "repr": "1.2345678901234568e+29"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "\t6",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "1e5"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 7",
+   "args": {
+    "csv": "Name,\"a\nb\"\nUnits,\n[0],\n-NAN,1e+\n"
+   },
+   "result": {
+    "parameters": ["a\nb"],
+    "names": ["_NAN"],
+    "dtypes": ["str"],
+    "values": [
+     ["1e+"]
+    ]
+   }
+  },
+  {
+   "label": "text 8",
+   "args": {
+    "csv": "Name,C_D,A,A\nUnits,,,\n[0],a,\"b\nc\",a\n"
+   },
+   "result": {
+    "parameters": ["C_D", "A", "A.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 9 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"a\nb\"\nUnits,\n[0],d,e\nnan,30\n-NAN,30\nx,30"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 10",
+   "args": {
+    "csv": "Name,Unnamed: 2,A.1,Unnamed: 2\nUnits,,,\n[0],\"b\nc\",d,e,d,e\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "A.1", "Unnamed:_2.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 11",
+   "args": {
+    "csv": "Name,C D,\"a\nb\",C D\nUnits,,,\n[0],d,e,\"b\nc\",\"b\nc\"\n\"q,r\",-0.5,x,True\n\"q,r\",,abc,\ny,7,x,TRUE\n"
+   },
+   "result": {
+    "parameters": ["C_D", "a\nb", "C_D.1"],
+    "names": ["q_r", "q_r", "y"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      "x",
+      true
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "abc",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      "x",
+      true
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 12 (unsupported: name missing)",
+   "args": {
+    "csv": "Name, A,A,Unnamed: 2, A\r\nUnits,,,,\r\n[0],a,d,e,\"b\nc\",d,e\r\n\ufefftag,1E-3,ab\"c,,-9223372036854775808\r\n , \r\ntRuE,9223372036854775808,+1e400 ,0,-2\r\nnan,1e99999999999999999999,99999999999999999999.5,-2,1.\r\nz ,1.,18446744073709551616,-0,\"x\ny\""
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 13 (unsupported: repeated parameter)",
+   "args": {
+    "csv": "Name,C D,A,C_D,A.1\r\nUnits,,,,\r\n[0],,\"b\nc\",\"b\nc\",d,e\r\n"
+   },
+   "result": {
+    "unsupported": "repeated parameter"
+   }
+  },
+  {
+   "label": "text 14",
+   "args": {
+    "csv": "Name,C D,\"a\nb\",B\rUnits,,,\r[0],,a,\rtRuE,True,True,\rMaker: B (2.0),True,True,True\r z,TRUE,false,false\r\"a\"\"b\",,,True"
+   },
+   "result": {
+    "parameters": ["C_D", "a\nb", "B"],
+    "names": ["tRuE", "Maker__B__2_0_", "_z", "a_b"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      true,
+      true,
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [true, true, true],
+     [true, false, false],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      true
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 15",
+   "args": {
+    "csv": "Name,\"q,r\",A.1\nUnits,,\n[0],d,e,\"b\nc\"\n"
+   },
+   "result": {
+    "parameters": ["q,r", "A.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 16",
+   "args": {
+    "csv": "Name,C_D\nUnits,\n[0],d,e\ny,\"\nw,1.5\nw, 9223372036854775808\nx, \n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 17",
+   "args": {
+    "csv": "Name,\"a\nb\"\nUnits,\n[0],\n z,0\n1.5,NA\n"
+   },
+   "result": {
+    "parameters": ["a\nb"],
+    "names": ["_z", "1_5"],
+    "dtypes": ["float64", "float64"],
+    "values": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 18",
+   "args": {
+    "csv": "Name, A\r\nUnits,\r\n[0],\"b\nc\"\r\nx,1.5\r\nw,nAn\r\nz, +1.5\r\nx,-9223372036854775809"
+   },
+   "result": {
+    "parameters": ["_A"],
+    "names": ["x", "w", "z", "x"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     ["1.5"],
+     ["nAn"],
+     [" +1.5"],
+     ["-9223372036854775809"]
+    ]
+   }
+  },
+  {
+   "label": "text 19",
+   "args": {
+    "csv": "Name,\"a\nb\",B,A.1,\"a\nb\"\r\nUnits,,,,\r\n[0],d,e,a,a,\"b\nc\"\r\n\"a\nb\",1,-Infinity, 9223372036854775808,+.5\r\n"
+   },
+   "result": {
+    "parameters": ["a\nb", "B", "A.1", "a\nb.1"],
+    "names": ["a\nb"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "fff0000000000000", "repr": "-inf"},
+      {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 20",
+   "args": {
+    "csv": "Name,\"q,r\",A.1,Unnamed: 2\nUnits,,,\n[0],,d,e,d,e"
+   },
+   "result": {
+    "parameters": ["q,r", "A.1", "Unnamed:_2"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 21",
+   "args": {
+    "csv": "Name,C D, A,\nUnits,,,\n[0],,,\"b\nc\"\nTrue,+.5,1E-3,NAN"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 22",
+   "args": {
+    "csv": "Name,B,C_D\nUnits,,\n[0],,a\nx,x,-2\n\t \ny,\"a\"\"b\",\"7\"\ny, 9223372036854775808,18446744073709551615\nw,+3,1e99999999999999999999\nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 8"
+   }
+  },
+  {
+   "label": "text 23",
+   "args": {
+    "csv": "Name,A\rUnits,\r[0],\"b\nc\"\rTRUE,9223372036854775807\r\ufefftag, \r , \r0x10,\"a\"\"b\"\r"
+   },
+   "result": {
+    "parameters": ["A"],
+    "names": ["TRUE", "\ufefftag", "_", "0x10"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     ["9223372036854775807"],
+     [" "],
+     [" "],
+     ["a\"b"]
+    ]
+   }
+  },
+  {
+   "label": "text 24",
+   "args": {
+    "csv": "Name,x,\"a\nb\", A\r\nUnits,,,\r\n[0],d,e,\"b\nc\",d,e\r\n z,-Infinity,-.5,inf\r\n"
+   },
+   "result": {
+    "parameters": ["x", "a\nb", "_A"],
+    "names": ["_z"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "fff0000000000000", "repr": "-inf"},
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 25",
+   "args": {
+    "csv": "Name,B,C D\nUnits,,\n[0],\"b\nc\",d,e\n,NaN\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 26",
+   "args": {
+    "csv": "Name,Unnamed: 2,\"a\nb\",C D,x\nUnits,,,,\n[0],,a,d,e,\"b\nc\"\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "a\nb", "C_D", "x"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 27",
+   "args": {
+    "csv": "Name,Unnamed: 2\r\nUnits,\r\n[0],\"b\nc\"\r\nx,99999999999999999999.5\r\ny,tRue\r\n , \r\nx,-9223372036854775809\r\n\t \r\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2"],
+    "names": ["x", "y", "_", "x"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     ["99999999999999999999.5"],
+     ["tRue"],
+     [" "],
+     ["-9223372036854775809"]
+    ]
+   }
+  },
+  {
+   "label": "text 28",
+   "args": {
+    "csv": "Name,Unnamed: 2, A,\nUnits,,,\n[0],,\"b\nc\",a\ntRuE,+inf,9223372036854775807,-Infinity\nx,1.7976931348623157e309,\",\t6\ny,9223372036854775808,<NA>,NAN\n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 4"
+   }
+  },
+  {
+   "label": "text 29",
+   "args": {
+    "csv": "Name,B\nUnits,\n[0],d,e\nMaker A,-9223372036854775809\n1,1.5,1.#IND"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 2 fields in line 5, saw 3\n"
+   }
+  },
+  {
+   "label": "text 30",
+   "args": {
+    "csv": "Name,x,x,A\rUnits,,,\r[0],\"b\nc\",,a\r\"a\"\"b\",-2,tRue,-2\rx,,99999999999999999999.5,1.5"
+   },
+   "result": {
+    "parameters": ["x", "x.1", "A"],
+    "names": ["a_b", "x"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "c000000000000000", "repr": "-2.0"},
+      "tRue",
+      {"$f64": "c000000000000000", "repr": "-2.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "99999999999999999999.5",
+      {"$f64": "3ff8000000000000", "repr": "1.5"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 31",
+   "args": {
+    "csv": "Name,A,A,A,C_D\nUnits,,,,\n[0],d,e,\"b\nc\",a,a\nx,+3,tRue,1e+,-.5\ny, +2.5e-3,NA, ,1e,\"\nTRUE,\", 9223372036854775808,\"x\ny\",18446744073709551615, 4\ntRuE,-9223372036854775808,18446744073709551616,nAn\n   \n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 5 fields in line 5, saw 10\n"
+   }
+  },
+  {
+   "label": "text 32 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,A,Unnamed: 2, A,C_D\rUnits,,,,\r[0],a,a,d,e,d,e\rz ,\"x\r\ny\",nan,1e5,9223372036854775807,1.5\r\ufefftag,\"x\ny\",+3,4.9e-325,-0,-0\rnan,\"x\r\ny\",0,NA,inf,1e5\r\"a\"\"b\",NA,-0,+1e-400 \r   "
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 33 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,x\nUnits,\n[0],\nTRUE,123456789012345678901234567890,nAn\n\"q,r\",-0"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 34",
+   "args": {
+    "csv": "Name,\"a\nb\",C D,x,B\nUnits,,,,\n[0],,,\"b\nc\",\"b\nc\"\n"
+   },
+   "result": {
+    "parameters": ["a\nb", "C_D", "x", "B"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 35",
+   "args": {
+    "csv": "Name,x,x\rUnits,,\r[0],,\"b\nc\"\r\"q,r\",,7\r1.5,abc,-0.5\r1.5,abc,1e3\r   \r"
+   },
+   "result": {
+    "parameters": ["x", "x.1"],
+    "names": ["q_r", "1_5", "1_5"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "401c000000000000", "repr": "7.0"}
+     ],
+     [
+      "abc",
+      {"$f64": "bfe0000000000000", "repr": "-0.5"}
+     ],
+     [
+      "abc",
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 36",
+   "args": {
+    "csv": "Name,C D,, A,Unnamed: 2\nUnits,,,,\n[0],d,e,d,e,d,e,\nMaker A,-0,9223372036854775807,null,1.#IND\n\"q,r\",\t6,-.5,.5,1e\n   \n"
+   },
+   "result": {
+    "parameters": ["C_D", "Unnamed:_2.1", "_A", "Unnamed:_2"],
+    "names": ["Maker_A", "q_r"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      0,
+      {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      6,
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "1e"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 37 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,B,Unnamed: 2\nUnits,,\n[0],,\nTRUE,0x10,1.7976931348623157e309\n\ninf, 9223372036854775808,9223372036854775807\nMaker A,123456789012345678901234567890,null\nnan,\"7\",1e99999999999999999999\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 38",
+   "args": {
+    "csv": "Name,,\"q,r\",\"a\nb\"\nUnits,,,\n[0],,a,a\n1,1.,NaN,-0\nTrue,+1e 5 ,+1e400 ,+1.5 \nz ,-9223372036854775808,9223372036854775807,nAn"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "q,r", "a\nb"],
+    "names": ["1", "True", "z_"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "-0"
+     ],
+     [
+      {"$f64": "40f86a0000000000", "repr": "100000.0"},
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      "+1.5 "
+     ],
+     [
+      {"$f64": "c3e0000000000000", "repr": "-9.223372036854776e+18"},
+      {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
+      "nAn"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 39",
+   "args": {
+    "csv": "Name,\"a\nb\",C D,x,A\rUnits,,,,\r[0],d,e,d,e,a,d,e\r"
+   },
+   "result": {
+    "parameters": ["a\nb", "C_D", "x", "A"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 40",
+   "args": {
+    "csv": "Name,x\nUnits,\n[0],\"b\nc\"\n1.5,1.5,-9223372036854775809\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 41 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,Unnamed: 2,x,B\rUnits,,,\r[0],a,\"b\nc\",d,e\r0x10, 9223372036854775808,-9223372036854775809,1.\r"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 42",
+   "args": {
+    "csv": "Name,C_D,B,A.1\rUnits,,,\r[0],,d,e,\"b\nc\"\r z,18446744073709551616,-0,+1.5 \r , \r"
+   },
+   "result": {
+    "parameters": ["C_D", "B", "A.1"],
+    "names": ["_z", "_"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      "18446744073709551616",
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3ff8000000000000", "repr": "1.5"}
+     ],
+     [
+      " ",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 43",
+   "args": {
+    "csv": "Name,A,x,C_D,A.1\nUnits,,,,\n[0],,\"b\nc\",\"b\nc\",a\n"
+   },
+   "result": {
+    "parameters": ["A", "x", "C_D", "A.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 44",
+   "args": {
+    "csv": "Name,\"q,r\",\"q,r\",x\nUnits,,,\n[0],,\"b\nc\",\"b\nc\"\n\"a\nb\",0,1E-3,+0.30000000000000004441 \n"
+   },
+   "result": {
+    "parameters": ["q,r", "q,r.1", "x"],
+    "names": ["a\nb"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      {"$f64": "3fd3333333333334", "repr": "0.30000000000000004"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 45",
+   "args": {
+    "csv": "Name, A\rUnits,\r[0],\r1, 9223372036854775808\r   \r z,1.#IND\r\"a\nb\",-nan\r"
+   },
+   "result": {
+    "parameters": ["_A"],
+    "names": ["1", "_z", "a\nb"],
+    "dtypes": ["str", "str", "str"],
+    "values": [
+     [" 9223372036854775808"],
+     ["1.#IND"],
+     ["-nan"]
+    ]
+   }
+  },
+  {
+   "label": "text 46",
+   "args": {
+    "csv": "Name,Unnamed: 2,A,\"a\nb\"\nUnits,,,\n[0],,\"b\nc\",\nz ,5 ,4.9e-325,None\ntRuE,7\u000b,1e5,1.7976931348623157e309\n\"q,r\",-nan,<NA>,false\n , \nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 7"
+   }
+  },
+  {
+   "label": "text 47",
+   "args": {
+    "csv": "Name,A.1, A,\"q,r\"\rUnits,,,\r[0],a,\"b\nc\",a\r\"a\"\"b\",0,\"x\r\ny\", 9223372036854775808\rTrue,ab\"c, +1.5,1e\r"
+   },
+   "result": {
+    "parameters": ["A.1", "_A", "q,r"],
+    "names": ["a_b", "True"],
+    "dtypes": ["str", "str"],
+    "values": [
+     ["0", "x\r\ny", " 9223372036854775808"],
+     ["ab\"c", " +1.5", "1e"]
+    ]
+   }
+  },
+  {
+   "label": "text 48",
+   "args": {
+    "csv": "Name,Unnamed: 2,\"q,r\"\nUnits,,\n[0],a,\"b\nc\"\nTrue,1.,\"x\ny\"\n1, ,-Infinity\n-NAN,1e5,false\n\nx,\",tRue\n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 7"
+   }
+  },
+  {
+   "label": "text 49",
+   "args": {
+    "csv": "Name,A,\"a\nb\",Unnamed: 2,x\nUnits,,,,\n[0],d,e,,a,\"b\nc\"\n1, ,#N/A,+0.30000000000000004441 ,<NA>\n1, 9223372036854775808,+0.30000000000000004441 ,1.#IND,NA\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not integer"
+   }
+  },
+  {
+   "label": "text 50",
+   "args": {
+    "csv": "Name,\"a\nb\"\r\nUnits,\r\n[0],\r\n\"q,r\",inf\r\n\t \r\n\"a\nb\",0.1000000000000000055511151231257827\r\nx,9223372036854775807\r\n , \r\ntRuE,\"a\"\"b\"\r\n"
+   },
+   "result": {
+    "parameters": ["a\nb"],
+    "names": ["q_r", "a\nb", "x", "_", "tRuE"],
+    "dtypes": ["str", "str", "str", "str", "str"],
+    "values": [
+     ["inf"],
+     ["0.1000000000000000055511151231257827"],
+     ["9223372036854775807"],
+     [" "],
+     ["a\"b"]
+    ]
+   }
+  },
+  {
+   "label": "text 51",
+   "args": {
+    "csv": "Name,\"q,r\",A,B,A\r\nUnits,,,,\r\n[0],a,,,\"b\nc\""
+   },
+   "result": {
+    "parameters": ["q,r", "A", "B", "A.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 52 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\r\nUnits,\r\n[0],a\r\nx,None,nan\r\n\"q,r\",1_000\r\nnan,1.7976931348623157e309\r\n\"a\"\"b\",\t6\r\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 53",
+   "args": {
+    "csv": "\ufeffName,B,Unnamed: 2\r\nUnits,,\r\n[0],\"b\nc\",\r\n1.5,1.5,1e\r\nnan,TRUE,-.5\r\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 54",
+   "args": {
+    "csv": "\ufeffName,B,Unnamed: 2\nUnits,,\n[0],a,d,e\nz,\"x\ny\",-.5\ny,1.,.5\n"
+   },
+   "result": {
+    "parameters": ["B", "Unnamed:_2"],
+    "names": ["z", "y"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      "x\ny",
+      {"$f64": "bfe0000000000000", "repr": "-0.5"}
+     ],
+     [
+      "1.",
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 55 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,A,A,A,\rUnits,,,,\r[0],d,e,,a,d,e\r-NAN,nAn,tRue,+1e 5 ,True\r-NAN,+.5,inf,+.5,\t6\rnan,#N/A, 4,inf,+.5\r"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 56",
+   "args": {
+    "csv": "Name,Unnamed: 2,B,x,C_D\r\nUnits,,,,\r\n[0],,a,\"b\nc\",\r\ny,#N/A,<NA>,NaN,+.5\r\ny,1E-3, +2.5e-3,-9223372036854775809,1e\r\n\r\ny,0,1e5,NAN,9223372036854775808\r\n\t \r\ny, +2.5e-3,<NA>,18446744073709551616,\"x\ny\"\r\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "B", "x", "C_D"],
+    "names": ["y", "y", "y", "y"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "+.5"
+     ],
+     [
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      {"$f64": "3f647ae147ae147b", "repr": "0.0025"},
+      "-9223372036854775809",
+      "1e"
+     ],
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "40f86a0000000000", "repr": "100000.0"},
+      "NAN",
+      "9223372036854775808"
+     ],
+     [
+      {"$f64": "3f647ae147ae147b", "repr": "0.0025"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "18446744073709551616",
+      "x\ny"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 57",
+   "args": {
+    "csv": "Name,\"a\nb\",B,C_D\nUnits,,,\n[0],a,a,\ninf,5 ,\",\"x\r\ny\"\n"
+   },
+   "result": {
+    "parameters": ["a\nb", "B", "C_D"],
+    "names": ["inf", "y_"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "4014000000000000", "repr": "5.0"},
+      ",x",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 58 (unsupported: name missing)",
+   "args": {
+    "csv": "Name, A,A\nUnits,,\n[0],\"b\nc\",\nTRUE,True,-0.5\n,TRUE,\nz ,false,1e3\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 59",
+   "args": {
+    "csv": "Name,C_D,Unnamed: 2,\"a\nb\"\r\nUnits,,,\r\n[0],\"b\nc\",\"b\nc\",\r\n z,+inf,1_000\r\nTRUE,-9223372036854775808,+0.30000000000000004441 ,True\r\nNA,+3,1.5,+0.30000000000000004441 ,9223372036854775807\r\n1.5,1.7976931348623157e309,0,18446744073709551616,\"x\r\ny\""
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 4 fields in line 6, saw 5\n"
+   }
+  },
+  {
+   "label": "text 60",
+   "args": {
+    "csv": "Name,\"a\nb\", A,x\nUnits,,,\n[0],,,a\n\ufefftag,1_000,TRUE\n-NAN,false,null,-9223372036854775809 ,1E-3"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 4 fields in line 5, saw 5\n"
+   }
+  },
+  {
+   "label": "text 61",
+   "args": {
+    "csv": "Name,A\r\nUnits,\r\n[0],\r\nnan,\"x\ny\"\r\n   \r\nNA,NA\r\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 62 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,A\rUnits,\r[0],\"b\nc\"\r\"a\nb\",false\rNA,TRUE\rTRUE,True\r"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 63",
+   "args": {
+    "csv": "Name,A.1,A,B, A\r\nUnits,,,,\r\n[0],,\"b\nc\",d,e,\"b\nc\"\r\nTrue,,false,-0.5,30\r\n , \r\n"
+   },
+   "result": {
+    "parameters": ["A.1", "A", "B", "_A"],
+    "names": ["True", "_"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      false,
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      {"$f64": "403e000000000000", "repr": "30.0"}
+     ],
+     [
+      " ",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 64",
+   "args": {
+    "csv": "Name,A,A,x,\"a\nb\"\rUnits,,,,\r[0],d,e,\"b\nc\",d,e,\r1, +2.5e-3,+.5,NAN,1.#IND\rtRuE,1.7976931348623157e309,7\u000b,\"a\"\"b\",+.5\rinf,NaN,4.9e-325, 4,\rx,,1e+,1e99999999999999999999,5 \r"
+   },
+   "result": {
+    "parameters": ["A", "A.1", "x", "a\nb"],
+    "names": ["1", "tRuE", "inf", "x"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "3f647ae147ae147b", "repr": "0.0025"},
+      "+.5",
+      "NAN",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      "7\u000b",
+      "a\"b",
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "4.9e-325",
+      " 4",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "1e+",
+      "1e99999999999999999999",
+      {"$f64": "4014000000000000", "repr": "5.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 65",
+   "args": {
+    "csv": "Name,x,\nUnits,,\n[0],\"b\nc\",d,e\nx,+1e 5 ,\"\n\ufefftag,5 , +1.5\nx,1, +1.5\n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 66",
+   "args": {
+    "csv": "Name, A,\"a\nb\"\rUnits,,\r[0],a,\r-NAN,+.5,99999999999999999999.5\rtRuE,-nan\r"
+   },
+   "result": {
+    "parameters": ["_A", "a\nb"],
+    "names": ["_NAN", "tRuE"],
+    "dtypes": ["float64", "float64"],
+    "values": [
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "4415af1d78b58c40", "repr": "1e+20"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 67",
+   "args": {
+    "csv": "Name,Unnamed: 2,A, A,\nUnits,,,,\n[0],,d,e,\"b\nc\",\"b\nc\"\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "A", "_A", "Unnamed:_4"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 68",
+   "args": {
+    "csv": "Name, A,x\nUnits,,\n[0],d,e,\"b\nc\"\n1, 9223372036854775808,0\nnan,7\u000b,0.1000000000000000055511151231257827\n\"a\nb\",1e5,inf\n   \nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 7"
+   }
+  },
+  {
+   "label": "text 69",
+   "args": {
+    "csv": "Name,Unnamed: 2\r\nUnits,\r\n[0],\r\nMaker A,1e3\r\ntRuE,\r\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2"],
+    "names": ["Maker_A", "tRuE"],
+    "dtypes": ["float64", "float64"],
+    "values": [
+     [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 70 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,C D,A.1,A.1,\nUnits,,,,\n[0],d,e,\"b\nc\",a,d,e\nTrue,1,,,\n-NAN,1,True,TRUE,\ninf,30,,false,-2\n\t \n,-2,True,True,\n , \n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 71 (unsupported: repeated parameter)",
+   "args": {
+    "csv": "Name,C D,\"q,r\",C_D,\r\nUnits,,,,\r\n[0],\"b\nc\",a,\"b\nc\",\"b\nc\"\r\n-NAN,,7,-2,false\r\ny,1,,1,\r\n\r\ntRuE,-2,7,30,\r\n"
+   },
+   "result": {
+    "unsupported": "repeated parameter"
+   }
+  },
+  {
+   "label": "text 72",
+   "args": {
+    "csv": "Name,Unnamed: 2, A,C_D,A\rUnits,,,,\r[0],d,e,a,\"b\nc\",a\r"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "_A", "C_D", "A"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 73",
+   "args": {
+    "csv": "Name,C_D,A.1,C_D,B\r\nUnits,,,,\r\n[0],a,\"b\nc\",\"b\nc\",\r\nMaker A,-9223372036854775809 ,True,NAN,TRUE\r\ntRuE,#N/A,1E-3, 4, 9223372036854775808\r\n"
+   },
+   "result": {
+    "parameters": ["C_D", "A.1", "C_D.1", "B"],
+    "names": ["Maker_A", "tRuE"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "c3e0000000000000", "repr": "-9.223372036854776e+18"},
+      "True",
+      "NAN",
+      "TRUE"
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "1E-3",
+      " 4",
+      " 9223372036854775808"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 74",
+   "args": {
+    "csv": "Name,C_D,\"a\nb\"\nUnits,,\n[0],,\nTrue,1.7976931348623157e309,-.5\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 75",
+   "args": {
+    "csv": "Name,C_D\r\nUnits,\r\n[0],\"b\nc\"\r\n"
+   },
+   "result": {
+    "parameters": ["C_D"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 76",
+   "args": {
+    "csv": "\ufeffName,,x,C D,x\nUnits,,,,\n[0],\"b\nc\",\"b\nc\",d,e,\"b\nc\"\n\"q,r\",TRUE,TRUE,abc,abc\nMaker A,false,TRUE,1,"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "x", "C_D", "x.1"],
+    "names": ["q_r", "Maker_A"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [true, true, "abc", "abc"],
+     [
+      false,
+      true,
+      "1",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 77",
+   "args": {
+    "csv": "\ufeffName,\"a\nb\",A,\"a\nb\"\nUnits,,,\n[0],,d,e,\"b\nc\"\nz ,,false,1\n"
+   },
+   "result": {
+    "parameters": ["a\nb", "A", "a\nb.1"],
+    "names": ["z_"],
+    "dtypes": ["object"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      false,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 78",
+   "args": {
+    "csv": "Name,C_D\r\nUnits,\r\n[0],a\r\nMaker A,1.7976931348623157e309\r\nx,#N/A\r\nTrue,-0\r\n"
+   },
+   "result": {
+    "parameters": ["C_D"],
+    "names": ["Maker_A", "x", "True"],
+    "dtypes": ["float64", "float64", "float64"],
+    "values": [
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 79",
+   "args": {
+    "csv": "Name,B,, A\rUnits,,,\r[0],a,,\"b\nc\"\rz ,1e+,tRue\rTRUE,-nan,+0.30000000000000004441 \r"
+   },
+   "result": {
+    "parameters": ["B", "Unnamed:_2", "_A"],
+    "names": ["z_", "TRUE"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      "1e+",
+      "tRue",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "+0.30000000000000004441 ",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 80",
+   "args": {
+    "csv": "Name,x\rUnits,\r[0],a\rtRuE,nAn\r-NAN,1e+\r-NAN,+1.5 \r"
+   },
+   "result": {
+    "parameters": ["x"],
+    "names": ["tRuE", "_NAN", "_NAN"],
+    "dtypes": ["str", "str", "str"],
+    "values": [
+     ["nAn"],
+     ["1e+"],
+     ["+1.5 "]
+    ]
+   }
+  },
+  {
+   "label": "text 81",
+   "args": {
+    "csv": "Name,\"q,r\",x, A,x\nUnits,,,,\n[0],d,e,\"b\nc\",d,e,a\n"
+   },
+   "result": {
+    "parameters": ["q,r", "x", "_A", "x.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 82",
+   "args": {
+    "csv": "Name,\"q,r\",B,A, A\r\nUnits,,,,\r\n[0],\"b\nc\",,,\r\n\"q,r\",+1e-400 ,9223372036854775808,0x10,-9223372036854775809 \r\n z,7\u000b,-9223372036854775809 ,TRUE,1_000\r\n"
+   },
+   "result": {
+    "parameters": ["q,r", "B", "A", "_A"],
+    "names": ["q_r", "_z"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "9223372036854775808",
+      "0x10",
+      "-9223372036854775809 "
+     ],
+     [
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      "-9223372036854775809 ",
+      "TRUE",
+      "1_000"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 83",
+   "args": {
+    "csv": "Name,\"q,r\",x,x\nUnits,,,\n[0],\"b\nc\",\"b\nc\",\"b\nc\"\n"
+   },
+   "result": {
+    "parameters": ["q,r", "x", "x.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 84",
+   "args": {
+    "csv": "Name,B\nUnits,\n[0],a\ntRuE,1\n , \nMaker A,1\n-NAN,\n   \n\"a\"\"b\",1\n"
+   },
+   "result": {
+    "parameters": ["B"],
+    "names": ["tRuE", "_", "Maker_A", "_NAN", "a_b"],
+    "dtypes": ["str", "str", "str", "str", "str"],
+    "values": [
+     ["1"],
+     [" "],
+     ["1"],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     ["1"]
+    ]
+   }
+  },
+  {
+   "label": "text 85",
+   "args": {
+    "csv": "Name,\"a\nb\",\"a\nb\",A,B\rUnits,,,,\r[0],d,e,d,e,,\ry,\", ,.5,True\r"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 86 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,,A,B\nUnits,,,\n[0],\"b\nc\",,\nx,9223372036854775808,18446744073709551615,True\n\"q,r\",ab\"c, 4,1.#IND\n,NaN,ab\"c,0.1000000000000000055511151231257827\ntRuE, +2.5e-3,5 ,18446744073709551616\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 87",
+   "args": {
+    "csv": "Name,A,\"q,r\",x,A\r\nUnits,,,,\r\n[0],d,e,a,a,\"b\nc\"\r\nw,99999999999999999999.5,1,false,+inf\r\nw,nAn,-2,nan,\"x\ny\"\r\nw,0.1000000000000000055511151231257827,+1e400 ,+3,.5\r\n"
+   },
+   "result": {
+    "parameters": ["A", "q,r", "x", "A.1"],
+    "names": ["w", "w", "w"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      "99999999999999999999.5",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "false",
+      "+inf"
+     ],
+     [
+      "nAn",
+      {"$f64": "c000000000000000", "repr": "-2.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "x\ny"
+     ],
+     [
+      "0.1000000000000000055511151231257827",
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      "+3",
+      ".5"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 88",
+   "args": {
+    "csv": "Name,x,C D,A.1\r\nUnits,,,\r\n[0],d,e,\"b\nc\",\r\nTrue,1e5,nan,nan\r\n0x10,1.,-2,\"x\r\ny\"\r\n   \r\n"
+   },
+   "result": {
+    "parameters": ["x", "C_D", "A.1"],
+    "names": ["True", "0x10"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "40f86a0000000000", "repr": "100000.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "c000000000000000", "repr": "-2.0"},
+      "x\r\ny"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 89 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,C_D,x,x\rUnits,,,\r[0],d,e,d,e,\rNA,-0,1e+,1e99999999999999999999\rMaker A,1E-3,\"x\ny\",NA\rx,-Infinity,\"7\",123456789012345678901234567890\r , \r1.5,+1.5 ,-nan,+1e-400 \r"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 90 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"q,r\",x,C D,Unnamed: 2\r\nUnits,,,,\r\n[0],d,e,,,a\r\nnan,abc,-2,,7\r\n1.5,abc,1,True,1e3\r\nMaker A,abc,1,TRUE,2.5\r\n1.5,1,30,True,1e3\r\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 91",
+   "args": {
+    "csv": "Name,A.1,Unnamed: 2,A,x\nUnits,,,,\n[0],a,,,\n1,abc,-0.5,30,-2\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not integer"
+   }
+  },
+  {
+   "label": "text 92",
+   "args": {
+    "csv": "Name,\"q,r\",,C_D\rUnits,,,\r[0],,a,\"b\nc\"\r\"a\"\"b\",0.1000000000000000055511151231257827,1.#IND,\r"
+   },
+   "result": {
+    "parameters": ["q,r", "Unnamed:_2", "C_D"],
+    "names": ["a_b"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 93",
+   "args": {
+    "csv": "Name,\"a\nb\",A,B\nUnits,,,\n[0],\"b\nc\",d,e,a\n"
+   },
+   "result": {
+    "parameters": ["a\nb", "A", "B"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 94",
+   "args": {
+    "csv": "Name,A,,,C_D\nUnits,,,,\n[0],,d,e,d,e,a\n"
+   },
+   "result": {
+    "parameters": ["A", "Unnamed:_2", "Unnamed:_3", "C_D"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 95",
+   "args": {
+    "csv": "Name,C_D,C_D\nUnits,,\n[0],\"b\nc\",\"b\nc\"\n\ufefftag, +1.5,1\n\"q,r\",-nan,\"7\"\n"
+   },
+   "result": {
+    "parameters": ["C_D", "C_D.1"],
+    "names": ["\ufefftag", "q_r"],
+    "dtypes": ["float64", "float64"],
+    "values": [
+     [
+      {"$f64": "3ff8000000000000", "repr": "1.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "401c000000000000", "repr": "7.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 96",
+   "args": {
+    "csv": "Name,B,C_D\nUnits,,\n[0],,d,e\ninf,+0.30000000000000004441 ,#N/A\n   \nNA,+1e-400 ,+1.5 \n1,-9223372036854775809, 4\nMaker A,\", 4\n   \n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 7"
+   }
+  },
+  {
+   "label": "text 97",
+   "args": {
+    "csv": "Name,,A\r\nUnits,,\r\n[0],d,e,a\r\nx,True,tRue\r\nw,-2,nAn\r\nz,1,-2"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "A"],
+    "names": ["x", "w", "z"],
+    "dtypes": ["str", "str", "str"],
+    "values": [
+     ["True", "tRue"],
+     ["-2", "nAn"],
+     ["1", "-2"]
+    ]
+   }
+  },
+  {
+   "label": "text 98",
+   "args": {
+    "csv": "Name,C D\r\nUnits,\r\n[0],a\r\n1.5,x\r\n   \r\n\"a\nb\", 4\r\n , \r\nTrue,1.#IND\r\ny,NA\r\n"
+   },
+   "result": {
+    "parameters": ["C_D"],
+    "names": ["1_5", "a\nb", "_", "True", "y"],
+    "dtypes": ["str", "str", "str", "str", "str"],
+    "values": [
+     ["x"],
+     [" 4"],
+     [" "],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 99",
+   "args": {
+    "csv": "Name,A\r\nUnits,\r\n[0],d,e\r\ntRuE,+1e 5 \r\n-NAN,-9223372036854775808\r\n"
+   },
+   "result": {
+    "parameters": ["A"],
+    "names": ["tRuE", "_NAN"],
+    "dtypes": ["float64", "float64"],
+    "values": [
+     [
+      {"$f64": "40f86a0000000000", "repr": "100000.0"}
+     ],
+     [
+      {"$f64": "c3e0000000000000", "repr": "-9.223372036854776e+18"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 100",
+   "args": {
+    "csv": "Name,Unnamed: 2,\"a\nb\"\r\nUnits,,\r\n[0],,d,e\r\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "a\nb"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 101",
+   "args": {
+    "csv": "Name,,A,C D,\"a\nb\"\nUnits,,,,\n[0],d,e,\"b\nc\",a,a\nz,\", 9223372036854775808,+.5,7\u000b\n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 102",
+   "args": {
+    "csv": "Name,A.1,C D\rUnits,,\r[0],\"b\nc\",d,e\r"
+   },
+   "result": {
+    "parameters": ["A.1", "C_D"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 103",
+   "args": {
+    "csv": "Name,C_D\nUnits,\n[0],d,e\n1,-9223372036854775809\nTRUE,1.,-9223372036854775809"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 2 fields in line 5, saw 3\n"
+   }
+  },
+  {
+   "label": "text 104",
+   "args": {
+    "csv": "Name,A.1,A,x\r\nUnits,,,\r\n[0],d,e,\"b\nc\",\"b\nc\"\r\n\ufefftag,+3,\"x\r\ny\",tRue\r\nMaker A,\t6,\"7\",\t6\r\n\ufefftag,1e,\t6,+3\r\n"
+   },
+   "result": {
+    "parameters": ["A.1", "A", "x"],
+    "names": ["\ufefftag", "Maker_A", "\ufefftag"],
+    "dtypes": ["str", "str", "str"],
+    "values": [
+     ["+3", "x\r\ny", "tRue"],
+     ["\t6", "7", "\t6"],
+     ["1e", "\t6", "+3"]
+    ]
+   }
+  },
+  {
+   "label": "text 105 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,Unnamed: 2,B,\"q,r\",C D\r\nUnits,,,,\r\n[0],a,d,e,,\"b\nc\"\r\nNA,1e3,1e3,True,x\r\ny,7,,TRUE,\r\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 106",
+   "args": {
+    "csv": "Name,, A\nUnits,,\n[0],\"b\nc\",\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "_A"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 107",
+   "args": {
+    "csv": "Name,,C_D,A\nUnits,,,\n[0],,a,d,e\nx,+1e400 ,123456789012345678901234567890,TRUE\n1,99999999999999999999.5,1.7976931348623157e309, +1.5\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "C_D", "A"],
+    "names": ["x", "1"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      "123456789012345678901234567890",
+      "TRUE"
+     ],
+     [
+      {"$f64": "4415af1d78b58c40", "repr": "1e+20"},
+      "1.7976931348623157e309",
+      " +1.5"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 108",
+   "args": {
+    "csv": "Name,\"a\nb\"\rUnits,\r[0],\r"
+   },
+   "result": {
+    "parameters": ["a\nb"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 109",
+   "args": {
+    "csv": "Name,A.1\nUnits,\n[0],\"b\nc\"\n0x10,-9223372036854775808\n\t \n\ufefftag,1e5\nNA,0x10,-2\nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 2 fields in line 7, saw 3\n"
+   }
+  },
+  {
+   "label": "text 110",
+   "args": {
+    "csv": "Name,A.1,C D, A\nUnits,,,\n[0],d,e,d,e,d,e\nz,tRue,7\u000b,\"x\r\ny\"\n\t \nz, +2.5e-3,inf,inf\n"
+   },
+   "result": {
+    "parameters": ["A.1", "C_D", "_A"],
+    "names": ["z", "z"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      "tRue",
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      "x\r\ny"
+     ],
+     [
+      " +2.5e-3",
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      "inf"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 111",
+   "args": {
+    "csv": "Name,C_D,\"q,r\",B\r\nUnits,,,\r\n[0],\"b\nc\",,a\r\n\"a\nb\",1,1e+,-Infinity\r\nz ,5 ,-2,1_000\r\n\"a\nb\",True,-0,7\u000b\r\nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 6"
+   }
+  },
+  {
+   "label": "text 112",
+   "args": {
+    "csv": "Name,C_D, A,A.1,A\rUnits,,,,\r[0],\"b\nc\",\"b\nc\",\"b\nc\",\r\"q,r\",+1e400 , 4, +2.5e-3,nAn\ry,1.,1.5,0x10,None,1.\rinf,nan,0x10,-.5"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 5 fields in line 5, saw 6\n"
+   }
+  },
+  {
+   "label": "text 113",
+   "args": {
+    "csv": "Name,x\rUnits,\r[0],a\rz,1\rz,\t6"
+   },
+   "result": {
+    "parameters": ["x"],
+    "names": ["z", "z"],
+    "dtypes": ["int64", "int64"],
+    "values": [
+     [1],
+     [6]
+    ]
+   }
+  },
+  {
+   "label": "text 114",
+   "args": {
+    "csv": "Name,\"a\nb\", A,\"q,r\"\rUnits,,,\r[0],d,e,,\rtRuE,,2.5,TRUE"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 115",
+   "args": {
+    "csv": "Name,A,\"a\nb\",x,A\nUnits,,,,\n[0],,d,e,d,e,d,e\ntRuE,1,null,1e+,inf\n   \nx,1e,1e, 9223372036854775808, +1.5,-Infinity\nx,.5,.5,false, 9223372036854775808\n , \n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 5 fields in line 6, saw 6\n"
+   }
+  },
+  {
+   "label": "text 116 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,C_D,x\rUnits,,\r[0],,d,e\rtRuE,\"7\",#N/A\r , \rNA,-nan,None\rz ,+1e 5 ,\"a\"\"b\"\ry,false,1e\r\t \r"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 117",
+   "args": {
+    "csv": "Name,\"q,r\", A,C_D\r\nUnits,,,\r\n[0],,,a\r\n\ufefftag,NA,\",1.\r\n1.5,1e+,+inf,+3"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 118",
+   "args": {
+    "csv": "Name,x,A\rUnits,,\r[0],d,e,\r\"q,r\",\"x\r\ny\",-nan\r1,1e5,+1e400 \r1,-9223372036854775809 ,-nan\r\"a\"\"b\",\"a\"\"b\",NA\r"
+   },
+   "result": {
+    "parameters": ["x", "A"],
+    "names": ["q_r", "1", "1", "a_b"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      "x\r\ny",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "1e5",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     [
+      "-9223372036854775809 ",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "a\"b",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 119",
+   "args": {
+    "csv": "Name,B,\"a\nb\"\rUnits,,\r[0],a,a\ry,5 ,null\rx,-.5, 9223372036854775808\rx,-Infinity,0x10\r"
+   },
+   "result": {
+    "parameters": ["B", "a\nb"],
+    "names": ["y", "x", "x"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "4014000000000000", "repr": "5.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      " 9223372036854775808"
+     ],
+     [
+      {"$f64": "fff0000000000000", "repr": "-inf"},
+      "0x10"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 120",
+   "args": {
+    "csv": "Name, A,x,x,A.1\rUnits,,,,\r[0],\"b\nc\",d,e,d,e,\"b\nc\"\ry,1e5,-9223372036854775809 ,7\u000b,\t6,True\r0x10,-9223372036854775808,\",5 ,nan, +2.5e-3"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 4"
+   }
+  },
+  {
+   "label": "text 121",
+   "args": {
+    "csv": "Name,A,A.1,A\nUnits,,,\n[0],a,\"b\nc\",\"b\nc\"\nMaker: B (2.0),True,TRUE,false\n   \nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 5"
+   }
+  },
+  {
+   "label": "text 122 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,Unnamed: 2,A\nUnits,,\n[0],\"b\nc\",d,e\ny,0x10,NAN\n,nan,1e99999999999999999999\nz ,x,null\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 123",
+   "args": {
+    "csv": "Name,A\rUnits,\r[0],\rTRUE,\r"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 124",
+   "args": {
+    "csv": "Name,Unnamed: 2,C_D,Unnamed: 2\nUnits,,,\n[0],a,,d,e\n1.5,5 ,NaN\n , \n-NAN,tRue,1.,-9223372036854775809 \nMaker: B (2.0),18446744073709551616,, +2.5e-3,null"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 4 fields in line 7, saw 5\n"
+   }
+  },
+  {
+   "label": "text 125",
+   "args": {
+    "csv": "Name,\nUnits,\n[0],a\nTrue,5 \nz ,5 \n   \ny,1.\nMaker A,1.#IND\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1"],
+    "names": ["True", "z_", "y", "Maker_A"],
+    "dtypes": ["float64", "float64", "float64", "float64"],
+    "values": [
+     [
+      {"$f64": "4014000000000000", "repr": "5.0"}
+     ],
+     [
+      {"$f64": "4014000000000000", "repr": "5.0"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 126",
+   "args": {
+    "csv": "Name,x,Unnamed: 2\nUnits,,\n[0],,d,e\nnan,1.,1e\n\"q,r\",+1e-400 ,9223372036854775808,1E-3\n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 3 fields in line 5, saw 4\n"
+   }
+  },
+  {
+   "label": "text 127",
+   "args": {
+    "csv": "Name,x,, A\nUnits,,,\n[0],,d,e,\ninf,-9223372036854775808,ab\"c,1.5\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 128",
+   "args": {
+    "csv": "Name,\"q,r\",x,\nUnits,,,\n[0],\"b\nc\",a,a\ninf,+3,1.,1e\n1,null,+1e-400 ,-9223372036854775808,-0\n\ufefftag,1.,\"x\ny\",5 \n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 4 fields in line 5, saw 5\n"
+   }
+  },
+  {
+   "label": "text 129",
+   "args": {
+    "csv": "Name,Unnamed: 2,x,B\nUnits,,,\n[0],a,\"b\nc\",\n1.5,0.1000000000000000055511151231257827,NA,1e+\n   \n\"a\nb\",\"x\ny\",0.1000000000000000055511151231257827,1e5\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "x", "B"],
+    "names": ["1_5", "a\nb"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      "0.1000000000000000055511151231257827",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "1e+"
+     ],
+     [
+      "x\ny",
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "1e5"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 130",
+   "args": {
+    "csv": "Name,\"q,r\",C_D,\"q,r\"\nUnits,,,\n[0],d,e,d,e,d,e\ny,\"x\ny\",false,+1.5 \nw,123456789012345678901234567890,7\u000b,1e+\nx,1e+,18446744073709551616,NAN\nz,\",\"7\",1.5\n"
+   },
+   "result": {
+    "parameters": ["q,r", "C_D", "q,r.1"],
+    "names": ["y", "w", "x", "z"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     ["x\ny", "false", "+1.5 "],
+     ["123456789012345678901234567890", "7\u000b", "1e+"],
+     ["1e+", "18446744073709551616", "NAN"],
+     [
+      ",7\"",
+      "1.5",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 131",
+   "args": {
+    "csv": "Name,\"q,r\",\"q,r\"\nUnits,,\n[0],,d,e\nz ,-2,"
+   },
+   "result": {
+    "parameters": ["q,r", "q,r.1"],
+    "names": ["z_"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "c000000000000000", "repr": "-2.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 132 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"q,r\"\nUnits,\n[0],a\n-NAN,2.5\n,2.5\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 133",
+   "args": {
+    "csv": "Name,\rUnits,\r[0],\rMaker: B (2.0),-Infinity\rNA,9223372036854775808\rtRuE,nan\rNA,+.5\rx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 7"
+   }
+  },
+  {
+   "label": "text 134 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,, A,A,\"q,r\"\rUnits,,,,\r[0],\"b\nc\",d,e,d,e,d,e\ry,+1e-400 ,-Infinity,7\u000b,-9223372036854775808\ry,1,-nan,nAn,-9223372036854775809\r\t \ry,-.5,null,-0,+3\r"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 135 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,A.1,x,B\r\nUnits,,,\r\n[0],,,\r\n1,18446744073709551616,+1.5 ,ab\"c\r\n\"a\"\"b\",-9223372036854775809 , 4,\t6\r\n"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 136 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,Unnamed: 2,B,x\nUnits,,,\n[0],\"b\nc\",\"b\nc\",\nnan, +2.5e-3,+1e-400 ,True\nMaker A,.5,7\u000b,+.5\nTrue,NAN,NaN,7\u000b\nMaker: B (2.0),+3,5 ,<NA>\n   "
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 137 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,C_D,A\r\nUnits,,\r\n[0],a,\r\nnan,,tRue\r\n , \r\n1.5,inf,0x10\r\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 138",
+   "args": {
+    "csv": "Name,\"a\nb\",,B,\"a\nb\"\nUnits,,,,\n[0],d,e,a,\"b\nc\",a\nx, +1.5,1.5,1_000,1.7976931348623157e309\nw,\"x\ny\",x,-Infinity,-Infinity\n"
+   },
+   "result": {
+    "parameters": ["a\nb", "Unnamed:_2", "B", "a\nb.1"],
+    "names": ["x", "w"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      " +1.5",
+      "1.5",
+      "1_000",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     [
+      "x\ny",
+      "x",
+      "-Infinity",
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 139 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,C_D,Unnamed: 2\nUnits,,\n[0],,a\nx,30,false\nNA,,\n\"a\"\"b\",-2,false\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 140 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,A.1,,B\nUnits,,,\n[0],,\"b\nc\",a\nz ,-9223372036854775808,-2,+1e-400 \n z,9223372036854775808,9223372036854775808,1e99999999999999999999\nx,-Infinity,\"x\ny\",1.\nnan,1.,1E-3,tRue"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 141",
+   "args": {
+    "csv": "Name, A,Unnamed: 2,B\nUnits,,,\n[0],,d,e,\n1.5,0.1000000000000000055511151231257827,null,1_000\n z,123456789012345678901234567890,1.#IND\n"
+   },
+   "result": {
+    "parameters": ["_A", "Unnamed:_2", "B"],
+    "names": ["1_5", "_z"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "1_000"
+     ],
+     [
+      {"$f64": "45f8ee90ff6c373e", "repr": "1.2345678901234568e+29"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 142 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"a\nb\"\nUnits,\n[0],\"b\nc\"\nnan,+1e 5 ,-nan\n , \nnan,5 \n,99999999999999999999.5,1.#IND\n\"a\nb\",0.1000000000000000055511151231257827"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 143",
+   "args": {
+    "csv": "Name,B,A,C_D\nUnits,,,\n[0],d,e,a,a"
+   },
+   "result": {
+    "parameters": ["B", "A", "C_D"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 144",
+   "args": {
+    "csv": "Name,C D,A.1,Unnamed: 2,\"a\nb\"\r\nUnits,,,,\r\n[0],a,d,e,,d,e\r\n0x10,x,,x,\r\n"
+   },
+   "result": {
+    "parameters": ["C_D", "A.1", "Unnamed:_2", "a\nb"],
+    "names": ["0x10"],
+    "dtypes": ["object"],
+    "values": [
+     [
+      "x",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "x",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 145",
+   "args": {
+    "csv": "Name,\"q,r\",A, A\r\nUnits,,,\r\n[0],a,\"b\nc\",d,e\r\n0x10,x,,30\r\n"
+   },
+   "result": {
+    "parameters": ["q,r", "A", "_A"],
+    "names": ["0x10"],
+    "dtypes": ["object"],
+    "values": [
+     [
+      "x",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 146",
+   "args": {
+    "csv": "Name,B,A\r\nUnits,,\r\n[0],,d,e\r\nx,+inf,\t6\r\ny,5 ,+inf\r\nw,-.5,+inf\r\n\r\n"
+   },
+   "result": {
+    "parameters": ["B", "A"],
+    "names": ["x", "y", "w"],
+    "dtypes": ["float64", "float64", "float64"],
+    "values": [
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      {"$f64": "4018000000000000", "repr": "6.0"}
+     ],
+     [
+      {"$f64": "4014000000000000", "repr": "5.0"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     [
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 147",
+   "args": {
+    "csv": "Name,x,B,\"q,r\"\nUnits,,,\n[0],\"b\nc\",,a\n\"a\nb\",-2,+1.5 ,1e\nMaker A,1e+,#N/A,-.5\n-NAN,ab\"c,0.1000000000000000055511151231257827,1E-3\n"
+   },
+   "result": {
+    "parameters": ["x", "B", "q,r"],
+    "names": ["a\nb", "Maker_A", "_NAN"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      "-2",
+      {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "1e"
+     ],
+     [
+      "1e+",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "-.5"
+     ],
+     [
+      "ab\"c",
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "1E-3"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 148 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"a\nb\",A.1, A,C D\rUnits,,,,\r[0],a,\"b\nc\",a,\"b\nc\"\r,false,-0.5,-2,\rx,True,2.5,,x\r,True,7,30,abc\r"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 149",
+   "args": {
+    "csv": "Name,A,\"a\nb\"\nUnits,,\n[0],a,a\nnan,null, +1.5\n0x10,1.5,\"7\"x,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 4"
+   }
+  },
+  {
+   "label": "text 150",
+   "args": {
+    "csv": "\ufeffName,\"a\nb\",A.1,Unnamed: 2\nUnits,,,\n[0],\"b\nc\",\"b\nc\","
+   },
+   "result": {
+    "parameters": ["a\nb", "A.1", "Unnamed:_2"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 151",
+   "args": {
+    "csv": "Name,B\nUnits,\n[0],\"b\nc\"\ntRuE,-9223372036854775809,+3\n\ufefftag,\"x\r\ny\"\n"
+   },
+   "result": {
+    "parameters": ["Name", "B"],
+    "names": ["tRuE", "\ufefftag"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      "-9223372036854775809",
+      {"$f64": "4008000000000000", "repr": "3.0"}
+     ],
+     [
+      "x\r\ny",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 152",
+   "args": {
+    "csv": "Name,Unnamed: 2,x\nUnits,,\n[0],d,e,d,e\ntRuE,-Infinity,None\n\"a\"\"b\",1E-3,ab\"c\n1.5,ab\"c, 4\nMaker: B (2.0),123456789012345678901234567890\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "x"],
+    "names": ["tRuE", "a_b", "1_5", "Maker__B__2_0_"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     [
+      "-Infinity",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     ["1E-3", "ab\"c"],
+     ["ab\"c", " 4"],
+     [
+      "123456789012345678901234567890",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 153 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,,C_D\r\nUnits,,\r\n[0],a,\r\nTRUE,TRUE,True\r\nNA,false,\r\n1.5,TRUE,True\r\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 154",
+   "args": {
+    "csv": "Name,x,C_D,B\r\nUnits,,,\r\n[0],d,e,\"b\nc\",\r\n z,+1e-400 ,\"x\r\ny\",+1.5 \r\n z,NaN,0.1000000000000000055511151231257827,\"7\"\r\n"
+   },
+   "result": {
+    "parameters": ["x", "C_D", "B"],
+    "names": ["_z", "_z"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "x\r\ny",
+      {"$f64": "3ff8000000000000", "repr": "1.5"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "0.1000000000000000055511151231257827",
+      {"$f64": "401c000000000000", "repr": "7.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 155",
+   "args": {
+    "csv": "Name,\"a\nb\",\"q,r\",A\nUnits,,,\n[0],a,a,\n"
+   },
+   "result": {
+    "parameters": ["a\nb", "q,r", "A"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 156",
+   "args": {
+    "csv": "Name,A,B,\"a\nb\"\nUnits,,,\n[0],d,e,d,e,a\nMaker A,-9223372036854775809 ,-9223372036854775809\n0x10,None, +2.5e-3,True,-0\n1,True,1e\n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 4 fields in line 5, saw 5\n"
+   }
+  },
+  {
+   "label": "text 157",
+   "args": {
+    "csv": "Name,C D,x\r\nUnits,,\r\n[0],\"b\nc\",\"b\nc\"\r\n"
+   },
+   "result": {
+    "parameters": ["C_D", "x"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 158",
+   "args": {
+    "csv": "Name,Unnamed: 2, A\nUnits,,\n[0],,\"b\nc\"\n1.5,1e5,-Infinity\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 159",
+   "args": {
+    "csv": "Name,Unnamed: 2\nUnits,\n[0],\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 160 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,B,A,C D\r\nUnits,,,\r\n[0],d,e,d,e,d,e\r\nx,,,\r\ny,TRUE,abc,2.5\r\ntRuE,TRUE,abc,7\r\nnan,false,x,2.5\r\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 161 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,Unnamed: 2,, A,\"q,r\"\rUnits,,,,\r[0],\"b\nc\",a,,\"b\nc\"\rx,0.1000000000000000055511151231257827,9223372036854775807,+inf,\"7\"\rz,+1.5 ,.5,TRUE,9223372036854775808\r"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 162",
+   "args": {
+    "csv": "Name,\"q,r\",A.1,Unnamed: 2\rUnits,,,\r[0],\"b\nc\",a,d,e\r,-0,NA,\"a\"\"b\"\r"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not integer"
+   }
+  },
+  {
+   "label": "text 163 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,A,x,A,A.1\nUnits,,,,\n[0],a,,,\"b\nc\"\nnan,1e5,.5,-.5,1e\n-NAN,1e+, 4,+1.5 ,\t6\n\"q,r\",<NA>,+.5,-9223372036854775809,18446744073709551615"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 164",
+   "args": {
+    "csv": "\ufeffName,\"a\nb\"\rUnits,\r[0],\r1.5,\r\"a\"\"b\",30\rtRuE,30\rx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 6"
+   }
+  },
+  {
+   "label": "text 165 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\nUnits,\n[0],d,e\n z,x\n-NAN,\nMaker A,x\nnan,x\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 166",
+   "args": {
+    "csv": "Name,B,A,B\rUnits,,,\r[0],\"b\nc\",\"b\nc\",\r0x10,-Infinity,1E-3\r\"a\"\"b\",18446744073709551616,1E-3, 9223372036854775808,1.7976931348623157e309\r"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 4 fields in line 5, saw 5\n"
+   }
+  },
+  {
+   "label": "text 167",
+   "args": {
+    "csv": "Name,,B\rUnits,,\r[0],a,d,e\rinf,nAn,1.#IND\r\rTrue,+0.30000000000000004441 ,tRue\ry,1.#IND,-9223372036854775809\rz ,99999999999999999999.5,-9223372036854775809\r\r"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "B"],
+    "names": ["inf", "True", "y", "z_"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     [
+      "nAn",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     ["+0.30000000000000004441 ", "tRue"],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "-9223372036854775809"
+     ],
+     ["99999999999999999999.5", "-9223372036854775809"]
+    ]
+   }
+  },
+  {
+   "label": "text 168",
+   "args": {
+    "csv": "Name,x,C D,A.1,C D\r\nUnits,,,,\r\n[0],,d,e,,\r\n"
+   },
+   "result": {
+    "parameters": ["x", "C_D", "A.1", "C_D.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 169",
+   "args": {
+    "csv": "Name,A,\"q,r\",A.1\nUnits,,,\n[0],,\"b\nc\",a\nx,ab\"c,1.,-.5\nw,x,5 ,4.9e-325\nz,.5,#N/A,NA\nz,9223372036854775808,false,+3\n"
+   },
+   "result": {
+    "parameters": ["A", "q,r", "A.1"],
+    "names": ["x", "w", "z", "z"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      "ab\"c",
+      "1.",
+      {"$f64": "bfe0000000000000", "repr": "-0.5"}
+     ],
+     [
+      "x",
+      "5 ",
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      ".5",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "9223372036854775808",
+      "false",
+      {"$f64": "4008000000000000", "repr": "3.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 170 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,C_D\nUnits,\n[0],a\nMaker A,NAN,-.5\nNA,+0.30000000000000004441 ,123456789012345678901234567890\n1.5,9223372036854775808\n-NAN,null,-2\n , \n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 171 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,A,\"q,r\",A,A\rUnits,,,,\r[0],\"b\nc\",,\"b\nc\",a\rz,1e99999999999999999999,+3,4.9e-325,\"7\"\rz,+1e 5 ,123456789012345678901234567890,+3,+inf\rz,0,NaN,-9223372036854775808,True\r"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 172",
+   "args": {
+    "csv": "Name,C D,A\nUnits,,\n[0],,\"b\nc\"\n0x10,#N/A,1.#IND\nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 4"
+   }
+  },
+  {
+   "label": "text 173 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,,\"q,r\",x,C D\rUnits,,,,\r[0],a,d,e,,\r1.5, +2.5e-3,7\u000b, 9223372036854775808,NA\rnan,NA,+1e400 ,+3,\"x\r\ny\"\r\"a\"\"b\",+.5,-nan,1e,-Infinity\r,True,,+1e400 ,.5"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 174",
+   "args": {
+    "csv": "Name,A.1\nUnits,\n[0],d,e\n\"a\nb\",1.7976931348623157e309x,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 175",
+   "args": {
+    "csv": "Name,C D,\"q,r\"\nUnits,,\n[0],a,d,e\n-NAN,\"x\ny\",18446744073709551616\n\"a\"\"b\",1.7976931348623157e309,1.5\nz ,-nan,\"a\"\"b\"\n\"a\nb\",1.7976931348623157e309,4.9e-325\n"
+   },
+   "result": {
+    "parameters": ["C_D", "q,r"],
+    "names": ["_NAN", "a_b", "z_", "a\nb"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     ["x\ny", "18446744073709551616"],
+     ["1.7976931348623157e309", "1.5"],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a\"b"
+     ],
+     ["1.7976931348623157e309", "4.9e-325"]
+    ]
+   }
+  },
+  {
+   "label": "text 176",
+   "args": {
+    "csv": "Name,C D\nUnits,\n[0],a\n,nan\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 177",
+   "args": {
+    "csv": "Name,x,A,B\rUnits,,,\r[0],,,d,e\rtRuE,nAn,99999999999999999999.5,18446744073709551615\r\r\"a\nb\",0,1.5,\""
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 5"
+   }
+  },
+  {
+   "label": "text 178 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"q,r\",C D\r\nUnits,,\r\n[0],,d,e\r\ny,None,1.5\r\n\"a\nb\",false,-.5\r\n\r\nnan,NAN,\t6\r\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 179",
+   "args": {
+    "csv": "Name,,C D,C D,A\nUnits,,,,\n[0],d,e,\"b\nc\",\"b\nc\",a\n1,TRUE,+0.30000000000000004441 ,\t6,1e5\n\"q,r\",0.1000000000000000055511151231257827,1.7976931348623157e309,NaN,1e5\n\nTrue,\"x\r\ny\",1.#IND,18446744073709551615, \n-NAN,-2,18446744073709551616,1E-3,1E-3\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "C_D", "C_D.1", "A"],
+    "names": ["1", "q_r", "True", "_NAN"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      "TRUE",
+      {"$f64": "3fd3333333333334", "repr": "0.30000000000000004"},
+      {"$f64": "4018000000000000", "repr": "6.0"},
+      "1e5"
+     ],
+     [
+      "0.1000000000000000055511151231257827",
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "1e5"
+     ],
+     [
+      "x\r\ny",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "43f0000000000000", "repr": "1.8446744073709552e+19"},
+      " "
+     ],
+     [
+      "-2",
+      {"$f64": "43f0000000000000", "repr": "1.8446744073709552e+19"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      "1E-3"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 180",
+   "args": {
+    "csv": "Name,C_D,A.1,Unnamed: 2,Unnamed: 2\rUnits,,,,\r[0],\"b\nc\",\"b\nc\",d,e,\r"
+   },
+   "result": {
+    "parameters": ["C_D", "A.1", "Unnamed:_2", "Unnamed:_2.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 181",
+   "args": {
+    "csv": "Name, A,A,A,\nUnits,,,,\n[0],d,e,a,d,e,a\nTRUE,,1,1,false\ninf,TRUE,-2,1,\n   \n"
+   },
+   "result": {
+    "parameters": ["_A", "A", "A.1", "Unnamed:_4"],
+    "names": ["TRUE", "inf"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      1,
+      1,
+      false
+     ],
+     [
+      true,
+      -2,
+      1,
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 182",
+   "args": {
+    "csv": "Name,,\"a\nb\"\nUnits,,\n[0],,a\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "a\nb"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 183 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"a\nb\"\nUnits,\n[0],\"b\nc\"\ny,-9223372036854775809\n1,0\n,-Infinity\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 184 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,A,A.1,A\r\nUnits,,,\r\n[0],\"b\nc\",\"b\nc\",d,e\r\n0x10,1e99999999999999999999,-9223372036854775809,1"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 185",
+   "args": {
+    "csv": "Name,x,A,B,C D\nUnits,,,,\n[0],\"b\nc\",d,e,\"b\nc\",a\ny,1e, ,0,123456789012345678901234567890\n1.5,1,-Infinity,-9223372036854775809,-9223372036854775809 \nNA,+1e-400 ,+3,9223372036854775807,1e5\n,#N/A,NA,1.#IND,-Infinityx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 6"
+   }
+  },
+  {
+   "label": "text 186",
+   "args": {
+    "csv": "Name,A.1,A\r\nUnits,,\r\n[0],d,e,\"b\nc\"\r\nx,nAn,0x10\r\n"
+   },
+   "result": {
+    "parameters": ["A.1", "A"],
+    "names": ["x"],
+    "dtypes": ["str"],
+    "values": [
+     ["nAn", "0x10"]
+    ]
+   }
+  },
+  {
+   "label": "text 187",
+   "args": {
+    "csv": "Name,\"a\nb\", A, A,x\r\nUnits,,,,\r\n[0],\"b\nc\",,a,a\r\n1.5,-0, +2.5e-3,+1e400 ,<NA>\r\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 188",
+   "args": {
+    "csv": "Name,\"q,r\",A.1\rUnits,,\r[0],,\"b\nc\"\r0x10,#N/A,None\r1.5,\t6,+.5\r\"q,r\",NaN,<NA>\r , \rTrue,nAn,null\rx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 8"
+   }
+  },
+  {
+   "label": "text 189 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,,,Unnamed: 2\nUnits,,,\n[0],d,e,d,e,d,e\nNA,1e5,+.5,nAn\nx,TRUE,+3,-nan\n\"a\nb\",1.7976931348623157e309,1e5,18446744073709551616\ntRuE,9223372036854775807,0x10,+.5"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 190 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,A.1,\"q,r\"\nUnits,,\n[0],d,e,a\ny,nAn, 9223372036854775808\n"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 191",
+   "args": {
+    "csv": "Name,\"a\nb\",C_D\nUnits,,\n[0],d,e,a\nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 192 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,B,A.1,\"a\nb\",\"q,r\"\rUnits,,,,\r[0],d,e,a,a,d,e\rz,1E-3,-0,+1.5 ,-9223372036854775809\r\t \ry,+3,9223372036854775808,+1e400 ,9223372036854775807\rx,5 ,nan,-2,0\r"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 193",
+   "args": {
+    "csv": "Name,x\r\nUnits,\r\n[0],d,e\r\ny,+1e 5 \r\n\r\n z,4.9e-325\r\nMaker: B (2.0),nAn\r\nz ,-9223372036854775809 \r\n"
+   },
+   "result": {
+    "parameters": ["x"],
+    "names": ["y", "_z", "Maker__B__2_0_", "z_"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     ["+1e 5 "],
+     ["4.9e-325"],
+     ["nAn"],
+     ["-9223372036854775809 "]
+    ]
+   }
+  },
+  {
+   "label": "text 194",
+   "args": {
+    "csv": "Name,A,\"a\nb\",A\nUnits,,,\n[0],,d,e,d,e\ny,+0.30000000000000004441 ,-9223372036854775808,18446744073709551615\nx,99999999999999999999.5, +2.5e-3,1.#IND\n\t \nz,\"x\ny\",TRUE,-.5\nz,+3,True,1_000\n"
+   },
+   "result": {
+    "parameters": ["A", "a\nb", "A.1"],
+    "names": ["y", "x", "z", "z"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     ["+0.30000000000000004441 ", "-9223372036854775808", "18446744073709551615"],
+     [
+      "99999999999999999999.5",
+      " +2.5e-3",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     ["x\ny", "TRUE", "-.5"],
+     ["+3", "True", "1_000"]
+    ]
+   }
+  },
+  {
+   "label": "text 195",
+   "args": {
+    "csv": "Name,A\nUnits,\n[0],d,e\n\"a\nb\",1e5\ny,+1e400 \nx,1E-3\n\nx,1e99999999999999999999"
+   },
+   "result": {
+    "parameters": ["A"],
+    "names": ["a\nb", "y", "x", "x"],
+    "dtypes": ["float64", "float64", "float64", "float64"],
+    "values": [
+     [
+      {"$f64": "40f86a0000000000", "repr": "100000.0"}
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     [
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 196",
+   "args": {
+    "csv": "Name,C D,\"a\nb\"\nUnits,,\n[0],a,\"b\nc\"\n-NAN,NA,NA\n"
+   },
+   "result": {
+    "parameters": ["C_D", "a\nb"],
+    "names": ["_NAN"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 197",
+   "args": {
+    "csv": "Name,Unnamed: 2,\"q,r\",\rUnits,,,\r[0],a,,\"b\nc\"\r\"a\"\"b\",1,+inf,+1e 5 \rinf,-nan,\"7\",ab\"c\r"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "q,r", "Unnamed:_3"],
+    "names": ["a_b", "inf"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      "+1e 5 "
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      "ab\"c"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 198",
+   "args": {
+    "csv": "Name,\"a\nb\",\r\nUnits,,\r\n[0],,d,e\r\ninf,-Infinity,1.5\r\n\"a\"\"b\",\"7\",false,0x10\r\n\t \r\n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 3 fields in line 5, saw 4\n"
+   }
+  },
+  {
+   "label": "text 199 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"a\nb\",A\nUnits,,\n[0],\"b\nc\",d,e\n\"q,r\", 4,inf\n,0x10,+1e-400 \nnan,inf,nan\n\t \nTrue,null,9223372036854775808\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 200",
+   "args": {
+    "csv": "Name,A.1\nUnits,\n[0],a\nMaker A,1.5\n0x10,+1e400 \nz ,-2\nMaker: B (2.0),TRUE\n"
+   },
+   "result": {
+    "parameters": ["A.1"],
+    "names": ["Maker_A", "0x10", "z_", "Maker__B__2_0_"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     ["1.5"],
+     ["+1e400 "],
+     ["-2"],
+     ["TRUE"]
+    ]
+   }
+  },
+  {
+   "label": "text 201",
+   "args": {
+    "csv": "Name, A\nUnits,\n[0],d,e\n"
+   },
+   "result": {
+    "parameters": ["_A"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 202",
+   "args": {
+    "csv": "Name,B\nUnits,\n[0],\nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 203",
+   "args": {
+    "csv": "Name,B,x\nUnits,,\n[0],,\n\"a\"\"b\",30,\n\t \n1,1,false\n"
+   },
+   "result": {
+    "parameters": ["B", "x"],
+    "names": ["a_b", "1"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      30,
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [1, false]
+    ]
+   }
+  },
+  {
+   "label": "text 204",
+   "args": {
+    "csv": "Name,\"q,r\"\nUnits,\n[0],d,e\n1,+inf\nMaker: B (2.0),false\nTRUE,1.\nTRUE, +1.5\n"
+   },
+   "result": {
+    "parameters": ["q,r"],
+    "names": ["1", "Maker__B__2_0_", "TRUE", "TRUE"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     ["+inf"],
+     ["false"],
+     ["1."],
+     [" +1.5"]
+    ]
+   }
+  },
+  {
+   "label": "text 205",
+   "args": {
+    "csv": "Name,A.1,Unnamed: 2\nUnits,,\n[0],\"b\nc\",d,e\n\"a\"\"b\",+3,null\n\"a\"\"b\",-9223372036854775808,-9223372036854775809 \n\ufefftag,+1e400 ,\"7\"\n"
+   },
+   "result": {
+    "parameters": ["A.1", "Unnamed:_2"],
+    "names": ["a_b", "a_b", "\ufefftag"],
+    "dtypes": ["float64", "float64", "float64"],
+    "values": [
+     [
+      {"$f64": "4008000000000000", "repr": "3.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "c3e0000000000000", "repr": "-9.223372036854776e+18"},
+      {"$f64": "c3e0000000000000", "repr": "-9.223372036854776e+18"}
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      {"$f64": "401c000000000000", "repr": "7.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 206",
+   "args": {
+    "csv": "Name,\"q,r\"\nUnits,\n[0],"
+   },
+   "result": {
+    "parameters": ["q,r"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 207 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,C D, A,Unnamed: 2,A.1\nUnits,,,,\n[0],\"b\nc\",\"b\nc\",d,e,\"b\nc\"\nNA,nan,1.#IND,tRue,+inf\n\"a\"\"b\",5 ,NaN,-.5,-9223372036854775808\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 208",
+   "args": {
+    "csv": "Name,x\nUnits,\n[0],a\nx,abc\n"
+   },
+   "result": {
+    "parameters": ["x"],
+    "names": ["x"],
+    "dtypes": ["str"],
+    "values": [
+     ["abc"]
+    ]
+   }
+  },
+  {
+   "label": "text 209",
+   "args": {
+    "csv": "Name, A,x,\"a\nb\",C_D\rUnits,,,,\r[0],d,e,d,e,,d,e\r1,1e5,\"a\"\"b\",1,+inf\r0x10,-.5,\t6,1e, 9223372036854775808\r"
+   },
+   "result": {
+    "parameters": ["_A", "x", "a\nb", "C_D"],
+    "names": ["1", "0x10"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "40f86a0000000000", "repr": "100000.0"},
+      "a\"b",
+      "1",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     [
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      "\t6",
+      "1e",
+      {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 210",
+   "args": {
+    "csv": "Name,\"q,r\",C D,,A\nUnits,,,,\n[0],a,a,,\"b\nc\"\n0x10,\t6,1_000,9223372036854775807\ny,123456789012345678901234567890,-nan,\",7\u000b\n\nx,nan,None,+1e-400 ,-.5,NaN\nMaker A,\t6,1,1.5\n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 4"
+   }
+  },
+  {
+   "label": "text 211 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,A.1,A.1,Unnamed: 2,A\nUnits,,,,\n[0],a,,a,\"b\nc\"\n\"q,r\",18446744073709551616, +2.5e-3,1.#IND,+0.30000000000000004441 \n z,\"a\"\"b\",True,\"x\r\ny\",1.\n\n\ufefftag,-9223372036854775808,.5,1.7976931348623157e309,-.5\nNA,-nan,\"x\ny\",1,false\n\t \n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 212",
+   "args": {
+    "csv": "Name,B,\"a\nb\"\nUnits,,\n[0],\"b\nc\",\n"
+   },
+   "result": {
+    "parameters": ["B", "a\nb"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 213",
+   "args": {
+    "csv": "Name,C_D\nUnits,\n[0],\nw,+1e 5 \nz,\ny,#N/A\nz,-9223372036854775808"
+   },
+   "result": {
+    "parameters": ["C_D"],
+    "names": ["w", "z", "y", "z"],
+    "dtypes": ["float64", "float64", "float64", "float64"],
+    "values": [
+     [
+      {"$f64": "40f86a0000000000", "repr": "100000.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "c3e0000000000000", "repr": "-9.223372036854776e+18"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 214",
+   "args": {
+    "csv": "Name,\"a\nb\",\"a\nb\"\rUnits,,\r[0],,\rz,nan,1e99999999999999999999\rx,+1e-400 ,NAN\r , \rx,#N/A,-9223372036854775809 \r"
+   },
+   "result": {
+    "parameters": ["a\nb", "a\nb.1"],
+    "names": ["z", "x", "_", "x"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "1e99999999999999999999"
+     ],
+     ["+1e-400 ", "NAN"],
+     [
+      " ",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "-9223372036854775809 "
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 215",
+   "args": {
+    "csv": "Name,A,\"q,r\"\rUnits,,\r[0],a,\"b\nc\"\r\"a\nb\",NA, +2.5e-3\r\"a\nb\",-9223372036854775808\r\"a\nb\",TRUE,+3\r"
+   },
+   "result": {
+    "parameters": ["A", "q,r"],
+    "names": ["a\nb", "a\nb", "a\nb"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3f647ae147ae147b", "repr": "0.0025"}
+     ],
+     [
+      "-9223372036854775808",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "TRUE",
+      {"$f64": "4008000000000000", "repr": "3.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 216",
+   "args": {
+    "csv": "Name,B,x\nUnits,,\n[0],a,d,e"
+   },
+   "result": {
+    "parameters": ["B", "x"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 217",
+   "args": {
+    "csv": "Name, A,\"a\nb\"\nUnits,,\n[0],d,e,d,e\n"
+   },
+   "result": {
+    "parameters": ["_A", "a\nb"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 218",
+   "args": {
+    "csv": "Name,A,A,\"q,r\"\nUnits,,,\n[0],a,,d,e\n1.5,nAn,0x10,-Infinity\n z,-9223372036854775809,\"x\r\ny\",+3\nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 5"
+   }
+  },
+  {
+   "label": "text 219",
+   "args": {
+    "csv": "Name, A,A\rUnits,,\r[0],d,e,\rnan,NAN,5 \rinf,True,x"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 220",
+   "args": {
+    "csv": "Name,\"a\nb\",B,B,A.1\nUnits,,,,\n[0],,,,d,e\nw,-9223372036854775809 ,\t6,1e+,\"x\ny\"\nx,-nan,1.7976931348623157e309,99999999999999999999.5,\"x\ny\"\n"
+   },
+   "result": {
+    "parameters": ["a\nb", "B", "B.1", "A.1"],
+    "names": ["w", "x"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "c3e0000000000000", "repr": "-9.223372036854776e+18"},
+      {"$f64": "4018000000000000", "repr": "6.0"},
+      "1e+",
+      "x\ny"
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      "99999999999999999999.5",
+      "x\ny"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 221",
+   "args": {
+    "csv": "Name,\"a\nb\"\nUnits,\n[0],\ntRuE,7\u000b\nTRUE,+1e-400 \n   \nMaker A,True\nx,0x10"
+   },
+   "result": {
+    "parameters": ["a\nb"],
+    "names": ["tRuE", "TRUE", "Maker_A", "x"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     ["7\u000b"],
+     ["+1e-400 "],
+     ["True"],
+     ["0x10"]
+    ]
+   }
+  },
+  {
+   "label": "text 222",
+   "args": {
+    "csv": "Name,A.1,A\nUnits,,\n[0],a,\"b\nc\"\n"
+   },
+   "result": {
+    "parameters": ["A.1", "A"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 223",
+   "args": {
+    "csv": "Name,A.1,C D\nUnits,,\n[0],a,a\n"
+   },
+   "result": {
+    "parameters": ["A.1", "C_D"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 224",
+   "args": {
+    "csv": "Name,Unnamed: 2\nUnits,\n[0],\n\"a\"\"b\",1e99999999999999999999\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2"],
+    "names": ["a_b"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 225",
+   "args": {
+    "csv": "Name,C_D\nUnits,\n[0],a\nw,+.5"
+   },
+   "result": {
+    "parameters": ["C_D"],
+    "names": ["w"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 226 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,A.1,\"a\nb\"\nUnits,,\n[0],a,\"b\nc\"\n\"q,r\", 9223372036854775808,nAn\nx, 9223372036854775808,\"a\"\"b\"\nTRUE,18446744073709551616,1.5\n"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 227",
+   "args": {
+    "csv": "Name, A\nUnits,\n[0],d,e\n-NAN,\"x\ny\"\n"
+   },
+   "result": {
+    "parameters": ["_A"],
+    "names": ["_NAN"],
+    "dtypes": ["str"],
+    "values": [
+     ["x\ny"]
+    ]
+   }
+  },
+  {
+   "label": "text 228",
+   "args": {
+    "csv": "Name,A, A\rUnits,,\r[0],\"b\nc\",\"b\nc\"\r\"q,r\", +2.5e-3,0x10\r\r\"q,r\",-9223372036854775808,null\rnan,+inf,-9223372036854775809\r   \rMaker: B (2.0),5 ,\"\r   \r"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 8"
+   }
+  },
+  {
+   "label": "text 229",
+   "args": {
+    "csv": "Name,A.1, A,A.1\nUnits,,,\n[0],d,e,,d,e\nx,\t6,ab\"c,+inf\n0x10,1,+1e-400 ,NA\n0x10,1e+,1e99999999999999999999,\n"
+   },
+   "result": {
+    "parameters": ["A.1", "_A", "A.1.1"],
+    "names": ["x", "0x10", "0x10"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      "\t6",
+      "ab\"c",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     [
+      "1",
+      "+1e-400 ",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "1e+",
+      "1e99999999999999999999",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 230",
+   "args": {
+    "csv": "Name,C D,Unnamed: 2,\nUnits,,,\n[0],\"b\nc\",,a\ny,+3,1e+,-0\nz,1e99999999999999999999,18446744073709551616,1.7976931348623157e309\n"
+   },
+   "result": {
+    "parameters": ["C_D", "Unnamed:_2", "Unnamed:_3"],
+    "names": ["y", "z"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "4008000000000000", "repr": "3.0"},
+      "1e+",
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      "18446744073709551616",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 231",
+   "args": {
+    "csv": "Name,,Unnamed: 2, A\r\nUnits,,,\r\n[0],,\"b\nc\",d,e\r\n0x10,1e,1e,+1e 5 \r\nx,9223372036854775808, ,+1e-400 "
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "Unnamed:_2", "_A"],
+    "names": ["0x10", "x"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      "1e",
+      "1e",
+      {"$f64": "40f86a0000000000", "repr": "100000.0"}
+     ],
+     [
+      "9223372036854775808",
+      " ",
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 232",
+   "args": {
+    "csv": "Name, A,\"q,r\"\r\nUnits,,\r\n[0],d,e,a\r\nTrue,+1e-400 ,x\r\nTRUE,123456789012345678901234567890,99999999999999999999.5\r\n\"a\nb\",.5,1e\r\nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 6"
+   }
+  },
+  {
+   "label": "text 233 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"a\nb\", A\r\nUnits,,\r\n[0],,\r\n, +2.5e-3,1E-3\r\nx,1e5, \r\n   \r\n1,-Infinity,-nan\r\nnan,x,+1e 5 \r\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 234",
+   "args": {
+    "csv": "Name,\"a\nb\"\rUnits,\r[0],a\rw, \r"
+   },
+   "result": {
+    "parameters": ["a\nb"],
+    "names": ["w"],
+    "dtypes": ["str"],
+    "values": [
+     [" "]
+    ]
+   }
+  },
+  {
+   "label": "text 235",
+   "args": {
+    "csv": "Name,\"a\nb\",A,B,C_D\nUnits,,,,\n[0],d,e,\"b\nc\",\"b\nc\",\nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 236",
+   "args": {
+    "csv": "Name,\"q,r\",A.1,A,C D\rUnits,,,,\r[0],\"b\nc\",,a,d,e\r,1e3,-0.5,,x\r-NAN,-0.5,,1e3,\rMaker: B (2.0),,7,-0.5,1\r"
+   },
+   "result": {
+    "parameters": ["q,r", "A.1", "A", "C_D"],
+    "names": ["1e3", "_NAN", "Maker__B__2_0_"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "x",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "1e3",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      "-0.5",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 237",
+   "args": {
+    "csv": "Name,B,A,\"q,r\",\"q,r\"\r\nUnits,,,,\r\n[0],a,a,a,\"b\nc\"\r\n\"q,r\", ,+inf, +1.5,NaN\r\ntRuE,123456789012345678901234567890,1,5 ,+1.5 \r\n\r\n"
+   },
+   "result": {
+    "parameters": ["B", "A", "q,r", "q,r.1"],
+    "names": ["q_r", "tRuE"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      " ",
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      {"$f64": "3ff8000000000000", "repr": "1.5"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "123456789012345678901234567890",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "4014000000000000", "repr": "5.0"},
+      {"$f64": "3ff8000000000000", "repr": "1.5"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 238",
+   "args": {
+    "csv": "Name,B\rUnits,\r[0],\rnan,-0.5\r"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 239",
+   "args": {
+    "csv": "Name,A,Unnamed: 2,A,\nUnits,,,,\n[0],\"b\nc\",\"b\nc\",d,e,\"b\nc\"\n"
+   },
+   "result": {
+    "parameters": ["A", "Unnamed:_2", "A.1", "Unnamed:_4"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 240",
+   "args": {
+    "csv": "Name,x,C_D\r\nUnits,,\r\n[0],,\"b\nc\"\r\n1,\"x\ny\",tRue,+3"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not integer"
+   }
+  },
+  {
+   "label": "text 241",
+   "args": {
+    "csv": "Name, A\rUnits,\r[0],\"b\nc\"\rx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 242",
+   "args": {
+    "csv": "Name,A.1,x,Unnamed: 2,\"q,r\"\nUnits,,,,\n[0],a,\"b\nc\",\"b\nc\",d,e\nTrue,#N/A,1e+,+3, 4\nNA,18446744073709551616,None,tRue,-9223372036854775809 \n   \nMaker A,123456789012345678901234567890,tRue,\"a\"\"b\", +2.5e-3\ny,9223372036854775808,\"a\"\"b\",5 ,True\nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 8"
+   }
+  },
+  {
+   "label": "text 243",
+   "args": {
+    "csv": "Name,C D,A,Unnamed: 2,\rUnits,,,,\r[0],,,,d,e\r\"q,r\",+3,\",-9223372036854775808,NaN\r1,NaN, +2.5e-3,1.#IND,-0\r , \r"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 244",
+   "args": {
+    "csv": "Name,\r\nUnits,\r\n[0],d,e\r\nMaker: B (2.0),-9223372036854775808\r\n\"a\"\"b\",\"a\"\"b\"\r\nTrue,.5\r\ny,x\r\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1"],
+    "names": ["Maker__B__2_0_", "a_b", "True", "y"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     ["-9223372036854775808"],
+     ["a\"b"],
+     [".5"],
+     ["x"]
+    ]
+   }
+  },
+  {
+   "label": "text 245",
+   "args": {
+    "csv": "Name,Unnamed: 2\nUnits,\n[0],a\nTRUE,1e99999999999999999999\n   \n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 246",
+   "args": {
+    "csv": "Name,C D,A,A,A\nUnits,,,,\n[0],,d,e,d,e,a\n"
+   },
+   "result": {
+    "parameters": ["C_D", "A", "A.1", "A.2"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 247 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"a\nb\",\"a\nb\",A,C D\nUnits,,,,\n[0],d,e,,\"b\nc\",\"b\nc\"\ninf,1.#IND, 9223372036854775808,-.5,inf\n-NAN,4.9e-325,None,,<NA>\n1.5,99999999999999999999.5,9223372036854775808,1.#IND,+1e 5 \nnan,+3, +2.5e-3,+1e400 ,\t6\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 248",
+   "args": {
+    "csv": "Name,C_D\rUnits,\r[0],\"b\nc\"\rx,7\u000b\r"
+   },
+   "result": {
+    "parameters": ["C_D"],
+    "names": ["x"],
+    "dtypes": ["int64"],
+    "values": [
+     [7]
+    ]
+   }
+  },
+  {
+   "label": "text 249",
+   "args": {
+    "csv": "Name,\"q,r\",x,C D\nUnits,,,\n[0],a,d,e,\n1,,\",-2\ny,+3,false,-Infinity\nTrue, 4, 9223372036854775808,nan\n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 250",
+   "args": {
+    "csv": "Name,C D, A\rUnits,,\r[0],a,d,e\rz,+1.5 ,NaN\rz,.5,1E-3\r\t \r"
+   },
+   "result": {
+    "parameters": ["C_D", "_A"],
+    "names": ["z", "z"],
+    "dtypes": ["float64", "float64"],
+    "values": [
+     [
+      {"$f64": "3ff8000000000000", "repr": "1.5"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 251",
+   "args": {
+    "csv": "Name,\nUnits,\n[0],\nTrue,nan,4.9e-325\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 252",
+   "args": {
+    "csv": "Name,A,x,A,\"a\nb\"\rUnits,,,,\r[0],\"b\nc\",d,e,a,\r"
+   },
+   "result": {
+    "parameters": ["A", "x", "A.1", "a\nb"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 253",
+   "args": {
+    "csv": "Name,x,Unnamed: 2,C D\nUnits,,,\n[0],d,e,a,d,e\nx,,5 ,1.5\n0x10,+inf,18446744073709551616,#N/A\ninf,1.#IND,1.#IND,nan\nTrue,18446744073709551615,.5,NA\n"
+   },
+   "result": {
+    "parameters": ["x", "Unnamed:_2", "C_D"],
+    "names": ["x", "0x10", "inf", "True"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "5 ",
+      {"$f64": "3ff8000000000000", "repr": "1.5"}
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      "18446744073709551616",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "1.#IND",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "43f0000000000000", "repr": "1.8446744073709552e+19"},
+      ".5",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 254",
+   "args": {
+    "csv": "Name,B,\"a\nb\"\nUnits,,\n[0],a,\"b\nc\""
+   },
+   "result": {
+    "parameters": ["B", "a\nb"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 255",
+   "args": {
+    "csv": "Name,,\nUnits,,\n[0],d,e,\"b\nc\"\ny,None,99999999999999999999.5\nz,0x10,\"7\"\nz,\"7\",false\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "Unnamed:_2"],
+    "names": ["y", "z", "z"],
+    "dtypes": ["str", "str", "str"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "99999999999999999999.5"
+     ],
+     ["0x10", "7"],
+     ["7", "false"]
+    ]
+   }
+  },
+  {
+   "label": "text 256",
+   "args": {
+    "csv": "\ufeffName,Unnamed: 2\nUnits,\n[0],\"b\nc\"\ny,0x10\nTrue,\"a\"\"b\"\n0x10,0\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2"],
+    "names": ["y", "True", "0x10"],
+    "dtypes": ["str", "str", "str"],
+    "values": [
+     ["0x10"],
+     ["a\"b"],
+     ["0"]
+    ]
+   }
+  },
+  {
+   "label": "text 257 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,,C_D\nUnits,,\n[0],\"b\nc\",d,e\nNA,0x10,9223372036854775807\nMaker A,-2,+0.30000000000000004441 \nMaker: B (2.0),1.#IND, +2.5e-3\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 258",
+   "args": {
+    "csv": "Name,Unnamed: 2,A.1\nUnits,,\n[0],a,"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "A.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 259",
+   "args": {
+    "csv": "Name,A\nUnits,\n[0],d,e\nMaker A,True\n"
+   },
+   "result": {
+    "parameters": ["A"],
+    "names": ["Maker_A"],
+    "dtypes": ["bool"],
+    "values": [
+     [true]
+    ]
+   }
+  },
+  {
+   "label": "text 260",
+   "args": {
+    "csv": "Name,C_D,\"a\nb\"\r\nUnits,,\r\n[0],d,e,d,e\r\nw,\"a\"\"b\",1.\r\ny,1e5,123456789012345678901234567890\r\n\r\n"
+   },
+   "result": {
+    "parameters": ["C_D", "a\nb"],
+    "names": ["w", "y"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      "a\"b",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      "1e5",
+      {"$f64": "45f8ee90ff6c373e", "repr": "1.2345678901234568e+29"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 261 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"a\nb\",\"q,r\", A, A\nUnits,,,,\n[0],d,e,a,\"b\nc\",\"b\nc\"\n1,True,-0.5,True,-0.5\nnan,,2.5,,\nMaker A,True,7,True,\nx,false,-0.5,false,\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 262",
+   "args": {
+    "csv": "Name,Unnamed: 2,A,,B\r\nUnits,,,,\r\n[0],\"b\nc\",d,e,a,a"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "A", "Unnamed:_3", "B"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 263",
+   "args": {
+    "csv": "Name,,A.1,\"q,r\",\rUnits,,,,\r[0],d,e,\"b\nc\",\"b\nc\",a\rx,inf,\"x\r\ny\",4.9e-325,5 \ry,+3,+1e400 ,,0x10\r\r"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "A.1", "q,r", "Unnamed:_4"],
+    "names": ["x", "y"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      "x\r\ny",
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "5 "
+     ],
+     [
+      {"$f64": "4008000000000000", "repr": "3.0"},
+      "+1e400 ",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "0x10"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 264 (unsupported: repeated parameter)",
+   "args": {
+    "csv": "Name,C D,C D,C_D\nUnits,,,\n[0],,a,a\ninf,True,\"x\r\ny\",+inf\ny,ab\"c,7\u000b,+3\n , "
+   },
+   "result": {
+    "unsupported": "repeated parameter"
+   }
+  },
+  {
+   "label": "text 265 (unsupported: name missing)",
+   "args": {
+    "csv": "Name, A,C_D\rUnits,,\r[0],,\r1.5,5 ,1.7976931348623157e309\rnan,-9223372036854775809,TRUE\ry,+1e 5 ,TRUE\r   \r"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 266",
+   "args": {
+    "csv": "Name,A,\"q,r\",\"q,r\"\nUnits,,,\n[0],a,\"b\nc\",a\nx,+1.5 ,NA,-2\ny,0,\"x\ny\",\t6\n   "
+   },
+   "result": {
+    "parameters": ["A", "q,r", "q,r.1"],
+    "names": ["x", "y"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "3ff8000000000000", "repr": "1.5"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      -2
+     ],
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "x\ny",
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 267 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,B,\"a\nb\",A.1\nUnits,,,\n[0],a,d,e,\nx,123456789012345678901234567890,+0.30000000000000004441 ,-9223372036854775809,18446744073709551615\n\"q,r\", +1.5,+.5\ninf,0x10,<NA>\n"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 268",
+   "args": {
+    "csv": "Name,A,C_D,\nUnits,,,\n[0],,a,d,e\n"
+   },
+   "result": {
+    "parameters": ["A", "C_D", "Unnamed:_3"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 269",
+   "args": {
+    "csv": "Name,Unnamed: 2,,C_D\nUnits,,,\n[0],d,e,,\nTrue, ,+1e400 ,True\n-NAN,\"7\",1E-3,ab\"c\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "Unnamed:_2.1", "C_D"],
+    "names": ["True", "_NAN"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      " ",
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      "True"
+     ],
+     [
+      "7",
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      "ab\"c"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 270",
+   "args": {
+    "csv": "Name,\"a\nb\",C D\r\nUnits,,\r\n[0],d,e,\r\ntRuE,ab\"c,+1e-400 \r\n\t \r\n\"a\"\"b\",NaN, +2.5e-3\r\nNA,\"a\"\"b\",1.7976931348623157e309\r\nx,\",-2"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 7"
+   }
+  },
+  {
+   "label": "text 271",
+   "args": {
+    "csv": "Name,B,x,A,Unnamed: 2\r\nUnits,,,,\r\n[0],\"b\nc\",d,e,d,e,a\r\n1,false,-9223372036854775809,18446744073709551616,\"x\ny\",1_000\r\nnan,+3,-0,123456789012345678901234567890\r\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 272",
+   "args": {
+    "csv": "Name,\nUnits,\n[0],d,e\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 273",
+   "args": {
+    "csv": "Name,B,x\rUnits,,\r[0],a,\"b\nc\"\rMaker: B (2.0),1.,0\r\t \r-NAN,18446744073709551616,7\u000b\r\t \r"
+   },
+   "result": {
+    "parameters": ["B", "x"],
+    "names": ["Maker__B__2_0_", "_NAN"],
+    "dtypes": ["float64", "float64"],
+    "values": [
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      {"$f64": "43f0000000000000", "repr": "1.8446744073709552e+19"},
+      {"$f64": "401c000000000000", "repr": "7.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 274",
+   "args": {
+    "csv": "Name,x,B,C D\rUnits,,,\r[0],a,d,e,a\r"
+   },
+   "result": {
+    "parameters": ["x", "B", "C_D"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 275",
+   "args": {
+    "csv": "Name,A,B,C D,A.1\nUnits,,,,\n[0],a,d,e,d,e,a"
+   },
+   "result": {
+    "parameters": ["A", "B", "C_D", "A.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 276",
+   "args": {
+    "csv": "Name,x, A,C_D\nUnits,,,\n[0],,a,a\nTrue,1e+,null,+0.30000000000000004441 \n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 277",
+   "args": {
+    "csv": "Name,Unnamed: 2\r\nUnits,\r\n[0],\"b\nc\"\r\n\"a\nb\",1e+\r\nx,123456789012345678901234567890"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2"],
+    "names": ["a\nb", "x"],
+    "dtypes": ["str", "str"],
+    "values": [
+     ["1e+"],
+     ["123456789012345678901234567890"]
+    ]
+   }
+  },
+  {
+   "label": "text 278",
+   "args": {
+    "csv": "Name,x,\"a\nb\",\"q,r\", A\nUnits,,,,\n[0],,d,e,,\ny, 4,5 ,\",1.\nx,-0,1.7976931348623157e309, +2.5e-3,\nx,.5,+.5,+.5,#N/A"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 279",
+   "args": {
+    "csv": "Name,A\nUnits,\n[0],a\ntRuE,\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 280 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,Unnamed: 2,\"a\nb\"\nUnits,,\n[0],a,\nx,None,None\nz,4.9e-325,123456789012345678901234567890"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 281",
+   "args": {
+    "csv": "Name,C_D,x,A\nUnits,,,\n[0],a,d,e,\"b\nc\""
+   },
+   "result": {
+    "parameters": ["C_D", "x", "A"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 282",
+   "args": {
+    "csv": "Name,A,Unnamed: 2,A.1\nUnits,,,\n[0],\"b\nc\",,d,e\n"
+   },
+   "result": {
+    "parameters": ["A", "Unnamed:_2", "A.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 283",
+   "args": {
+    "csv": "Name,\"a\nb\",B\r\nUnits,,\r\n[0],\"b\nc\",\"b\nc\"\r\n z,x,false\r\n"
+   },
+   "result": {
+    "parameters": ["a\nb", "B"],
+    "names": ["_z"],
+    "dtypes": ["object"],
+    "values": [
+     ["x", false]
+    ]
+   }
+  },
+  {
+   "label": "text 284",
+   "args": {
+    "csv": "Name,Unnamed: 2,Unnamed: 2,\"q,r\"\r\nUnits,,,\r\n[0],\"b\nc\",,d,e\r\n\"a\"\"b\",+0.30000000000000004441 ,NaN\r\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "Unnamed:_2.1", "q,r"],
+    "names": ["a_b"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "3fd3333333333334", "repr": "0.30000000000000004"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 285",
+   "args": {
+    "csv": "Name,\"q,r\",A.1,A\nUnits,,,\n[0],a,\"b\nc\",\n"
+   },
+   "result": {
+    "parameters": ["q,r", "A.1", "A"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 286 (unsupported: name missing)",
+   "args": {
+    "csv": "\ufeffName,x,C_D\nUnits,,\n[0],\"b\nc\",\nz ,1.,\n,\"7\",1e\n\"a\nb\",TRUE,9223372036854775808\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 287",
+   "args": {
+    "csv": "Name,A,A.1\nUnits,,\n[0],d,e,d,e\n"
+   },
+   "result": {
+    "parameters": ["A", "A.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 288",
+   "args": {
+    "csv": "Name,\"q,r\"\rUnits,\r[0],a\rx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 289",
+   "args": {
+    "csv": "Name,,C_D,\"q,r\", A\rUnits,,,,\r[0],\"b\nc\",\"b\nc\",\"b\nc\",a\rz,-2,,123456789012345678901234567890,5 \rx, ,+1e 5 ,-Infinity, +1.5\rw,+3,NAN,-0,-nan\rw, 4,+0.30000000000000004441 ,-Infinity,18446744073709551616\r"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "C_D", "q,r", "_A"],
+    "names": ["z", "x", "w", "w"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      "-2",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "123456789012345678901234567890",
+      {"$f64": "4014000000000000", "repr": "5.0"}
+     ],
+     [
+      " ",
+      "+1e 5 ",
+      "-Infinity",
+      {"$f64": "3ff8000000000000", "repr": "1.5"}
+     ],
+     [
+      "+3",
+      "NAN",
+      "-0",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      " 4",
+      "+0.30000000000000004441 ",
+      "-Infinity",
+      {"$f64": "43f0000000000000", "repr": "1.8446744073709552e+19"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 290",
+   "args": {
+    "csv": "Name,\"a\nb\"\nUnits,\n[0],d,e\ntRuE,+1e400 \nTrue,99999999999999999999.5\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 291",
+   "args": {
+    "csv": "Name,\"a\nb\",B,\"a\nb\"\rUnits,,,\r[0],\"b\nc\",d,e,\rx,1,NaN,9223372036854775808\ry,18446744073709551616,+inf,\"x\r\ny\"\r\rw,\"7\",1e+,\t6\rw,\"a\"\"b\",+1e 5 ,1_000\r"
+   },
+   "result": {
+    "parameters": ["a\nb", "B", "a\nb.1"],
+    "names": ["x", "y", "w", "w"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     [
+      "1",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "9223372036854775808"
+     ],
+     ["18446744073709551616", "+inf", "x\r\ny"],
+     ["7", "1e+", "\t6"],
+     ["a\"b", "+1e 5 ", "1_000"]
+    ]
+   }
+  },
+  {
+   "label": "text 292",
+   "args": {
+    "csv": "Name,,B,x,\"a\nb\"\rUnits,,,,\r[0],a,a,,d,e\r\ufefftag,18446744073709551615,false,5 ,\"x\ny\"\rMaker A,,x, ,\"\r\"a\"\"b\",-9223372036854775809,1e99999999999999999999,1.#IND,1e99999999999999999999\r-NAN,+1e 5 ,-nan,-Infinity,NA\r"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 5 fields in line 5, saw 9\n"
+   }
+  },
+  {
+   "label": "text 293 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,B\rUnits,\r[0],\rx,1e5,-9223372036854775809\rnan,-9223372036854775809 \r"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 294",
+   "args": {
+    "csv": "Name,A.1,\"a\nb\"\r\nUnits,,\r\n[0],,\"b\nc\"\r\nz,1.,1\r\n   \r\n"
+   },
+   "result": {
+    "parameters": ["A.1", "a\nb"],
+    "names": ["z"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 295 (unsupported: repeated parameter)",
+   "args": {
+    "csv": "Name,C D,A,Unnamed: 2,C_D\rUnits,,,,\r[0],\"b\nc\",\"b\nc\",a,d,e"
+   },
+   "result": {
+    "unsupported": "repeated parameter"
+   }
+  },
+  {
+   "label": "text 296",
+   "args": {
+    "csv": "Name,C_D,A.1\nUnits,,\n[0],\"b\nc\",\"b\nc\"\nx,None,+3,18446744073709551615\n z,1e5,.5,false\ny,nAn,-0\n"
+   },
+   "result": {
+    "parameters": ["Name", "C_D", "A.1"],
+    "names": ["x", "_z", "y"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "4008000000000000", "repr": "3.0"},
+      "18446744073709551615"
+     ],
+     [
+      "1e5",
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "false"
+     ],
+     [
+      "nAn",
+      {"$f64": "8000000000000000", "repr": "-0.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 297 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,A,A.1, A\nUnits,,,\n[0],a,\"b\nc\",\ny,9223372036854775808,0x10,5 \nz,18446744073709551615,tRue,\"x\r\ny\"\n\t \n"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 298 (unsupported: name missing)",
+   "args": {
+    "csv": "\ufeffName,C D,C_D,\nUnits,,,\n[0],\"b\nc\",a,a\nnan,1,True,x\n\"a\nb\",30,false,x\n , \n1,-2,True,\n0x10,30,True,x\n , \n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 299",
+   "args": {
+    "csv": "Name,B,A.1,\nUnits,,,\n[0],\"b\nc\",\"b\nc\",a\nTRUE,+3, +2.5e-3, ,NaN\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 300",
+   "args": {
+    "csv": "Name,A.1,A,Unnamed: 2,A.1\nUnits,,,,\n[0],d,e,,\"b\nc\",\"b\nc\"\nMaker: B (2.0),\",1e99999999999999999999,-9223372036854775809 ,+0.30000000000000004441 ,+1e 5 \n\n0x10,1e+,1E-3,\n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 301",
+   "args": {
+    "csv": "Name, A,\"q,r\"\nUnits,,\n[0],\"b\nc\",a\n\"a\"\"b\",True,0.1000000000000000055511151231257827\ntRuE,\",\"a\"\"b\"\n\t \n\"a\"\"b\",1_000,+1e 5 \n\"a\"\"b\",1_000,#N/A"
+   },
+   "result": {
+    "parameters": ["_A", "q,r"],
+    "names": ["a_b", "tRuE", "a_b", "a_b"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      "True",
+      {"$f64": "3fb999999999999a", "repr": "0.1"}
+     ],
+     [
+      ",a\"\"b\"",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "1_000",
+      {"$f64": "40f86a0000000000", "repr": "100000.0"}
+     ],
+     [
+      "1_000",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 302",
+   "args": {
+    "csv": "Name,C_D,A, A\nUnits,,,\n[0],\"b\nc\",,\"b\nc\"\n"
+   },
+   "result": {
+    "parameters": ["C_D", "A", "_A"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 303",
+   "args": {
+    "csv": "Name,C D,A, A,A\nUnits,,,,\n[0],a,a,a,a\nw,+1e400 ,0.1000000000000000055511151231257827,0,<NA>\nz,+0.30000000000000004441 ,+1e400 , +2.5e-3,+inf\n"
+   },
+   "result": {
+    "parameters": ["C_D", "A", "_A", "A.1"],
+    "names": ["w", "z"],
+    "dtypes": ["float64", "float64"],
+    "values": [
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3fd3333333333334", "repr": "0.30000000000000004"},
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      {"$f64": "3f647ae147ae147b", "repr": "0.0025"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 304",
+   "args": {
+    "csv": "Name,A,C D\nUnits,,\n[0],d,e,\"b\nc\"\n"
+   },
+   "result": {
+    "parameters": ["A", "C_D"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 305 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"a\nb\",C D,A,\"a\nb\"\nUnits,,,,\n[0],,,a,d,e\nnan,null,7\u000b,ab\"c,1.7976931348623157e309\n   \nnan,-2,+1e 5 ,9223372036854775807,-0\n\ufefftag,5 ,+0.30000000000000004441 ,nan,+1e-400 \n z,tRue,0,inf, 9223372036854775808"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 306",
+   "args": {
+    "csv": "Name,A.1,\"a\nb\"\nUnits,,\n[0],\"b\nc\",d,e\n1,+1e400 ,-.5\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not integer"
+   }
+  },
+  {
+   "label": "text 307",
+   "args": {
+    "csv": "Name,B,C D,C D\rUnits,,,\r[0],d,e,\"b\nc\",a\rMaker: B (2.0),-9223372036854775808,inf\r , \rx,NA,NA,-9223372036854775809,-9223372036854775809 \rMaker: B (2.0),-Infinity,5 ,1e99999999999999999999\r"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 4 fields in line 6, saw 5\n"
+   }
+  },
+  {
+   "label": "text 308 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,C_D,A,A.1,x\rUnits,,,,\r[0],,,d,e,\"b\nc\"\rnan,x,false,1e3,30\rx,abc,false,1e3,30\rNA,abc,,2.5,-2\r"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 309 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name, A, A,\"q,r\"\nUnits,,,\n[0],\"b\nc\",,\ny,+1e 5 ,1e99999999999999999999,18446744073709551616\n\"a\nb\",1e+,4.9e-325,\nMaker A,\t6,null,NA\ny,None,+3,1\n"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 310",
+   "args": {
+    "csv": "Name,x,A,A\rUnits,,,\r[0],,d,e,\r\"q,r\",7\u000b,+1.5 ,True\r-NAN,\"x\r\ny\",True,7\u000b\r-NAN,1.,+.5,-9223372036854775808\r"
+   },
+   "result": {
+    "parameters": ["x", "A", "A.1"],
+    "names": ["q_r", "_NAN", "_NAN"],
+    "dtypes": ["str", "str", "str"],
+    "values": [
+     ["7\u000b", "+1.5 ", "True"],
+     ["x\r\ny", "True", "7\u000b"],
+     ["1.", "+.5", "-9223372036854775808"]
+    ]
+   }
+  },
+  {
+   "label": "text 311",
+   "args": {
+    "csv": "Name,\"q,r\",\nUnits,,\n[0],a,\ninf,TRUE,-2\nTRUE,TRUE,\n-NAN,,1\n"
+   },
+   "result": {
+    "parameters": ["q,r", "Unnamed:_2"],
+    "names": ["inf", "TRUE", "_NAN"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      true,
+      {"$f64": "c000000000000000", "repr": "-2.0"}
+     ],
+     [
+      true,
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 312",
+   "args": {
+    "csv": "Name,\"q,r\",C_D,Unnamed: 2,\nUnits,,,,\n[0],\"b\nc\",d,e,\"b\nc\",a\nTRUE,false,2.5,abc,\ntRuE,,,x,TRUE\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 313",
+   "args": {
+    "csv": "Name,B,B,A.1,A.1\nUnits,,,,\n[0],\"b\nc\",a,a,d,e\n"
+   },
+   "result": {
+    "parameters": ["B", "B.1", "A.1", "A.1.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 314",
+   "args": {
+    "csv": "Name,,A\nUnits,,\n[0],\"b\nc\",\nMaker: B (2.0),\"a\"\"b\",inf\ninf, +1.5,True\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "A"],
+    "names": ["Maker__B__2_0_", "inf"],
+    "dtypes": ["str", "str"],
+    "values": [
+     ["a\"b", "inf"],
+     [" +1.5", "True"]
+    ]
+   }
+  },
+  {
+   "label": "text 315 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,,\"a\nb\",C D\r\nUnits,,,\r\n[0],\"b\nc\",,\r\nTRUE,0,-2,false\r\ny, +1.5,+.5,NaN\r\nNA,-nan,1_000,1e99999999999999999999\r\nMaker: B (2.0),ab\"c,\",\"a\"\"b\""
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 316",
+   "args": {
+    "csv": "Name,C D\nUnits,\n[0],\"b\nc\"\n"
+   },
+   "result": {
+    "parameters": ["C_D"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 317",
+   "args": {
+    "csv": "Name,\r\nUnits,\r\n[0],a\r\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 318",
+   "args": {
+    "csv": "Name,C_D,C D,x\nUnits,,,\n[0],a,\"b\nc\",\ninf,1e3,1e3,TRUE\nNA,-0.5,,\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 319 (unsupported: name missing)",
+   "args": {
+    "csv": "Name, A, A,A\nUnits,,,\n[0],\"b\nc\",d,e,\nNA,TRUE,,false\n , "
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 320",
+   "args": {
+    "csv": "Name,A,\nUnits,,\n[0],\"b\nc\",a\nx,123456789012345678901234567890,-9223372036854775809\n\n1,\"a\"\"b\",+1.5 ,#N/A\n-NAN,nan,nan\n,0.1000000000000000055511151231257827,1"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 3 fields in line 6, saw 4\n"
+   }
+  },
+  {
+   "label": "text 321",
+   "args": {
+    "csv": "Name,B\nUnits,\n[0],d,e\n\"q,r\",30\nx,1\n\t \n\"a\nb\",30\ninf,"
+   },
+   "result": {
+    "parameters": ["B"],
+    "names": ["q_r", "x", "a\nb", "inf"],
+    "dtypes": ["float64", "float64", "float64", "float64"],
+    "values": [
+     [
+      {"$f64": "403e000000000000", "repr": "30.0"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {"$f64": "403e000000000000", "repr": "30.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 322",
+   "args": {
+    "csv": "Name,x,B\r\nUnits,,\r\n[0],,d,e\r\ny,5 ,\"\r\nz,1e99999999999999999999,TRUE\r\nz,x,+0.30000000000000004441 \r\n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 3"
+   }
+  },
+  {
+   "label": "text 323",
+   "args": {
+    "csv": "Name,\"q,r\",A,B,x\nUnits,,,,\n[0],a,a,,\nx,1e+,4.9e-325,1e+,+0.30000000000000004441 \nw,1E-3,True,\"x\ny\",18446744073709551615\n   \nx,0.1000000000000000055511151231257827,-0,+3,nan\nz,NaN, +1.5,ab\"c,+1e400 "
+   },
+   "result": {
+    "parameters": ["q,r", "A", "B", "x"],
+    "names": ["x", "w", "x", "z"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      "1e+",
+      "4.9e-325",
+      "1e+",
+      {"$f64": "3fd3333333333334", "repr": "0.30000000000000004"}
+     ],
+     [
+      "1E-3",
+      "True",
+      "x\ny",
+      {"$f64": "43f0000000000000", "repr": "1.8446744073709552e+19"}
+     ],
+     [
+      "0.1000000000000000055511151231257827",
+      "-0",
+      "+3",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      " +1.5",
+      "ab\"c",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 324",
+   "args": {
+    "csv": "Name,A,\"a\nb\", A,A\nUnits,,,,\n[0],\"b\nc\",a,,a\nTRUE,,-0.5,7,x\n1,abc,7,7,x\n-NAN,1,2.5,2.5,\n\"q,r\",abc,,1e3,\n   "
+   },
+   "result": {
+    "parameters": ["A", "a\nb", "_A", "A.1"],
+    "names": ["TRUE", "1", "_NAN", "q_r"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      "x"
+     ],
+     [
+      "abc",
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      "x"
+     ],
+     [
+      "1",
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "abc",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "408f400000000000", "repr": "1000.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 325",
+   "args": {
+    "csv": "Name,\"q,r\"\r\nUnits,\r\n[0],d,e"
+   },
+   "result": {
+    "parameters": ["q,r"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 326",
+   "args": {
+    "csv": "Name,B, A\rUnits,,\r[0],,\r"
+   },
+   "result": {
+    "parameters": ["B", "_A"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 327",
+   "args": {
+    "csv": "Name,B,A,A\nUnits,,,\n[0],\"b\nc\",\"b\nc\",d,e\n\"a\nb\",,false,1\n   \ny,30,,-2\n"
+   },
+   "result": {
+    "parameters": ["B", "A", "A.1"],
+    "names": ["a\nb", "y"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      false,
+      1
+     ],
+     [
+      {"$f64": "403e000000000000", "repr": "30.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      -2
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 328",
+   "args": {
+    "csv": "Name, A\nUnits,\n[0],a\nx, \nw,+inf\nx,+inf\nz,1\n"
+   },
+   "result": {
+    "parameters": ["_A"],
+    "names": ["x", "w", "x", "z"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     [" "],
+     ["+inf"],
+     ["+inf"],
+     ["1"]
+    ]
+   }
+  },
+  {
+   "label": "text 329",
+   "args": {
+    "csv": "Name,\"a\nb\",A.1,C_D\r\nUnits,,,\r\n[0],,\"b\nc\",\r\ninf,0,1E-3, "
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 330",
+   "args": {
+    "csv": "\ufeffName,A.1\nUnits,\n[0],\"b\nc\"\n"
+   },
+   "result": {
+    "parameters": ["A.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 331 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,C D,B,A.1\nUnits,,,\n[0],,d,e,d,e\nMaker: B (2.0),18446744073709551615,x,-9223372036854775809,9223372036854775807"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 332",
+   "args": {
+    "csv": "Name,A.1\rUnits,\r[0],a\r\"q,r\",+1e-400 \ry,0\r1.5,0\r"
+   },
+   "result": {
+    "parameters": ["A.1"],
+    "names": ["q_r", "y", "1_5"],
+    "dtypes": ["float64", "float64", "float64"],
+    "values": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 333 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,C_D,\"a\nb\",B,\r\nUnits,,,,\r\n[0],a,\"b\nc\",a,a\r\n1,ab\"c,1.5,18446744073709551615,\"x\ny\"\r\n,<NA>,1_000,5 ,-2\r\ntRuE,TRUE,1E-3,NAN,1."
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 334 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,\"q,r\",C D,B\nUnits,,,\n[0],a,\"b\nc\",a\nTrue,abc,7,\n0x10,1,7,30\nNA,1,7,1\n1,,,30\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 335",
+   "args": {
+    "csv": "Name, A\nUnits,\n[0],d,e\nTrue,tRue\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 336",
+   "args": {
+    "csv": "Name,\"a\nb\",A\rUnits,,\r[0],\"b\nc\",\"b\nc\"\rz,inf,\"x\ny\"\rw,<NA>,0x10\r   \r"
+   },
+   "result": {
+    "parameters": ["a\nb", "A"],
+    "names": ["z", "w"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      "x\ny"
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "0x10"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 337",
+   "args": {
+    "csv": "Name,C D,Unnamed: 2,x,A.1\nUnits,,,,\n[0],\"b\nc\",,a,\nx,30,1,-0.5,false\n0x10,30,1,-0.5,TRUE\nx,,,2.5,TRUE\n"
+   },
+   "result": {
+    "parameters": ["C_D", "Unnamed:_2", "x", "A.1"],
+    "names": ["x", "0x10", "x"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "403e000000000000", "repr": "30.0"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      false
+     ],
+     [
+      {"$f64": "403e000000000000", "repr": "30.0"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      true
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      true
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 338",
+   "args": {
+    "csv": "Name,,Unnamed: 2\nUnits,,\n[0],\"b\nc\",\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "Unnamed:_2"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 339",
+   "args": {
+    "csv": "Name,Unnamed: 2\nUnits,\n[0],a\n\"a\nb\", 4\nz ,-.5\n\"a\"\"b\",\"x\r\ny\""
+   },
+   "result": {
+    "parameters": ["Unnamed:_2"],
+    "names": ["a\nb", "z_", "a_b"],
+    "dtypes": ["str", "str", "str"],
+    "values": [
+     [" 4"],
+     ["-.5"],
+     ["x\r\ny"]
+    ]
+   }
+  },
+  {
+   "label": "text 340",
+   "args": {
+    "csv": "Name,B,B,x\nUnits,,,\n[0],\"b\nc\",\"b\nc\",\"b\nc\"\nx,+.5,1.7976931348623157e309,-.5\nw,NA,123456789012345678901234567890,NaN\n"
+   },
+   "result": {
+    "parameters": ["B", "B.1", "x"],
+    "names": ["x", "w"],
+    "dtypes": ["float64", "float64"],
+    "values": [
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      {"$f64": "bfe0000000000000", "repr": "-0.5"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "45f8ee90ff6c373e", "repr": "1.2345678901234568e+29"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 341",
+   "args": {
+    "csv": "Name,C D,x,,A\nUnits,,,,\n[0],a,\"b\nc\",\"b\nc\",a\ny,,x,,1\n"
+   },
+   "result": {
+    "parameters": ["C_D", "x", "Unnamed:_3", "A"],
+    "names": ["y"],
+    "dtypes": ["object"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "x",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 342",
+   "args": {
+    "csv": "Name,C_D, A\rUnits,,\r[0],\"b\nc\",\"b\nc\"\r0x10,false,#N/A"
+   },
+   "result": {
+    "parameters": ["C_D", "_A"],
+    "names": ["0x10"],
+    "dtypes": ["object"],
+    "values": [
+     [
+      false,
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 343 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,A.1,Unnamed: 2\r\nUnits,,\r\n[0],,\r\n1.5,x,\r\ninf,1,false\r\n,abc,false\r\nMaker A,abc,false\r\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 344",
+   "args": {
+    "csv": "Name, A\rUnits,\r[0],d,e\rz ,30\rx,1\ry,-2\r\t \rinf,\r   \r"
+   },
+   "result": {
+    "parameters": ["_A"],
+    "names": ["z_", "x", "y", "inf"],
+    "dtypes": ["float64", "float64", "float64", "float64"],
+    "values": [
+     [
+      {"$f64": "403e000000000000", "repr": "30.0"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {"$f64": "c000000000000000", "repr": "-2.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 345 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,A,C_D,,C_D\r\nUnits,,,,\r\n[0],a,\"b\nc\",,d,e\r\nnan,1.5,-9223372036854775809 ,-nan,9223372036854775808\r\n1.5,\"7\",7\u000b, +1.5,123456789012345678901234567890\r\n,-9223372036854775809,NaN,NA,+.5\r\n , \r\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 346",
+   "args": {
+    "csv": "Name,\"a\nb\",B,Unnamed: 2\nUnits,,,\n[0],,\"b\nc\",d,e\n0x10,+0.30000000000000004441 ,1e+\n , \ninf,-9223372036854775809 ,-.5"
+   },
+   "result": {
+    "parameters": ["a\nb", "B", "Unnamed:_2"],
+    "names": ["0x10", "_", "inf"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      "+0.30000000000000004441 ",
+      "1e+",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      " ",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "-9223372036854775809 ",
+      "-.5",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 347",
+   "args": {
+    "csv": "Name,\"a\nb\",A\rUnits,,\r[0],\"b\nc\",d,e\r\ufefftag,\"a\"\"b\",99999999999999999999.5\rz ,\t6,1.5,-9223372036854775808"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 3 fields in line 5, saw 4\n"
+   }
+  },
+  {
+   "label": "text 348",
+   "args": {
+    "csv": "Name, A\r\nUnits,\r\n[0],a\r\nx,NaN\r\n"
+   },
+   "result": {
+    "parameters": ["_A"],
+    "names": ["x"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 349",
+   "args": {
+    "csv": "Name,A\r\nUnits,\r\n[0],d,e\r\nTrue,TRUE\r\nx,\r\ntRuE,false\r\nMaker: B (2.0),True\r\n"
+   },
+   "result": {
+    "parameters": ["A"],
+    "names": ["True", "x", "tRuE", "Maker__B__2_0_"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [true],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [false],
+     [true]
+    ]
+   }
+  },
+  {
+   "label": "text 350 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,A.1\nUnits,\n[0],\"b\nc\"\n,+1e-400 ,1.5\n1.5,1.7976931348623157e309,<NA>\nMaker: B (2.0), \n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 351",
+   "args": {
+    "csv": "Name,,Unnamed: 2,A\rUnits,,,\r[0],,,d,e\r\"a\nb\",None,1_000,4.9e-325\ry,0x10,0x10,null\rTRUE,1e+,+1e400 ,inf\r-NAN,1e,+3,-Infinity\r"
+   },
+   "result": {
+    "parameters": ["Unnamed:_1", "Unnamed:_2", "A"],
+    "names": ["a\nb", "y", "TRUE", "_NAN"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "1_000",
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      "0x10",
+      "0x10",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "1e+",
+      "+1e400 ",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     [
+      "1e",
+      "+3",
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 352 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,A, A,\"a\nb\"\nUnits,,,\n[0],a,,\"b\nc\"\n0x10,nan,5 ,ab\"c\nx,0x10,9223372036854775808,1E-3\n   \n"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 353",
+   "args": {
+    "csv": "Name,B,C_D,C_D\r\nUnits,,,\r\n[0],d,e,,\"b\nc\"\r\n"
+   },
+   "result": {
+    "parameters": ["B", "C_D", "C_D.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 354",
+   "args": {
+    "csv": "Name,A\nUnits,\n[0],d,e\n\"q,r\",\"x\ny\"\ninf,+1e 5 \n"
+   },
+   "result": {
+    "parameters": ["A"],
+    "names": ["q_r", "inf"],
+    "dtypes": ["str", "str"],
+    "values": [
+     ["x\ny"],
+     ["+1e 5 "]
+    ]
+   }
+  },
+  {
+   "label": "text 355",
+   "args": {
+    "csv": "Name, A,\"q,r\"\nUnits,,\n[0],d,e,a\ninf,+3,\n-NAN,#N/A,\"x\r\ny\"\n"
+   },
+   "result": {
+    "parameters": ["_A", "q,r"],
+    "names": ["inf", "_NAN"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "4008000000000000", "repr": "3.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "x\r\ny"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 356",
+   "args": {
+    "csv": "Name,B,B\nUnits,,\n[0],d,e,d,e\n"
+   },
+   "result": {
+    "parameters": ["B", "B.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 357 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,A,Unnamed: 2,\"q,r\"\nUnits,,,\n[0],,,a\ninf,0x10,4.9e-325,0\n0x10,ab\"c,NAN\ntRuE,True,\"x\ny\",-2\n,\t6,-2\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 358",
+   "args": {
+    "csv": "Name,B,\"a\nb\",\"q,r\"\nUnits,,,\n[0],,\"b\nc\",d,e\n"
+   },
+   "result": {
+    "parameters": ["B", "a\nb", "q,r"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 359",
+   "args": {
+    "csv": "Name,\"q,r\",A.1,A\rUnits,,,\r[0],d,e,,a\rTrue,None,1,x\r"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 360",
+   "args": {
+    "csv": "Name,A,x,A.1\nUnits,,,\n[0],d,e,a,a\nNA,18446744073709551615,TRUE,\"x\ny\"\n\t "
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 361",
+   "args": {
+    "csv": "Name,\"q,r\"\rUnits,\r[0],a\rNA,ab\"c\r"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 362",
+   "args": {
+    "csv": "Name,C_D,A.1,A.1\r\nUnits,,,\r\n[0],d,e,,\r\ny,ab\"c,\"x\r\ny\",0.1000000000000000055511151231257827\r\nw, +2.5e-3,+inf, +2.5e-3"
+   },
+   "result": {
+    "parameters": ["C_D", "A.1", "A.1.1"],
+    "names": ["y", "w"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      "ab\"c",
+      "x\r\ny",
+      {"$f64": "3fb999999999999a", "repr": "0.1"}
+     ],
+     [
+      " +2.5e-3",
+      "+inf",
+      {"$f64": "3f647ae147ae147b", "repr": "0.0025"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 363",
+   "args": {
+    "csv": "Name,B,\"a\nb\"\nUnits,,\n[0],a,a\n"
+   },
+   "result": {
+    "parameters": ["B", "a\nb"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 364",
+   "args": {
+    "csv": "Name,\"a\nb\",A,\"a\nb\", A\r\nUnits,,,,\r\n[0],\"b\nc\",d,e,a,\r\n"
+   },
+   "result": {
+    "parameters": ["a\nb", "A", "a\nb.1", "_A"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 365",
+   "args": {
+    "csv": "Name,\"a\nb\",C_D,A\rUnits,,,\r[0],a,\"b\nc\",\"b\nc\"\r"
+   },
+   "result": {
+    "parameters": ["a\nb", "C_D", "A"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 366",
+   "args": {
+    "csv": "Name,B,Unnamed: 2,C D,\"a\nb\"\rUnits,,,,\r[0],d,e,,a,\r"
+   },
+   "result": {
+    "parameters": ["B", "Unnamed:_2", "C_D", "a\nb"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 367",
+   "args": {
+    "csv": "Name,x,Unnamed: 2,A.1,A\nUnits,,,,\n[0],,\"b\nc\",\"b\nc\",a\nx,1.#IND,99999999999999999999.5,+1e-400 ,9223372036854775808\ny,<NA>,TRUE,.5,4.9e-325"
+   },
+   "result": {
+    "parameters": ["x", "Unnamed:_2", "A.1", "A"],
+    "names": ["x", "y"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "99999999999999999999.5",
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "TRUE",
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 368",
+   "args": {
+    "csv": "Name,B,\"q,r\"\nUnits,,\n[0],a,d,e\nw,\"x\r\ny\",1E-3\nw,+.5,1_000\n"
+   },
+   "result": {
+    "parameters": ["B", "q,r"],
+    "names": ["w", "w"],
+    "dtypes": ["str", "str"],
+    "values": [
+     ["x\r\ny", "1E-3"],
+     ["+.5", "1_000"]
+    ]
+   }
+  },
+  {
+   "label": "text 369",
+   "args": {
+    "csv": "Name,Unnamed: 2,x,C_D,B\nUnits,,,,\n[0],a,a,\"b\nc\",\ntRuE,NAN,\"7\",\"x\r\ny\"\nx,-9223372036854775809 ,0,false"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "x", "C_D", "B"],
+    "names": ["tRuE", "x"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      "NAN",
+      7,
+      "x\r\ny",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "-9223372036854775809 ",
+      0,
+      "false",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 370",
+   "args": {
+    "csv": "Name,A.1,\"a\nb\",C_D,\"q,r\"\nUnits,,,,\n[0],\"b\nc\",a,\"b\nc\",d,e\nMaker A,0.1000000000000000055511151231257827,4.9e-325,None,True,4.9e-325\n0x10,0,-nan,\"a\"\"b\"\n\t \n z,18446744073709551616,TRUE,1e5,-nan\n,\"x\r\ny\",1_000,false,nAn,+0.30000000000000004441 \nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 8"
+   }
+  },
+  {
+   "label": "text 371",
+   "args": {
+    "csv": "Name,A.1,A,B,x\rUnits,,,,\r[0],\"b\nc\",d,e,a,a\r"
+   },
+   "result": {
+    "parameters": ["A.1", "A", "B", "x"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 372",
+   "args": {
+    "csv": "Name,Unnamed: 2,B\nUnits,,\n[0],d,e,\nz, ,+inf\nw,NaN,+1e 5 \nx,x,1e\ny,1e99999999999999999999,+.5\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "B"],
+    "names": ["z", "w", "x", "y"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     [" ", "+inf"],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "+1e 5 "
+     ],
+     ["x", "1e"],
+     ["1e99999999999999999999", "+.5"]
+    ]
+   }
+  },
+  {
+   "label": "text 373",
+   "args": {
+    "csv": "Name,B,\"q,r\"\rUnits,,\r[0],a,\"b\nc\"\rtRuE,5 ,-Infinity,nAn\r"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "text 374",
+   "args": {
+    "csv": "Name,B\rUnits,\r[0],\"b\nc\"\rMaker: B (2.0),#N/A\r\"a\"\"b\",x\r"
+   },
+   "result": {
+    "parameters": ["B"],
+    "names": ["Maker__B__2_0_", "a_b"],
+    "dtypes": ["str", "str"],
+    "values": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     ["x"]
+    ]
+   }
+  },
+  {
+   "label": "text 375 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,C D\rUnits,\r[0],a\rz ,-0\rNA,+inf\r\"q,r\",NAN\r"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 376",
+   "args": {
+    "csv": "Name,Unnamed: 2,Unnamed: 2,\"a\nb\",\"a\nb\"\nUnits,,,,\n[0],a,,a,a\n1.5,nAn,+1e 5 ,nan,+inf\nx,-.5,+1e400 ,-nan,1.7976931348623157e309\nTrue,\",1.5,9223372036854775807,\n\"a\nb\",+1e 5 ,<NA>,0,-9223372036854775809\n"
+   },
+   "result": {
+    "parameters": ["Unnamed:_2", "Unnamed:_2.1", "a\nb", "a\nb.1"],
+    "names": ["1_5", "x", "True", "b_"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      "nAn",
+      {"$f64": "40f86a0000000000", "repr": "100000.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     [
+      "-.5",
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     [
+      ",1.5,9223372036854775807,\na",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "+1e 5 ",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "c3e0000000000000", "repr": "-9.223372036854776e+18"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 377",
+   "args": {
+    "csv": "Name,B,Unnamed: 2\r\nUnits,,\r\n[0],a,\r\ny,+3,1E-3\r\n\"a\"\"b\",NaN,\"x\r\ny\"\r\n"
+   },
+   "result": {
+    "parameters": ["B", "Unnamed:_2"],
+    "names": ["y", "a_b"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "4008000000000000", "repr": "3.0"},
+      "1E-3"
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "x\r\ny"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 378",
+   "args": {
+    "csv": "Name,\"q,r\", A, A\nUnits,,,\n[0],\"b\nc\",d,e,\nz ,-0.5,1,\n"
+   },
+   "result": {
+    "parameters": ["q,r", "_A", "_A.1"],
+    "names": ["z_"],
+    "dtypes": ["float64"],
+    "values": [
+     [
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 379",
+   "args": {
+    "csv": "Name,,\"q,r\",x,C_D\nUnits,,,,\n[0],\"b\nc\",d,e,\"b\nc\",a\n1.5,\t6,\"a\"\"b\",NaN,18446744073709551616\nz ,x,\"x\r\ny\",\",inf\nMaker A,ab\"c, +2.5e-3,\"7\",+1.5 \n   "
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 5 fields in line 5, saw 7\n"
+   }
+  },
+  {
+   "label": "text 380",
+   "args": {
+    "csv": "Name,B\nUnits,\n[0],\"b\nc\"\ninf,x\n\ufefftag,\nMaker A,1\n1,1\n"
+   },
+   "result": {
+    "parameters": ["B"],
+    "names": ["inf", "\ufefftag", "Maker_A", "1"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     ["x"],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     ["1"],
+     ["1"]
+    ]
+   }
+  },
+  {
+   "label": "text 381",
+   "args": {
+    "csv": "Name,C_D\nUnits,\n[0],\n,1\n\n0x10,0x10,\"7\"\nz ,1.7976931348623157e309,4.9e-325\n , \n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: Expected 2 fields in line 6, saw 3\n"
+   }
+  },
+  {
+   "label": "text 382",
+   "args": {
+    "csv": "Name,Unnamed: 2,,C_D,A\nUnits,,,,\n[0],a,,a,\n1.5,+.5,NaN,1,\"a\"\"b\"\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 383",
+   "args": {
+    "csv": "\ufeffName,A.1\nUnits,\n[0],\n"
+   },
+   "result": {
+    "parameters": ["A.1"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
+  },
+  {
+   "label": "text 384",
+   "args": {
+    "csv": "Name,C_D,\"q,r\"\nUnits,,\n[0],,\nz,\"x\ny\",5 \ny, +1.5,0x10\nw,18446744073709551616,1e+\n   \nw,\"7\",+1e400 \n"
+   },
+   "result": {
+    "parameters": ["C_D", "q,r"],
+    "names": ["z", "y", "w", "w"],
+    "dtypes": ["str", "str", "str", "str"],
+    "values": [
+     ["x\ny", "5 "],
+     [" +1.5", "0x10"],
+     ["18446744073709551616", "1e+"],
+     ["7", "+1e400 "]
+    ]
+   }
+  },
+  {
+   "label": "text 385 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,A,C_D,A\nUnits,,,\n[0],\"b\nc\",,\"b\nc\"\n0x10,1.#IND,nan,-9223372036854775809\n   \n"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 386 (unsupported: ints beyond 64 bits)",
+   "args": {
+    "csv": "Name,Unnamed: 2,A.1,x\nUnits,,,\n[0],a,,\ntRuE,0x10,5 ,1e+\n z,\",0.1000000000000000055511151231257827,1\ny,\",123456789012345678901234567890,1\n , \n"
+   },
+   "result": {
+    "unsupported": "ints beyond 64 bits"
+   }
+  },
+  {
+   "label": "text 387",
+   "args": {
+    "csv": "Name, A\nUnits,\n[0],a\ninf,2.5\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "text 388",
+   "args": {
+    "csv": "Name,A,,\"q,r\",\nUnits,,,,\n[0],a,,d,e,d,e\nx,99999999999999999999.5,18446744073709551615,1e+,.5\nMaker: B (2.0),\"7\",nAn,-nan,tRue\n\"a\nb\",-.5,<NA>,nAn,None\nMaker A,18446744073709551616,NaN,-9223372036854775808,9223372036854775808\n"
+   },
+   "result": {
+    "parameters": ["A", "Unnamed:_2", "q,r", "Unnamed:_4"],
+    "names": ["x", "Maker__B__2_0_", "a\nb", "Maker_A"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "4415af1d78b58c40", "repr": "1e+20"},
+      "18446744073709551615",
+      "1e+",
+      ".5"
+     ],
+     [
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      "nAn",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "tRue"
+     ],
+     [
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "nAn",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "43f0000000000000", "repr": "1.8446744073709552e+19"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "-9223372036854775808",
+      "9223372036854775808"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 389 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,A,C D\nUnits,,\n[0],,d,e\n1.5,1e5,4.9e-325\n,\"x\ny\",x\n\"q,r\",1.5,0x10\nnan,-9223372036854775809,1e\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 390",
+   "args": {
+    "csv": "Name,C D,\"a\nb\"\nUnits,,\n[0],d,e,d,e\nz,-.5,1e\nw,+1e-400 ,-9223372036854775808"
+   },
+   "result": {
+    "parameters": ["C_D", "a\nb"],
+    "names": ["z", "w"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "bfe0000000000000", "repr": "-0.5"},
+      "1e"
+     ],
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "-9223372036854775808"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 391",
+   "args": {
+    "csv": "Name,C D,Unnamed: 2,Unnamed: 2\nUnits,,,\n[0],d,e,d,e,\ny,-2,\"x\r\ny\",+1.5 \nz,nan,-nan,1E-3\n"
+   },
+   "result": {
+    "parameters": ["C_D", "Unnamed:_2", "Unnamed:_2.1"],
+    "names": ["y", "z"],
+    "dtypes": ["object", "object"],
+    "values": [
+     [
+      {"$f64": "c000000000000000", "repr": "-2.0"},
+      "x\r\ny",
+      {"$f64": "3ff8000000000000", "repr": "1.5"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 392",
+   "args": {
+    "csv": "Name, A\r\nUnits,\r\n[0],a\r\ninf,2.5\r\n0x10,-0.5\r\nx,\"open"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Error tokenizing data. C error: EOF inside string starting at row 5"
+   }
+  },
+  {
+   "label": "text 393",
+   "args": {
+    "csv": "Name,x\rUnits,\r[0],a\rx,-9223372036854775808\r"
+   },
+   "result": {
+    "parameters": ["x"],
+    "names": ["x"],
+    "dtypes": ["int64"],
+    "values": [
+     [-9223372036854775808]
+    ]
+   }
+  },
+  {
+   "label": "text 394 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,C_D\nUnits,\n[0],d,e\nNA,-9223372036854775808\n-NAN,.5\n\"a\nb\",false\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 395 (unsupported: name missing)",
+   "args": {
+    "csv": "Name,B,,Unnamed: 2\nUnits,,,\n[0],d,e,a,a\nx,+1e 5 ,None,+.5\nNA, ,\"a\"\"b\",1e5\nMaker: B (2.0),18446744073709551616,9223372036854775807,-9223372036854775809\n"
+   },
+   "result": {
+    "unsupported": "name missing"
+   }
+  },
+  {
+   "label": "text 396",
+   "args": {
+    "csv": "Name,\"q,r\",A,B,Unnamed: 2\nUnits,,,,\n[0],d,e,d,e,,a\n1,inf,+1e-400 ,1,+.5\n\"q,r\",ab\"c, 9223372036854775808,+1e400 ,-2\n , "
+   },
+   "result": {
+    "parameters": ["q,r", "A", "B", "Unnamed:_2"],
+    "names": ["1", "q_r", "_"],
+    "dtypes": ["object", "object", "object"],
+    "values": [
+     [
+      "inf",
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ],
+     [
+      "ab\"c",
+      {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      {"$f64": "c000000000000000", "repr": "-2.0"}
+     ],
+     [
+      " ",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 397",
+   "args": {
+    "csv": "Name,x,C_D\rUnits,,\r[0],\"b\nc\",\"b\nc\"\rz,1.,1.#IND\r , \rx,NAN,None\r\rz,false,0x10\ry,1e+, +1.5\r"
+   },
+   "result": {
+    "parameters": ["x", "C_D"],
+    "names": ["z", "_", "x", "z", "y"],
+    "dtypes": ["str", "str", "str", "str", "str"],
+    "values": [
+     [
+      "1.",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      " ",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "NAN",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     ["false", "0x10"],
+     ["1e+", " +1.5"]
+    ]
+   }
+  },
+  {
+   "label": "text 398",
+   "args": {
+    "csv": "Name,B\rUnits,\r[0],a\rx,99999999999999999999.5\r1.5,null\r   \rMaker: B (2.0),1e99999999999999999999\r\t \r"
+   },
+   "result": {
+    "parameters": ["B"],
+    "names": ["x", "1_5", "Maker__B__2_0_"],
+    "dtypes": ["float64", "float64", "float64"],
+    "values": [
+     [
+      {"$f64": "4415af1d78b58c40", "repr": "1e+20"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text 399",
+   "args": {
+    "csv": "Name,A,\"a\nb\"\rUnits,,\r[0],d,e,a\ry,1.,1.\ry,1e99999999999999999999,+1e400 \rw,4.9e-325,+0.30000000000000004441 \rx,0.1000000000000000055511151231257827,false\r"
+   },
+   "result": {
+    "parameters": ["A", "a\nb"],
+    "names": ["y", "y", "w", "x"],
+    "dtypes": ["object", "object", "object", "object"],
+    "values": [
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "1."
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      "+1e400 "
+     ],
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "+0.30000000000000004441 "
+     ],
+     [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "false"
+     ]
+    ]
+   }
+  }
+ ]
+}

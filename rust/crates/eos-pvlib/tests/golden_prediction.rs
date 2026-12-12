@@ -4,7 +4,7 @@
 mod common;
 
 use common::{
-    array, clear_sky_columns, columns, crcs, entry, float, floats, index_of, number,
+    array, clear_sky_columns, columns, digests, entry, float, floats, index_of, number,
     optional_number, setting, solar_position_columns, solar_positions, stream, sweep, sweep_times,
     turbidity,
 };
@@ -267,7 +267,7 @@ fn power_of_a_plane_sweep() -> Result<(), Error> {
             &geometry.dni_extra,
             &geometry.airmass_relative,
         );
-        report.add(call.compare_result(crcs(&power_columns(&power))));
+        report.add(call.compare_result(digests(&power_columns(&power))));
     }
     report.finish();
     Ok(())
@@ -288,7 +288,7 @@ fn irradiance_from_cloud_cover_sweep() -> Result<(), Error> {
             &turbidity(call)?,
         )
         .expect("inside the grids");
-        report.add(call.compare_result(crcs(&columns([
+        report.add(call.compare_result(digests(&columns([
             ("ghi", estimate.ghi.as_slice()),
             ("dni", estimate.dni.as_slice()),
             ("dhi", estimate.dhi.as_slice()),

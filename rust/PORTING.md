@@ -817,7 +817,7 @@ cases named are in `parity/golden/pvlib/`.
   Proved by `pvlib/npmath/power` and `pvlib/npmath/power_scalars` (the last call holds
   64 values where the forms differ) and by the large sweeps `pvlib/sweep/*`.
 - **Large sweeps as digests.** Where an error shows for one input in a thousand, record
-  a sweep of tens of thousands of rows as CRC-32 of the result arrays, with inputs both
+  a sweep of tens of thousands of rows as SHA-256 of the result arrays, with inputs both
   sides generate (`_stream` of `parity/targets/pvlibmodel.py`, `stream` of the tests of
   `eos-pvlib`): the file stays small. Keep the small sweeps with full arrays next to
   it, they say where a difference is.
@@ -866,12 +866,28 @@ cases named are in `parity/golden/pvlib/`.
   a Series into the solar position, so refraction is computed per time step; a call
   without weather uses 12 °C (`pvlib/modelchain/run_model` against
   `pvlib/location/get_solarposition`).
-- **`read_csv` decides types per column**: a column of whole numbers is int, a column
-  with one empty cell or one decimal is float, anything else str; an empty cell in a
-  str column is NaN. The reference keeps these Python types in its databases, so a
-  power rating can be the int `27500` or the float `250.0` (`pvlib/pvsystem/retrieve_sam`,
-  `pvlib/eos/cec_database`, `pvlib/eos/_get_model_power`). A quote character opens a
-  quoted field only at the start of a field (`pvlib/pvsystem/_parse_raw_sam_df`).
+- **`read_csv` is a port of the C parser of pandas, not a CSV reader.** Its tokenizer
+  counts lines its own way (a quoted line break does not count, so "line 7" of an error
+  is not the 7th line), skips lines of blanks, treats a lone `\r` as a line end, removes
+  a byte order mark at the start of each 256 KiB block while no line has ended, and loses
+  the blanks of a line of blanks that a block boundary cuts. Types come per column and
+  per chunk of `buffer_lines` rows: int64 (blanks and a sign allowed), on overflow uint64
+  or Python ints, else float64 (correctly rounded, except for a plus sign with blanks,
+  which takes a fallback that is not), else bool (`true` and `false` in any case), else
+  text; a missing value makes int64 float64 and bool object. The transpose then gives all
+  products of a file one dtype (int64 and float64 make float64, any other mix object), so
+  a rating can be the int `27500` or the float `250.0`, and `reindex` in
+  `_update_cec_database` changes it again (`sam::Dtype`). Files that pandas reads in a way
+  the port does not follow are `SamError::Unsupported`, never another table: NaN product
+  names, ints beyond 64 bits that stay ints, chunks of different types, a parameter name
+  twice, `ADRCoefficients`, NUL (`pvlib/pvsystem/_parse_raw_sam_df*`,
+  `pvlib/pvsystem/retrieve_sam`, `pvlib/eos/cec_database`). Random texts check this beyond
+  the recorded ones: `parse_raw_sam_df_more_texts` of `golden_sam.rs`.
+- **Arithmetic keeps the Python type.** `_get_model_power` multiplies numpy scalars or
+  Python objects depending on the dtype of the product: int64 wraps, bool is `and`, an
+  int times a text repeats it, a text times a float is a `TypeError`;
+  `_find_closest_model` subtracts and compares Python ints exactly
+  (`pvlib/eos/_get_model_power`, `pvlib/eos/_find_closest_model`).
 - **Strings.** The message of a `KeyError` is the `repr` of the key: `pystr::repr`,
   `repr(str)` of Python 3.13 in full (the quotes it chooses, `\\`, `\n`, `\r`, `\t`,
   `\xNN`, `\uNNNN`, `\UNNNNNNNN` for every character `str.isprintable()` refuses: a zero

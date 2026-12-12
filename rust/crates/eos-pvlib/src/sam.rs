@@ -1,23 +1,31 @@
 //! The module and inverter databases of SAM as pvlib reads them:
 //! `pvlib/pvsystem.py:retrieve_sam`, `_parse_raw_sam_df` and
-//! `_normalize_sam_product_names`, with the part of `pandas.read_csv` they rely on.
+//! `_normalize_sam_product_names`, with the part of `pandas.read_csv` they rely on
+//! (`readcsv`).
 //!
 //! pvlib returns a data frame with one column per product and one row per parameter. The
-//! values of a column are Python ints, floats and strings: pandas infers a type for each
-//! parameter of a file, and a database merged from several files holds the type of the
-//! file a product came from. [`SamValue`] keeps that.
+//! values of a column have one dtype ([`Dtype`]): pandas infers a type for each parameter
+//! of a file, the transpose finds one for all of them, and a database merged from several
+//! files holds the dtype of the file a product came from. [`SamValue`] keeps the Python
+//! type of each value.
 
 use std::collections::{HashMap, HashSet};
+
+mod readcsv;
+
+use readcsv::Column;
 
 /// One value of a database.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SamValue {
-    /// A Python int: a parameter whose values in the file are all whole numbers.
+    /// An int: a numpy int in a product of dtype int64, a Python int in one of dtype
+    /// object.
     Int(i64),
-    /// A Python float. A value that is missing in the file is NaN, also for a parameter
-    /// that holds text.
+    /// A float. A value that is missing in the file is NaN, also for a parameter that
+    /// holds text.
     Float(f64),
-    /// A Python bool: a parameter whose values in the file are all `True` or `False`.
+    /// A bool: a numpy bool in a product of dtype bool, a Python bool in one of dtype
+    /// object.
     Bool(bool),
     /// Text.
     Str(Box<str>),
@@ -39,33 +47,66 @@ impl SamValue {
 /// What makes a file unreadable as a SAM database.
 ///
 /// `Display` is the message of the exception pandas or pvlib raises, except for
-/// [`SamError::ImplicitIndex`] and [`SamError::NameMissing`]: those files pandas reads
-/// in a way the port does not follow (see [`SamDatabase::parse`]).
+/// [`SamError::Unsupported`]: a file pandas reads in a way the port does not follow.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SamError {
     /// The file has no header line (`pandas.errors.EmptyDataError`).
     Empty,
-    /// The first line of data has more fields than the header. pandas then takes the
-    /// first column as an index without a name; the port does not.
-    ImplicitIndex {
-        /// Number of the line in the file, from 1.
-        line: usize,
-    },
-    /// A later line has more fields than the header (`pandas.errors.ParserError`).
+    /// A row after the first one has more fields than the row before it
+    /// (`pandas.errors.ParserError`).
     TooManyFields {
-        /// Number of the line in the file, from 1.
-        line: usize,
-        /// Fields of the header.
+        /// Number of the line, as the parser counts them: from 1, a line break inside
+        /// quotes does not count.
+        line: u64,
+        /// Fields of the row before.
         expected: usize,
-        /// Fields of the line.
+        /// Fields of the row.
         found: usize,
+    },
+    /// The first row has more than one field beyond the header: more columns without a
+    /// name than the one index pvlib asks for (`pandas.errors.ParserError`).
+    IndexColumns {
+        /// Fields of the first row beyond the header.
+        leading: usize,
+    },
+    /// The text ends inside a quoted field (`pandas.errors.ParserError`).
+    EofInString {
+        /// Lines ended before the field, as the parser counts them.
+        row: u64,
     },
     /// The first column holds numbers or truth values instead of product names
     /// (`AttributeError` of the `.str` accessor in pvlib). The value is the kind of the
     /// column as pandas names it: `integer`, `floating` or `boolean`.
     NamesNotText(&'static str),
-    /// A product has no name. pandas labels it NaN; the port does not.
+    /// pandas or pvlib reads the file, the port does not.
+    Unsupported(Unsupported),
+}
+
+/// The files the port does not read, although pandas and pvlib do.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Unsupported {
+    /// A product has no name: pandas labels it NaN.
     NameMissing,
+    /// A NUL character, which pandas reads as the end of a C string in some places.
+    Nul,
+    /// A column of ints that do not fit 64 bits (uint64 or Python ints).
+    BigIntegers {
+        /// Position of the column in the file, from 0.
+        column: usize,
+    },
+    /// A column whose type differs between two chunks of rows that pandas converts
+    /// separately (`DtypeWarning`).
+    MixedChunks {
+        /// Position of the column in the file, from 0.
+        column: usize,
+    },
+    /// Two parameters with the same name after spaces became underscores: a row label
+    /// that selects two rows.
+    RepeatedParameter(String),
+    /// The parameter `ADRCoefficients`, whose values pvlib turns into lists.
+    AdrCoefficients,
+    /// A product name the database holds more than once: `database[name]` is a frame.
+    DuplicatedName(String),
 }
 
 impl SamError {
@@ -75,9 +116,32 @@ impl SamError {
     pub fn kind(&self) -> Option<&'static str> {
         match self {
             Self::Empty => Some("EmptyDataError"),
-            Self::TooManyFields { .. } => Some("ParserError"),
+            Self::TooManyFields { .. } | Self::IndexColumns { .. } | Self::EofInString { .. } => {
+                Some("ParserError")
+            }
             Self::NamesNotText(_) => Some("AttributeError"),
-            Self::ImplicitIndex { .. } | Self::NameMissing => None,
+            Self::Unsupported(_) => None,
+        }
+    }
+}
+
+impl std::fmt::Display for Unsupported {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::NameMissing => formatter.write_str("a product has no name"),
+            Self::Nul => formatter.write_str("the text holds a NUL character"),
+            Self::BigIntegers { column } => {
+                write!(formatter, "column {column} holds ints beyond 64 bits")
+            }
+            Self::MixedChunks { column } => write!(
+                formatter,
+                "column {column} has different types in two chunks of rows"
+            ),
+            Self::RepeatedParameter(name) => write!(formatter, "the parameter {name} repeats"),
+            Self::AdrCoefficients => formatter.write_str("the parameter ADRCoefficients"),
+            Self::DuplicatedName(name) => {
+                write!(formatter, "the name {name} selects several products")
+            }
         }
     }
 }
@@ -94,136 +158,88 @@ impl std::fmt::Display for SamError {
                 formatter,
                 "Error tokenizing data. C error: Expected {expected} fields in line {line}, saw {found}"
             ),
-            Self::NamesNotText(kind) => {
-                write!(
-                    formatter,
-                    "Can only use .str accessor with string values, not {kind}"
-                )
-            }
-            Self::ImplicitIndex { line } => write!(
+            Self::IndexColumns { leading } => write!(
                 formatter,
-                "line {line} has more fields than the header: an index without a name is not supported"
+                "Could not construct index. Requested to use 1 number of columns, but \
+                 {leading} left to parse."
             ),
-            Self::NameMissing => formatter.write_str("a product has no name"),
+            Self::EofInString { row } => write!(
+                formatter,
+                "Error tokenizing data. C error: EOF inside string starting at row {row}"
+            ),
+            Self::NamesNotText(kind) => write!(
+                formatter,
+                "Can only use .str accessor with string values, not {kind}"
+            ),
+            Self::Unsupported(reason) => write!(
+                formatter,
+                "the SAM reader of eos-pvlib does not support this file: {reason}"
+            ),
         }
     }
 }
 
 impl std::error::Error for SamError {}
 
-/// The strings `pandas.read_csv` reads as a missing value.
-const NA_VALUES: [&str; 19] = [
-    "", "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "-NaN", "-nan", "1.#IND", "1.#QNAN",
-    "<NA>", "N/A", "NA", "NULL", "NaN", "None", "n/a", "nan", "null",
-];
-
-/// Returns the fields of one line of a CSV file as the tokenizer of pandas splits it:
-/// separated by commas; a field that starts with a double quote runs to the closing one
-/// and may hold commas and doubled quotes; a quote inside an unquoted field is text.
-fn split_line(line: &str) -> Vec<String> {
-    #[derive(Clone, Copy, PartialEq)]
-    enum State {
-        Start,
-        Unquoted,
-        Quoted,
-        QuoteInQuoted,
-    }
-    let mut fields = Vec::new();
-    let mut field = String::new();
-    let mut state = State::Start;
-    for character in line.chars() {
-        state = match (state, character) {
-            (State::Start, '"') => State::Quoted,
-            (State::Quoted, '"') => State::QuoteInQuoted,
-            (State::Quoted, other) => {
-                field.push(other);
-                State::Quoted
-            }
-            (State::QuoteInQuoted, '"') => {
-                field.push('"');
-                State::Quoted
-            }
-            (_, ',') => {
-                fields.push(std::mem::take(&mut field));
-                State::Start
-            }
-            (_, other) => {
-                field.push(other);
-                State::Unquoted
-            }
-        };
-    }
-    fields.push(field);
-    fields
+/// The dtype of a product, a column of the data frame. After the transpose all products
+/// of a file have the type pandas finds for all values of the file: int64 or float64 if
+/// every column of the file is numeric (float64 if one is), bool if every one is bool,
+/// str if every one is text, otherwise object, which keeps the Python type of each value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Dtype {
+    /// int64: the values are [`SamValue::Int`], numpy ints.
+    Int64,
+    /// float64: the values are [`SamValue::Float`].
+    Float64,
+    /// bool: the values are [`SamValue::Bool`], numpy bools.
+    Bool,
+    /// object: Python ints, floats, bools and strings.
+    Object,
+    /// str: strings and NaN.
+    Str,
 }
 
-/// Returns a token as the int pandas reads: digits with an optional sign, blanks around.
-fn parse_int(token: &str) -> Option<i64> {
-    token
-        .trim_matches(|character: char| character.is_ascii_whitespace())
-        .parse()
-        .ok()
-}
+impl Dtype {
+    /// Returns whether the values are numpy scalars rather than Python objects.
+    #[must_use]
+    pub fn is_numpy(self) -> bool {
+        matches!(self, Self::Int64 | Self::Float64 | Self::Bool)
+    }
 
-/// Returns a token as the float pandas reads: a decimal number with optional exponent or
-/// an infinity, blanks around.
-///
-/// pandas converts with its own routine, which is not correctly rounded for every input.
-/// It agrees with the correctly rounded conversion used here on every number of the files
-/// of the reference (golden cases `pvlib/pvsystem/retrieve_sam`).
-fn parse_float(token: &str) -> Option<f64> {
-    let token = token.trim_matches(|character: char| character.is_ascii_whitespace());
-    let unsigned = token.strip_prefix(['+', '-']).unwrap_or(token);
-    if unsigned.eq_ignore_ascii_case("nan") {
-        // Only the spellings of NA_VALUES are missing values; any other is text.
-        return None;
+    /// Returns the name pandas gives the dtype.
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Int64 => "int64",
+            Self::Float64 => "float64",
+            Self::Bool => "bool",
+            Self::Object => "object",
+            Self::Str => "str",
+        }
     }
-    token.parse().ok()
-}
 
-/// Returns a token as the bool pandas reads.
-fn parse_bool(token: &str) -> Option<bool> {
-    match token {
-        "True" | "TRUE" | "true" => Some(true),
-        "False" | "FALSE" | "false" => Some(false),
-        _ => None,
+    /// Returns the dtype of a name pandas gives it.
+    #[must_use]
+    pub fn from_name(name: &str) -> Option<Self> {
+        [
+            Self::Int64,
+            Self::Float64,
+            Self::Bool,
+            Self::Object,
+            Self::Str,
+        ]
+        .into_iter()
+        .find(|dtype| dtype.name() == name)
     }
-}
 
-/// Returns the values of one column of a file with the type pandas infers for it: int64 if
-/// every token is a whole number, else float64, else bool, else text. A missing value
-/// makes an int column a float column.
-fn infer_column(tokens: &[Option<&str>]) -> Vec<SamValue> {
-    let missing = |token: &Option<&str>| token.is_none_or(|text| NA_VALUES.contains(&text));
-    let present: Vec<&str> = tokens
-        .iter()
-        .filter(|token| !missing(token))
-        .map(|token| token.unwrap_or(""))
-        .collect();
-    let nan = || SamValue::Float(f64::NAN);
-    let convert = |value: &dyn Fn(&str) -> SamValue| -> Vec<SamValue> {
-        tokens
-            .iter()
-            .map(|token| {
-                if missing(token) {
-                    nan()
-                } else {
-                    value(token.unwrap_or(""))
-                }
-            })
-            .collect()
-    };
-
-    if present.len() == tokens.len() && present.iter().all(|token| parse_int(token).is_some()) {
-        return convert(&|token| SamValue::Int(parse_int(token).unwrap_or_default()));
+    /// Returns the dtype after `reindex` added missing values (NaN).
+    fn with_missing(self) -> Self {
+        match self {
+            Self::Int64 => Self::Float64,
+            Self::Bool => Self::Object,
+            other => other,
+        }
     }
-    if present.iter().all(|token| parse_float(token).is_some()) {
-        return convert(&|token| SamValue::Float(parse_float(token).unwrap_or(f64::NAN)));
-    }
-    if present.iter().all(|token| parse_bool(token).is_some()) {
-        return convert(&|token| SamValue::Bool(parse_bool(token).unwrap_or_default()));
-    }
-    convert(&|token| SamValue::Str(token.into()))
 }
 
 /// Returns `pvlib/pvsystem.py:_normalize_sam_product_names` of one name: the characters
@@ -249,10 +265,12 @@ pub struct SamDatabase {
     parameters: Vec<String>,
     /// The column labels: normalized names of the products. A file can hold a name twice.
     names: Vec<String>,
+    /// The dtype of each product.
+    dtypes: Vec<Dtype>,
     /// The values of each product, one per parameter.
     values: Vec<Vec<SamValue>>,
-    /// The first column of each name.
-    first: HashMap<String, usize>,
+    /// The first column of each name and the number of columns with it.
+    first: HashMap<String, (usize, usize)>,
 }
 
 /// One product of a database: a column of the data frame, a pandas series in Python.
@@ -267,6 +285,12 @@ impl<'a> SamModel<'a> {
     #[must_use]
     pub fn name(&self) -> &'a str {
         &self.database.names[self.column]
+    }
+
+    /// Returns the dtype of the series.
+    #[must_use]
+    pub fn dtype(&self) -> Dtype {
+        self.database.dtypes[self.column]
     }
 
     /// Returns the value of a parameter, `None` if the database has no such row.
@@ -298,125 +322,179 @@ impl<'a> SamModel<'a> {
     }
 }
 
+/// Returns the dtype of the transposed frame: the common type of the columns of a file
+/// (`find_common_type`: int64, uint64 and float64 make float64, any other mix object).
+///
+/// # Errors
+///
+/// [`Unsupported::BigIntegers`] where a column of uint64 keeps its ints (a frame of
+/// uint64 only, or of object).
+fn frame_dtype(columns: &[Column]) -> Result<Dtype, SamError> {
+    let numeric =
+        |column: &Column| matches!(column, Column::Int(_) | Column::UInt(_) | Column::Float(_));
+    let kind = |column: &Column| match column {
+        Column::Int(_) => Some(Dtype::Int64),
+        Column::Float(_) => Some(Dtype::Float64),
+        Column::Bool(_) => Some(Dtype::Bool),
+        Column::BoolOrNan(_) => Some(Dtype::Object),
+        Column::Str(_) => Some(Dtype::Str),
+        Column::UInt(_) => None,
+    };
+    let dtype = match columns.split_first() {
+        None => Dtype::Object,
+        Some((first, rest))
+            if !matches!(first, Column::UInt(_))
+                && rest.iter().all(|column| kind(column) == kind(first)) =>
+        {
+            kind(first).unwrap_or(Dtype::Object)
+        }
+        _ if columns.iter().all(numeric)
+            && !columns
+                .iter()
+                .all(|column| matches!(column, Column::UInt(_))) =>
+        {
+            Dtype::Float64
+        }
+        _ => Dtype::Object,
+    };
+    if dtype != Dtype::Float64
+        && let Some(column) = columns
+            .iter()
+            .position(|column| matches!(column, Column::UInt(_)))
+    {
+        return Err(SamError::Unsupported(Unsupported::BigIntegers {
+            column: column + 1,
+        }));
+    }
+    Ok(dtype)
+}
+
+/// Returns the value of row `row` of a column in a frame of dtype `dtype`.
+fn cell(column: &Column, row: usize, dtype: Dtype) -> SamValue {
+    match column {
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "astype(float64) of the reference"
+        )]
+        Column::Int(values) if dtype == Dtype::Float64 => SamValue::Float(values[row] as f64),
+        Column::Int(values) => SamValue::Int(values[row]),
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "astype(float64) of the reference"
+        )]
+        Column::UInt(values) => SamValue::Float(values[row] as f64),
+        Column::Float(values) => SamValue::Float(values[row]),
+        Column::Bool(values) => SamValue::Bool(values[row]),
+        Column::BoolOrNan(values) => values[row].map_or(SamValue::Float(f64::NAN), SamValue::Bool),
+        Column::Str(values) => values[row]
+            .as_deref()
+            .map_or(SamValue::Float(f64::NAN), |text| SamValue::Str(text.into())),
+    }
+}
+
 impl SamDatabase {
     /// Builds a database from its parts.
-    fn new(parameters: Vec<String>, names: Vec<String>, values: Vec<Vec<SamValue>>) -> Self {
-        let mut first = HashMap::with_capacity(names.len());
+    fn new(
+        parameters: Vec<String>,
+        names: Vec<String>,
+        dtypes: Vec<Dtype>,
+        values: Vec<Vec<SamValue>>,
+    ) -> Self {
+        let mut first: HashMap<String, (usize, usize)> = HashMap::with_capacity(names.len());
         for (column, name) in names.iter().enumerate() {
-            first.entry(name.clone()).or_insert(column);
+            first.entry(name.clone()).or_insert((column, 0)).1 += 1;
         }
         Self {
             parameters,
             names,
+            dtypes,
             values,
             first,
         }
     }
 
-    /// Returns a database of products given as name and values, one value per parameter:
-    /// `pd.DataFrame` of columns.
+    /// Returns a database of products given as name and values, one value per parameter,
+    /// all of one dtype: `pd.DataFrame` of series.
     ///
     /// # Panics
     ///
     /// If a product does not have one value per parameter.
     #[must_use]
-    pub fn from_models(parameters: Vec<String>, models: Vec<(String, Vec<SamValue>)>) -> Self {
+    pub fn from_models(
+        parameters: Vec<String>,
+        models: Vec<(String, Vec<SamValue>)>,
+        dtype: Dtype,
+    ) -> Self {
         assert!(
             models
                 .iter()
                 .all(|(_, values)| values.len() == parameters.len()),
             "every product has one value per parameter"
         );
+        let dtypes = vec![dtype; models.len()];
         let (names, values) = models.into_iter().unzip();
-        Self::new(parameters, names, values)
+        Self::new(parameters, names, dtypes, values)
     }
 
     /// Returns `pvlib/pvsystem.py:_parse_raw_sam_df` of the text of a SAM library file:
     /// `pandas.read_csv(file, index_col=0, skiprows=[1, 2])`, spaces in the parameter
     /// names replaced by underscores, the product names normalized, transposed.
     ///
-    /// Of `read_csv` this reads what the files of SAM need: lines ending in `\n` or
-    /// `\r\n`, fields separated by commas and optionally in double quotes, blank lines
-    /// skipped, the default strings for missing values, a type per column.
-    ///
-    /// Three kinds of files pandas reads otherwise; none of the files of the reference
-    /// is one. Header names that repeat are not renamed (pandas: `A`, `A.1`). A first
-    /// line of data with more fields than the header is an error (pandas takes its first
-    /// column as an index without a name), and so is a product without a name (pandas
-    /// labels it NaN).
+    /// `read_csv` is the C parser of pandas with the options pvlib passes (see the module
+    /// `readcsv`). For a text that pandas and pvlib read in a way the port does not
+    /// follow, the error is [`SamError::Unsupported`], never another table.
     ///
     /// # Errors
     ///
     /// See [`SamError`].
     pub fn parse(csv: &str) -> Result<Self, SamError> {
-        let mut header: Option<Vec<String>> = None;
-        let mut rows: Vec<Vec<String>> = Vec::new();
-        for (number, line) in csv.split('\n').enumerate() {
-            // skiprows=[1, 2]: the units and the names of the SAM variables.
-            if number == 1 || number == 2 {
-                continue;
+        let table = readcsv::read_csv(csv)?;
+        let names = match &table.index {
+            Column::Str(names) => names
+                .iter()
+                .map(|name| {
+                    name.as_deref()
+                        .map(normalize_sam_product_name)
+                        .ok_or(SamError::Unsupported(Unsupported::NameMissing))
+                })
+                .collect::<Result<Vec<String>, SamError>>()?,
+            Column::Int(_) | Column::UInt(_) => return Err(SamError::NamesNotText("integer")),
+            Column::Bool(_) => return Err(SamError::NamesNotText("boolean")),
+            // `maybe_convert_numeric` makes bools with NaN floats; an implicit index is
+            // not converted again.
+            Column::BoolOrNan(_) if table.implicit_index => {
+                return Err(SamError::NamesNotText("boolean"));
             }
-            let line = line.strip_suffix('\r').unwrap_or(line);
-            if line.is_empty() {
-                continue;
+            Column::Float(_) | Column::BoolOrNan(_) => {
+                return Err(SamError::NamesNotText("floating"));
             }
-            let fields = split_line(line);
-            match &header {
-                None => header = Some(fields),
-                Some(header) if fields.len() > header.len() && rows.is_empty() => {
-                    return Err(SamError::ImplicitIndex { line: number + 1 });
-                }
-                Some(header) if fields.len() > header.len() => {
-                    return Err(SamError::TooManyFields {
-                        line: number + 1,
-                        expected: header.len(),
-                        found: fields.len(),
-                    });
-                }
-                Some(_) => rows.push(fields),
-            }
-        }
-        let header = header.ok_or(SamError::Empty)?;
-
-        // The index column: the names of the products, which must be text.
-        let name_tokens: Vec<Option<&str>> = rows
+        };
+        let parameters: Vec<String> = table
+            .columns
             .iter()
-            .map(|row| row.first().map(String::as_str))
-            .collect();
-        let name_values = infer_column(&name_tokens);
-        let text = name_values
-            .iter()
-            .any(|value| matches!(value, SamValue::Str(_)));
-        let mut names = Vec::with_capacity(rows.len());
-        for value in name_values {
-            match value {
-                SamValue::Str(name) => names.push(normalize_sam_product_name(&name)),
-                // A column of text with an empty cell.
-                _ if text => return Err(SamError::NameMissing),
-                SamValue::Int(_) => return Err(SamError::NamesNotText("integer")),
-                SamValue::Float(_) => return Err(SamError::NamesNotText("floating")),
-                SamValue::Bool(_) => return Err(SamError::NamesNotText("boolean")),
-            }
-        }
-
-        let parameters: Vec<String> = header
-            .iter()
-            .skip(1)
             .map(|name| name.replace(' ', "_"))
             .collect();
-        let mut values: Vec<Vec<SamValue>> = (0..rows.len())
-            .map(|_| Vec::with_capacity(parameters.len()))
-            .collect();
-        for field in 1..header.len() {
-            let tokens: Vec<Option<&str>> = rows
-                .iter()
-                .map(|row| row.get(field).map(String::as_str))
-                .collect();
-            for (product, value) in values.iter_mut().zip(infer_column(&tokens)) {
-                product.push(value);
-            }
+        let mut seen = HashSet::with_capacity(parameters.len());
+        if let Some(repeated) = parameters.iter().find(|name| !seen.insert(name.as_str())) {
+            return Err(SamError::Unsupported(Unsupported::RepeatedParameter(
+                repeated.clone(),
+            )));
         }
-        Ok(Self::new(parameters, names, values))
+        if parameters.iter().any(|name| name == "ADRCoefficients") {
+            return Err(SamError::Unsupported(Unsupported::AdrCoefficients));
+        }
+        let dtype = frame_dtype(&table.data)?;
+        let values = (0..names.len())
+            .map(|row| {
+                table
+                    .data
+                    .iter()
+                    .map(|column| cell(column, row, dtype))
+                    .collect()
+            })
+            .collect();
+        let dtypes = vec![dtype; names.len()];
+        Ok(Self::new(parameters, names, dtypes, values))
     }
 
     /// Returns the names of the parameters, the index of the data frame.
@@ -449,14 +527,23 @@ impl SamDatabase {
         self.first.contains_key(name)
     }
 
-    /// Returns the product of a name: `database[name]`. Of products with the same name
-    /// the first one, where pandas would return a frame of all of them.
-    #[must_use]
-    pub fn get(&self, name: &str) -> Option<SamModel<'_>> {
-        self.first.get(name).map(|&column| SamModel {
-            database: self,
-            column,
-        })
+    /// Returns the product of a name: `database[name]`, `None` if there is none.
+    ///
+    /// # Errors
+    ///
+    /// [`Unsupported::DuplicatedName`] for a name of several products, for which pandas
+    /// returns a frame.
+    pub fn get(&self, name: &str) -> Result<Option<SamModel<'_>>, SamError> {
+        match self.first.get(name) {
+            None => Ok(None),
+            Some(&(_, count)) if count > 1 => Err(SamError::Unsupported(
+                Unsupported::DuplicatedName(name.to_owned()),
+            )),
+            Some(&(column, _)) => Ok(Some(SamModel {
+                database: self,
+                column,
+            })),
+        }
     }
 
     /// Returns the products in the order of the columns: `database.items()`.
@@ -473,14 +560,16 @@ impl SamDatabase {
     pub fn without_duplicated_names(&self) -> Self {
         let mut seen = HashSet::with_capacity(self.names.len());
         let mut names = Vec::new();
+        let mut dtypes = Vec::new();
         let mut values = Vec::new();
-        for (name, product) in self.names.iter().zip(&self.values) {
+        for ((name, dtype), product) in self.names.iter().zip(&self.dtypes).zip(&self.values) {
             if seen.insert(name.as_str()) {
                 names.push(name.clone());
+                dtypes.push(*dtype);
                 values.push(product.clone());
             }
         }
-        Self::new(self.parameters.clone(), names, values)
+        Self::new(self.parameters.clone(), names, dtypes, values)
     }
 
     /// Returns the step of the EMHASS procedure that
@@ -493,7 +582,8 @@ impl SamDatabase {
     /// ```
     ///
     /// The rows are the parameters of both in the order of their first appearance; a
-    /// product has NaN for a parameter its file does not hold.
+    /// product has NaN for a parameter its file does not hold, and then the dtype that can
+    /// hold NaN (int64 becomes float64, bool becomes object).
     #[must_use]
     pub fn with_missing_from(&self, other: &Self) -> (Self, usize) {
         let cols_to_keep: Vec<&String> = other
@@ -508,8 +598,13 @@ impl SamDatabase {
                 parameters.push(parameter.clone());
             }
         }
-        let reindex = |database: &Self, product: &[SamValue]| -> Vec<SamValue> {
-            parameters
+        let reindex = |database: &Self, column: usize| -> (Dtype, Vec<SamValue>) {
+            let mut dtype = database.dtypes[column];
+            let missing = parameters.len() > database.parameters.len();
+            if missing {
+                dtype = dtype.with_missing();
+            }
+            let values = parameters
                 .iter()
                 .map(|parameter| {
                     match database
@@ -517,19 +612,28 @@ impl SamDatabase {
                         .iter()
                         .position(|name| name == parameter)
                     {
-                        Some(row) => product[row].clone(),
+                        Some(row) => match &database.values[column][row] {
+                            #[expect(clippy::cast_precision_loss, reason = "astype(float64)")]
+                            SamValue::Int(int) if dtype == Dtype::Float64 => {
+                                SamValue::Float(*int as f64)
+                            }
+                            value => value.clone(),
+                        },
                         None => SamValue::Float(f64::NAN),
                     }
                 })
-                .collect()
+                .collect();
+            (dtype, values)
         };
 
         let mut names = self.names.clone();
-        let mut values: Vec<Vec<SamValue>> = self
-            .values
-            .iter()
-            .map(|product| reindex(self, product))
-            .collect();
+        let mut dtypes = Vec::with_capacity(names.len());
+        let mut values = Vec::with_capacity(names.len());
+        for column in 0..self.names.len() {
+            let (dtype, product) = reindex(self, column);
+            dtypes.push(dtype);
+            values.push(product);
+        }
         // Selecting a label takes every column of that label, so a name that `other`
         // holds twice comes four times, as in pandas.
         let mut columns_of: HashMap<&str, Vec<usize>> = HashMap::new();
@@ -539,9 +643,14 @@ impl SamDatabase {
         for label in &cols_to_keep {
             for &column in &columns_of[label.as_str()] {
                 names.push(other.names[column].clone());
-                values.push(reindex(other, &other.values[column]));
+                let (dtype, product) = reindex(other, column);
+                dtypes.push(dtype);
+                values.push(product);
             }
         }
-        (Self::new(parameters, names, values), cols_to_keep.len())
+        (
+            Self::new(parameters, names, dtypes, values),
+            cols_to_keep.len(),
+        )
     }
 }

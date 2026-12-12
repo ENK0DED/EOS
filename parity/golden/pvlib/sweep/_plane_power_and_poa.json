@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "pvlib/sweep/_plane_power_and_poa",
  "function": "parity.targets.pvlibmodel:sweep_plane_power_and_poa",
- "description": "pvlib/eos/_plane_power_and_poa with the geometry of pvlib/eos/forecast_geometry, for every transposition model and tracking type, for 60000 rows that the Rust tests generate again: one time in each interval of 26000 s from 2000 on and uniform values, both from splitmix64 (_stream and _sweep_times of the target). The result holds the CRC-32 of each array (little-endian doubles, every NaN as 0x7ff8000000000000) in place of the array. The size finds differences that only few inputs show, such as a square taken with pow where numpy multiplies (about 1 input in 1200).",
+ "description": "pvlib/eos/_plane_power_and_poa with the geometry of pvlib/eos/forecast_geometry, for every transposition model and tracking type, for 60000 rows that the Rust tests generate again: one time in each interval of 26000 s from 2000 on and uniform values, both from splitmix64 (_stream and _sweep_times of the target). The result holds the SHA-256 (hex) of each array (little-endian doubles, every NaN as 0x7ff8000000000000) in place of the array. The size finds differences that only few inputs show, such as a square taken with pow where numpy multiplies (about 1 input in 1200).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -51,9 +51,9 @@
     "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
    },
    "result": {
-    "dc_power": 615303392,
-    "ac_power": 1796944030,
-    "poa_global": 2669732307
+    "dc_power": "b1c2767330c7431e93333a0edaecb7c95c86bb91dd604075b8346ac33b7580a1",
+    "ac_power": "b83fe49a7f4f31bd965ec084e2f5d725257de5b5c0a5cd97d7decf76cd9925e2",
+    "poa_global": "816777672ea9957ed352a518d5459a313c55776f377bd0cd6139771af85758b4"
    }
   },
   {
@@ -79,9 +79,9 @@
     "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
    },
    "result": {
-    "dc_power": 1819417479,
-    "ac_power": 1080165077,
-    "poa_global": 1213680726
+    "dc_power": "3e961129b140adc7802a1d487f79c16a3681707671ebaa659e099cd5195d2532",
+    "ac_power": "2bade852f3288390ecaa17f315a4b6c3836534f35805de4a4a4da42b6471ed32",
+    "poa_global": "7106a6a48dc593e2a28e419dd573395eb213f4f9cb66e80ea6688ab328a90056"
    }
   },
   {
@@ -107,9 +107,9 @@
     "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
    },
    "result": {
-    "dc_power": 2917096083,
-    "ac_power": 1469611205,
-    "poa_global": 1406554907
+    "dc_power": "02cccae4550540095fb578ed01fb0e863d492883f7968f4dd34ac3b500cd6dab",
+    "ac_power": "70371a91077a359a92032b3be371dc28733a61ed2333867dc4a34337f56fb137",
+    "poa_global": "4dcf7daf746adc8311cf282ed82e8578298f442415ab99e5219358309fe45ae3"
    }
   },
   {
@@ -135,9 +135,9 @@
     "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
    },
    "result": {
-    "dc_power": 1389628472,
-    "ac_power": 1719102583,
-    "poa_global": 1300328563
+    "dc_power": "5723947fd85a915688f359dd399d8a7f0307fa92d682e595cc4183ba4e99fd75",
+    "ac_power": "9fba4a1fedcfd940047ea4f87a0342d2addc60b27a585abacfc0b31663288010",
+    "poa_global": "2812260b4db4f0047b3de422284fdee8cb29e5e44e8b809ef42f6e66b34954bc"
    }
   },
   {
@@ -163,9 +163,9 @@
     "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
    },
    "result": {
-    "dc_power": 314477330,
-    "ac_power": 1077016426,
-    "poa_global": 3561717606
+    "dc_power": "cf9d0aaaab8287ed096a6e186c6476072f9d19a49a4e5b227415d806b2538844",
+    "ac_power": "26abe25601248eb508a0edd4f3497b636b6c12dace86eb27fa0c26b02dc3778b",
+    "poa_global": "92181e497809e974cce69c500d2aa72601caf94d900f6f4ad7f70731d55aec07"
    }
   },
   {
@@ -191,9 +191,9 @@
     "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
    },
    "result": {
-    "dc_power": 1219425650,
-    "ac_power": 1958463156,
-    "poa_global": 2592189370
+    "dc_power": "7a557916e151725298b21fd1481ae139ce9cbcb8ef90f54663154c4d7de31f8e",
+    "ac_power": "9191973aeaf41d0cd16a2616960cc15d177fa1316a95aa8ace5c8f0e67a54fd0",
+    "poa_global": "a67c818d8f882b8fd6eb9d90d25e1050d6da136d1f499716b8a4eedddee75de1"
    }
   },
   {
@@ -227,9 +227,9 @@
     "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
    },
    "result": {
-    "dc_power": 2759743807,
-    "ac_power": 742757781,
-    "poa_global": 2140768475
+    "dc_power": "f5317deb7ffe8a6f6d88820f01a6c8df43a16d06a23c8e02014f387a3eb08cc8",
+    "ac_power": "259797255ba3d2b89d61ac87bbe80ba60ccba2abac91ec7474ea20be269b1c77",
+    "poa_global": "86333cb46ab8668c635b466d34261249c714b14a94a3c6e7d8a76541ceb33ecb"
    }
   },
   {
@@ -263,9 +263,9 @@
     "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
    },
    "result": {
-    "dc_power": 377799630,
-    "ac_power": 1824120913,
-    "poa_global": 3311199759
+    "dc_power": "3a23e30eb292ed3f8c833359a36d112186180e87f3d1dc12e03de89290a461c8",
+    "ac_power": "d7482879b38bd2e3a27efb75bdbc801f78ebade7bfcf1e5192661933270d4943",
+    "poa_global": "19c05b69b4ee4353428b1b092fab621e04a924930066e5db45ef643b59822ef3"
    }
   },
   {
@@ -299,9 +299,9 @@
     "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
    },
    "result": {
-    "dc_power": 2674102567,
-    "ac_power": 2485807052,
-    "poa_global": 1478312976
+    "dc_power": "a298e02190398f2011be4045b416b464682b14e6c125927ffbac119070b62a8d",
+    "ac_power": "0c3c3844aa4a2bc6e36d15f49c6d5a8b38b1251e1f84d435d41d01acb6233903",
+    "poa_global": "c2886b5692a5aaa5879f6ba2cdfd43f953119fade9c221f667de9d6b9f06388e"
    }
   },
   {
@@ -335,9 +335,9 @@
     "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
    },
    "result": {
-    "dc_power": 547805817,
-    "ac_power": 4165849958,
-    "poa_global": 1082103591
+    "dc_power": "9c495570a6bedbf11e8ed7bb668230f4f7e3e69b7f4ce9d445d3bddf00aa8d6e",
+    "ac_power": "cb58fb1a97186c0f093f21f595c4c38c215b99c9a82a8dacbedb3b5cfea4d1bb",
+    "poa_global": "a3118ede37d7abddc3d10520cd65e0fea2832d86f9155b90017da452099cfb50"
    }
   },
   {
@@ -371,9 +371,9 @@
     "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
    },
    "result": {
-    "dc_power": 758982063,
-    "ac_power": 1742267916,
-    "poa_global": 239135399
+    "dc_power": "534a74e1069bb92460ed119f6742732f41158e9599a9713a6ba0b0d55437cdf1",
+    "ac_power": "a15eed2a695a24c7fece6097137e50ee03bfc820dee5f196925a0f8033fe1627",
+    "poa_global": "ce249c3876f78a8a55dbe1a62c033ceabf6a2f27092a4d06aa7f1ffabeb1c1f6"
    }
   }
  ]

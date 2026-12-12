@@ -8,7 +8,7 @@ use crate::location::{self, Location};
 use crate::modelchain::{self, ModelChainResults, PvSystem, Weather};
 use crate::pvsystem::CecModule;
 use crate::pystr;
-use crate::sam::{SamDatabase, SamError, SamModel};
+use crate::sam::{SamDatabase, SamError, SamModel, SamValue};
 use crate::solarposition;
 use crate::temperature;
 use crate::times::DatetimeIndex;
@@ -45,48 +45,315 @@ pub fn update_cec_database(sam: &str, pvlib: &str, emhass: &str) -> Result<SamDa
     Ok(cec)
 }
 
-/// Returns `PVForecastPVLib._get_model_power`: the power rating of a product in W.
-#[must_use]
-pub fn get_model_power(params: &SamModel<'_>, device_type: DeviceType) -> Option<f64> {
-    let number = |parameter: &str| {
-        params
-            .get(parameter)
-            .map(|value| value.number().unwrap_or(f64::NAN))
+/// A number as Python holds it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum PyNumber {
+    /// An int.
+    Int(i64),
+    /// A float.
+    Float(f64),
+}
+
+impl PyNumber {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "float(int) of Python, correctly rounded"
+    )]
+    fn as_f64(self) -> f64 {
+        match self {
+            Self::Int(int) => int as f64,
+            Self::Float(float) => float,
+        }
+    }
+
+    fn type_name(self) -> &'static str {
+        match self {
+            Self::Int(_) => "int",
+            Self::Float(_) => "float",
+        }
+    }
+}
+
+/// A power rating as `PVForecastPVLib._get_model_power` returns it, with its Python type:
+/// a value of the series, or the product of two.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ModelPower {
+    /// An int.
+    Int(i64),
+    /// A float.
+    Float(f64),
+    /// A bool.
+    Bool(bool),
+    /// A string: text in the database, or text repeated by an int.
+    Str(String),
+}
+
+/// The errors of [`get_model_power`], [`find_closest_model`] and [`get_model`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ModelError {
+    /// The `KeyError` of `database[model_spec]`.
+    UnknownModel(UnknownModel),
+    /// The `TypeError` of the arithmetic with a rating that is text.
+    Type(String),
+    /// A lookup or a rating the port does not compute: a name of several products, an
+    /// int beyond 64 bits, a text repeated beyond 1 GiB.
+    Unsupported(String),
+}
+
+impl ModelError {
+    /// Returns the name of the Python exception class, `None` where the port stops.
+    #[must_use]
+    pub fn kind(&self) -> Option<&'static str> {
+        match self {
+            Self::UnknownModel(_) => Some("KeyError"),
+            Self::Type(_) => Some("TypeError"),
+            Self::Unsupported(_) => None,
+        }
+    }
+}
+
+impl std::fmt::Display for ModelError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::UnknownModel(error) => error.fmt(formatter),
+            Self::Type(message) => formatter.write_str(message),
+            Self::Unsupported(reason) => write!(formatter, "not supported by eos-pvlib: {reason}"),
+        }
+    }
+}
+
+impl std::error::Error for ModelError {}
+
+impl From<SamError> for ModelError {
+    fn from(error: SamError) -> Self {
+        Self::Unsupported(error.to_string())
+    }
+}
+
+/// The longest text the port repeats.
+const MAX_REPEATED_TEXT: usize = 1 << 30;
+
+/// Returns the value of a series as `params[name]` returns it.
+fn rating(value: &SamValue) -> ModelPower {
+    match value {
+        SamValue::Int(int) => ModelPower::Int(*int),
+        SamValue::Float(float) => ModelPower::Float(*float),
+        SamValue::Bool(flag) => ModelPower::Bool(*flag),
+        SamValue::Str(text) => ModelPower::Str(text.to_string()),
+    }
+}
+
+/// Returns `params["I_mp_ref"] * params["V_mp_ref"]`: numpy arithmetic for a series of
+/// dtype int64 (wrapping), float64 or bool (`and`), Python arithmetic for object.
+fn multiply(left: &SamValue, right: &SamValue, numpy: bool) -> Result<ModelPower, ModelError> {
+    let int_like = |value: &SamValue| match value {
+        SamValue::Int(int) => Some(*int),
+        SamValue::Bool(flag) => Some(i64::from(*flag)),
+        _ => None,
     };
+    let sequence_error = |other: &str| {
+        ModelError::Type(format!(
+            "can't multiply sequence by non-int of type '{other}'"
+        ))
+    };
+    match (left, right) {
+        (SamValue::Int(a), SamValue::Int(b)) if numpy => Ok(ModelPower::Int(a.wrapping_mul(*b))),
+        (SamValue::Bool(a), SamValue::Bool(b)) if numpy => Ok(ModelPower::Bool(*a && *b)),
+        (SamValue::Float(a), SamValue::Float(b)) => Ok(ModelPower::Float(a * b)),
+        (SamValue::Str(text), count) | (count, SamValue::Str(text)) => match count {
+            SamValue::Str(_) => Err(sequence_error("str")),
+            SamValue::Float(_) => Err(sequence_error("float")),
+            _ => {
+                let count = usize::try_from(int_like(count).unwrap_or(0)).unwrap_or(0);
+                if text.len().saturating_mul(count) > MAX_REPEATED_TEXT {
+                    return Err(ModelError::Unsupported(format!(
+                        "{} repeated {count} times",
+                        pystr::repr(text)
+                    )));
+                }
+                Ok(ModelPower::Str(text.repeat(count)))
+            }
+        },
+        _ => match (int_like(left), int_like(right)) {
+            (Some(a), Some(b)) => a.checked_mul(b).map(ModelPower::Int).ok_or_else(|| {
+                ModelError::Unsupported(format!("the int {a} * {b} beyond 64 bits"))
+            }),
+            _ => Ok(ModelPower::Float(
+                left.number().unwrap_or(f64::NAN) * right.number().unwrap_or(f64::NAN),
+            )),
+        },
+    }
+}
+
+/// Returns `PVForecastPVLib._get_model_power`: the power rating of a product in W, with
+/// the Python type `params[...]` has in a series of the dtype of the product.
+///
+/// # Errors
+///
+/// [`ModelError::Type`] where Python cannot multiply the current with the voltage,
+/// [`ModelError::Unsupported`] for a product the port does not compute.
+pub fn get_model_power(
+    params: &SamModel<'_>,
+    device_type: DeviceType,
+) -> Result<Option<ModelPower>, ModelError> {
     match device_type {
         DeviceType::Module => {
-            if let Some(stc) = number("STC") {
-                return Some(stc);
+            if let Some(stc) = params.get("STC") {
+                return Ok(Some(rating(stc)));
             }
-            match (number("I_mp_ref"), number("V_mp_ref")) {
-                (Some(current), Some(voltage)) => Some(current * voltage),
-                _ => None,
+            match (params.get("I_mp_ref"), params.get("V_mp_ref")) {
+                (Some(current), Some(voltage)) => {
+                    multiply(current, voltage, params.dtype().is_numpy()).map(Some)
+                }
+                _ => Ok(None),
             }
         }
-        DeviceType::Inverter => number("Paco").or_else(|| number("Pdco")),
+        DeviceType::Inverter => Ok(params
+            .get("Paco")
+            .or_else(|| params.get("Pdco"))
+            .map(rating)),
+    }
+}
+
+/// `abs(power - target_power)` with the type Python gives it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Distance {
+    /// A Python int.
+    Int(i128),
+    /// A numpy int64.
+    NumpyInt(i64),
+    /// A float.
+    Float(f64),
+}
+
+/// Returns `abs(power - target)`.
+fn distance(power: &ModelPower, numpy: bool, target: PyNumber) -> Result<Distance, ModelError> {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "int to float as Python and numpy do"
+    )]
+    let float = |int: i64| int as f64;
+    match (power, target) {
+        (ModelPower::Float(power), _) => Ok(Distance::Float((power - target.as_f64()).abs())),
+        (ModelPower::Int(_) | ModelPower::Bool(_), PyNumber::Float(target)) => {
+            let power = match power {
+                ModelPower::Int(int) => float(*int),
+                _ => float(i64::from(*power == ModelPower::Bool(true))),
+            };
+            Ok(Distance::Float((power - target).abs()))
+        }
+        (ModelPower::Int(_) | ModelPower::Bool(_), PyNumber::Int(target)) => {
+            let power = match power {
+                ModelPower::Int(int) => *int,
+                _ => i64::from(*power == ModelPower::Bool(true)),
+            };
+            Ok(if numpy {
+                Distance::NumpyInt(power.wrapping_sub(target).wrapping_abs())
+            } else {
+                Distance::Int((i128::from(power) - i128::from(target)).abs())
+            })
+        }
+        (ModelPower::Str(_), _) => Err(ModelError::Type(format!(
+            "unsupported operand type(s) for -: 'str' and '{}'",
+            target.type_name()
+        ))),
+    }
+}
+
+/// Returns `int < float` exactly, as Python compares them.
+fn int_less_than_float(int: i128, float: f64) -> bool {
+    if float.is_nan() {
+        return false;
+    }
+    let ceiling = float.ceil();
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a bound, exact as a power of two"
+    )]
+    let bound = i128::MAX as f64;
+    if ceiling >= bound {
+        return true;
+    }
+    if ceiling < -bound {
+        return false;
+    }
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "an integral float within i128"
+    )]
+    let ceiling = ceiling as i128;
+    int < ceiling
+}
+
+/// Returns `float < int` exactly, as Python compares them.
+fn float_less_than_int(float: f64, int: i128) -> bool {
+    if float.is_nan() {
+        return false;
+    }
+    let floor = float.floor();
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a bound, exact as a power of two"
+    )]
+    let bound = i128::MAX as f64;
+    if floor >= bound {
+        return false;
+    }
+    if floor < -bound {
+        return true;
+    }
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "an integral float within i128"
+    )]
+    let floor = floor as i128;
+    floor < int
+}
+
+/// Returns `diff < min_diff` as Python and numpy compare them: Python ints and floats
+/// exactly, numpy ints with floats as float64.
+fn less(diff: Distance, min_diff: Distance) -> bool {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "numpy compares int64 with float64"
+    )]
+    let float = |int: i64| int as f64;
+    match (diff, min_diff) {
+        (Distance::Float(a), Distance::Float(b)) => a < b,
+        (Distance::Int(a), Distance::Int(b)) => a < b,
+        (Distance::NumpyInt(a), Distance::NumpyInt(b)) => a < b,
+        (Distance::Int(a), Distance::NumpyInt(b)) => a < i128::from(b),
+        (Distance::NumpyInt(a), Distance::Int(b)) => i128::from(a) < b,
+        (Distance::Int(a), Distance::Float(b)) => int_less_than_float(a, b),
+        (Distance::Float(a), Distance::Int(b)) => float_less_than_int(a, b),
+        (Distance::NumpyInt(a), Distance::Float(b)) => float(a) < b,
+        (Distance::Float(a), Distance::NumpyInt(b)) => a < float(b),
     }
 }
 
 /// Returns `PVForecastPVLib._find_closest_model`: the first product whose power rating is
 /// closest to `target_power`, `None` if no product has a rating to compare with.
-#[must_use]
+///
+/// # Errors
+///
+/// The errors of [`get_model_power`], and [`ModelError::Type`] for a rating that is text.
 pub fn find_closest_model(
-    target_power: f64,
+    target_power: PyNumber,
     database: &SamDatabase,
     device_type: DeviceType,
-) -> Option<SamModel<'_>> {
+) -> Result<Option<SamModel<'_>>, ModelError> {
     let mut closest_model = None;
-    let mut min_diff = f64::INFINITY;
+    let mut min_diff = Distance::Float(f64::INFINITY);
     for params in database.models() {
-        if let Some(power) = get_model_power(&params, device_type) {
-            let diff = (power - target_power).abs();
-            if diff < min_diff {
+        if let Some(power) = get_model_power(&params, device_type)? {
+            let diff = distance(&power, params.dtype().is_numpy(), target_power)?;
+            if less(diff, min_diff) {
                 min_diff = diff;
                 closest_model = Some(params);
             }
         }
     }
-    closest_model
+    Ok(closest_model)
 }
 
 /// How a plane names its module or inverter: `module_model` and `inverter_model`.
@@ -95,7 +362,7 @@ pub enum ModelSpec {
     /// A string: the name of a product, or a power rating as text.
     Name(String),
     /// An int or a float: a power rating in W.
-    Power(f64),
+    Power(PyNumber),
 }
 
 /// The `KeyError` of `database[model_spec]` for a name the database does not hold.
@@ -115,27 +382,30 @@ impl std::error::Error for UnknownModel {}
 ///
 /// # Errors
 ///
-/// For a text that is neither a name of the database nor a number.
+/// [`ModelError::UnknownModel`] for a text that is neither a name of the database nor a
+/// number, and the errors of [`find_closest_model`].
 pub fn get_model<'a>(
     model_spec: &ModelSpec,
     database: &'a SamDatabase,
     device_type: DeviceType,
-) -> Result<Option<SamModel<'a>>, UnknownModel> {
+) -> Result<Option<SamModel<'a>>, ModelError> {
     match model_spec {
         // If it's a string, try to find it by name
         ModelSpec::Name(name) => {
-            if let Some(model) = database.get(name) {
+            if let Some(model) = database.get(name)? {
                 return Ok(Some(model));
             }
             // If not found by name, check if it is a number string (e.g., "300")
             match pystr::float(name) {
-                Ok(target_power) => Ok(find_closest_model(target_power, database, device_type)),
+                Ok(target_power) => {
+                    find_closest_model(PyNumber::Float(target_power), database, device_type)
+                }
                 // Not a number, fallback to original behavior (raises KeyError)
-                Err(_) => Err(UnknownModel(name.clone())),
+                Err(_) => Err(ModelError::UnknownModel(UnknownModel(name.clone()))),
             }
         }
         // If it's a number (int or float), find closest by power
-        ModelSpec::Power(power) => Ok(find_closest_model(*power, database, device_type)),
+        ModelSpec::Power(power) => find_closest_model(*power, database, device_type),
     }
 }
 
@@ -166,7 +436,7 @@ pub struct Plane {
 }
 
 /// The errors of [`calculate_pvlib_power`]. `Display` is the message of the Python
-/// exception; all are `ValueError` except [`PvlibPowerError::UnknownModel`], a `KeyError`.
+/// exception; all are `ValueError` except [`PvlibPowerError::Model`] (see [`ModelError`]).
 #[derive(Debug, Clone, PartialEq)]
 pub enum PvlibPowerError {
     /// A column of the weather holds NaN. The columns in the order of the check.
@@ -187,8 +457,9 @@ pub enum PvlibPowerError {
         /// The configured value.
         value: String,
     },
-    /// A module or inverter name that the database does not hold (`KeyError`).
-    UnknownModel(UnknownModel),
+    /// A module or inverter the database does not hold (`KeyError`), a rating Python
+    /// cannot compare (`TypeError`), or one the port does not compute.
+    Model(ModelError),
     /// No module has a power rating to compare a number with, so pvlib has no module
     /// parameters to infer the DC model from.
     NoDcModel,
@@ -198,12 +469,12 @@ pub enum PvlibPowerError {
 }
 
 impl PvlibPowerError {
-    /// Returns the name of the Python exception class.
+    /// Returns the name of the Python exception class, `None` where the port stops.
     #[must_use]
-    pub fn kind(&self) -> &'static str {
+    pub fn kind(&self) -> Option<&'static str> {
         match self {
-            Self::UnknownModel(_) => "KeyError",
-            _ => "ValueError",
+            Self::Model(error) => error.kind(),
+            _ => Some("ValueError"),
         }
     }
 }
@@ -226,7 +497,7 @@ impl std::fmt::Display for PvlibPowerError {
             Self::Mountingplace { plane, value } => {
                 write!(formatter, "Plane {plane}: mountingplace '{value}' invalid.")
             }
-            Self::UnknownModel(error) => error.fmt(formatter),
+            Self::Model(error) => error.fmt(formatter),
             Self::NoDcModel => formatter.write_str(
                 "Could not infer DC model from the module_parameters attributes of \
                  system.arrays. Check the module_parameters attributes or explicitly set \
@@ -321,15 +592,15 @@ pub fn run_single_config(
     let surface_tilt = plane.surface_tilt.ok_or(missing("surface_tilt"))?;
     let surface_azimuth = plane.surface_azimuth.ok_or(missing("surface_azimuth"))?;
     let module_model = plane.module_model.as_ref().ok_or(missing("module_model"))?;
-    let module = get_model(module_model, modules, DeviceType::Module)
-        .map_err(PvlibPowerError::UnknownModel)?;
+    let module =
+        get_model(module_model, modules, DeviceType::Module).map_err(PvlibPowerError::Model)?;
 
     let inverter_model = plane
         .inverter_model
         .as_ref()
         .ok_or(missing("inverter_model"))?;
     let inverter = get_model(inverter_model, inverters, DeviceType::Inverter)
-        .map_err(PvlibPowerError::UnknownModel)?;
+        .map_err(PvlibPowerError::Model)?;
 
     let modules_per_string = plane
         .modules_per_string

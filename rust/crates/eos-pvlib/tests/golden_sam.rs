@@ -13,9 +13,9 @@ use common::message;
 use common::sam::{cec_database, digest, sam_text, sam_value, value, values};
 use eos_parity::{Call, Case, Error, Report, Value};
 use eos_pvlib::prediction::pvforecastpvlib::{
-    DeviceType, ModelSpec, find_closest_model, get_model, get_model_power,
+    DeviceType, ModelPower, ModelSpec, find_closest_model, get_model, get_model_power,
 };
-use eos_pvlib::sam::{SamDatabase, SamError, SamValue};
+use eos_pvlib::sam::{Dtype, SamDatabase, SamError, SamValue, Unsupported};
 
 /// Returns the databases of the reference, built once for all tests.
 fn databases() -> &'static (SamDatabase, SamDatabase) {
@@ -58,48 +58,174 @@ fn contents(database: &SamDatabase) -> Value {
             "names",
             Value::list(database.names().iter().map(String::as_str)),
         ),
+        (
+            "dtypes",
+            Value::list(database.models().map(|model| model.dtype().name())),
+        ),
         ("values", Value::list(products)),
     ])
 }
 
+/// Replays texts of `_parse_raw_sam_df`: the table, or the exception with its message. A
+/// text whose label says `unsupported` must be [`SamError::Unsupported`], and only such a
+/// text. Returns the number of unsupported texts.
+fn replay_texts(case: &Case) -> Result<usize, Error> {
+    let mut report = Report::new();
+    let mut unsupported = 0;
+    let mut wrong = Vec::new();
+    for call in &case.calls {
+        let expected_unsupported = call.label.contains("unsupported");
+        match SamDatabase::parse(call.arg("csv")?.as_str()?) {
+            Err(SamError::Unsupported(reason)) if expected_unsupported => {
+                let _ = reason;
+                unsupported += 1;
+            }
+            Err(SamError::Unsupported(reason)) => wrong.push(format!("{}: {reason}", call.place())),
+            _ if expected_unsupported => {
+                wrong.push(format!("{}: read, but marked unsupported", call.place()));
+            }
+            Ok(database) => report.add(call.compare_result(contents(&database))),
+            Err(error) => {
+                let kind = error.kind().expect("an error of the reference");
+                report.add(call.compare_raised(kind));
+                if error.to_string() != message(call) {
+                    wrong.push(format!("{}: message {:?}", call.place(), error.to_string()));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    report.finish();
+    Ok(unsupported)
+}
+
 #[test]
 fn parse_raw_sam_df() -> Result<(), Error> {
-    let mut report = Report::new();
-    for call in &Case::load("pvlib/pvsystem/_parse_raw_sam_df")?.calls {
-        let database = SamDatabase::parse(call.arg("csv")?.as_str()?).expect("a SAM library");
-        report.add(call.compare_result(contents(&database)));
-    }
-    report.finish();
+    assert_eq!(
+        replay_texts(&Case::load("pvlib/pvsystem/_parse_raw_sam_df")?)?,
+        0
+    );
     Ok(())
 }
 
 #[test]
 fn parse_raw_sam_df_errors() -> Result<(), Error> {
-    let mut report = Report::new();
-    for call in &Case::load("pvlib/pvsystem/_parse_raw_sam_df_errors")?.calls {
-        match SamDatabase::parse(call.arg("csv")?.as_str()?) {
-            Ok(database) => report.add(call.compare_result(contents(&database))),
-            Err(error) => {
-                let kind = error.kind().expect("an error of the reference");
-                report.add(call.compare_raised(kind));
-                assert_eq!(error.to_string(), message(call), "{}", call.place());
+    assert_eq!(
+        replay_texts(&Case::load("pvlib/pvsystem/_parse_raw_sam_df_errors")?)?,
+        0
+    );
+    Ok(())
+}
+
+#[test]
+fn parse_raw_sam_df_texts() -> Result<(), Error> {
+    let unsupported = replay_texts(&Case::load("pvlib/pvsystem/_parse_raw_sam_df_texts")?)?;
+    assert!(
+        unsupported > 0,
+        "the case covers texts the port does not read"
+    );
+    Ok(())
+}
+
+/// Bytes pandas reads at a time.
+const BLOCK: usize = 256 * 1024;
+
+/// Returns the text `_large_sam_text` of the target builds for a kind.
+fn large_text(kind: &str) -> String {
+    let head = "Name,A\nUnits,\n[0],\n";
+    match kind {
+        "blanks cut by a block boundary" | "byte order mark after a line" => {
+            let mut text = head.to_owned();
+            let mut number = 0;
+            while text.len() < BLOCK - 40 {
+                text.push_str(&format!("x{number},1\n"));
+                number += 1;
             }
+            let before = if kind == "blanks cut by a block boundary" {
+                2
+            } else {
+                0
+            };
+            let filler = BLOCK - before - text.len();
+            text.push_str(&format!("y,{}\n", "a".repeat(filler - 3)));
+            if before > 0 {
+                text.push_str(&" ".repeat(before));
+                text.push_str("  q,1\n");
+            } else {
+                text.push_str("\u{feff}z,1\n");
+            }
+            text
+        }
+        "byte order mark at a block boundary" => {
+            format!("{},\u{feff}A\nUnits,\n[0],\nx,1\n", "N".repeat(BLOCK - 1))
+        }
+        _ => {
+            let header: Vec<String> = std::iter::once("Name".to_owned())
+                .chain((0..63).map(|column| format!("P{column}")))
+                .collect();
+            let mut rows = vec![header.join(","), "Units".to_owned(), "[0]".to_owned()];
+            for number in 0..8200 {
+                let value = match (number, kind) {
+                    (8199, "chunks of ints and floats") => "1.5",
+                    (8199, "chunks of ints and text") => "a",
+                    _ => "1",
+                };
+                let mut row = vec![format!("x{number}")];
+                row.extend(std::iter::repeat_n(value.to_owned(), 63));
+                rows.push(row.join(","));
+            }
+            rows.join("\n") + "\n"
+        }
+    }
+}
+
+#[test]
+fn parse_raw_sam_df_large() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/pvsystem/_parse_raw_sam_df_large")?.calls {
+        let parsed = SamDatabase::parse(&large_text(call.arg("kind")?.as_str()?));
+        if call.label.contains("unsupported") {
+            assert!(
+                matches!(
+                    parsed,
+                    Err(SamError::Unsupported(Unsupported::MixedChunks { .. }))
+                ),
+                "{}: {parsed:?}",
+                call.place()
+            );
+        } else {
+            report.add(call.compare_result(digest(&parsed.expect("a database"))));
         }
     }
     report.finish();
     Ok(())
 }
 
+/// Replays a case of random texts written outside the repository: `EOS_SAM_TEXTS` names
+/// the file (made with `_parse_raw_sam_df_texts` of the target and a larger count).
+#[test]
+#[ignore = "needs a case file named by EOS_SAM_TEXTS"]
+fn parse_raw_sam_df_more_texts() -> Result<(), Error> {
+    let path = std::env::var_os("EOS_SAM_TEXTS").expect("EOS_SAM_TEXTS names a case file");
+    replay_texts(&Case::load_file(std::path::Path::new(&path))?)?;
+    Ok(())
+}
+
 #[test]
 fn files_that_pandas_reads_otherwise() {
     // Not behaviour of the reference: pandas reads these files (see `SamDatabase::parse`).
-    let longer_first_line = SamDatabase::parse("Name,A,B\nUnits,,\n[0],,\nx,1,2,3\n");
-    assert_eq!(
-        longer_first_line.err(),
-        Some(SamError::ImplicitIndex { line: 4 })
-    );
     let missing_name = SamDatabase::parse("Name,A\nUnits,\n[0],\n,2\nx,4\n");
-    assert_eq!(missing_name.err(), Some(SamError::NameMissing));
+    assert_eq!(
+        missing_name.err(),
+        Some(SamError::Unsupported(Unsupported::NameMissing))
+    );
+    let twice = SamDatabase::parse("Name,A\nUnits,\n[0],\nx,1\nx,2\n").expect("a database");
+    assert_eq!(
+        twice.get("x").err(),
+        Some(SamError::Unsupported(Unsupported::DuplicatedName(
+            "x".to_owned()
+        )))
+    );
 }
 
 #[test]
@@ -121,7 +247,10 @@ fn cec_models() -> Result<(), Error> {
         let mut models = Vec::new();
         for name in call.arg("names")?.as_list()? {
             let name = name.as_str()?;
-            let model = database.get(name).expect("the database holds the product");
+            let model = database
+                .get(name)
+                .expect("a name of one product")
+                .expect("the database holds the product");
             models.push((name.to_owned(), values(&model)));
         }
         report.add(call.compare_result(Value::map(models)));
@@ -154,7 +283,12 @@ fn small_database(models: &Value) -> Result<SamDatabase, Error> {
             .collect();
         products.push((name.clone(), row));
     }
-    Ok(SamDatabase::from_models(parameters, products))
+    // `_table` of the target: series of dtype object.
+    Ok(SamDatabase::from_models(
+        parameters,
+        products,
+        Dtype::Object,
+    ))
 }
 
 /// Returns the device type of a call.
@@ -174,19 +308,38 @@ fn model_power() -> Result<(), Error> {
         // a row the series does not have.
         let params = call.arg("params")?.as_map()?;
         let parameters: Vec<String> = params.keys().cloned().collect();
-        let row: Vec<SamValue> = params.values().map(sam_value).collect();
-        let database = SamDatabase::from_models(parameters, vec![("product".to_owned(), row)]);
-        let model = database.get("product").expect("the product");
-        let actual = match get_model_power(&model, device_type(call)?) {
-            // The rating keeps the Python type of the parameter it is read from.
-            Some(power) => match call.result() {
-                #[expect(clippy::cast_possible_truncation, reason = "a whole rating")]
-                Some(Value::Int(_)) => Value::Int(power as i64),
-                _ => Value::Float(power),
-            },
-            None => Value::Null,
-        };
-        report.add(call.compare_result(actual));
+        let dtype = Dtype::from_name(call.arg("dtype")?.as_str()?).expect("a dtype");
+        // `pd.Series(params, dtype=dtype)`: a series of float64 holds the ints as floats.
+        let row: Vec<SamValue> = params
+            .values()
+            .map(|value| match (sam_value(value), dtype) {
+                #[expect(clippy::cast_precision_loss, reason = "small recorded ints")]
+                (SamValue::Int(int), Dtype::Float64) => SamValue::Float(int as f64),
+                (value, _) => value,
+            })
+            .collect();
+        let database =
+            SamDatabase::from_models(parameters, vec![("product".to_owned(), row)], dtype);
+        let model = database
+            .get("product")
+            .expect("one product")
+            .expect("the product");
+        match get_model_power(&model, device_type(call)?) {
+            Ok(power) => {
+                report.add(
+                    call.compare_result(power.map_or(Value::Null, |power| match power {
+                        ModelPower::Int(int) => Value::Int(int),
+                        ModelPower::Float(float) => Value::Float(float),
+                        ModelPower::Bool(flag) => Value::Bool(flag),
+                        ModelPower::Str(text) => Value::Str(text),
+                    })),
+                )
+            }
+            Err(error) => {
+                report.add(call.compare_raised(error.kind().expect("an error of the reference")));
+                assert_eq!(error.to_string(), message(call), "{}", call.place());
+            }
+        }
     }
     report.finish();
     Ok(())
@@ -197,12 +350,16 @@ fn closest_model() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("pvlib/eos/_find_closest_model")?.calls {
         let database = small_database(call.arg("models")?)?;
-        let target = common::number(call.arg("target_power")?)?;
-        let actual = match find_closest_model(target, &database, device_type(call)?) {
-            Some(model) => Value::from(model.name()),
-            None => Value::Null,
-        };
-        report.add(call.compare_result(actual));
+        let target = common::py_number(call.arg("target_power")?)?;
+        match find_closest_model(target, &database, device_type(call)?) {
+            Ok(model) => report.add(
+                call.compare_result(model.map_or(Value::Null, |model| Value::from(model.name()))),
+            ),
+            Err(error) => {
+                report.add(call.compare_raised(error.kind().expect("an error of the reference")));
+                assert_eq!(error.to_string(), message(call), "{}", call.place());
+            }
+        }
     }
     report.finish();
     Ok(())
@@ -215,7 +372,7 @@ fn get_model_by_name_or_power() -> Result<(), Error> {
         let (device_type, database) = device(call)?;
         let spec = match call.arg("model_spec")? {
             Value::Str(name) => ModelSpec::Name(name.clone()),
-            other => ModelSpec::Power(common::number(other)?),
+            other => ModelSpec::Power(common::py_number(other)?),
         };
         match get_model(&spec, database, device_type) {
             Ok(Some(model)) => report.add(call.compare_result(Value::map([
@@ -224,7 +381,7 @@ fn get_model_by_name_or_power() -> Result<(), Error> {
             ]))),
             Ok(None) => report.add(call.compare_result(Value::Null)),
             Err(error) => {
-                report.add(call.compare_raised("KeyError"));
+                report.add(call.compare_raised(error.kind().expect("an error of the reference")));
                 assert_eq!(error.to_string(), message(call), "{}", call.place());
             }
         }

@@ -36,7 +36,8 @@
      "I_mp_ref": {"$f64": "4023f0a3d70a3d71", "repr": "9.97"},
      "V_mp_ref": {"$f64": "40448f5c28f5c28f", "repr": "41.12"}
     },
-    "device_type": "module"
+    "device_type": "module",
+    "dtype": "object"
    },
    "result": {"$f64": "4079a00000000000", "repr": "410.0"}
   },
@@ -48,7 +49,8 @@
      "I_mp_ref": {"$f64": "4023f0a3d70a3d71", "repr": "9.97"},
      "V_mp_ref": {"$f64": "40448f5c28f5c28f", "repr": "41.12"}
     },
-    "device_type": "module"
+    "device_type": "module",
+    "dtype": "object"
    },
    "result": {"$f64": "7ff8000000000000", "repr": "nan"}
   },
@@ -59,7 +61,8 @@
      "I_mp_ref": {"$f64": "4023f0a3d70a3d71", "repr": "9.97"},
      "V_mp_ref": {"$f64": "40448f5c28f5c28f", "repr": "41.12"}
     },
-    "device_type": "module"
+    "device_type": "module",
+    "dtype": "object"
    },
    "result": {"$f64": "40799f765fd8adac", "repr": "409.9664"}
   },
@@ -70,7 +73,8 @@
      "I_mp_ref": 9,
      "V_mp_ref": 41
     },
-    "device_type": "module"
+    "device_type": "module",
+    "dtype": "object"
    },
    "result": 369
   },
@@ -80,7 +84,8 @@
     "params": {
      "I_mp_ref": {"$f64": "4023f0a3d70a3d71", "repr": "9.97"}
     },
-    "device_type": "module"
+    "device_type": "module",
+    "dtype": "object"
    },
    "result": null
   },
@@ -91,7 +96,8 @@
      "Paco": 27500,
      "Pdco": 26000
     },
-    "device_type": "inverter"
+    "device_type": "inverter",
+    "dtype": "object"
    },
    "result": 27500
   },
@@ -101,7 +107,8 @@
     "params": {
      "Pdco": {"$f64": "40a88c999999999a", "repr": "3142.3"}
     },
-    "device_type": "inverter"
+    "device_type": "inverter",
+    "dtype": "object"
    },
    "result": {"$f64": "40a88c999999999a", "repr": "3142.3"}
   },
@@ -111,7 +118,8 @@
     "params": {
      "Vac": 400
     },
-    "device_type": "inverter"
+    "device_type": "inverter",
+    "dtype": "object"
    },
    "result": null
   },
@@ -121,9 +129,171 @@
     "params": {
      "Paco": 27500
     },
-    "device_type": "module"
+    "device_type": "module",
+    "dtype": "object"
    },
    "result": null
+  },
+  {
+   "label": "module with bool current",
+   "args": {
+    "params": {
+     "I_mp_ref": true,
+     "V_mp_ref": 41
+    },
+    "device_type": "module",
+    "dtype": "object"
+   },
+   "result": 41
+  },
+  {
+   "label": "module with bools",
+   "args": {
+    "params": {
+     "I_mp_ref": true,
+     "V_mp_ref": true
+    },
+    "device_type": "module",
+    "dtype": "object"
+   },
+   "result": 1
+  },
+  {
+   "label": "module with STC as text",
+   "args": {
+    "params": {
+     "STC": "410"
+    },
+    "device_type": "module",
+    "dtype": "object"
+   },
+   "result": "410"
+  },
+  {
+   "label": "module with text times int",
+   "args": {
+    "params": {
+     "I_mp_ref": "ab",
+     "V_mp_ref": 2
+    },
+    "device_type": "module",
+    "dtype": "object"
+   },
+   "result": "abab"
+  },
+  {
+   "label": "module with int times text",
+   "args": {
+    "params": {
+     "I_mp_ref": 3,
+     "V_mp_ref": "c"
+    },
+    "device_type": "module",
+    "dtype": "object"
+   },
+   "result": "ccc"
+  },
+  {
+   "label": "module with text times float",
+   "args": {
+    "params": {
+     "I_mp_ref": "ab",
+     "V_mp_ref": {"$f64": "4000000000000000", "repr": "2.0"}
+    },
+    "device_type": "module",
+    "dtype": "object"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't multiply sequence by non-int of type 'float'"
+   }
+  },
+  {
+   "label": "module with text times text",
+   "args": {
+    "params": {
+     "I_mp_ref": "ab",
+     "V_mp_ref": "c"
+    },
+    "device_type": "module",
+    "dtype": "object"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't multiply sequence by non-int of type 'str'"
+   }
+  },
+  {
+   "label": "module with int and float",
+   "args": {
+    "params": {
+     "I_mp_ref": 9,
+     "V_mp_ref": {"$f64": "4044c00000000000", "repr": "41.5"}
+    },
+    "device_type": "module",
+    "dtype": "object"
+   },
+   "result": {"$f64": "4077580000000000", "repr": "373.5"}
+  },
+  {
+   "label": "int64 module",
+   "args": {
+    "params": {
+     "I_mp_ref": 9,
+     "V_mp_ref": 41
+    },
+    "device_type": "module",
+    "dtype": "int64"
+   },
+   "result": 369
+  },
+  {
+   "label": "int64 module that wraps",
+   "args": {
+    "params": {
+     "I_mp_ref": 1099511627776,
+     "V_mp_ref": 1099511627779
+    },
+    "device_type": "module",
+    "dtype": "int64"
+   },
+   "result": 3298534883328
+  },
+  {
+   "label": "float64 module",
+   "args": {
+    "params": {
+     "I_mp_ref": 9,
+     "V_mp_ref": 41
+    },
+    "device_type": "module",
+    "dtype": "float64"
+   },
+   "result": {"$f64": "4077100000000000", "repr": "369.0"}
+  },
+  {
+   "label": "bool module",
+   "args": {
+    "params": {
+     "I_mp_ref": true,
+     "V_mp_ref": false
+    },
+    "device_type": "module",
+    "dtype": "bool"
+   },
+   "result": false
+  },
+  {
+   "label": "int64 inverter",
+   "args": {
+    "params": {
+     "Paco": 27500,
+     "Pdco": 26000
+    },
+    "device_type": "inverter",
+    "dtype": "int64"
+   },
+   "result": 27500
   }
  ]
 }

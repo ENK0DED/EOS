@@ -6,8 +6,8 @@ use std::sync::LazyLock;
 
 use common::sam::cec_database;
 use common::{
-    array, columns, crcs, entry, entry_index, field, float, index, message, number,
-    optional_number, setting, solar_position_columns, stream, sweep, sweep_times,
+    array, columns, digests, entry, entry_index, field, float, index, message, number,
+    optional_number, py_number, setting, solar_position_columns, stream, sweep, sweep_times,
 };
 use eos_parity::{Call, Case, Error, Report, Value};
 use eos_pvlib::location::Location;
@@ -154,9 +154,11 @@ fn chain_of(call: &Call, weather: &Columns) -> Result<ModelChainResults, Error> 
         let settings = call.arg("system")?;
         let module = MODULES
             .get(settings.get("module")?.as_str()?)
+            .expect("a name of one module")
             .expect("a module");
         let inverter = INVERTERS
             .get(settings.get("inverter")?.as_str()?)
+            .expect("a name of one inverter")
             .expect("an inverter");
         let system = PvSystem {
             surface_tilt: number(settings.get("surface_tilt")?)?,
@@ -217,7 +219,7 @@ fn run_model_sweep() -> Result<(), Error> {
             dhi: stream(seed + 5, count, 0.0, 500.0),
         };
         let results = chain_of(call, &weather)?;
-        report.add(call.compare_result(crcs(&chain_results(&results))));
+        report.add(call.compare_result(digests(&chain_results(&results))));
     }
     report.finish();
     Ok(())
@@ -227,7 +229,7 @@ fn run_model_sweep() -> Result<(), Error> {
 fn model_spec(plane: &Value, name: &str) -> Result<Option<ModelSpec>, Error> {
     Ok(match setting(plane, name)? {
         Some(Value::Str(text)) => Some(ModelSpec::Name(text.clone())),
-        Some(other) => Some(ModelSpec::Power(number(other)?)),
+        Some(other) => Some(ModelSpec::Power(py_number(other)?)),
         None => None,
     })
 }
@@ -291,7 +293,7 @@ fn pvlib_power() -> Result<(), Error> {
                 ("ac_power", power.ac_power.as_slice()),
             ]))),
             Err(error) => {
-                report.add(call.compare_raised(error.kind()));
+                report.add(call.compare_raised(error.kind().expect("an error of the reference")));
                 assert_eq!(error.to_string(), message(call), "{}", call.place());
             }
         }

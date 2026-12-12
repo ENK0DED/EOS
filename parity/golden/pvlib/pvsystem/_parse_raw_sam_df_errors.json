@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "pvlib/pvsystem/_parse_raw_sam_df_errors",
  "function": "parity.targets.pvlibmodel:parse_raw_sam_df",
- "description": "pvlib.pvsystem._parse_raw_sam_df of texts it cannot read: no header (EmptyDataError), a line with more fields than the header after the first line of data (ParserError), and a first column that holds numbers or truth values instead of names (AttributeError). A file with a header only is an empty database.",
+ "description": "pvlib.pvsystem._parse_raw_sam_df of texts it cannot read: no header (EmptyDataError), a line with more fields than the header after the first line of data (ParserError), and a first column that holds numbers or truth values instead of names (AttributeError), a first row with two fields beyond the header (ParserError). A file with a header only is an empty database; a first row with one field beyond the header makes the first column an index without a name.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -56,6 +56,7 @@
    "result": {
     "parameters": ["A", "B"],
     "names": [],
+    "dtypes": [],
     "values": []
    }
   },
@@ -67,6 +68,7 @@
    "result": {
     "parameters": ["A", "B"],
     "names": [],
+    "dtypes": [],
     "values": []
    }
   },
@@ -78,6 +80,7 @@
    "result": {
     "parameters": ["A", "B"],
     "names": ["x"],
+    "dtypes": ["int64"],
     "values": [
      [1, 2]
     ]
@@ -141,6 +144,71 @@
    "raises": {
     "type": "AttributeError",
     "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "an index without a name",
+   "args": {
+    "csv": "Name,A,B\nUnits,,\n[0],,\nx,1,2,3\ny,4,5,6\n"
+   },
+   "result": {
+    "parameters": ["Name", "A", "B"],
+    "names": ["x", "y"],
+    "dtypes": ["int64", "int64"],
+    "values": [
+     [1, 2, 3],
+     [4, 5, 6]
+    ]
+   }
+  },
+  {
+   "label": "two columns without a name",
+   "args": {
+    "csv": "Name,A\nUnits,\n[0],\nx,1,2,3\n"
+   },
+   "raises": {
+    "type": "ParserError",
+    "message": "Could not construct index. Requested to use 1 number of columns, but 2 left to parse."
+   }
+  },
+  {
+   "label": "an index of bools with NaN",
+   "args": {
+    "csv": "Name,A\nUnits,\n[0],\nTrue,1,2\nNA,3,4\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not boolean"
+   }
+  },
+  {
+   "label": "names are big ints",
+   "args": {
+    "csv": "Name,A\nUnits,\n[0],\n18446744073709551616,1\n-18446744073709551616,2\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not integer"
+   }
+  },
+  {
+   "label": "names are big ints and NaN",
+   "args": {
+    "csv": "Name,A\nUnits,\n[0],\n18446744073709551616,1\nNA,2\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not floating"
+   }
+  },
+  {
+   "label": "an index of big ints and NaN",
+   "args": {
+    "csv": "Name,A\nUnits,\n[0],\n18446744073709551616,1,2\nNA,3,4\n"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "Can only use .str accessor with string values, not integer"
    }
   }
  ]

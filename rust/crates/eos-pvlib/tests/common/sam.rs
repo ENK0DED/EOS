@@ -6,20 +6,9 @@ use eos_parity::Value;
 use eos_pvlib::prediction::pvforecastpvlib::update_cec_database;
 use eos_pvlib::sam::{SamDatabase, SamModel, SamValue};
 
-/// Returns the CRC-32 of zlib of some bytes, continued from `crc`.
-pub fn crc32(crc: u32, bytes: &[u8]) -> u32 {
-    let mut crc = !crc;
-    for &byte in bytes {
-        crc ^= u32::from(byte);
-        for _ in 0..8 {
-            crc = if crc & 1 == 1 {
-                (crc >> 1) ^ 0xEDB8_8320
-            } else {
-                crc >> 1
-            };
-        }
-    }
-    !crc
+/// Returns bytes as lowercase hex, as `hexdigest` writes a digest.
+pub fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 /// Returns the data folder of the reference with its SAM library files.
@@ -100,17 +89,18 @@ fn cell(value: &SamValue) -> (usize, Vec<u8>) {
 
 /// Returns the digest of a database as `_digest` of the target computes it.
 pub fn digest(database: &SamDatabase) -> Value {
+    use sha2::{Digest, Sha256};
     let parameters = database.parameters();
-    let mut rows = vec![0_u32; parameters.len()];
+    let mut rows: Vec<Sha256> = parameters.iter().map(|_| Sha256::new()).collect();
     let mut kinds = vec![[0_i64; 5]; parameters.len()];
     for model in database.models() {
         for (row, (_, value)) in model.items().enumerate() {
             let (kind, bytes) = cell(value);
-            rows[row] = crc32(rows[row], &bytes);
+            rows[row].update(&bytes);
             kinds[row][kind] += 1;
         }
     }
-    let names = crc32(0, database.names().join("\n").as_bytes());
+    let names = hex(&Sha256::digest(database.names().join("\n").as_bytes()));
     Value::map([
         (
             "parameters",
@@ -120,8 +110,11 @@ pub fn digest(database: &SamDatabase) -> Value {
             "count",
             Value::Int(i64::try_from(database.len()).expect("a small count")),
         ),
-        ("names", Value::Int(i64::from(names))),
-        ("rows", Value::list(rows.iter().map(|&crc| i64::from(crc)))),
+        ("names", Value::Str(names)),
+        (
+            "rows",
+            Value::list(rows.into_iter().map(|row| Value::Str(hex(&row.finalize())))),
+        ),
         (
             "kinds",
             Value::list(

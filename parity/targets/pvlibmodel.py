@@ -26,7 +26,6 @@ import struct
 import tempfile
 import types
 import warnings
-import zlib
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
@@ -2233,17 +2232,17 @@ def _cell(value: Any) -> bytes:
 def _digest(table: pd.DataFrame) -> dict[str, Any]:
     """Return what identifies a database: its labels and a checksum of each row.
 
-    A database has too many values for a case file. ``rows`` holds the CRC-32 of the
+    A database has too many values for a case file. ``rows`` holds the SHA-256 of the
     values of each parameter over all products, every value as ``_cell`` writes it: a
     letter for the type (b bool, i int, f float, n NaN, s str), the value (floats as the
     hex of their bytes) and a line feed. ``kinds`` counts the types per parameter in
-    that order, ``names`` is the CRC-32 of the product names joined by line feeds.
+    that order, ``names`` is the SHA-256 of the product names joined by line feeds.
     """
     rows = []
     kinds = []
     for parameter in table.index:
         cells = [_cell(value) for value in table.loc[parameter].tolist()]
-        rows.append(zlib.crc32(b"".join(cells)))
+        rows.append(hashlib.sha256(b"".join(cells)).hexdigest())
         kinds.append(
             [
                 sum(1 for cell in cells if cell[:1] == letter)
@@ -2254,7 +2253,7 @@ def _digest(table: pd.DataFrame) -> dict[str, Any]:
     return {
         "parameters": [str(parameter) for parameter in table.index],
         "count": len(names),
-        "names": zlib.crc32("\n".join(names).encode()),
+        "names": hashlib.sha256("\n".join(names).encode()).hexdigest(),
         "rows": rows,
         "kinds": kinds,
     }
@@ -2265,6 +2264,7 @@ def _contents(table: pd.DataFrame) -> dict[str, Any]:
     return {
         "parameters": [str(parameter) for parameter in table.index],
         "names": [str(name) for name in table.columns],
+        "dtypes": [str(table.iloc[:, column].dtype) for column in range(table.shape[1])],
         "values": [
             [_plain(value) for value in table.iloc[:, column].tolist()]
             for column in range(table.shape[1])
@@ -2336,9 +2336,14 @@ def _model(series: Any) -> Any:
     }
 
 
-def get_model_power(params: dict[str, Any], device_type: str) -> Any:
-    """Return ``PVForecastPVLib._get_model_power`` of a series of parameters."""
-    return _plain(_Provider()._get_model_power(pd.Series(params, dtype=object), device_type))
+def get_model_power(params: dict[str, Any], device_type: str, dtype: str = "object") -> Any:
+    """Return ``PVForecastPVLib._get_model_power`` of a series of parameters.
+
+    ``dtype`` is the dtype of the series: ``object`` holds Python values, ``int64``,
+    ``float64`` and ``bool`` numpy scalars, as the products of a database do.
+    """
+    series = pd.Series(params, dtype=dtype)
+    return _plain(_Provider()._get_model_power(series, device_type))
 
 
 def find_closest_model(
@@ -2408,6 +2413,274 @@ _SAM_TEXTS = {
 }
 
 
+# Pieces of the random texts of _parse_raw_sam_df_texts: header names, product names,
+# tokens and line ends, among them what pandas reads in special ways.
+_FUZZ_HEADER_NAMES = (
+    "A",
+    "B",
+    "A",
+    "C D",
+    "C_D",
+    "",
+    "A.1",
+    "Unnamed: 2",
+    "x",
+    '"q,r"',
+    '"a\nb"',
+    " A",
+)
+_FUZZ_NAMES = (
+    "x",
+    "y",
+    "Maker A",
+    "x",
+    "Maker: B (2.0)",
+    "",
+    "NA",
+    "nan",
+    "1",
+    "1.5",
+    "True",
+    "TRUE",
+    " z",
+    "z ",
+    '"q,r"',
+    '"a\nb"',
+    '"a""b"',
+    "﻿tag",
+    "tRuE",
+    "inf",
+    "-NAN",
+    "0x10",
+)
+_FUZZ_TOKENS = (
+    "1",
+    "-2",
+    "+3",
+    " 4",
+    "5 ",
+    "\t6",
+    "7\v",
+    "1.5",
+    "-0",
+    "0",
+    "1e5",
+    "1E-3",
+    "1e",
+    "1e+",
+    "1_000",
+    "0x10",
+    "NA",
+    "nan",
+    "NaN",
+    "NAN",
+    "nAn",
+    "",
+    " ",
+    "inf",
+    "-Infinity",
+    "+inf",
+    "True",
+    "false",
+    "TRUE",
+    "tRue",
+    "x",
+    "1.",
+    ".5",
+    "-.5",
+    "+.5",
+    " +1.5",
+    "+1.5 ",
+    "1.7976931348623157e309",
+    "4.9e-325",
+    "123456789012345678901234567890",
+    "9223372036854775807",
+    "-9223372036854775808",
+    "9223372036854775808",
+    "-9223372036854775809",
+    "18446744073709551615",
+    "18446744073709551616",
+    "-9223372036854775809 ",
+    " 9223372036854775808",
+    "99999999999999999999.5",
+    "0.1000000000000000055511151231257827",
+    "+0.30000000000000004441 ",
+    " +2.5e-3",
+    "+1e 5 ",
+    "+1e400 ",
+    "+1e-400 ",
+    "1e99999999999999999999",
+    '"7"',
+    '"a""b"',
+    '"x\ny"',
+    '"x\r\ny"',
+    '"',
+    'ab"c',
+    "#N/A",
+    "<NA>",
+    "None",
+    "null",
+    "-nan",
+    "1.#IND",
+)
+_FUZZ_TYPED = ("1 -2 30", "2.5 1e3 -0.5 7", "x abc 1", "True false TRUE")
+_FUZZ_LINE_ENDS = ("\n", "\n", "\n", "\r\n", "\r")
+
+
+def _fuzz_text(rng: np.random.Generator) -> str:
+    """Return a random text in the format of a SAM library file, or near it."""
+
+    def pick(pieces: tuple[str, ...]) -> str:
+        return pieces[int(rng.integers(len(pieces)))]
+
+    width = int(rng.integers(1, 5))
+    header = ["Name"] + [pick(_FUZZ_HEADER_NAMES) for _ in range(width)]
+    end = pick(_FUZZ_LINE_ENDS)
+    lines = [",".join(header)]
+    lines.append(",".join(["Units"] + ["" for _ in range(width)]))
+    lines.append(",".join(["[0]"] + [pick(("a", '"b\nc"', "", "d,e")) for _ in range(width)]))
+    kind = int(rng.integers(6))
+    # For kind 2 each column holds one type, as in the files of SAM.
+    typed = [pick(_FUZZ_TYPED) for _ in range(width)]
+    for _ in range(int(rng.integers(0, 5))):
+        fields = int(rng.integers(max(width - 1, 1), width + 2)) if kind == 0 else width
+        name = pick(_FUZZ_NAMES)
+        if kind == 1:
+            name = pick(("x", "y", "z", "w"))
+        row = [name] + [pick(_FUZZ_TOKENS) for _ in range(fields)]
+        if kind == 2:
+            row = [name] + [pick(("", values, values, values)) for values in typed]
+            row = [name] + [pick(tuple(values.split())) if values else "" for values in row[1:]]
+        lines.append(",".join(row))
+        if rng.random() < 0.15:
+            lines.append(pick(("", "   ", "\t ", " , ")))
+    text = end.join(lines)
+    if rng.random() < 0.8:
+        text += end
+    if rng.random() < 0.05:
+        text = "﻿" + text
+    if rng.random() < 0.05:
+        text += 'x,"open'
+    return text
+
+
+def _unsupported(text: str) -> str:
+    """Return why SamDatabase.parse does not read a text that pandas reads, or ''.
+
+    The reasons are those of ``Unsupported`` in rust/crates/eos-pvlib/src/sam.rs, found
+    with pandas itself.
+    """
+    if "\0" in text:
+        return "NUL"
+    try:
+        table = pvsystem._parse_raw_sam_df(io.StringIO(text))
+    except Exception:  # noqa: BLE001 - pvlib raises the error the port raises too
+        return ""
+    if any(isinstance(name, float) for name in table.columns):
+        return "name missing"
+    if any(
+        isinstance(_plain(value), int) and not -(2**63) <= _plain(value) < 2**63
+        for value in table.to_numpy().ravel()
+    ):
+        return "ints beyond 64 bits"
+    if table.index.duplicated().any():
+        return "repeated parameter"
+    if "ADRCoefficients" in table.index:
+        return "ADRCoefficients"
+    return ""
+
+
+_BLOCK = 256 * 1024
+
+
+def _large_sam_text(kind: str) -> str:
+    """Return a large text that shows how pandas reads blocks of 256 KiB and chunks of rows.
+
+    The Rust tests build the same texts (``large_text`` of golden_sam.rs).
+    """
+    head = "Name,A\nUnits,\n[0],\n"
+    if kind in ("blanks cut by a block boundary", "byte order mark after a line"):
+        lines = [head]
+        size = len(head)
+        number = 0
+        while size < _BLOCK - 40:
+            line = f"x{number},1\n"
+            lines.append(line)
+            size += len(line)
+            number += 1
+        before = 2 if kind == "blanks cut by a block boundary" else 0
+        filler = _BLOCK - before - size
+        lines.append("y," + "a" * (filler - 3) + "\n")
+        if before:
+            return "".join(lines) + " " * before + "  q,1\n"
+        return "".join(lines) + "﻿z,1\n"
+    if kind == "byte order mark at a block boundary":
+        return "N" * (_BLOCK - 1) + ",﻿A\nUnits,\n[0],\nx,1\n"
+    # 64 columns: chunks of 8192 rows (buffer_lines of low_memory).
+    rows = [",".join(["Name"] + [f"P{column}" for column in range(63)]), "Units", "[0]"]
+    for number in range(8200):
+        value = "1"
+        if number == 8199 and kind == "chunks of ints and floats":
+            value = "1.5"
+        if number == 8199 and kind == "chunks of ints and text":
+            value = "a"
+        rows.append(",".join([f"x{number}"] + [value] * 63))
+    return "\n".join(rows) + "\n"
+
+
+_LARGE_TEXTS = (
+    "blanks cut by a block boundary",
+    "byte order mark after a line",
+    "byte order mark at a block boundary",
+    "chunks of ints",
+    "chunks of ints and floats",
+    "chunks of ints and text",
+)
+
+
+def parse_raw_sam_df_large(kind: str) -> Any:
+    """Return the digest of ``_parse_raw_sam_df`` of a large text (``_large_sam_text``)."""
+    if kind == "chunks of ints and text":
+        return {"unsupported": "mixed chunks"}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return _digest(pvsystem._parse_raw_sam_df(io.StringIO(_large_sam_text(kind))))
+
+
+def parse_raw_sam_df_text(csv: str) -> Any:
+    """Return ``parse_raw_sam_df``, or for a text the port does not read why not."""
+    reason = _unsupported(csv)
+    return {"unsupported": reason} if reason else parse_raw_sam_df(csv)
+
+
+def _parse_raw_sam_df_texts(count: int, salt: int) -> Case:
+    """Return the case of ``count`` random texts for ``_parse_raw_sam_df``."""
+    texts = Case(
+        "pvlib/pvsystem/_parse_raw_sam_df_texts",
+        parse_raw_sam_df_text,
+        f"pvlib.pvsystem._parse_raw_sam_df of {count} random small texts (seed salt "
+        f"{salt}, see _fuzz_text of the target) and the four of the review: quoted fields "
+        "with line breaks and doubled quotes, an unterminated quote, blank lines and lines "
+        "of blanks, CRLF and a lone CR, a byte order mark, the dtype after the transpose, "
+        "the missing values and numbers of pandas (NA, nan, 1e5, 1_000, 0x10, blanks, signs, "
+        "ints that overflow), repeated names, rows with too few or too many fields. A "
+        "label with 'unsupported' marks a text the port does not read, recorded with the "
+        "reason only (see _unsupported).",
+    )
+    review = {
+        "review: quoted line break": 'Name,A\nUnits,\n[0],\nx,"a\nb"\n',
+        "review: unterminated quote": 'Name,A\nUnits,\n[0],\nx,"a\n',
+        "review: line of blanks": "Name,A\nUnits,\n[0],\nx,1\n   \ny,2\n",
+        "review: one dtype after the transpose": "Name,A,B\nUnits,,\n[0],,\nx,1,2.5\n",
+    }
+    rng = _rng(salt)
+    generated = {f"text {number}": _fuzz_text(rng) for number in range(count)}
+    for label, text in {**review, **generated}.items():
+        reason = _unsupported(text)
+        texts.call(f"{label} (unsupported: {reason})" if reason else label, text)
+    return texts
+
+
 def _database_cases() -> list[Case]:
     files = Case(
         "pvlib/pvsystem/retrieve_sam",
@@ -2415,7 +2688,7 @@ def _database_cases() -> list[Case]:
         "pvlib.pvsystem.retrieve_sam of the six SAM library files the reference reads: "
         "the four of its data folder by path (eos/<file>), the two bundled with pvlib by "
         "name (pvlib/<name>). The result is the digest of the data frame (see _digest of "
-        "the target): labels, count of products, CRC-32 of the names and of the values of "
+        "the target): labels, count of products, SHA-256 of the names and of the values of "
         "each parameter, and the counts of bool, int, float, NaN and str values. It "
         "covers every value and every type pandas infers.",
     )
@@ -2441,8 +2714,9 @@ def _database_cases() -> list[Case]:
         "pvlib.pvsystem._parse_raw_sam_df of texts it cannot read: no header "
         "(EmptyDataError), a line with more fields than the header after the first line "
         "of data (ParserError), and a first column that holds numbers or truth values "
-        "instead of names (AttributeError). A file with a header only is an empty "
-        "database.",
+        "instead of names (AttributeError), a first row with two fields beyond the header "
+        "(ParserError). A file with a header only is an empty database; a first row with "
+        "one field beyond the header makes the first column an index without a name.",
     )
     broken.call("empty", "")
     broken.call("blank lines only", "\n\n")
@@ -2455,6 +2729,29 @@ def _database_cases() -> list[Case]:
     broken.call("names are floats", "Name,A\nUnits,\n[0],\n1.5,2\n3,4\n")
     broken.call("names are missing", "Name,A\nUnits,\n[0],\n,2\n,4\n")
     broken.call("names are bools", "Name,A\nUnits,\n[0],\nTrue,2\nFalse,4\n")
+    broken.call("an index without a name", "Name,A,B\nUnits,,\n[0],,\nx,1,2,3\ny,4,5,6\n")
+    broken.call("two columns without a name", "Name,A\nUnits,\n[0],\nx,1,2,3\n")
+    broken.call("an index of bools with NaN", "Name,A\nUnits,\n[0],\nTrue,1,2\nNA,3,4\n")
+    big = "18446744073709551616"
+    broken.call("names are big ints", f"Name,A\nUnits,\n[0],\n{big},1\n-{big},2\n")
+    broken.call("names are big ints and NaN", f"Name,A\nUnits,\n[0],\n{big},1\nNA,2\n")
+    broken.call("an index of big ints and NaN", f"Name,A\nUnits,\n[0],\n{big},1,2\nNA,3,4\n")
+
+    fuzzed = _parse_raw_sam_df_texts(400, 23)
+
+    large = Case(
+        "pvlib/pvsystem/_parse_raw_sam_df_large",
+        parse_raw_sam_df_large,
+        "The digest (see pvlib/pvsystem/retrieve_sam) of pvlib.pvsystem._parse_raw_sam_df "
+        "of large texts that _large_sam_text of the target builds from their kind: pandas "
+        "reads 256 KiB at a time (a byte order mark at the start of a block is removed while "
+        "no line has ended; blanks of a line of blanks before a block boundary are lost) and "
+        "converts 8192 rows at a time for 64 columns (int64 and float64 chunks join as "
+        "float64; a chunk of text makes the column object, which the port does not read).",
+    )
+    for kind in _LARGE_TEXTS:
+        label = f"{kind} (unsupported: mixed chunks)" if kind.endswith("text") else kind
+        large.call(label, kind)
 
     database = Case(
         "pvlib/eos/cec_database",
@@ -2498,6 +2795,21 @@ def _database_cases() -> list[Case]:
     power.call("inverter with Pdco", {"Pdco": 3142.3}, "inverter")
     power.call("inverter without rating", {"Vac": 400}, "inverter")
     power.call("module asked for Paco", {"Paco": 27500}, "module")
+    power.call("module with bool current", {"I_mp_ref": True, "V_mp_ref": 41}, "module")
+    power.call("module with bools", {"I_mp_ref": True, "V_mp_ref": True}, "module")
+    power.call("module with STC as text", {"STC": "410"}, "module")
+    power.call("module with text times int", {"I_mp_ref": "ab", "V_mp_ref": 2}, "module")
+    power.call("module with int times text", {"I_mp_ref": 3, "V_mp_ref": "c"}, "module")
+    power.call("module with text times float", {"I_mp_ref": "ab", "V_mp_ref": 2.0}, "module")
+    power.call("module with text times text", {"I_mp_ref": "ab", "V_mp_ref": "c"}, "module")
+    power.call("module with int and float", {"I_mp_ref": 9, "V_mp_ref": 41.5}, "module")
+    power.call("int64 module", {"I_mp_ref": 9, "V_mp_ref": 41}, "module", "int64")
+    power.call(
+        "int64 module that wraps", {"I_mp_ref": 2**40, "V_mp_ref": 2**40 + 3}, "module", "int64"
+    )
+    power.call("float64 module", {"I_mp_ref": 9, "V_mp_ref": 41}, "module", "float64")
+    power.call("bool module", {"I_mp_ref": True, "V_mp_ref": False}, "module", "bool")
+    power.call("int64 inverter", {"Paco": 27500, "Pdco": 26000}, "inverter", "int64")
 
     closest = Case(
         "pvlib/eos/_find_closest_model",
@@ -2519,6 +2831,13 @@ def _database_cases() -> list[Case]:
         closest.call(f"inverter {target!r}", target, small, "inverter")
     closest.call("no rating", 100.0, {"A": {"Vac": 400}, "B": {"Vac": 230}}, "inverter")
     closest.call("only NaN", 100.0, {"A": {"STC": np.nan}}, "module")
+    closest.call("text rating, float", 100.0, {"A": {"STC": "300"}}, "module")
+    closest.call("text rating, int", 100, {"A": {"STC": "300"}}, "module")
+    closest.call("bool rating", 1, {"A": {"STC": True}, "B": {"STC": 3}}, "module")
+    # Python subtracts and compares ints exactly: B is 200 from the target, A 256; as
+    # floats both would be 256 from it and A, the first, would win.
+    exact = {"A": {"STC": float(2**60 + 256)}, "B": {"STC": 2**60 + 200}}
+    closest.call("ints compared exactly", 2**60, exact, "module")
 
     lookup = Case(
         "pvlib/eos/_get_model",
@@ -2559,7 +2878,7 @@ def _database_cases() -> list[Case]:
         "Sungrow: SH25T",
     ):
         lookup.call(f"inverter {spec!r}", spec, "inverter")
-    return [files, texts, broken, database, models, power, closest, lookup]
+    return [files, texts, broken, fuzzed, large, database, models, power, closest, lookup]
 
 
 # --------------------------------------------------- model chain and the EOS call sites
@@ -3484,18 +3803,18 @@ def _sweep_times(seed: int, count: int) -> np.ndarray:
     return _Y2000 + np.arange(count, dtype="int64") * SWEEP_STEP + offsets
 
 
-def _crcs(value: Any) -> Any:
-    """Return a result with every float array replaced by the CRC-32 of its bytes.
+def _digests(value: Any) -> Any:
+    """Return a result with every float array replaced by the SHA-256 of its bytes.
 
     The bytes are the little-endian doubles, every NaN written as the quiet NaN
     ``0x7ff8000000000000``.
     """
     if isinstance(value, dict):
-        return {name: _crcs(entry) for name, entry in value.items()}
+        return {name: _digests(entry) for name, entry in value.items()}
     if isinstance(value, np.ndarray):
         data = np.array(value, dtype="<f8")
         data[np.isnan(data)] = np.nan
-        return zlib.crc32(data.tobytes())
+        return hashlib.sha256(data.tobytes()).hexdigest()
     return value
 
 
@@ -3507,7 +3826,7 @@ def sweep_run_model(
     altitude: float,
     system: dict[str, Any],
 ) -> Any:
-    """Return ``run_model`` of this target for a large sweep, its arrays as CRC-32.
+    """Return ``run_model`` of this target for a large sweep, its arrays as SHA-256.
 
     The times are ``_sweep_times(seed, count)``, the weather comes from ``_stream`` with
     the seeds ``seed + 1`` to ``seed + 5``: temp_air in [-15, 38), wind_speed in [0, 14),
@@ -3521,7 +3840,7 @@ def sweep_run_model(
         "dni": _stream(seed + 4, count, 0.0, 950.0),
         "dhi": _stream(seed + 5, count, 0.0, 500.0),
     }
-    return _crcs(run_model(weather, latitude, longitude, altitude, system))
+    return _digests(run_model(weather, latitude, longitude, altitude, system))
 
 
 def sweep_plane_power_and_poa(
@@ -3533,7 +3852,7 @@ def sweep_plane_power_and_poa(
     longitude: float,
     altitude: float,
 ) -> Any:
-    """Return ``plane_power_and_poa`` of this target for a large sweep, as CRC-32.
+    """Return ``plane_power_and_poa`` of this target for a large sweep, as SHA-256.
 
     The index is ``_sweep_times(seed, count)``, the geometry ``forecast_geometry`` of it
     with a resolution of 15 minutes, the weather comes from ``_stream`` with the seeds
@@ -3551,7 +3870,7 @@ def sweep_plane_power_and_poa(
         "temperature_2m": _stream(seed + 4, count, -15.0, 38.0),
         "wind_speed_10m": _stream(seed + 5, count, 0.0, 14.0),
     }
-    return _crcs(
+    return _digests(
         plane_power_and_poa(
             settings,
             plane,
@@ -3566,14 +3885,14 @@ def sweep_plane_power_and_poa(
 def sweep_irradiance_from_cloud_cover(
     seed: int, count: int, lat: float, lon: float, offset: Any, altitude_raw: int, raw: np.ndarray
 ) -> Any:
-    """Return ``estimate_irradiance_from_cloud_cover`` for a large sweep, as CRC-32.
+    """Return ``estimate_irradiance_from_cloud_cover`` for a large sweep, as SHA-256.
 
     The times are ``_sweep_times(seed, count)``, the cloud cover is
     ``_stream(seed + 1, count, 0, 100)``.
     """
     times = _sweep_times(seed, count)
     cover = _stream(seed + 1, count, 0.0, 100.0)
-    return _crcs(
+    return _digests(
         estimate_irradiance_from_cloud_cover(lat, lon, times, cover, offset, altitude_raw, raw)
     )
 
@@ -3584,7 +3903,7 @@ def _sweep_cases() -> list[Case]:
     generated = (
         f"{SWEEP_ROWS} rows that the Rust tests generate again: one time in each interval "
         f"of {SWEEP_STEP} s from 2000 on and uniform values, both from splitmix64 (_stream "
-        "and _sweep_times of the target). The result holds the CRC-32 of each array "
+        "and _sweep_times of the target). The result holds the SHA-256 (hex) of each array "
         "(little-endian doubles, every NaN as 0x7ff8000000000000) in place of the array. "
         "The size finds differences that only few inputs show, such as a square taken "
         "with pow where numpy multiplies (about 1 input in 1200)."

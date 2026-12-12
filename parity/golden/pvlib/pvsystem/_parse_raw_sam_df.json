@@ -36,6 +36,7 @@
    "result": {
     "parameters": ["Whole", "Real", "With_Space", "Text", "Flag", "Mixed"],
     "names": ["Maker_A__X_1__2_0_", "Maker_B__3__4_5__q_", "Maker_C"],
+    "dtypes": ["object", "object", "object"],
     "values": [
      [
       1,
@@ -72,6 +73,7 @@
    "result": {
     "parameters": ["Whole", "Real", "Text", "Flag", "Empty"],
     "names": ["A", "B", "C", "D", "E"],
+    "dtypes": ["object", "object", "object", "object", "object"],
     "values": [
      [
       {"$f64": "3ff0000000000000", "repr": "1.0"},
@@ -119,6 +121,7 @@
    "result": {
     "parameters": ["Whole", "Real", "Text"],
     "names": ["Quoted__Maker", "Plain", "Plain"],
+    "dtypes": ["object", "object", "object"],
     "values": [
      [
       12,
@@ -146,6 +149,7 @@
    "result": {
     "parameters": ["Hex", "Underscore", "Words", "Spaced"],
     "names": ["A", "B"],
+    "dtypes": ["object", "object"],
     "values": [
      [
       "0x10",
