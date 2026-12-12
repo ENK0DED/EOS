@@ -180,3 +180,17 @@ def test_plan_valid_window(valid_from: str, valid_until: str, expected: bool) ->
     }
     data = PlanData(health={}, plan=plan)
     assert data.plan_valid(NOW) is expected
+
+
+def test_mode_changes_at_the_exact_instant() -> None:
+    """A step holds from its start (inclusive) until the next one (exclusive)."""
+    schedule = device_schedules(body("plan"))["battery1"]
+    change = datetime(2026, 12, 13, 6, tzinfo=UTC)
+    before = schedule.current(change - timedelta(microseconds=1))
+    at = schedule.current(change)
+    assert before is not None and before.mode == "SELF_CONSUMPTION"
+    assert at is not None and at.mode == "NON_EXPORT"
+    upcoming = schedule.next_change(change - timedelta(microseconds=1))
+    assert upcoming is not None and upcoming.start == change
+    after = schedule.next_change(change)
+    assert after is None or after.start > change
