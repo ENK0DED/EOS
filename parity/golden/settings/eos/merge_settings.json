@@ -1,0 +1,209 @@
+{
+ "format": "eos-golden/3",
+ "case": "settings/eos/merge_settings",
+ "function": "parity.targets.settingseos:merge_settings",
+ "description": "_merge_settings of dicts and other values: an update merged into the settings.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "empty",
+   "args": {
+    "settings": {},
+    "update": {}
+   },
+   "result": {}
+  },
+  {
+   "label": "new keys",
+   "args": {
+    "settings": {
+     "a": 1
+    },
+    "update": {
+     "b": 2
+    }
+   },
+   "result": {
+    "a": 1,
+    "b": 2
+   }
+  },
+  {
+   "label": "replace",
+   "args": {
+    "settings": {
+     "a": 1,
+     "b": 2
+    },
+    "update": {
+     "a": 3
+    }
+   },
+   "result": {
+    "a": 3,
+    "b": 2
+   }
+  },
+  {
+   "label": "deep",
+   "args": {
+    "settings": {
+     "a": {
+      "b": 1,
+      "c": 2
+     }
+    },
+    "update": {
+     "a": {
+      "c": 3,
+      "d": 4
+     }
+    }
+   },
+   "result": {
+    "a": {
+     "b": 1,
+     "c": 3,
+     "d": 4
+    }
+   }
+  },
+  {
+   "label": "dict over value",
+   "args": {
+    "settings": {
+     "a": 1
+    },
+    "update": {
+     "a": {
+      "b": 2
+     }
+    }
+   },
+   "result": {
+    "a": {
+     "b": 2
+    }
+   }
+  },
+  {
+   "label": "value over dict",
+   "args": {
+    "settings": {
+     "a": {
+      "b": 2
+     }
+    },
+    "update": {
+     "a": 1
+    }
+   },
+   "result": {
+    "a": 1
+   }
+  },
+  {
+   "label": "list",
+   "args": {
+    "settings": {
+     "a": ["list", 1, 2]
+    },
+    "update": {
+     "a": ["list", 3]
+    }
+   },
+   "result": {
+    "a": ["list", 3]
+   }
+  },
+  {
+   "label": "None",
+   "args": {
+    "settings": {
+     "a": {
+      "b": 1
+     }
+    },
+    "update": {
+     "a": null
+    }
+   },
+   "result": {
+    "a": null
+   }
+  },
+  {
+   "label": "scalar",
+   "args": {
+    "settings": 1,
+    "update": 2
+   },
+   "result": 2
+  },
+  {
+   "label": "dict into scalar",
+   "args": {
+    "settings": 1,
+    "update": {
+     "a": 1
+    }
+   },
+   "result": {
+    "a": 1
+   }
+  },
+  {
+   "label": "order",
+   "args": {
+    "settings": {
+     "b": 1,
+     "a": 2
+    },
+    "update": {
+     "c": 3,
+     "a": 4
+    }
+   },
+   "result": {
+    "b": 1,
+    "a": 4,
+    "c": 3
+   }
+  }
+ ]
+}

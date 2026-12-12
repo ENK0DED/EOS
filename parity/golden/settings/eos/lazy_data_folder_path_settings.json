@@ -1,0 +1,146 @@
+{
+ "format": "eos-golden/3",
+ "case": "settings/eos/lazy_data_folder_path_settings",
+ "function": "parity.targets.settingseos:lazy_data_folder_path_settings",
+ "description": "lazy_data_folder_path_settings of ConfigEOS: the data folder as a nested setting.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "platform folder",
+   "args": {
+    "environ": [],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/user/data"
+   },
+   "result": {
+    "general": {
+     "data_folder_path": ["path", "PosixPath", "<root>/user/data"]
+    }
+   }
+  },
+  {
+   "label": "platform folder relative",
+   "args": {
+    "environ": [],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "user/data"
+   },
+   "result": {
+    "general": {
+     "data_folder_path": ["path", "PosixPath", "user/data"]
+    }
+   }
+  },
+  {
+   "label": "platform folder exists",
+   "args": {
+    "environ": [],
+    "folders": ["user/data"],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/user/data"
+   },
+   "result": {
+    "general": {
+     "data_folder_path": ["path", "PosixPath", "<root>/user/data"]
+    }
+   }
+  },
+  {
+   "label": "home assistant",
+   "args": {
+    "environ": [
+     ["HASSIO_TOKEN", "x"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/user/data"
+   },
+   "result": {
+    "general": {
+     "data_folder_path": ["path", "PosixPath", "/data"]
+    }
+   }
+  },
+  {
+   "label": "supervisor empty",
+   "args": {
+    "environ": [
+     ["SUPERVISOR_TOKEN", ""]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/user/data"
+   },
+   "result": {
+    "general": {
+     "data_folder_path": ["path", "PosixPath", "/data"]
+    }
+   }
+  },
+  {
+   "label": "data dir",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "<root>/eos/data"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/user/data"
+   },
+   "result": {
+    "general": {
+     "data_folder_path": ["path", "PosixPath", "<root>/eos/data"]
+    }
+   }
+  }
+ ]
+}

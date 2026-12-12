@@ -308,5 +308,11 @@ TARGETS = {
             "parity.targets.settingssources",
             "pydantic-settings' sources, their merge and validation, and CPython's json.loads",
         ),
+        Target(
+            "settings_eos",
+            "settings/eos",
+            "parity.targets.settingseos",
+            "the settings logic of akkudoktoreos.config.config without models",
+        ),
     )
 }

@@ -1,0 +1,595 @@
+//! The settings logic of `src/akkudoktoreos/config/config.py` that needs no other package of
+//! EOS: paths of the data folder and the configuration file, the sources of `SettingsEOS`
+//! and `ConfigEOS` in their order, and the merging of settings.
+//!
+//! The environment, the working directory, the directories `platformdirs` returns
+//! (`user_data_dir`, `user_config_dir`) and the version are inputs. The functions create
+//! folders and files as the reference does.
+//!
+//! Not here (other packages, see `rust/PORTING.md`): `GeneralSettings` and the other model
+//! declarations (`config.py:255-399`, `401-612`: dates, devices, optimization), `ConfigEOS`
+//! as a singleton with its file life cycle (`config.py:615-1754` apart from the functions
+//! below), `configmigrate.py`.
+
+use std::path::{Path, PathBuf};
+
+use eos_pydantic::ext::PathObject;
+use eos_pydantic::schema::{Config, Field, ModelBuilder, ModelClass, Type};
+use eos_pydantic::value::{Dict, Value, py_eq};
+
+use crate::exceptions::{Error, PyError};
+use crate::settings::{BuiltinSources, CustomiseFn, SettingsClass, Source};
+
+/// `ConfigEOS.APP_NAME`.
+pub const APP_NAME: &str = "net.akkudoktor.eos";
+/// `ConfigEOS.APP_AUTHOR`.
+pub const APP_AUTHOR: &str = "akkudoktor";
+/// `ConfigEOS.EOS_DIR`.
+pub const EOS_DIR: &str = "EOS_DIR";
+/// `ConfigEOS.EOS_DATA_DIR`.
+pub const EOS_DATA_DIR: &str = "EOS_DATA_DIR";
+/// `ConfigEOS.EOS_CONFIG_DIR`.
+pub const EOS_CONFIG_DIR: &str = "EOS_CONFIG_DIR";
+/// `ConfigEOS.CONFIG_FILE_NAME`.
+pub const CONFIG_FILE_NAME: &str = "EOS.config.json";
+
+/// The fields of `SettingsEOS` (`config.py:407-473`) by name. Their annotations
+/// (`Optional[GeneralSettings]` and so on) wait for the packages that declare the models;
+/// the sources of `SettingsEOS` read only the names.
+pub const SETTINGS_EOS_FIELDS: [&str; 21] = [
+    "general",
+    "cache",
+    "database",
+    "ems",
+    "logging",
+    "devices",
+    "thermal",
+    "measurement",
+    "optimization",
+    "prediction",
+    "presence",
+    "elecfee",
+    "elecprice",
+    "feedintariff",
+    "load",
+    "pvforecast",
+    "weather",
+    "server",
+    "utils",
+    "adapter",
+    "eosdash",
+];
+
+/// The sources of `ConfigEOS.settings_customise_sources` in priority order: the `__name__`
+/// of each (`functools.wraps` keeps that of the lazy function) and the name it is
+/// remembered under in `_source_settings` (`config.py:1045-1061`).
+pub const CONFIG_EOS_SOURCES: [(&str, Option<&str>); 9] = [
+    ("lazy_config_cli_settings", Some("cli")),
+    ("lazy_runtime_settings", None),
+    ("lazy_env_settings", Some("env")),
+    ("lazy_dotenv_settings", Some("dotenv")),
+    ("lazy_config_file_settings", None),
+    ("lazy_file_settings", Some("file")),
+    ("lazy_init_settings", Some("init")),
+    ("lazy_data_folder_path_settings", None),
+    ("lazy_file_secret_settings", Some("secrets")),
+];
+
+/// `os.getenv(name)`.
+fn getenv<'a>(environ: &'a [(String, String)], name: &str) -> Option<&'a str> {
+    environ
+        .iter()
+        .find(|(k, _)| k == name)
+        .map(|(_, v)| v.as_str())
+}
+
+/// `configabc.py:is_home_assistant_addon`.
+#[must_use]
+pub fn is_home_assistant_addon(environ: &[(String, String)]) -> bool {
+    getenv(environ, "HASSIO_TOKEN").is_some() || getenv(environ, "SUPERVISOR_TOKEN").is_some()
+}
+
+/// An argument that is a `str` or a `Path`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PathArg {
+    /// A `str`.
+    Str(String),
+    /// A `Path`.
+    Path(PathObject),
+}
+
+fn path_of(arg: &PathArg) -> PathObject {
+    match arg {
+        PathArg::Str(text) => PathObject::new(text, true),
+        PathArg::Path(path) => path.clone(),
+    }
+}
+
+/// `base.joinpath(sub)` of a relative `sub`.
+fn join(base: &PathObject, sub: &PathObject) -> PathObject {
+    let text = if base.text.ends_with('/') {
+        format!("{}{}", base.text, sub.text)
+    } else {
+        format!("{}/{}", base.text, sub.text)
+    };
+    PathObject::new(&text, base.concrete)
+}
+
+/// `config.py:get_absolute_path(basepath, subpath)`.
+#[must_use]
+pub fn get_absolute_path(
+    basepath: Option<&PathArg>,
+    subpath: Option<&PathArg>,
+) -> Option<PathObject> {
+    let base = basepath.map(path_of);
+    let Some(subpath) = subpath else {
+        return base;
+    };
+    let sub = path_of(subpath);
+    if sub.text.starts_with('/') {
+        return Some(sub);
+    }
+    base.map(|base| join(&base, &sub))
+}
+
+/// `os.path.realpath(path)` of Python 3.13 (not strict), `Path.resolve()`: symbolic links
+/// on the file system resolved, `..` taken lexically after them, a relative path counted
+/// from `cwd`.
+#[must_use]
+pub fn realpath(path: &str, cwd: &Path) -> String {
+    let mut rest: Vec<Option<String>> = path.split('/').rev().map(|p| Some(p.to_owned())).collect();
+    let mut part_count = rest.len();
+    let mut resolved = if path.starts_with('/') {
+        "/".to_owned()
+    } else {
+        cwd.to_string_lossy().into_owned()
+    };
+    let mut seen: Vec<(String, Option<String>)> = Vec::new();
+    while part_count > 0 {
+        let Some(name) = rest.pop() else { break };
+        let Some(name) = name else {
+            if let Some(Some(link)) = rest.pop() {
+                match seen.iter_mut().find(|(p, _)| *p == link) {
+                    Some(entry) => entry.1 = Some(resolved.clone()),
+                    None => seen.push((link, Some(resolved.clone()))),
+                }
+            }
+            continue;
+        };
+        part_count -= 1;
+        if name.is_empty() || name == "." {
+            continue;
+        }
+        if name == ".." {
+            resolved = match resolved.rfind('/') {
+                Some(0) | None => "/".to_owned(),
+                Some(at) => resolved[..at].to_owned(),
+            };
+            continue;
+        }
+        let newpath = if resolved == "/" {
+            format!("/{name}")
+        } else {
+            format!("{resolved}/{name}")
+        };
+        let Ok(meta) = std::fs::symlink_metadata(&newpath) else {
+            resolved = newpath;
+            continue;
+        };
+        if !meta.file_type().is_symlink() {
+            resolved = newpath;
+            continue;
+        }
+        if let Some((_, cached)) = seen.iter().find(|(p, _)| *p == newpath) {
+            match cached {
+                Some(target) => resolved = target.clone(),
+                None => resolved = newpath,
+            }
+            continue;
+        }
+        let Ok(target) = std::fs::read_link(&newpath) else {
+            resolved = newpath;
+            continue;
+        };
+        let target = target.to_string_lossy().into_owned();
+        if target.starts_with('/') {
+            resolved = "/".to_owned();
+        }
+        seen.push((newpath.clone(), None));
+        rest.push(Some(newpath));
+        rest.push(None);
+        let parts: Vec<Option<String>> = target
+            .split('/')
+            .rev()
+            .map(|p| Some(p.to_owned()))
+            .collect();
+        part_count += parts.len();
+        rest.extend(parts);
+    }
+    resolved
+}
+
+/// `Path(text).resolve()`.
+#[must_use]
+pub fn resolve(path: &PathObject, cwd: &Path) -> PathObject {
+    PathObject::new(&realpath(&path.text, cwd), true)
+}
+
+fn on_disk(path: &PathObject, cwd: &Path) -> PathBuf {
+    cwd.join(&path.text)
+}
+
+/// `path.mkdir(parents=True, exist_ok=True)`.
+fn mkdir_parents(path: &PathObject, cwd: &Path) -> bool {
+    std::fs::create_dir_all(on_disk(path, cwd)).is_ok()
+}
+
+/// `config.py:default_data_folder_path()`: `/data` for the Home Assistant add-on, else
+/// the first of `EOS_DATA_DIR`, `EOS_DIR` and the platform's `user_data_dir` that can be
+/// created, else the working directory.
+#[must_use]
+pub fn default_data_folder_path(
+    environ: &[(String, String)],
+    user_data_dir: &str,
+    cwd: &Path,
+) -> PathObject {
+    if is_home_assistant_addon(environ) {
+        return PathObject::new("/data", true);
+    }
+    for name in [EOS_DATA_DIR, EOS_DIR] {
+        if let Some(dir) = getenv(environ, name).filter(|d| !d.is_empty()) {
+            let data_dir = resolve(&PathObject::new(dir, true), cwd);
+            if mkdir_parents(&data_dir, cwd) {
+                return data_dir;
+            }
+        }
+    }
+    let data_dir = PathObject::new(user_data_dir, true);
+    if mkdir_parents(&data_dir, cwd) {
+        return data_dir;
+    }
+    PathObject::new(&cwd.to_string_lossy(), true)
+}
+
+/// `ConfigEOS._get_config_file_path()`: the first configuration file found, or the
+/// path of a new one in the first directory, and whether it exists.
+///
+/// # Errors
+///
+/// `IndexError` if not even the working directory exists.
+pub fn get_config_file_path(
+    environ: &[(String, String)],
+    user_config_dir: &str,
+    cwd: &Path,
+) -> Result<(PathObject, bool), Error> {
+    let exists = |path: &PathObject| on_disk(path, cwd).exists();
+    if is_home_assistant_addon(environ) {
+        let file = PathObject::new(&format!("/data/config/{CONFIG_FILE_NAME}"), true);
+        let found = exists(&file);
+        return Ok((file, found));
+    }
+    let mut dirs: Vec<PathObject> = Vec::new();
+    let config_dir = getenv(environ, EOS_CONFIG_DIR).filter(|d| !d.is_empty());
+    if let Some(dir) = config_dir {
+        let dir = resolve(&PathObject::new(dir, true), cwd);
+        if exists(&dir) {
+            dirs.push(dir);
+        }
+    }
+    let eos_dir = getenv(environ, EOS_DIR).filter(|d| !d.is_empty());
+    if let (Some(eos_dir), Some(config_dir)) = (eos_dir, config_dir)
+        && let Some(dir) = get_absolute_path(
+            Some(&PathArg::Str(eos_dir.to_owned())),
+            Some(&PathArg::Str(config_dir.to_owned())),
+        )
+    {
+        let dir = resolve(&dir, cwd);
+        if exists(&dir) {
+            dirs.push(dir);
+        }
+    }
+    if let Some(dir) = eos_dir {
+        let dir = resolve(&PathObject::new(dir, true), cwd);
+        if exists(&dir) {
+            dirs.push(dir);
+        }
+    }
+    let user = resolve(&PathObject::new(user_config_dir, true), cwd);
+    if exists(&user) {
+        dirs.push(user);
+    }
+    let here = PathObject::new(&cwd.to_string_lossy(), true);
+    if exists(&here) {
+        dirs.push(here);
+    }
+    for dir in &dirs {
+        let file = join(dir, &PathObject::new(CONFIG_FILE_NAME, true));
+        if exists(&file) {
+            return Ok((file, true));
+        }
+    }
+    let Some(first) = dirs.first() else {
+        return Err(PyError::new("IndexError", "list index out of range").into());
+    };
+    Ok((join(first, &PathObject::new(CONFIG_FILE_NAME, true)), false))
+}
+
+/// The content of a new configuration file (`config.py:833`, `1557`).
+#[must_use]
+pub fn config_minimum_content(version: &str) -> String {
+    format!("{{ \"general\": {{ \"version\": \"{version}\" }} }}")
+}
+
+/// `ConfigEOS._setup_config_file()` and the file part of `lazy_config_file_settings`: the
+/// configuration file, created with the minimum content where none exists. Where it
+/// cannot be created, the file goes into the folder `mkdtemp` returns
+/// (`tempfile.mkdtemp()`, whose random name is the caller's).
+///
+/// `package_root` is `ConfigEOS.package_root_path` for `lazy_config_file_settings`, which
+/// never writes into the package, and `None` for `_setup_config_file`, which has no such
+/// check.
+///
+/// # Errors
+///
+/// `RuntimeError` for a new file below the package root, `IndexError` of the lookup, and
+/// what writing into the temporary folder raises.
+pub fn setup_config_file(
+    environ: &[(String, String)],
+    user_config_dir: &str,
+    cwd: &Path,
+    version: &str,
+    package_root: Option<&str>,
+    mkdtemp: &mut dyn FnMut() -> Result<String, Error>,
+) -> Result<PathObject, Error> {
+    let (mut file, exists) = get_config_file_path(environ, user_config_dir, cwd)?;
+    if !exists {
+        if let Some(root) = package_root
+            && is_relative_to(&file.text, root)
+        {
+            return Err(PyError::new(
+                "RuntimeError",
+                format!(
+                    "Could not create minimum config file. Config file path '{}' is within \
+                     package root '{}'",
+                    file.text,
+                    PathObject::new(root, true).text
+                ),
+            )
+            .into());
+        }
+        let content = config_minimum_content(version);
+        let parent = parent(&file);
+        let written = std::fs::create_dir_all(on_disk(&parent, cwd)).is_ok()
+            && std::fs::write(on_disk(&file, cwd), &content).is_ok();
+        if !written {
+            let temp = PathObject::new(&mkdtemp()?, true);
+            file = join(&temp, &PathObject::new(CONFIG_FILE_NAME, true));
+            std::fs::write(on_disk(&file, cwd), &content)
+                .map_err(|e| crate::json::os_error(&e, &file.text))?;
+        }
+    }
+    Ok(file)
+}
+
+/// `path.parent`.
+#[must_use]
+pub fn parent(path: &PathObject) -> PathObject {
+    match path.text.rfind('/') {
+        Some(0) => PathObject::new("/", path.concrete),
+        Some(at) if path.text.starts_with("//") && at == 1 => PathObject::new("//", path.concrete),
+        Some(at) => PathObject::new(&path.text[..at], path.concrete),
+        None => PathObject::new(".", path.concrete),
+    }
+}
+
+/// `PurePath(path).is_relative_to(root)`.
+fn is_relative_to(path: &str, root: &str) -> bool {
+    let root = PathObject::new(root, true).text;
+    if root == "/" {
+        return path.starts_with('/');
+    }
+    path == root || path.starts_with(&format!("{root}/"))
+}
+
+/// `lazy_data_folder_path_settings()`.
+#[must_use]
+pub fn data_folder_path_settings(
+    environ: &[(String, String)],
+    user_data_dir: &str,
+    cwd: &Path,
+) -> Dict {
+    let path = default_data_folder_path(environ, user_data_dir, cwd);
+    Dict::from_str_pairs(vec![(
+        "general".into(),
+        Value::Dict(Dict::from_str_pairs(vec![(
+            "data_folder_path".into(),
+            path.value(),
+        )])),
+    )])
+}
+
+/// `former_section()` of `ConfigEOS.settings_customise_sources`: the former section of the
+/// optimizer that the source with the highest priority names.
+#[must_use]
+pub fn former_section(loaded: &[Dict]) -> &'static str {
+    for settings in loaded {
+        if let Some(Value::Dict(optimization)) = settings.get_str("optimization")
+            && let Some(algorithm) = optimization.get_str("algorithm")
+        {
+            return if py_eq(algorithm, &Value::Str("GENETIC0".into())) {
+                "genetic0"
+            } else {
+                "genetic"
+            };
+        }
+    }
+    "genetic"
+}
+
+/// `loaded(position)()` of `ConfigEOS.settings_customise_sources`: the settings of a
+/// source, with the former planning fields of its optimizer section moved up.
+///
+/// # Errors
+///
+/// `NotPorted` where a section of the former optimizer is a dict: moving its values needs
+/// `optimization.py:former_planning_values`, which another package ports.
+pub fn loaded_source(settings: &Dict, section: &str) -> Result<Dict, Error> {
+    if let Some(Value::Dict(optimization)) = settings.get_str("optimization")
+        && let Some(Value::Dict(_)) = optimization.get_str(section)
+    {
+        return Err(Error::NotPorted(
+            "optimization.former_planning_values (the optimization package)",
+        ));
+    }
+    Ok(settings.clone())
+}
+
+/// `SettingsEOS.settings_customise_sources`: the init values only.
+#[must_use]
+pub fn settings_eos_customise() -> CustomiseFn {
+    std::sync::Arc::new(|_class: &SettingsClass, builtin: BuiltinSources, _inputs| {
+        Ok(vec![builtin.init])
+    })
+}
+
+/// `SettingsEOS` as far as its sources see it: the field names with `Any` in place of the
+/// annotations that wait for other packages, the default `None`, and the config of
+/// `config.py:475-480` (`env_nested_delimiter="__"`, `nested_model_default_partial_update`,
+/// `env_prefix="EOS_"`).
+#[must_use]
+pub fn settings_eos_class() -> SettingsClass {
+    let mut builder = ModelBuilder::new("SettingsEOS").config(Config {
+        ..crate::config::base_settings_model_config()
+    });
+    for name in SETTINGS_EOS_FIELDS {
+        builder = builder.field(name, Type::Any, Field::default(Value::None));
+    }
+    let model: std::sync::Arc<ModelClass> = builder.build();
+    SettingsClass {
+        model,
+        config: crate::config::SettingsConfig {
+            env_nested_delimiter: Some("__".into()),
+            nested_model_default_partial_update: true,
+            env_prefix: "EOS_".into(),
+            ..crate::config::SettingsConfig::default()
+        },
+        customise: Some(settings_eos_customise()),
+    }
+}
+
+/// The sources of a `ConfigEOS` build in their order, the values of each given by the
+/// caller (`ConfigEOS.settings_customise_sources` evaluates the lazy functions itself).
+#[must_use]
+pub fn config_eos_sources(values: Vec<Dict>) -> Vec<Source> {
+    CONFIG_EOS_SOURCES
+        .iter()
+        .zip(values)
+        .map(|((name, _), values)| Source::Function {
+            name: (*name).to_owned(),
+            values,
+        })
+        .collect()
+}
+
+/// `config.py:_merge_settings(settings, update)`: an update merged into the runtime
+/// settings like `deep_merge`, dicts into dicts.
+///
+/// # Errors
+///
+/// `NotPorted` for a model in the settings: merging into a `SettingsBaseModel` needs
+/// `core/pydantic.py:merge_models` and its `model_dump`, which `eos-coremodel` ports.
+pub fn merge_settings(settings: &Value, update: &Value) -> Result<Value, Error> {
+    match (settings, update) {
+        (Value::Model(_), Value::Dict(_)) => Err(Error::NotPorted(
+            "merging into a SettingsBaseModel (core/pydantic.py:merge_models)",
+        )),
+        (Value::Dict(settings), Value::Dict(update)) => {
+            let mut merged = settings.clone();
+            for (key, value) in update.iter() {
+                let new = match merged.get(key) {
+                    Some(old) => merge_settings(old, value)?,
+                    None => value.clone(),
+                };
+                merged.insert(key.clone(), new);
+            }
+            Ok(Value::Dict(merged))
+        }
+        _ => Ok(update.clone()),
+    }
+}
+
+fn child<'a>(node: Option<&'a Value>, key: &Value) -> Option<&'a Value> {
+    match node {
+        Some(Value::Dict(dict)) => dict.get(key),
+        _ => None,
+    }
+}
+
+/// `config.py:_keep_out_of_config_file(config, unsaved, built, file, init, runtime)`: the
+/// values of a source that is not saved replaced by those of the configuration file, in
+/// place. `None` stands for `_MISSING`.
+pub fn keep_out_of_config_file(
+    config: &mut Dict,
+    unsaved: &Dict,
+    built: Option<&Value>,
+    file: Option<&Value>,
+    init: Option<&Value>,
+    runtime: Option<&Value>,
+) {
+    for (key, value) in unsaved.iter() {
+        let runtime_value = child(runtime, key);
+        if let Some(runtime_value) = runtime_value
+            && !(matches!(value, Value::Dict(_)) && matches!(runtime_value, Value::Dict(_)))
+        {
+            continue;
+        }
+        let config_value = config.get(key).cloned();
+        let built_value = child(built, key);
+        let file_value = child(file, key);
+        let init_value = child(init, key);
+        let unchanged = match (&config_value, built_value) {
+            (None, None) => true,
+            (Some(c), Some(b)) => py_eq(c, b),
+            _ => false,
+        };
+        let held = file_value.is_some() || init_value.is_some() || runtime_value.is_some();
+        if let Value::Dict(inner) = value
+            && !inner.is_empty()
+            && (held || !unchanged)
+        {
+            if config_value.is_none() && built_value.is_some() {
+                continue;
+            }
+            if config_value.is_none() || matches!(config_value, Some(Value::Dict(_))) {
+                let mut node = match config_value {
+                    Some(Value::Dict(dict)) => dict,
+                    _ => Dict::new(),
+                };
+                keep_out_of_config_file(
+                    &mut node,
+                    inner,
+                    built_value,
+                    file_value,
+                    init_value,
+                    runtime_value,
+                );
+                if !node.is_empty() {
+                    config.insert(key.clone(), Value::Dict(node));
+                } else if matches!(config.get(key), Some(Value::Dict(_))) {
+                    // The node is the dict of `config` itself: emptied in place.
+                    config.insert(key.clone(), Value::Dict(Dict::new()));
+                }
+                continue;
+            }
+        }
+        if !unchanged {
+            continue;
+        }
+        match file_value {
+            None => {
+                config.remove(key);
+            }
+            Some(file_value) => config.insert(key.clone(), file_value.clone()),
+        }
+    }
+}

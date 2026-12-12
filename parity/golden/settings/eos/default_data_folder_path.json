@@ -1,0 +1,456 @@
+{
+ "format": "eos-golden/3",
+ "case": "settings/eos/default_data_folder_path",
+ "function": "parity.targets.settingseos:default_data_folder_path",
+ "description": "default_data_folder_path: the add-on, EOS_DATA_DIR, EOS_DIR, the platform folder and the working folder, with relative paths, links, files in the way and read-only folders.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "platform folder",
+   "args": {
+    "environ": [],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/user/data"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/user/data"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "platform folder relative",
+   "args": {
+    "environ": [],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "user/data"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "user/data"],
+    "is_dir": null
+   }
+  },
+  {
+   "label": "platform folder exists",
+   "args": {
+    "environ": [],
+    "folders": ["user/data"],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/user/data"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/user/data"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "home assistant",
+   "args": {
+    "environ": [
+     ["HASSIO_TOKEN", "x"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/user/data"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "/data"],
+    "is_dir": null
+   }
+  },
+  {
+   "label": "supervisor empty",
+   "args": {
+    "environ": [
+     ["SUPERVISOR_TOKEN", ""]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/user/data"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "/data"],
+    "is_dir": null
+   }
+  },
+  {
+   "label": "data dir",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "<root>/eos/data"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/user/data"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/eos/data"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "data dir relative",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "eos/../data/./x"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/user/data"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/data/x"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "data dir empty",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", ""],
+     ["EOS_DIR", "eos"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/user/data"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/eos"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "eos dir",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>/eos"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/user/data"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/eos"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "data dir before eos dir",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "eos"],
+     ["EOS_DATA_DIR", "data"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "user/data"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/data"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "data dir is a file",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "f"],
+     ["EOS_DIR", "eos"]
+    ],
+    "folders": [],
+    "files": {
+     "f": "x"
+    },
+    "links": {},
+    "modes": {},
+    "user_data_dir": "u"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/eos"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "both files",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "f"],
+     ["EOS_DIR", "f"]
+    ],
+    "folders": [],
+    "files": {
+     "f": "x"
+    },
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/u"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/u"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "all files",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "f"],
+     ["EOS_DIR", "f"]
+    ],
+    "folders": [],
+    "files": {
+     "f": "x"
+    },
+    "links": {},
+    "modes": {},
+    "user_data_dir": "f/data"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "under a file",
+   "args": {
+    "environ": [],
+    "folders": [],
+    "files": {
+     "f": "x"
+    },
+    "links": {},
+    "modes": {},
+    "user_data_dir": "<root>/f/data"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "read-only",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "ro/data"]
+    ],
+    "folders": ["ro"],
+    "files": {},
+    "links": {},
+    "modes": {
+     "ro": 320
+    },
+    "user_data_dir": "f/x"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "f/x"],
+    "is_dir": null
+   }
+  },
+  {
+   "label": "link",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "l/data"]
+    ],
+    "folders": ["real"],
+    "files": {},
+    "links": {
+     "l": "real"
+    },
+    "modes": {},
+    "user_data_dir": "u"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/real/data"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "link absolute",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "l/x"]
+    ],
+    "folders": ["real"],
+    "files": {},
+    "links": {
+     "l": "<root>/real"
+    },
+    "modes": {},
+    "user_data_dir": "u"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/real/x"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "link and dots",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "l/../x"]
+    ],
+    "folders": ["a/b"],
+    "files": {},
+    "links": {
+     "l": "a/b"
+    },
+    "modes": {},
+    "user_data_dir": "u"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/a/x"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "link chain",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "l1/y"]
+    ],
+    "folders": ["t"],
+    "files": {},
+    "links": {
+     "l2": "t",
+     "l1": "l2"
+    },
+    "modes": {},
+    "user_data_dir": "u"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/t/y"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "link loop",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "l1/y"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {
+     "l2": "l1",
+     "l1": "l2"
+    },
+    "modes": {},
+    "user_data_dir": "u"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "u"],
+    "is_dir": null
+   }
+  },
+  {
+   "label": "dangling link",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "l/y"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {
+     "l": "missing/z"
+    },
+    "modes": {},
+    "user_data_dir": "u"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/missing/z/y"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "trailing slash",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "d/"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "u"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/d"],
+    "is_dir": true
+   }
+  },
+  {
+   "label": "double slash",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "<root>//d//e"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "u"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/d/e"],
+    "is_dir": true
+   }
+  }
+ ]
+}

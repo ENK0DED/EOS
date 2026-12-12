@@ -1,0 +1,556 @@
+{
+ "format": "eos-golden/3",
+ "case": "settings/eos/keep_out_of_config_file",
+ "function": "parity.targets.settingseos:keep_out_of_config_file",
+ "description": "_keep_out_of_config_file: values of an unsaved source replaced by those of the file, sections no other source holds left out, runtime and changed values kept.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "nothing",
+   "args": {
+    "config_data": {},
+    "unsaved": {},
+    "built": {},
+    "file": {},
+    "init": {},
+    "runtime": {}
+   },
+   "result": {}
+  },
+  {
+   "label": "unchanged, not in file",
+   "args": {
+    "config_data": {
+     "a": 1,
+     "b": 2
+    },
+    "unsaved": {
+     "a": 1
+    },
+    "built": {
+     "a": 1,
+     "b": 2
+    },
+    "file": {},
+    "init": {},
+    "runtime": {}
+   },
+   "result": {
+    "b": 2
+   }
+  },
+  {
+   "label": "unchanged, in file",
+   "args": {
+    "config_data": {
+     "a": 1
+    },
+    "unsaved": {
+     "a": 1
+    },
+    "built": {
+     "a": 1
+    },
+    "file": {
+     "a": 5
+    },
+    "init": {},
+    "runtime": {}
+   },
+   "result": {
+    "a": 5
+   }
+  },
+  {
+   "label": "changed since built",
+   "args": {
+    "config_data": {
+     "a": 2
+    },
+    "unsaved": {
+     "a": 1
+    },
+    "built": {
+     "a": 1
+    },
+    "file": {
+     "a": 5
+    },
+    "init": {},
+    "runtime": {}
+   },
+   "result": {
+    "a": 2
+   }
+  },
+  {
+   "label": "set at runtime",
+   "args": {
+    "config_data": {
+     "a": 1
+    },
+    "unsaved": {
+     "a": 1
+    },
+    "built": {
+     "a": 1
+    },
+    "file": {
+     "a": 5
+    },
+    "init": {},
+    "runtime": {
+     "a": 1
+    }
+   },
+   "result": {
+    "a": 1
+   }
+  },
+  {
+   "label": "runtime dict below",
+   "args": {
+    "config_data": {
+     "s": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "unsaved": {
+     "s": {
+      "x": 1
+     }
+    },
+    "built": {
+     "s": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "file": {},
+    "init": {},
+    "runtime": {
+     "s": {
+      "y": 2
+     }
+    }
+   },
+   "result": {
+    "s": {
+     "y": 2
+    }
+   }
+  },
+  {
+   "label": "section only from source",
+   "args": {
+    "config_data": {
+     "s": {
+      "x": 1,
+      "id": "d"
+     }
+    },
+    "unsaved": {
+     "s": {
+      "x": 1
+     }
+    },
+    "built": {
+     "s": {
+      "x": 1,
+      "id": "d"
+     }
+    },
+    "file": {},
+    "init": {},
+    "runtime": {}
+   },
+   "result": {}
+  },
+  {
+   "label": "section held by file",
+   "args": {
+    "config_data": {
+     "s": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "unsaved": {
+     "s": {
+      "x": 1
+     }
+    },
+    "built": {
+     "s": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "file": {
+     "s": {
+      "y": 2
+     }
+    },
+    "init": {},
+    "runtime": {}
+   },
+   "result": {
+    "s": {
+     "y": 2
+    }
+   }
+  },
+  {
+   "label": "section held by init",
+   "args": {
+    "config_data": {
+     "s": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "unsaved": {
+     "s": {
+      "x": 1
+     }
+    },
+    "built": {
+     "s": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "file": {},
+    "init": {
+     "s": {
+      "y": 3
+     }
+    },
+    "runtime": {}
+   },
+   "result": {
+    "s": {
+     "y": 2
+    }
+   }
+  },
+  {
+   "label": "section emptied",
+   "args": {
+    "config_data": {
+     "s": {
+      "x": 1
+     }
+    },
+    "unsaved": {
+     "s": {
+      "x": 1
+     }
+    },
+    "built": {
+     "s": {
+      "x": 1
+     }
+    },
+    "file": {
+     "s": {}
+    },
+    "init": {},
+    "runtime": {}
+   },
+   "result": {
+    "s": {}
+   }
+  },
+  {
+   "label": "removed since built",
+   "args": {
+    "config_data": {},
+    "unsaved": {
+     "s": {
+      "x": 1
+     }
+    },
+    "built": {
+     "s": {
+      "x": 1
+     }
+    },
+    "file": {
+     "s": {
+      "x": 2
+     }
+    },
+    "init": {},
+    "runtime": {}
+   },
+   "result": {}
+  },
+  {
+   "label": "section changed",
+   "args": {
+    "config_data": {
+     "s": {
+      "x": 1,
+      "y": 9
+     }
+    },
+    "unsaved": {
+     "s": {
+      "x": 1
+     }
+    },
+    "built": {
+     "s": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "file": {},
+    "init": {},
+    "runtime": {}
+   },
+   "result": {
+    "s": {
+     "y": 9
+    }
+   }
+  },
+  {
+   "label": "section not a dict now",
+   "args": {
+    "config_data": {
+     "s": 5
+    },
+    "unsaved": {
+     "s": {
+      "x": 1
+     }
+    },
+    "built": {
+     "s": {
+      "x": 1
+     }
+    },
+    "file": {
+     "s": {
+      "x": 2
+     }
+    },
+    "init": {},
+    "runtime": {}
+   },
+   "result": {
+    "s": 5
+   }
+  },
+  {
+   "label": "empty dict unsaved",
+   "args": {
+    "config_data": {
+     "s": {}
+    },
+    "unsaved": {
+     "s": {}
+    },
+    "built": {
+     "s": {}
+    },
+    "file": {},
+    "init": {},
+    "runtime": {}
+   },
+   "result": {}
+  },
+  {
+   "label": "deep",
+   "args": {
+    "config_data": {
+     "a": {
+      "b": {
+       "c": 1,
+       "d": 2
+      }
+     }
+    },
+    "unsaved": {
+     "a": {
+      "b": {
+       "c": 1
+      }
+     }
+    },
+    "built": {
+     "a": {
+      "b": {
+       "c": 1,
+       "d": 2
+      }
+     }
+    },
+    "file": {
+     "a": {
+      "b": {
+       "c": 7
+      }
+     }
+    },
+    "init": {},
+    "runtime": {}
+   },
+   "result": {
+    "a": {
+     "b": {
+      "c": 7,
+      "d": 2
+     }
+    }
+   }
+  },
+  {
+   "label": "list values",
+   "args": {
+    "config_data": {
+     "a": ["list", 1, 2]
+    },
+    "unsaved": {
+     "a": ["list", 1, 2]
+    },
+    "built": {
+     "a": ["list", 1, 2]
+    },
+    "file": {
+     "a": ["list", 3]
+    },
+    "init": {},
+    "runtime": {}
+   },
+   "result": {
+    "a": ["list", 3]
+   }
+  },
+  {
+   "label": "missing everywhere",
+   "args": {
+    "config_data": {},
+    "unsaved": {
+     "a": 1
+    },
+    "built": {},
+    "file": {},
+    "init": {},
+    "runtime": {}
+   },
+   "result": {}
+  },
+  {
+   "label": "file not a dict",
+   "args": {
+    "config_data": {
+     "a": 1
+    },
+    "unsaved": {
+     "a": 1
+    },
+    "built": {
+     "a": 1
+    },
+    "file": null,
+    "init": null,
+    "runtime": null
+   },
+   "result": {}
+  },
+  {
+   "label": "order",
+   "args": {
+    "config_data": {
+     "z": 1,
+     "a": 2,
+     "m": 3
+    },
+    "unsaved": {
+     "a": 2,
+     "z": 1
+    },
+    "built": {
+     "z": 1,
+     "a": 2,
+     "m": 3
+    },
+    "file": {
+     "a": 9
+    },
+    "init": {},
+    "runtime": {}
+   },
+   "result": {
+    "a": 9,
+    "m": 3
+   }
+  },
+  {
+   "label": "equal numbers",
+   "args": {
+    "config_data": {
+     "a": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "b": true
+    },
+    "unsaved": {
+     "a": 1,
+     "b": 1
+    },
+    "built": {
+     "a": 1,
+     "b": 1
+    },
+    "file": {
+     "a": 2,
+     "b": 3
+    },
+    "init": {},
+    "runtime": {}
+   },
+   "result": {
+    "a": 2,
+    "b": 3
+   }
+  }
+ ]
+}

@@ -1,0 +1,467 @@
+//! Replays the golden cases of `parity/targets/settingseos.py`: the settings logic of
+//! `akkudoktoreos.config.config` without models.
+
+#[path = "../../eos-pydantic/tests/common/mod.rs"]
+mod common;
+
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use common::Registry;
+use eos_numeric::PyException;
+use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
+use eos_pydantic::ext::PathObject;
+use eos_pydantic::value::{Dict, Value};
+use eos_settings::eosconfig::{self, PathArg};
+use eos_settings::settings::{self, InitArgs, Inputs};
+
+/// The temporary working folder of a call, removed when dropped.
+struct World {
+    root: PathBuf,
+    text: String,
+    modes: Vec<PathBuf>,
+    environ: Vec<(String, String)>,
+}
+
+fn io(error: &std::io::Error) -> Error {
+    Error::Value(error.to_string())
+}
+
+impl World {
+    /// The folder with the `folders`, `files`, `links` and `modes` of `call` (those it
+    /// has), and its `environ` with `<root>` replaced.
+    fn new(call: &Call) -> Result<Self, Error> {
+        static COUNT: AtomicUsize = AtomicUsize::new(0);
+        let made = std::env::temp_dir().join(format!(
+            "eos-settings-eos-{}-{}",
+            std::process::id(),
+            COUNT.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir_all(&made).map_err(|e| io(&e))?;
+        let root = std::fs::canonicalize(&made).map_err(|e| io(&e))?;
+        let text = root.to_string_lossy().into_owned();
+        let mut world = Self {
+            root,
+            text,
+            modes: Vec::new(),
+            environ: Vec::new(),
+        };
+        let has = |name: &str| call.arg(name).is_ok();
+        if has("folders") {
+            for name in call.arg("folders")?.as_list()? {
+                std::fs::create_dir_all(world.root.join(name.as_str()?)).map_err(|e| io(&e))?;
+            }
+        }
+        if has("files") {
+            for (name, text) in map(call.arg("files")?)?.iter() {
+                let path = world.root.join(name);
+                if let Some(parent) = path.parent() {
+                    std::fs::create_dir_all(parent).map_err(|e| io(&e))?;
+                }
+                std::fs::write(&path, text.as_str()?).map_err(|e| io(&e))?;
+            }
+        }
+        if has("links") {
+            for (name, target) in map(call.arg("links")?)?.iter() {
+                std::os::unix::fs::symlink(
+                    world.rooted_in(target.as_str()?),
+                    world.root.join(name),
+                )
+                .map_err(|e| io(&e))?;
+            }
+        }
+        if has("modes") {
+            for (name, mode) in map(call.arg("modes")?)?.iter() {
+                let path = world.root.join(name);
+                let mode =
+                    u32::try_from(mode.as_i64()?).map_err(|e| Error::Value(e.to_string()))?;
+                std::fs::set_permissions(&path, std::fs::Permissions::from_mode(mode))
+                    .map_err(|e| io(&e))?;
+                world.modes.push(path);
+            }
+        }
+        if has("environ") {
+            for pair in call.arg("environ")?.as_list()? {
+                let pair = pair.as_list()?;
+                world.environ.push((
+                    pair[0].as_str()?.to_owned(),
+                    world.rooted_in(pair[1].as_str()?),
+                ));
+            }
+        }
+        Ok(world)
+    }
+
+    /// `text` with `<root>` replaced by the folder.
+    fn rooted_in(&self, text: &str) -> String {
+        text.replace("<root>", &self.text)
+    }
+
+    /// `text` with the folder written as `<root>`.
+    fn rooted_out(&self, text: &str) -> String {
+        text.replace(&self.text, "<root>")
+    }
+
+    fn path(&self, path: &PathObject) -> Golden {
+        Golden::List(vec![
+            Golden::Str("path".into()),
+            Golden::Str("PosixPath".into()),
+            Golden::Str(self.rooted_out(&path.text)),
+        ])
+    }
+
+    fn cwd(&self) -> &Path {
+        &self.root
+    }
+}
+
+impl Drop for World {
+    fn drop(&mut self) {
+        for path in &self.modes {
+            let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700));
+        }
+        let _ = std::fs::remove_dir_all(&self.root);
+    }
+}
+
+fn map(value: &Golden) -> Result<&Map, Error> {
+    match value {
+        Golden::Map(map) => Ok(map),
+        other => Err(Error::Value(format!("not a map: {other:?}"))),
+    }
+}
+
+fn str_arg<'a>(call: &'a Call, name: &str) -> Result<&'a str, Error> {
+    call.arg(name)?.as_str()
+}
+
+fn decode(value: &Golden) -> Value {
+    common::decode(value, &Registry::default())
+}
+
+fn dict(value: &Golden) -> Result<Dict, Error> {
+    match decode(value) {
+        Value::Dict(dict) => Ok(dict),
+        other => Err(Error::Value(format!("not a dict: {}", other.repr()))),
+    }
+}
+
+#[test]
+fn get_absolute_path() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/get_absolute_path")?.calls {
+        let arg = |name: &str, is_path: &str| -> Result<Option<PathArg>, Error> {
+            Ok(match call.arg(name)? {
+                Golden::Null => None,
+                text if call.arg(is_path)?.as_bool()? => {
+                    Some(PathArg::Path(PathObject::new(text.as_str()?, true)))
+                }
+                text => Some(PathArg::Str(text.as_str()?.to_owned())),
+            })
+        };
+        let base = arg("basepath", "base_is_path")?;
+        let sub = arg("subpath", "sub_is_path")?;
+        let result = eosconfig::get_absolute_path(base.as_ref(), sub.as_ref());
+        report.add(call.compare_result(result.map_or(Golden::Null, |path| {
+            Golden::List(vec![
+                Golden::Str("path".into()),
+                Golden::Str("PosixPath".into()),
+                Golden::Str(path.text),
+            ])
+        })));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn is_home_assistant_addon() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/is_home_assistant_addon")?.calls {
+        let world = World::new(call)?;
+        report.add(
+            call.compare_result(Golden::Bool(eosconfig::is_home_assistant_addon(
+                &world.environ,
+            ))),
+        );
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn default_data_folder_path() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/default_data_folder_path")?.calls {
+        let world = World::new(call)?;
+        let user = world.rooted_in(str_arg(call, "user_data_dir")?);
+        let path = eosconfig::default_data_folder_path(&world.environ, &user, world.cwd());
+        let is_dir = if path.text.starts_with(&world.text) {
+            Golden::Bool(world.cwd().join(&path.text).is_dir())
+        } else {
+            Golden::Null
+        };
+        report.add(call.compare_result(Golden::map([
+            ("path", world.path(&path)),
+            ("is_dir", is_dir),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn lazy_data_folder_path_settings() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/lazy_data_folder_path_settings")?.calls {
+        let world = World::new(call)?;
+        let user = world.rooted_in(str_arg(call, "user_data_dir")?);
+        let settings = eosconfig::data_folder_path_settings(&world.environ, &user, world.cwd());
+        let path = match settings
+            .get_str("general")
+            .and_then(|general| match general {
+                Value::Dict(general) => general.get_str("data_folder_path"),
+                _ => None,
+            }) {
+            Some(Value::Ext(ext)) => ext.0.as_any().downcast_ref::<PathObject>().cloned(),
+            _ => None,
+        };
+        let Some(path) = path else {
+            return Err(Error::Value("no data_folder_path".into()));
+        };
+        report.add(call.compare_result(Golden::map([(
+            "general",
+            Golden::map([("data_folder_path", world.path(&path))]),
+        )])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn get_config_file_path() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/get_config_file_path")?.calls {
+        let world = World::new(call)?;
+        let user = world.rooted_in(str_arg(call, "user_config_dir")?);
+        report.add(
+            match eosconfig::get_config_file_path(&world.environ, &user, world.cwd()) {
+                Ok((path, exists)) => {
+                    call.compare_result(Golden::List(vec![world.path(&path), Golden::Bool(exists)]))
+                }
+                Err(error) => call.compare_raised(&error),
+            },
+        );
+    }
+    report.finish();
+    Ok(())
+}
+
+/// The outcome of `_setup_config_file` or `lazy_config_file_settings`.
+fn setup(call: &Call, package_root: Option<&str>) -> Result<Golden, Error> {
+    let world = World::new(call)?;
+    let user = world.rooted_in(str_arg(call, "user_config_dir")?);
+    let temporary = world.rooted_in(str_arg(call, "mkdtemp")?);
+    let package_root = package_root.map(|root| world.rooted_in(root));
+    let mut mkdtemp = || Ok(temporary.clone());
+    let result = eosconfig::setup_config_file(
+        &world.environ,
+        &user,
+        world.cwd(),
+        str_arg(call, "version")?,
+        package_root.as_deref(),
+        &mut mkdtemp,
+    );
+    let path = match result {
+        Ok(path) => path,
+        Err(error) => {
+            return Ok(Golden::map([(
+                "error",
+                Golden::List(vec![
+                    Golden::Str(error.class_name().to_owned()),
+                    Golden::Str(world.rooted_out(&error.to_string())),
+                ]),
+            )]));
+        }
+    };
+    let text = if path.text.starts_with(&world.text) {
+        match std::fs::read_to_string(&path.text) {
+            Ok(text) => Golden::Str(text),
+            Err(_) => Golden::Null,
+        }
+    } else {
+        Golden::Null
+    };
+    Ok(match package_root {
+        None => Golden::map([
+            ("path", world.path(&path)),
+            ("text", text),
+            ("folder", world.path(&eosconfig::parent(&path))),
+            ("file", world.path(&path)),
+        ]),
+        Some(_) => Golden::map([
+            ("settings", Golden::Map(Map::new())),
+            ("path", world.path(&path)),
+            ("text", text),
+        ]),
+    })
+}
+
+#[test]
+fn setup_config_file() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/setup_config_file")?.calls {
+        report.add(call.compare_result(setup(call, None)?));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn lazy_config_file_settings() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/lazy_config_file_settings")?.calls {
+        let root = str_arg(call, "package_root")?;
+        report.add(call.compare_result(setup(call, Some(root))?));
+    }
+    report.finish();
+    Ok(())
+}
+
+fn loaded(call: &Call) -> Result<Vec<Dict>, Error> {
+    call.arg("loaded")?
+        .as_list()?
+        .get(1..)
+        .unwrap_or_default()
+        .iter()
+        .map(dict)
+        .collect()
+}
+
+#[test]
+fn former_section() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/former_section")?.calls {
+        let loaded = loaded(call)?;
+        report.add(call.compare_result(Golden::Str(eosconfig::former_section(&loaded).to_owned())));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn loaded_source() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/loaded_source")?.calls {
+        let loaded = loaded(call)?;
+        let position = call.arg("position")?.as_usize()?;
+        let section = eosconfig::former_section(&loaded);
+        let settings = loaded
+            .get(position)
+            .ok_or_else(|| Error::Value("no source at the position".into()))?;
+        report.add(match eosconfig::loaded_source(settings, section) {
+            Ok(values) => call.compare_result(common::encode(&Value::Dict(values))),
+            Err(error) => call.compare_raised(&error),
+        });
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn keep_out_of_config_file() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/keep_out_of_config_file")?.calls {
+        let mut config = dict(call.arg("config_data")?)?;
+        let unsaved = dict(call.arg("unsaved")?)?;
+        let built = decode(call.arg("built")?);
+        let file = decode(call.arg("file")?);
+        let init = decode(call.arg("init")?);
+        let runtime = decode(call.arg("runtime")?);
+        eosconfig::keep_out_of_config_file(
+            &mut config,
+            &unsaved,
+            Some(&built),
+            Some(&file),
+            Some(&init),
+            Some(&runtime),
+        );
+        report.add(call.compare_result(common::encode(&Value::Dict(config))));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn merge_settings() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/merge_settings")?.calls {
+        let settings = decode(call.arg("settings")?);
+        let update = decode(call.arg("update")?);
+        report.add(match eosconfig::merge_settings(&settings, &update) {
+            Ok(merged) => call.compare_result(common::encode(&merged)),
+            Err(error) => call.compare_raised(&error),
+        });
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn settings_eos_build() -> Result<(), Error> {
+    let class = eosconfig::settings_eos_class();
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/settings_eos_build")?.calls {
+        let world = World::new(call)?;
+        let args = InitArgs {
+            values: dict(call.arg("init")?)?,
+            ..InitArgs::default()
+        };
+        let inputs = Inputs {
+            environ: &world.environ,
+            cwd: world.cwd(),
+        };
+        let built = settings::settings_init_sources(&class, &args, inputs).and_then(
+            |(sources, init_kwargs)| {
+                settings::settings_build_values(&class, &sources, &init_kwargs)
+            },
+        );
+        report.add(match built {
+            Ok(built) => call.compare_result(Golden::map([
+                (
+                    "states",
+                    Golden::List(
+                        built
+                            .states
+                            .iter()
+                            .map(|(name, state)| {
+                                Golden::List(vec![
+                                    Golden::Str(name.clone()),
+                                    common::encode(&Value::Dict(state.clone())),
+                                ])
+                            })
+                            .collect(),
+                    ),
+                ),
+                ("values", common::encode(&Value::Dict(built.values))),
+            ])),
+            Err(error) => call.compare_raised(&error),
+        });
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn config_eos_sources() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/config_eos_sources")?.calls {
+        let sources = eosconfig::config_eos_sources(vec![Dict::new(); 9]);
+        report.add(call.compare_result(Golden::List(
+            sources.iter().map(|s| Golden::Str(s.name())).collect(),
+        )));
+    }
+    report.finish();
+    Ok(())
+}

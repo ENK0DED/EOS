@@ -1,0 +1,764 @@
+{
+ "format": "eos-golden/3",
+ "case": "settings/eos/get_absolute_path",
+ "function": "parity.targets.settingseos:get_absolute_path",
+ "description": "get_absolute_path of str and Path arguments, absolute and relative, None.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "None None False False",
+   "args": {
+    "basepath": null,
+    "subpath": null,
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": null
+  },
+  {
+   "label": "None None False True",
+   "args": {
+    "basepath": null,
+    "subpath": null,
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": null
+  },
+  {
+   "label": "None None True False",
+   "args": {
+    "basepath": null,
+    "subpath": null,
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": null
+  },
+  {
+   "label": "None None True True",
+   "args": {
+    "basepath": null,
+    "subpath": null,
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": null
+  },
+  {
+   "label": "'/a' None False False",
+   "args": {
+    "basepath": "/a",
+    "subpath": null,
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a"]
+  },
+  {
+   "label": "'/a' None False True",
+   "args": {
+    "basepath": "/a",
+    "subpath": null,
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a"]
+  },
+  {
+   "label": "'/a' None True False",
+   "args": {
+    "basepath": "/a",
+    "subpath": null,
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a"]
+  },
+  {
+   "label": "'/a' None True True",
+   "args": {
+    "basepath": "/a",
+    "subpath": null,
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a"]
+  },
+  {
+   "label": "None 'b' False False",
+   "args": {
+    "basepath": null,
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": null
+  },
+  {
+   "label": "None 'b' False True",
+   "args": {
+    "basepath": null,
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": null
+  },
+  {
+   "label": "None 'b' True False",
+   "args": {
+    "basepath": null,
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": null
+  },
+  {
+   "label": "None 'b' True True",
+   "args": {
+    "basepath": null,
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": null
+  },
+  {
+   "label": "None '/b' False False",
+   "args": {
+    "basepath": null,
+    "subpath": "/b",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/b"]
+  },
+  {
+   "label": "None '/b' False True",
+   "args": {
+    "basepath": null,
+    "subpath": "/b",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/b"]
+  },
+  {
+   "label": "None '/b' True False",
+   "args": {
+    "basepath": null,
+    "subpath": "/b",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/b"]
+  },
+  {
+   "label": "None '/b' True True",
+   "args": {
+    "basepath": null,
+    "subpath": "/b",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/b"]
+  },
+  {
+   "label": "'/a' 'b' False False",
+   "args": {
+    "basepath": "/a",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a/b"]
+  },
+  {
+   "label": "'/a' 'b' False True",
+   "args": {
+    "basepath": "/a",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a/b"]
+  },
+  {
+   "label": "'/a' 'b' True False",
+   "args": {
+    "basepath": "/a",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a/b"]
+  },
+  {
+   "label": "'/a' 'b' True True",
+   "args": {
+    "basepath": "/a",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a/b"]
+  },
+  {
+   "label": "'/a' '/b' False False",
+   "args": {
+    "basepath": "/a",
+    "subpath": "/b",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/b"]
+  },
+  {
+   "label": "'/a' '/b' False True",
+   "args": {
+    "basepath": "/a",
+    "subpath": "/b",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/b"]
+  },
+  {
+   "label": "'/a' '/b' True False",
+   "args": {
+    "basepath": "/a",
+    "subpath": "/b",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/b"]
+  },
+  {
+   "label": "'/a' '/b' True True",
+   "args": {
+    "basepath": "/a",
+    "subpath": "/b",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/b"]
+  },
+  {
+   "label": "'/a/' 'b/c' False False",
+   "args": {
+    "basepath": "/a/",
+    "subpath": "b/c",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a/b/c"]
+  },
+  {
+   "label": "'/a/' 'b/c' False True",
+   "args": {
+    "basepath": "/a/",
+    "subpath": "b/c",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a/b/c"]
+  },
+  {
+   "label": "'/a/' 'b/c' True False",
+   "args": {
+    "basepath": "/a/",
+    "subpath": "b/c",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a/b/c"]
+  },
+  {
+   "label": "'/a/' 'b/c' True True",
+   "args": {
+    "basepath": "/a/",
+    "subpath": "b/c",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a/b/c"]
+  },
+  {
+   "label": "'a' 'b' False False",
+   "args": {
+    "basepath": "a",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "a/b"]
+  },
+  {
+   "label": "'a' 'b' False True",
+   "args": {
+    "basepath": "a",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "a/b"]
+  },
+  {
+   "label": "'a' 'b' True False",
+   "args": {
+    "basepath": "a",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "a/b"]
+  },
+  {
+   "label": "'a' 'b' True True",
+   "args": {
+    "basepath": "a",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "a/b"]
+  },
+  {
+   "label": "'a' '' False False",
+   "args": {
+    "basepath": "a",
+    "subpath": "",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "a"]
+  },
+  {
+   "label": "'a' '' False True",
+   "args": {
+    "basepath": "a",
+    "subpath": "",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "a"]
+  },
+  {
+   "label": "'a' '' True False",
+   "args": {
+    "basepath": "a",
+    "subpath": "",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "a"]
+  },
+  {
+   "label": "'a' '' True True",
+   "args": {
+    "basepath": "a",
+    "subpath": "",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "a"]
+  },
+  {
+   "label": "'' 'b' False False",
+   "args": {
+    "basepath": "",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "b"]
+  },
+  {
+   "label": "'' 'b' False True",
+   "args": {
+    "basepath": "",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "b"]
+  },
+  {
+   "label": "'' 'b' True False",
+   "args": {
+    "basepath": "",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "b"]
+  },
+  {
+   "label": "'' 'b' True True",
+   "args": {
+    "basepath": "",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "b"]
+  },
+  {
+   "label": "'/a' '../b' False False",
+   "args": {
+    "basepath": "/a",
+    "subpath": "../b",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a/../b"]
+  },
+  {
+   "label": "'/a' '../b' False True",
+   "args": {
+    "basepath": "/a",
+    "subpath": "../b",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a/../b"]
+  },
+  {
+   "label": "'/a' '../b' True False",
+   "args": {
+    "basepath": "/a",
+    "subpath": "../b",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a/../b"]
+  },
+  {
+   "label": "'/a' '../b' True True",
+   "args": {
+    "basepath": "/a",
+    "subpath": "../b",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a/../b"]
+  },
+  {
+   "label": "'/a' './b' False False",
+   "args": {
+    "basepath": "/a",
+    "subpath": "./b",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a/b"]
+  },
+  {
+   "label": "'/a' './b' False True",
+   "args": {
+    "basepath": "/a",
+    "subpath": "./b",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a/b"]
+  },
+  {
+   "label": "'/a' './b' True False",
+   "args": {
+    "basepath": "/a",
+    "subpath": "./b",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a/b"]
+  },
+  {
+   "label": "'/a' './b' True True",
+   "args": {
+    "basepath": "/a",
+    "subpath": "./b",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a/b"]
+  },
+  {
+   "label": "'//a' 'b' False False",
+   "args": {
+    "basepath": "//a",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "//a/b"]
+  },
+  {
+   "label": "'//a' 'b' False True",
+   "args": {
+    "basepath": "//a",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "//a/b"]
+  },
+  {
+   "label": "'//a' 'b' True False",
+   "args": {
+    "basepath": "//a",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "//a/b"]
+  },
+  {
+   "label": "'//a' 'b' True True",
+   "args": {
+    "basepath": "//a",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "//a/b"]
+  },
+  {
+   "label": "'///a' 'b' False False",
+   "args": {
+    "basepath": "///a",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a/b"]
+  },
+  {
+   "label": "'///a' 'b' False True",
+   "args": {
+    "basepath": "///a",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a/b"]
+  },
+  {
+   "label": "'///a' 'b' True False",
+   "args": {
+    "basepath": "///a",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a/b"]
+  },
+  {
+   "label": "'///a' 'b' True True",
+   "args": {
+    "basepath": "///a",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a/b"]
+  },
+  {
+   "label": "'/a/./' 'b//c/' False False",
+   "args": {
+    "basepath": "/a/./",
+    "subpath": "b//c/",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a/b/c"]
+  },
+  {
+   "label": "'/a/./' 'b//c/' False True",
+   "args": {
+    "basepath": "/a/./",
+    "subpath": "b//c/",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a/b/c"]
+  },
+  {
+   "label": "'/a/./' 'b//c/' True False",
+   "args": {
+    "basepath": "/a/./",
+    "subpath": "b//c/",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/a/b/c"]
+  },
+  {
+   "label": "'/a/./' 'b//c/' True True",
+   "args": {
+    "basepath": "/a/./",
+    "subpath": "b//c/",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/a/b/c"]
+  },
+  {
+   "label": "'.' 'b' False False",
+   "args": {
+    "basepath": ".",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "b"]
+  },
+  {
+   "label": "'.' 'b' False True",
+   "args": {
+    "basepath": ".",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "b"]
+  },
+  {
+   "label": "'.' 'b' True False",
+   "args": {
+    "basepath": ".",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "b"]
+  },
+  {
+   "label": "'.' 'b' True True",
+   "args": {
+    "basepath": ".",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "b"]
+  },
+  {
+   "label": "'/' 'b' False False",
+   "args": {
+    "basepath": "/",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/b"]
+  },
+  {
+   "label": "'/' 'b' False True",
+   "args": {
+    "basepath": "/",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/b"]
+  },
+  {
+   "label": "'/' 'b' True False",
+   "args": {
+    "basepath": "/",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "/b"]
+  },
+  {
+   "label": "'/' 'b' True True",
+   "args": {
+    "basepath": "/",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "/b"]
+  },
+  {
+   "label": "'~' 'b' False False",
+   "args": {
+    "basepath": "~",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "~/b"]
+  },
+  {
+   "label": "'~' 'b' False True",
+   "args": {
+    "basepath": "~",
+    "subpath": "b",
+    "base_is_path": false,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "~/b"]
+  },
+  {
+   "label": "'~' 'b' True False",
+   "args": {
+    "basepath": "~",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": false
+   },
+   "result": ["path", "PosixPath", "~/b"]
+  },
+  {
+   "label": "'~' 'b' True True",
+   "args": {
+    "basepath": "~",
+    "subpath": "b",
+    "base_is_path": true,
+    "sub_is_path": true
+   },
+   "result": ["path", "PosixPath", "~/b"]
+  }
+ ]
+}
