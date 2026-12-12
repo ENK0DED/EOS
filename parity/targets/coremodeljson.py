@@ -338,6 +338,92 @@ def list_sort_trace(values: list[int]) -> dict[str, list[int]]:
     return {"comparisons": log, "order": [item.index for item in items]}
 
 
+def list_sort_raising(values: list[int], stop: int) -> dict[str, Any]:
+    """Return what ``list.sort`` leaves in the list when its ``stop``-th comparison raises.
+
+    The items are objects whose ``__lt__`` counts its calls and raises
+    ``ValueError("stop")`` at the ``stop``-th (never for 0) before it compares their values.
+    ``order`` is the indices of the items in the list after ``sort`` returned or raised:
+    the run reversals and insertions done before the error stay, a merge copies its
+    temporary run back. ``compared`` is the number of calls, ``error`` the message.
+    """
+    calls = 0
+
+    class Counted:
+        """An int of ``values`` whose ``__lt__`` raises at the ``stop``-th call."""
+
+        def __init__(self, value: int, index: int) -> None:
+            self.value = value
+            self.index = index
+
+        def __lt__(self, other: "Counted") -> bool:
+            nonlocal calls
+            calls += 1
+            if calls == stop:
+                raise ValueError("stop")
+            return self.value < other.value
+
+    items = [Counted(value, index) for index, value in enumerate(values)]
+    error: Optional[str] = None
+    try:
+        items.sort()
+    except ValueError as exc:
+        error = str(exc)
+    return {"compared": calls, "error": error, "order": [item.index for item in items]}
+
+
+def _comparisons(values: list[int]) -> int:
+    """Return the number of comparisons ``list.sort`` makes on ``values``."""
+    return len(list_sort_trace(values)["comparisons"])
+
+
+def _raising_case() -> Case:
+    case = Case(
+        "coremodel/json/list_sort_raising",
+        list_sort_raising,
+        "The list list.sort leaves when a comparison raises, at evenly spaced and random "
+        "comparisons of lists that reach count_run (reversed runs, equal stretches), "
+        "binarysort, merge_lo and merge_hi in and out of galloping, and the run stack.",
+    )
+    case.call("five keys, fifth comparison", [3, 2, 1, 4, 0], 5)
+    rng = random.Random(20261214)  # noqa: S311 (seeded test data)
+    shapes: list[tuple[str, list[int]]] = []
+    for count in (2, 3, 7, 31, 64, 65, 129, 257):
+        for modulus in (3, 9999):
+            shapes.append(
+                (f"random {count} mod {modulus}", [rng.randrange(modulus) for _ in range(count)])
+            )
+    for count in (130, 300):
+        values = [rng.randrange(20) for _ in range(count)]
+        for start in range(0, count, 48):
+            values[start : start + 48] = sorted(
+                values[start : start + 48], reverse=bool(start % 96)
+            )
+        shapes.append((f"runs of 48, {count}", values))
+    for count, ratio in ((300, 1), (400, 3)):
+        # Two ascending runs of interleaved streaks: merge_lo for runs of equal length,
+        # merge_hi when the first is the longer, both entering and leaving galloping.
+        first: list[int] = []
+        second: list[int] = []
+        value = 0
+        while len(first) < count * ratio // (ratio + 1) or len(second) < count // (ratio + 1):
+            target = first if rng.random() < ratio / (ratio + 1) else second
+            for _ in range(rng.randint(1, 10)):
+                value += rng.randint(0, 2)
+                target.append(value)
+        values = first[: count * ratio // (ratio + 1)] + second[: count // (ratio + 1)]
+        shapes.append((f"interleaved runs {count} ratio {ratio}", values))
+    plateaus = [value for value in range(40, 0, -1) for _ in range(rng.randint(1, 3))]
+    shapes.append(("descending plateaus", plateaus + [rng.randrange(40) for _ in range(30)]))
+    for label, values in shapes:
+        total = _comparisons(values)
+        stops = {round(total * part / 8) for part in range(1, 9)}
+        stops |= {rng.randint(1, max(1, total)) for _ in range(4)}
+        for stop in sorted(stop for stop in stops if stop > 0):
+            case.call(f"{label}, comparison {stop} of {total}", values, stop)
+    return case
+
+
 def _sort_case() -> Case:
     case = Case(
         "coremodel/json/list_sort_trace",
@@ -516,4 +602,11 @@ def _loads_case() -> Case:
 
 def record() -> list[Case]:
     """Record the cases of json.dumps and json.loads."""
-    return [_dumps_case(), _options_case(), _sort_case(), _nested_case(), _loads_case()]
+    return [
+        _dumps_case(),
+        _options_case(),
+        _sort_case(),
+        _raising_case(),
+        _nested_case(),
+        _loads_case(),
+    ]
