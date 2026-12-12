@@ -119,7 +119,10 @@ together like this:
     Units are converted by the key's suffix and the entity's unit:
     `-soc-factor` from % to a factor, `-w` from kW, energy meter keys
     (`measurement.*_emr_keys`) from Wh or MWh to kWh, `-degc` from °F.
-    Unavailable and unknown states are not sent. Entities of the same entry (planned and
+    Unavailable and unknown states, numbers that are not finite, units that
+    do not fit the key and charge factors outside 0 to 1 (for example a
+    unitless 55) are not sent. A state without unit is taken to be in the unit
+    of the key. Entities of the same entry (planned and
     forecast values) cannot be chosen and are never sent, so a plan never comes
     back as a measurement.
 - **Runtime data**: `entry.runtime_data` is a typed dataclass holding the client,

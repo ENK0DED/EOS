@@ -180,7 +180,8 @@ class WattwerkClient:
         if self._ssl is not None:
             kwargs["ssl"] = self._ssl
         if send_body or json_body is not None:
-            kwargs["data"] = json.dumps(json_body)
+            # Non-standard JSON (NaN, Infinity) would be stored as such by the server.
+            kwargs["data"] = json.dumps(json_body, allow_nan=False)
             kwargs["headers"] = {"Content-Type": "application/json"}
         try:
             async with self._session.request(method, self.base_url + path, **kwargs) as response:

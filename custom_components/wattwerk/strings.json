@@ -377,6 +377,12 @@
     },
     "empty_path": {
       "message": "Enter the path of a setting."
+    },
+    "invalid_soc_factor": {
+      "message": "{value} is no state of charge for {key}. Send a factor from 0 to 1, for example 0.55 for 55 %."
+    },
+    "not_finite": {
+      "message": "The value contains a number that is not finite (NaN or infinity)."
     }
   },
   "selector": {

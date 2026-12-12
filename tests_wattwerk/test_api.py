@@ -125,6 +125,9 @@ async def test_dataframe_and_measurements(
     await client.put_measurements(start, {"battery1-soc-factor": 0.5})
     sent = json.loads(aioclient_mock.mock_calls[1][2])
     assert sent["data"] == {start.isoformat(): {"battery1-soc-factor": 0.5}}
+    with pytest.raises(ValueError):
+        await client.put_measurements(start, {"battery1-soc-factor": float("nan")})
+    assert len(aioclient_mock.mock_calls) == 2
 
 
 async def test_other_operations(

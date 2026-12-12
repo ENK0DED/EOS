@@ -377,6 +377,12 @@
     },
     "empty_path": {
       "message": "Gib den Pfad einer Einstellung an."
+    },
+    "invalid_soc_factor": {
+      "message": "{value} ist kein Ladestand für {key}. Sende einen Faktor von 0 bis 1, zum Beispiel 0,55 für 55 %."
+    },
+    "not_finite": {
+      "message": "Der Wert enthält eine Zahl, die nicht endlich ist (NaN oder unendlich)."
     }
   },
   "selector": {

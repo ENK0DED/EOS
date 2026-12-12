@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Coroutine
 from datetime import datetime
 from functools import partial
+import math
 from typing import TYPE_CHECKING, Any, TypeAlias, cast
 
 import probatio as vol
@@ -50,6 +51,17 @@ SERVICE_END_ABSENCE = "end_absence"
 _ENTRY = {vol.Required(ATTR_CONFIG_ENTRY_ID): cv.string}
 
 
+def _finite(value: float) -> float:
+    """Validate a finite number.
+
+    Args:
+        value: Number.
+    """
+    if not math.isfinite(value):
+        raise vol.Invalid("must be a finite number")
+    return value
+
+
 def _percent(value: Any) -> float:
     """Validate a state of charge in percent.
 
@@ -89,7 +101,7 @@ SCHEMAS: dict[str, vol.Schema] = {
         {
             **_ENTRY,
             vol.Required("key"): cv.string,
-            vol.Required("value"): vol.Coerce(float),
+            vol.Required("value"): vol.All(vol.Coerce(float), _finite),
             vol.Optional("time"): cv.datetime,
         }
     ),
@@ -139,6 +151,21 @@ def _get_entry(hass: HomeAssistant, call: ServiceCall) -> WattwerkConfigEntry:
             translation_placeholders={"title": entry.title},
         )
     return entry
+
+
+def _json_finite(value: Any) -> bool:
+    """Return whether a value holds no infinite or NaN number.
+
+    Args:
+        value: Value from the action data.
+    """
+    if isinstance(value, float):
+        return math.isfinite(value)
+    if isinstance(value, dict):
+        return all(_json_finite(item) for item in value.values())
+    if isinstance(value, (list, tuple)):
+        return all(_json_finite(item) for item in value)
+    return True
 
 
 def _aware(value: datetime) -> datetime:
@@ -308,9 +335,16 @@ async def _set_measurement(hass: HomeAssistant, call: ServiceCall) -> ServiceRes
             translation_key="unknown_measurement_key",
             translation_placeholders={"key": key},
         )
+    value: float = call.data["value"]
+    if key.lower().replace("_", "-").endswith("soc-factor") and not 0.0 <= value <= 1.0:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="invalid_soc_factor",
+            translation_placeholders={"key": key, "value": str(value)},
+        )
     when = _aware(call.data["time"]) if "time" in call.data else dt_util.utcnow()
     try:
-        await client.put_measurements(when, {key: call.data["value"]})
+        await client.put_measurements(when, {key: value})
     except WattwerkError as err:
         raise server_error(err) from err
     return {"key": key, "value": call.data["value"], "time": when.isoformat()}
@@ -335,6 +369,8 @@ async def _set_config_value(hass: HomeAssistant, call: ServiceCall) -> ServiceRe
     path: str = call.data["path"]
     if not path.strip("/ "):
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="empty_path")
+    if not _json_finite(call.data["value"]):
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_finite")
     await entry.runtime_data.config.async_set_value(path, call.data["value"])
     config = entry.runtime_data.config.data
     return {"path": path, "value": config.value(path.strip("/")) if config else None}

@@ -5,8 +5,10 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from datetime import datetime
 import logging
+import math
 
 from homeassistant.const import (
+    PERCENTAGE,
     STATE_OFF,
     STATE_ON,
     STATE_UNAVAILABLE,
@@ -56,7 +58,8 @@ def convert_state(key: str, state: State | None, energy_meter_keys: set[str]) ->
     """Convert an entity state into the value of a measurement key.
 
     Units follow the key: ``...soc-factor`` is a factor (0 to 1), energy meter keys are
-    kWh, keys ending in ``-w`` are W, keys ending in ``degc`` are °C.
+    kWh, keys ending in ``-w`` are W, keys ending in ``degc`` are °C. A state without a
+    unit is taken to be in the unit of the key.
 
     Args:
         key: Measurement key of the server.
@@ -64,33 +67,80 @@ def convert_state(key: str, state: State | None, energy_meter_keys: set[str]) ->
         energy_meter_keys: Keys that are energy meter readings.
 
     Returns:
-        The value, or None when the state has no usable value.
+        The value, or None when the state has no usable value: unknown, not a finite
+        number, a unit that does not fit the key, or a factor outside 0 to 1.
     """
     if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE, ""):
         return None
+    unit = state.attributes.get("unit_of_measurement") or None
+    normalized = key.lower().replace("_", "-")
+    if normalized.endswith("soc-factor"):
+        value = _number(state)
+        if value is None or unit not in (None, PERCENTAGE):
+            return None
+        if unit == PERCENTAGE:
+            value /= 100.0
+        return value if 0.0 <= value <= 1.0 else None
+    if key in energy_meter_keys:
+        return _scaled(state, unit, _ENERGY_TO_KWH)
+    if normalized.endswith("-w"):
+        return _scaled(state, unit, _POWER_TO_W)
+    if normalized.endswith("degc"):
+        return _celsius(state, unit)
     raw = state.state.lower()
     if raw in _TRUE_STATES:
         return 1.0
     if raw in _FALSE_STATES:
         return 0.0
+    return _number(state)
+
+
+def _number(state: State) -> float | None:
+    """Return the state as a finite number, None if it is none.
+
+    Args:
+        state: State of an entity.
+    """
     try:
         value = float(state.state)
     except ValueError:
         return None
-    unit = state.attributes.get("unit_of_measurement")
-    normalized = key.lower().replace("_", "-")
-    if normalized.endswith("soc-factor"):
-        return value / 100.0 if unit == "%" else value
-    if key in energy_meter_keys:
-        return value * _ENERGY_TO_KWH.get(unit, 1.0) if isinstance(unit, str) else value
-    if normalized.endswith("-w"):
-        return value * _POWER_TO_W.get(unit, 1.0) if isinstance(unit, str) else value
-    if normalized.endswith("degc"):
-        if unit == UnitOfTemperature.FAHRENHEIT:
-            return (value - 32.0) * 5.0 / 9.0
-        if unit == UnitOfTemperature.KELVIN:
-            return value - 273.15
-    return value
+    return value if math.isfinite(value) else None
+
+
+def _scaled(state: State, unit: str | None, factors: Mapping[str, float]) -> float | None:
+    """Return the state in the target unit of ``factors``.
+
+    Args:
+        state: State of an entity.
+        unit: Unit of the state; None means the target unit.
+        factors: Factor to the target unit by source unit.
+
+    Returns:
+        The converted value, None for a unit that is not in ``factors``.
+    """
+    value = _number(state)
+    if value is None or unit is None:
+        return value
+    factor = factors.get(unit)
+    return value * factor if factor is not None else None
+
+
+def _celsius(state: State, unit: str | None) -> float | None:
+    """Return a temperature in °C.
+
+    Args:
+        state: State of an entity.
+        unit: Unit of the state; None means °C.
+    """
+    value = _number(state)
+    if value is None or unit in (None, UnitOfTemperature.CELSIUS):
+        return value
+    if unit == UnitOfTemperature.FAHRENHEIT:
+        return (value - 32.0) * 5.0 / 9.0
+    if unit == UnitOfTemperature.KELVIN:
+        return value - 273.15
+    return None
 
 
 class MeasurementPusher:

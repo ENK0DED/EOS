@@ -471,3 +471,33 @@ async def test_reading_actions_allow_other_users(
         context=Context(user_id=hass_read_only_user.id),
     )
     assert result["plan"]["id"] == body("plan")["id"]
+
+
+async def test_set_measurement_refuses_bad_values(
+    hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Values that are not finite, or a state of charge outside 0 to 1, are not sent."""
+    with pytest.raises(SchemaError):
+        await _action(
+            hass, "set_measurement", loaded, key="battery1-soc-factor", value=float("nan")
+        )
+    with pytest.raises(ServiceValidationError) as error:
+        await _action(hass, "set_measurement", loaded, key="battery1-soc-factor", value=55)
+    assert error.value.translation_key == "invalid_soc_factor"
+    assert requests(aioclient_mock, "put", "/v1/measurement/dataframe") == []
+
+
+async def test_set_config_value_refuses_non_finite(
+    hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A setting with NaN or infinity is not written."""
+    with pytest.raises(ServiceValidationError) as error:
+        await _action(
+            hass,
+            "set_config_value",
+            loaded,
+            path="devices/grid_connection",
+            value={"import_limit_w": float("inf")},
+        )
+    assert error.value.translation_key == "not_finite"
+    assert requests(aioclient_mock, "put", "/v1/config/devices/grid_connection") == []

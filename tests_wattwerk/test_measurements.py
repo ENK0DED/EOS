@@ -40,6 +40,14 @@ MAPPING = {
         ("anything", "unavailable", {}, None),
         ("anything", "unknown", {}, None),
         ("anything", "heating", {}, None),
+        ("anything", "nan", {}, None),
+        ("battery1-charge-power-w", "inf", {"unit_of_measurement": "W"}, None),
+        ("battery1-soc-factor", "55", {}, None),  # a percentage without its unit
+        ("battery1-soc-factor", "120", {"unit_of_measurement": "%"}, None),
+        ("battery1-soc-factor", "0.5", {"unit_of_measurement": "kWh"}, None),
+        ("battery1-charge-power-w", "2.5", {"unit_of_measurement": "kWh"}, None),
+        ("grid_import", "1500", {"unit_of_measurement": "W"}, None),
+        ("battery1-temperature-degc", "25", {"unit_of_measurement": "%"}, None),
     ],
 )
 def test_convert_state(
