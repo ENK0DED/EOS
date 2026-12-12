@@ -1311,9 +1311,33 @@ bits of the reference on the machine class and with the thread count of the reco
   scipy's compiled `evaluate_linear_2d` add the four corners in another order and treat
   points on the upper edge, outside of the grid and NaN differently; neither fuses
   (`scipy/gridinterpolator/switchable_grid_interpolator_points`).
-- **The pickle of the table is read without Python.** `load_grid_interpolator` accepts
-  what the reference's restricted unpickler accepts and rejects the rest with the same
-  exception class and message (`scipy/gridinterpolator/load_grid_interpolator_*`).
+- **The pickle of the table is read without Python.** `load_grid_interpolator` is
+  CPython 3.13's C unpickler for the binary protocols with `find_class` of the reference,
+  and the checks of numpy 2.4 for `_reconstruct`, `numpy.dtype`, `ndarray.__setstate__`
+  and `dtype.__setstate__`: what the reference reads, it reads with the same values, and
+  what the reference rejects, it rejects with the same exception class and message
+  (`scipy/gridinterpolator/load_grid_interpolator_*`).
+- **scipy pickles the values as the caller passed them.** `RegularGridInterpolator`
+  converts integers to float64 but keeps every inexact dtype, so real dumps hold values
+  of `float16`, `float32`, `longdouble`, `complex64`, `complex128` and `clongdouble`, in
+  both byte orders and both memory orders, and the fill value as the caller's object.
+  Measured on such dumps (`load_grid_interpolator_dtypes`, `load_grid_interpolator_fills`,
+  `switchable_grid_interpolator_table_fills`): `np.asarray(values, dtype=float)` takes
+  the real part of a complex number (numpy warns and goes on), rounds an x87 long double
+  to the nearest double (ties to even; a pattern without the integer bit is NaN, the
+  exponent 0 gives zero with the sign), and a fill value may be an integer of `-2**63` to
+  `2**64 - 1`, or an array of one number of the shape `()` or `(1,)`.
+- **A native array shares its dtype object.** `ndarray.__setstate__` swaps the bytes of
+  a big-endian array at once, but an array in the byte order of the machine keeps the
+  dtype object of the pickle, and a later `BUILD` on that dtype changes how its bytes
+  are read (`load_grid_interpolator_states`, "the dtype of the values turned around
+  after the array").
+- **The reads are those of `io.BytesIO`.** The unpickler keeps the bytes of its last
+  read, reads a frame whole and rewinds, and drops the rest of its buffer when an
+  argument needs more than it holds (`load_grid_interpolator_opcodes`). The recorder
+  passes a `BytesIO`. The reference opens the table by its path, where Python prefetches
+  through `peek`: for a pickle whose argument crosses the end of a frame (no pickler
+  writes one) the two readers of Python differ, and the port is the first.
 - **The memo of a pickle is a map, and `MEMOIZE` counts.** The C unpickler gives
   `MEMOIZE` the number of memoized objects as its index, not the index after the largest
   one (`load_grid_interpolator_rejected`, "MEMOIZE after an index further on"). It keeps
@@ -1321,9 +1345,23 @@ bits of the reference on the machine class and with the thread count of the reco
   does not suffice for an index near `2**31`, which depends on the machine; the port
   keeps a map and reads such a pickle.
 - **Not ported:** `configured_grid_interpolator_backend` (the caller passes the backend),
-  and scipy's path for values that are not writeable. The loader answers
-  `PickleError::Unsupported` ("Not ported: ...") for pickles the reference would read or
-  reject in its own way but that no scipy writes for such an interpolator: opcodes of
-  protocol 0 and 1, integers of more than 64 bits, arrays of other types than floats,
-  integers and booleans, objects of other classes inside the state. No golden case
-  reaches these answers.
+  and scipy's path for values that are not writeable.
+- **What the loader does not read is a typed error, not an exception of the reference:**
+  `PickleError::Unsupported` (class name `NotImplementedError`, "Not ported: ...").
+  Python goes on in each of these, mostly into another exception: the opcodes of the
+  text protocols apart from `GLOBAL` and `PERSID`, `READONLY_BUFFER`; calls and states
+  of other forms than numpy writes (a dtype that is no number, a `BUILD` on other
+  objects, a state that would change numpy's own dtype singleton); an array that never
+  got a state but has elements (numpy leaves its memory uninitialised); a method that
+  is neither a string nor an integer; a fill value outside the set above (the two
+  backends of the reference differ or raise there); lists nested deeper than a table or
+  with rows of several lengths; a list that names its rows so often that the table has
+  more elements than the pickle has bytes; a grid that is a dict or a set of several
+  items. `tests/loader_limits.rs` holds them.
+- **Memory.** The loader's values live in one arena and are named by index, so a
+  container that holds itself is freed with the arena (`tests/loader_memory.rs`), and
+  the memory is linear in the length of the pickle: arrays stay slices of the input
+  until the loader converts the two axes and the table. An allocation that fails in
+  Python for a size the address space can hold (`MemoryError`) is outside parity: a
+  length beyond the data is `pickle data was truncated` here, and the memo index near
+  `2**31` above loads.

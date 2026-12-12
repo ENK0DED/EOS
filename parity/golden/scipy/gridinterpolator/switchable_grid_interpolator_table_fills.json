@@ -1,0 +1,465 @@
+{
+ "format": "eos-golden/2",
+ "case": "scipy/gridinterpolator/switchable_grid_interpolator_table_fills",
+ "function": "parity.targets.scipypieces:switchable_grid_interpolator_table",
+ "description": "The tables of scipy/gridinterpolator/load_grid_interpolator_fills evaluated with both backends of SwitchableGridInterpolator at points inside and outside the grid (uniform random numbers of default_rng([20261218, 11]), the corners, NaN).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$bytes": "gASVUwIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllIoJAAAAAAAAAIAAdWIu"},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [46, 2], "zlib": "eNptyX0s1HEcB3D35I67cx4vXSbnmNY8pScP6fuZtdVaTc7IzMPNPERuax7aQo5FebqRKZGH83AeT6OlQvllSJjx60oUOTlx5umcSmH6I/6x3v+89n6/t0u9I/yvk2E4aj1lmM2GK8OpVk+mGVBcLipYuUSH/JImgfgGDTL55waLIg7C86GLuDBaDyQe08y13G5Ev1Z1VjWrwjAJr4RhfQAaPLQe64QsYWPVayv8ou/YQv8vQdqOHszHbM02p5JAX7w8JSqcQxYuDUJlCx3CKXEDxud3kEJiqx7Q6MDSw+O3RmqpoFD7zvmzSJDA7kul1M4jP2epV6PDFpLV/Wj5KSdDZ3ZkvkOYKVTGK725chIcmYk7wSnVAloCV8VLHEfD77vvZKYbQd1J/VNdrRoU0G9ytTV9C/V1PGrzMVJhAo6NHAKo0MMv0tjRmRDu5kaYD9AGwCZaXnhNIAtbz1BxGAE2YpdjGGV9WFx89mZTMAUEkTtZvr0MyDuKcgo7dcBwkiqSu2uQ8/02m9pxBTZ6WRnKWyRBcqZBgrKFCM+oYsVLHgOaixlOpNdfMd23au5hqjaYbm6sf8aNwTABXypZpUPlUOD27QEmTOGudkXmM5ihux9OjGCApHIVS+ylAVkAwpoeJsjeCZ18lB+wpJCp03MVakRsPkS1tGdBXtco33tQiWQCZcZKuB5od60sGPDZoLyQ/8C1igmvvm0HDfhsoQyXiHb7UDpYpVF6b6ooUJhSVxJiSADiyDFqh9QEZOxkPCpJhUAa+lE3FkfzgYv32o3+ILEwusLFjg13sacE6+BZTJdm4emYQYQCvLg8vQZHQSyzyYBGDpg1oeqeLDUy+lTbo2XOAddBR42IRYaReik3q2oTlS0R63N+j2Ec89wzX95QQOu/oe3upnv/Pi33uSH65yraFdvrfwH2FjLK"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNp7sm+m95r0nfsZwOCBM7E0Z+xM5ubkI/YHGKJ2T9q6xz5QgP+J9brr9tZnn3NtuvIcbh6728xtW3sX2/elOX785/fR/m7PWqWY7a8w7LvO6J8WHXcWpzsmHZTdupl1pz2Mvyv5Hjtny0V7Ut2NTnc86LP8/+uU/X6FiPMLp7/fn9H+NuByFW5z2xivF679ug/uzp/bVq0w+/N9f22Hcd2vig/75y1//PW+62U0f/yoh/EB+CNxdw=="}},
+  "s3": {"$bytes": "gASVUwIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllIoJ//////////8AdWIu"},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNp7sm+m95r0nfsZwOCDM7E0Z+xM5ubkI/YHGKJ2T9q6xz5QgP+J9brr9tZnn3NtuvIcbh6728xtW3sX2/elOX785/fR/m7PWqWY7a8w7LvO6J8WHXcWpzsmHZTdupl1pz2Mvyv5Hjtny0V7Ut2NTnc86LP8/+uU/X6FiPMLp7/fn9H+NuByFW5z2xivF679ug/uzp/bVq0w+/N9f22Hcd2vig/75y1//PW+62U0f/yoh/EBMKFzJw=="}},
+  "s5": {"$bytes": "gASVUgIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllIoIAAAAAAAAAIB1Yi4="},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNp7sm+m95r0nfsZwODBYWJpztiZzM3JR+wPMETtnrR1j32gAP8T63XX7a3PPufadOU53Dx2t5nbtvYutu9Lc/z4z++j/d2etUox219h2Hed0T8tOu4sTndMOii7dTPrTnsYf1fyPXbOlov2pLobne540Gf5/9cp+/0KEecXTn+/P6P9bcDlKtzmtjFeL1z7dR/cnT+3rVph9uf7/toO47pfFR/2z1v++Ot918to/vhRD+MDAK45fvc="}},
+  "s7": {"$bytes": "gASVUwIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllIoJAQQAAAAAAIAAdWIu"},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNp7sm+m95r0nfsZGUDggTOxNGfsTObm5CP2Bxiidk/ausc+UID/ifW66/bWZ59zbbryHG4eu9vMbVt7F9v3pTl+/Of30f5uz1qlmO2vMOy7zuifFh13Fqc7Jh2U3bqZdac9jL8r+R47Z8tFe1LdjU53POiz/P/rlP1+hYjzC6e/35/R/jbgchVuc9sYrxeu/boP7s6f21atMPvzfX9th3Hdr4oP++ctf/z1vutluDyYYvhRD+MDAAxacZI="}},
+  "s9": {"$bytes": "gASVawIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllGgQaBNLAIWUaBWHlFKUKEsBKWgdiUMIAAAAAAAADECUdJRidWIu"},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNp7sm+m95r0nfsZwIDHgViaM3Ymc3PyEfsDDFG7J23dYx8owP/Eet11e+uzz7k2XXkON4/dbea2rb2L7fvSHD/+8/tof7dnrVLM9lcY9l1n9E+LjjuL0x2TDspu3cy60x7G35V8j52z5aI9qe5Gpzse9Fn+/3XKfr9CxPmF09/vz2h/G3C5Cre5bYzXC9d+3Qd3589tq1aY/fm+v7bDuO5XxYf985Y//nrf9TKaP37Uw/gAkfpayg=="}},
+  "s11": {"$bytes": "gASVbgIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllGgQaBNLAIWUaBWHlFKUKEsBSwGFlGgdiUMIAAAAAAAADECUdJRidWIu"},
+  "s12": {"$bytes": "gASVjQIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllGgQaBNLAIWUaBWHlFKUKEsBKWgajAJpOJSJiIeUUpQoSwNoHk5OTkr/////Sv////9LAHSUYolDCAMAAAAAAAAAlHSUYnViLg=="},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNp7sm+m95r0nfsZwIDDgViaM3Ymc3PyEfsDDFG7J23dYx8owP/Eet11e+uzz7k2XXkON4/dbea2rb2L7fvSHD/+8/tof7dnrVLM9lcY9l1n9E+LjjuL0x2TDspu3cy60x7G35V8j52z5aI9qe5Gpzse9Fn+/3XKfr9CxPmF09/vz2h/G3C5Cre5bYzXC9d+3Qd3589tq1aY/fm+v7bDuO5XxYf985Y//nrf9TKaP37Uw/gAQ+JaXg=="}},
+  "s14": {"$bytes": "gASViwIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllGgQaBNLAIWUaBWHlFKUKEsBSwGFlGgajAJiMZSJiIeUUpQoSwOMAXyUTk5OSv////9K/////0sAdJRiiUMBAZR0lGJ1Yi4="},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNp7sm+m95r0nfsZwOCDPbE0Z+xM5ubkI/YHGKJ2T9q6xz5QgP+J9brr9tZnn3NtuvIcbh6728xtW3sX2/elOX785/fR/m7PWqWY7a8w7LvO6J8WHXcWpzsmHZTdupl1J5y/K/keO2fLRXtS3Y1Odzzos/z/65T9foWI8wunv9+f0f424HIVbnPbGK8Xrv26D+7On9tWrTD7831/bYdx3a+KD/vnLX/89b7rZTR//KiH8QHi5nK7"}},
+  "s16": {"$bytes": "gASVhwIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllGgQaBNLAIWUaBWHlFKUKEsBKWgajAJmMpSJiIeUUpQoSwNoHk5OTkr/////Sv////9LAHSUYolDAgBBlHSUYnViLg=="},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNp7sm+m95r0nfsZwIDFgViaM3Ymc3PyEfsDDFG7J23dYx8owP/Eet11e+uzz7k2XXkON4/dbea2rb2L7fvSHD/+8/tof7dnrVLM9lcY9l1n9E+LjjuL0x2TDspu3cy60x7G35V8j52z5aI9qe5Gpzse9Fn+/3XKfr9CxPmF09/vz2h/G3C5Cre5bYzXC9d+3Qd3589tq1aY/fm+v7bDuO5XxYf985Y//nrf9TKaP37Uw/gA9btZ8g=="}},
+  "s18": {"$bytes": "gASVjgIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllGgQaBNLAIWUaBWHlFKUKEsBSwGFlGgajAJmNJSJiIeUUpQoSwOMAT6UTk5OSv////9K/////0sAdJRiiUMEvczMzZR0lGJ1Yi4="},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNp7sm+m95r0nfsZGBgWzJxJPM0ZO5O5OfmI/QGGqN2Ttu6xDxTgf2K97rq99dnnXJuuPIerY3ebuW1r72L7vjTHj//8Ptrf7VmrFLP9FYZ51xn906LjzuK0b9JB2a2bWXfaw/i7ku+xc7ZctCfV3eh0x4M+y/+/TtnvV4g4v3D6+/0Z7W8DLlfhNreN8Xrh2q/74Pyf21atMPvzfX9th3Hdr4oP++ctf/z1vutlZH1A8KMexgcAVgerlA=="}},
+  "s20": {"$bytes": "gASVlgIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllGgQaBNLAIWUaBWHlFKUKEsBKWgajANmMTaUiYiHlFKUKEsDaB5OTk5K/////0r/////SwB0lGKJQxDNzMzMzMzMzPs/lQh6dQAAlHSUYnViLg=="},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNp7sm+m95r0nftnzQSBnfbE0pyxM5mbk4/YH2CI2j1p6x77QAH+J9brrttbn33OtenKc7h57G4zt23tXWzfl+b48Z/fR/u7PWuVYra/wrDvOqN/WnTcWZzumHRQdutmVgR/V/I9ds6Wi/akuhud7njQZ/n/1yn7/QoR5xdOf78/o/1twOUq3Oa2MV4vXPt1H9ydP7etWmH25/v+2g7jul8VH/bPW/74633Xy3B5BjD4UQ/jAwAeo83b"}},
+  "s22": {"$bytes": "gASVkAIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllGgQaBNLAIWUaBWHlFKUKEsBSwGFlGgajAJ1OJSJiIeUUpQoSwNoHk5OTkr/////Sv////9LAHSUYolDCAAAAAAAAACAlHSUYnViLg=="},
+  "s23": {"$bytes": "gASViAIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllGgQaBNLAIWUaBWHlFKUKEsBKWgajAJpMZSJiIeUUpQoSwOMAXyUTk5OSv////9K/////0sAdJRiiUMB+ZR0lGJ1Yi4="},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNp7sm+m95r0nfsZwEDmALE0Z+xM5ubkI/YHGKJ2T9q6xz5QgP+J9brr9tZnn3NtuvIcbh6728xtW3sX2/elOX785/fR/m7PWqWY7a8w7LvO6J8WHXcWpzsmHZTdupl1pz2Mvyv5Hjtny0V7Ut2NTnc86LP8/+uU/X6FiPMLp7/fn9H+NuByFW5z2xivF679ug/uzp/bVq0w+/N9f22Hcd2vig/75y1//PW+62U0f/yoh/EBgH9p+g=="}},
+  "s25": {"$bytes": "gASVbgIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllGgQaBNLAIWUaBWHlFKUKEsBSwGFlGgdiUMIAAAAAAAA+H+UdJRidWIu"},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNp7sm+m95r0nfsZwOBHPbE0Z+xM5ubkI/YHGKJ2T9q6xz5QgP+J9brr9tZnn3NtuvIcbh6728xtW3sX2/elOX785/fR/m7PWqWY7a8w7LvO6J8WHXcWpzsmHZTdupl1pz2Mvyv5Hjtny0V7Ut2NTnc86LP8/+uU/X6FiPMLp7/fn9H+NuByFW5z2xivF679ug/uzp/bVq0w+/N9f22Hcd2vig/75y1//PW+62Wc/gAAWjB6Uw=="}},
+  "s27": {"$bytes": "gASVawIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACECUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQJR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaB2JQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L+UdJRijApmaWxsX3ZhbHVllGgQaBNLAIWUaBWHlFKUKEsBKWgdiUMIAAAAAAAAAICUdJRidWIu"},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNp7sm+m95r0nfsZIKCBWJozdiZzc/IR+wMMUbsnbd1jHyjA/8R63XV767PPuTZdeQ43j91t5ratvYvt+9IcP/7z+2h/t2etUsz2Vxj2XWf0T4uOO4vTHZMOym7dzLrTHsbflXyPnbPloj2p7kanOx70Wf7/dcp+v0LE+YXT3+/PaH8bcLkKt7ltjNcL137dB3fnz22rVpj9+b6/tsO47lfFh/3zlj/+et/1Mpo/ftTD+ACCrmBG"}}
+ },
+ "calls": [
+  {
+   "label": "scipy: 2**63",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s0"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "numpy: 2**63",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s0"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "scipy: 2**64 - 1",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s3"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "numpy: 2**64 - 1",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s3"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "scipy: -2**63",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s5"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s6"}
+  },
+  {
+   "label": "numpy: -2**63",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s5"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s6"}
+  },
+  {
+   "label": "scipy: 2**63 + 2**10 + 1",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s7"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s8"}
+  },
+  {
+   "label": "numpy: 2**63 + 2**10 + 1",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s7"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s8"}
+  },
+  {
+   "label": "scipy: an array without dimension",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s9"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s10"}
+  },
+  {
+   "label": "numpy: an array without dimension",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s9"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s10"}
+  },
+  {
+   "label": "scipy: an array of one element",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s11"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s10"}
+  },
+  {
+   "label": "numpy: an array of one element",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s11"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s10"}
+  },
+  {
+   "label": "scipy: an integer array without dimension",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s12"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s13"}
+  },
+  {
+   "label": "numpy: an integer array without dimension",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s12"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s13"}
+  },
+  {
+   "label": "scipy: a bool array of one element",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s14"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s15"}
+  },
+  {
+   "label": "numpy: a bool array of one element",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s14"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s15"}
+  },
+  {
+   "label": "scipy: a float16 array without dimension",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s16"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s17"}
+  },
+  {
+   "label": "numpy: a float16 array without dimension",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s16"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s17"}
+  },
+  {
+   "label": "scipy: a big-endian float32 array of one element",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s18"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s19"}
+  },
+  {
+   "label": "numpy: a big-endian float32 array of one element",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s18"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s19"}
+  },
+  {
+   "label": "scipy: a long double array without dimension",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s20"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s21"}
+  },
+  {
+   "label": "numpy: a long double array without dimension",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s20"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s21"}
+  },
+  {
+   "label": "scipy: an uint64 array of 2**63",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s22"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "numpy: an uint64 array of 2**63",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s22"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "scipy: an int8 array without dimension",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s23"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s24"}
+  },
+  {
+   "label": "numpy: an int8 array without dimension",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s23"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s24"}
+  },
+  {
+   "label": "scipy: an array of NaN",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s25"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s26"}
+  },
+  {
+   "label": "numpy: an array of NaN",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s25"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s26"}
+  },
+  {
+   "label": "scipy: an array of -0.0",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s27"},
+    "backend": "scipy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s28"}
+  },
+  {
+   "label": "numpy: an array of -0.0",
+   "sweep": {
+    "count": 46,
+    "args": ["xi"]
+   },
+   "args": {
+    "pickled": {"$shared": "s27"},
+    "backend": "numpy",
+    "xi": {"$shared": "s1"}
+   },
+   "result": {"$shared": "s28"}
+  }
+ ]
+}

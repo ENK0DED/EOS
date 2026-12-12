@@ -25,3 +25,4 @@ pub mod linalg;
 pub mod openblas;
 pub mod optimize;
 mod pickle;
+mod pyrepr;

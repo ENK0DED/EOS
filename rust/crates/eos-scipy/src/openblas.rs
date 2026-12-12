@@ -541,7 +541,7 @@ pub fn dgetrs_transposed(
 /// operations the kernel needs are done here on integers. The exponent of the x87 unit
 /// has 15 bits: no square of a double overflows or underflows it.
 #[derive(Clone, Copy)]
-struct Extended {
+pub(crate) struct Extended {
     mantissa: u64,
     exponent: i32,
 }
@@ -551,6 +551,11 @@ impl Extended {
         mantissa: 0,
         exponent: 0,
     };
+
+    /// Returns `mantissa * 2^exponent` for a mantissa whose highest bit is set (or zero).
+    pub(crate) fn from_parts(mantissa: u64, exponent: i32) -> Self {
+        Self { mantissa, exponent }
+    }
 
     /// Loads the magnitude of a finite double, which is exact.
     fn from_magnitude(value: f64) -> Self {
@@ -669,7 +674,7 @@ impl Extended {
     }
 
     /// `fst` to a double: rounded once more, to 53 bits (or fewer for a subnormal).
-    fn to_f64(self) -> f64 {
+    pub(crate) fn to_f64(self) -> f64 {
         if self.mantissa == 0 {
             return 0.0;
         }

@@ -241,6 +241,46 @@
    }
   },
   {
+   "label": "a matrix without columns as the grid",
+   "args": {
+    "pickled": {"$bytes": "gASV+wEAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsCSwCGlGgRjAVkdHlwZZSTlIwCZjiUiYiHlFKUKEsDjAE8lE5OTkr/////Sv////9LAHSUYolDAJR0lGKMFl9kZXNjZW5kaW5nX2RpbWVuc2lvbnOUKYwHX3ZhbHVlc5RoEGgTSwCFlGgVh5RSlChLAUsDSwSGlGgdiUNg+baqqDb897+liBNEgovLP/pKxNlJSfQ/+D9HmC0q+b+Ar12krwDtv4DiC90LUO+/gGB94KUX7j9Qiv4vrf7LPy+Km8P51vO/xHVQzlcU2D85sbcdV5LgP32IM376ePC/lHSUYowKZmlsbF92YWx1ZZRHQB0AAAAAAAB1Yi4="}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Every grid axis needs at least two points."
+   }
+  },
+  {
+   "label": "a matrix without columns as the grid, protocol 3",
+   "args": {
+    "pickled": {"$bytes": "gANjc2NpcHkuaW50ZXJwb2xhdGUuX3JnaQpSZWd1bGFyR3JpZEludGVycG9sYXRvcgpxACmBcQF9cQIoWAgAAABfYXNhcnJheXEDY3NjaXB5Ll9saWIuYXJyYXlfYXBpX2NvbXBhdC5udW1weS5fYWxpYXNlcwphc2FycmF5CnEEWAYAAABtZXRob2RxBVgGAAAAbGluZWFycQZYBwAAAF9zcGxpbmVxB05YDAAAAGJvdW5kc19lcnJvcnEIiVgFAAAAX2dyaWRxCWNudW1weS5fY29yZS5tdWx0aWFycmF5Cl9yZWNvbnN0cnVjdApxCmNudW1weQpuZGFycmF5CnELSwCFcQxDAWJxDYdxDlJxDyhLAUsCSwCGcRBjbnVtcHkKZHR5cGUKcRFYAgAAAGY4cRKJiIdxE1JxFChLA1gBAAAAPHEVTk5OSv////9K/////0sAdHEWYolDAHEXdHEYYlgWAAAAX2Rlc2NlbmRpbmdfZGltZW5zaW9uc3EZKVgHAAAAX3ZhbHVlc3EaaApoC0sAhXEbaA2HcRxScR0oSwFLA0sEhnEeaBSJQ2D5tqqoNvz3v6WIE0SCi8s/+krE2UlJ9D/4P0eYLSr5v4CvXaSvAO2/gOIL3QtQ77+AYH3gpRfuP1CK/i+t/ss/L4qbw/nW87/EdVDOVxTYPzmxtx1XkuA/fYgzfvp48L9xH3RxIGJYCgAAAGZpbGxfdmFsdWVxIUdAHQAAAAAAAHViLg=="}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Every grid axis needs at least two points."
+   }
+  },
+  {
+   "label": "a matrix without rows as the grid",
+   "args": {
+    "pickled": {"$bytes": "gASV+wEAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsASwKGlGgRjAVkdHlwZZSTlIwCZjiUiYiHlFKUKEsDjAE8lE5OTkr/////Sv////9LAHSUYolDAJR0lGKMFl9kZXNjZW5kaW5nX2RpbWVuc2lvbnOUKYwHX3ZhbHVlc5RoEGgTSwCFlGgVh5RSlChLAUsDSwSGlGgdiUNg+baqqDb897+liBNEgovLP/pKxNlJSfQ/+D9HmC0q+b+Ar12krwDtv4DiC90LUO+/gGB94KUX7j9Qiv4vrf7LPy+Km8P51vO/xHVQzlcU2D85sbcdV5LgP32IM376ePC/lHSUYowKZmlsbF92YWx1ZZRHQB0AAAAAAAB1Yi4="}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Expected a 2-D grid, got 0 dimensions."
+   }
+  },
+  {
+   "label": "a matrix of three rows as the grid",
+   "args": {
+    "pickled": {"$bytes": "gASV+wEAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDSwCGlGgRjAVkdHlwZZSTlIwCZjiUiYiHlFKUKEsDjAE8lE5OTkr/////Sv////9LAHSUYolDAJR0lGKMFl9kZXNjZW5kaW5nX2RpbWVuc2lvbnOUKYwHX3ZhbHVlc5RoEGgTSwCFlGgVh5RSlChLAUsDSwSGlGgdiUNg+baqqDb897+liBNEgovLP/pKxNlJSfQ/+D9HmC0q+b+Ar12krwDtv4DiC90LUO+/gGB94KUX7j9Qiv4vrf7LPy+Km8P51vO/xHVQzlcU2D85sbcdV5LgP32IM376ePC/lHSUYowKZmlsbF92YWx1ZZRHQB0AAAAAAAB1Yi4="}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Expected a 2-D grid, got 3 dimensions."
+   }
+  },
+  {
    "label": "another class of scipy.interpolate",
    "args": {
     "pickled": {"$bytes": "gASVOwAAAAAAAACMHXNjaXB5LmludGVycG9sYXRlLl9uZGdyaWRkYXRhlIwVTmVhcmVzdE5ESW50ZXJwb2xhdG9ylJOULg=="}

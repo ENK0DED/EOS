@@ -2712,11 +2712,14 @@ def load_grid_interpolator(pickled: bytes) -> dict[str, Any]:
 
     Returns:
         ``grid``: the two axes; ``values``: the table; ``fill_value``: None or the fill
-        value as a float (the reference keeps an int or a bool and stores it into a float
-        array on every call).
+        value as a float (the reference keeps an int, a bool or an array of one number and
+        stores it into a float array on every call).
     """
     loaded = gridinterpolator.load_grid_interpolator(io.BytesIO(pickled))
-    fill_value = None if loaded.fill_value is None else float(loaded.fill_value)
+    fill_value = None
+    if loaded.fill_value is not None:
+        # Also an array of one number, with or without a dimension.
+        fill_value = float(np.asarray(loaded.fill_value, dtype=float).reshape(()))
     return {"grid": list(loaded.grid), "values": loaded.values, "fill_value": fill_value}
 
 
@@ -3114,11 +3117,45 @@ def _reference_interpolator_cases() -> list[Case]:
     backend_names = Case(
         "scipy/gridinterpolator/grid_interpolator_backend",
         grid_interpolator_backend,
-        "GridInterpolatorBackend of the reference: its two values and names it does not have.",
+        "GridInterpolatorBackend of the reference: its two values and names it does not "
+        "have. The ValueError shows the name as repr writes it: in double quotes if it "
+        "holds a single quote and no double one, with escapes for quotes, backslashes, "
+        "control characters and every character str.isprintable() rejects. The last name "
+        "holds the first and last character of every range of characters that are not "
+        "printable and their neighbours (Unicode 15.1, without surrogates).",
     )
-    for name in ("scipy", "numpy", "SCIPY", "cubic", ""):
-        backend_names.call(repr(name), name)
+    for name in (
+        "scipy",
+        "numpy",
+        "SCIPY",
+        "cubic",
+        "",
+        "don't",
+        'say "hi"',
+        "both ' and \"",
+        "a\nb",
+        "tab\there",
+        "\r\\ \x00\x1f\x7f",
+        "\x80\xa0\xad é ÿ",
+        "\u0378 \u2028 \ufeff € \ue000",
+        "\U0001f600 \U000e0001 \U0010ffff",
+    ):
+        backend_names.call(ascii(name), name)
+    backend_names.call(
+        "the characters at the ends of the ranges repr escapes",
+        "".join(_printable_boundaries()),
+    )
     return [points, switchable, shapes, switchable_shapes, errors, backend_names]
+
+
+def _printable_boundaries() -> list[str]:
+    """Return the characters where ``str.isprintable`` changes, and their neighbours."""
+    characters = []
+    for code in range(1, 0x110000):
+        if chr(code).isprintable() != chr(code - 1).isprintable():
+            characters += [chr(code - 1), chr(code)]
+    characters.append(chr(0x10FFFF))
+    return [character for character in characters if not 0xD800 <= ord(character) <= 0xDFFF]
 
 
 def _pickled_interpolator(protocol: int = 4, **changes: Any) -> bytes:
@@ -3191,6 +3228,1040 @@ def _wide(pickled: bytes) -> bytes:
         copied = position + 1 + old_size
     changed += pickled[copied:]
     return bytes(changed)
+
+
+# --------------------------------------------------------------------------------------
+# Grid interpolation: pickles put together by hand
+# --------------------------------------------------------------------------------------
+def _plain(value: Any) -> bytes:
+    """Return the opcodes of a plain Python value as protocol 3 writes it, without frames."""
+    return pickle.dumps(value, protocol=3)[2:-1]
+
+
+def _global(module: str, name: str) -> bytes:
+    """Return the opcode ``GLOBAL`` of a name."""
+    return b"c" + module.encode() + b"\n" + name.encode() + b"\n"
+
+
+def _tuple(*items: bytes) -> bytes:
+    """Return the opcodes of a tuple of objects given by their opcodes."""
+    return b"(" + b"".join(items) + b"t"
+
+
+_RECONSTRUCT = _global("numpy._core.multiarray", "_reconstruct")
+_NDARRAY = _global("numpy", "ndarray")
+_DTYPE = _global("numpy", "dtype")
+_STAND_IN = _global("scipy.interpolate._rgi", "RegularGridInterpolator")
+_ASARRAY = _global("scipy._lib.array_api_compat.numpy", "asarray")
+_INSTANCE = _STAND_IN + b")\x81"
+# The state numpy pickles for a dtype of a number: version, byte order, subarray, names,
+# fields, element size, alignment, flags.
+_DTYPE_STATE: tuple[Any, ...] = (3, "<", None, None, None, -1, -1, 0)
+
+
+def _dtype(
+    code: str = "f8",
+    state: Optional[tuple[Any, ...]] = _DTYPE_STATE,
+    arguments: Optional[bytes] = None,
+) -> bytes:
+    """Return the opcodes of ``numpy.dtype(code, False, True)`` with a state.
+
+    Args:
+        code: The type string.
+        state: The state for ``__setstate__``; None leaves it out.
+        arguments: The opcodes of the arguments of ``numpy.dtype`` instead of the usual
+            ``(code, False, True)``.
+    """
+    if arguments is None:
+        arguments = _tuple(_plain(code), _plain(False), _plain(True))
+    pickled = _DTYPE + arguments + b"R"
+    if state is not None:
+        pickled += _plain(state) + b"b"
+    return pickled
+
+
+def _array(
+    values: np.ndarray,
+    *,
+    version: Optional[bytes] = None,
+    shape: Optional[bytes] = None,
+    dtype: Optional[bytes] = None,
+    order: Optional[bytes] = None,
+    data: Optional[bytes] = None,
+    reconstruct: Optional[bytes] = None,
+    state: Optional[bytes] = None,
+    build: bool = True,
+) -> bytes:
+    """Return the opcodes numpy pickles an array with, parts of them replaced.
+
+    Args:
+        values: The array.
+        version: The opcodes of the version of the state instead of ``1``.
+        shape: The opcodes of the shape of the state.
+        dtype: The opcodes of the dtype of the state.
+        order: The opcodes of the order of the state instead of ``False``.
+        data: The opcodes of the data of the state.
+        reconstruct: The opcodes of the arguments of ``_reconstruct`` instead of
+            ``(numpy.ndarray, (0,), b"b")``.
+        state: The opcodes of the whole state.
+        build: False leaves the state out.
+    """
+    if reconstruct is None:
+        reconstruct = _tuple(_NDARRAY, _plain((0,)), _plain(b"b"))
+    pickled = _RECONSTRUCT + reconstruct + b"R"
+    if not build:
+        return pickled
+    if state is None:
+        byte_order = "<" if values.dtype.str[0] == "=" else values.dtype.str[0]
+        state = _tuple(
+            _plain(1) if version is None else version,
+            _plain(values.shape) if shape is None else shape,
+            _dtype(values.dtype.str[1:], (3, byte_order, *_DTYPE_STATE[2:]))
+            if dtype is None
+            else dtype,
+            _plain(False) if order is None else order,
+            _plain(values.tobytes()) if data is None else data,
+        )
+    return pickled + state + b"b"
+
+
+_AXES = (np.array([0.0, 1.0, 3.0]), np.array([0.0, 2.0, 5.0, 6.0]))
+_TABLE = np.arange(12.0).reshape(3, 4) / 8.0 - 0.25
+
+
+def _interpolator(**items: Optional[bytes]) -> bytes:
+    """Return a pickle of protocol 3 of the stand-in with a state given by opcodes.
+
+    Args:
+        **items: The opcodes of items of the state that replace the usual ones (a linear
+            interpolator of ``_TABLE`` on ``_AXES`` with the fill value 7.25); None leaves
+            the item out.
+    """
+    state: dict[str, Optional[bytes]] = {
+        "method": _plain("linear"),
+        "bounds_error": _plain(False),
+        "fill_value": _plain(7.25),
+        "_grid": _tuple(_array(_AXES[0]), _array(_AXES[1])),
+        "_values": _array(_TABLE),
+    }
+    state.update(items)
+    body = b"".join(_plain(key) + value for key, value in state.items() if value is not None)
+    return b"\x80\x03" + _INSTANCE + b"}(" + body + b"ub."
+
+
+def _values_with(**changes: Any) -> bytes:
+    """Return a pickle whose values are ``_TABLE`` with parts of its opcodes replaced."""
+    return _interpolator(_values=_array(_TABLE, **changes))
+
+
+def _long_doubles() -> np.ndarray:
+    """Return 24 x87 long doubles that show how numpy converts them to doubles.
+
+    Each is given by sign, exponent and the 64 bits of the mantissa with its integer bit:
+    values that round to even, up and down, overflow by rounding, the subnormal doubles,
+    infinity, NaN, and patterns that are no numbers (the integer bit is not set).
+    """
+    one = 1 << 63
+    top = ((1 << 53) - 1) << 11
+    patterns = [
+        (0, 0, 0),
+        (1, 0, 0),
+        (0, 0, 1),
+        (0, 0, one),
+        (0, 1, one),
+        (0, 5, 0),
+        (0, 16383, one),
+        (0, 16383, one | 1),
+        (0, 16383, one | (1 << 10)),
+        (1, 16383, one | (1 << 10) | 1),
+        (0, 16383, one | (3 << 10)),
+        (0, 16383, (1 << 64) - 1),
+        (0, 16383, 1 << 62),
+        (0, 0x7FFF, one),
+        (1, 0x7FFF, one),
+        (0, 0x7FFF, 0),
+        (0, 0x7FFF, 3 << 62),
+        (0, 16383 + 1024, one),
+        (1, 16383 + 1023, top | (1 << 10)),
+        (0, 16383 + 1023, top | ((1 << 10) - 1)),
+        (0, 16383 - 1075, one),
+        (1, 16383 - 1075, one | 1),
+        (0, 16383 - 1030, one | (0x1FF << 2)),
+        (0, 16383 - 1023, (1 << 64) - 1),
+    ]
+    raw = b"".join(
+        mantissa.to_bytes(8, "little") + ((sign << 15) | exponent).to_bytes(2, "little") + bytes(6)
+        for sign, exponent, mantissa in patterns
+    )
+    return np.frombuffer(raw, dtype="<f16").reshape(3, 8).copy()
+
+
+def _pickled_table(values: np.ndarray, protocol: int, fill_value: Any = 0.0) -> bytes:
+    """Return the pickle of a scipy interpolator with the values as they are given.
+
+    The axes count the rows and columns; the values keep their dtype, byte order and memory
+    order (scipy's constructor would convert some of them).
+    """
+    rows, columns = values.shape
+    interpolator = RegularGridInterpolator(
+        (np.arange(float(rows)), np.arange(float(columns))),
+        np.zeros((rows, columns)),
+        method="linear",
+        bounds_error=False,
+        fill_value=fill_value,
+    )
+    interpolator._values = values
+    return pickle.dumps(interpolator, protocol=protocol)
+
+
+def _dtype_cases() -> list[Case]:
+    """Return the cases of tables with values of every dtype of a number."""
+    rng = _rng(10)
+    half = rng.integers(0, 1 << 16, 24).astype(np.uint16)
+    half[:12] = [0, 0x8000, 1, 0x3FF, 0x400, 0x7BFF, 0x7C00, 0xFC00, 0x7C01, 0xFE00, 0x3C01, 0xC000]
+    single = rng.standard_normal(24).astype(np.float32)
+    single[:4] = np.array([0x7F800001, 0xFFC00000, 0x00000001, 0x80000000], dtype="u4").view("f4")
+    long_doubles = _long_doubles()
+    tables = {
+        "f2": half.view(np.float16).reshape(3, 8),
+        "f4": single.reshape(3, 8),
+        "f16": long_doubles,
+        "c8": (rng.standard_normal((3, 8)) + 1j * rng.standard_normal((3, 8))).astype("c8"),
+        "c16": rng.standard_normal((3, 8)) + 1j * rng.standard_normal((3, 8)),
+        "c32": (long_doubles + 1j * long_doubles[::-1]).astype("c32"),
+    }
+    dtypes = Case(
+        "scipy/gridinterpolator/load_grid_interpolator_dtypes",
+        load_grid_interpolator,
+        "load_grid_interpolator on pickles of scipy interpolators whose values have the "
+        "dtypes float16, float32, the x87 long double and the three complex ones, in both "
+        "byte orders, row-major and column-major, as protocols 3 and 4 write them. The "
+        "reference converts all of them to float64: a complex number to its real part, a "
+        "long double rounded to the nearest double. The values hold every special pattern "
+        "of float16, float32 NaNs, long doubles that round to even, up, down, to infinity "
+        "and to subnormal doubles and patterns that are no numbers, and standard normal "
+        f"numbers of default_rng([{SEED}, 10]). Also the tables of dtype f2, f16, c8 and "
+        "c16 that scipy's own constructor stores, and axes of these dtypes.",
+    )
+    with warnings.catch_warnings():
+        # Complex values lose their imaginary part, invalid long doubles become NaN.
+        warnings.simplefilter("ignore")
+        for code, table in tables.items():
+            for byte_order in "<>":
+                for memory_order in "CF":
+                    values = np.asarray(table.astype(byte_order + code), order=memory_order)
+                    for protocol in (3, 4):
+                        dtypes.call(
+                            f"{byte_order}{code}, order {memory_order}, protocol {protocol}",
+                            _pickled_table(values, protocol),
+                        )
+        for code in ("f2", "f16", "c8", "c16"):
+            for byte_order in "<>":
+                for memory_order in "CF":
+                    values = np.arange(12.0).reshape(3, 4).astype(byte_order + code)
+                    constructed = RegularGridInterpolator(
+                        (np.arange(3.0), np.arange(4.0)),
+                        np.asarray(values, order=memory_order),
+                        bounds_error=False,
+                        fill_value=0.0,
+                    )
+                    for protocol in (3, 4):
+                        dtypes.call(
+                            f"scipy's constructor: {byte_order}{code}, order {memory_order}, "
+                            f"protocol {protocol}",
+                            pickle.dumps(constructed, protocol=protocol),
+                        )
+        for code in ("f2", ">f2", "f16", ">f16", "c16", ">c8", "c32", ">i2", ">u8", "?"):
+            dtypes.call(
+                f"axes of dtype {code}",
+                _pickled_interpolator(
+                    _grid=(_AXES[0].astype(code), np.array([0, 1, 5, 6]).astype(code))
+                ),
+            )
+    return [dtypes]
+
+
+def _fill_cases() -> list[Case]:
+    """Return the cases of fill values that are integers of 64 bits and arrays."""
+    rng = _rng(11)
+    fills: list[tuple[str, Any]] = [
+        ("2**63", 2**63),
+        ("2**64 - 1", 2**64 - 1),
+        ("-2**63", -(2**63)),
+        ("2**63 + 2**10 + 1", 2**63 + 2**10 + 1),
+        ("an array without dimension", np.array(3.5)),
+        ("an array of one element", np.array([3.5])),
+        ("an integer array without dimension", np.array(3)),
+        ("a bool array of one element", np.array([True])),
+        ("a float16 array without dimension", np.array(2.5, dtype="f2")),
+        ("a big-endian float32 array of one element", np.array([-0.1], dtype=">f4")),
+        ("a long double array without dimension", np.array("0.1", dtype="f16")),
+        ("an uint64 array of 2**63", np.array([2**63], dtype="u8")),
+        ("an int8 array without dimension", np.array(-7, dtype="i1")),
+        ("an array of NaN", np.array([np.nan])),
+        ("an array of -0.0", np.array(-0.0)),
+    ]
+    loaded = Case(
+        "scipy/gridinterpolator/load_grid_interpolator_fills",
+        load_grid_interpolator,
+        "load_grid_interpolator on pickles of scipy interpolators whose fill value is an "
+        "integer from -2**63 to 2**64 - 1 or an array of one number with or without a "
+        "dimension (dtypes bool, int8, uint64, float16, float32 big-endian, float64 and "
+        "long double). Both backends of the reference store that number at points outside.",
+    )
+    evaluated = Case(
+        "scipy/gridinterpolator/switchable_grid_interpolator_table_fills",
+        switchable_grid_interpolator_table,
+        "The tables of scipy/gridinterpolator/load_grid_interpolator_fills evaluated with "
+        "both backends of SwitchableGridInterpolator at points inside and outside the grid "
+        f"(uniform random numbers of default_rng([{SEED}, 11]), the corners, NaN).",
+    )
+    xi = np.vstack(
+        [
+            np.column_stack([rng.uniform(-1.0, 4.0, 40), rng.uniform(-1.0, 7.0, 40)]),
+            np.array([[0.0, 0.0], [3.0, 6.0], [2.0, 2.0], [9.0, 9.0], [np.nan, 1.0], [-1.0, 1.0]]),
+        ]
+    )
+    for label, fill_value in fills:
+        pickled = _pickled_interpolator(fill_value=fill_value)
+        loaded.call(label, pickled)
+        loaded.call(f"{label}, protocol 3", _pickled_interpolator(3, fill_value=fill_value))
+        for backend in ("scipy", "numpy"):
+            evaluated.sweep(f"{backend}: {label}", ("xi",), pickled, backend, xi)
+    return [loaded, evaluated]
+
+
+def _state_cases() -> list[Case]:
+    """Return the cases of array and dtype states that numpy checks."""
+    data = _TABLE.tobytes()
+    state = _DTYPE_STATE
+    big = (3, ">", *state[2:])
+    ndarray_state: list[tuple[str, bytes]] = [
+        ("the usual state", _values_with()),
+        ("version 0", _values_with(version=_plain(0))),
+        ("version 2", _values_with(version=_plain(2))),
+        ("version -1", _values_with(version=_plain(-1))),
+        ("version True", _values_with(version=_plain(True))),
+        ("version 2**31", _values_with(version=_plain(2**31))),
+        ("version 2**70", _values_with(version=_plain(2**70))),
+        ("version None", _values_with(version=_plain(None))),
+        ("version 1.0", _values_with(version=_plain(1.0))),
+        ("shape with a negative length", _values_with(shape=_plain((-3, 4)))),
+        ("shape with a float", _values_with(shape=_plain((3.0, 4)))),
+        ("shape with True", _values_with(shape=_plain((True, 12)))),
+        ("shape with None", _values_with(shape=_plain((None, 4)))),
+        ("shape with a string", _values_with(shape=_plain(("3", 4)))),
+        ("shape a list", _values_with(shape=_plain([3, 4]))),
+        ("shape with 2**63", _values_with(shape=_plain((2**63, 4)))),
+        ("shape with 2**100", _values_with(shape=_plain((2**100, 4)))),
+        ("shape with -2**63", _values_with(shape=_plain((-(2**63), 4)))),
+        ("shape with -2**63 - 1", _values_with(shape=_plain((-(2**63) - 1, 4)))),
+        ("shape (2**62, 4)", _values_with(shape=_plain((2**62, 4)))),
+        ("shape (2**61,)", _values_with(shape=_plain((2**61,)))),
+        ("shape (2**60,)", _values_with(shape=_plain((2**60,)))),
+        ("shape (2**32, 2**32)", _values_with(shape=_plain((2**32, 2**32)))),
+        ("shape (2**31, 2**31, 0)", _values_with(shape=_plain((2**31, 2**31, 0)))),
+        ("shape (2**62, 2, 0)", _values_with(shape=_plain((2**62, 2, 0)))),
+        ("shape (0, 2**62, 2**62)", _values_with(shape=_plain((0, 2**62, 2**62)))),
+        ("shape (0, 4) with data", _values_with(shape=_plain((0, 4)))),
+        ("shape (0, 4) without data", _values_with(shape=_plain((0, 4)), data=_plain(b""))),
+        ("shape () of one number", _values_with(shape=_plain(()), data=_plain(bytes(8)))),
+        ("shape (12,)", _values_with(shape=_plain((12,)))),
+        ("shape (2, 6)", _values_with(shape=_plain((2, 6)))),
+        ("shape (3, 4, 1)", _values_with(shape=_plain((3, 4, 1)))),
+        ("shape (1, 3, 4)", _values_with(shape=_plain((1, 3, 4)))),
+        ("shape of 33 dimensions", _values_with(shape=_plain((1,) * 31 + (3, 4)))),
+        ("shape of 64 dimensions", _values_with(shape=_plain((1,) * 62 + (3, 4)))),
+        ("a negative length, then a float", _values_with(shape=_plain((-3, 4.0)))),
+        ("a negative length, then 2**63", _values_with(shape=_plain((-3, 2**63)))),
+        ("2**62 twice, then a negative length", _values_with(shape=_plain((2**62, 4, -1)))),
+        ("a negative length and version 2", _values_with(shape=_plain((-3, 4)), version=_plain(2))),
+        (
+            "a negative length and no data",
+            _values_with(shape=_plain((-3, 4)), data=_plain(None)),
+        ),
+        (
+            "too many elements and no data",
+            _values_with(shape=_plain((2**62, 4)), data=_plain(None)),
+        ),
+        ("version 2 and no data", _values_with(version=_plain(2), data=_plain(None))),
+        ("another shape and no data", _values_with(shape=_plain((5, 5)), data=_plain(None))),
+        ("dtype None", _values_with(dtype=_plain(None))),
+        ("dtype a string", _values_with(dtype=_plain("f8"))),
+        ("dtype the class", _values_with(dtype=_DTYPE)),
+        ("order None", _values_with(order=_plain(None))),
+        ("order 2", _values_with(order=_plain(2))),
+        ("order -1", _values_with(order=_plain(-1))),
+        ("order a string", _values_with(order=_plain("x"))),
+        ("order a list", _values_with(order=_plain([]))),
+        ("order 0.0", _values_with(order=_plain(0.0))),
+        ("order 2**70", _values_with(order=_plain(2**70))),
+        ("data a string of latin-1", _values_with(data=_plain(data.decode("latin1")))),
+        ("data a string beyond latin-1", _values_with(data=_plain("Ā" * 96))),
+        ("data a short string", _values_with(data=_plain("abc"))),
+        ("data None", _values_with(data=_plain(None))),
+        ("data a list", _values_with(data=_plain([0.0] * 12))),
+        ("data one byte short", _values_with(data=_plain(bytes(95)))),
+        ("data one byte long", _values_with(data=_plain(bytes(97)))),
+        ("data a bytearray", _values_with(data=b"\x96" + (96).to_bytes(8, "little") + data)),
+        (
+            "a state without version",
+            _values_with(state=_tuple(_plain((3, 4)), _dtype(), _plain(False), _plain(data))),
+        ),
+        (
+            "a state of six items",
+            _values_with(
+                state=_tuple(
+                    _plain(1), _plain((3, 4)), _dtype(), _plain(False), _plain(data), _plain(None)
+                )
+            ),
+        ),
+        ("a state of three items", _values_with(state=_tuple(_plain(1), _plain((3, 4)), _dtype()))),
+        ("an empty state", _values_with(state=_plain(()))),
+        (
+            "a state that is a list",
+            _values_with(
+                state=b"](" + _plain(1) + _plain((3, 4)) + _dtype() + b"\x89" + _plain(data) + b"e"
+            ),
+        ),
+        ("a state that is None", _values_with(state=_plain(None))),
+        ("a state that is a dict", _values_with(state=_plain({}))),
+        ("a state that is a float", _values_with(state=_plain(1.5))),
+        ("a state that is an integer", _values_with(state=_plain(7))),
+        (
+            "a second state",
+            _interpolator(
+                _values=_array(_TABLE)
+                + _tuple(_plain(1), _plain((2, 6)), _dtype(), _plain(False), _plain(data))
+                + b"b"
+            ),
+        ),
+        ("values without a state", _values_with(build=False)),
+        ("a grid without a state", _interpolator(_grid=_array(_TABLE, build=False))),
+        (
+            "a grid of shape (2, 0) without a state",
+            _interpolator(
+                _grid=_array(
+                    _TABLE, build=False, reconstruct=_tuple(_NDARRAY, _plain((2, 0)), _plain(b"b"))
+                )
+            ),
+        ),
+        (
+            "values of shape (0, 4) without a state",
+            _values_with(build=False, reconstruct=_tuple(_NDARRAY, _plain((0, 4)), _plain(b"b"))),
+        ),
+    ]
+    reconstruct: list[tuple[str, bytes]] = [
+        ("shape (-1,)", _tuple(_NDARRAY, _plain((-1,)), _plain(b"b"))),
+        ("shape (2**63,)", _tuple(_NDARRAY, _plain((2**63,)), _plain(b"b"))),
+        ("shape (2**32, 2**32)", _tuple(_NDARRAY, _plain((2**32, 2**32)), _plain(b"b"))),
+        ("shape (2**62, 2) of f8", _tuple(_NDARRAY, _plain((2**62, 2)), _plain(b"f8"))),
+        ("shape (0, 2**62, 2**62)", _tuple(_NDARRAY, _plain((0, 2**62, 2**62)), _plain(b"b"))),
+        ("shape (2**62, 2**62, 0)", _tuple(_NDARRAY, _plain((2**62, 2**62, 0)), _plain(b"b"))),
+        ("shape (2**62, 2**62, -1)", _tuple(_NDARRAY, _plain((2**62, 2**62, -1)), _plain(b"b"))),
+        ("shape (-1, 2**62, 2**62)", _tuple(_NDARRAY, _plain((-1, 2**62, 2**62)), _plain(b"b"))),
+        ("shape of 65 dimensions", _tuple(_NDARRAY, _plain((0,) * 65), _plain(b"b"))),
+        ("shape of 64 dimensions", _tuple(_NDARRAY, _plain((0,) * 64), _plain(b"b"))),
+        ("shape 0", _tuple(_NDARRAY, _plain(0), _plain(b"b"))),
+        ("shape None", _tuple(_NDARRAY, _plain(None), _plain(b"b"))),
+        ("shape ()", _tuple(_NDARRAY, _plain(()), _plain(b"b"))),
+        ("shape [0]", _tuple(_NDARRAY, _plain([0]), _plain(b"b"))),
+        ("shape (0.0,)", _tuple(_NDARRAY, _plain((0.0,)), _plain(b"b"))),
+        ("shape (True,)", _tuple(_NDARRAY, _plain((True,)), _plain(b"b"))),
+        ("shape ('a',)", _tuple(_NDARRAY, _plain(("a",)), _plain(b"b"))),
+        ("shape (None,)", _tuple(_NDARRAY, _plain((None,)), _plain(b"b"))),
+        ("dtype b'f8'", _tuple(_NDARRAY, _plain((0,)), _plain(b"f8"))),
+        ("dtype 'b'", _tuple(_NDARRAY, _plain((0,)), _plain("b"))),
+        ("dtype None", _tuple(_NDARRAY, _plain((0,)), _plain(None))),
+        ("dtype 5", _tuple(_NDARRAY, _plain((0,)), _plain(5))),
+        ("dtype a dtype", _tuple(_NDARRAY, _plain((0,)), _dtype())),
+        ("the class numpy.dtype", _tuple(_DTYPE, _plain((0,)), _plain(b"b"))),
+        ("the stand-in class", _tuple(_STAND_IN, _plain((0,)), _plain(b"b"))),
+        ("None as the class", _tuple(_plain(None), _plain((0,)), _plain(b"b"))),
+        ("_reconstruct as the class", _tuple(_RECONSTRUCT, _plain((0,)), _plain(b"b"))),
+        ("an array as the class", _tuple(_array(_TABLE), _plain((0,)), _plain(b"b"))),
+        ("a dtype as the class", _tuple(_dtype(), _plain((0,)), _plain(b"b"))),
+        ("an instance as the class", _tuple(_INSTANCE, _plain((0,)), _plain(b"b"))),
+        ("the class and a negative length", _tuple(_plain(None), _plain((-1,)), _plain(b"b"))),
+        ("the class numpy.dtype and shape None", _tuple(_DTYPE, _plain(None), _plain(b"b"))),
+        ("two arguments", _tuple(_NDARRAY, _plain((0,)))),
+        ("four arguments", _tuple(_NDARRAY, _plain((0,)), _plain(b"b"), _plain(None))),
+        ("no arguments", _plain(())),
+        ("arguments that are a list", _plain([1, 2, 3])),
+        ("arguments that are None", _plain(None)),
+    ]
+    dtype_arguments: list[tuple[str, bytes]] = [
+        ("('f8',)", _tuple(_plain("f8"))),
+        ("('f8', True, True)", _tuple(_plain("f8"), _plain(True), _plain(True))),
+        ("(b'f8', False, True)", _tuple(_plain(b"f8"), _plain(False), _plain(True))),
+        ("('float64', False, True)", _tuple(_plain("float64"), _plain(False), _plain(True))),
+        ("('d', False, True)", _tuple(_plain("d"), _plain(False), _plain(True))),
+        ("('<f8', False, True)", _tuple(_plain("<f8"), _plain(False), _plain(True))),
+        ("('=f8', False, True)", _tuple(_plain("=f8"), _plain(False), _plain(True))),
+        ("('|f8', False, True)", _tuple(_plain("|f8"), _plain(False), _plain(True))),
+        ("('f8', 0, 1)", _tuple(_plain("f8"), _plain(0), _plain(1))),
+        ("('f4', False, True)", _tuple(_plain("f4"), _plain(False), _plain(True))),
+        ("('i8', False, True)", _tuple(_plain("i8"), _plain(False), _plain(True))),
+        ("('g', False, True)", _tuple(_plain("g"), _plain(False), _plain(True))),
+        ("(None, False, True)", _tuple(_plain(None), _plain(False), _plain(True))),
+        ("(3,)", _tuple(_plain(3))),
+        ("()", _plain(())),
+        ("a dtype", _tuple(_dtype(), _plain(False), _plain(True))),
+        ("a list", _plain(["f8"])),
+    ]
+    dtype_state: list[tuple[str, Any]] = [
+        ("version 99", (99, *state[1:])),
+        ("version 5", (5, *state[1:])),
+        ("version 4", (4, *state[1:])),
+        ("version 2", (2, *state[1:])),
+        ("version 0", (0, *state[1:])),
+        ("version -1", (-1, *state[1:])),
+        ("version True", (True, *state[1:])),
+        ("version None", (None, *state[1:])),
+        ("version 1.5", (1.5, *state[1:])),
+        ("version a string", ("3", *state[1:])),
+        ("version 2**40", (2**40, *state[1:])),
+        ("version -2**40", (-(2**40), *state[1:])),
+        ("version 2**70", (2**70, *state[1:])),
+        ("byte order >", big),
+        ("byte order =", (3, "=", *state[2:])),
+        ("byte order |", (3, "|", *state[2:])),
+        ("byte order x", (3, "x", *state[2:])),
+        ("byte order ''", (3, "", *state[2:])),
+        ("byte order '<<'", (3, "<<", *state[2:])),
+        ("byte order None", (3, None, *state[2:])),
+        ("byte order b'<'", (3, b"<", *state[2:])),
+        ("byte order b'>'", (3, b">", *state[2:])),
+        ("byte order 60", (3, 60, *state[2:])),
+        ("version 99 and byte order None", (99, None, *state[2:])),
+        ("seven items", state[:7]),
+        ("nine items", (*state, None)),
+        ("three items", state[:3]),
+        ("no items", ()),
+        ("element size 4", (3, "<", None, None, None, 4, -1, 0)),
+        ("alignment 1", (3, "<", None, None, None, -1, 1, 0)),
+    ]
+    states = Case(
+        "scipy/gridinterpolator/load_grid_interpolator_states",
+        load_grid_interpolator,
+        "load_grid_interpolator on pickles put together by hand (protocol 3) whose values "
+        "are an array with a changed state: the checks of ndarray.__setstate__ in their "
+        "order (the form of the state, its version, the lengths of the shape, the number "
+        "of bytes, the data), of numpy._core.multiarray._reconstruct (its arguments, the "
+        "class, the shape, the dtype, the size), of numpy.dtype and of dtype.__setstate__ "
+        "(version, byte order), each with the exception of numpy and its message. Also "
+        "states that numpy accepts: without version, as a list, with the data as a "
+        "latin-1 string, set twice, a byte order set after the array was built.",
+    )
+    for label, pickled in ndarray_state:
+        states.call(f"ndarray state: {label}", pickled)
+    for label, arguments in reconstruct:
+        states.call(f"_reconstruct: {label}", _values_with(reconstruct=arguments))
+    for label, arguments in dtype_arguments:
+        states.call(f"dtype{label}", _values_with(dtype=_dtype(arguments=arguments)))
+    for label, items in dtype_state:
+        states.call(f"dtype state: {label}", _values_with(dtype=_dtype(state=items)))
+    big_endian = _TABLE.astype(">f8")
+    for label, pickled in (
+        ("dtype('>f8') without a state", _values_with(dtype=_dtype(">f8", None))),
+        ("dtype('f8') without a state", _values_with(dtype=_dtype("f8", None))),
+        (
+            "dtype('>f8') with the byte order |",
+            _values_with(dtype=_dtype(">f8", (3, "|", *state[2:]))),
+        ),
+        ("dtype('>f8') with the byte order <", _values_with(dtype=_dtype(">f8"))),
+        (
+            "a dtype state > and then <",
+            _values_with(dtype=_dtype(state=big) + _plain(state) + b"b"),
+        ),
+        ("a dtype state < and then >", _values_with(dtype=_dtype() + _plain(big) + b"b")),
+        ("big-endian values", _interpolator(_values=_array(big_endian))),
+        (
+            "int8 values with the byte order >",
+            _values_with(dtype=_dtype("i1", big), data=_plain(bytes(range(12)))),
+        ),
+        ("bool values", _interpolator(_values=_array(_TABLE > 0.5))),
+        (
+            "the byte order > set after the array was built",
+            # The dtype is memoized at index 77 before the state, and built again later.
+            _interpolator(
+                _values=_array(_TABLE, dtype=_dtype() + b"q\x4d"),
+                later=b"h\x4d" + _plain(big) + b"b",
+            ),
+        ),
+        (
+            "the byte order < set after a big-endian array was built",
+            _interpolator(
+                _values=_array(big_endian, dtype=_dtype(state=big) + b"q\x4d"),
+                later=b"h\x4d" + _plain(state) + b"b",
+            ),
+        ),
+    ):
+        states.call(label, pickled)
+    return [states]
+
+
+def _opcode_cases() -> list[Case]:
+    """Return the cases of opcodes Python's unpickler runs before the reference rejects."""
+    proto = b"\x80\x04"
+    most = b"\xff" * 8
+
+    def size(value: int) -> bytes:
+        return value.to_bytes(8, "little")
+
+    self_list: list[Any] = []
+    self_list.extend([self_list, 1.5, self_list])
+    self_dict: dict[str, Any] = {}
+    self_dict["a"] = self_dict
+    array = _array(_TABLE)
+    pickles: list[tuple[str, bytes]] = [
+        ("STACK_GLOBAL of None and None", b"NN\x93."),
+        ("STACK_GLOBAL of a string and None", _plain("os") + b"N\x93."),
+        ("STACK_GLOBAL of None and a string", b"N" + _plain("os") + b"\x93."),
+        ("STACK_GLOBAL of bytes", _plain(b"os") + _plain(b"system") + b"\x93."),
+        ("STACK_GLOBAL of an integer and a string", b"K\x01" + _plain("os") + b"\x93."),
+        ("STACK_GLOBAL of one object", b"N\x93."),
+        ("STACK_GLOBAL on an empty stack", b"\x93."),
+        ("STACK_GLOBAL on a mark", b"(N\x93."),
+        ("STACK_GLOBAL of numpy.dtype", _plain("numpy") + _plain("dtype") + b"\x93."),
+        ("STACK_GLOBAL of a dotted name", _plain("numpy") + _plain("ndarray.shape") + b"\x93."),
+        ("FRAME of 2**64 - 1 bytes", proto + b"\x95" + most),
+        ("FRAME of 2**63 bytes", proto + b"\x95" + size(2**63)),
+        ("FRAME of 2**63 - 1 bytes", proto + b"\x95" + size(2**63 - 1)),
+        ("FRAME of 2**63 - 9 bytes", proto + b"\x95" + size(2**63 - 9)),
+        ("FRAME of 2**63 - 8 bytes", proto + b"\x95" + size(2**63 - 8)),
+        ("FRAME of 2**62 bytes", proto + b"\x95" + size(2**62)),
+        ("FRAME of 5 bytes with 2", proto + b"\x95" + size(5) + b"N."),
+        ("FRAME of 1 byte and more behind it", proto + b"\x95" + size(1) + b"N."),
+        ("FRAME of no bytes", proto + b"\x95" + size(0) + b"N."),
+        ("FRAME in a FRAME", proto + b"\x95" + size(11) + b"\x95" + size(2) + b"N."),
+        ("FRAME that ends before an argument", proto + b"\x95" + size(1) + b"K\x01."),
+        ("FRAME that ends in an argument", proto + b"\x95" + size(4) + b"K\x01J\x02\x00\x00\x00."),
+        (
+            "FRAME that ends in an argument, with data behind",
+            proto + b"\x95" + size(4) + b"K\x01J\x02\x03\x00\x00\x00.NNN.",
+        ),
+        ("FRAME that ends in a name", proto + b"\x95" + size(4) + b"cnumpy\ndtype\nos\n."),
+        ("FRAME without the protocol", b"\x95" + most),
+        ("FRAME with a cut length", proto + b"\x95\x01\x02"),
+        ("BINBYTES8 of 2**64 - 1 bytes", b"\x8e" + most),
+        ("BINBYTES8 of 2**63 bytes", b"\x8e" + size(2**63)),
+        ("BINBYTES8 of 2**63 - 1 bytes", b"\x8e" + size(2**63 - 1)),
+        ("BINBYTES8 of 2**63 - 33 bytes", b"\x8e" + size(2**63 - 33)),
+        ("BINUNICODE8 of 2**64 - 1 bytes", b"\x8d" + most),
+        ("BINUNICODE8 of 2**63 - 1 bytes", b"\x8d" + size(2**63 - 1)),
+        ("BINUNICODE8 of 2**63 - 9 bytes", b"\x8d" + size(2**63 - 9)),
+        ("BINUNICODE8 of 2**62 bytes", b"\x8d" + size(2**62)),
+        ("BYTEARRAY8 of 2**64 - 1 bytes", b"\x96" + most),
+        ("BYTEARRAY8 of 2**63 - 1 bytes", b"\x96" + size(2**63 - 1)),
+        ("BYTEARRAY8 of two bytes", b"\x96" + size(2) + b"ab."),
+        ("BINBYTES of 2**32 - 1 bytes", b"B" + b"\xff" * 4),
+        ("BINUNICODE of 2**32 - 1 bytes", b"X" + b"\xff" * 4),
+        ("LONG4 of a negative length", b"\x8b" + b"\xff" * 4),
+        ("LONG4 of 2**31 - 1 bytes", b"\x8b\xff\xff\xff\x7f"),
+        ("LONG4 of two bytes", b"\x8b\x02\x00\x00\x00\x00\x01."),
+        ("LONG1 that is cut", b"\x8a\x05ab"),
+        ("LONG1 of no bytes", b"\x8a\x00."),
+        ("LONG_BINGET of 2**32 - 1", b"j" + b"\xff" * 4 + b"."),
+        ("a set", pickle.dumps({1, 2}, protocol=4)),
+        ("a frozenset", pickle.dumps(frozenset({1, 2}), protocol=4)),
+        ("a set of a list", proto + b"\x8f(]\x90."),
+        ("a set of a dict", proto + b"\x8f(}\x90."),
+        ("a set of a set", proto + b"\x8f(\x8f\x90."),
+        ("a set of a bytearray", proto + b"\x8f(\x96" + size(0) + b"\x90."),
+        ("a set of a tuple of a list", proto + b"\x8f(]\x85\x90."),
+        ("a set of an array", proto + b"\x8f(" + array + b"\x90."),
+        ("a set of a dtype", proto + b"\x8f(" + _dtype() + b"\x90."),
+        (
+            "a set of the classes and an instance",
+            proto
+            + b"\x8f("
+            + _NDARRAY
+            + _DTYPE
+            + _STAND_IN
+            + _ASARRAY
+            + _RECONSTRUCT
+            + _INSTANCE
+            + b"\x90.",
+        ),
+        ("a set of a frozenset", proto + b"\x8f((K\x01\x91\x90."),
+        ("a frozenset of a list", proto + b"(]\x91."),
+        ("ADDITEMS on a list", proto + b"](N\x90."),
+        ("ADDITEMS on None", proto + b"N(N\x90."),
+        ("ADDITEMS on a dict", proto + b"}(N\x90."),
+        ("ADDITEMS on a frozenset", proto + b"(\x91(N\x90."),
+        ("ADDITEMS on an array", proto + array + b"(N\x90."),
+        ("ADDITEMS on the stand-in class", proto + _STAND_IN + b"(N\x90."),
+        ("ADDITEMS of nothing on a list", proto + b"](\x90."),
+        ("ADDITEMS without a mark", proto + b"\x8fN\x90."),
+        ("ADDITEMS on an empty stack", proto + b"(N\x90."),
+        ("FROZENSET without a mark", proto + b"\x91."),
+        ("a dict with a list as a key", b"}]Ns."),
+        ("a dict with a dict as a key", b"}}Ns."),
+        ("a dict with a tuple of a list as a key", b"}]\x85Ns."),
+        ("a dict with an array as a key", b"}" + array + b"Ns."),
+        (
+            "a dict with a dtype, a class and an instance as keys",
+            b"}(" + _dtype() + b"N" + _NDARRAY + b"N" + _INSTANCE + b"Nu.",
+        ),
+        ("SETITEMS with a list as a key", b"}(]Nu."),
+        ("SETITEMS with a list as the second key", b"}(NN]Nu."),
+        ("SETITEMS of one object", b"}(Nu."),
+        ("SETITEMS of three objects", b"}(NNNu."),
+        ("SETITEMS of nothing on a list", b"](u."),
+        ("SETITEMS on an empty stack", b"(NNu."),
+        ("SETITEM on None", b"NNNs."),
+        ("SETITEM on a tuple", b")NNs."),
+        ("SETITEM on a set", proto + b"\x8fNNs."),
+        ("SETITEM on a string", _plain("ab") + b"NNs."),
+        ("SETITEM on an instance", _INSTANCE + b"NNs."),
+        ("SETITEM on the stand-in class", _STAND_IN + b"NNs."),
+        ("SETITEM on a dtype", _dtype() + b"NNs."),
+        ("SETITEM on _reconstruct", _RECONSTRUCT + b"NNs."),
+        ("SETITEM of two objects", b"NNs."),
+        ("APPEND to None", b"NNa."),
+        ("APPEND to a dict", b"}Na."),
+        ("APPEND to a tuple", b")Na."),
+        ("APPEND to a set", proto + b"\x8fNa."),
+        ("APPEND to an array", array + b"Na."),
+        ("APPEND to an instance", _INSTANCE + b"Na."),
+        ("APPEND to the stand-in class", _STAND_IN + b"Na."),
+        ("APPEND to the class numpy.ndarray", _NDARRAY + b"Na."),
+        ("APPEND to the class numpy.dtype", _DTYPE + b"Na."),
+        ("APPEND to a dtype", _dtype() + b"Na."),
+        ("APPEND to asarray", _ASARRAY + b"Na."),
+        ("APPEND to an integer", b"K\x01Na."),
+        ("APPEND to a float", _plain(1.5) + b"Na."),
+        ("APPEND to True", b"\x88Na."),
+        ("APPEND to a string", _plain("ab") + b"Na."),
+        ("APPEND to bytes", _plain(b"ab") + b"Na."),
+        ("APPEND of one object", b"Na."),
+        ("APPENDS to None", b"N(Ne."),
+        ("APPENDS to a dict", b"}(Ne."),
+        ("APPENDS of nothing to None", b"N(e."),
+        ("APPENDS on an empty stack", b"(Ne."),
+        ("a list that holds itself", pickle.dumps(self_list, protocol=4)),
+        ("a dict that holds itself", pickle.dumps(self_dict, protocol=4)),
+        ("a list that holds itself, protocol 3", pickle.dumps(self_list, protocol=3)),
+        ("20000 nested lists", b"]" * 20000 + b"a" * 19999 + b"."),
+        ("REDUCE of None with None", b"NNR."),
+        ("REDUCE of None", b"N)R."),
+        ("REDUCE of an integer", b"K\x01)R."),
+        ("REDUCE of a string", _plain("a") + b")R."),
+        ("REDUCE of a list", b"])R."),
+        ("REDUCE of the stand-in class", _STAND_IN + b")R."),
+        ("REDUCE of the stand-in class with an argument", _STAND_IN + b"K\x01\x85R."),
+        ("REDUCE of the stand-in class with None", _STAND_IN + b"NR."),
+        ("REDUCE of an instance", _INSTANCE + b")R."),
+        ("REDUCE of an array", array + b")R."),
+        ("REDUCE of a dtype", _dtype() + b")R."),
+        ("REDUCE of numpy.ndarray without arguments", _NDARRAY + b")R."),
+        ("REDUCE of asarray without arguments", _ASARRAY + b")R."),
+        ("REDUCE of asarray with an array", _interpolator(_values=_ASARRAY + _tuple(array) + b"R")),
+        ("REDUCE of one object", b"NR."),
+        ("NEWOBJ of the stand-in class with an argument", _STAND_IN + b"K\x01\x85\x81."),
+        ("NEWOBJ of the stand-in class with None", _STAND_IN + b"N\x81."),
+        ("NEWOBJ of None", b"N)\x81."),
+        ("NEWOBJ of asarray", _ASARRAY + b")\x81."),
+        ("NEWOBJ of an instance", _INSTANCE + b")\x81."),
+        ("NEWOBJ of None with None", b"NN\x81."),
+        ("NEWOBJ of numpy.dtype without arguments", _DTYPE + b")\x81."),
+        ("NEWOBJ of numpy.ndarray without arguments", _NDARRAY + b")\x81."),
+        ("NEWOBJ of one object", b"N\x81."),
+        ("NEWOBJ_EX of the stand-in class", proto + _STAND_IN + b")}\x92."),
+        ("NEWOBJ_EX with a keyword", proto + _STAND_IN + b")}" + _plain("a") + b"Ns\x92."),
+        ("NEWOBJ_EX of None", proto + b"N)}\x92."),
+        ("NEWOBJ_EX with None as arguments", proto + _STAND_IN + b"N}\x92."),
+        ("NEWOBJ_EX with None as keywords", proto + _STAND_IN + b")N\x92."),
+        ("NEWOBJ_EX of None with None and None", proto + b"NNN\x92."),
+        ("NEWOBJ_EX of two objects", proto + b"NN\x92."),
+        (
+            "BUILD twice on an instance",
+            _INSTANCE + _plain({"method": "nearest"}) + b"b" + _plain({"method": "linear"}) + b"b.",
+        ),
+        ("BUILD on an empty stack", b"b."),
+        ("BUILD of one object", b"Nb."),
+        ("PERSID", b"Pabc\n."),
+        ("BINPERSID", b"NQ."),
+        ("BINPERSID on an empty stack", b"Q."),
+        ("EXT1", b"\x82\x01."),
+        ("EXT1 of 0", b"\x82\x00."),
+        ("EXT2", b"\x83\x01\x02."),
+        ("EXT4", b"\x84\x01\x00\x00\x01."),
+        ("EXT4 of a negative code", b"\x84\xff\xff\xff\xff."),
+        ("EXT4 that is cut", b"\x84\x01"),
+        ("NEXT_BUFFER", b"\x80\x05\x97."),
+        ("POP", b"NN0."),
+        ("POP on an empty stack", b"0."),
+        ("POP of a mark", b"(0N."),
+        ("POP below a mark", b"N(00."),
+        ("POP_MARK", b"N(NN1."),
+        ("POP_MARK without a mark", b"N1."),
+        ("DUP", b"N2."),
+        ("DUP on an empty stack", b"2."),
+        ("DUP on a mark", b"N(2."),
+        ("GLOBAL without a newline", b"cos"),
+        ("GLOBAL without a name", b"cos\n"),
+        ("GLOBAL with a cut name", b"cos\nsys"),
+        ("GLOBAL that is not UTF-8", b"c\xff\nx\n."),
+        ("GLOBAL with a name that is not UTF-8", b"cos\n\xe2\x82\n."),
+        ("GLOBAL with empty lines", b"c\n\n."),
+        ("GLOBAL with an empty name", b"cos\n\n."),
+        ("GLOBAL of a dotted name", b"cnumpy\ndtype.type\n."),
+        ("BINUNICODE that starts with a byte that is no start", b"X\x01\x00\x00\x00\xff."),
+        ("BINUNICODE of a high surrogate", b"X\x03\x00\x00\x00\xed\xa0\x80."),
+        ("BINUNICODE of a low surrogate", b"X\x03\x00\x00\x00\xed\xb0\x80."),
+        ("BINUNICODE of half a surrogate", b"X\x02\x00\x00\x00\xed\xa0."),
+        ("BINUNICODE of a surrogate with a wrong byte", b"X\x03\x00\x00\x00\xed\xa0\x41."),
+        ("BINUNICODE that ends in a sequence", b"X\x01\x00\x00\x00\xc3."),
+        ("BINUNICODE that ends in a longer sequence", b"X\x03\x00\x00\x00a\xe2\x82."),
+        ("SHORT_BINUNICODE with a wrong second byte", b"\x8c\x02\xc3\x28."),
+        ("BINUNICODE with a wrong second byte", b"X\x04\x00\x00\x00ab\xe2\x28."),
+        ("BINUNICODE with a wrong third byte", b"X\x05\x00\x00\x00ab\xe2\x82\x28."),
+        ("BINUNICODE with a wrong fourth byte", b"X\x04\x00\x00\x00\xf0\x90\x80\x28."),
+        ("BINUNICODE that is overlong", b"X\x02\x00\x00\x00\xc0\x80."),
+        ("BINUNICODE of 0xf5", b"X\x04\x00\x00\x00\xf5\x80\x80\x80."),
+        ("BINUNICODE of 0xf0 0x80", b"X\x04\x00\x00\x00\xf0\x80\x80\x80."),
+        ("BINUNICODE of 0xf4 0x90", b"X\x04\x00\x00\x00\xf4\x90\x80\x80."),
+        ("BINUNICODE of 0xe0 0x80", b"X\x03\x00\x00\x00\xe0\x80\x80."),
+        ("BINUNICODE8 of four characters", b"\x8d" + size(10) + "aé€😀".encode() + b"."),
+        ("PROTO twice", b"\x80\x03\x80\x04N."),
+        ("PROTO 0", b"\x80\x00N."),
+        ("PROTO that is cut", b"\x80"),
+        ("STOP and more behind it", b"N.junk"),
+        ("TUPLE1 on an empty stack", b"\x85."),
+        ("TUPLE2 of one object", b"N\x86."),
+        ("TUPLE3 over a mark", b"N(N\x87."),
+        ("TUPLE3 above a mark", b"N(NNN\x87."),
+        ("MEMOIZE on an empty stack", b"\x94."),
+        ("BINPUT on an empty stack", b"q\x00."),
+        ("BINPUT on a mark", b"(q\x00."),
+        ("LONG_BINPUT on a mark", b"N(r\x00\x00\x00\x00."),
+        ("MEMOIZE on a mark", b"N(\x94."),
+        ("BINFLOAT that is cut", b"G\x00\x00"),
+        ("BININT that is cut", b"J\x00"),
+        ("STOP with two objects", b"NN."),
+        ("STOP above a mark", b"(N."),
+        ("REDUCE over a mark", b"N()R."),
+        ("BUILD over a mark", b"N(}b."),
+        ("APPEND over a mark", b"](Na."),
+        ("SETITEM over a mark", b"}(NNs."),
+    ]
+    opcodes = Case(
+        "scipy/gridinterpolator/load_grid_interpolator_opcodes",
+        load_grid_interpolator,
+        "load_grid_interpolator on data put together by hand: what Python's unpickler makes "
+        "of each opcode before the reference rejects the object. STACK_GLOBAL of objects "
+        "that are no strings, FRAME and the 8-byte lengths up to and beyond the largest "
+        "size (OverflowError), frames that end inside an argument or a name, sets and "
+        "frozensets with objects that cannot be hashed, APPEND, SETITEM and ADDITEMS on "
+        "objects without these methods, containers that hold themselves, 20000 nested "
+        "lists, REDUCE, NEWOBJ and NEWOBJ_EX of objects that are no callable or no class, "
+        "persistent ids, extension codes, out-of-band buffers, POP, POP_MARK and DUP, "
+        "names and strings that are not UTF-8, and every opcode on a stack that is too "
+        "short or ends at a mark.",
+    )
+    for label, pickled in pickles:
+        opcodes.call(label, pickled)
+    return [opcodes]
+
+
+def _kind_cases() -> list[Case]:
+    """Return the cases of states whose items have other types than scipy writes."""
+    empty = np.zeros(0)
+    stand_in_state = b"\x80\x04" + _INSTANCE
+    items: list[tuple[str, dict[str, Optional[bytes]]]] = [
+        ("bounds_error an array [0.0]", {"bounds_error": _array(np.array([0.0]))}),
+        ("bounds_error an array [1.0]", {"bounds_error": _array(np.array([1.0]))}),
+        ("bounds_error an array [NaN]", {"bounds_error": _array(np.array([np.nan]))}),
+        ("bounds_error an array [-0.0]", {"bounds_error": _array(np.array([-0.0]))}),
+        ("bounds_error an array 0.0 without dimension", {"bounds_error": _array(np.array(0.0))}),
+        ("bounds_error an array 2.0 without dimension", {"bounds_error": _array(np.array(2.0))}),
+        ("bounds_error an array without elements", {"bounds_error": _array(empty)}),
+        ("bounds_error an array of shape (0, 3)", {"bounds_error": _array(np.zeros((0, 3)))}),
+        ("bounds_error an array of two zeros", {"bounds_error": _array(np.zeros(2))}),
+        ("bounds_error an array [[0.0]]", {"bounds_error": _array(np.zeros((1, 1)))}),
+        ("bounds_error an array [[1.0]]", {"bounds_error": _array(np.ones((1, 1)))}),
+        ("bounds_error an array [False]", {"bounds_error": _array(np.array([False]))}),
+        ("bounds_error an array [0] of int32", {"bounds_error": _array(np.array([0], dtype="i4"))}),
+        (
+            "bounds_error an array [256] of big-endian uint16",
+            {"bounds_error": _array(np.array([256], dtype=">u2"))},
+        ),
+        ("bounds_error an array [0j]", {"bounds_error": _array(np.array([0j]))}),
+        ("bounds_error an array [1j]", {"bounds_error": _array(np.array([1j]))}),
+        (
+            "bounds_error an array of the smallest float16",
+            {"bounds_error": _array(np.array([1], dtype="u2").view("f2"))},
+        ),
+        (
+            "bounds_error an array of a tiny long double",
+            {"bounds_error": _array(np.array(["1e-4000"], dtype="f16"))},
+        ),
+        ("bounds_error a dtype", {"bounds_error": _dtype()}),
+        ("bounds_error the stand-in class", {"bounds_error": _STAND_IN}),
+        ("bounds_error an instance", {"bounds_error": _INSTANCE}),
+        ("bounds_error asarray", {"bounds_error": _ASARRAY}),
+        ("bounds_error NaN", {"bounds_error": _plain(float("nan"))}),
+        ("bounds_error -0.0", {"bounds_error": _plain(-0.0)}),
+        ("bounds_error an empty set", {"bounds_error": b"\x8f"}),
+        ("bounds_error a set", {"bounds_error": b"\x8f(K\x01\x90"}),
+        ("bounds_error an empty frozenset", {"bounds_error": b"(\x91"}),
+        ("bounds_error an empty bytearray", {"bounds_error": b"\x96" + bytes(8)}),
+        (
+            "bounds_error a bytearray",
+            {"bounds_error": b"\x96" + (1).to_bytes(8, "little") + b"\x00"},
+        ),
+        ("bounds_error 2**70", {"bounds_error": _plain(2**70)}),
+        ("bounds_error -2**70", {"bounds_error": _plain(-(2**70))}),
+        ("bounds_error ''", {"bounds_error": _plain("")}),
+        ("bounds_error b''", {"bounds_error": _plain(b"")}),
+        ("bounds_error b'\\x00'", {"bounds_error": _plain(b"\x00")}),
+        ("bounds_error ()", {"bounds_error": _plain(())}),
+        ("bounds_error []", {"bounds_error": _plain([])}),
+        ("bounds_error {}", {"bounds_error": _plain({})}),
+        ("bounds_error [0]", {"bounds_error": _plain([0])}),
+        ("bounds_error {0: 0}", {"bounds_error": _plain({0: 0})}),
+        ("bounds_error None", {"bounds_error": _plain(None)}),
+        ("method 2**70", {"method": _plain(2**70)}),
+        ("method -2**100", {"method": _plain(-(2**100))}),
+        ("method -5", {"method": _plain(-5)}),
+        ("method with a newline", {"method": _plain("lin\near")}),
+        ("method ''", {"method": _plain("")}),
+        ("method 'Linear'", {"method": _plain("Linear")}),
+        ("method with other characters", {"method": _plain("linéar €😀")}),
+        ("method and bounds_error", {"method": _plain("cubic"), "bounds_error": _plain(True)}),
+        ("method and no grid", {"method": _plain("cubic"), "_grid": None}),
+        ("bounds_error and no grid", {"bounds_error": _plain(True), "_grid": None}),
+        ("no grid and no values", {"_grid": None, "_values": None}),
+        ("a grid that is an array without dimension", {"_grid": _array(np.array(1.0))}),
+        ("a grid that is an instance", {"_grid": _INSTANCE}),
+        ("a grid that is asarray", {"_grid": _ASARRAY}),
+        ("a grid that is _reconstruct", {"_grid": _RECONSTRUCT}),
+        ("a grid that is the stand-in class", {"_grid": _STAND_IN}),
+        ("a grid that is the class numpy.ndarray", {"_grid": _NDARRAY}),
+        ("a grid that is a dtype", {"_grid": _dtype()}),
+        ("a grid that is 2**70", {"_grid": _plain(2**70)}),
+        ("a grid that is a string of three characters", {"_grid": _plain("abc")}),
+        ("a grid that is bytes of one byte", {"_grid": _plain(b"a")}),
+        ("a grid that is an empty dict", {"_grid": _plain({})}),
+        ("a grid that is an empty frozenset", {"_grid": b"(\x91"}),
+        ("a grid that is an empty bytearray", {"_grid": b"\x96" + bytes(8)}),
+        ("a grid that is an array of two numbers", {"_grid": _array(np.array([1.0, 2.0]))}),
+        ("a grid that is an array of three numbers", {"_grid": _array(np.array([1.0, 2.0, 3.0]))}),
+        ("a grid that is an array of shape (2, 3, 1)", {"_grid": _array(np.zeros((2, 3, 1)))}),
+        ("a grid that is an array of shape (2, 0)", {"_grid": _array(np.zeros((2, 0)))}),
+        ("a grid that is an array of shape (0, 2)", {"_grid": _array(np.zeros((0, 2)))}),
+        ("a grid that is an array of shape (3, 0)", {"_grid": _array(np.zeros((3, 0)))}),
+        ("a grid that is an array of shape (2, 1)", {"_grid": _array(np.zeros((2, 1)))}),
+        (
+            "a grid that is a column-major array",
+            {
+                "_grid": _array(
+                    np.asfortranarray(np.array([[0.0, 1.0, 3.0, 4.0], [0.0, 2.0, 5.0, 6.0]])),
+                    order=_plain(True),
+                    data=_plain(
+                        np.array([[0.0, 1.0, 3.0, 4.0], [0.0, 2.0, 5.0, 6.0]]).tobytes("F")
+                    ),
+                ),
+                "_values": _array(np.arange(16.0).reshape(4, 4)),
+            },
+        ),
+        ("a grid of nested lists", {"_grid": _plain([[0.0, 1.0, 3.0], [0.0, 2.0, 5.0, 6.0]])}),
+        ("a grid of two numbers", {"_grid": _plain([1.0, 2.0])}),
+        ("a grid of None and None", {"_grid": _plain([None, None])}),
+        ("an axis with booleans", {"_grid": _plain(([False, True, 3], [0.0, 2.0, 5.0, 6.0]))}),
+        ("an axis with 2**70", {"_grid": _plain(([0, 1, 2**70], [0.0, 2.0, 5.0, 6.0]))}),
+        (
+            "an axis with 2**70 + 2**17 + 1",
+            {"_grid": _plain(([0, 1, 2**70 + 2**17 + 1], (0, 2, 5, 6)))},
+        ),
+        ("an axis with 2**70 + 2**17", {"_grid": _plain(([0, 1, 2**70 + 2**17], (0, 2, 5, 6)))}),
+        (
+            "an axis with 2**70 + 3 * 2**17",
+            {"_grid": _plain(([0, 1, 2**70 + 3 * 2**17], (0, 2, 5, 6)))},
+        ),
+        ("an axis with -2**200 + 1", {"_grid": _plain(([-(2**200) + 1, 1, 2], (0, 2, 5, 6)))}),
+        (
+            "an axis with 2**1024 - 2**970",
+            {"_grid": _plain(([0, 1, 2**1024 - 2**970], (0, 2, 5, 6)))},
+        ),
+        (
+            "an axis with 2**1024 - 2**970 - 1",
+            {"_grid": _plain(([0, 1, 2**1024 - 2**970 - 1], (0, 2, 5, 6)))},
+        ),
+        ("an axis with 2**1024", {"_grid": _plain(([0, 1, 2**1024], [0.0, 2.0, 5.0, 6.0]))}),
+        ("an axis with -2**1024", {"_grid": _plain(([-(2**1024), 1, 2], [0.0, 2.0, 5.0, 6.0]))}),
+        ("an axis with None", {"_grid": _plain(([0, 1, None], [0.0, 2.0, 5.0, 6.0]))}),
+        ("an axis without points", {"_grid": _plain(([], [0.0, 2.0, 5.0, 6.0]))}),
+        ("an axis that is a number", {"_grid": _plain((1.0, [0.0, 2.0, 5.0, 6.0]))}),
+        ("an axis that is None", {"_grid": _plain((None, [0.0, 2.0, 5.0, 6.0]))}),
+        ("an axis with -2**63", {"_grid": _plain(([-(2**63), 1, 2], [0.0, 2.0, 5.0, 6.0]))}),
+        ("an axis with 2**64 - 1", {"_grid": _plain(([0, 1, 2**64 - 1], [0.0, 2.0, 5.0, 6.0]))}),
+        ("an axis with 2**64", {"_grid": _plain(([0, 1, 2**64], [0.0, 2.0, 5.0, 6.0]))}),
+        ("an axis with 2**53 + 1", {"_grid": _plain(([0, 1, 2**53 + 1], [0.0, 2.0, 5.0, 6.0]))}),
+        ("values of nested lists", {"_values": _plain(_TABLE.tolist())}),
+        ("values of nested tuples", {"_values": _plain(tuple(map(tuple, _TABLE.tolist())))}),
+        (
+            "values of nested lists of integers and booleans",
+            {"_values": _plain([[1, True, 2**70, None]] * 3)},
+        ),
+        ("values a list", {"_values": _plain([1.0] * 12)}),
+        ("values None", {"_values": _plain(None)}),
+        ("values a number", {"_values": _plain(1.5)}),
+        ("values an empty list", {"_values": _plain([])}),
+        ("values of two empty lists", {"_values": _plain([[], []])}),
+        ("values of nested lists of another shape", {"_values": _plain([[1.0, 2.0], [3.0, 4.0]])}),
+        ("values of nested lists with 2**1024", {"_values": _plain([[1, 2, 3, 2**1024]] * 3)}),
+    ]
+    kinds = Case(
+        "scipy/gridinterpolator/load_grid_interpolator_kinds",
+        load_grid_interpolator,
+        "load_grid_interpolator on pickles put together by hand (protocol 3) whose state "
+        "holds other objects than scipy writes: bounds_error as an array (the truth of "
+        "its one element; ValueError for none or several) and as every other object, a "
+        "method that is a long integer or has other characters, the order of the checks "
+        "of method, bounds_error, grid and values, a grid without a length and of other "
+        "types, a matrix as the grid whose rows have no points, axes and values as lists "
+        "with integers of any size (OverflowError from 2**1024), booleans and None, and "
+        "states that are no dict.",
+    )
+    for label, changed in items:
+        kinds.call(label, _interpolator(**changed))
+    for label, state in (
+        ("a list", _plain([1])),
+        ("an integer", _plain(5)),
+        ("a string", _plain("abc")),
+        ("bytes", _plain(b"x")),
+        ("a float", _plain(1.5)),
+        ("True", _plain(True)),
+        ("a set", b"\x8f"),
+        ("a frozenset", b"(\x91"),
+        ("a bytearray", b"\x96" + bytes(8)),
+        ("an array", _array(_TABLE)),
+        ("a dtype", _dtype()),
+        ("a big-endian int16 dtype", _dtype("i2", (3, ">", *_DTYPE_STATE[2:]))),
+        ("a long double dtype", _dtype("f16")),
+        ("a complex dtype", _dtype("c8")),
+        ("a bool dtype", _dtype("b1", (3, "|", *_DTYPE_STATE[2:]))),
+        ("the stand-in class", _STAND_IN),
+        ("the class numpy.ndarray", _NDARRAY),
+        ("the class numpy.dtype", _DTYPE),
+        ("an instance", _INSTANCE),
+        ("asarray", _ASARRAY),
+        ("_reconstruct", _RECONSTRUCT),
+        ("2**70", _plain(2**70)),
+    ):
+        kinds.call(f"a state that is {label}", stand_in_state + state + b"b.")
+    kinds.call(
+        "a state whose keys are bytes",
+        stand_in_state + b"}(" + _plain(b"method") + _plain("linear") + b"ub.",
+    )
+    kinds.call(
+        "a state with a key twice",
+        _interpolator()[:-2] + _plain("method") + _plain("nearest") + b"sb.",
+    )
+    return [kinds]
 
 
 def _loader_cases() -> list[Case]:
@@ -3314,6 +4385,16 @@ def _loader_cases() -> list[Case]:
             _pickled_interpolator(_grid=np.array([[0.0], [1.0]])),
         ),
         ("values of no rows", _pickled_interpolator(_values=np.zeros((0, 4)))),
+        (
+            "a matrix without columns as the grid",
+            _pickled_interpolator(_grid=np.zeros((2, 0))),
+        ),
+        (
+            "a matrix without columns as the grid, protocol 3",
+            _pickled_interpolator(3, _grid=np.zeros((2, 0))),
+        ),
+        ("a matrix without rows as the grid", _pickled_interpolator(_grid=np.zeros((0, 2)))),
+        ("a matrix of three rows as the grid", _pickled_interpolator(_grid=np.zeros((3, 0)))),
         ("another class of scipy.interpolate", pickle.dumps(NearestNDInterpolator)),
         ("a function of scipy that is not asarray", pickle.dumps(scipy.linalg.expm)),
         (
@@ -3387,4 +4468,9 @@ def record() -> list[Case]:
         *_scipy_interpolator_cases(),
         *_reference_interpolator_cases(),
         *_loader_cases(),
+        *_dtype_cases(),
+        *_fill_cases(),
+        *_state_cases(),
+        *_opcode_cases(),
+        *_kind_cases(),
     ]

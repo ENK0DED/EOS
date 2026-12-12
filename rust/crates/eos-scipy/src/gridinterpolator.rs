@@ -21,7 +21,8 @@ use std::str::FromStr;
 use eos_numeric::{NdArray, PyException, np};
 
 use crate::interpolate::{RegularGridInterpolator, RegularGridInterpolatorError};
-use crate::pickle::{self, Object};
+use crate::pickle::{self, Id, Node, Pickle};
+use crate::pyrepr::str_repr;
 
 pub use crate::pickle::PickleError;
 
@@ -129,7 +130,11 @@ impl fmt::Display for GridInterpolatorError {
                 write!(f, "object of type '{type_name}' has no len()")
             }
             Self::InvalidBackend(name) => {
-                write!(f, "'{name}' is not a valid GridInterpolatorBackend")
+                write!(
+                    f,
+                    "{} is not a valid GridInterpolatorBackend",
+                    str_repr(name)
+                )
             }
         }
     }
@@ -417,81 +422,209 @@ fn unsupported<T>(what: impl Into<String>) -> Result<T, GridInterpolatorError> {
     Err(PickleError::Unsupported(what.into()).into())
 }
 
-/// Returns `np.asarray(object, dtype=float)` of an array or of a flat sequence of numbers.
-fn to_array(object: &Object) -> Result<NdArray<f64>, GridInterpolatorError> {
-    // Integers above 2^53 round to the nearest double, as numpy converts them.
+/// Returns `float(item)` of an item of a list that numpy converts to doubles; `None`
+/// for an item that is no number. `None` of Python becomes NaN.
+fn number(pickle: &Pickle<'_>, id: Id) -> Result<Option<f64>, GridInterpolatorError> {
+    // Integers above 2^53 round to the nearest double, as Python converts them.
     #[allow(clippy::cast_precision_loss)]
-    let number = |item: &Object| match item {
-        Object::Int(value) => Ok(*value as f64),
-        Object::Float(value) => Ok(*value),
-        Object::Bool(value) => Ok(f64::from(u8::from(*value))),
-        other => unsupported(format!("an array from a {}", other.type_name())),
-    };
-    let flat = |items: &[Object]| {
-        let values = items.iter().map(number).collect::<Result<Vec<f64>, _>>()?;
-        Ok(NdArray::from_vec(&[values.len()], values).expect("one dimension"))
-    };
-    match object {
-        Object::Array(array) => {
-            let array = array.borrow();
-            // An array without a state is the empty one `_reconstruct` made.
-            let shape = array.shape.clone().unwrap_or_else(|| vec![0]);
-            Ok(NdArray::from_vec(&shape, array.values.clone()).expect("the shape of the state"))
-        }
-        Object::Tuple(items) => flat(items),
-        Object::List(items) => flat(&items.borrow()),
-        scalar => Ok(NdArray::from_vec(&[], vec![number(scalar)?]).expect("one element")),
-    }
-}
-
-/// Returns the axes of the grid of a state: the items of a tuple or a list, or the rows
-/// of an array.
-fn grid_axes(grid: &Object) -> Result<Vec<NdArray<f64>>, GridInterpolatorError> {
-    match grid {
-        Object::Tuple(items) => items.iter().map(to_array).collect(),
-        Object::List(items) => items.borrow().iter().map(to_array).collect(),
-        Object::Array(_) => {
-            let array = to_array(grid)?;
-            let Some((&rows, row_shape)) = array.shape().split_first() else {
-                return unsupported("a grid that is an array without dimensions");
-            };
-            if rows == 0 {
-                return Ok(Vec::new());
+    Ok(Some(match pickle.node(id) {
+        Node::Int(value) => *value as f64,
+        Node::Long(bytes) => match pickle::long_to_f64(bytes) {
+            Some(value) => value,
+            None => {
+                return Err(pickle::raised::<()>(
+                    "OverflowError",
+                    "int too large to convert to float",
+                )
+                .expect_err("an error")
+                .into());
             }
-            let row_length = array.len() / rows;
-            Ok(array
-                .as_slice()
-                .chunks(row_length.max(1))
-                .take(rows)
-                .map(|row| {
-                    let row = if row_length == 0 { &[][..] } else { row };
-                    NdArray::from_vec(row_shape, row.to_vec()).expect("a row of the array")
+        },
+        Node::Float(value) => *value,
+        Node::Bool(value) => f64::from(u8::from(*value)),
+        Node::None => f64::NAN,
+        _ => return Ok(None),
+    }))
+}
+
+/// Returns `np.asarray(object, dtype=float)` of an array, a number, a list of numbers or
+/// a list of lists of numbers of one length (tuples count as lists).
+///
+/// `limit` bounds the elements of nested lists: a pickle can name one row many times,
+/// and the table would then have more elements than the pickle has bytes.
+fn to_array(
+    pickle: &Pickle<'_>,
+    id: Id,
+    limit: usize,
+) -> Result<NdArray<f64>, GridInterpolatorError> {
+    let not_ported = |id: Id| {
+        unsupported(format!(
+            "an array from a list with a {}",
+            pickle.type_name(id)
+        ))
+    };
+    match pickle.node(id) {
+        Node::Array(array) => {
+            let values = pickle.array_values(array)?;
+            Ok(NdArray::from_vec(array.shape(), values).expect("the shape of the state"))
+        }
+        Node::Tuple(items) | Node::List(items) => {
+            let rows: Vec<&[Id]> = items
+                .iter()
+                .filter_map(|&item| match pickle.node(item) {
+                    Node::Tuple(row) | Node::List(row) => Some(row.as_slice()),
+                    _ => None,
                 })
-                .collect())
+                .collect();
+            if rows.is_empty() {
+                let mut values = Vec::with_capacity(items.len());
+                for &item in items {
+                    match number(pickle, item)? {
+                        Some(value) => values.push(value),
+                        None => return not_ported(item),
+                    }
+                }
+                return Ok(NdArray::from_vec(&[values.len()], values).expect("one dimension"));
+            }
+            let columns = rows[0].len();
+            if rows.len() != items.len() || rows.iter().any(|row| row.len() != columns) {
+                return unsupported("an array from lists of several lengths or depths");
+            }
+            if rows.len().saturating_mul(columns) > limit {
+                return unsupported(
+                    "an array from nested lists with more elements than the pickle has bytes",
+                );
+            }
+            let mut values = Vec::with_capacity(rows.len() * columns);
+            for row in rows {
+                for &item in row {
+                    match number(pickle, item)? {
+                        Some(value) => values.push(value),
+                        None => return not_ported(item),
+                    }
+                }
+            }
+            Ok(NdArray::from_vec(&[items.len(), columns], values).expect("rows of one length"))
         }
-        Object::None | Object::Bool(_) | Object::Int(_) | Object::Float(_) => {
-            Err(GridInterpolatorError::GridWithoutLength {
-                type_name: grid.type_name(),
-            })
-        }
-        other => unsupported(format!("a grid that is a {}", other.type_name())),
+        _ => match number(pickle, id)? {
+            Some(value) => Ok(NdArray::from_vec(&[], vec![value]).expect("one element")),
+            None => unsupported(format!("an array from a {}", pickle.type_name(id))),
+        },
     }
 }
 
-/// Returns whether Python takes an object for true (`if object:`).
-fn is_true(object: &Object) -> Result<bool, GridInterpolatorError> {
-    Ok(match object {
-        Object::None => false,
-        Object::Bool(value) => *value,
-        Object::Int(value) => *value != 0,
-        Object::Float(value) => *value != 0.0,
-        Object::Str(value) => !value.is_empty(),
-        Object::Bytes(value) => !value.is_empty(),
-        Object::Tuple(items) => !items.is_empty(),
-        Object::List(items) => !items.borrow().is_empty(),
-        Object::Dict(items) => !items.borrow().is_empty(),
-        Object::Array(_) => return unsupported("an array as bounds_error"),
-        Object::Global(_) | Object::Interpolator(_) | Object::Dtype(_) => true,
+/// Returns the two axes of the grid of a state: the items of a tuple or a list, or the
+/// rows of an array. The number of axes is checked before any of them is converted, as
+/// `LinearGridInterpolator.__init__` asks for `len(grid)` first.
+fn grid_axes(
+    pickle: &Pickle<'_>,
+    grid: Id,
+    limit: usize,
+) -> Result<[NdArray<f64>; 2], GridInterpolatorError> {
+    let node = pickle.node(grid);
+    let dimensions = match node {
+        Node::Tuple(items) | Node::List(items) => items.len(),
+        Node::Array(array) => match array.shape().first() {
+            Some(&rows) => rows,
+            None => {
+                return Err(pickle::raised::<()>("TypeError", "len() of unsized object")
+                    .expect_err("an error")
+                    .into());
+            }
+        },
+        // `len()` of a dtype is the number of its fields.
+        Node::Dtype(_) => 0,
+        Node::Str(text) => text.iter().filter(|&&byte| byte & 0xc0 != 0x80).count(),
+        Node::Bytes(bytes) | Node::ByteArray(bytes) => bytes.len(),
+        // Equal keys and elements are one in Python and are not merged here.
+        Node::Set(items) | Node::FrozenSet(items) if items.len() <= 1 => items.len(),
+        Node::Dict(items) if items.len() <= 1 => items.len(),
+        Node::Dict(_) | Node::Set(_) | Node::FrozenSet(_) => {
+            return unsupported(format!(
+                "a grid that is a {} of several items",
+                pickle.type_name(grid)
+            ));
+        }
+        Node::None
+        | Node::Bool(_)
+        | Node::Int(_)
+        | Node::Long(_)
+        | Node::Float(_)
+        | Node::Global(_)
+        | Node::Instance(_) => {
+            return Err(GridInterpolatorError::GridWithoutLength {
+                type_name: pickle.type_name(grid),
+            });
+        }
+    };
+    if dimensions != 2 {
+        return Err(GridInterpolatorError::GridDimensions { dimensions });
+    }
+    match node {
+        Node::Tuple(items) | Node::List(items) => Ok([
+            to_array(pickle, items[0], limit)?,
+            to_array(pickle, items[1], limit)?,
+        ]),
+        Node::Array(array) => {
+            let values = pickle.array_values(array)?;
+            let row_shape = &array.shape()[1..];
+            let (first, second) = values.split_at(values.len() / 2);
+            let row = |values: &[f64]| {
+                NdArray::from_vec(row_shape, values.to_vec()).expect("a row of the array")
+            };
+            Ok([row(first), row(second)])
+        }
+        _ => unsupported(format!(
+            "a grid that is a {} of two items",
+            pickle.type_name(grid)
+        )),
+    }
+}
+
+/// Returns the fill value of a state as the number both backends of the reference store
+/// at points outside the grid.
+fn fill_value(pickle: &Pickle<'_>, state: Id) -> Result<Option<f64>, GridInterpolatorError> {
+    let Some(fill_value) = pickle.get(state, "fill_value") else {
+        return Ok(None);
+    };
+    // Integers above 2^53 round to the nearest double, as numpy stores them in the result.
+    #[allow(clippy::cast_precision_loss)]
+    Ok(match pickle.node(fill_value) {
+        Node::None => None,
+        Node::Float(value) => Some(*value),
+        Node::Int(value) => Some(*value as f64),
+        Node::Bool(value) => Some(f64::from(u8::from(*value))),
+        // Up to 2^64 - 1 numpy takes the integer for an uint64.
+        Node::Long(bytes) => match pickle::long_to_i128(bytes) {
+            Some(value) if (0..=i128::from(u64::MAX)).contains(&value) => Some(value as f64),
+            _ => {
+                return unsupported(
+                    "a fill value that is an integer beyond 64 bits (the numpy backend of \
+                     the reference stores it, its scipy backend raises ValueError)",
+                );
+            }
+        },
+        Node::Array(array) if array.len() == 1 && array.shape().len() <= 1 => {
+            if array.is_complex() {
+                return unsupported(
+                    "a fill value that is a complex array (the two backends of the \
+                     reference differ)",
+                );
+            }
+            Some(pickle.array_values(array)?[0])
+        }
+        Node::Array(_) => {
+            return unsupported(
+                "a fill value that is an array of another shape than () or (1,) (the \
+                 reference raises when it is used)",
+            );
+        }
+        _ => {
+            return unsupported(format!(
+                "a fill value that is a {} (the two backends of the reference differ)",
+                pickle.type_name(fill_value)
+            ));
+        }
     })
 }
 
@@ -504,81 +637,86 @@ fn is_true(object: &Object) -> Result<bool, GridInterpolatorError> {
 /// protocol 3 and 4 load; those of protocol 0 to 2 and 5 name other objects (`copy_reg`,
 /// `_codecs.encode`, `numpy._core.numeric._frombuffer`) and are rejected, in Python too.
 /// The grid, the values and the fill value are read from the state of the object
-/// (`_grid`, `_values`, `fill_value`), arrays are converted to float64.
+/// (`_grid`, `_values`, `fill_value`). Arrays of every dtype of a number are converted
+/// to float64 as numpy does it: a complex number to its real part, an x87 long double
+/// rounded to the nearest double. The fill value is `None`, a number (an integer from
+/// `-2**63` to `2**64 - 1`) or an array of one number of the shape `()` or `(1,)`.
 ///
 /// # Errors
 ///
 /// The exceptions of the reference, with their classes and messages:
 /// `pickle.UnpicklingError` for another object in the pickle, for a pickle that is not an
 /// interpolator, for another method than `linear` and for `bounds_error=True`; the
-/// exceptions of Python's unpickler for data that is cut off or no pickle; the
-/// `ValueError`s of [`LinearGridInterpolator::new`]; `KeyError` for a state without grid
-/// or values.
+/// exceptions of Python's unpickler and of numpy for data that is cut off, no pickle or
+/// an array or dtype state numpy rejects; the `ValueError`s of
+/// [`LinearGridInterpolator::new`]; `KeyError` for a state without grid or values.
 ///
-/// [`PickleError::Unsupported`] is not an exception of the reference: it stands for a
-/// pickle that Python reads further than this reader does (see the module `pickle` of
-/// this crate), and for a state with values of other types than the reader converts (a
-/// method that is no string, a fill value that is no number, nested lists as arrays).
+/// [`PickleError::Unsupported`] (class name `NotImplementedError`) is not an exception
+/// of the reference: it stands for a pickle that Python reads further than this reader
+/// does (see the module `pickle` of this crate), and for a state with objects the
+/// reader does not convert: a method that is neither a string nor an integer, a fill
+/// value of another kind than above (there the two backends of the reference differ or
+/// raise), lists nested deeper than a table or of several lengths, a list that names
+/// its rows so often that the table has more elements than the pickle has bytes.
 pub fn load_grid_interpolator(
     pickled: &[u8],
 ) -> Result<LinearGridInterpolator, GridInterpolatorError> {
-    let Object::Interpolator(state) = pickle::load(pickled)? else {
+    let pickle = pickle::load(pickled)?;
+    let Node::Instance(state) = pickle.node(pickle.root()) else {
         return Err(GridInterpolatorError::NotAnInterpolator);
     };
-    let Some(state) = state.borrow().clone() else {
+    let Some(state) = *state else {
         return Err(GridInterpolatorError::MissingState);
     };
-    if !matches!(state, Object::Dict(_)) {
-        return Err(GridInterpolatorError::StateWithoutGet {
-            type_name: state.type_name(),
-        });
+    match pickle.node(state) {
+        Node::Dict(_) => {}
+        // The message names a class otherwise than an object.
+        Node::Global(_) => return Err(pickle.no_attribute(state, "get").into()),
+        _ => {
+            return Err(GridInterpolatorError::StateWithoutGet {
+                type_name: pickle.type_name(state),
+            });
+        }
     }
-    match state.get("method") {
-        Some(Object::Str(method)) if &*method == "linear" => {}
-        Some(Object::Str(method)) => {
-            return Err(GridInterpolatorError::UnsupportedMethod(method.to_string()));
+    let method = match pickle
+        .get(state, "method")
+        .map(|method| pickle.node(method))
+    {
+        Some(Node::Str(method)) if *method == b"linear" => None,
+        Some(Node::Str(method)) => Some(String::from_utf8_lossy(method).into_owned()),
+        Some(Node::Int(method)) => Some(method.to_string()),
+        Some(Node::Long(method)) => match pickle::long_to_i128(method) {
+            Some(method) => Some(method.to_string()),
+            None => return unsupported("a method that is an integer of more than 128 bits"),
+        },
+        Some(Node::Bool(method)) => Some(if *method { "True" } else { "False" }.to_owned()),
+        Some(Node::None) | None => Some("None".to_owned()),
+        Some(_) => {
+            return unsupported("a method that is neither a string nor an integer");
         }
-        Some(Object::Int(method)) => {
-            return Err(GridInterpolatorError::UnsupportedMethod(method.to_string()));
-        }
-        Some(Object::Bool(method)) => {
-            let text = if method { "True" } else { "False" };
-            return Err(GridInterpolatorError::UnsupportedMethod(text.to_owned()));
-        }
-        Some(Object::None) | None => {
-            return Err(GridInterpolatorError::UnsupportedMethod("None".to_owned()));
-        }
-        Some(other) => return unsupported(format!("a method that is a {}", other.type_name())),
+    };
+    if let Some(method) = method {
+        return Err(GridInterpolatorError::UnsupportedMethod(method));
     }
-    if let Some(bounds_error) = state.get("bounds_error")
-        && is_true(&bounds_error)?
+    if let Some(bounds_error) = pickle.get(state, "bounds_error")
+        && pickle.is_true(bounds_error)?
     {
         return Err(GridInterpolatorError::BoundsError);
     }
-    let grid = state
-        .get("_grid")
+    let grid = pickle
+        .get(state, "_grid")
         .ok_or(GridInterpolatorError::MissingKey("_grid"))?;
-    let values = state
-        .get("_values")
+    let values = pickle
+        .get(state, "_values")
         .ok_or(GridInterpolatorError::MissingKey("_values"))?;
-    // Integers above 2^53 round to the nearest double, as numpy stores them in the result.
-    #[allow(clippy::cast_precision_loss)]
-    let fill_value = match state.get("fill_value") {
-        Some(Object::None) | None => None,
-        Some(Object::Float(value)) => Some(value),
-        Some(Object::Int(value)) => Some(value as f64),
-        Some(Object::Bool(value)) => Some(f64::from(u8::from(value))),
-        Some(other) => {
-            return unsupported(format!("a fill value that is a {}", other.type_name()));
-        }
-    };
-    // `LinearGridInterpolator.__init__` asks for the length of the grid first and then
-    // converts the axes and the values.
-    let axes = grid_axes(&grid)?;
-    if axes.len() != 2 {
-        return Err(GridInterpolatorError::GridDimensions {
-            dimensions: axes.len(),
-        });
-    }
-    LinearGridInterpolator::new(&axes, &to_array(&values)?, fill_value)
+    // `LinearGridInterpolator.__init__` asks for the length of the grid first, then
+    // converts the axes and the values and then checks them. The reference only looks
+    // at the fill value when a point lies outside.
+    let axes = grid_axes(&pickle, grid, pickled.len())?;
+    let values = to_array(&pickle, values, pickled.len())?;
+    let table = LinearGridInterpolator::new(&axes, &values, None)?;
+    Ok(LinearGridInterpolator {
+        fill_value: fill_value(&pickle, state)?,
+        ..table
+    })
 }

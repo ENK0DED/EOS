@@ -135,10 +135,10 @@ fn switchable_grid_interpolator_for_points_of_every_shape() -> Result<(), Error>
     replay_switchable("scipy/gridinterpolator/switchable_grid_interpolator_shapes")
 }
 
-#[test]
-fn switchable_grid_interpolator_on_the_table_of_the_reference() -> Result<(), Error> {
+/// Replays a case of `switchable_grid_interpolator_table`.
+fn replay_table(name: &str) -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("scipy/gridinterpolator/switchable_grid_interpolator_table")?.calls {
+    for call in &Case::load(name)?.calls {
         let xi = call.arg("xi")?.to_ndarray_f64()?;
         let backend = selected(call.arg("backend")?.as_str()?);
         let outcome = load_grid_interpolator(call.arg("pickled")?.as_bytes()?)
@@ -147,6 +147,16 @@ fn switchable_grid_interpolator_on_the_table_of_the_reference() -> Result<(), Er
     }
     report.finish();
     Ok(())
+}
+
+#[test]
+fn switchable_grid_interpolator_on_the_table_of_the_reference() -> Result<(), Error> {
+    replay_table("scipy/gridinterpolator/switchable_grid_interpolator_table")
+}
+
+#[test]
+fn switchable_grid_interpolator_on_tables_with_fill_values_of_every_kind() -> Result<(), Error> {
+    replay_table("scipy/gridinterpolator/switchable_grid_interpolator_table_fills")
 }
 
 #[test]
@@ -162,6 +172,31 @@ fn load_grid_interpolator_reads_other_pickles() -> Result<(), Error> {
 #[test]
 fn load_grid_interpolator_raises_like_the_reference() -> Result<(), Error> {
     replay_load("scipy/gridinterpolator/load_grid_interpolator_rejected")
+}
+
+#[test]
+fn load_grid_interpolator_reads_values_of_every_dtype() -> Result<(), Error> {
+    replay_load("scipy/gridinterpolator/load_grid_interpolator_dtypes")
+}
+
+#[test]
+fn load_grid_interpolator_reads_fill_values_of_every_kind() -> Result<(), Error> {
+    replay_load("scipy/gridinterpolator/load_grid_interpolator_fills")
+}
+
+#[test]
+fn load_grid_interpolator_checks_the_states_like_numpy() -> Result<(), Error> {
+    replay_load("scipy/gridinterpolator/load_grid_interpolator_states")
+}
+
+#[test]
+fn load_grid_interpolator_runs_the_opcodes_like_python() -> Result<(), Error> {
+    replay_load("scipy/gridinterpolator/load_grid_interpolator_opcodes")
+}
+
+#[test]
+fn load_grid_interpolator_takes_objects_of_every_kind() -> Result<(), Error> {
+    replay_load("scipy/gridinterpolator/load_grid_interpolator_kinds")
 }
 
 #[test]
