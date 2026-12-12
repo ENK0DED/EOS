@@ -1048,6 +1048,160 @@
    ]
   },
   {
+   "label": "wheel, folded Version",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3Jj"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19pbml0X18ucHk="},
+      "data": {"$bytes": ""}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZS92ZXJzaW9uLnB5"},
+      "data": {"$bytes": "VkVSU0lPTl9CQVNFID0gJ3gnCg=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$shared": "s0"},
+      "data": {"$shared": "s1"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvZGF0YS5qc29u"},
+      "data": {"$bytes": "eyJhIjogMX0="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18veC5weQ=="},
+      "data": {"$bytes": "Y2FjaGU="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3JfZW9zLTEuMC5kaXN0LWluZm8="}
+     },
+     {
+      "kind": "file",
+      "path": {"$shared": "s2"},
+      "data": {"$bytes": "VmVyc2lvbjoKICAxLjIuMwo="}
+     }
+    ],
+    "package_root": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="},
+    "version_base": "0.4.0rc7.dev",
+    "git": {
+     "status": [
+      0,
+      {"$bytes": ""},
+      {"$bytes": ""}
+     ],
+     "log": [
+      0,
+      {"$bytes": "MTc4OTAwMDAwMAo="},
+      {"$bytes": ""}
+     ]
+    },
+    "now": [2026, 12, 12, 9, 30, 15, 123456],
+    "is_github_actions": false
+   },
+   "result": [
+    "1.2.3",
+    []
+   ]
+  },
+  {
+   "label": "wheel, folded Version after blanks and CR",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3Jj"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19pbml0X18ucHk="},
+      "data": {"$bytes": ""}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZS92ZXJzaW9uLnB5"},
+      "data": {"$bytes": "VkVSU0lPTl9CQVNFID0gJ3gnCg=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$shared": "s0"},
+      "data": {"$shared": "s1"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvZGF0YS5qc29u"},
+      "data": {"$bytes": "eyJhIjogMX0="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18veC5weQ=="},
+      "data": {"$bytes": "Y2FjaGU="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3JfZW9zLTEuMC5kaXN0LWluZm8="}
+     },
+     {
+      "kind": "file",
+      "path": {"$shared": "s2"},
+      "data": {"$bytes": "VmVyc2lvbjogCQ0KCSANCiAgMi4wDQo="}
+     }
+    ],
+    "package_root": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="},
+    "version_base": "0.4.0rc7.dev",
+    "git": {
+     "status": [
+      0,
+      {"$bytes": ""},
+      {"$bytes": ""}
+     ],
+     "log": [
+      0,
+      {"$bytes": "MTc4OTAwMDAwMAo="},
+      {"$bytes": ""}
+     ]
+    },
+    "now": [2026, 12, 12, 9, 30, 15, 123456],
+    "is_github_actions": false
+   },
+   "result": [
+    "2.0",
+    []
+   ]
+  },
+  {
    "label": "wheel, shrinking indents",
    "args": {
     "tree": [

@@ -631,14 +631,16 @@ fn parse_headers(text: &str) -> Vec<(String, String)> {
     let flush = |last: &mut Vec<&str>, headers: &mut Vec<(String, String)>| {
         if let Some((first, rest)) = last.split_first() {
             let (name, value) = first.split_once(':').unwrap_or((first, ""));
-            let mut value = value.trim_start_matches([' ', '\t']).to_owned();
+            // `''.join((value, *sourcelines[1:])).lstrip(' \t\r\n')`, then
+            // `rstrip('\r\n')`: a value that starts on the next line loses its fold.
+            let mut joined = value.to_owned();
             for line in rest {
-                value.push_str(line);
+                joined.push_str(line);
             }
-            headers.push((
-                name.to_owned(),
-                value.trim_end_matches(['\r', '\n']).to_owned(),
-            ));
+            let value = joined
+                .trim_start_matches([' ', '\t', '\r', '\n'])
+                .trim_end_matches(['\r', '\n']);
+            headers.push((name.to_owned(), value.to_owned()));
         }
         last.clear();
     };
