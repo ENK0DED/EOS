@@ -103,7 +103,8 @@ pub fn home_appliance_common_settings() -> Arc<ModelClass> {
                     field(model, "consumption_wh"),
                     field(model, "duration_h"),
                 )
-                .map_err(value_error)
+                // The validated fields leave only the ValueErrors.
+                .map_err(|error| value_error(error.message))
             }),
         )
         // DATE FIELDS WAITING: the model validator validate_schedule_bounds.

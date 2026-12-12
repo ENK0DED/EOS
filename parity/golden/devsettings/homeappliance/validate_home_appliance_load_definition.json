@@ -64,6 +64,7 @@
    "label": "profile",
    "args": {
     "load_profile_power_w": [
+     "list",
      {"$f64": "4059000000000000", "repr": "100.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
     ],
@@ -77,6 +78,7 @@
    "label": "both",
    "args": {
     "load_profile_power_w": [
+     "list",
      {"$f64": "4059000000000000", "repr": "100.0"}
     ],
     "load_profile_interval_seconds": null,
@@ -118,6 +120,7 @@
    "label": "interval zero",
    "args": {
     "load_profile_power_w": [
+     "list",
      {"$f64": "3ff0000000000000", "repr": "1.0"}
     ],
     "load_profile_interval_seconds": 0,
@@ -133,6 +136,7 @@
    "label": "interval negative",
    "args": {
     "load_profile_power_w": [
+     "list",
      {"$f64": "3ff0000000000000", "repr": "1.0"}
     ],
     "load_profile_interval_seconds": -60,
@@ -147,7 +151,7 @@
   {
    "label": "interval zero and empty",
    "args": {
-    "load_profile_power_w": [],
+    "load_profile_power_w": ["list"],
     "load_profile_interval_seconds": 0,
     "consumption_wh": null,
     "duration_h": null
@@ -160,7 +164,7 @@
   {
    "label": "empty",
    "args": {
-    "load_profile_power_w": [],
+    "load_profile_power_w": ["list"],
     "load_profile_interval_seconds": null,
     "consumption_wh": null,
     "duration_h": null
@@ -174,6 +178,7 @@
    "label": "none value",
    "args": {
     "load_profile_power_w": [
+     "list",
      {"$f64": "3ff0000000000000", "repr": "1.0"},
      null
     ],
@@ -190,6 +195,7 @@
    "label": "nan before negative",
    "args": {
     "load_profile_power_w": [
+     "list",
      {"$f64": "bff0000000000000", "repr": "-1.0"},
      {"$f64": "7ff8000000000000", "repr": "nan"}
     ],
@@ -206,6 +212,7 @@
    "label": "negative before nan",
    "args": {
     "load_profile_power_w": [
+     "list",
      {"$f64": "7ff8000000000000", "repr": "nan"},
      {"$f64": "bff0000000000000", "repr": "-1.0"}
     ],
@@ -222,6 +229,7 @@
    "label": "negative infinity",
    "args": {
     "load_profile_power_w": [
+     "list",
      {"$f64": "fff0000000000000", "repr": "-inf"}
     ],
     "load_profile_interval_seconds": null,
@@ -236,12 +244,336 @@
   {
    "label": "ints",
    "args": {
-    "load_profile_power_w": [1, 0, 2],
+    "load_profile_power_w": ["list", 1, 0, 2],
     "load_profile_interval_seconds": 60,
     "consumption_wh": null,
     "duration_h": null
    },
    "result": null
+  },
+  {
+   "label": "interval false",
+   "args": {
+    "load_profile_power_w": [
+     "list",
+     {"$f64": "3ff3333333333333", "repr": "1.2"}
+    ],
+    "load_profile_interval_seconds": false,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_profile_interval_seconds must be greater than zero."
+   }
+  },
+  {
+   "label": "interval false and empty",
+   "args": {
+    "load_profile_power_w": ["list"],
+    "load_profile_interval_seconds": false,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_profile_interval_seconds must be greater than zero."
+   }
+  },
+  {
+   "label": "interval true",
+   "args": {
+    "load_profile_power_w": [
+     "list",
+     {"$f64": "3ff3333333333333", "repr": "1.2"}
+    ],
+    "load_profile_interval_seconds": true,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "result": null
+  },
+  {
+   "label": "interval negative zero",
+   "args": {
+    "load_profile_power_w": [
+     "list",
+     {"$f64": "3ff3333333333333", "repr": "1.2"}
+    ],
+    "load_profile_interval_seconds": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_profile_interval_seconds must be greater than zero."
+   }
+  },
+  {
+   "label": "interval negative float",
+   "args": {
+    "load_profile_power_w": [
+     "list",
+     {"$f64": "3ff3333333333333", "repr": "1.2"}
+    ],
+    "load_profile_interval_seconds": {"$f64": "bff8000000000000", "repr": "-1.5"},
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_profile_interval_seconds must be greater than zero."
+   }
+  },
+  {
+   "label": "interval float",
+   "args": {
+    "load_profile_power_w": [
+     "list",
+     {"$f64": "3ff3333333333333", "repr": "1.2"}
+    ],
+    "load_profile_interval_seconds": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "result": null
+  },
+  {
+   "label": "interval nan",
+   "args": {
+    "load_profile_power_w": [
+     "list",
+     {"$f64": "3ff3333333333333", "repr": "1.2"}
+    ],
+    "load_profile_interval_seconds": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "result": null
+  },
+  {
+   "label": "interval text",
+   "args": {
+    "load_profile_power_w": ["list", 1],
+    "load_profile_interval_seconds": "1",
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'<=' not supported between instances of 'str' and 'int'"
+   }
+  },
+  {
+   "label": "interval list",
+   "args": {
+    "load_profile_power_w": ["list", 1],
+    "load_profile_interval_seconds": ["list", 1],
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'<=' not supported between instances of 'list' and 'int'"
+   }
+  },
+  {
+   "label": "interval huge",
+   "args": {
+    "load_profile_power_w": ["list", 1],
+    "load_profile_interval_seconds": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "result": null
+  },
+  {
+   "label": "interval huge negative",
+   "args": {
+    "load_profile_power_w": ["list", 1],
+    "load_profile_interval_seconds": ["int", "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_profile_interval_seconds must be greater than zero."
+   }
+  },
+  {
+   "label": "text element",
+   "args": {
+    "load_profile_power_w": ["list", "foo"],
+    "load_profile_interval_seconds": 1,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "must be real number, not str"
+   }
+  },
+  {
+   "label": "list element",
+   "args": {
+    "load_profile_power_w": [
+     "list",
+     ["list", 1]
+    ],
+    "load_profile_interval_seconds": 1,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "must be real number, not list"
+   }
+  },
+  {
+   "label": "bytes element",
+   "args": {
+    "load_profile_power_w": [
+     "list",
+     {"$bytes": "MQ=="}
+    ],
+    "load_profile_interval_seconds": null,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "must be real number, not bytes"
+   }
+  },
+  {
+   "label": "bool element",
+   "args": {
+    "load_profile_power_w": ["list", true, false],
+    "load_profile_interval_seconds": 1,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "result": null
+  },
+  {
+   "label": "huge element",
+   "args": {
+    "load_profile_power_w": [
+     "list",
+     ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"]
+    ],
+    "load_profile_interval_seconds": 1,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "negative zero element",
+   "args": {
+    "load_profile_power_w": [
+     "list",
+     {"$f64": "8000000000000000", "repr": "-0.0"}
+    ],
+    "load_profile_interval_seconds": null,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "result": null
+  },
+  {
+   "label": "profile text",
+   "args": {
+    "load_profile_power_w": "ab",
+    "load_profile_interval_seconds": 1,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "must be real number, not str"
+   }
+  },
+  {
+   "label": "profile empty text",
+   "args": {
+    "load_profile_power_w": "",
+    "load_profile_interval_seconds": null,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_profile_power_w must not be empty."
+   }
+  },
+  {
+   "label": "profile int",
+   "args": {
+    "load_profile_power_w": 5,
+    "load_profile_interval_seconds": 1,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "object of type 'int' has no len()"
+   }
+  },
+  {
+   "label": "profile dict",
+   "args": {
+    "load_profile_power_w": {
+     "a": 1
+    },
+    "load_profile_interval_seconds": null,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "must be real number, not str"
+   }
+  },
+  {
+   "label": "profile tuple",
+   "args": {
+    "load_profile_power_w": [
+     "tuple",
+     1,
+     {"$f64": "4004000000000000", "repr": "2.5"}
+    ],
+    "load_profile_interval_seconds": null,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "result": null
+  },
+  {
+   "label": "profile bytes",
+   "args": {
+    "load_profile_power_w": {"$bytes": "YWI="},
+    "load_profile_interval_seconds": null,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "result": null
+  },
+  {
+   "label": "profile false",
+   "args": {
+    "load_profile_power_w": false,
+    "load_profile_interval_seconds": null,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "object of type 'bool' has no len()"
+   }
   }
  ]
 }

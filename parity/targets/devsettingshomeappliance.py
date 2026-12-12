@@ -12,7 +12,7 @@ without the fields that wait for other packages: ``cycle_time_windows`` and ``ti
 
 import json
 import math
-from typing import Any, Optional
+from typing import Any
 
 from akkudoktoreos.devices.devicesabc import (
     ConsumerDeadlinePolicy,
@@ -64,17 +64,21 @@ def describe(model: str) -> dict[str, Any]:
 
 
 def validate_home_appliance_load_definition(
-    load_profile_power_w: Optional[list[Any]],
-    load_profile_interval_seconds: Optional[int],
-    consumption_wh: Optional[float],
-    duration_h: Optional[float],
+    load_profile_power_w: Any,
+    load_profile_interval_seconds: Any,
+    consumption_wh: Any,
+    duration_h: Any,
 ) -> None:
-    """``validate_home_appliance_load_definition`` of ``devices/devicesabc.py``."""
+    """``validate_home_appliance_load_definition`` of ``devices/devicesabc.py``.
+
+    The arguments are in the tagged form of ``parity/pydanticcodec.py``, so that values of
+    any type (big ints, tuples, bytes) reach the function as Python values.
+    """
     load_definition(
-        load_profile_power_w=load_profile_power_w,
-        load_profile_interval_seconds=load_profile_interval_seconds,
-        consumption_wh=consumption_wh,
-        duration_h=duration_h,
+        load_profile_power_w=REGISTRY.decode(load_profile_power_w),
+        load_profile_interval_seconds=REGISTRY.decode(load_profile_interval_seconds),
+        consumption_wh=REGISTRY.decode(consumption_wh),
+        duration_h=REGISTRY.decode(duration_h),
     )
 
 
@@ -248,8 +252,32 @@ def _load_definition_case() -> Case:
         ("negative before nan", ([math.nan, -1.0], None, None, None)),
         ("negative infinity", ([-math.inf], None, None, None)),
         ("ints", ([1, 0, 2], 60, None, None)),
+        ("interval false", ([1.2], False, None, None)),
+        ("interval false and empty", ([], False, None, None)),
+        ("interval true", ([1.2], True, None, None)),
+        ("interval negative zero", ([1.2], -0.0, None, None)),
+        ("interval negative float", ([1.2], -1.5, None, None)),
+        ("interval float", ([1.2], 0.5, None, None)),
+        ("interval nan", ([1.2], math.nan, None, None)),
+        ("interval text", ([1], "1", None, None)),
+        ("interval list", ([1], [1], None, None)),
+        ("interval huge", ([1], 10**400, None, None)),
+        ("interval huge negative", ([1], -(10**400), None, None)),
+        ("text element", (["foo"], 1, None, None)),
+        ("list element", ([[1]], 1, None, None)),
+        ("bytes element", ([b"1"], None, None, None)),
+        ("bool element", ([True, False], 1, None, None)),
+        ("huge element", ([10**400], 1, None, None)),
+        ("negative zero element", ([-0.0], None, None, None)),
+        ("profile text", ("ab", 1, None, None)),
+        ("profile empty text", ("", None, None, None)),
+        ("profile int", (5, 1, None, None)),
+        ("profile dict", ({"a": 1}, None, None, None)),
+        ("profile tuple", ((1, 2.5), None, None, None)),
+        ("profile bytes", (b"ab", None, None, None)),
+        ("profile false", (False, None, None, None)),
     ):
-        case.call(label, *args)
+        case.call(label, *(encode(arg) for arg in args))
     return case
 
 

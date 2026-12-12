@@ -1,9 +1,10 @@
 //! The validators and enums of `devices/devicesabc.py` that the device settings use.
 
+use std::cmp::Ordering;
 use std::sync::Arc;
 
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{EnumClass, EnumKind, Value};
+use eos_pydantic::value::{EnumClass, EnumKind, PyErrorValue, Value, py_compare};
 
 use crate::common::{float_of, float_str, value_error};
 
@@ -150,58 +151,137 @@ pub fn consumer_deadline_policy() -> Arc<EnumClass> {
 
 /// `validate_home_appliance_load_definition`: either a full explicit power profile or both
 /// `consumption_wh` and `duration_h`; profile values finite and non-negative, a given
-/// interval positive. The arguments are the validated field values (`None` for `None`).
+/// interval positive. The arguments are the values as Python receives them (`None` for
+/// `None`): the comparisons, `len()` and `math.isnan` are Python's, so a value of another
+/// type raises as in Python.
 ///
 /// # Errors
 ///
-/// The `ValueError` message of a conflicting, incomplete or invalid definition.
+/// The `ValueError` of a conflicting, incomplete or invalid definition; the `TypeError` or
+/// `OverflowError` Python raises for a value of another type.
 pub fn validate_home_appliance_load_definition(
     load_profile_power_w: &Value,
     load_profile_interval_seconds: &Value,
     consumption_wh: &Value,
     duration_h: &Value,
-) -> Result<(), String> {
+) -> Result<(), PyErrorValue> {
     let given = |value: &Value| !matches!(value, Value::None);
     let profile_given = given(load_profile_power_w);
     let fallback_partial = given(consumption_wh) || given(duration_h);
     let fallback_given = given(consumption_wh) && given(duration_h);
     if profile_given && fallback_partial {
-        return Err(
+        return Err(python_error(
+            "ValueError",
             "Conflicting home appliance load definition: provide either \
-                    load_profile_power_w or consumption_wh together with duration_h, not both."
-                .into(),
-        );
+             load_profile_power_w or consumption_wh together with duration_h, not both.",
+        ));
     }
-    let profile = match load_profile_power_w {
-        Value::None => {
-            if !fallback_given {
-                return Err("Incomplete home appliance load definition: provide a full \
-                            load_profile_power_w or both consumption_wh and duration_h."
-                    .into());
+    if !profile_given {
+        if !fallback_given {
+            return Err(python_error(
+                "ValueError",
+                "Incomplete home appliance load definition: provide a full \
+                 load_profile_power_w or both consumption_wh and duration_h.",
+            ));
+        }
+        return Ok(());
+    }
+    if given(load_profile_interval_seconds) {
+        let zero = Value::from(0);
+        let at_most_zero = match py_compare(load_profile_interval_seconds, &zero) {
+            Ok(ordering) => matches!(ordering, Some(Ordering::Less | Ordering::Equal)),
+            Err(_) => {
+                return Err(python_error(
+                    "TypeError",
+                    &format!(
+                        "'<=' not supported between instances of '{}' and 'int'",
+                        load_profile_interval_seconds.type_name()
+                    ),
+                ));
             }
-            return Ok(());
+        };
+        if at_most_zero {
+            return Err(python_error(
+                "ValueError",
+                "load_profile_interval_seconds must be greater than zero.",
+            ));
         }
-        Value::List(items) => items.as_slice(),
-        _ => &[],
-    };
-    if let Value::Int(interval) = load_profile_interval_seconds
-        && interval.to_f64_saturating() <= 0.0
-    {
-        return Err("load_profile_interval_seconds must be greater than zero.".into());
     }
+    let profile = py_items(load_profile_power_w)?;
     if profile.is_empty() {
-        return Err("load_profile_power_w must not be empty.".into());
+        return Err(python_error(
+            "ValueError",
+            "load_profile_power_w must not be empty.",
+        ));
     }
-    for item in profile {
-        let value = float_of(item);
-        if value.is_none_or(|value| value.is_nan() || value.is_infinite()) {
-            return Err(
-                "load_profile_power_w must contain only finite values (no NaN or infinity).".into(),
-            );
+    let zero = Value::from(0);
+    for item in &profile {
+        let not_finite = match item {
+            Value::None => true,
+            item => {
+                let value = real_number(item)?;
+                value.is_nan() || value.is_infinite()
+            }
+        };
+        if not_finite {
+            return Err(python_error(
+                "ValueError",
+                "load_profile_power_w must contain only finite values (no NaN or infinity).",
+            ));
         }
-        if value.is_some_and(|value| value < 0.0) {
-            return Err("load_profile_power_w must not contain negative values.".into());
+        if matches!(py_compare(item, &zero), Ok(Some(Ordering::Less))) {
+            return Err(python_error(
+                "ValueError",
+                "load_profile_power_w must not contain negative values.",
+            ));
         }
     }
     Ok(())
+}
+
+/// A Python exception of the class and message.
+fn python_error(class: &str, message: &str) -> PyErrorValue {
+    PyErrorValue {
+        class: class.to_owned(),
+        message: message.to_owned(),
+    }
+}
+
+/// The items of `for value in values` after `len(values)`: a sequence, the characters of a
+/// text, the ints of bytes, the keys of a dict.
+fn py_items(values: &Value) -> Result<Vec<Value>, PyErrorValue> {
+    match values {
+        Value::List(items) | Value::Tuple(items) | Value::Set(items) | Value::FrozenSet(items) => {
+            Ok(items.clone())
+        }
+        Value::Str(text) => Ok(text
+            .chars()
+            .map(|character| Value::from(character.to_string()))
+            .collect()),
+        Value::Bytes(bytes) => Ok(bytes
+            .iter()
+            .map(|byte| Value::from(i64::from(*byte)))
+            .collect()),
+        Value::Dict(dict) => Ok(dict.iter().map(|(key, _)| key.clone()).collect()),
+        other => Err(python_error(
+            "TypeError",
+            &format!("object of type '{}' has no len()", other.type_name()),
+        )),
+    }
+}
+
+/// The float `math.isnan` takes of a value: a bool or int converted, another type a
+/// `TypeError`.
+fn real_number(value: &Value) -> Result<f64, PyErrorValue> {
+    match value {
+        Value::Float(float) => Ok(*float),
+        Value::Bool(flag) => Ok(if *flag { 1.0 } else { 0.0 }),
+        Value::Int(int) => int
+            .to_f64()
+            .ok_or_else(|| python_error("OverflowError", "int too large to convert to float")),
+        other => Err(python_error(
+            "TypeError",
+            &format!("must be real number, not {}", other.type_name()),
+        )),
+    }
 }

@@ -6,12 +6,11 @@ mod common;
 use std::sync::{Arc, OnceLock};
 
 use common::Registry;
-use common::stubs::plain;
 use eos_devsettings::devicesabc::validate_home_appliance_load_definition;
 use eos_devsettings::homeappliancesettings::home_appliance_common_settings;
 use eos_parity::{Case, Error, Report, Value as Golden};
 use eos_pydantic::schema::{ModelClass, Type};
-use eos_pydantic::value::EnumClass;
+use eos_pydantic::value::{EnumClass, PyErrorValue};
 
 fn settings_class() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
@@ -79,19 +78,19 @@ fn describe() -> Result<(), Error> {
     common::replay_describe("devsettings/homeappliance/describe", registry())
 }
 
-/// A `ValueError` of the load validator.
+/// An exception of the load validator: its class and message.
 #[derive(Debug)]
-struct ValueError(String);
+struct PythonError(PyErrorValue);
 
-impl std::fmt::Display for ValueError {
+impl std::fmt::Display for PythonError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(&self.0)
+        f.write_str(&self.0.message)
     }
 }
 
-impl eos_numeric::PyException for ValueError {
+impl eos_numeric::PyException for PythonError {
     fn class_name(&self) -> &'static str {
-        "ValueError"
+        eos_devsettings::common::static_class(&self.0.class)
     }
 }
 
@@ -100,7 +99,7 @@ fn load_definition() -> Result<(), Error> {
     let mut report = Report::new();
     let case = Case::load("devsettings/homeappliance/validate_home_appliance_load_definition")?;
     for call in &case.calls {
-        let arg = |name: &str| plain(call.arg(name).expect("an argument"));
+        let arg = |name: &str| common::decode(call.arg(name).expect("an argument"), registry());
         let outcome = validate_home_appliance_load_definition(
             &arg("load_profile_power_w"),
             &arg("load_profile_interval_seconds"),
@@ -108,7 +107,7 @@ fn load_definition() -> Result<(), Error> {
             &arg("duration_h"),
         )
         .map(|()| Golden::Null)
-        .map_err(ValueError);
+        .map_err(PythonError);
         report.add(call.compare_outcome(outcome));
     }
     report.finish();
