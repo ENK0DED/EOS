@@ -134,14 +134,18 @@ impl PyPath {
             .collect()
     }
 
-    /// `path / other` for the text of `other`; an absolute `other` replaces the path.
+    /// `path / other` for the text of `other`; an absolute `other` replaces the path. A
+    /// bare root (`/`, `//`), the only path whose text ends with `/`, takes no second
+    /// slash: `/` and `a` give `/a`, `//` and `a` give `//a`.
     pub fn join(&self, other: impl AsRef<[u8]>) -> PyPath {
         let other = other.as_ref();
         if other.first() == Some(&b'/') {
             return Self::new(other);
         }
         let mut raw = self.raw.clone();
-        raw.push(b'/');
+        if raw.last() != Some(&b'/') {
+            raw.push(b'/');
+        }
         raw.extend_from_slice(other);
         Self::new(raw)
     }
@@ -470,5 +474,25 @@ mod tests {
             PyPath::new("a/z").py_cmp(&PyPath::new("a-b/y")),
             Ordering::Less
         );
+    }
+
+    #[test]
+    fn joins_like_python() {
+        // str(PurePosixPath(a) / b) of CPython 3.13.
+        for (a, b, text) in [
+            ("/", "a", "/a"),
+            ("//", "a", "//a"),
+            ("//", "a/b", "//a/b"),
+            ("/", "//a", "//a"),
+            ("//", "/a", "/a"),
+            (".", "a", "a"),
+            ("/a", "", "/a"),
+            ("//", "", "//"),
+            ("/", "", "/"),
+            ("a", "b//c", "a/b/c"),
+            ("///", "a", "/a"),
+        ] {
+            assert_eq!(PyPath::new(a).join(b).text(), text, "{a:?} / {b:?}");
+        }
     }
 }
