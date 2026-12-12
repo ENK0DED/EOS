@@ -178,7 +178,7 @@ fn replay(
     mut each: impl FnMut(&Call) -> Result<Golden, HeatSourceError>,
 ) -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load(&format!("devsettings/heatsource/{name}"))?.calls {
+    for call in &Case::load(name)?.calls {
         report.add(call.compare_outcome(each(call)));
     }
     report.finish();
@@ -191,7 +191,7 @@ fn document(call: &Call) -> Value {
 
 #[test]
 fn resolve_profile_cases() -> Result<(), Error> {
-    replay("resolve_profile", |call| {
+    replay("devsettings/heatsource/resolve_profile", |call| {
         let data = document(call);
         let construct = call
             .arg("construct")
@@ -219,7 +219,7 @@ fn resolve_profile_cases() -> Result<(), Error> {
 #[test]
 fn startup_modelled_cases() -> Result<(), Error> {
     let electrical = nested(&configuration_class(), "electrical");
-    replay("startup_modelled", |call| {
+    replay("devsettings/heatsource/startup_modelled", |call| {
         let value = model_validate(&electrical, &document(call), None).expect("valid settings");
         let Value::Model(model) = &value else {
             panic!("a model")

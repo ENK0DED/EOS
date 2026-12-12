@@ -506,7 +506,7 @@ fn replay(
     mut each: impl FnMut(&Call) -> Result<Golden, BatteryError>,
 ) -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load(&format!("devsettings/battery/{name}"))?.calls {
+    for call in &Case::load(name)?.calls {
         report.add(call.compare_outcome(each(call)));
     }
     report.finish();
@@ -519,7 +519,7 @@ fn replay(
 
 #[test]
 fn resolve_soc_range_cases() -> Result<(), Error> {
-    replay("resolve_soc_range", |call| {
+    replay("devsettings/battery/resolve_soc_range", |call| {
         let (min, max) = resolve_soc_range(&settings(call), profile(call).as_deref())?;
         Ok(Golden::List(vec![Golden::Int(min), Golden::Int(max)]))
     })
@@ -527,7 +527,7 @@ fn resolve_soc_range_cases() -> Result<(), Error> {
 
 #[test]
 fn profile_limit_to_power_w_cases() -> Result<(), Error> {
-    replay("profile_limit_to_power_w", |call| {
+    replay("devsettings/battery/profile_limit_to_power_w", |call| {
         let profile = profile(call).expect("a profile");
         profile_limit_to_power_w(
             float_arg(call, "limit"),
@@ -540,7 +540,7 @@ fn profile_limit_to_power_w_cases() -> Result<(), Error> {
 
 #[test]
 fn resolve_nominal_capacity_wh_cases() -> Result<(), Error> {
-    replay("resolve_nominal_capacity_wh", |call| {
+    replay("devsettings/battery/resolve_nominal_capacity_wh", |call| {
         let profile = profile(call).expect("a profile");
         resolve_nominal_capacity_wh(&settings(call), profile.as_ref()).map(Golden::Int)
     })
@@ -548,7 +548,7 @@ fn resolve_nominal_capacity_wh_cases() -> Result<(), Error> {
 
 #[test]
 fn resolve_full_charge_cases() -> Result<(), Error> {
-    replay("resolve_full_charge", |call| {
+    replay("devsettings/battery/resolve_full_charge", |call| {
         resolve_full_charge(&settings(call), profile(call).as_deref())
             .map(|full| full_charge_value(&full))
     })
@@ -556,7 +556,7 @@ fn resolve_full_charge_cases() -> Result<(), Error> {
 
 #[test]
 fn resolve_battery_parameters_cases() -> Result<(), Error> {
-    replay("resolve_battery_parameters", |call| {
+    replay("devsettings/battery/resolve_battery_parameters", |call| {
         let profile = profile(call).expect("a profile");
         resolve_battery_parameters(
             &settings(call),
@@ -570,18 +570,21 @@ fn resolve_battery_parameters_cases() -> Result<(), Error> {
 
 #[test]
 fn resolve_battery_parameters_without_profile_cases() -> Result<(), Error> {
-    replay("resolve_battery_parameters_without_profile", |call| {
-        let (p, defaults) = resolve_battery_parameters_without_profile(
-            &settings(call),
-            &point(call).expect("a point"),
-        );
-        Ok(Golden::List(vec![parameters_value(&p), strs(&defaults)]))
-    })
+    replay(
+        "devsettings/battery/resolve_battery_parameters_without_profile",
+        |call| {
+            let (p, defaults) = resolve_battery_parameters_without_profile(
+                &settings(call),
+                &point(call).expect("a point"),
+            );
+            Ok(Golden::List(vec![parameters_value(&p), strs(&defaults)]))
+        },
+    )
 }
 
 #[test]
 fn profile_peak_power_w_cases() -> Result<(), Error> {
-    replay("profile_peak_power_w", |call| {
+    replay("devsettings/battery/profile_peak_power_w", |call| {
         let profile = profile(call).expect("a profile");
         let (charge, discharge) = profile_peak_power_w(
             profile.as_ref(),
@@ -597,7 +600,7 @@ fn profile_peak_power_w_cases() -> Result<(), Error> {
 
 #[test]
 fn resolve_battery_power_curves_cases() -> Result<(), Error> {
-    replay("resolve_battery_power_curves", |call| {
+    replay("devsettings/battery/resolve_battery_power_curves", |call| {
         let profile = profile(call).expect("a profile");
         resolve_battery_power_curves(
             &settings(call),
@@ -615,15 +618,18 @@ fn resolve_battery_power_curves_cases() -> Result<(), Error> {
 
 #[test]
 fn method_resolve_nominal_capacity_wh() -> Result<(), Error> {
-    replay("method_resolve_nominal_capacity_wh", |call| {
-        let capacity = device(call).resolve_nominal_capacity_wh()?;
-        Ok(method_value(Golden::Int(capacity), &[], &[]))
-    })
+    replay(
+        "devsettings/battery/method_resolve_nominal_capacity_wh",
+        |call| {
+            let capacity = device(call).resolve_nominal_capacity_wh()?;
+            Ok(method_value(Golden::Int(capacity), &[], &[]))
+        },
+    )
 }
 
 #[test]
 fn check_profile() -> Result<(), Error> {
-    replay("check_profile", |call| {
+    replay("devsettings/battery/check_profile", |call| {
         let (errors, warnings) = device(call).check_profile()?;
         Ok(method_value(
             Golden::List(vec![strs(&errors), strs(&warnings)]),
@@ -635,7 +641,7 @@ fn check_profile() -> Result<(), Error> {
 
 #[test]
 fn method_resolve_full_charge() -> Result<(), Error> {
-    replay("method_resolve_full_charge", |call| {
+    replay("devsettings/battery/method_resolve_full_charge", |call| {
         let full = device(call).resolve_full_charge()?;
         Ok(method_value(full_charge_value(&full), &[], &[]))
     })
@@ -643,7 +649,7 @@ fn method_resolve_full_charge() -> Result<(), Error> {
 
 #[test]
 fn resolve_operating_parameters() -> Result<(), Error> {
-    replay("resolve_operating_parameters", |call| {
+    replay("devsettings/battery/resolve_operating_parameters", |call| {
         let p = device(call).resolve_operating_parameters(point(call))?;
         Ok(method_value(parameters_value(&p), &[], &[]))
     })
@@ -651,25 +657,28 @@ fn resolve_operating_parameters() -> Result<(), Error> {
 
 #[test]
 fn resolve_operating_parameters_or_defaults() -> Result<(), Error> {
-    replay("resolve_operating_parameters_or_defaults", |call| {
-        let mut errors = Vec::new();
-        let (p, tables) = device(call).resolve_operating_parameters_or_defaults(
-            point(call),
-            bool_arg(call, "report"),
-            bool_arg(call, "technical_soc_range"),
-            &mut errors,
-        )?;
-        Ok(method_value(
-            Golden::List(vec![parameters_value(&p), Golden::Bool(tables)]),
-            &[],
-            &errors,
-        ))
-    })
+    replay(
+        "devsettings/battery/resolve_operating_parameters_or_defaults",
+        |call| {
+            let mut errors = Vec::new();
+            let (p, tables) = device(call).resolve_operating_parameters_or_defaults(
+                point(call),
+                bool_arg(call, "report"),
+                bool_arg(call, "technical_soc_range"),
+                &mut errors,
+            )?;
+            Ok(method_value(
+                Golden::List(vec![parameters_value(&p), Golden::Bool(tables)]),
+                &[],
+                &errors,
+            ))
+        },
+    )
 }
 
 #[test]
 fn resolve_power_curves() -> Result<(), Error> {
-    replay("resolve_power_curves", |call| {
+    replay("devsettings/battery/resolve_power_curves", |call| {
         let device = device(call);
         let p = device.resolve_operating_parameters(point(call))?;
         let curves = device.resolve_power_curves(&p)?;
@@ -679,7 +688,7 @@ fn resolve_power_curves() -> Result<(), Error> {
 
 #[test]
 fn uses_profile() -> Result<(), Error> {
-    replay("uses_profile", |call| {
+    replay("devsettings/battery/uses_profile", |call| {
         let text = |key: &str| {
             call.arg(key)
                 .and_then(Golden::as_str)
@@ -694,7 +703,7 @@ fn uses_profile() -> Result<(), Error> {
 
 #[test]
 fn to_storage_params() -> Result<(), Error> {
-    replay("to_storage_params", |call| {
+    replay("devsettings/battery/to_storage_params", |call| {
         let device = device(call);
         let mut errors = Vec::new();
         let point = point(call);
@@ -734,7 +743,7 @@ fn to_storage_params() -> Result<(), Error> {
 
 #[test]
 fn measure_operating_point() -> Result<(), Error> {
-    replay("measure_operating_point", |call| {
+    replay("devsettings/battery/measure_operating_point", |call| {
         let mut warnings = Vec::new();
         let p = device(call).measure_operating_point(&StubMeasurement(values(call)), &mut warnings);
         let result = Golden::map([
@@ -749,29 +758,37 @@ fn measure_operating_point() -> Result<(), Error> {
 
 #[test]
 fn resolve_current_operating_parameters() -> Result<(), Error> {
-    replay("resolve_current_operating_parameters", |call| {
-        let mut warnings = Vec::new();
-        let p = device(call)
-            .resolve_current_operating_parameters(&StubMeasurement(values(call)), &mut warnings)?;
-        Ok(method_value(parameters_value(&p), &warnings, &[]))
-    })
+    replay(
+        "devsettings/battery/resolve_current_operating_parameters",
+        |call| {
+            let mut warnings = Vec::new();
+            let p = device(call).resolve_current_operating_parameters(
+                &StubMeasurement(values(call)),
+                &mut warnings,
+            )?;
+            Ok(method_value(parameters_value(&p), &warnings, &[]))
+        },
+    )
 }
 
 #[test]
 fn resolve_current_operating_parameters_or_defaults() -> Result<(), Error> {
-    replay("resolve_current_operating_parameters_or_defaults", |call| {
-        let (mut warnings, mut errors) = (Vec::new(), Vec::new());
-        let (p, tables) = device(call).resolve_current_operating_parameters_or_defaults(
-            &StubMeasurement(values(call)),
-            true,
-            bool_arg(call, "technical_soc_range"),
-            &mut warnings,
-            &mut errors,
-        )?;
-        Ok(method_value(
-            Golden::List(vec![parameters_value(&p), Golden::Bool(tables)]),
-            &warnings,
-            &errors,
-        ))
-    })
+    replay(
+        "devsettings/battery/resolve_current_operating_parameters_or_defaults",
+        |call| {
+            let (mut warnings, mut errors) = (Vec::new(), Vec::new());
+            let (p, tables) = device(call).resolve_current_operating_parameters_or_defaults(
+                &StubMeasurement(values(call)),
+                true,
+                bool_arg(call, "technical_soc_range"),
+                &mut warnings,
+                &mut errors,
+            )?;
+            Ok(method_value(
+                Golden::List(vec![parameters_value(&p), Golden::Bool(tables)]),
+                &warnings,
+                &errors,
+            ))
+        },
+    )
 }

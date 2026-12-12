@@ -346,7 +346,7 @@ fn replay(
     mut each: impl FnMut(&Call) -> Result<Golden, InverterError>,
 ) -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load(&format!("devsettings/inverter/{name}"))?.calls {
+    for call in &Case::load(name)?.calls {
         report.add(call.compare_outcome(each(call)));
     }
     report.finish();
@@ -359,7 +359,7 @@ fn replay(
 
 #[test]
 fn curve_over_max_power_cases() -> Result<(), Error> {
-    replay("curve_over_max_power", |call| {
+    replay("devsettings/inverter/curve_over_max_power", |call| {
         let curve = stub_curve(call.arg("curve").expect("a curve"));
         curve_over_max_power(&curve, float_arg(call, "scale")).map(|p| pairs(&p))
     })
@@ -367,14 +367,14 @@ fn curve_over_max_power_cases() -> Result<(), Error> {
 
 #[test]
 fn resolve_nominal_power_w_cases() -> Result<(), Error> {
-    replay("resolve_nominal_power_w", |call| {
+    replay("devsettings/inverter/resolve_nominal_power_w", |call| {
         resolve_nominal_power_w(&settings(call), &profile(call)).map(Golden::Float)
     })
 }
 
 #[test]
 fn resolve_inverter_parameters_cases() -> Result<(), Error> {
-    replay("resolve_inverter_parameters", |call| {
+    replay("devsettings/inverter/resolve_inverter_parameters", |call| {
         resolve_inverter_parameters(
             &settings(call),
             &profile(call),
@@ -388,19 +388,22 @@ fn resolve_inverter_parameters_cases() -> Result<(), Error> {
 
 #[test]
 fn resolve_inverter_parameters_without_profile_cases() -> Result<(), Error> {
-    replay("resolve_inverter_parameters_without_profile", |call| {
-        let (p, defaults) = resolve_inverter_parameters_without_profile(
-            &settings(call),
-            &point_at(call, "point").expect("a point"),
-            &StubCurveFactory,
-        )?;
-        Ok(Golden::List(vec![parameters_value(&p), strs(&defaults)]))
-    })
+    replay(
+        "devsettings/inverter/resolve_inverter_parameters_without_profile",
+        |call| {
+            let (p, defaults) = resolve_inverter_parameters_without_profile(
+                &settings(call),
+                &point_at(call, "point").expect("a point"),
+                &StubCurveFactory,
+            )?;
+            Ok(Golden::List(vec![parameters_value(&p), strs(&defaults)]))
+        },
+    )
 }
 
 #[test]
 fn check_inverter_adjustment_cases() -> Result<(), Error> {
-    replay("check_inverter_adjustment", |call| {
+    replay("devsettings/inverter/check_inverter_adjustment", |call| {
         let nominal_power_w = float_arg(call, "nominal_power_w");
         let parameters = InverterOperatingParameters {
             temperature_degc: 45.0,
@@ -427,7 +430,7 @@ fn check_inverter_adjustment_cases() -> Result<(), Error> {
 
 #[test]
 fn load_inverter_profile() -> Result<(), Error> {
-    replay("load_inverter_profile", |call| {
+    replay("devsettings/inverter/load_inverter_profile", |call| {
         let profile = device(call).load_inverter_profile()?;
         Ok(method_value(
             Golden::Str(profile.inverter_model.clone()),
@@ -439,30 +442,36 @@ fn load_inverter_profile() -> Result<(), Error> {
 
 #[test]
 fn resolve_operating_parameters() -> Result<(), Error> {
-    replay("resolve_operating_parameters", |call| {
-        let p = device(call).resolve_operating_parameters(point_at(call, "point"))?;
-        Ok(method_value(parameters_value(&p), &[], &[]))
-    })
+    replay(
+        "devsettings/inverter/resolve_operating_parameters",
+        |call| {
+            let p = device(call).resolve_operating_parameters(point_at(call, "point"))?;
+            Ok(method_value(parameters_value(&p), &[], &[]))
+        },
+    )
 }
 
 #[test]
 fn resolve_operating_parameters_or_defaults() -> Result<(), Error> {
-    replay("resolve_operating_parameters_or_defaults", |call| {
-        let store = call.arg("store").and_then(Golden::as_str).expect("a store");
-        let (mut warnings, mut errors) = (Vec::new(), Vec::new());
-        let p = device_in(call, store).resolve_operating_parameters_or_defaults(
-            point_at(call, "point"),
-            bool_arg(call, "report"),
-            &mut warnings,
-            &mut errors,
-        )?;
-        Ok(method_value(parameters_value(&p), &warnings, &errors))
-    })
+    replay(
+        "devsettings/inverter/resolve_operating_parameters_or_defaults",
+        |call| {
+            let store = call.arg("store").and_then(Golden::as_str).expect("a store");
+            let (mut warnings, mut errors) = (Vec::new(), Vec::new());
+            let p = device_in(call, store).resolve_operating_parameters_or_defaults(
+                point_at(call, "point"),
+                bool_arg(call, "report"),
+                &mut warnings,
+                &mut errors,
+            )?;
+            Ok(method_value(parameters_value(&p), &warnings, &errors))
+        },
+    )
 }
 
 #[test]
 fn check_profile() -> Result<(), Error> {
-    replay("check_profile", |call| {
+    replay("devsettings/inverter/check_profile", |call| {
         let (errors, warnings) = device(call).check_profile()?;
         Ok(method_value(
             Golden::List(vec![strs(&errors), strs(&warnings)]),
@@ -474,7 +483,7 @@ fn check_profile() -> Result<(), Error> {
 
 #[test]
 fn uses_profile() -> Result<(), Error> {
-    replay("uses_profile", |call| {
+    replay("devsettings/inverter/uses_profile", |call| {
         let text = |key: &str| call.arg(key).and_then(Golden::as_str).expect("a str");
         Ok(Golden::Bool(
             device(call).uses_profile(text("kind"), text("name")),
@@ -484,7 +493,7 @@ fn uses_profile() -> Result<(), Error> {
 
 #[test]
 fn to_inverter_params() -> Result<(), Error> {
-    replay("to_inverter_params", |call| {
+    replay("devsettings/inverter/to_inverter_params", |call| {
         let device = device(call);
         let snapshot = match point_at(call, "snapshot") {
             Some(point) => Some(device.resolve_operating_parameters(Some(point))?),
@@ -504,7 +513,7 @@ fn to_inverter_params() -> Result<(), Error> {
 
 #[test]
 fn measure_operating_point() -> Result<(), Error> {
-    replay("measure_operating_point", |call| {
+    replay("devsettings/inverter/measure_operating_point", |call| {
         let mut warnings = Vec::new();
         let p = device(call).measure_operating_point(&StubMeasurement(values(call)), &mut warnings);
         let result = Golden::map([("temperature_degC", Golden::Float(p.temperature_degc))]);
@@ -514,24 +523,32 @@ fn measure_operating_point() -> Result<(), Error> {
 
 #[test]
 fn resolve_current_operating_parameters() -> Result<(), Error> {
-    replay("resolve_current_operating_parameters", |call| {
-        let mut warnings = Vec::new();
-        let p = device(call)
-            .resolve_current_operating_parameters(&StubMeasurement(values(call)), &mut warnings)?;
-        Ok(method_value(parameters_value(&p), &warnings, &[]))
-    })
+    replay(
+        "devsettings/inverter/resolve_current_operating_parameters",
+        |call| {
+            let mut warnings = Vec::new();
+            let p = device(call).resolve_current_operating_parameters(
+                &StubMeasurement(values(call)),
+                &mut warnings,
+            )?;
+            Ok(method_value(parameters_value(&p), &warnings, &[]))
+        },
+    )
 }
 
 #[test]
 fn resolve_current_operating_parameters_or_defaults() -> Result<(), Error> {
-    replay("resolve_current_operating_parameters_or_defaults", |call| {
-        let (mut warnings, mut errors) = (Vec::new(), Vec::new());
-        let p = device(call).resolve_current_operating_parameters_or_defaults(
-            &StubMeasurement(values(call)),
-            bool_arg(call, "report"),
-            &mut warnings,
-            &mut errors,
-        )?;
-        Ok(method_value(parameters_value(&p), &warnings, &errors))
-    })
+    replay(
+        "devsettings/inverter/resolve_current_operating_parameters_or_defaults",
+        |call| {
+            let (mut warnings, mut errors) = (Vec::new(), Vec::new());
+            let p = device(call).resolve_current_operating_parameters_or_defaults(
+                &StubMeasurement(values(call)),
+                bool_arg(call, "report"),
+                &mut warnings,
+                &mut errors,
+            )?;
+            Ok(method_value(parameters_value(&p), &warnings, &errors))
+        },
+    )
 }
