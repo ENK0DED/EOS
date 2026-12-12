@@ -2084,7 +2084,7 @@ def record() -> list[Case]:
         passed_text = json.dumps({passed_field: passed_value})
         _calls(enums, "EnumKinds", [(passed_text, passed_text)], ("json", "json_strict"))
     for kind_field in ("plain", "str_mixin", "str_enum", "int_enum", "passed"):
-        for kind_value in ("red", "auto", "RED", "z", 1, 2, 2.0, 1.5, True, None, "1"):
+        for kind_value in ("red", "auto", "RED", "z", 1, 2, 2.0, 1.5, True, None, "1", 10**400):
             kind_text = json.dumps({kind_field: kind_value})
             _calls(enums, "EnumKinds", [(kind_text, kind_text)], ("json", "json_strict"))
             _calls(

@@ -1524,26 +1524,32 @@ fn validate_enum(
             .find(|(_, v)| matches!(v, Value::Str(s) if *s == text))
             .map(|(member, _)| Value::Enum(member.clone()))
     };
-    let lookup_int = |strict: bool| -> Option<Value> {
-        let (int, _) = validate_int(input, strict).ok()?;
-        let int = int.as_i64()?;
-        members
+    // `LiteralLookup::validate_int`: an input that is no int is not found; an int beyond
+    // `i64` raises `int_parsing_size`.
+    let lookup_int = |strict: bool| -> ValResult<Option<Value>> {
+        let Ok((int, _)) = validate_int(input, strict) else {
+            return Ok(None);
+        };
+        let Some(int) = int.as_i64() else {
+            return Err(error("int_parsing_size", input));
+        };
+        Ok(members
             .iter()
             .zip(&values)
             .rev()
             .find(|(_, v)| matches!(v, Value::Int(Int::Small(x)) if *x == int))
-            .map(|(member, _)| Value::Enum(member.clone()))
+            .map(|(member, _)| Value::Enum(member.clone())))
     };
     let found = match class.kind {
         EnumKind::StrEnum | EnumKind::StrMixin => lookup_str(strict),
-        EnumKind::IntMixin => lookup_int(strict),
+        EnumKind::IntMixin => lookup_int(strict)?,
         EnumKind::Plain => match literal_lookup(&values, input)? {
             Some(found) => by_value(&found),
             None if !strict => match input {
                 Input::Py(value) if value.as_str_like().is_some() => lookup_str(false),
-                Input::Py(Value::Int(_) | Value::Bool(_) | Value::Float(_)) => lookup_int(false),
+                Input::Py(Value::Int(_) | Value::Bool(_) | Value::Float(_)) => lookup_int(false)?,
                 Input::Py(Value::Enum(member)) if member.class.kind == EnumKind::IntMixin => {
-                    lookup_int(false)
+                    lookup_int(false)?
                 }
                 _ => None,
             },
