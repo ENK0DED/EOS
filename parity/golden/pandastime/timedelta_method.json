@@ -4928,6 +4928,57 @@
    }
   },
   {
+   "label": "0 unit ['m/1000', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["m/1000", true]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 93784123,
+    "unit": "ms",
+    "components": [1, 2, 3, 4, 123, 0, 0],
+    "days": 1,
+    "seconds": 7384,
+    "microseconds": 123000,
+    "nanoseconds": 0,
+    "repr": "Timedelta('1 days 02:03:04.123000')",
+    "str": "1 days 02:03:04.123000",
+    "isoformat": "P1DT2H3M4.123S",
+    "total_seconds": {"$f64": "40f6e581f7ced917", "repr": "93784.123"},
+    "ns": 93784123000000
+   }
+  },
+  {
+   "label": "0 unit ['m/1000', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["m/1000", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot losslessly convert units"
+   }
+  },
+  {
    "label": "0 unit ['s],', True]",
    "args": {
     "ctx": {
@@ -13066,6 +13117,70 @@
    "raises": {
     "type": "ValueError",
     "message": "unit-less resolutions are not supported"
+   }
+  },
+  {
+   "label": "2 unit ['m/1000', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["m/1000", true]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 86400000,
+    "unit": "ms",
+    "components": [1, 0, 0, 0, 0, 0, 0],
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('1 days 00:00:00')",
+    "str": "1 days 00:00:00",
+    "isoformat": "P1DT0H0M0S",
+    "total_seconds": {"$f64": "40f5180000000000", "repr": "86400.0"},
+    "ns": 86400000000000
+   }
+  },
+  {
+   "label": "2 unit ['m/1000', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["m/1000", false]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 86400000,
+    "unit": "ms",
+    "components": [1, 0, 0, 0, 0, 0, 0],
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('1 days 00:00:00')",
+    "str": "1 days 00:00:00",
+    "isoformat": "P1DT0H0M0S",
+    "total_seconds": {"$f64": "40f5180000000000", "repr": "86400.0"},
+    "ns": 86400000000000
    }
   },
   {
@@ -23813,6 +23928,70 @@
    }
   },
   {
+   "label": "6 unit ['m/1000', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["m/1000", true]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": -1000,
+    "unit": "ms",
+    "components": [-1, 23, 59, 59, 0, 0, 0],
+    "days": -1,
+    "seconds": 86399,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('-1 days +23:59:59')",
+    "str": "-1 days +23:59:59",
+    "isoformat": "P-1DT23H59M59S",
+    "total_seconds": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "ns": -1000000000
+   }
+  },
+  {
+   "label": "6 unit ['m/1000', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["m/1000", false]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": -1000,
+    "unit": "ms",
+    "components": [-1, 23, 59, 59, 0, 0, 0],
+    "days": -1,
+    "seconds": 86399,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('-1 days +23:59:59')",
+    "str": "-1 days +23:59:59",
+    "isoformat": "P-1DT23H59M59S",
+    "total_seconds": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "ns": -1000000000
+   }
+  },
+  {
    "label": "6 unit ['s],', True]",
    "args": {
     "ctx": {
@@ -32801,6 +32980,57 @@
    }
   },
   {
+   "label": "9 unit ['m/1000', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["m/1000", true]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 9223372036854,
+    "unit": "ms",
+    "components": [106751, 23, 47, 16, 854, 0, 0],
+    "days": 106751,
+    "seconds": 85636,
+    "microseconds": 854000,
+    "nanoseconds": 0,
+    "repr": "Timedelta('106751 days 23:47:16.854000')",
+    "str": "106751 days 23:47:16.854000",
+    "isoformat": "P106751DT23H47M16.854S",
+    "total_seconds": {"$f64": "42012e0be826d4fe", "repr": "9223372036.854"},
+    "ns": 9223372036854000000
+   }
+  },
+  {
+   "label": "9 unit ['m/1000', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["m/1000", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot losslessly convert units"
+   }
+  },
+  {
    "label": "9 unit ['s],', True]",
    "args": {
     "ctx": {
@@ -40672,6 +40902,56 @@
    "raises": {
     "type": "ValueError",
     "message": "unit-less resolutions are not supported"
+   }
+  },
+  {
+   "label": "11 unit ['m/1000', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["m/1000", true]
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast 100000000000000 days 00:00:00 to unit='ms' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "11 unit ['m/1000', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["m/1000", false]
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast 100000000000000 days 00:00:00 to unit='ms' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
    }
   },
   {
@@ -48990,6 +49270,70 @@
    "raises": {
     "type": "ValueError",
     "message": "unit-less resolutions are not supported"
+   }
+  },
+  {
+   "label": "13 unit ['m/1000', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["m/1000", true]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 1500,
+    "unit": "ms",
+    "components": [0, 0, 0, 1, 500, 0, 0],
+    "days": 0,
+    "seconds": 1,
+    "microseconds": 500000,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:00:01.500000')",
+    "str": "0 days 00:00:01.500000",
+    "isoformat": "P0DT0H0M1.5S",
+    "total_seconds": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "ns": 1500000000
+   }
+  },
+  {
+   "label": "13 unit ['m/1000', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["m/1000", false]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 1500,
+    "unit": "ms",
+    "components": [0, 0, 0, 1, 500, 0, 0],
+    "days": 0,
+    "seconds": 1,
+    "microseconds": 500000,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:00:01.500000')",
+    "str": "0 days 00:00:01.500000",
+    "isoformat": "P0DT0H0M1.5S",
+    "total_seconds": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "ns": 1500000000
    }
   },
   {
