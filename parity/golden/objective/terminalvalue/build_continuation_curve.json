@@ -1,0 +1,675 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/terminalvalue/build_continuation_curve",
+ "function": "akkudoktoreos.optimization.terminalvalue:build_continuation_curve",
+ "description": "build_continuation_curve: an empty window, no energy, residual load only, the battery fills before the residual load ends, equal prices (stable order), prices below the storage cost, the export step with an even and odd number of positive tariffs, capped by the export bandwidth, NaN inputs, random windows.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "wnbB41cyMj/IZxwotwojPwKxRFIZ4RE/DDzLoP6D4b50CNWqhlvqPtQXrreVoxI/PD5pLjFTOj9cFbP+NgrmPq2PUQ2pOyk/I823DI+kAr/Z3FdRrRX5voiXHqvlcxM/"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "4CoKEgiRZUAmcKiNelaBQLLDI5pPp4lALV8NJmHLg0BXYSuLMwVzQA6BPb2+KXZAqqqDqt8UiUAcHUSd9UhiQGWjKOl6JolAFpHJs2uxhkCDWmrlJY5/QCzwCpRm8HFA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAKWbN9lsUpRAyf6k0FM4kEDV1CE77+J5QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJ8CU28Fb4RAAAAAAAAAAAAAAAAAAAAAAPBDmXXzhFJA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "Pq+om7AIDz+6kYFZq3gDP3Xh7z5jBfo+TG/vnz5k3L7nSnUqedEUP0d7nhwb/Bk/DCHV5xIICz/G70FzfSYRPyhQsUzblgM/aO7thjBUED+iUY5n+/gVP5xXLYkzpw8/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAACqqoOq3xSJQGI1Bq8heY5AFOttlEuYkUAnI0LbiEOaQPNK60hTl51Am1UdfOGQoUBtl/HVcLWiQA=="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAAARPARrKqLUP1X/pwMLs9c/bz/5fBqP2T+ljlEArrfeP8+aUpmUut8//Cyjxtar4D/htLjFbrjgPw=="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAACqqoOq3xSJQGI1Bq8heY5AFOttlEuYkUAnI0LbiEOaQPNK60hTl51Am1UdfOGQoUBtl/HVcLWiQAAAAABlzc1B"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}}
+ },
+ "calls": [
+  {
+   "label": "empty window",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "max_energy_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": false,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "trace": null
+   }
+  },
+  {
+   "label": "no energy",
+   "args": {
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$shared": "s3"},
+    "max_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": false,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "trace": null
+   }
+  },
+  {
+   "label": "NaN energy",
+   "args": {
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$shared": "s3"},
+    "max_energy_wh": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": false,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$shared": "s4"},
+    "value_eur": {"$shared": "s5"},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40a2b570d5f1976d", "repr": "2394.720382261023"},
+    "trace": null
+   }
+  },
+  {
+   "label": "residual only",
+   "args": {
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$shared": "s3"},
+    "max_energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": false,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$shared": "s4"},
+    "value_eur": {"$shared": "s5"},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40a2b570d5f1976d", "repr": "2394.720382261023"},
+    "trace": null
+   }
+  },
+  {
+   "label": "battery fills",
+   "args": {
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$shared": "s3"},
+    "max_energy_wh": {"$f64": "40934a0000000000", "repr": "1234.5"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": false,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAACqqoOq3xSJQGI1Bq8heY5AFOttlEuYkUAAAAAAAEqTQA=="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAARPARrKqLUP1X/pwMLs9c/bz/5fBqP2T8wA5nXLpHaPw=="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40934a0000000000", "repr": "1234.5"},
+    "trace": null
+   }
+  },
+  {
+   "label": "storage cost",
+   "args": {
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$shared": "s3"},
+    "max_energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
+    "lcos_per_kwh": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "dc_to_ac_efficiency": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "grid_export_allowed": false,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAACqqoOq3xSJQGI1Bq8heY5A"}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAACbktXS6G/CP64lY55SqcM/"}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "408e7921af063562", "repr": "975.1414471135179"},
+    "trace": null
+   }
+  },
+  {
+   "label": "export allowed, even",
+   "args": {
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$shared": "s3"},
+    "max_energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$shared": "s6"},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAARPARrKqLUP1X/pwMLs9c/bz/5fBqP2T+ljlEArrfeP8+aUpmUut8//Cyjxtar4D/htLjFbrjgPzC7P9a9eu1A"}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40a2b570d5f1976d", "repr": "2394.720382261023"},
+    "trace": null
+   }
+  },
+  {
+   "label": "export allowed, odd",
+   "args": {
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "Pq+om7AIDz+6kYFZq3gDP3Xh7z5jBfo+0vvG155ZEj/nSnUqedEUP0d7nhwb/Bk/DCHV5xIICz/G70FzfSYRPyhQsUzblgM/aO7thjBUED+iUY5n+/gVP5xXLYkzpw8/"}},
+    "max_energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$shared": "s6"},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAARPARrKqLUP1X/pwMLs9c/bz/5fBqP2T+ljlEArrfeP8+aUpmUut8//Cyjxtar4D/htLjFbrjgPxMqPL9/8u1A"}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40a2b570d5f1976d", "repr": "2394.720382261023"},
+    "trace": null
+   }
+  },
+  {
+   "label": "export capped",
+   "args": {
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$shared": "s3"},
+    "max_energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": {"$f64": "405ed9999999999a", "repr": "123.4"}
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAACqqoOq3xSJQGI1Bq8heY5AFOttlEuYkUAnI0LbiEOaQPNK60hTl51Am1UdfOGQoUBtl/HVcLWiQDpkvqI9UK1A"}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAARPARrKqLUP1X/pwMLs9c/bz/5fBqP2T+ljlEArrfeP8+aUpmUut8//Cyjxtar4D/htLjFbrjgPymMkJvGV+M/"}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40a2b570d5f1976d", "repr": "2394.720382261023"},
+    "trace": null
+   }
+  },
+  {
+   "label": "export capped at 0",
+   "args": {
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$shared": "s3"},
+    "max_energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {
+    "energy_wh": {"$shared": "s4"},
+    "value_eur": {"$shared": "s5"},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40a2b570d5f1976d", "repr": "2394.720382261023"},
+    "trace": null
+   }
+  },
+  {
+   "label": "export after a full battery",
+   "args": {
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$shared": "s3"},
+    "max_energy_wh": {"$f64": "407f400000000000", "repr": "500.0"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAEB/QA=="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAADHxlIHPrXJPw=="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "407f400000000000", "repr": "500.0"},
+    "trace": null
+   }
+  },
+  {
+   "label": "no positive tariff",
+   "args": {
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "Pq+om7AID7+6kYFZq3gDv3Xh7z5jBfq+TG/vnz5k3L7nSnUqedEUv0d7nhwb/Bm/DCHV5xIIC7/G70FzfSYRvyhQsUzblgO/aO7thjBUEL+iUY5n+/gVv5xXLYkzpw+/"}},
+    "max_energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$shared": "s4"},
+    "value_eur": {"$shared": "s5"},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40a2b570d5f1976d", "repr": "2394.720382261023"},
+    "trace": null
+   }
+  },
+  {
+   "label": "equal prices",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "mpmZmZmZyT8zMzMzMzPTP5qZmZmZmck/MzMzMzMz0z+amZmZmZnJPw=="}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAWUAAAAAAAABpQAAAAAAAwHJAAAAAAAAAeUAAAAAAAEB/QA=="}},
+    "pv_wh": {"$shared": "s7"},
+    "feed_in_per_wh": {"$shared": "s7"},
+    "max_energy_wh": {"$f64": "4087700000000000", "repr": "750.0"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": false,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAABpQAAAAAAAwIJAAAAAAADghUAAAAAAAHCHQA=="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAABOQAAAAAAAgGZAAAAAAAAAaUAAAAAAAEBqQA=="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "4087700000000000", "repr": "750.0"},
+    "trace": null
+   }
+  },
+  {
+   "label": "series of different lengths",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "wnbB41cyMj/IZxwotwojPwKxRFIZ4RE/DDzLoP6D4b50CNWqhlvqPg=="}},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAAAAAAAAAAAAAKWbN9lsUpRAyf6k0FM4kEDV1CE77+J5QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "Pq+om7AIDz+6kYFZq3gDP3Xh7z5jBfo+"}},
+    "max_energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAADgKgoSCJFlQN76KpK8uoZAAAAAAGXNzUE="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAeGh7FBIeoP/Qk+DfocsA/p1MgB1ki4kA="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "4086babc922afade", "repr": "727.342075668126"},
+    "trace": null
+   }
+  },
+  {
+   "label": "NaN inputs",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "MzMzMzMz0z8AAAAAAAD4f5qZmZmZmck/mpmZmZmZuT8="}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAWUAAAAAAAABpQAAAAAAAAPh/AAAAAAAAeUA="}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA="}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H+amZmZmZm5PwAAAAAAAPB/mpmZmZmZyT8="}},
+    "max_energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAABZQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fw=="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fw=="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "trace": null
+   }
+  },
+  {
+   "label": "large and small energies",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "MzMzMzMz0z+amZmZmZnJP5qZmZmZmbk/"}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AIDgN3nDQUMAAAAAAADwPwAAAAAAAPA/"}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/"}},
+    "max_energy_wh": {"$f64": "4376345785d8a000", "repr": "1e+17"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAgOA3ecNBQwCA4Dd5w0FDAIDgN3nDQUMAoNiFVzR2Qw=="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAKfc91AlQwAAp9z3UCVDAACn3PdQJUMAwNDTNaU6Qw=="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "4341c37937e08000", "repr": "1e+16"},
+    "trace": null
+   }
+  },
+  {
+   "label": "a median that rounds",
+   "args": {
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "oMjrhfPM4X92O3cw0ULufwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "max_energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
+    "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$shared": "s6"},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAARPARrKqLUP1X/pwMLs9c/bz/5fBqP2T+ljlEArrfeP8+aUpmUut8//Cyjxtar4D/htLjFbrjgPwAAAAAAAPB/"}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40a2b570d5f1976d", "repr": "2394.720382261023"},
+    "trace": null
+   }
+  },
+  {
+   "label": "random 0",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "DuYZdH1e8L5rdH3FYIUiP8hu3WEOyjQ/VCLmXA1wPz9kcdrQgIEwP6yM6AMDQyE/JqH+56O68b6EOUC/G0sRP/C6ufGh8T0/TTGeWwwoID+KQ41ZTT0/P5PV69VZAjk/Wr2vXN1k9r6u9COxuAJAP3vnPn2kGzE/Y1Z8bQL9Kz862LXAOxUxP0rKY6SN6Tg/6AbWWuqhOz+JuuqyII8gP31LhGxbwjU/w8WL/77QKz81j/gQbbk3P1Cq3XFmqzI/8m0MlS2sPj8="}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "ilO1uGUlg0DF2A74TSp6QFgEbN4gCHVATvWSnBERfUA8uXAj+dR6QC5sx3XRa4JAWCHJxqQIhkDX8dqXYTaEQJHYHjcvAntAOuWIPW/zikBsYpgUwEaJQPblePRR5nNAKCnQcJhkf0D6s4g46wB4QCdjIEn4QXxAt1G1ymqOhEB3LZ93wEWFQJBzEP/20mhA7D0NHw9GgkCgBEBA1I97QHRhSg5r/2FAWq1C42xaWUA19IBjHRCBQOIlrE+4Zm1AgdGS2ge3i0A="}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "+cHiWaA0kkAAAAAAAAAAAErCWd9SYpFAcGmyjhaElUAAAAAAAAAAAOJ6QlNra3BAAAAAAAAAAACAkX20xNN5QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUidHJAOVMUDacmoY+YGNQFFLRJ06CpNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlgY4Kt8KYkBVY7vjJ8WPQAAAAAAAAAAAsP9ehbA6k0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "wWzLZynJET9lD8pElffsvk5Yr3ukXxI//MgCsAt0CT/odkjq9zTbPsArXeBT4d++gPPdisN+kL4raAV9zWcYP5vONGBRJhM/mA/fLu3JAz+Ctah2hAwOP7X43xZ9Zvc+td0ji/zOED/5Zn0SNxf3Pte1lsrqEP4+CjTozyHWCj97PvUQLkkRPx+08ACQFBU/SDhHT/R74r5W0zjijmQQPyk/SK8ksxQ/3mLRchHvAT8CviclbnAPPwwtPaoHI+6+FwrQttcQ4r4="}},
+    "max_energy_wh": {"$f64": "40d0bbb5febe0bbb", "repr": "17134.843673240142"},
+    "lcos_per_kwh": {"$f64": "3fb8b98250592bd5", "repr": "0.09658064328793554"},
+    "dc_to_ac_efficiency": {"$f64": "3fef70704618d461", "repr": "0.9824754113275384"},
+    "grid_export_allowed": false,
+    "max_export_wh_per_slot": {"$f64": "407f84a0c63ca9d1", "repr": "504.2892515535032"}
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAAAABsYpgUwEaJQPaZlffjfppADaiu4refoEAfd863jRCkQN6TXfZXjaZAF5tOZocaqEAk2C6/jl6sQDt+E3CFfq1AmUAO9fBUr0D7BXuJMFOyQI8RshuAALRAxrsIdU2StkBSqYlU8jS4QCpvDs61e7lA0Yu/tSPavEA="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAAAACCUjhAPJbTP55yxxBFSeQ/TlmrB8A+6T+2z5dyT83tP+LREdAgWPA/PfXRnmA98T/M4otcI4vzP/ql4M74FPQ/xlD23rfI9D/2mHhHa432P2fvbO5wm/c/vl0K2OnR+D/ZGkVMphv5PzYn2htYSPk/WFekboSg+T8="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40bcda23b5bf8bd1", "repr": "7386.139492007861"},
+    "trace": null
+   }
+  },
+  {
+   "label": "random 1",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [21], "b64": "xd9FKPhQBr91efgFjbUwPxPilAGEBwe/t5Mv/YLBOT8c6fj8g50zPyJF67x61jk/XVUlS5FvLz8WQTaXMlo/P9eGID3ApiM/ksjc+CPmPj8upW+q/PkjP072JJbRqR0/fVweM/dlCj+dT5DwY64BP7q6mI/W7TU/DWDBZ9yDDz/G6A+HDukVP3hIwgloFjE/ifWWeenyLT9I61anjilAP5mO5bl4dyc/"}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [21], "b64": "sxP6hEC2ckDQDCKSQW2EQM+QvV3/VYRAkGnAr9aKi0A+xBxc2ZGJQFnSZL+oGoJAd8aN1anbiUAXVi+QyO5xQOOoo3N/mWpAHBkWk52EdEB38QVaIpeAQDDR0djFgYlAqq4366oPg0CMZRLm0Ix6QJRG+c5jlntATb93MGaMhEDSwAbv27xdQHOj9qzb4otAvmejDQwcgUA0Nqce53B4QF6mzzXDmYtA"}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [21], "b64": "V08Idx4rhUAAAAAAAAAAAPsWjqkSp0VAAAAAAAAAAAAAAAAAAAAAAOEEdqFib5NAAAAAAAAAAAAKHgfJU1iUQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALMkekiapZZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABUK7iJfPluQE3SYr1dnXNAAAAAAAAAAAC6cEIjEPFKQGqFYxS/ZYRA"}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [21], "b64": "oFK81O0wBT/uUFcHvPQWPzXklLkhmfE+jnLdC1PJDz9jtm6Ye6oVPyPeb1sq+Rg/NS33sUg19z58AcbDKBETPwBOitKCN7O+o1oNcChx9z6+TFC5tSgUP/7wF3msbdy+tulFHxTb6z4P3sbOv28UP65lqSCP1Qo/MA2mCx9E8r4YuX10KNYHP0HLLkLPuv0+EJl5fkE7vT7mNgp8W6PsPtazwuNFCA8/"}},
+    "max_energy_wh": {"$f64": "40ac324d8cebd147", "repr": "3609.151465768143"},
+    "lcos_per_kwh": {"$f64": "3fb5360f8c4ab670", "repr": "0.0828561513432875"},
+    "dc_to_ac_efficiency": {"$f64": "3fea49ad900a1afc", "repr": "0.8214938939352971"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAAAd6D4axRJ1QJyAqlaxy4RAFnU1A0QrmEC7xvP23BCfQG0UgdLk7KVAAGMSBvBxqkBH0euMTTKsQA=="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAACQKjViJu/APxwnIWAGQdA/KvH/aM5d4D9s5AjuCKvjP9Pj2is03eg/yH44w+PS6z8xgcfc5e3sPw=="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40ac324d8cebd147", "repr": "3609.151465768143"},
+    "trace": null
+   }
+  },
+  {
+   "label": "random 2",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [23], "b64": "Txo2gggqMT8DqNcW+mUPP3dHy0JDGyw/60JN8yizCb90RkN4F2DoPi7c9g+aA/i+Waj5c4p3MD+fjPeWOcsoP/GASzRLeSk/BS1L0MusNz9e0kEw61L2PiLNu6WjrhI/XqPWCLxKQD8nAJULt/owP5gBWb4wKtc+nDE4c9Nb+74ZZVexMUo3P/S3bu2nZz8/tQ3LjXUdOT8nc6h8uBQ8P8AosTGJx7y+JKztI9sa/b7J2xLudBcqPw=="}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [23], "b64": "LPutOAZwaUAfcJb7bLCLQCLd5PJ3poBAOUSbRDKGbkCCphyxExCBQD1UgiwUHHhAAia76KK1ikDdoqa0qZSLQMgKOGlTkHRApEtf0NDVcEAEUt6YWcF7QPAsjptx7mJAIlUotANxc0Dy0hRjRjOGQDWTmWbZXGZAmKpKXmXwYkCCGvUCMoR/QDpVzL0lRGdAlHu4xnQobUDaeBYRx8uIQCwJrCgfLIZACUOEpjsYYEBhhNJb+2yHQA=="}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [23], "b64": "cWJG6vqdgEAAAAAAAAAAAAWmb4q9x3VAAAAAAAAAAACYNrNCcBWVQAAAAAAAAAAAAXLOYHcNhUB3dRsIvJ2TQAAAAAAAAAAAAAAAAAAAAACZo+je9ZuMQAAAAAAAAAAAI598Nh3bQEAAAAAAAAAAAAAAAAAAAAAAo9Y14iqnkkC3z1GhLauRQDloF2LPMHdAd8vxDxS3lEDIw1srItGGQAAAAAAAAAAAAAAAAAAAAAAbM6+/ID2AQA=="}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [23], "b64": "AgJsZxbTDT+NJCEAeG33Pqpc80NYAOk+VPK5gCvZBz8MzMugnJ8HP5Tw+goFVAs/sJ0QR9dLEz+SLVvFpaARP6f5584mghk/r2eZzhGI7b57J5qOIqEYP+pa+hlTTAs/+OVXkzg0ED99bGfRZJ36Pgjq5nof+Qg/By6UAIQhFT8nfLx2ZPoXP8i4DrUkVg8/2H2sIA+x3T7Atquo3i6iPjqseE5iqOE+NOip09ZF8r7huhrhpb4VPw=="}},
+    "max_energy_wh": {"$f64": "40cb76a0b73ce255", "repr": "14061.255591974748"},
+    "lcos_per_kwh": {"$f64": "3f931da2a8452953", "repr": "0.01866773750342905"},
+    "dc_to_ac_efficiency": {"$f64": "3fedf3e0c7979e2e", "repr": "0.9360202692304875"},
+    "grid_export_allowed": false,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [11], "b64": "AAAAAAAAAAA+wVgNoFVxQGIrztjpSnVAg7uWVF0Qg0A6x9Xb0aGUQDohzJ/ndZdASqaiNjRXmkDtTrSEIe+dQNAogS+biaFAnws6SYK4okCnpx+InaSpQA=="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [11], "b64": "AAAAAAAAAAD/32jTVvHAP9p17FAkQcQ/V4sEK9kC0D+QeaAjSuLaP+AmJFJbkN0/sqIMtLfb3z+cfwRtUj/hP5NWL4pnFeM/zmuxnhRV4z/5r0fWA3fkPw=="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40a9a49d881fa7a7", "repr": "3282.3076791660455"},
+    "trace": null
+   }
+  },
+  {
+   "label": "random 3",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "wOE7nnfs3T4zej4Gh9YgP5O7WfpURUA/V/LWnbKJJj+SiOy/IUn3PmBOGBUNEzU/cEGYteaZMj90jFVeWkImP4K/94GwYjY/Ucg3Ky7qOz+g1LW5B3ASP3MSn7kUDgC/z4YzImzECz8ervr31OEiP9aEZxUaXTI/wXBAoUKmCz8="}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "E95DL9RdfEBoDJXkFl58QMCSIGLSJYBAB/sThnrSg0BqYToXUgNZQKSSYm4dgHVAhLSqH0vGiUAXuju8LXyBQHaop1O0mIhA5Y8JMwV0YECaYs/4ArGFQOvHEOUnMYdAJu7LM/q7hkCSVd0or8x/QLMDBFwVRXFAV3EkUtcAXEA="}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAAAACgkBkvpwiTQHne7muxRVpA9XZmlJMOUEA8Soq4H1tqQAZ5fG71PXNAAAAAAAAAAAA1jsKIVclwQI0tNs1rYIhAAAAAAAAAAABUfwdllNSTQF7ZnOmzFXFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdsDLvAlglEA="}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "Jq7v4kxFCT/2UNGH5eAKP8rJFSiiWQs/QAvZCVkMBD9A5AhYrMbHvoUTxbydzPY++IdeYBQQDT/KSOLwyRXuPtUYZph0Cfo+35VfT3T8Ez9PxJqjOo70viyn5lRewxM/SqVilASy7z5ku1eRP+8WPxxUo68N/hM/D8wus95d9L4="}},
+    "max_energy_wh": {"$f64": "40c08b58f3c14148", "repr": "8470.694938809276"},
+    "lcos_per_kwh": {"$f64": "3f684deb95904267", "repr": "0.0029668427710094927"},
+    "dc_to_ac_efficiency": {"$f64": "3fec1a38c12d1909", "repr": "0.8782008908245028"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": {"$f64": "40954e60341e8c49", "repr": "1363.5939488194583"}
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAADibUVpOLp5QOoaZYEd+oBA05XWB2YygUCioskHelOCQJMrupPiDJZAgCy76idemkBKYT/6PaOhQAn+Nbge6aNAu6hRnbTip0BEpEQqs5GtQAOQFti2jrBASEHB81iLwEA="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAACtLt2IIvzJP4Wbik1bjdA/D+j5DVe00D/wAjhDuHDRP35HwrpIH+A/sGvWxumR4j/GaUfoKaXlPxxgf7PdMec/HTFmpjp86T8QsAjmuqPqP+lLCf2xseo/Rho9IfSW8D8="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40b08eb6d8169003", "repr": "4238.71423474327"},
+    "trace": null
+   }
+  },
+  {
+   "label": "random 4",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [33], "b64": "Ux9HPI+hOT9tFGoaAyAPPyb5/0PRJkA/8ILRHYFMJT9arO0+UcExP3/tA9lMvi4/zRKr5w/nNz+rMfJFvB0rP/mG/iUQkyo/I2pFjIG7Bj+8ECxhdPclPzDK+ibrsT0/SRmwn6jPKT+pf1rb1vcrPywq7uUfPkA/YCqbwBKMFz/9VskOuSYKv0FB1wZa/QK/80fxaMIFAL+JRvbZJwY7PwglJdRy3vu+Dlb4y/+LNz+wGdEZ6jY8P2FQNCeA/jA//MceQKunMT9C8DpwQSEwP6yxWSWKT+E+K7z1UaEHLT9aZAsXbkEmP8Ost0cPdjE/yIOiVaUD8b7B1mpnMeczP6ynYNUyqTg/"}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [33], "b64": "XrTLyixhgEAmysom/y6KQPM5VVcfQohAVUHFo0ChhkCOAs72zmyBQMbvkmB8yWFAADtCH2LcckCpderOM4tcQD37cc1Nz3JAJtIr5ZIhgUDEqtV75+thQAk/ja52CYhAupoyP+aEiEDouQYzsX+EQF5ekgSTHH1AAomJ8TAKdEBBSBUikCB9QHDnXnxN44JA6LcuthRYcUBQvqDGvUh4QKq5KlmvK2VA2rnUMJqMgkDgQ4wBq2FgQOA1tIYrcXxAk71l/nBLX0DETDxDXI2JQJNa/bfbcIlApLMPqDS4dEAuVqK0YxyCQEBKZALLx4lAZIBw8hAugkBJzXBeM/drQEJLvVywqHNA"}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [33], "zlib": "eNpjYEAFtof+P1Wdk+cA40+c82Sq4tXJDgwEwFs52etGN6c6aG7rzPR2noBTfdwNrqk71k50OPqnXDLVcppDokpi7umWcJzq7SWZHv5+UeTQk5S0yTdxskP0rWMybLwNDjuiJwj0HO11ENFZqKHwr9NB6VPP2tNu3XBzVhcuar5qM8Gh1qt6f67+JIcvYYt1v9gFO+SyO3r0f+13+KtSvrA/ehpcPQANpkK5"}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [33], "b64": "4I1MdXnL0L6+7pUx7L8IP/mcvsQZ7RA/aNHx4S9fDD9gZPsXlg3jvk3h/2NdNPO+bJTFpk0fDj8uBg2FfVDvvlqvmb8rZxA/e4qF/mZI575l0Tc2ZzT+PvITOGpnGRU/S6ryw7fEET+M8T2Y8zcZP5o1ln+0LAE/BV96kjrs/D6kVShtsbcPP7T61phHt9y+rvsHGyVh5T5SxoD19JgVP75vYkbF9uy+ukZqQZ+kCz9wsnB3a80IP6AaVbDpGrS+vu1wa/6PEz8xKOhBqsr+PtAL8tF0Q7O+l4OEGsQBGj/oZtSfwVsSP1pP+JoOkwU/NkEOf1EhAT8OFDcj5koEP4S9/WHPshg/"}},
+    "max_energy_wh": {"$f64": "40c5d4e3d241d698", "repr": "11177.779854039938"},
+    "lcos_per_kwh": {"$f64": "3fb3cbff1d1de3aa", "repr": "0.07733149014337806"},
+    "dc_to_ac_efficiency": {"$f64": "3feb06e60942b760", "repr": "0.8445921116706181"},
+    "grid_export_allowed": false,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [14], "b64": "AAAAAAAAAABkSdXdFZuAQDZEMUZGUpRAynPZt3VkmkD8pp8OhkqhQGRQNxqcv6NAxJcfXigbpkCcj0t9I/OrQJi+VEO7D61AiTYLyNMXsUBg4EaXAIqxQBQAHnT1trJAa1MEPJLHtUCW+3xQupu4QA=="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [14], "b64": "AAAAAAAAAAC8PSTSckzLP9jVvdKRct8/yQmWe1y24z+Y3HIUhrzoP5Do0x42mus/jGvQJII97j9GplVTiDbxP7MbBgngifE/6KZBTy7R8j/Rz/tyHAfzP38XeCgskPM/F+5k3cji9D+V6WZVMbX1Pw=="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40b89bba507cfb96", "repr": "6299.727790652678"},
+    "trace": null
+   }
+  },
+  {
+   "label": "random 5",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "6oE5NYpJPj9mwojYXNI8P7AbaCVMZPG+fZy+n5oyKz+efeSGR7YzP1GdiNF9kTQ/aYgXeY97PD+7wcpKAKg4P+2UiGCFtzU/CI7t8Z1bNz9Qeagz6YjOvu+iTk5qpTM/5aRNPNUsKj/Jr9aME+UOP26u5d1n8RA/UTmombkaOT/bJn8GVCozP6EDJxmAO/W+tK5sKCasNT+j02UjbNQvPw=="}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "7nUVUEMkaEAw265HONxiQOp92QWSzGdAMGSnGYrjhkDummwOxOh+QIBK799CaoJApjnMi32tdkBsuuNcukSGQJLMUJenqXBABSnP+6sZiUDiSs+kFk+DQCRvKGCnu3RAn10EtjMFfUBmx3WCrNF8QGbWnctvvIlAYIBF+tWEckAhziv5s8p2QGS+Qly4JYhAw8GZq3mMg0ALfogP4kOHQA=="}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "ukWTPnCWlEAAAAAAAAAAABYGBYR2EGlAAAAAAAAAAABzh9v6JWF5QAYu+DAjAJNAI7fOyLcHj0A1u9CYWzh2QAAAAAAAAAAAAAAAAAAAAAAIoGMTc6uUQEtP7IvvBZdAwEcJ5xj6iEAAAAAAAAAAADhoJDXGHZVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJSxUUwWyV0BPrWJJWbqVQA=="}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "xKRjEVcv274pXeHNfvj0vpqU4ipE/hU/TO62YWhBDD+6EGfVMs0BP7UOEjTmhhU/WBlEzNBvyT6OWiYDCgQQP55RW60NZAU/Y+bf/qxP/j6YP9SWdo0BP7cMU9NPVhg/84q4RYW99z5XMTz9RFcVP1jAWzG4cdM+xpZd25nE7D7Lb0uqpAH1PrqRdhYm3OA+rUFzuJCAEj8Yml2fUqnyvg=="}},
+    "max_energy_wh": {"$f64": "40cb7e7cfd3168fb", "repr": "14076.976476837406"},
+    "lcos_per_kwh": {"$f64": "3fb46b0487bf0b74", "repr": "0.07975796045415767"},
+    "dc_to_ac_efficiency": {"$f64": "3fee4539486863fa", "repr": "0.9459501661505094"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAw265HONxiQPjtHB7y8ntAztOJnwUiiUBqfqzN2B2ZQI6xgLNCSJ1A1icMmq/JokBFSn5co3qjQAnEo9v5U6ZAFZ0NYtwMrEA="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAACdDeIr53WrP+Q5YZMVMsI/4D5NYoyJzz9QsKMPhcHdP45OlqhW/OA/Q1m36KEr5T+i0v/LhsjlPyakl5VFNug/5gEgfmkZ6z8="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40ac0cdc620d9d15", "repr": "3590.430435586381"},
+    "trace": null
+   }
+  },
+  {
+   "label": "random 6",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [38], "b64": "Cf+54CnFAb9iXQowxzI7P2E+HHlSpjA/l/hKcXv7Bj/UGEvJUVsZP4zYBjoKPCc/iYAhk8/NJD+cRnADcnM8P60kuydqhCU/pyxu/E1+BL9+87zy+yQ0P2PHVKZBMS0/pYmCrNoJAT8AeRljh6DSvqUSrDxsEEA/PzIlWBv2LD+shmXAVfswP0vmzB9NVTo/o9MLpDNZNz+Pn6Fhf2g4PxATXpYfX8u+0vUVWtdH/z6PMnLjuEEiPy9T+6mwfCU/fNkQoIMtNT9Q58Gw3tHAvoXNUJjTvzU/kTDSxaFFQD8+LTib8uLxvtA0RgvAGDc/ExNb26mVMj86sNlWMukePxos/fFc2xY/TYKnas16Lz9GaGFcszwzP/Ecu+zNTi8/kGJ1AcBUNj961Sw9BYXwPg=="}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [38], "b64": "OgtmpSONckBTaiy+8u6DQE1D9BfjpYhACnIyvBwNdEACI2X+s4pqQKTkNi8Go4ZATxH1X+Yvf0ARhOfs7OpqQAg8GhAW6YZAaDjGuBS0iUBgsRxXEkKGQAISPqM2vWNAv/tkD3keekBCs79FzJV0QNkwDYkSLIZATeP/ti0sikAfJsUHjrxzQKLV17luh3pA9krkQcnegUAvU4Ts85p1QDByfZhjM4tANGmoR0u3h0BRNuuUEXZkQLjs6nvu8XlASAcVWHygcUCMmogiYIiDQDj6JgKfOYFAP1DaqgtOdkCdt8VWMrCGQKI/Y6Ozx4VAioFVn4Vyb0C5gB+grmBwQHNhi2NzI31AkCizxw3KgEBZb2bTRXByQG5rJ8NZC4VABzFttjpWg0AgQymLGVd2QA=="}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [38], "zlib": "eNpjYEAF64tucjnfm+KAJsywgn3xoVDvqQ6iXumyIiqNcPl9G6QVLwZMwlAPAw0XvASlG6twyi9n+pxSX9rt4PbBqN183gSHZb6aDcum9TnEaPzVr4rqcCjzOXDquVQLTv1XeY5fY3eoc7h3JHqCdfJUDHUVXi0cZq0dcPFEB9flIU86MdSJiL19s6W/wGGLYGrR24vJDs2p808tvO8PVyev63iczabeAQD4sD7d"}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [38], "b64": "TowdMpZF6z5KeHWoON4SP4AxMU/bG5i+npx4qUC3877m9okiX9zsPkaFcGU41xk/KynWilqp+j40pAqGoyEDPynqPFFSx/Y+DL0eljnxBj8eAAvEmM3qPsEgERIulf4+yf3O438DFz+gR0vfIsKuPhgjJl8tkAM/kuG9Yf4IBD/fH7nklDMUPx543mY/pRM/81IGJkp3GD+Ayt8rL9gTP3ZrlK2Y8BQ/+S24WtJ9Fj8Yso9o+8gPP0iopNpqa9I+Ih0z04OOFD9XnLSn2gUQP5puf31FE9y+FrwlVC50DD8Z1Wm3kvQWP16/a3RQ2QM/guf8d1je6j6n0+nOaJAYP9fpvAx/YRg/fDUcL9KoBD+udlHVX5PtPgrIZQNbGBY/Sh2arVf8CT8kvjnXnk/Xvg=="}},
+    "max_energy_wh": {"$f64": "40c2e85ac58edb3c", "repr": "9680.709153992699"},
+    "lcos_per_kwh": {"$f64": "3fb091d332f68f7b", "repr": "0.06472511285988773"},
+    "dc_to_ac_efficiency": {"$f64": "3febfa2fda866a09", "repr": "0.8742903965060701"},
+    "grid_export_allowed": false,
+    "max_export_wh_per_slot": {"$f64": "40a26904460e3ae5", "repr": "2356.508346981706"}
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [19], "b64": "AAAAAAAAAAA/UNqqC052QHwsPS+MqZBA/hzazOkGlEAoUvArY/6dQPz40H4ecaRAPkVsLK1GqUDMA/bsFJWtQBKYXsHMkrFAetYBs0EbskAraikdiCuzQM4Y+RE0jbVAXgkTxx0rtkDIBfN9o3C5QJS0sWXCD7tARw5Z8nKzu0BTBlvcfbm8QGsvTnzTjb1AguWGsgpgv0A="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [19], "b64": "AAAAAAAAAADCBHrAYE3DP1eKAZnujNw/jyO1yrPB4D+lAFNQerfnP9TPcdD77O0/tFOzMXua8T8RKkwdm+DzPzB5sk9hifY/yMHjCBEE9z982xQGWr33Pzl7wI/2WPk/dFnUACO5+T+gxV1GKrH7P6KYRzYHSvw/tqW22cd1/D8XaUn94aT8P6WehlyfuPw/ykqjCsHR/D8="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40bf600ab286e582", "repr": "8032.041786604912"},
+    "trace": null
+   }
+  },
+  {
+   "label": "random 7",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "LAl+NZboPT+wspp3SmcyPyQE6OmStzI/4gyoCVlJJT8="}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "LnIRasLWc0B4TTargJZyQNl5dYAza2hA0qApZWrNZkA="}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "c7+4BBjFlkB2jIOgpoeDQJCHXFdfFo1AAAAAAAAAAAA="}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "GMLe+2uJBz8s3wQ4/ngBP1xDLBw25g0/2Kf/KWvLzT4="}},
+    "max_energy_wh": {"$f64": "40d21440f042338a", "repr": "18513.014664221126"},
+    "lcos_per_kwh": {"$f64": "3fae0de118e91d08", "repr": "0.05869964055141891"},
+    "dc_to_ac_efficiency": {"$f64": "3fec4fa813feea30", "repr": "0.8847237005750852"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAADSoCllas1mQA=="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAACUGEYX/GRPw=="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "4066cd6a6529a0d2", "repr": "182.41923769121655"},
+    "trace": null
+   }
+  },
+  {
+   "label": "random 8",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "phCD+qqYNT/h61rUYnQrP3hpN2LnS94+8WnYBPB0LT9oPj+kc8jgvmJHAWNssfw+gZ8Pv6uVOz9e6lP/HE8Dv9j6qYZ+G0A/EiMh4iCl8L6C3v8lJTYnP52NWEdQ1CI/d9UKMxByKj+8IWzChnERPwj+t1Ujrfa+kCXq4F5jOT8mKPscdAg4P1bRI4LFMBA/jUM7W50OMT/AcgwbZNowPxbiJktUyhg/rqdpoieLOD8AfsU/r9+RPhFR/Q2FlA8/SA4HAgU/4j4Ail/FtYAaPxfxw4hb9iA/VHPEuRYkMD8xdMZlgkQsP9+thsC5aTc/ZH95LvyzPT8="}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "tpzPgH4yiUBYmdjeR9p3QED7JgKHmYhAJsEnuRG1fUCOP/LnFuh5QMlH53o3C3hAft4AfXC4aEA0fAodFUGBQLSZBT4MentActNTCTTMZEAUG2msrlZhQDC+5Zn5M2pAqPJonJyehkDeBqVL2VKLQBlCR8fJ84RAxDtLEEXHdEBjMBbYaHthQK380hFhCmJAmIYgaL6Ih0B5vOIKiKeFQPWvovw87G9AhmDvhs9Ob0DmLjRog8FyQDK2GQs4nodAgj4e1guYdUC/X7dNHMqKQHLTGuoYYn1AA4pU1fXee0BFjl13o8WFQMazAYzmeoBA3ALfr0Fif0A="}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAAAAAAAAAAAAAAAJ/anq6zwGpAAAAAAAAAAAAAAAAAAAAAAOj5o05beY9AzNrPfGhPlEAGIazrTqyMQMCP0AFcrIhAAAAAAAAAAADOboCEiVGQQEI9Q+VwZYFAAAAAAAAAAACk8phXeFhjQOKPs2FFbnBAAAAAAAAAAAAMCKYUb/+DQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALKcyiBvOg0AAAAAAAAAAALO9MJBg2ZNAAAAAAAAAAAAAAAAAAAAAADr2h0Z3G5JA0CUlqEp4lkBWx08n9X92QMuw7v7Z0mpAAAAAAAAAAAA="}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "oJNpUoe5s77wSNyFiw8AP85CSi2fDQI/m5/WkrCUET9Heg791WYRP2EQP08mIRk/AV3qKnW9Ej97xB0f54IZP5X4nERRdPg+AodPlQR0577GkgrUo90SP5jukrnJYhg/rAosDkl+0z55+h7k4EoYPwBGxe/Fq4a+5GqobjHRDD9S2TP7ohMWP4rHL/zYpAw/ELBse+KsBj+Atcd3rUu8vm9vu389AhU/zF/62Zps2j61IeMlMkP4PseLe2x3fhg/pfg9+YD8Ej9tIF4aYkv4PszToYzx5dc+dT0PBmcc8r4zSjkpbRT2PhT9FtCDA9a+MNTBSAwdET8="}},
+    "max_energy_wh": {"$f64": "40c9f1710816c386", "repr": "13282.883059354277"},
+    "lcos_per_kwh": {"$f64": "3f921e06543374c7", "repr": "0.017692660226079206"},
+    "dc_to_ac_efficiency": {"$f64": "3fee375e7ffce868", "repr": "0.9442589282764517"},
+    "grid_export_allowed": false,
+    "max_export_wh_per_slot": null
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [15], "b64": "AAAAAAAAAADcAt+vQWJ/QFAfFWDDFIpAcpMttnntkUDNYZX2uIaeQIzSUhWMJaVAqoELGG6PqkDPeTBPEEauQDvyDkS9c7BA0Hv8wWHxsUAlmolVNcW0QB2GQN94HrhAnZslx9oduUDkdN0tcu27QMkMbDbFfbxA"}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [15], "b64": "AAAAAAAAAADV67XrQu3LP+qVgTisztU/FphDO2WV3D85Y5a7m0/mP8s8Wam1Iew/MooHs4+18D98Gw97n0byP7O//W83VvM/o8hqDlyA9D+dgtzR/p72PyENeWkzwPc/E/037YUP+D/E03eXbJz4P3z8X8Hbtfg/"}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40bc7dc5366c0cc9", "repr": "7293.770361664888"},
+    "trace": null
+   }
+  },
+  {
+   "label": "random 9",
+   "args": {
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "lfpEObW/CL/ELwsfwL8XPwU8/VKEBSk/F8cqe271Br81BsUnkkctP+PcxgXrKTM/AhDtGUfCPD/dQbSaaiYwPxIQp2kZwhY/hdVCzj2MPD/RZaBaR/8FPz2s/FBllAU/lde51daoIz+t14WnbHwwP3AsGZqTTzE/u7642MH6AT/sMZULS1z8vu6+E7jXnzA/j+z2M+h6MD+LJIlZEgJAPw=="}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "3IQJRPqXd0Beo5sJ1e5dQF/rOa/7R4RAPCOx2xn8bUAT5Yuw0b5uQIDGToSsZ4BAUyKP1Y5li0BF6YtI8WZ4QMBtHqEXBYhApD73b61UiUDMzkfPnJ+IQEsUxfbVeW5AhZH/Kla5ikDo7uYOvjaIQD3CTLQEomdA1mQGeCYJa0BajqsWh59aQO8MgS+1D4xAc5azhwzGgUDMtuPjNY5jQA=="}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADo6lgMh058QAAAAAAAAAAAAAAAAAAAAADhOLNI4umRQAAAAAAAAAAAZAjkD4Wpd0AAAAAAAAAAANl9olJwr4FAAAAAAAAAAADPd8hW+hyIQBYhco9ZLYpAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPklQqH1OUQA=="}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "ZgIBMBYGET8xqmbuZPL4PrPLPwFMORQ/DdaijDLo4r5GgHz2nycSP0JDoc/+vAA/cTClT4mY8b48LEXHjxQYPzplsgGSEwk/dXX9ZfNn7b5gYCtsstG5vvbSGl21qhg/flCTq0U83b61FyES0q4SP1fX4rXnFfI+QALNCtIfzr46wZXz/fIZP8Cc+e7lDKO+uZ334dkcFT+ct8ntNkcTPw=="}},
+    "max_energy_wh": {"$f64": "40cab532d2b4bfa8", "repr": "13674.397055238325"},
+    "lcos_per_kwh": {"$f64": "3f566a02e8daeb00", "repr": "0.0013680485166520095"},
+    "dc_to_ac_efficiency": {"$f64": "3fee8efd3c18759b", "repr": "0.9549547361126999"},
+    "grid_export_allowed": true,
+    "max_export_wh_per_slot": {"$f64": "408209147be2b47b", "repr": "577.1350019179657"}
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [14], "b64": "AAAAAAAAAABTIo/VjmWLQGIuyt68cpRAopHxIJOmnEANDFncNlelQNOpYMqnXaVAcI9N7CrPqUBIChzYKeGuQFX3bbG/x7JA4mWUBXs/s0CaM7j5HUC2QHQtoZMRVLlAm2Bhx1osukCov7TSMrXKQA=="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [14], "b64": "AAAAAAAAAABMgYnGnYrYP1LmXazIReI/C+nNZCUp5z++KGeDnmjuP1jVaNs3b+4/JDS3Ihh+8T88w/mywHXzP1VuFYsdfvU/BTxZvNep9T+3m1FAqLb2P6JwTwtyOfc/TsbWlI5W9z9sZW+MfyH/Pw=="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "40ba2c5ac761609b", "repr": "6700.354604803167"},
+    "trace": null
+   }
+  }
+ ]
+}

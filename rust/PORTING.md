@@ -1710,3 +1710,67 @@ the bullet says how it was checked.
 
   `OSError`s of every errno follow CPython's table of subclasses and glibc's `strerror`
   text (`pystr::os_error`, unit test `os_errors_like_python`).
+
+## The objective (`eos-objective`)
+
+Rules found while porting `optimization/objective.py`, `terminalvalue.py`,
+`tailvalue.py`, the records of `solutionmodel.py` and the parts of `reserve.py` and
+`fullcharge.py` without dates. The cases are named with their folder under
+`parity/golden/`; the setups (problem and settings) are those of
+`parity/targets/objectivescenarios.py`.
+
+### Not ported
+
+The functions of `reserve.py` and `fullcharge.py` that compute with `DateTime`,
+`Duration` or `TimeWindow` wait for a port of `akkudoktoreos.utils.datetimeutil`:
+`reserve.py:default_reserve_time_windows` (lines 39-44), `reserve_window_mask` (47-69)
+and `reserve_window_percent` (72-107); `fullcharge.py:full_charge_deadline` (21-64),
+`_valid_samples` (67-80), `completion_counter_deadline` (83-114),
+`full_charge_hold_start` (117-139) and `enforced_full_charge_deadline` (142-159). Of
+`fullcharge.py` only `FULL_CHARGE_MIN_LEAD_HOURS` is ported. No substitute exists: a
+caller passes what these functions return (the window flags of `reserve_targets`, the
+deadline slots of `FullChargeTarget`).
+
+### Python semantics
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `{rate: capacity for rate in rates}` of float keys (`_export_capacity_by_rate_wh`) | a list of pairs in the order of the dict: a key equal to an earlier one replaces its value and keeps its place and its key | Equal levels are one entry (`0.0` and `-0.0` too). Two NaN levels are one key only if they are the same float object: `Undefined` (`tests/undefined.rs`). Equal levels always get equal capacities, so which of their values is kept shows in no result. | `objective/objective/objective_state` "house+tail: exportzero", "many+tail: exportzero" |
+| `capacities.get(rate, 0.0)` for every action (`build_tail_value_curve`) | look the rate up for every action, export or not | A key `0.0` gives its capacity to the actions that do not export (their rate is `0.0`). An empty dict, which `Objective` passes for every problem without direct marketing, still adds the fifth column of the action table, all zeros: the rated limit of every action is 0. `None` leaves the table at four columns. | `objective/tailvalue/build_tail_value_curve` "market", "market, no capacities"; `objective/objective/curve` "house+tail: lookahead" (an action table of five columns) |
+| `TerminalValueSettings.mode`, a `Literal["FIXED", "AUTO"]` nothing checks | `String`, compared with `== "AUTO"` | Every other text, `"auto"` too, acts as `"FIXED"`. | `objective/objective/objective_state` "house: mode" |
+| `base_window + (estimate if estimate is not None else 0.0)` | add element by element with numpy's broadcast (lengths equal, or one of them 1), `+ 0.0` without an estimate | An estimate of one value is added to every slot. Other lengths are `ValueError("operands could not be broadcast together with shapes (n,) (m,) ")`, with the space at the end. `+ 0.0` turns a load of `-0.0` into `0.0`; no recorded load is `-0.0`, so no case shows that part. | `objective/objective/objective_state` "house+tail: estimates" |
+| `np.median` of the positive tariffs | sort, then the middle value, or `np::mean` of the two middle values | The mean of the two middle values rounds. | `objective/terminalvalue/build_continuation_curve` "export allowed, even", "export allowed, odd", "a median that rounds" |
+| `total += comfort + protection + terminal` (`evaluate`) and `total += sum(shared)` (`evaluate_batch`) | `a + b + c` from the left, and `py::sum` (compensated, as Python's `sum` of floats) | The two totals of one plan can differ in the last bit. | `objective/objective/evaluate_each` "rough: targets, all plans"; `objective/objective/evaluate_batch` "heated: thermal, idle plan" |
+| `(a, b) == (c, d)` of curves and charge levels (`combine_batteries`) | compare item by item; a pair of NaN items is unknown, a pair that differs decides | Python compares the items of tuples by identity first: a NaN equals itself as one object, not as two. The first battery is compared with itself and is equal. A result that depends on it is `Undefined` (`tests/undefined.rs`). | `objective/terminalvalue/combine_batteries` "three with equal curves", "three with different curves" |
+| `{inverter.battery_index: inverter for inverter in inverters}` | a map by battery; the last inverter of a battery counts | A battery without inverter is `KeyError` whose message is the `repr` of the key: `0`. | `objective/terminalvalue/combine_batteries` "two batteries, two inverters of battery 0 (the last counts)", "two batteries, inverter 1 missing" |
+| `isinstance(reserve_percent, (int, float))` | `ReservePercent::One(float(value))` | A bool is an int: `True` is a reserve of 1 %. | `objective/reserve/reserve_targets` "an int", "a bool" |
+| `max(candidates)` of `(value, position)` tuples (`tail_plan`, the alternative action) | the largest value; of equal values the last position | | `objective/tailvalue/tail_plan` "plain, -500.0 Wh" |
+| accessors of `Objective` | the error of the container the reference indexes | numpy arrays give `IndexError("index 1 is out of bounds for axis 0 with size 1")` (`full_charge_target`, `full_charge_window`, `vehicle_target`, `vehicle_deadline`), tuples `IndexError("tuple index out of range")` (`reserve_miss_per_wh`, `heat_value_per_wh`, `thermal_terminal_eur`, `vehicle_value`). `reserve_wh` returns the empty array without any reserve before it indexes the batteries. | `objective/objective/full_charge_target` "house: none, battery 1", `objective/objective/reserve_miss_per_wh` "house: none, battery 1", `objective/objective/reserve_wh` "house: none, battery 1" |
+| `terminal_credit_many` of states `(..., storages)` | the sum over the batteries per leading index, numpy's broadcast of the last axis | One column broadcasts to all batteries; one dimension gives a 0-d array. | `objective/objective/terminal_credit_many` "many: targets, one column", "house: fixed, one" |
+
+### Compiled code
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `stacked[:, 0, :]` and `device[:, DV_SOC_PCT, :]` handed to `objective_parts` | a view of three dimensions with a fixed middle index (`SocRows`) | The element `[s, j]` lies at the offset of the strides of the whole array, so a read outside a row reads the next row, as in the reference. | `objective/objective/evaluate`, `objective/objective/evaluate_plans` |
+| `soc_pct[storage, max(index, 0)]` for a deadline before the start of the run | read it unchecked | From the last slot the run has no slot, and the read is outside the empty array: `Undefined`. The target leaves these calls out (`reads_an_empty_run`). A bug of the reference: `evaluate` of a run from the last slot with a vehicle judged before it has no defined result. | `tests/undefined.rs` "evaluate_from_the_last_slot_..."; `objective/objective/evaluate` "many: targets, plan 2 from 24" |
+| `hours[start_slot + index - 1]` (`thermal_comfort_cost`) | read it unchecked | A trajectory longer than the hours reads behind them: `Undefined`. | `objective/objective/thermal_comfort_cost` "8 slots, 5 temperatures from slot 6"; `tests/undefined.rs` |
+| `interpolate` of one point at NaN | read `fp[1]` unchecked | No comparison holds and the slope reads behind the point: `Undefined`. | `objective/terminalvalue/interpolate` "one point"; `tests/undefined.rs` |
+| `table[row, :] = values` (`solve_tail`) | the values, or one value in every column | Another length is `ValueError("cannot assign slice of shape (101,) from input of shape (3,)")` before anything is written. numba's text has no `could not broadcast`. | `objective/tailvalue/solve_tail` "plain, a continuation of another length", "plain, one state, a continuation of one value, a table of three columns" |
+| a slot where every action is skipped (`solve_tail`) | keep `-inf` as its value, 0 as its operating and continuation part | An export action is skipped where the tariff is not positive, 0.0 included. | `objective/tailvalue/solve_tail` "market, export actions only, no positive tariff" |
+| `np.empty(n)` with a negative `n` in compiled code (`held_full_charge_soc`) | `ValueError("negative dimensions not allowed")` | numba's text, without the `are` of numpy. | `objective/objective/held_full_charge_soc` "a negative count" |
+| `x / y` of floats in compiled code (`break_even_unit_cost`) | `njit::true_div` | A reference efficiency of 0 behind a NaN round trip divides by zero. | `objective/objective/break_even_unit_cost` "division by zero" |
+| `max(scale * price / cop, 0.0)` (`heat_value_per_wh`) | `py::max` | A negative scale gives 0, never a negative value. | `objective/objective/heat_value_per_wh` "quarter, device 0, scale -1.0" |
+| `remaining >= load` (`best_uncovered_prices`) | the same comparison, the future hours in the stable order of `np.argsort(-prices, kind="stable")` | A load equal to the stored energy is covered; equal prices keep their order. | `objective/objective/best_uncovered_prices` "a load equal to the stored energy", "equal prices" |
+| `soc < required - 1e-9` (reserve penalty of `objective_parts`) | the same tolerance | | `objective/objective/objective_parts` "a reserve at its tolerance" |
+
+### What the port does differently
+
+- **The window of `trailing_window` is a copy.** The reference returns a view of the
+  values; nothing writes to either (`objective/terminalvalue/trailing_window` "fits",
+  whose aliases the test checks).
+- **`ValueCurve` compares its trace.** The reference excludes `trace` from `==`
+  (`compare=False`); the port derives `PartialEq` over all fields.
+- **The trace keeps no load table.** `TailTrace::inputs` takes the table of the kernel,
+  which is the one the reference keeps (`load_table` of `objective.curve_fields` is
+  true in every recorded curve).

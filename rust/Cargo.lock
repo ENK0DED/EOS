@@ -129,6 +129,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-objective"
+version = "0.0.0"
+dependencies = [
+ "eos-kernel",
+ "eos-models",
+ "eos-numeric",
+ "eos-parity",
+]
+
+[[package]]
 name = "eos-parity"
 version = "0.0.0"
 dependencies = [

@@ -1,0 +1,767 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/objective/full_charge_target",
+ "function": "parity.targets.objective:full_charge_target",
+ "description": "Objective.full_charge_target.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "house: none, battery 0",
+   "args": {
+    "problem": "house",
+    "settings": "none",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "house: none, battery 1",
+   "args": {
+    "problem": "house",
+    "settings": "none",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "house: fixed, battery 0",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "house: fixed, battery 1",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "house: auto, battery 0",
+   "args": {
+    "problem": "house",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "house: auto, battery 1",
+   "args": {
+    "problem": "house",
+    "settings": "auto",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "house: mode, battery 0",
+   "args": {
+    "problem": "house",
+    "settings": "mode",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "house: mode, battery 1",
+   "args": {
+    "problem": "house",
+    "settings": "mode",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "house+tail: auto, battery 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "house+tail: auto, battery 1",
+   "args": {
+    "problem": "house+tail",
+    "settings": "auto",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "house+tail: lookahead, battery 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "house+tail: lookahead, battery 1",
+   "args": {
+    "problem": "house+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "house+tail: estimates, battery 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "estimates",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "house+tail: estimates, battery 1",
+   "args": {
+    "problem": "house+tail",
+    "settings": "estimates",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "house+tail: exportzero, battery 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "exportzero",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "house+tail: exportzero, battery 1",
+   "args": {
+    "problem": "house+tail",
+    "settings": "exportzero",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "many: targets, battery 0",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "battery": 0
+   },
+   "result": [
+    {"$f64": "405631c3e7d0c795", "repr": "88.7775821246017"},
+    34
+   ]
+  },
+  {
+   "label": "many: targets, battery 1",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "battery": 1
+   },
+   "result": null
+  },
+  {
+   "label": "many: targets, battery 2",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "battery": 2
+   },
+   "result": [
+    {"$f64": "40545c0123eed6aa", "repr": "81.43756960224223"},
+    19
+   ]
+  },
+  {
+   "label": "many: targets, battery 3",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "battery": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "many+tail: lookahead, battery 0",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "many+tail: lookahead, battery 1",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "result": null
+  },
+  {
+   "label": "many+tail: lookahead, battery 2",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "battery": 2
+   },
+   "result": null
+  },
+  {
+   "label": "many+tail: lookahead, battery 3",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "battery": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "many+tail: exportzero, battery 0",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "many+tail: exportzero, battery 1",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "battery": 1
+   },
+   "result": null
+  },
+  {
+   "label": "many+tail: exportzero, battery 2",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "battery": 2
+   },
+   "result": null
+  },
+  {
+   "label": "many+tail: exportzero, battery 3",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "battery": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "quarter: targets, battery 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "battery": 0
+   },
+   "result": [
+    {"$f64": "40585c917027c4bb", "repr": "97.44637683757439"},
+    97
+   ]
+  },
+  {
+   "label": "quarter: targets, battery 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "battery": 1
+   },
+   "result": null
+  },
+  {
+   "label": "quarter: targets, battery 2",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "battery": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
+   "label": "quarter: thermal, battery 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "quarter: thermal, battery 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "battery": 1
+   },
+   "result": null
+  },
+  {
+   "label": "quarter: thermal, battery 2",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "battery": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
+   "label": "heated: thermal, battery 0",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "heated: thermal, battery 1",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "heated+tail: lookahead, battery 0",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "heated+tail: lookahead, battery 1",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "pvonly: targets, battery 0",
+   "args": {
+    "problem": "pvonly",
+    "settings": "targets",
+    "battery": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "rough: targets, battery 0",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "battery": 0
+   },
+   "result": [
+    {"$f64": "4058392bbb940334", "repr": "96.89329423384044"},
+    34
+   ]
+  },
+  {
+   "label": "rough: targets, battery 1",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "battery": 1
+   },
+   "result": null
+  },
+  {
+   "label": "rough: targets, battery 2",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "battery": 2
+   },
+   "result": [
+    {"$f64": "40559cadaff89ee4", "repr": "86.44810103682863"},
+    14
+   ]
+  },
+  {
+   "label": "rough: targets, battery 3",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "battery": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "rough+tail: lookahead, battery 0",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "rough+tail: lookahead, battery 1",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "result": null
+  },
+  {
+   "label": "rough+tail: lookahead, battery 2",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "battery": 2
+   },
+   "result": null
+  },
+  {
+   "label": "rough+tail: lookahead, battery 3",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "battery": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "uneven: auto, battery 0",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "uneven: auto, battery 1",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "battery": 1
+   },
+   "result": null
+  },
+  {
+   "label": "uneven: auto, battery 2",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "battery": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
+   "label": "uneven+tail: lookahead, battery 0",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "uneven+tail: lookahead, battery 1",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "result": null
+  },
+  {
+   "label": "uneven+tail: lookahead, battery 2",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "battery": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
+   "label": "derated: auto, battery 0",
+   "args": {
+    "problem": "derated",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "derated: auto, battery 1",
+   "args": {
+    "problem": "derated",
+    "settings": "auto",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "derated+tail: lookahead, battery 0",
+   "args": {
+    "problem": "derated+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "derated+tail: lookahead, battery 1",
+   "args": {
+    "problem": "derated+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "hollow: targets, battery 0",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "battery": 0
+   },
+   "result": [
+    {"$f64": "40560c931693d869", "repr": "88.1964775508692"},
+    20
+   ]
+  },
+  {
+   "label": "hollow: targets, battery 1",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "battery": 1
+   },
+   "result": null
+  },
+  {
+   "label": "hollow: targets, battery 2",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "battery": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
+   "label": "small: fixed, battery 0",
+   "args": {
+    "problem": "small",
+    "settings": "fixed",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "small: fixed, battery 1",
+   "args": {
+    "problem": "small",
+    "settings": "fixed",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "moment: targets, battery 0",
+   "args": {
+    "problem": "moment",
+    "settings": "targets",
+    "battery": 0
+   },
+   "result": [
+    {"$f64": "40542e3d43411e00", "repr": "80.72248917922116"},
+    0
+   ]
+  },
+  {
+   "label": "moment: targets, battery 1",
+   "args": {
+    "problem": "moment",
+    "settings": "targets",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "flat: default, battery 0",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "flat: default, battery 1",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "battery": 1
+   },
+   "result": null
+  },
+  {
+   "label": "flat: default, battery 2",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "battery": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
+   "label": "nothing: default, battery 0",
+   "args": {
+    "problem": "nothing",
+    "settings": "default",
+    "battery": 0
+   },
+   "result": null
+  },
+  {
+   "label": "nothing: default, battery 1",
+   "args": {
+    "problem": "nothing",
+    "settings": "default",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  }
+ ]
+}

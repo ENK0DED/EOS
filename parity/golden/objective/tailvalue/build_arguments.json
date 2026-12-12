@@ -1,0 +1,846 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/tailvalue/build_arguments",
+ "function": "parity.targets.objectivetail:build_arguments",
+ "description": "The arguments of build_tail_value_curve the other cases name (builds of the target), the export capacities per level as a list of pairs in the order of the dict.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "qIbIMvsuJj9W1gU9+lAlP+L6sUlXXiU/D10tIO5pJT+RaoClQyAkP6Xiggt42iU/i80hxZ3ULj+3pH6hQJMyP5kwaiMEkTI/a8n+5EnoND8OXtQcJmMzP85R1QMcmjI/"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "OIkWLJ+NfEBx777P4Id0QFOxYTgHNIBAV3E8UejveEBcFXrnfOd3QHqdZBJGNG5A3zk7yu0Aa0B3UZ9PVW94QBCs0eMZKnJAk1admYG/eEBBQ1HZFuqBQC1HcrRS539A"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAABlcf5zhz95QNSyMQYJOJdACLkNLk0In0DH0SWoDhSzQM+lEExvNLhA+H9KQEGqn0D+nANq8CG5QP30gxlbX7FAD1FZJjfPqkBMBfL35jiXQKJIItD/sIlA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "6U37nHHQFD/pTfuccdAUP+lN+5xx0BQ/6U37nHHQFD/pTfuccdAUP+lN+5xx0BQ/6U37nHHQFD/pTfuccdAUP+lN+5xx0BQ/6U37nHHQFD/pTfuccdAUP+lN+5xx0BQ/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAD++RqNL5auQAA5cU8LUrJADeopnpNutEA="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "pBbUuZZus78g1xWZa+qNv71W6SEYpN8/ggN++3g05z8="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "9KyVjOzLIj98HCuJvfQhPyqrxYZlPyc/ZNE6VtYnJT+C/sDybgcoP4551szkIiI/JcCiuIBmKj/rDV8PCJMrP9r98Fafhio/aCO6qwlNKT9/3L4T8ugpPy4iQUOCOi8/EAYCo1EYLj8X/Fxzz2owPxnFSGgNpCw/4Y8A7Jo9Mj8="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "g7eRUxRpaECN/nBKu4lzQO8/9jnuBXlANiazzAi8b0Dm6tEUC/V4QBoffM414XBAzsURaTV8cUCYFWeFXuRbQP5mM7aatHJA9xYT6fYEaEDsSbEhyL1qQNKVguDEFGNA9C/9CzzvY0Co+I/9DKZbQPgt2U0SJ25AlBn36H9vYEA="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAAAACmEFgGljBgQMP4oE4OwnNANIBE8ExkgEDa+Es6AE2RQJIKxHZuyo1Ak2qgjXakhkBkFlY0TF6UQIy2m3s065pAIST+Kp1Bk0Au9/G/YTSPQFD4p19sJ5RAjU4MfNmKp0AxbnVinQGkQCcIP4eap6JALgAjjQIJpUA="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "yPmCFLAXDz9LIetH9dMRPz7pHfqwFAw/IfbV0E7KBT+aMkCN0BsCP4p2eVfgfO8+Q2dMPFWt1T7JU4KNhCngvqO5cqq7DvC+trrHZ++a+L56mIU1Q+X+vk1ksyMcWwm/kjdMUEZwBr99KnTcRggGv9H9noj1JgK/6OclP4lyAb8="}}
+ },
+ "calls": [
+  {
+   "label": "plain",
+   "args": {
+    "build": "plain"
+   },
+   "result": {
+    "battery": {
+     "capacity_wh": {"$f64": "40c0e836d31f940a", "repr": "8656.428317973408"},
+     "initial_soc_pct": {"$f64": "4041880bc53d008c", "repr": "35.06285920599575"},
+     "min_soc_pct": {"$f64": "40235853339d232c", "repr": "9.672509777957735"},
+     "max_soc_pct": {"$f64": "405662c6010006fa", "repr": "89.54333519938146"},
+     "charging_efficiency": {"$f64": "3fee864170e33771", "repr": "0.953888626559758"},
+     "discharging_efficiency": {"$f64": "3feec7d75786e498", "repr": "0.961894675208117"},
+     "max_charge_power_w": {"$f64": "40a1456e30df6db3", "repr": "2210.715216619626"},
+     "max_discharge_power_w": {"$f64": "40b6c660cdd30a8b", "repr": "5830.378140630793"},
+     "lcos_per_kwh": {"$f64": "3fa25fff2c8e112b", "repr": "0.03588864725955639"},
+     "charge_rates": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": null,
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": null,
+     "discharging_efficiency_curve": null,
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    },
+    "inverter": {
+     "max_power_w": {"$f64": "40be95c3d71ebb35", "repr": "7829.765001221375"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3fee565c4ff7987e", "repr": "0.9480420648440171"},
+     "ac_to_dc_efficiency": {"$f64": "3fef155adeca8aef", "repr": "0.9713568068876536"},
+     "dc_to_ac_efficiency_curve": null,
+     "ac_to_dc_efficiency_curve": null,
+     "max_ac_charge_power_w": null,
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$shared": "s3"},
+    "continuation": {
+     "energy_wh": {"$shared": "s4"},
+     "value_eur": {"$shared": "s5"},
+     "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "clamp_at_zero": true,
+     "residual_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "trace": null
+    },
+    "charge_rates": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "export_rates": [],
+    "direct_marketing": false
+   }
+  },
+  {
+   "label": "fewer points",
+   "args": {
+    "build": "fewer points"
+   },
+   "result": {
+    "battery": {
+     "capacity_wh": {"$f64": "40c0e836d31f940a", "repr": "8656.428317973408"},
+     "initial_soc_pct": {"$f64": "4041880bc53d008c", "repr": "35.06285920599575"},
+     "min_soc_pct": {"$f64": "40235853339d232c", "repr": "9.672509777957735"},
+     "max_soc_pct": {"$f64": "405662c6010006fa", "repr": "89.54333519938146"},
+     "charging_efficiency": {"$f64": "3fee864170e33771", "repr": "0.953888626559758"},
+     "discharging_efficiency": {"$f64": "3feec7d75786e498", "repr": "0.961894675208117"},
+     "max_charge_power_w": {"$f64": "40a1456e30df6db3", "repr": "2210.715216619626"},
+     "max_discharge_power_w": {"$f64": "40b6c660cdd30a8b", "repr": "5830.378140630793"},
+     "lcos_per_kwh": {"$f64": "3fa25fff2c8e112b", "repr": "0.03588864725955639"},
+     "charge_rates": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": null,
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": null,
+     "discharging_efficiency_curve": null,
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    },
+    "inverter": {
+     "max_power_w": {"$f64": "40be95c3d71ebb35", "repr": "7829.765001221375"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3fee565c4ff7987e", "repr": "0.9480420648440171"},
+     "ac_to_dc_efficiency": {"$f64": "3fef155adeca8aef", "repr": "0.9713568068876536"},
+     "dc_to_ac_efficiency_curve": null,
+     "ac_to_dc_efficiency_curve": null,
+     "max_ac_charge_power_w": null,
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$shared": "s3"},
+    "continuation": {
+     "energy_wh": {"$shared": "s4"},
+     "value_eur": {"$shared": "s5"},
+     "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "clamp_at_zero": true,
+     "residual_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "trace": null
+    },
+    "charge_rates": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "export_rates": [],
+    "direct_marketing": false,
+    "grid_points": 7,
+    "pv_charge_switchable": false
+   }
+  },
+  {
+   "label": "market",
+   "args": {
+    "build": "market"
+   },
+   "result": {
+    "battery": {
+     "capacity_wh": {"$f64": "40c0e836d31f940a", "repr": "8656.428317973408"},
+     "initial_soc_pct": {"$f64": "4041880bc53d008c", "repr": "35.06285920599575"},
+     "min_soc_pct": {"$f64": "40235853339d232c", "repr": "9.672509777957735"},
+     "max_soc_pct": {"$f64": "405662c6010006fa", "repr": "89.54333519938146"},
+     "charging_efficiency": {"$f64": "3fee864170e33771", "repr": "0.953888626559758"},
+     "discharging_efficiency": {"$f64": "3feec7d75786e498", "repr": "0.961894675208117"},
+     "max_charge_power_w": {"$f64": "40a1456e30df6db3", "repr": "2210.715216619626"},
+     "max_discharge_power_w": {"$f64": "40b6c660cdd30a8b", "repr": "5830.378140630793"},
+     "lcos_per_kwh": {"$f64": "3fa25fff2c8e112b", "repr": "0.03588864725955639"},
+     "charge_rates": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": null,
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "discharging_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    },
+    "inverter": {
+     "max_power_w": {"$f64": "40be95c3d71ebb35", "repr": "7829.765001221375"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3fee565c4ff7987e", "repr": "0.9480420648440171"},
+     "ac_to_dc_efficiency": {"$f64": "3fef155adeca8aef", "repr": "0.9713568068876536"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "409d9096a78f417c", "repr": "1892.147123564121"},
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "prices_per_wh": {"$shared": "s6"},
+    "load_wh": {"$shared": "s7"},
+    "pv_wh": {"$shared": "s8"},
+    "feed_in_per_wh": {"$shared": "s9"},
+    "continuation": {
+     "energy_wh": {"$shared": "s4"},
+     "value_eur": {"$shared": "s5"},
+     "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "clamp_at_zero": true,
+     "residual_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "trace": null
+    },
+    "charge_rates": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "export_rates": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "direct_marketing": true,
+    "grid_export_limit_w": {"$f64": "40ab580000000000", "repr": "3500.0"},
+    "export_capacity_by_rate_wh": [
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "408c200000000000", "repr": "900.0"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "409a900000000000", "repr": "1700.0"}
+     ],
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "4039000000000000", "repr": "25.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "market, no capacities",
+   "args": {
+    "build": "market, no capacities"
+   },
+   "result": {
+    "battery": {
+     "capacity_wh": {"$f64": "40c0e836d31f940a", "repr": "8656.428317973408"},
+     "initial_soc_pct": {"$f64": "4041880bc53d008c", "repr": "35.06285920599575"},
+     "min_soc_pct": {"$f64": "40235853339d232c", "repr": "9.672509777957735"},
+     "max_soc_pct": {"$f64": "405662c6010006fa", "repr": "89.54333519938146"},
+     "charging_efficiency": {"$f64": "3fee864170e33771", "repr": "0.953888626559758"},
+     "discharging_efficiency": {"$f64": "3feec7d75786e498", "repr": "0.961894675208117"},
+     "max_charge_power_w": {"$f64": "40a1456e30df6db3", "repr": "2210.715216619626"},
+     "max_discharge_power_w": {"$f64": "40b6c660cdd30a8b", "repr": "5830.378140630793"},
+     "lcos_per_kwh": {"$f64": "3fa25fff2c8e112b", "repr": "0.03588864725955639"},
+     "charge_rates": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": null,
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "discharging_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    },
+    "inverter": {
+     "max_power_w": {"$f64": "40be95c3d71ebb35", "repr": "7829.765001221375"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3fee565c4ff7987e", "repr": "0.9480420648440171"},
+     "ac_to_dc_efficiency": {"$f64": "3fef155adeca8aef", "repr": "0.9713568068876536"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "409d9096a78f417c", "repr": "1892.147123564121"},
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "prices_per_wh": {"$shared": "s6"},
+    "load_wh": {"$shared": "s7"},
+    "pv_wh": {"$shared": "s8"},
+    "feed_in_per_wh": {"$shared": "s9"},
+    "continuation": {
+     "energy_wh": {"$shared": "s4"},
+     "value_eur": {"$shared": "s5"},
+     "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "clamp_at_zero": true,
+     "residual_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "trace": null
+    },
+    "charge_rates": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "export_rates": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "direct_marketing": true,
+    "grid_export_limit_w": {"$f64": "40ab580000000000", "repr": "3500.0"},
+    "export_capacity_by_rate_wh": null
+   }
+  },
+  {
+   "label": "market, feed-in limit 0",
+   "args": {
+    "build": "market, feed-in limit 0"
+   },
+   "result": {
+    "battery": {
+     "capacity_wh": {"$f64": "40c0e836d31f940a", "repr": "8656.428317973408"},
+     "initial_soc_pct": {"$f64": "4041880bc53d008c", "repr": "35.06285920599575"},
+     "min_soc_pct": {"$f64": "40235853339d232c", "repr": "9.672509777957735"},
+     "max_soc_pct": {"$f64": "405662c6010006fa", "repr": "89.54333519938146"},
+     "charging_efficiency": {"$f64": "3fee864170e33771", "repr": "0.953888626559758"},
+     "discharging_efficiency": {"$f64": "3feec7d75786e498", "repr": "0.961894675208117"},
+     "max_charge_power_w": {"$f64": "40a1456e30df6db3", "repr": "2210.715216619626"},
+     "max_discharge_power_w": {"$f64": "40b6c660cdd30a8b", "repr": "5830.378140630793"},
+     "lcos_per_kwh": {"$f64": "3fa25fff2c8e112b", "repr": "0.03588864725955639"},
+     "charge_rates": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": null,
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "discharging_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    },
+    "inverter": {
+     "max_power_w": {"$f64": "40be95c3d71ebb35", "repr": "7829.765001221375"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3fee565c4ff7987e", "repr": "0.9480420648440171"},
+     "ac_to_dc_efficiency": {"$f64": "3fef155adeca8aef", "repr": "0.9713568068876536"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "409d9096a78f417c", "repr": "1892.147123564121"},
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "prices_per_wh": {"$shared": "s6"},
+    "load_wh": {"$shared": "s7"},
+    "pv_wh": {"$shared": "s8"},
+    "feed_in_per_wh": {"$shared": "s9"},
+    "continuation": {
+     "energy_wh": {"$shared": "s4"},
+     "value_eur": {"$shared": "s5"},
+     "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "clamp_at_zero": true,
+     "residual_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "trace": null
+    },
+    "charge_rates": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "export_rates": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "direct_marketing": true,
+    "grid_export_limit_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "export_capacity_by_rate_wh": [
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "408c200000000000", "repr": "900.0"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "409a900000000000", "repr": "1700.0"}
+     ],
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "4039000000000000", "repr": "25.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "market, negative AC",
+   "args": {
+    "build": "market, negative AC"
+   },
+   "result": {
+    "battery": {
+     "capacity_wh": {"$f64": "40c0e836d31f940a", "repr": "8656.428317973408"},
+     "initial_soc_pct": {"$f64": "4041880bc53d008c", "repr": "35.06285920599575"},
+     "min_soc_pct": {"$f64": "40235853339d232c", "repr": "9.672509777957735"},
+     "max_soc_pct": {"$f64": "405662c6010006fa", "repr": "89.54333519938146"},
+     "charging_efficiency": {"$f64": "3fee864170e33771", "repr": "0.953888626559758"},
+     "discharging_efficiency": {"$f64": "3feec7d75786e498", "repr": "0.961894675208117"},
+     "max_charge_power_w": {"$f64": "40a1456e30df6db3", "repr": "2210.715216619626"},
+     "max_discharge_power_w": {"$f64": "40b6c660cdd30a8b", "repr": "5830.378140630793"},
+     "lcos_per_kwh": {"$f64": "3fa25fff2c8e112b", "repr": "0.03588864725955639"},
+     "charge_rates": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": null,
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "discharging_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    },
+    "inverter": {
+     "max_power_w": {"$f64": "40be95c3d71ebb35", "repr": "7829.765001221375"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3fee565c4ff7987e", "repr": "0.9480420648440171"},
+     "ac_to_dc_efficiency": {"$f64": "3fef155adeca8aef", "repr": "0.9713568068876536"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "prices_per_wh": {"$shared": "s6"},
+    "load_wh": {"$shared": "s7"},
+    "pv_wh": {"$shared": "s8"},
+    "feed_in_per_wh": {"$shared": "s9"},
+    "continuation": {
+     "energy_wh": {"$shared": "s4"},
+     "value_eur": {"$shared": "s5"},
+     "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "clamp_at_zero": true,
+     "residual_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "trace": null
+    },
+    "charge_rates": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "bfe0000000000000", "repr": "-0.5"},
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "export_rates": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "direct_marketing": true,
+    "grid_export_limit_w": {"$f64": "40ab580000000000", "repr": "3500.0"},
+    "export_capacity_by_rate_wh": [
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "408c200000000000", "repr": "900.0"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "409a900000000000", "repr": "1700.0"}
+     ],
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "4039000000000000", "repr": "25.0"}
+     ]
+    ]
+   }
+  },
+  {
+   "label": "no tail",
+   "args": {
+    "build": "no tail"
+   },
+   "result": {
+    "battery": {
+     "capacity_wh": {"$f64": "40c0e836d31f940a", "repr": "8656.428317973408"},
+     "initial_soc_pct": {"$f64": "4041880bc53d008c", "repr": "35.06285920599575"},
+     "min_soc_pct": {"$f64": "40235853339d232c", "repr": "9.672509777957735"},
+     "max_soc_pct": {"$f64": "405662c6010006fa", "repr": "89.54333519938146"},
+     "charging_efficiency": {"$f64": "3fee864170e33771", "repr": "0.953888626559758"},
+     "discharging_efficiency": {"$f64": "3feec7d75786e498", "repr": "0.961894675208117"},
+     "max_charge_power_w": {"$f64": "40a1456e30df6db3", "repr": "2210.715216619626"},
+     "max_discharge_power_w": {"$f64": "40b6c660cdd30a8b", "repr": "5830.378140630793"},
+     "lcos_per_kwh": {"$f64": "3fa25fff2c8e112b", "repr": "0.03588864725955639"},
+     "charge_rates": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": null,
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": null,
+     "discharging_efficiency_curve": null,
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    },
+    "inverter": {
+     "max_power_w": {"$f64": "40be95c3d71ebb35", "repr": "7829.765001221375"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3fee565c4ff7987e", "repr": "0.9480420648440171"},
+     "ac_to_dc_efficiency": {"$f64": "3fef155adeca8aef", "repr": "0.9713568068876536"},
+     "dc_to_ac_efficiency_curve": null,
+     "ac_to_dc_efficiency_curve": null,
+     "max_ac_charge_power_w": null,
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "prices_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "feed_in_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation": {
+     "energy_wh": {"$shared": "s4"},
+     "value_eur": {"$shared": "s5"},
+     "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "clamp_at_zero": true,
+     "residual_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "trace": null
+    },
+    "charge_rates": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "export_rates": [],
+    "direct_marketing": false
+   }
+  },
+  {
+   "label": "empty continuation",
+   "args": {
+    "build": "empty continuation"
+   },
+   "result": {
+    "battery": {
+     "capacity_wh": {"$f64": "40c0e836d31f940a", "repr": "8656.428317973408"},
+     "initial_soc_pct": {"$f64": "4041880bc53d008c", "repr": "35.06285920599575"},
+     "min_soc_pct": {"$f64": "40235853339d232c", "repr": "9.672509777957735"},
+     "max_soc_pct": {"$f64": "405662c6010006fa", "repr": "89.54333519938146"},
+     "charging_efficiency": {"$f64": "3fee864170e33771", "repr": "0.953888626559758"},
+     "discharging_efficiency": {"$f64": "3feec7d75786e498", "repr": "0.961894675208117"},
+     "max_charge_power_w": {"$f64": "40a1456e30df6db3", "repr": "2210.715216619626"},
+     "max_discharge_power_w": {"$f64": "40b6c660cdd30a8b", "repr": "5830.378140630793"},
+     "lcos_per_kwh": {"$f64": "3fa25fff2c8e112b", "repr": "0.03588864725955639"},
+     "charge_rates": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": null,
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": null,
+     "discharging_efficiency_curve": null,
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    },
+    "inverter": {
+     "max_power_w": {"$f64": "40be95c3d71ebb35", "repr": "7829.765001221375"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3fee565c4ff7987e", "repr": "0.9480420648440171"},
+     "ac_to_dc_efficiency": {"$f64": "3fef155adeca8aef", "repr": "0.9713568068876536"},
+     "dc_to_ac_efficiency_curve": null,
+     "ac_to_dc_efficiency_curve": null,
+     "max_ac_charge_power_w": null,
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "prices_per_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "pv_wh": {"$shared": "s2"},
+    "feed_in_per_wh": {"$shared": "s3"},
+    "continuation": {
+     "energy_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "clamp_at_zero": true,
+     "residual_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "trace": null
+    },
+    "charge_rates": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "export_rates": [],
+    "direct_marketing": false
+   }
+  }
+ ]
+}

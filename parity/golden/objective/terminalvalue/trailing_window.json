@@ -1,0 +1,201 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/terminalvalue/trailing_window",
+ "function": "akkudoktoreos.optimization.terminalvalue:trailing_window",
+ "description": "trailing_window: a window that fits, longer than the data, an end behind the data, no values, a window of 0 and of a negative length, None. The result is a view of the values (aliases).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "Fy5L+nDoW0AE/NqXfjt8QE4jA8zTw4NASGlRpMmhgUA6kmZF5O54QFDXaR57kIJAFSyR/IOafUBBMAXH2vGKQOLwB7z+B4xAXQ9sJr7UcUBaJTGYftpoQLKaeChQDYhAMk1ONLg2ekBeezQJKSyIQI98UAuHG2tAHxds+y3HhUCUFO+l8yGFQJwH3mQ4on1AMSqHRyt+ekDiwSZ6Ph51QIYgzg2JaWRAnFKh2NashkDS3wsKHGh8QIUGpk0k94tAu8ENXbDigUDhX+zh3emIQHKhH/TxmoRAIK4aYFSYTUDAjL2M5meLQG5c0VR85IBA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "MSqHRyt+ekDiwSZ6Ph51QIYgzg2JaWRAnFKh2NashkDS3wsKHGh8QIUGpk0k94tAu8ENXbDigUDhX+zh3emIQHKhH/TxmoRAIK4aYFSYTUDAjL2M5meLQG5c0VR85IBA"}}
+ },
+ "calls": [
+  {
+   "label": "fits",
+   "args": {
+    "values": {"$shared": "s0"},
+    "end_slot": 30,
+    "window_slots": 12
+   },
+   "result": {"$shared": "s1"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "values"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 144
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "longer than the data",
+   "args": {
+    "values": {"$shared": "s0"},
+    "end_slot": 30,
+    "window_slots": 96
+   },
+   "result": {"$shared": "s0"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "values"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "end behind the data",
+   "args": {
+    "values": {"$shared": "s0"},
+    "end_slot": 40,
+    "window_slots": 12
+   },
+   "result": {"$shared": "s1"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "values"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 144
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "end inside",
+   "args": {
+    "values": {"$shared": "s0"},
+    "end_slot": 20,
+    "window_slots": 6
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "j3xQC4cba0AfF2z7LceFQJQU76XzIYVAnAfeZDiifUAxKodHK356QOLBJno+HnVA"}},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "values"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 112
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "window 0",
+   "args": {
+    "values": {"$shared": "s0"},
+    "end_slot": 20,
+    "window_slots": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "negative window",
+   "args": {
+    "values": {"$shared": "s0"},
+    "end_slot": 20,
+    "window_slots": -5
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "end 0",
+   "args": {
+    "values": {"$shared": "s0"},
+    "end_slot": 0,
+    "window_slots": 5
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "no values",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "end_slot": 10,
+    "window_slots": 5
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "None",
+   "args": {
+    "values": null,
+    "end_slot": 10,
+    "window_slots": 5
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  }
+ ]
+}

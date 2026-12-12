@@ -96,6 +96,30 @@ TARGETS = {
             "akkudoktoreos.optimization.kernel.simulate",
         ),
         Target(
+            "objective",
+            "objective/objective",
+            "parity.targets.objective",
+            "akkudoktoreos.optimization.objective",
+        ),
+        Target(
+            "objective_terminal",
+            "objective/terminalvalue",
+            "parity.targets.objectiveterminal",
+            "akkudoktoreos.optimization.terminalvalue",
+        ),
+        Target(
+            "objective_tail",
+            "objective/tailvalue",
+            "parity.targets.objectivetail",
+            "akkudoktoreos.optimization.tailvalue and its records of solutionmodel",
+        ),
+        Target(
+            "objective_reserve",
+            "objective/reserve",
+            "parity.targets.objectivereserve",
+            "akkudoktoreos.optimization.reserve, the parts without dates",
+        ),
+        Target(
             "pyfmt",
             "pyfmt",
             "parity.targets.pyfmt",

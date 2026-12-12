@@ -1,0 +1,680 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/objective/reserve_wh",
+ "function": "parity.targets.objective:reserve_wh",
+ "description": "Objective.reserve_wh.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "house: none, battery 0",
+   "args": {
+    "problem": "house",
+    "settings": "none",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house: none, battery 1",
+   "args": {
+    "problem": "house",
+    "settings": "none",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house: fixed, battery 0",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house: fixed, battery 1",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house: auto, battery 0",
+   "args": {
+    "problem": "house",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house: auto, battery 1",
+   "args": {
+    "problem": "house",
+    "settings": "auto",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house: mode, battery 0",
+   "args": {
+    "problem": "house",
+    "settings": "mode",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house: mode, battery 1",
+   "args": {
+    "problem": "house",
+    "settings": "mode",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house+tail: auto, battery 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house+tail: auto, battery 1",
+   "args": {
+    "problem": "house+tail",
+    "settings": "auto",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house+tail: lookahead, battery 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house+tail: lookahead, battery 1",
+   "args": {
+    "problem": "house+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house+tail: estimates, battery 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "estimates",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house+tail: estimates, battery 1",
+   "args": {
+    "problem": "house+tail",
+    "settings": "estimates",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house+tail: exportzero, battery 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "exportzero",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "house+tail: exportzero, battery 1",
+   "args": {
+    "problem": "house+tail",
+    "settings": "exportzero",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "many: targets, battery 0",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [49], "zlib": "eNo7IHE3wvfuRgfhJT1Sn65sdGCAgosG9n9tShH8pVHHD00uWwDnw0Du5oSeC1uXOGzaV/rDxzjvALq87uqvtxw+L3DYw879Lvl214HeDT9MIiqWOFxeweL3f8VCDPNg4EjPOsFoljkOa83fuB1d3u/QdiCtOKpphsNkp5sCZtztcHui0i+oKFcucNiZIttucmsjTvPQQYDYUoHjR6YdUKh2v+J3YLbDxRNGrpcEpztMiXM9Zxfe7LAqhavBo3rCgTjVI67Z82Y5tFr2n5XJanLQmv7d63VPywFOMS6L9+7r4fY9j9Db32+30SFFq7NdcGGSQ0ndwYKrvX1wdxYa7fln4TMTw30vf6aY9CXMOAAANbV1Sw=="}}
+  },
+  {
+   "label": "many: targets, battery 1",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [49], "zlib": "eNozqtK7nBy6waHuYIWpm9d8h0lp27vL5NY6LP4WpXAitMGB+Z99woG0SQ4MaCBJM3/P9k174OLCKRknXacvcODfJG/rx7sCLi4k3nIn+P9ih6tzd4dvF2yAi9cvPifn2GvkEPq73rjAY4PD45JtuQw/Fh5At0e9+Mj8h5wLEeYdD0mxENjucOT7N4Y355fBxZf2zTwh5jDxwONn8WaW7osOPLpgXLR04VoMd7uyKKW9+77gAM/R5m1zPkyD22dxr3HN2+/bHS5uPrvu5I8MhxfdGl/dlbc47JvTsUopbLFDJsfDdS8u7YSb9/t2Oof72WkO3m2PhfmOr4KLb9fzkNG22eBwN3jVPp8bMw98FHF9Zyiy6ABruPb+C2sbDrB8PiTa5r8Aw58AOo+Dtg=="}}
+  },
+  {
+   "label": "many: targets, battery 2",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [49], "zlib": "eNpjYBgFgwEAAAGIAAE="}}
+  },
+  {
+   "label": "many: targets, battery 3",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "battery": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many+tail: lookahead, battery 0",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "many+tail: lookahead, battery 1",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "many+tail: lookahead, battery 2",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "many+tail: lookahead, battery 3",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "battery": 3
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "many+tail: exportzero, battery 0",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "many+tail: exportzero, battery 1",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "many+tail: exportzero, battery 2",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "many+tail: exportzero, battery 3",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "battery": 3
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "quarter: targets, battery 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [97], "zlib": "eNoL1v/46U9FqIPYnMAnthYbHBigwCvvze5Zq7Y5bJWt3XXw+0q4+JGO+2qtrzrhfA0Guw2zT210OHr49l7tGSkOfsLaCdyT5x2olJt+pHDfJrg6xextDyRXFMD5ry7fP9rdu8wh/ZmDzF/mCQeSgr7PW3JvM1weBtYXFzxiC1jtcCLk3KVoS8MDMPH981cci6la7rDNt3ZmVcCsA+j6Shb+WN0dOf1Am0HDQ+b1nQe8lqWoLVbaCjff/prucSaOCQ43t6uUrp+0yIExhfNrVGL3gcq4ZymKPlsdioXfnJE+3AM310Xqqo3C2pkO+gHRmVNZ5xwoWXtW+JvfEgcxgS9hlXnbHA53KSnlbm12eJg2JaJsXgfcnh2qqgnN/1c5PNu3QC01twLDnc6TRUXYAqYfqO6Ot3aYXoch/y06pNFvT/cBibIjJlE7tmCEDwzUZQUIra/sRYTv3T/6PqKL4PydBZI5q9dvdVhx2I8/NncK3J7+C1LMS5i2OHCy+62UMtvosO/am6ytf6c4VFRIPv4zZ5uD0DoJ1vzrnQd6jky6HXirFcN9fZO2rpq2cOIB2d/3Jzp+zzvg6mZyOSOzz8GxW6pG7sgmnO59OC+0aduUrQ7pF+xV1gtVwdXVxdofn1C0xSFS1uGk5rlVDntOsKQZx65x0HT/1RBdPsXhW0zxATbF5Q76Cvxix1i2O6h/ni69ZtsMhykz5Lx6p2xwcFrau/ypxEK4eQq7rtnc7Z1z4MO19NOO97ZhuOfhjnkvVtlNPwAA6LP/gQ=="}}
+  },
+  {
+   "label": "quarter: targets, battery 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [97], "zlib": "eNr7VuFgO1tktcMyk55NzyvWODCggS9WLO8O8S1z+J1b++A5R7vDJXXjr/94qw/A5J9U5Z9+qLfSwcYu0Ezz8wqHxTyrmze4LYCbE6ey+db5d7MdfhmpTjLpn+TwXVauy8JrlUOVHMPUqKp6hzM1lbwGgukHDpQ1KmfkzYfr+9Wx9WKdhtOBuc8PXnvwZIXDgTlbujqe9jjYGy/Z1FxfduDJfAG+zZdmO0iazb1QLdN6wIhX8srVPXMctoTMfR7nvNBhotR2TuvWWQ4yGjcPHVLZ4OD+I2j2gsI5DmL6/Wetnixx4Ly9aKXinLgDi/O3ifQf6juwZ4PSu6rChRj+h4GOb9oPfENaHZ5ESWy1mrUaru5gylzOvtnTHVhk9mxTds136EhW00w+1XngwNJMhwcGyx3m5i/LUN2wyiH496G3s5JSHOZb7ik40I8IH/16w5u5K/scgk9qSoq9WulwsEb1Q6rapAPo9u/liLyTo7QCro/T8IRe9Y+QAzslQn5uqpsHF2ed3lRWsSfjQMyvc9UughMPvOg6z7REY/IBefFjSyflrIWrW3v8sOkkhvYDXJr1bx9WrHWQKN+jl90xGcPeH6+kHjQETHeor36qcXvnaoerPv0JK5NaD+AKp6ecIad4/BDhE5wVta5fahKcH8JaP+/RuRUOVeulEmT4NzgYq/q0vumYgxHuZX5RHiVxqxD+TfY79m7HYofdcw63ma/sgIv/mXFR9SPDcoeDMrZvemumwMWFahv3TM3vOiC7R1Cr627BgQdZkgo9vyfhjF8A/ZwFJQ=="}}
+  },
+  {
+   "label": "quarter: targets, battery 2",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "battery": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "quarter: thermal, battery 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "quarter: thermal, battery 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "quarter: thermal, battery 2",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "heated: thermal, battery 0",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "heated: thermal, battery 1",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "heated+tail: lookahead, battery 0",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "heated+tail: lookahead, battery 1",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "pvonly: targets, battery 0",
+   "args": {
+    "problem": "pvonly",
+    "settings": "targets",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "rough: targets, battery 0",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [37], "zlib": "eNpjYEAFQZcm3AySnH8gcOk3nRSxyQdg4o+a1HtEWA44FDG3lk3w3+mQNGu/ieH3fQ7pW4z1JHLmOPAb7puytWu7w0mxUMEwoekH5qYuUrWQ2u/AzHJkymKmyQ4wc16XrilR6JvoMOWXTaON7j4HNOsZDsfV3syYVXmgLmnPBBfHjQ73L/eHPz1/wGEzzxt1yZSGA+jqFT4eeeVfuMzBnXmxokT6Lgzztp191tEUtuxA68rgvka1JQcSGtbpHZq7zaHfdn5+HOsOh4LbvQsk0jY63FrAF2xzcaNDmGHxgWrfDRjmAAD6XF3v"}}
+  },
+  {
+   "label": "rough: targets, battery 1",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [37], "zlib": "eNpblTWvYdmmvQ5NhyZcyPg1+cD8t7ECQq5HHaoylNxWTz3i4LpX99J1x2MOE1Svei/2yD5wsEn477v2dQ79vRdaWH9Oc9jR8FO5VfCkQ2Tk4W98LBscliS8YXZ32e/AAAXdxe9WGjdtPKD6yuuC6dl1B8p52f6+Fz/lcE56yu0Nt486XP1pH+ZpvdzBKOmsbOqKjQeUeN9xTYpeD9f/WOmc0DLDfXA+s7vJvA+JGx287j+e/MdmqcOJiat+T2He48DFPddue9OKAyauznFLT2514FksP7VHpukAAxrI+BPTqFOz6MD0druJZqVHHRK7X7zKLV5+IGRu293Y/A0ODDgAAClcdQI="}}
+  },
+  {
+   "label": "rough: targets, battery 2",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [37], "zlib": "eNpjYBgFxAAAASgAAQ=="}}
+  },
+  {
+   "label": "rough: targets, battery 3",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "battery": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "rough+tail: lookahead, battery 0",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "rough+tail: lookahead, battery 1",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "rough+tail: lookahead, battery 2",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "rough+tail: lookahead, battery 3",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "battery": 3
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "uneven: auto, battery 0",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "uneven: auto, battery 1",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "uneven: auto, battery 2",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "uneven+tail: lookahead, battery 0",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "uneven+tail: lookahead, battery 1",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "uneven+tail: lookahead, battery 2",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "derated: auto, battery 0",
+   "args": {
+    "problem": "derated",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "derated: auto, battery 1",
+   "args": {
+    "problem": "derated",
+    "settings": "auto",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "derated+tail: lookahead, battery 0",
+   "args": {
+    "problem": "derated+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "derated+tail: lookahead, battery 1",
+   "args": {
+    "problem": "derated+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "hollow: targets, battery 0",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "Dk/LAJL8okAAAAAAAAAAADGUIRLdx5fAD3usoc2ZpkBbw/WQ+uadQHbuU2eFXKhAe1vewPS/tEA2VJAPVqGHwAAAAAAAAAAAswtwUBiceMD3L/CiUQJPQIBthXdyeadAAAAAAAAAAADZTe90TOGxQJadkb6cKadAt6A5RFyQqkBZHoWM8T2yQOEnw1GhCbFArciS8UmNs0AAAAAAAAAAAKYnWrKoLptAAAAAAAAAAACsTFrg615owDecbqzH1oVAcB7nGvJ6pEA="}}
+  },
+  {
+   "label": "hollow: targets, battery 1",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "AAAAAAAAAAAvm4X+RMGjQMij7AlpIXfAAAAAAAAAAAAAAAAAAAAAANwvaUQPHpNAfRKlRHtIp0AAAAAAAAAAAF4xViB+I6dA4jv2wfB7kUDuEm93/wmpQAv7H2HVL41AFTUCHMBfmkCK7YrMspelQHOOIsEaoaFASkWi8nZAkcAAAAAAAAAAAJa3jcyON59A1Ar2ykjZlUAnYUbaj/p7wFH2UyvU3apAAAAAAAAAAABI9qhnmc2qQIgsLXXu6YtA7HT/S50kmEA="}}
+  },
+  {
+   "label": "hollow: targets, battery 2",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "battery": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "small: fixed, battery 0",
+   "args": {
+    "problem": "small",
+    "settings": "fixed",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "small: fixed, battery 1",
+   "args": {
+    "problem": "small",
+    "settings": "fixed",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "moment: targets, battery 0",
+   "args": {
+    "problem": "moment",
+    "settings": "targets",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "vcrW6qWia0DOeYhIGmuOwA=="}}
+  },
+  {
+   "label": "moment: targets, battery 1",
+   "args": {
+    "problem": "moment",
+    "settings": "targets",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "flat: default, battery 0",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "flat: default, battery 1",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "flat: default, battery 2",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "nothing: default, battery 0",
+   "args": {
+    "problem": "nothing",
+    "settings": "default",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "nothing: default, battery 1",
+   "args": {
+    "problem": "nothing",
+    "settings": "default",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  }
+ ]
+}

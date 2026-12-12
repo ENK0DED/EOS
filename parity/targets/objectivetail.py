@@ -1,0 +1,476 @@
+"""Golden cases of ``akkudoktoreos.optimization.tailvalue`` and its records in ``solutionmodel``.
+
+- ``tail_actions``, ``action_name``: every branch.
+- ``build_arguments``: the arguments of the builds the other cases name.
+- ``build_tail_value_curve``: tails of random forecasts for batteries with and without
+  curves, direct marketing with export capacities per level, a feed-in limit of 0, no tail,
+  fewer grid points, and the errors. The curve is recorded with what its trace holds (but
+  the load table, see ``objective.curve_fields``).
+- ``solve_tail``, ``replay_tail``: called directly on the arrays a curve is built from, with
+  output arrays that start as 0.25, and with an action table no slot can use.
+- ``tail_plan``, ``tail_diagnostics``: of the curves above, from several start energies.
+- ``TailPlanSlot``, ``TailDiagnostics``: their defaults (pydantic models, recorded as the dict
+  of ``model_dump``).
+"""
+
+from dataclasses import replace
+from typing import Any, Optional
+
+import numpy as np
+
+from akkudoktoreos.devices.models.inverter import InverterParams, pack_inverters
+from akkudoktoreos.devices.models.storage import StorageParams, pack_storages
+from akkudoktoreos.optimization import tailvalue as tl
+from akkudoktoreos.optimization.kernel.selfconsumption import load_table
+from akkudoktoreos.optimization.solutionmodel import TailDiagnostics, TailPlanSlot
+from akkudoktoreos.optimization.terminalvalue import ValueCurve
+from parity.case import Case
+from parity.targets import kernelscenarios as ks
+from parity.targets.objective import curve_fields
+
+SEED = 20270102
+NAN = float("nan")
+INF = float("inf")
+
+_CURVE = ((0.0, 0.9), (0.3, 0.96), (1.0, 0.94))
+
+
+def _tail(seed: int, slots: int, slot_h: float, negative: bool) -> dict[str, np.ndarray]:
+    tail = ks.forecasts(seed, slots, slot_h, negative_tariff=negative)
+    return {
+        "prices_per_wh": tail["import_price_per_wh"],
+        "load_wh": tail["load_wh"],
+        "pv_wh": tail["pv_wh"],
+        "feed_in_per_wh": tail["feed_in_tariff_per_wh"],
+    }
+
+
+def _continuation(rng: np.random.Generator) -> ValueCurve:
+    energy = np.sort(rng.uniform(0.0, 12000.0, 4))
+    energy[0] = 0.0
+    return ValueCurve(energy_wh=energy, value_eur=np.cumsum(rng.uniform(0.0, 1.0, 4)) - 0.2)
+
+
+def builds() -> dict[str, dict[str, Any]]:
+    """Return the arguments of ``build_tail_value_curve`` by name."""
+    rng = np.random.default_rng(SEED)
+    battery = StorageParams(
+        capacity_wh=float(rng.uniform(5000.0, 12000.0)),
+        initial_soc_pct=float(rng.uniform(20.0, 80.0)),
+        min_soc_pct=float(rng.uniform(5.0, 15.0)),
+        max_soc_pct=float(rng.uniform(85.0, 100.0)),
+        charging_efficiency=float(rng.uniform(0.88, 0.97)),
+        discharging_efficiency=float(rng.uniform(0.88, 0.97)),
+        max_charge_power_w=float(rng.uniform(2000.0, 6000.0)),
+        max_discharge_power_w=float(rng.uniform(2000.0, 6000.0)),
+        lcos_per_kwh=float(rng.uniform(0.0, 0.05)),
+        charge_rates=(0.0, 0.5, 1.0),
+    )
+    inverter = InverterParams(
+        max_power_w=float(rng.uniform(4000.0, 9000.0)),
+        dc_to_ac_efficiency=float(rng.uniform(0.92, 0.98)),
+        ac_to_dc_efficiency=float(rng.uniform(0.92, 0.98)),
+    )
+    curved = replace(battery, charging_efficiency_curve=_CURVE, discharging_efficiency_curve=_CURVE)
+    curved_inverter = replace(
+        inverter,
+        dc_to_ac_efficiency_curve=_CURVE,
+        ac_to_dc_efficiency_curve=_CURVE,
+        max_ac_charge_power_w=float(rng.uniform(1000.0, 3000.0)),
+    )
+    common = {
+        "battery": battery,
+        "inverter": inverter,
+        "slot_duration_h": 1.0,
+        **_tail(SEED, 12, 1.0, False),
+        "continuation": _continuation(rng),
+        "charge_rates": [0.5, 1.0],
+        "export_rates": [],
+        "direct_marketing": False,
+    }
+    market = {
+        **common,
+        **_tail(SEED + 1, 16, 0.5, True),
+        "slot_duration_h": 0.5,
+        "battery": curved,
+        "inverter": curved_inverter,
+        "export_rates": [0.5, 1.0],
+        "direct_marketing": True,
+        "grid_export_limit_w": 3500.0,
+        "export_capacity_by_rate_wh": {0.5: 900.0, 1.0: 1700.0, 0.0: 25.0},
+    }
+    return {
+        "plain": common,
+        "fewer points": {**common, "grid_points": 7, "pv_charge_switchable": False},
+        "market": market,
+        "market, no capacities": {**market, "export_capacity_by_rate_wh": None},
+        "market, feed-in limit 0": {**market, "grid_export_limit_w": 0.0},
+        "market, negative AC": {
+            **market,
+            "inverter": replace(curved_inverter, max_ac_charge_power_w=0.0),
+            "charge_rates": [1.0, -0.5, 0.0],
+        },
+        "no tail": {
+            **common,
+            "prices_per_wh": np.zeros(0),
+            "load_wh": np.zeros(0),
+            "pv_wh": np.zeros(0),
+            "feed_in_per_wh": np.zeros(0),
+        },
+        "empty continuation": {**common, "continuation": ValueCurve()},
+    }
+
+
+def build_arguments(build: str) -> dict[str, Any]:
+    """Return the arguments of a build; the export capacities as a list of pairs."""
+    arguments = dict(builds()[build])
+    capacities = arguments.get("export_capacity_by_rate_wh")
+    if capacities is not None:
+        arguments["export_capacity_by_rate_wh"] = list(capacities.items())
+    return arguments
+
+
+def build_tail_value_curve(build: str, changes: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+    """Call ``build_tail_value_curve`` with the arguments of a build, some replaced."""
+    arguments = {**builds()[build], **(changes or {})}
+    return curve_fields(tl.build_tail_value_curve(**arguments))
+
+
+def _curve(build: str) -> ValueCurve:
+    return tl.build_tail_value_curve(**builds()[build])
+
+
+def plan_columns(plan: list[TailPlanSlot]) -> dict[str, Any]:
+    """Return the slots of a tail plan as columns.
+
+    Per field of ``TailPlanSlot`` the list of its strings, or the array of its numbers
+    (int64 for the int fields, float64 else).
+    """
+    dumps = [slot.model_dump() for slot in plan]
+    columns: dict[str, Any] = {}
+    for name, info in TailPlanSlot.model_fields.items():
+        values = [dump[name] for dump in dumps]
+        if info.annotation is str:
+            columns[name] = values
+        elif info.annotation is int:
+            columns[name] = np.array(values, dtype=np.int64)
+        else:
+            columns[name] = np.array(values, dtype=np.float64)
+    return columns
+
+
+def tail_plan(build: str, energy_wh: float, control_horizon_hours: float) -> dict[str, Any]:
+    """Call ``tail_plan`` on the curve of a build; the slots as columns (``plan_columns``)."""
+    return plan_columns(tl.tail_plan(_curve(build), energy_wh, control_horizon_hours))
+
+
+def tail_plan_of_curve(energy_wh: float) -> dict[str, Any]:
+    """Call ``tail_plan`` on a curve without trace."""
+    return plan_columns(tl.tail_plan(ValueCurve(), energy_wh, 0.0))
+
+
+def tail_diagnostics(build: Optional[str]) -> Optional[dict]:
+    """Call ``tail_diagnostics`` on the curve of a build (None: a curve without trace)."""
+    curve = ValueCurve() if build is None else _curve(build)
+    found = tl.tail_diagnostics(curve)
+    return None if found is None else found.model_dump()
+
+
+def _kernel(build: str) -> dict[str, Any]:
+    """Return the arrays ``build_tail_value_curve`` hands to the compiled recursion."""
+    arguments = builds()[build]
+    battery = arguments["battery"]
+    fields, tables, rates, _ = pack_storages((battery,), arguments["slot_duration_h"], 1)
+    i_fields, curve_x, curve_y = pack_inverters((arguments["inverter"],))
+    curve = tl.build_tail_value_curve(**arguments)
+    trace = curve.trace
+    return {
+        "prices": trace.arrays[0],
+        "loads": trace.arrays[1],
+        "pvs": trace.arrays[2],
+        "tariffs": trace.arrays[3],
+        "states": trace.states,
+        "actions": trace.actions,
+        "constants": trace.constants,
+        "s_fields": fields,
+        "s_tables": tables,
+        "s_rates": rates,
+        "i_fields": i_fields,
+        "curve_x": curve_x,
+        "curve_y": curve_y,
+        "value_table": trace.value_table,
+    }
+
+
+def solve_tail(
+    prices: np.ndarray,
+    loads: np.ndarray,
+    pvs: np.ndarray,
+    tariffs: np.ndarray,
+    states: np.ndarray,
+    continuation_values: np.ndarray,
+    actions: np.ndarray,
+    constants: np.ndarray,
+    s_fields: np.ndarray,
+    s_tables: np.ndarray,
+    s_rates: np.ndarray,
+    i_fields: np.ndarray,
+    curve_x: np.ndarray,
+    curve_y: np.ndarray,
+    values_out: np.ndarray,
+    operating_out: np.ndarray,
+    continuation_out: np.ndarray,
+    value_table: np.ndarray,
+) -> None:
+    """Call ``solve_tail`` with the load table of the kernel."""
+    axis, levels, values = load_table()
+    tl.solve_tail(
+        prices, loads, pvs, tariffs, states, continuation_values, actions, constants, axis,
+        levels, values, s_fields, s_tables, s_rates, i_fields, curve_x, curve_y, values_out,
+        operating_out, continuation_out, value_table,
+    )  # fmt: skip
+
+
+def replay_tail(
+    prices: np.ndarray,
+    loads: np.ndarray,
+    pvs: np.ndarray,
+    tariffs: np.ndarray,
+    states: np.ndarray,
+    value_table: np.ndarray,
+    actions: np.ndarray,
+    constants: np.ndarray,
+    s_fields: np.ndarray,
+    s_tables: np.ndarray,
+    s_rates: np.ndarray,
+    i_fields: np.ndarray,
+    curve_x: np.ndarray,
+    curve_y: np.ndarray,
+    start_state_wh: float,
+    trace: np.ndarray,
+    candidates: np.ndarray,
+) -> None:
+    """Call ``replay_tail`` with the load table of the kernel."""
+    axis, levels, values = load_table()
+    tl.replay_tail(
+        prices, loads, pvs, tariffs, states, value_table, actions, constants, axis, levels,
+        values, s_fields, s_tables, s_rates, i_fields, curve_x, curve_y, start_state_wh, trace,
+        candidates,
+    )  # fmt: skip
+
+
+def tail_plan_slot_model(fields: dict[str, Any]) -> dict:
+    """Build a ``TailPlanSlot`` from the given fields and return ``model_dump``."""
+    return TailPlanSlot(**fields).model_dump()
+
+
+def tail_diagnostics_model() -> dict:
+    """Build ``TailDiagnostics()`` and return ``model_dump``."""
+    return TailDiagnostics().model_dump()
+
+
+def record() -> list[Case]:
+    """Record the cases of the tail value."""
+    rng = np.random.default_rng(SEED + 7)
+    actions = Case(
+        "objective/tailvalue/tail_actions",
+        tl.tail_actions,
+        "tail_actions: rates of 0 and below, direct marketing on and off, switchable or not.",
+    )
+    actions.call("plain", [0.5, 1.0], [0.5, 1.0], False)
+    actions.call("market", [0.0, 0.5, -1.0, 1.0], [1.0, 0.0, 0.25], True)
+    actions.call("market, not switchable", [1.0], [1.0], True, False)
+    actions.call("no rates", [], [], True)
+    actions.call("NaN rates", [NAN, 1.0], [NAN, 0.5], True)
+    names = Case("objective/tailvalue/action_name", tl.action_name, "action_name: every branch.")
+    for action in (
+        (1, 1, 0.0, 0.5),
+        (1, 0, 0.5, 0.0),
+        (1, 1, 0.0, 0.0),
+        (1, 0, 0.0, 0.0),
+        (0, 1, 0.0, 0.0),
+        (0, 0, 0.0, 0.0),
+        (0, 0, NAN, NAN),
+        (2, -1, -0.5, -0.5),
+    ):
+        names.call(repr(action), action)
+    arguments = Case(
+        "objective/tailvalue/build_arguments",
+        build_arguments,
+        "The arguments of build_tail_value_curve the other cases name (builds of the target), "
+        "the export capacities per level as a list of pairs in the order of the dict.",
+    )
+    for name in builds():
+        arguments.call(name, name)
+    build = Case(
+        "objective/tailvalue/build_tail_value_curve",
+        build_tail_value_curve,
+        "build_tail_value_curve of the builds of the target, and its errors: series of "
+        "different lengths, a NaN or infinite forecast, a limit table it cannot pack.",
+    )
+    for name in builds():
+        build.call(name, name)
+    build.call("different lengths", "plain", {"load_wh": np.ones(3)})
+    build.call("NaN", "plain", {"pv_wh": np.where(np.arange(12) == 4, NAN, 1.0)})
+    build.call("infinite", "plain", {"feed_in_per_wh": np.full(12, INF)})
+    build.call(
+        "a limit table of two values",
+        "plain",
+        {"battery": replace(builds()["plain"]["battery"], charge_power_limit_w_by_soc=(1.0, 2.0))},
+    )
+    solve = Case(
+        "objective/tailvalue/solve_tail",
+        solve_tail,
+        "solve_tail on the arrays of the builds plain and market, outputs that start as 0.25, "
+        "an action table of export actions only in slots without a positive tariff, and a "
+        "continuation of another length and of one value (the slice assignment of numba).",
+    )
+    replay = Case(
+        "objective/tailvalue/replay_tail",
+        replay_tail,
+        "replay_tail on the arrays of the builds plain and market from random start states, "
+        "the trace and candidates starting as 0.25.",
+    )
+    for name in ("plain", "market", "fewer points"):
+        kernel = _kernel(name)
+        count = len(kernel["states"])
+        slots = len(kernel["prices"])
+        table = kernel.pop("value_table")
+        continuation = table[slots].copy()
+        given = {key: kernel[key] for key in kernel}
+        solve.call(
+            name,
+            **given,
+            continuation_values=continuation,
+            values_out=np.full(count, 0.25),
+            operating_out=np.full(count, 0.25),
+            continuation_out=np.full(count, 0.25),
+            value_table=np.full((slots + 1, count), 0.25),
+        )
+        for start in (
+            kernel["states"][0],
+            float(rng.uniform(kernel["states"][0], kernel["states"][-1])),
+            kernel["states"][-1],
+        ):
+            replay.call(
+                f"{name}, from {start!r}",
+                **{k: v for k, v in given.items() if k not in ("value_table",)},
+                value_table=table,
+                start_state_wh=float(start),
+                trace=np.full((slots, tl.RP_COLUMNS), 0.25),
+                candidates=np.full((slots, len(kernel["actions"])), 0.25),
+            )
+        if name == "plain":
+            # ``value_table[slots, :] = continuation_values`` of numba: one value fills the
+            # row, another length is a ValueError before anything is written.
+            solve.call(
+                "plain, a continuation of another length",
+                **given,
+                continuation_values=continuation[:3].copy(),
+                values_out=np.full(count, 0.25),
+                operating_out=np.full(count, 0.25),
+                continuation_out=np.full(count, 0.25),
+                value_table=np.full((slots + 1, count), 0.25),
+            )
+            solve.call(
+                "plain, one state, a continuation of one value, a table of three columns",
+                **{**given, "states": kernel["states"][:1].copy()},
+                continuation_values=continuation[:1].copy(),
+                values_out=np.full(1, 0.25),
+                operating_out=np.full(1, 0.25),
+                continuation_out=np.full(1, 0.25),
+                value_table=np.full((slots + 1, 3), 0.25),
+            )
+        if name == "market":
+            exports = kernel["actions"][kernel["actions"][:, 3] > 0.0].copy()
+            # No positive tariff; one of 0.0, where an export action is skipped as well.
+            tariffs = -np.abs(given["tariffs"])
+            tariffs[2] = 0.0
+            negative = {**given, "tariffs": tariffs, "actions": exports}
+            solve.call(
+                "market, export actions only, no positive tariff",
+                **negative,
+                continuation_values=continuation,
+                values_out=np.full(count, 0.25),
+                operating_out=np.full(count, 0.25),
+                continuation_out=np.full(count, 0.25),
+                value_table=np.full((slots + 1, count), 0.25),
+            )
+            replay.call(
+                "market, export actions only, no positive tariff",
+                **negative,
+                value_table=table,
+                start_state_wh=float(kernel["states"][3]),
+                trace=np.full((slots, tl.RP_COLUMNS), 0.25),
+                candidates=np.full((slots, len(exports)), 0.25),
+            )
+    plan = Case(
+        "objective/tailvalue/tail_plan",
+        tail_plan,
+        "tail_plan of the curves of the builds from energies below, inside and above the grid; "
+        "the slots as columns (plan_columns: a list per string field, an array per number).",
+    )
+    for name in builds():
+        for energy in (-500.0, 0.0, float(rng.uniform(0.0, 9000.0)), 1e9):
+            plan.call(f"{name}, {energy!r} Wh", name, energy, 2.5)
+    without = Case(
+        "objective/tailvalue/tail_plan_of_curve",
+        tail_plan_of_curve,
+        "tail_plan of a curve without trace.",
+    )
+    without.call("no trace", 100.0)
+    diagnostics = Case(
+        "objective/tailvalue/tail_diagnostics",
+        tail_diagnostics,
+        "tail_diagnostics of the curves of the builds and of a curve without trace.",
+    )
+    diagnostics.call("no trace", None)
+    for name in builds():
+        diagnostics.call(name, name)
+    slot = Case(
+        "objective/tailvalue/tail_plan_slot_model",
+        tail_plan_slot_model,
+        "TailPlanSlot from its required fields: the defaults of alternative_action and "
+        "decision_margin_euro.",
+    )
+    required = {
+        "slot": 3,
+        "hour_from_start": 4.5,
+        "action": "HOLD",
+        "soc_start_percentage": 50.5,
+        "soc_end_percentage": 51.5,
+        "pv_wh": 1.0,
+        "load_wh": 2.0,
+        "grid_import_wh": 3.0,
+        "grid_export_wh": 4.0,
+        "battery_charge_wh": 5.0,
+        "battery_discharge_wh": 6.0,
+        "import_price_euro_per_kwh": 0.3,
+        "feed_in_tariff_euro_per_kwh": 0.08,
+        "slot_value_euro": -0.1,
+        "remaining_value_euro": 1.1,
+        "ac_charge_factor": 0.0,
+        "dc_charge_allowed": 1,
+        "discharge_allowed": 0,
+        "battery_grid_export_factor": 0.0,
+    }
+    slot.call("defaults", required)
+    model = Case(
+        "objective/tailvalue/tail_diagnostics_model",
+        tail_diagnostics_model,
+        "TailDiagnostics(): its defaults.",
+    )
+    model.call("defaults")
+    return [
+        actions,
+        names,
+        arguments,
+        build,
+        solve,
+        replay,
+        plan,
+        without,
+        diagnostics,
+        slot,
+        model,
+    ]

@@ -1,0 +1,278 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/objective/thermal_penalties",
+ "function": "parity.targets.objective:thermal_penalties",
+ "description": "Objective.thermal_penalties of thermal simulations.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "quarter: targets, plan None",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "plan": null
+   },
+   "result": [
+    {"$f64": "40ddd071d125c35e", "repr": "30529.778390351094"},
+    {"$f64": "40d601489df544b8", "repr": "22533.134640996082"},
+    {"$f64": "4007e800f2be3fc4", "repr": "2.9882830585774816"}
+   ]
+  },
+  {
+   "label": "quarter: targets, plan 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "plan": 1
+   },
+   "result": [
+    {"$f64": "40a34fde3508d744", "repr": "2471.933998371389"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "quarter: targets, plan 9",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "plan": 9
+   },
+   "result": [
+    {"$f64": "409a9a88523b1f08", "repr": "1702.6331261861505"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "3fa1b4e7411809f5", "repr": "0.0345833079300241"}
+   ]
+  },
+  {
+   "label": "quarter: thermal, plan None",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "plan": null
+   },
+   "result": [
+    {"$f64": "40e52b62c0f0d3d2", "repr": "43355.086052335464"},
+    {"$f64": "40db712038f95139", "repr": "28100.50347741062"},
+    {"$f64": "4008becb2ee2675b", "repr": "3.0931609785883842"}
+   ]
+  },
+  {
+   "label": "quarter: thermal, plan 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "plan": 1
+   },
+   "result": [
+    {"$f64": "40ab6cbf001d2886", "repr": "3510.373047743985"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "quarter: thermal, plan 9",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "plan": 9
+   },
+   "result": [
+    {"$f64": "40a2e3ca5c443851", "repr": "2417.895235187411"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "3fa253fde91f68b1", "repr": "0.03579705687271096"}
+   ]
+  },
+  {
+   "label": "heated: thermal, plan None",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "plan": null
+   },
+   "result": [
+    {"$f64": "40c86d0050a55e42", "repr": "12506.002461119675"},
+    {"$f64": "40e13bd423de36a8", "repr": "35294.62937842059"},
+    {"$f64": "40019f8080fb482f", "repr": "2.202881820362584"}
+   ]
+  },
+  {
+   "label": "heated: thermal, plan 1",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "plan": 1
+   },
+   "result": [
+    {"$f64": "40bc039c074bf81f", "repr": "7171.609486339642"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "heated: thermal, plan 9",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "plan": 9
+   },
+   "result": [
+    {"$f64": "40a5cf93334f46d5", "repr": "2791.7875008367505"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "heated+tail: lookahead, plan None",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "plan": null
+   },
+   "result": [
+    {"$f64": "40d6c7ab5f6ea21b", "repr": "23326.67769971686"},
+    {"$f64": "40dc9cd9e1955816", "repr": "29299.40439351656"},
+    {"$f64": "4006b8e8fd9e3eee", "repr": "2.840288144485263"}
+   ]
+  },
+  {
+   "label": "heated+tail: lookahead, plan 1",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "plan": 1
+   },
+   "result": [
+    {"$f64": "40ca20619538ed02", "repr": "13376.762366405226"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "heated+tail: lookahead, plan 9",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "plan": 9
+   },
+   "result": [
+    {"$f64": "40b4575981162f08", "repr": "5207.349625956042"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "rough: targets, plan None",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "plan": null
+   },
+   "result": [
+    {"$f64": "40f277907dbec016", "repr": "75641.03069949182"},
+    {"$f64": "410f902d741dec57", "repr": "258565.68169769898"},
+    {"$f64": "402c257ceb47a1b2", "repr": "14.073218681806654"}
+   ]
+  },
+  {
+   "label": "rough: targets, plan 1",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "plan": 1
+   },
+   "result": [
+    {"$f64": "40ed8206b1af6474", "repr": "60432.209190078924"},
+    {"$f64": "4106d2798aba6040", "repr": "186959.19273829646"},
+    {"$f64": "40273b7f2e278358", "repr": "11.616204683612224"}
+   ]
+  },
+  {
+   "label": "rough: targets, plan 9",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "plan": 9
+   },
+   "result": [
+    {"$f64": "40ee85f36d5e7c70", "repr": "62511.60710071854"},
+    {"$f64": "4107d3a9f3cd929c", "repr": "195189.24404444254"},
+    {"$f64": "4028b63c11d093f2", "repr": "12.35592704459302"}
+   ]
+  },
+  {
+   "label": "rough+tail: lookahead, plan None",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "plan": null
+   },
+   "result": [
+    {"$f64": "40f277907dbec016", "repr": "75641.03069949182"},
+    {"$f64": "410f902d741dec57", "repr": "258565.68169769898"},
+    {"$f64": "4029138dc4efa100", "repr": "12.53819098878057"}
+   ]
+  },
+  {
+   "label": "rough+tail: lookahead, plan 1",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "plan": 1
+   },
+   "result": [
+    {"$f64": "40ed8206b1af6474", "repr": "60432.209190078924"},
+    {"$f64": "4106d2798aba6040", "repr": "186959.19273829646"},
+    {"$f64": "4024b2c6f8ccb99c", "repr": "10.34917428492627"}
+   ]
+  },
+  {
+   "label": "rough+tail: lookahead, plan 9",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "plan": 9
+   },
+   "result": [
+    {"$f64": "40ee85f36d5e7c70", "repr": "62511.60710071854"},
+    {"$f64": "4107d3a9f3cd929c", "repr": "195189.24404444254"},
+    {"$f64": "402604345913f002", "repr": "11.008211883243352"}
+   ]
+  }
+ ]
+}

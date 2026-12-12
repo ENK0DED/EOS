@@ -1,0 +1,281 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/objective/defaults",
+ "function": "parity.targets.objective:defaults",
+ "description": "The dataclasses of objective.py (and ValueCurve) built from their required arguments only: their defaults.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8AAAAAAADgPw=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+D8AAAAAAAD4Pw=="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAABEAAAAAAAAAEQA=="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAADEAAAAAAAAAMQA=="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAEkAAAAAAAAASQA=="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAFkAAAAAAAAAWQA=="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAGkAAAAAAAAAaQA=="}}
+ },
+ "calls": [
+  {
+   "label": "TerminalValueSettings",
+   "args": {
+    "name": "TerminalValueSettings",
+    "args": []
+   },
+   "result": {
+    "mode": "FIXED",
+    "fixed_price_per_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "lookahead": false,
+    "window_slots": 96,
+    "tail_charge_rates": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "tail_export_rates": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "appliance_estimate_window_wh": null,
+    "appliance_estimate_tail_wh": null,
+    "tail_pv_charge_switchable": true
+   }
+  },
+  {
+   "label": "ThermalObjectiveSettings",
+   "args": {
+    "name": "ThermalObjectiveSettings",
+    "args": []
+   },
+   "result": {
+    "comfort_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+    "protection_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "terminal_scale": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   }
+  },
+  {
+   "label": "VehicleTarget",
+   "args": {
+    "name": "VehicleTarget",
+    "args": [
+     {"$f64": "404bc00000000000", "repr": "55.5"}
+    ]
+   },
+   "result": {
+    "target_soc_pct": {"$f64": "404bc00000000000", "repr": "55.5"},
+    "deadline_slot": null,
+    "value_steps": []
+   }
+  },
+  {
+   "label": "FullChargeTarget",
+   "args": {
+    "name": "FullChargeTarget",
+    "args": [
+     {"$f64": "4058600000000000", "repr": "97.5"},
+     12
+    ]
+   },
+   "result": {
+    "target_soc_pct": {"$f64": "4058600000000000", "repr": "97.5"},
+    "deadline_slot": 12,
+    "hold_slots": 0
+   }
+  },
+  {
+   "label": "ObjectiveSettings",
+   "args": {
+    "name": "ObjectiveSettings",
+    "args": []
+   },
+   "result": {
+    "terminal_value": {
+     "mode": "FIXED",
+     "fixed_price_per_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "lookahead": false,
+     "window_slots": 96,
+     "tail_charge_rates": [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "tail_export_rates": [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "appliance_estimate_window_wh": null,
+     "appliance_estimate_tail_wh": null,
+     "tail_pv_charge_switchable": true
+    },
+    "vehicle_targets": [],
+    "full_charge_targets": [],
+    "reserve_targets": [],
+    "vehicle_miss_eur_per_pct": {"$f64": "4024000000000000", "repr": "10.0"},
+    "full_charge_miss_eur_per_pct": {"$f64": "4024000000000000", "repr": "10.0"},
+    "reserve_miss_eur_per_pct_h": {"$f64": "4024000000000000", "repr": "10.0"},
+    "ac_break_even_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "import_limit_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"},
+    "thermal": {
+     "comfort_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+     "protection_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"},
+     "terminal_scale": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    }
+   }
+  },
+  {
+   "label": "ObjectiveBreakdown",
+   "args": {
+    "name": "ObjectiveBreakdown",
+    "args": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     {"$f64": "4004000000000000", "repr": "2.5"},
+     {"$f64": "400c000000000000", "repr": "3.5"},
+     {"$f64": "4012000000000000", "repr": "4.5"},
+     {"$f64": "4016000000000000", "repr": "5.5"},
+     {"$f64": "401a000000000000", "repr": "6.5"},
+     {"$f64": "401e000000000000", "repr": "7.5"}
+    ]
+   },
+   "result": {
+    "balance_eur": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "terminal_value_eur": {"$f64": "4004000000000000", "repr": "2.5"},
+    "vehicle_target_penalty_eur": {"$f64": "400c000000000000", "repr": "3.5"},
+    "full_charge_penalty_eur": {"$f64": "4012000000000000", "repr": "4.5"},
+    "ac_break_even_penalty_eur": {"$f64": "4016000000000000", "repr": "5.5"},
+    "import_limit_penalty_eur": {"$f64": "401a000000000000", "repr": "6.5"},
+    "total_eur": {"$f64": "401e000000000000", "repr": "7.5"},
+    "comfort_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "heat_terminal_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "reserve_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"}
+   }
+  },
+  {
+   "label": "ObjectiveBatch",
+   "args": {
+    "name": "ObjectiveBatch",
+    "args": [
+     {"$shared": "s0"},
+     {"$shared": "s1"},
+     {"$shared": "s2"},
+     {"$shared": "s3"},
+     {"$shared": "s4"},
+     {"$shared": "s5"},
+     {"$shared": "s6"}
+    ]
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s1"},
+    "vehicle_target_penalty_eur": {"$shared": "s2"},
+    "full_charge_penalty_eur": {"$shared": "s3"},
+    "ac_break_even_penalty_eur": {"$shared": "s4"},
+    "import_limit_penalty_eur": {"$shared": "s5"},
+    "total_eur": {"$shared": "s6"},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "args", 0],
+       ["result", "balance_eur"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "args", 1],
+       ["result", "terminal_value_eur"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "args", 2],
+       ["result", "vehicle_target_penalty_eur"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "args", 3],
+       ["result", "full_charge_penalty_eur"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "args", 4],
+       ["result", "ac_break_even_penalty_eur"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "args", 5],
+       ["result", "import_limit_penalty_eur"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "args", 6],
+       ["result", "total_eur"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "ValueCurve",
+   "args": {
+    "name": "ValueCurve",
+    "args": []
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": true,
+    "residual_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "trace": null
+   }
+  }
+ ]
+}

@@ -1,0 +1,287 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/objective/terminal_credit",
+ "function": "parity.targets.objective:terminal_credit",
+ "description": "Objective.terminal_credit of random final states.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "house: none",
+   "args": {
+    "problem": "house",
+    "settings": "none",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "gY2rqCFAuUA="}}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "house: fixed",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "a87yS18mdkA="}}
+   },
+   "result": {"$f64": "bfb3dde0839957f1", "repr": "-0.07760432446352163"}
+  },
+  {
+   "label": "house: auto",
+   "args": {
+    "problem": "house",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "6xRKMWHQtkA="}}
+   },
+   "result": {"$f64": "3ff3348a73dd8619", "repr": "1.2003273511876442"}
+  },
+  {
+   "label": "house: mode",
+   "args": {
+    "problem": "house",
+    "settings": "mode",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AkK3NcIhqkA="}}
+   },
+   "result": {"$f64": "3fd8cd32a7d7e887", "repr": "0.3875242842765449"}
+  },
+  {
+   "label": "house+tail: auto",
+   "args": {
+    "problem": "house+tail",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LLqe8YyxhUA="}}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "house+tail: lookahead",
+   "args": {
+    "problem": "house+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Zr/hhiBIqkA="}}
+   },
+   "result": {"$f64": "4000e8ab5701f5ba", "repr": "2.1136080548737626"}
+  },
+  {
+   "label": "house+tail: estimates",
+   "args": {
+    "problem": "house+tail",
+    "settings": "estimates",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "HzN3xrnMwkA="}}
+   },
+   "result": {"$f64": "40010356efd61e98", "repr": "2.1266306626528824"}
+  },
+  {
+   "label": "house+tail: exportzero",
+   "args": {
+    "problem": "house+tail",
+    "settings": "exportzero",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "6lS2jQUOxUA="}}
+   },
+   "result": {"$f64": "40052fee4b473774", "repr": "2.6484037285908304"}
+  },
+  {
+   "label": "many: targets",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AOK9v90SjkDP1MLj25ukQBlGVoRO1KFAOkgCdQlKvkCae7MYvKTPQA=="}}
+   },
+   "result": {"$f64": "3fdb567639bed247", "repr": "0.42715221060942493"}
+  },
+  {
+   "label": "many+tail: lookahead",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "Wr2xNGfhlUAlfU8r9rjEQBQi0MDHClFAZYi6NEiqsUAD9MgRwELLQA=="}}
+   },
+   "result": {"$f64": "40059dd0434ad516", "repr": "2.7020573861324335"}
+  },
+  {
+   "label": "many+tail: exportzero",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "MOkWzeK2rkBAkVfqA4XCQLfGvdW3C7FALXwcLNbo6kDPSTkzr6fVQA=="}}
+   },
+   "result": {"$f64": "40073bb29b903789", "repr": "2.9041492608438984"}
+  },
+  {
+   "label": "quarter: targets",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "zPSD1gMjtEA3DFzhO9qwQOSj3dfsyN9A"}}
+   },
+   "result": {"$f64": "3ff9e775a7335496", "repr": "1.6190086871404552"}
+  },
+  {
+   "label": "quarter: thermal",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "cQZLDNSvg8AptoFljHq2QFzxoPc6v+BA"}}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "heated: thermal",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "JJUjM7RxwEA="}}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "heated+tail: lookahead",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "6hsYw4/3s0A="}}
+   },
+   "result": {"$f64": "3ff2edf9dae77e64", "repr": "1.1830996085117471"}
+  },
+  {
+   "label": "pvonly: targets",
+   "args": {
+    "problem": "pvonly",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4iEjKElvpMA="}}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "rough: targets",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "2wWXUaABrEDy3GkP55zLQJybtfeva8dAvpKynqWFr0DYuL6PXirAQA=="}}
+   },
+   "result": {"$f64": "401538ac539b1a96", "repr": "5.305344873754299"}
+  },
+  {
+   "label": "rough+tail: lookahead",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "X7RGnHvmvEA6nymEbzXRQF2drSYL9oJAU/2LRXRlTUB0y/vOIZKwQA=="}}
+   },
+   "result": {"$f64": "3fe9ba5a23e1b180", "repr": "0.8039980603039538"}
+  },
+  {
+   "label": "uneven: auto",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "wbCc2/ADt0Dv1KPM0XiqQM/+kJW+zK1A"}}
+   },
+   "result": {"$f64": "3fc44588cdf42ad8", "repr": "0.15837202125870564"}
+  },
+  {
+   "label": "uneven+tail: lookahead",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "q41WwqlUxECrxcaupTy2QNcF0+URiMBA"}}
+   },
+   "result": {"$f64": "3fd9987139e8f7e8", "repr": "0.3999293389823593"}
+  },
+  {
+   "label": "derated: auto",
+   "args": {
+    "problem": "derated",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bN0/vYCStEA="}}
+   },
+   "result": {"$f64": "3fcacd37fd25f6e1", "repr": "0.20938777790791277"}
+  },
+  {
+   "label": "derated+tail: lookahead",
+   "args": {
+    "problem": "derated+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Dz/hHoYymkA="}}
+   },
+   "result": {"$f64": "bff6fb45b6735107", "repr": "-1.4363457800837425"}
+  },
+  {
+   "label": "hollow: targets",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "RWbt6jPxqECbJSAIWsmlQHNqV/vrlYvA"}}
+   },
+   "result": {"$f64": "3fe194a3db5835c8", "repr": "0.5493945392678876"}
+  },
+  {
+   "label": "small: fixed",
+   "args": {
+    "problem": "small",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "f2Awzb8JqkA="}}
+   },
+   "result": {"$f64": "3fe256cf679ef54a", "repr": "0.5730969451757713"}
+  },
+  {
+   "label": "moment: targets",
+   "args": {
+    "problem": "moment",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "yvtQPEWXtUA="}}
+   },
+   "result": {"$f64": "3fe12eb1cc30deec", "repr": "0.5369500148871942"}
+  },
+  {
+   "label": "flat: default",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "CIgPsI6K2UBKO37qfa7oQA=="}}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "nothing: default",
+   "args": {
+    "problem": "nothing",
+    "settings": "default",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "R7Iu+8qNoUA="}}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  }
+ ]
+}

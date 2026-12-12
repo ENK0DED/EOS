@@ -1,0 +1,134 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/objective/best_uncovered_prices",
+ "function": "akkudoktoreos.optimization.objective:best_uncovered_prices",
+ "description": "best_uncovered_prices: random prices and loads with stored energy from none to all, equal prices (the stable order decides), a load equal to the stored energy, NaN prices and loads, no slot, one slot.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "24 slots, 0.0 Wh free",
+   "args": {
+    "prices": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "G7Sr1KQzJD+6N2T5/zMnPyxOlnjD8jU/p9MwyaIDBL/orXIC5Yk6P97TpM7OYxQ/eDz05ABfIj9si8PHCK8aP2yHRmDbqDQ/WQSaYMX9Ar8Sx7P8ko8/P2zICyoakyE/oE0Id8TEHD96g6UkmDIpP7LydslHIRY/4ujWhVaGNj85Ai5mmfcAP58eWauZwTI/3/lE08wzNT+MRQSJzS3rPjrt2su12jw/3jNVS/1D9j5PDJMQgKU5P1NfvyW1XTc/"}},
+    "loads": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "x3ssaj/hh0Bt2xiaQUaKQOzFeQzN+4RAvImIVbXphUAUB5YhDlxjQMUHkq8A6oZA4rb4b9AjhEDi9sL1JQSMQPaorFAWunFAMThC4FHDekA8m/OidrxjQCKUWkz87W5ASFBanXOkf0AVVCvUBtCKQIK+2IP1IXVAC1Svwyfob0A2r9d2zQ96QE2aPKrYaIdA/ZvU1J2CikCxBiD365llQH7F1CKz3ohAdCKgBZglh0C3deogJ5+HQI3NCbsopolA"}},
+    "free_ac_wh": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "Esez/JKPPz8Sx7P8ko8/PxLHs/ySjz8/Esez/JKPPz8Sx7P8ko8/PxLHs/ySjz8/Esez/JKPPz8Sx7P8ko8/PxLHs/ySjz8/Esez/JKPPz867drLtdo8Pzrt2su12jw/Ou3ay7XaPD867drLtdo8Pzrt2su12jw/Ou3ay7XaPD867drLtdo8Pzrt2su12jw/Ou3ay7XaPD867drLtdo8P08MkxCApTk/TwyTEIClOT9TX78ltV03PwAAAAAAAAAA"}}
+  },
+  {
+   "label": "24 slots, 2500.0 Wh free",
+   "args": {
+    "prices": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "2xjFYRBfOz8WTw1gwyb9PpundoLwujE/bGqfLeGUPj8CRk+52p09P5hCteglCuC+VVbQo9YROj82fZM2gOE/P2lw5BhcDzw/xMyU02+Q7D52wNPTA1Q/PxG9xMagfQS/j6Lx35feCT/gvxIQeN8cP4NCafZQxAw/wLpTRvJBIz/Q42PfUrszP03AWiyO6iQ/aIorApZ2OT9DytIrwhsuP9HiU/KIHS4/xB9ZJTGfOD/kR3ZYsu0UPzaJt7d84zA/"}},
+    "loads": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "gz7zcejRhECWTVPrKlF1QCWuVPQb0XxARnYMGvGzhECWDdc/bJaCQIjea69YhW1AuB4XA1i0gkDGckjcTgGCQCIpBQOQnXVAdxW+zRazd0BapbN4fYmKQGJ7Cc7eKYdANCf4a6t7cUDXabv0J5GJQG5ONc9eKoRAkpY5JaNxb0DegQlp/8tzQAyrml2BVINAkkZ5Qg7Xf0ASEDHwwgdkQDjocvjjNIBA24tVYPeVikBa2NzeV0WIQLJhBZJsLHFA"}},
+    "free_ac_wh": {"$f64": "40a3880000000000", "repr": "2500.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AkZPudqdPT8CRk+52p09PwJGT7nanT0/VVbQo9YROj9oiisClnY5P2iKKwKWdjk/xB9ZJTGfOD/EH1klMZ84P9DjY99SuzM/0ONj31K7Mz9DytIrwhsuP0PK0ivCGy4/Q8rSK8IbLj9DytIrwhsuP0PK0ivCGy4/Q8rSK8IbLj9NwFosjuokP+RHdliy7RQ/5Ed2WLLtFD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+  },
+  {
+   "label": "24 slots, 1000000000.0 Wh free",
+   "args": {
+    "prices": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "ZuqdxAk3ET9af9o5nKM8PyoePpJUtSg/mgIX+6+W8z6M1OmR70c+Pz6ceA946Do/7qv7C4kjHT9i1/j6cukjP7i5hptXKxM/SrP0EvvCHj/zfqfVSIYtP0iOvkHr9hI/Z7Bt+wmPNT8Bia8iu4EsPwBWASN8roy+gCSHpF6UOj/n8Lh3qVgvP/BIbm7TUTM/t380n0d1Kz/kQ+vrHSU4P08vGp1SUy8/UNXM6dwfQD+RVElKqeM3P81QK5E7Fyc/"}},
+    "loads": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "wlkrqBcXgED57fYi5/yJQGNijOH8nHNAUkXFtIK4h0DB8pK14vqCQILihoFHoYtAyCa736WHgUDw3dy1/n+AQLJ2bRwgbHJAlj2bl/4igEA06/GAdFVeQIM+8SS/a4dAkpiA1C46YEB7gmlVdbdkQCGsawpQ2YVAiHNaQ/4shUBlERed9HhoQC5y0eHhv3hA4mrqsbozaUADGwcfo6N8QIJ6wIKBFWVA7NxgZm53d0AahHuYzaGLQH7+odHggIVA"}},
+    "free_ac_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+  },
+  {
+   "label": "12 slots, 900.0 Wh free",
+   "args": {
+    "prices": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "ki1Dw8OfID+Knld/o8EoP4JyZoiInTg/Cz1UMF4lOD/Fnz/0Ed4sP9CmeKpILjM/RxwOk7mtOD8I/258lMXVvvQ7w1mfRR0/TMCtJxTaND839bVITSoLPxLCiZvo6/A+"}},
+    "loads": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "6P6Sc+lBhkAxpwgklT+EQBAaxV2nkWxA38hdhELPYEDOZDRbK6B6QPL+s8BF4XhAYNsZZ3MVWkAxbWhhdzN0QCL759WKQodARmY5i+WqgEDOy7m9mtJzQJvkjYr+EHVA"}},
+    "free_ac_wh": {"$f64": "408c200000000000", "repr": "900.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "TMCtJxTaND9MwK0nFNo0P9CmeKpILjM/0KZ4qkguMz/QpniqSC4zP/Q7w1mfRR0/9DvDWZ9FHT/0O8NZn0UdPxLCiZvo6/A+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+  },
+  {
+   "label": "1 slots, 5.0 Wh free",
+   "args": {
+    "prices": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "akOXXWCRIj8="}},
+    "loads": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "1nfR3OzOaEA="}},
+    "free_ac_wh": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "0 slots, 1.0 Wh free",
+   "args": {
+    "prices": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "loads": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "free_ac_wh": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "equal prices",
+   "args": {
+    "prices": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "MzMzMzMz0z+amZmZmZnJP5qZmZmZmck/mpmZmZmZyT+amZmZmZm5P5qZmZmZmck/"}},
+    "loads": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAEEAAAAAAAAAUQAAAAAAAABhA"}},
+    "free_ac_wh": {"$f64": "4012000000000000", "repr": "4.5"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "mpmZmZmZyT+amZmZmZnJP5qZmZmZmck/mpmZmZmZyT+amZmZmZnJPwAAAAAAAAAA"}}
+  },
+  {
+   "label": "NaN prices and loads",
+   "args": {
+    "prices": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "MzMzMzMz0z8AAAAAAAD4f5qZmZmZmck/AAAAAAAA0D8AAAAAAAD4f5qZmZmZmbk/"}},
+    "loads": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPh/AAAAAAAAEEAAAAAAAAAUQAAAAAAAABhA"}},
+    "free_ac_wh": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/mpmZmZmZuT+amZmZmZm5PwAAAAAAAAAA"}}
+  },
+  {
+   "label": "a load equal to the stored energy",
+   "args": {
+    "prices": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "MzMzMzMz0z+amZmZmZnJP5qZmZmZmbk/AAAAAAAA0D8="}},
+    "loads": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAEEA="}},
+    "free_ac_wh": {"$f64": "4010000000000000", "repr": "4.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "mpmZmZmZyT+amZmZmZm5PwAAAAAAAAAAAAAAAAAAAAA="}}
+  },
+  {
+   "label": "zeros of both signs",
+   "args": {
+    "prices": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "MzMzMzMz0z8AAAAAAAAAgAAAAAAAAAAAAAAAAAAAAICamZmZmZm5Pw=="}},
+    "loads": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAEEAAAAAAAAAUQA=="}},
+    "free_ac_wh": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "mpmZmZmZuT+amZmZmZm5P5qZmZmZmbk/mpmZmZmZuT8AAAAAAAAAAA=="}}
+  }
+ ]
+}

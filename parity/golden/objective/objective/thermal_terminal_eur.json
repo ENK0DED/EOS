@@ -1,0 +1,515 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/objective/thermal_terminal_eur",
+ "function": "parity.targets.objective:thermal_terminal_eur",
+ "description": "Objective.thermal_terminal_eur of random final temperatures.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "house: none, device 0",
+   "args": {
+    "problem": "house",
+    "settings": "none",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "MX8hv4eHM0BuHu20SiA0QA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house: fixed, device 0",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "7VHo/WRiMkBKqoN6mhc0QA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house: auto, device 0",
+   "args": {
+    "problem": "house",
+    "settings": "auto",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "PDK+nNMgNEBI729ONo4xQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house: mode, device 0",
+   "args": {
+    "problem": "house",
+    "settings": "mode",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "bugx3+6tMkAWA3YUAfAzQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house+tail: auto, device 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "auto",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "xLYNeOomM0BO3p+obTA0QA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house+tail: lookahead, device 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "lookahead",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "s/kib/eoM0C+/VsAe1AzQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house+tail: estimates, device 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "estimates",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "281oUFymMUBsWE6PJJszQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house+tail: exportzero, device 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "exportzero",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "iEM2BhcPNEBhLCo++GIzQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many: targets, device 0",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "U8GniIfBMkDe5fqNNPIxQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many+tail: lookahead, device 0",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "53f4xheIM0A7RqnNYQEyQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many+tail: exportzero, device 0",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Qqmi1p3zMUCUHPX6JEkyQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "quarter: targets, device 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "uF0h5pqWMkCDVMogNQcxQA=="}}
+   },
+   "result": {"$f64": "3fdf2cca6313f956", "repr": "0.4871087997015783"}
+  },
+  {
+   "label": "quarter: targets, device 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "device": 1,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "oinzOG8VNEBzUBi5O/4zQKcOiX06ODdA"}}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "quarter: targets, device 2",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "device": 2,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "jWZ5I9xZMUBc5VzWqIkxQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "quarter: thermal, device 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "awUtw+mnMUAmp/8kA+IyQA=="}}
+   },
+   "result": {"$f64": "3fc9c605f4d4a627", "repr": "0.2013556905233582"}
+  },
+  {
+   "label": "quarter: thermal, device 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "device": 1,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "Qz2ts2/GMEC52nDHspQwQOrZSENN9TZA"}}
+   },
+   "result": {"$f64": "3fe5e58ff5cb9acc", "repr": "0.6842727471056036"}
+  },
+  {
+   "label": "quarter: thermal, device 2",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "device": 2,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "aZJdl+mdMkD5CbBfWzo0QA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: thermal, device 0",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "0fG/rq8xMkAWJnJ/6oMyQA=="}}
+   },
+   "result": {"$f64": "3fc95d4d18b4eb35", "repr": "0.19815982538588064"}
+  },
+  {
+   "label": "heated: thermal, device 1",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "device": 1,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "LEN8qlanMEBMfBdomTczQNaipCzymDZA"}}
+   },
+   "result": {"$f64": "3fbf0b7dc5839104", "repr": "0.12126909324758023"}
+  },
+  {
+   "label": "heated: thermal, device 2",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "device": 2,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "6nIlH5d1M0BoyP4TZv8zQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated+tail: lookahead, device 0",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "3hgJ1caDM0DacrJAn4YwQA=="}}
+   },
+   "result": {"$f64": "3fe28b9a1bc23b90", "repr": "0.579541258064511"}
+  },
+  {
+   "label": "heated+tail: lookahead, device 1",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "device": 1,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "aEWd+MgVMkCog0ymVgUzQCt7nb7hLTNA"}}
+   },
+   "result": {"$f64": "3fc239849ed0a4fc", "repr": "0.14238031153335118"}
+  },
+  {
+   "label": "heated+tail: lookahead, device 2",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "device": 2,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "uvm/RVQ4M0CKkk6zUAYxQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "pvonly: targets, device 0",
+   "args": {
+    "problem": "pvonly",
+    "settings": "targets",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "uf5tX6K2MkAILXTQNEoyQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "rough: targets, device 0",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "M6LnSkwdMUDpuUwmY90zQA=="}}
+   },
+   "result": {"$f64": "3fe3b3df5ed12198", "repr": "0.6157070972340533"}
+  },
+  {
+   "label": "rough: targets, device 1",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "device": 1,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "z1nVsEIoMkCgilXvviUzQFYTX3gVTjRA"}}
+   },
+   "result": {"$f64": "3fe9919355cd4425", "repr": "0.7990204501931016"}
+  },
+  {
+   "label": "rough: targets, device 2",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "device": 2,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "1VVl2TwoM0BZfZFZtT8xQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "rough+tail: lookahead, device 0",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "uRKfzRmKMUBH/sdRluQzQA=="}}
+   },
+   "result": {"$f64": "3fe019651c4be0aa", "repr": "0.5030999710716249"}
+  },
+  {
+   "label": "rough+tail: lookahead, device 1",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "device": 1,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "t47ybLm6MUDehVD5Yq4zQGh8VX7zDDRA"}}
+   },
+   "result": {"$f64": "3fe61485ddfc8c34", "repr": "0.6900052390741451"}
+  },
+  {
+   "label": "rough+tail: lookahead, device 2",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "device": 2,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "0Cphf2ZDMkBl3WUov6AzQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "uneven: auto, device 0",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "8HP89MMIMkCPdaadpnU0QA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "uneven+tail: lookahead, device 0",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "1tIZpdxuMkAiUsJQBLUxQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "derated: auto, device 0",
+   "args": {
+    "problem": "derated",
+    "settings": "auto",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "MFPPDFHqNEBmX9w5H6MzQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "derated+tail: lookahead, device 0",
+   "args": {
+    "problem": "derated+tail",
+    "settings": "lookahead",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "vURUjR66NEAHFUmCWGE0QA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "hollow: targets, device 0",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "c3LuxlJpNEAOvk4f6qQxQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "small: fixed, device 0",
+   "args": {
+    "problem": "small",
+    "settings": "fixed",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "LR6XSkpoMUA4lDHS7000QA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "moment: targets, device 0",
+   "args": {
+    "problem": "moment",
+    "settings": "targets",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Zmt/WN+2MkCvPwtbVKE0QA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "flat: default, device 0",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "aCOpzcR0M0BM91B7cNAzQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nothing: default, device 0",
+   "args": {
+    "problem": "nothing",
+    "settings": "default",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "E83pw5+wM0B80CcMPcozQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  }
+ ]
+}

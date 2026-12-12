@@ -1,0 +1,2617 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/objective/evaluate_batch",
+ "function": "parity.targets.objective:evaluate_batch",
+ "description": "Objective.evaluate_batch: all ten plans (the plans with different heat plans take the path of _evaluate_each), the same with one shared heat plan, no plan, one plan.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Qu5BQzCv+j/EqZ6ZQWb1PxC9G+Hl1d0/8PJmi1r+9z+iOViUiFD0PwjVsIy3BQNA6CV6ANtZ+D9MIpEt5tX3P5C2HTHgxfw/BOMgGiHaAEA="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "fS+GbnO2DEBp6srUZBsIQJsQSSb67gRAUTLE5UaGFkC2Z/0MPIYNQNVZAvCHiw5A7ywitqXlH0D1xPbD21gUQATEpAsssRdAHgY9adz+F0A="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "T5MTyAUHFUCmH83QQmcRQD2IbOK2qQhADe+diN2FHEBEwpQrQNcTQG6XWb6fyBhANFsgOw7+IkCIDVtPVU4aQKgx7Bek4h5A0Lsme/Y1IEA="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "rE8TjIL39j8K//pznuD2P4WGkPoWQPY/wsbyMIFm9z+0aIrJNJD3P/SVbvL4gPU/HFyyTQ//9j8BPJNZuB/3P261D0aPW/c/5B+uYyHU9z8="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "FUOgK3SAE0BKcyBDol8QQF5jmrmsbwxAHIRoLPSYHkAIIejLlA0UQChuQAQOvxRAjkjjYyOqJUC08HWawKMbQApd/dF8FyBAVy2cEkFMIEA="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "uuprmV9uFED4XYkMCwEQQL6XdfhdCgVAKI8Fg+q+HkBElZu+qT0TQC8z/Y2r4RhAyEE82nzVJUBHanUPTNEbQC4dX+/GxCBAHKKuLEWIIUA="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "icOi60Uc9z+Jw6LrRRz3P4nDoutFHPc/icOi60Uc9z+Jw6LrRRz3P4nDoutFHPc/icOi60Uc9z+Jw6LrRRz3P4nDoutFHPc/icOi60Uc9z8="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "z+wgPstTE0Aa/OE+IzoQQOzPQfeNLgxAbgvPYeJSHkBjr1iuqN8TQG8xuHqLjxRArgt/gIZ4JUCL47vVdGQbQI4XFAtG5R9A84Gyb+4mIEA="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "fbcI1IU4FEBS68FURJkPQMrlk70nWwRASBfAiWeLHkDpDIZYuSwTQBHrJ8ZVSxhA+vcZIzmgJUA8ezfm3JIbQChqOU7WpyBAQ2LG+O15IUA="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "okjEsBsb9T+0CMlsEgb1P4QgENCMcvQ/KsbM9xuB9T9BSSyMbqf1Pxe+HiLrwvM/YeQp1wsi9T88G5lpD0D1P6HALBUNd/U/hlkAMtrl9T8="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "TQLFt32AD0DxujVrfEsIQPbvyPTg4Pw/gr2qipYlF0DmXxMRydoMQOnn0fXk1xNAqB47wMxZIEC5xvR0Uf4UQIABodLghBlAPmHNaXbyGkA="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "egMKmxim+T96AwqbGKb5P3oDCpsYpvk/egMKmxim+T96AwqbGKb5P3oDCpsYpvk/egMKmxim+T96AwqbGKb5P3oDCpsYpvk/egMKmxim+T8="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "W/ll5bfUEkCFSvI/5J4PQKBav9lCdQtAMib3CoKLHUB4+L27/VwTQEutihhcCBRAKGM/SlvrJECSxbF/WrAaQJ512waQEx9AqoXTMHd5H0A="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "DfRzz/0WE0CqnTy/+H4NQIXQXUjzXAJAEGIOh5IhHUAChhG6mQcSQPCWILixIRdAdmftltPBJEBGjVPkTTwaQGRiYOyB2x9AJ7uQy4C+IEA="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "zG6fHzzpBEBjneuOl+MEQKgkrigFvARAT2b0zpwEBUCKuy/38Q4FQOU4I3XojARADy6skBjrBECKIhikJfMEQL50cY/mAQVAuz0H9gIgBUA="}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "rN75949G7r8CkTiE7WD0vwatimxIAQHArtmBEt8K8r9yPQdaW831v9A9JocOc8i/NjbeIFZ88b/IIp8aZRDyv9hlitvZe+q/3GqZb4cX4b8="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "34+RgcffAECmWcQUFdoAQLa+iHwhsgBAafEFLGf7AED78dYMyAUBQG7g2BGRggBAiiXXhKjhAECtw6pdyekAQCdl+tit+ABAVyn2nq8WAUA="}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "8MWE/3pB3L8QE9Qf0ZvovyiOyoDJ7vm/xN9Jmefw47+oVKsKD3brv9Ckv9YzGdQ/WEpoEuzS4r8cyogbWfvjv/hOXAPurdS/gCmjakJHnr8="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "cEwDdzrgMEDKE5KIiSo0QBFzozIiKDFAapBRQDcZOUBRcGFpzJ0yQBVgpgBGSjRAzsWsk/LsM0CiQzYfMNY2QPCKaGAnkDdAY5ylKHlwMEA="}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "JecJLccTmD93j2t3waXxP1X4OdGjqO4/mVC+UuTH8D8iT5+Mn3DvP0is3Htu9uU/LYZwJs4I5T9QW0mL2PLxP9bFDjkUre4/TiKlfmU86T8="}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "1gklewCiREBHvkem3tBLQNYJJXsAokRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "EYd54RgCTECIYB3HD/FRQA7gyPfbU09AkCqYg1BbVECyth22aalPQFCt/kn2z1FAk/uKRVkeTkAw31KJPh9TQIJOKItKMFRA2B4Ty5cKUEA="}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "5dehxbNZSUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALTk4saK10VAAAAAAAAAAAA="}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "DWqb2ahLnEBXxkawpzeRQPmVwSTVBZZAm+WheAIuhkALq6jIB3CYQBEiom04GZZAVMQN9DtxkkCATPd4OpOZQJVwbUjuQY5AGHN6guIplkA="}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "RnrwXSyVDUBBAel1ROQMQEZ68F0slQ1ARnrwXSyVDUBGevBdLJUNQEZ68F0slQ1At3wGAYcHCUDyGSL4hB4MQEZ68F0slQ1AguIXQPWFDEA="}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "3H6jMBzHmUDjcjJWgviNQFq4CGMlNJRAaKOzzMf/gkC7w3Lz/TqXQI4R/lSZvJRArwrYPLo/kUDiKITIeRiYQE4oA4Erx4lAT4t2qOH4lEA="}},
+  "s27": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "xXre1murAEC8kzzRFt8FQBfTsCYigAVAjMvM4yy7BUDu0XUSkZcFQB7ld76WIARAjXnqpLMKBEAsexKWivQFQEgHTiOvgAVA4YufVnuiBEA="}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "/OlIlkBfQUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALf0rXWG7z1AAAAAAAAAAAA="}},
+  "s29": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "iKhcFKfESEBSgWqupm4xQFyxmts78CxA+PbXo9FhNkAmbCWOtNUvQHFj1ygzxjFAnHYPH5xrMUA89HPMnhc0QF9f1vjLZ0lAzlWje1O4K0A="}},
+  "s30": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "m64fxOHKTkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHBm2Knoh0pAAAAAAAAAAAA="}},
+  "s31": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "k7YZISQYU0BSgWqupm4xQFyxmts78CxA+PbXo9FhNkAmbCWOtNUvQHFj1ygzxjFAnHYPH5xrMUA89HPMnhc0QLrl67P4e1JAzlWje1O4K0A="}},
+  "s32": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "KATyjWABKEA3ibI03PkoQC2rOIfYviFAbsaiCLfXJUCAdCPsuEcoQKcWRAwcSCNAqSv/E+gCJ0A8RIPKTXApQCaNbCwV5SlA4oZODYfzJkA="}},
+  "s33": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "uUUVvZLVgUCTlkb3BytxQDSZkP3s6oRAS2yYrC68fkDbHzqj+GN5QE6nyms1ZYBAVcWhK3qReECeuAP3gQxQQAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s34": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "wk4zug95G0AbiRsSEIweQCXl6DP+PxpAnTAE2Ce3HkD2ifZ1d6EhQAya1d2umB5A/D5VVnMBHUDbU7UuaK0dQKGGmxVNhSJAJp0ftOASIUA="}},
+  "s35": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "c4ovCELjW0Cww/3dOIBVQHSVW1eDs1VA9PJmM6XrRkBkIss1WCpLQMEPFajBQkFAxSg6kZwDQkDnFEEZEGw1QCSdmHOTS1ZAH2vI+15xUUA="}},
+  "s36": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAd4Lfoycw/8B3gt+jJzD8="}},
+  "s37": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "KATyjWABKEChTczIAPUmQKJnfqon/CJAyqBmZeBXJ0At38eM5tooQGDqE4bELyNAYzmaTaIwJkCtGE8JrQMoQKuJPX+33SlAZkyDn/5ZKEA="}},
+  "s38": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "c4ovCELjW0BxYpAcX7dRQEabSgZ091NAsezu5JPkTUAqSiW5r3FJQGr7e5lRAEBAVGDv295oP0AvGES4ntYxQAB0qEr9K1ZA9WHfBT50TkA="}},
+  "s39": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ij8CyVm2H0AwpkiqgjsnQG56pEJI5iZAcnTKHMggIkBvf9zTUPMgQGfkQWkFLhxAlVBaHQtBH0DhRV44wqIfQDVN1wwLGCNAOVCfe0paIkA="}},
+  "s40": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "59RH054DEUDWgH8so6MRQKtJNpLSHhhA8OWOjXTDA0CPRqF7eQUEQBuvebA63Pk/lKRso1jg+D9FNlENKhgEQNzRoR0myxRAgXs4a1LlEUA="}},
+  "s41": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ij8CyVm2H0DpufvlrI0jQOx/4CPpuCJAr+f6eaz/IUDVjBiH/1chQJoghn6OShxA4FuotRhYHECC8Gdjgl0gQNXkPajuFCRA9zbOTrMRIkA="}},
+  "s42": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "JXYGoVg38T9V4WWIMMzuP202Mz7+jPI/BH88Of1v6z8ldgahWDfxPwTIuX6qIe0/VeFliDDM7j8Efzw5/W/rPwR/PDn9b+s/N8mdYpqC7T8="}},
+  "s43": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "SKm7PQGqIEAyP9TcqGMZQHHdloyhJR1ADukv5kE6FUAVORuVhwkgQChiIT8TVx1ARwIaGXEBH0DdUCrK168cQFKcJJUC2SNAVHas/5HYIUA="}},
+  "s44": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "SKm7PQGqIEAyP9TcqGMZQHHdloyhJR1A4g3G6bfRFED+lswthaofQPyGt0KJ7hxAGtRhSHQSHkCwInL52sAbQK6Ntzf1SSNAyBtj/FqbIEA="}},
+  "s45": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABst2Gn8iuj8Gy3YafyK6PwbLdhp/Iro/n8UFF5rfzT+fxQUXmt/NP3vUoa2r4dE/v6iVNHDT4z8="}},
+  "s46": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "sOhCsd/VKkBN0P7/4X0oQJmSQMQYZytAIwKDHlT+LEC03/Pt4aUoQKQ5+r6wQytAM26cZI1fMEDWx2Ru0HQvQJBaQ4WrfyxAJG//nEGIMEA="}},
+  "s47": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGdC9pY27SFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s48": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "sxJ+9MSsPkATTJU06bJAQFC1V5Py7kFADbuOho7kREAMMkOhEeNBQNa3tbevxUJAMj5nVGW3REDdHiEQALFGQIlst6nJsVZAtfjnkVneVEA="}},
+  "s49": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "z1zQEMx/8EB0ZK+xBoLtQDDJrF4bFe5AzwByoFYn8EC4ofUw6STvQHgnIK0WfvBATc3V50yR7UAq4sTZWo7vQPys7O65kO9AcHxebfOF7kA="}},
+  "s50": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "bpTqPdo4C0FAYLqKedIGQZS4rJJ4TQhBOCEJ4/EdCkFMU4g5XfMIQe9uE5GKGgtB9vJBH+yMB0Gu+oqE2VEJQW7neVkTDQpBnJLN86nTB0E="}},
+  "s51": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "uZ+ltKEaxD+5n6W0oRrEP7mfpbShGsQ/uZ+ltKEaxD+5n6W0oRrEPwAAAAAAAAAAuZ+ltKEaxD+5n6W0oRrEP7mfpbShGsQ/uZ+ltKEaxD8="}},
+  "s52": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "sOhCsd/VKkAPXTtWDAIoQKc1c9+QrSpAugMJMbRiK0C81kowFsEoQHuM3A38xSpAf0oxTDQBMEDp561+iHcuQH4D8pPkyitAUMMnx0xgMUA="}},
+  "s53": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "z1zQEMx/8EDPXNAQzH/wQM9c0BDMf/BAz1zQEMx/8EDPXNAQzH/wQM9c0BDMf/BAz1zQEMx/8EDPXNAQzH/wQM9c0BDMf/BAz1zQEMx/8EA="}},
+  "s54": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "bpTqPdo4C0FulOo92jgLQW6U6j3aOAtBbpTqPdo4C0FulOo92jgLQW6U6j3aOAtBbpTqPdo4C0FulOo92jgLQW6U6j3aOAtBbpTqPdo4C0E="}},
+  "s55": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "2P0i5QL9AUCMnxP94u8EQOmBjxHRmv8/t9zRXogvAUCv2OHehjQCQMZ7tDrtj/0/lwzD7ZseCEDXoQQ3g8MBQEQ6XFj7EwpAP5P+Xj03BEA="}},
+  "s56": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "5HB3MkMO1D/IeyKp3KrSP0hoy6dsPNA/bfgg2uJN0j8g1RdIGDvSP3R2Iy3GGdI/o0FXDg5b0j9W+BgBOcjJP7NOfbZkuNI/6EbzqxbD0T8="}},
+  "s57": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "GHZ7QUHZZ0Das4BMNrhjQOr1HTHedGpA2g8oVGtpVEAVzIWVaThqQLOMHdL+SGNAVBNO/l9iaUD2r5jJDShhQP5X7QJJvm9Azvp+PrztYEA="}},
+  "s58": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAADM5QXPajMCQAAAAAAAAAAAh3c6QftIlj8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD42VBwfjAxAAAAAAAAAAAA="}},
+  "s59": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "V8Z2Ky4XaECxiFwVbktkQDov7Zz1q2pAbpH4Q/7hVECNR90kHnhqQO9jfMkRe2NA5vP95qy5aUA/fDTIqWhhQIxtMp22R3BAePukqLc1YUA="}},
+  "s60": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "DasXOtCm3D9vRuLZgLDbP92o3ZwfAdo/KrO3BhFw2z/Y62sQC2PbP0THBUjzS9s/Oeq+bzF52z9L/dW1k3/XP/sNGZzhuds/tSr0ed8P2z8="}},
+  "s61": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAADw8P1a4gILQAAAAAAAAAAAO3bKEkmJoD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKmgR1jeLhVAAAAAAAAAAAA="}},
+  "s62": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "7RDAu1HQ/D/Xo2qeWj4WQLIXWCqJGvk/ViCMxFYH/D9otqj5SpD9P/UJs2jwvPY/UC/Lv3WvBEBbxJOAIaf9P3YWWvWePiBA6A3Ab0HVAEA="}},
+  "s63": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "iEiV7+6b9D8lOYJBqkj5P6dJtNrxd/g/CgqimT/n9z/u2sHx1IX2PyIk2PLHevc/iEiV7+6b9D8lOYJBqkj5P2M9MonJGPk/scagqtLF9z8="}},
+  "s64": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "4fYl/TfNyj/h9iX9N83KP+H2Jf03zco/4fYl/TfNyj/h9iX9N83KP+H2Jf03zco/4fYl/TfNyj/h9iX9N83KP+H2Jf03zco/4fYl/TfNyj8="}},
+  "s65": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ngmmaL1X1z+0ew+N+K8VQNxaYzj7uqo/2AYLAKQYCUAmRT55ZdcNQOZ7ZXZZZRRAJIRKajwMtD/tFjvoGnELQH7q4TzBQvs/Einp9598GEA="}},
+  "s66": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "FAwaSjcY9z9G2oZduSsbQKKl0rQi9PU/ONaEJrivEUCYaSY5vrYTQDhVMrOhbRlA7jGVtguD8j8J6pRETjQTQIK0N+PxgAhAByuo4qqXHUA="}},
+  "s67": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "B1FztkX79r8HUXO2Rfv2vwdRc7ZF+/a/B1FztkX79r8HUXO2Rfv2vwdRc7ZF+/a/B1FztkX79r8HUXO2Rfv2vwdRc7ZF+/a/B1FztkX79r8="}},
+  "s68": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "yEwEU5rLBUAWxfr79yEIQFfNk8ibuQdAiK0KqEJxB0D6lRpUjcAGQJS6pdQGOwdAyEwEU5rLBUAWxfr79yEIQDXH0p8HCghA3AuKMIxgB0A="}},
+  "s69": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8="}},
+  "s70": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA+H8AAAAAAAD4/wAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8="}},
+  "s71": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "J2GzH3yVgUAAAAAAAAAAAMkOqt+5gW1ACVKdiul6hEDd4XF5CxNFQHcq7ucY43xA/RKtB+ozb0AiD/0V0J6CQAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s72": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA8H8AAAAAAAD4fwAAAAAAAPh/BPk78K27GEA5ozGssk0OQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPj/AAAAAAAA+P8="}},
+  "s73": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "/B/Nm7w11T/8H82bvDXVPz0qOC2QyMo//B/Nm7w11T89KjgtkMjKP0GU20Zr9LM/AAAAAAAAAAAjrQ653pfRP/wfzZu8NdU//B/Nm7w11T8="}},
+  "s74": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "aQY1Chptg0B3mTueQ/+PQEr2QvtJ8F9ASvZC+0nwX0BSEYVpGexrQEr2QvtJ8F9ADAql1BlCdkDOZKzpB9xgQKXNWm6M62tA4gmORb3bd0A="}},
+  "s75": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "uAQQTRDHj79AFvuBg8lSv0DeXKocsNM/bMJM58zO1T94vTKOMMXAP+QAoC5DQ9c/SE2Cx9gm1D+I1ux73IazP9D3BQUjR6a/ro8/Pxua1D8="}},
+  "s76": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "/3CGMIwC9j//cIYwjAL2P/9whjCMAvY//3CGMIwC9j//cIYwjAL2P/9whjCMAvY//3CGMIwC9j+qOrmmJJvxP1rBVFJMC/M//3CGMIwC9j8="}},
+  "s77": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Q9FEpE7A+j+jrFVZzyDTP7+QS8MEsAhA6BC7zhjlBkD8IZqvP4X2P6+idCzMPgVAwLgAfbgMC0ADm0POvrnxPwulI6p0qtE/QBb8w1qJ9D8="}},
+  "s78": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "7ACRTNH40T+chBG7Cj/xvwj0U0DCJABAbOHCplg7/T9gRdCGzNrEP5jUCvTcS/o/6smtfU2QAkAQ3JL0fnC1P6oP6H/Qpe6/YEksGqtqzT8="}},
+  "s79": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "yAIc6ddZiL/IAhzp11mIv8gCHOnXWYi/yAIc6ddZiL/IAhzp11mIv8gCHOnXWYi/yAIc6ddZiL/IAhzp11mIv8gCHOnXWYi/yAIc6ddZiL8="}},
+  "s80": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "tK731Ce44T/38fG8FLjhP7Su99QnuOE/tK731Ce44T+0rvfUJ7jhP7Su99QnuOE/tK731Ce44T/38fG8FLjhP7Su99QnuOE/tK731Ce44T8="}},
+  "s81": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "6MVEKmKfqT8AAAAAAAAAAAqZTjBwSJ0/ph8xHkZNsj8KmU4wcEh9PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgzh4Lod6sz8="}},
+  "s82": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "YNL3EZl/4L8CYpYcfBniv/epGbNLL+G/lPWr4cyf37+NgTtU/t7hv78enDSPGeK/vx6cNI8Z4r8CYpYcfBniv78enDSPGeK/XS+anXxU378="}},
+  "s83": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "gIVznZ6iF0CO7ng0IWUdQHTnV9lVVCFARc0cMTq3H0AlNRRS8SYgQC92UuiscSVA/Hh1tl4BIEDfbDkuxIYiQAh5/C/jJh5AGgK9+3dCJkA="}},
+  "s84": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "HyMTRGsNJUAOraqKfRYyQG9f8tWpuzJA3nmxmyHcMkBnvivYTX8yQGoIh8MA9DdAIQ56q225L0DYSFwPAgIxQDWLTSf2MzFAm3uS9dFaPUA="}},
+  "s85": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACZmZmZKWRQPuxRuB6f23o+hutRuJTCdj6ZmZmZKWRQPgAAAAAAAAAAmpmZmS2Fdj4="}},
+  "s86": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "8HJmSV1vMECy6MjXxW85QClTnsLUZTtAL634J/DJOkCgaXeBxpI6QLr+rpxrVkFA2uxjMmbdN0Duj7omZEU6QHepTPOuvThAwads+gY+REA="}}
+ },
+ "calls": [
+  {
+   "label": "house: none, all plans",
+   "args": {
+    "problem": "house",
+    "settings": "none",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s1"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s2"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s3"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house: none, shared heat",
+   "args": {
+    "problem": "house",
+    "settings": "none",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s1"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s2"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s3"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house: none, no plan",
+   "args": {
+    "problem": "house",
+    "settings": "none",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "house: none, idle plan",
+   "args": {
+    "problem": "house",
+    "settings": "none",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Rna+RUTnAcA="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Rna+RUTnAcA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "house: fixed, all plans",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s4"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s5"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s6"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house: fixed, shared heat",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s4"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s5"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s6"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house: fixed, no plan",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "house: fixed, idle plan",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Rna+RUTnAcA="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4FsubscU1j8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "wkGEM92pBMA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "house: auto, all plans",
+   "args": {
+    "problem": "house",
+    "settings": "auto",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s7"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s8"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s9"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house: auto, shared heat",
+   "args": {
+    "problem": "house",
+    "settings": "auto",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s7"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s8"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s9"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house: auto, no plan",
+   "args": {
+    "problem": "house",
+    "settings": "auto",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "house: auto, idle plan",
+   "args": {
+    "problem": "house",
+    "settings": "auto",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Rna+RUTnAcA="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "JuP22pKR4T8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "EC98/KhLBsA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "house: mode, all plans",
+   "args": {
+    "problem": "house",
+    "settings": "mode",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s10"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s2"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s11"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house: mode, shared heat",
+   "args": {
+    "problem": "house",
+    "settings": "mode",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s10"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s2"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s11"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house: mode, no plan",
+   "args": {
+    "problem": "house",
+    "settings": "mode",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "house: mode, idle plan",
+   "args": {
+    "problem": "house",
+    "settings": "mode",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Rna+RUTnAcA="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "FcoJqb9K1D8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ia/fOpxwBMA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "house+tail: auto, all plans",
+   "args": {
+    "problem": "house+tail",
+    "settings": "auto",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s12"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s13"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s14"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house+tail: auto, shared heat",
+   "args": {
+    "problem": "house+tail",
+    "settings": "auto",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s12"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s13"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s14"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house+tail: auto, no plan",
+   "args": {
+    "problem": "house+tail",
+    "settings": "auto",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "house+tail: auto, idle plan",
+   "args": {
+    "problem": "house+tail",
+    "settings": "auto",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Rna+RUTnAcA="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "lqY4ISfP4j8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "7J8MDg6bBsA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "house+tail: lookahead, all plans",
+   "args": {
+    "problem": "house+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s15"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s16"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house+tail: lookahead, shared heat",
+   "args": {
+    "problem": "house+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s15"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s16"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house+tail: lookahead, no plan",
+   "args": {
+    "problem": "house+tail",
+    "settings": "lookahead",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "house+tail: lookahead, idle plan",
+   "args": {
+    "problem": "house+tail",
+    "settings": "lookahead",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Rna+RUTnAcA="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "1mKyDiyXAEA="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "jmw4Kjg/EcA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "house+tail: estimates, all plans",
+   "args": {
+    "problem": "house+tail",
+    "settings": "estimates",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s17"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s18"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house+tail: estimates, shared heat",
+   "args": {
+    "problem": "house+tail",
+    "settings": "estimates",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s17"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s18"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house+tail: estimates, no plan",
+   "args": {
+    "problem": "house+tail",
+    "settings": "estimates",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "house+tail: estimates, idle plan",
+   "args": {
+    "problem": "house+tail",
+    "settings": "estimates",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Rna+RUTnAcA="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Ml6TtrkQ+T8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "XyUIIaFvDsA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "house+tail: exportzero, all plans",
+   "args": {
+    "problem": "house+tail",
+    "settings": "exportzero",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s15"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s16"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house+tail: exportzero, shared heat",
+   "args": {
+    "problem": "house+tail",
+    "settings": "exportzero",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s0"},
+    "terminal_value_eur": {"$shared": "s15"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s16"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "house+tail: exportzero, no plan",
+   "args": {
+    "problem": "house+tail",
+    "settings": "exportzero",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "house+tail: exportzero, idle plan",
+   "args": {
+    "problem": "house+tail",
+    "settings": "exportzero",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Rna+RUTnAcA="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "1mKyDiyXAEA="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "jmw4Kjg/EcA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "many: targets, all plans",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s19"},
+    "terminal_value_eur": {"$shared": "s20"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s21"},
+    "ac_break_even_penalty_eur": {"$shared": "s22"},
+    "import_limit_penalty_eur": {"$shared": "s23"},
+    "total_eur": {"$shared": "s24"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s25"},
+    "reserve_penalty_eur": {"$shared": "s26"}
+   }
+  },
+  {
+   "label": "many: targets, shared heat",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s19"},
+    "terminal_value_eur": {"$shared": "s20"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s21"},
+    "ac_break_even_penalty_eur": {"$shared": "s22"},
+    "import_limit_penalty_eur": {"$shared": "s23"},
+    "total_eur": {"$shared": "s24"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s25"},
+    "reserve_penalty_eur": {"$shared": "s26"}
+   }
+  },
+  {
+   "label": "many: targets, no plan",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "many: targets, idle plan",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "XC9f3b2Joj8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZXt81QZO+T8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "p74Em0k4eUA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "tIl4pUXugEA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "TtehwGkWsz8="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "wuDdnll8YUA="}}
+   }
+  },
+  {
+   "label": "many+tail: lookahead, all plans",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s19"},
+    "terminal_value_eur": {"$shared": "s27"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s28"},
+    "total_eur": {"$shared": "s29"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "many+tail: lookahead, shared heat",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s19"},
+    "terminal_value_eur": {"$shared": "s27"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s28"},
+    "total_eur": {"$shared": "s29"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "many+tail: lookahead, no plan",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "many+tail: lookahead, idle plan",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "XC9f3b2Joj8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "K0NtKclHB0A="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bsb3MaL9BsA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "many+tail: exportzero, all plans",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s19"},
+    "terminal_value_eur": {"$shared": "s27"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s30"},
+    "total_eur": {"$shared": "s31"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "many+tail: exportzero, shared heat",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s19"},
+    "terminal_value_eur": {"$shared": "s27"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s30"},
+    "total_eur": {"$shared": "s31"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "many+tail: exportzero, no plan",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "many+tail: exportzero, idle plan",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "XC9f3b2Joj8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "K0NtKclHB0A="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bsb3MaL9BsA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "quarter: targets, all plans",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s32"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "rNugrdmv4D82nDSzLTDZP/Hki+GsoLE/j2uvf48zoT9K/qS6gf7lP/0b9T13W9A/11gtwv015D+G28BI70f4P6ZmPEv0VAVAK1C10dO2AEA="}},
+    "vehicle_target_penalty_eur": {"$shared": "s33"},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDjcZoLCYDQAAAAAAAAAAAAAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$shared": "s34"},
+    "import_limit_penalty_eur": {"$shared": "s35"},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Qf/SvuGepUBTbcMYZkmvQC/6BuUx5ahAVIXLJGEbsECqk5l+crSiQHh3TTqv2KhAhmnqRs1GqUCNrNlN+Vu7QN4uHe0qsppAfFg4f/BUpEA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "2GqOqG55k0BE1wg13k+jQPLFMYlPxZpA233QU0MIpUC9HXv3rPmMQCjFhxu/I5pAoVc9T8azn0AjQEVhKsq0QBBqvM7/Do5ACB87UoiamkA="}},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAj3rVVbpLE/9MxF0yAxoT8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABrrB29yh2nP8iCGuEQp2k/9QkYQee0oT8="}},
+    "vehicle_value_eur": {"$shared": "s36"},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "1inTAOOjiUDsXCN2XQGSQG37Q51P7YVAB6x/C11Yi0AdsNcMVtGOQFle1cyWGY1AylW+lrC5h0CiCMH4hZyYQNlBFT1V8YNA3oyseKhiiUA="}}
+   }
+  },
+  {
+   "label": "quarter: targets, shared heat",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s37"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "rNugrdmv4D9J1w2yzabUP/Hki+GsoLE/O445T9yqsT9r3i15KDHnP+012WPWxsY/l6IJMtVq6D+ulaIqsxL1P0Ng+MOeOgRAqGzJeD4fAEA="}},
+    "vehicle_target_penalty_eur": {"$shared": "s33"},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAn6f+KJMD4z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$shared": "s34"},
+    "import_limit_penalty_eur": {"$shared": "s38"},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Qf/SvuGepUBZr6sZRAekQAzyTRUjD6VAwib8jh3JpECiINeAkoukQIj/ibQ9vqRAyM0Jl/VVokBilEdLXQanQJq6LU58a55AefzG9v1poEA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "2GqOqG55k0DYao6obnmTQNhqjqhueZNA2GqOqG55k0DYao6obnmTQNhqjqhueZNA2GqOqG55k0DYao6obnmTQNhqjqhueZNA2GqOqG55k0A="}},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s36"},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "1inTAOOjiUCOacvsa8eNQNtGFvDvX4VAUHfV2/daikAZmiM3ME6MQCIEO/laGIpAHzP5XomPhEAjxzg+uQKZQCWj5cwWg4JA3uFWCQ86iEA="}}
+   }
+  },
+  {
+   "label": "quarter: targets, no plan",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "quarter: targets, idle plan",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "F7eUd6lX/L8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "SS3Bdco0+T8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "UbEFlL8cjEA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "8+s8gWOK6kA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "XsMl0XHQ3UA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "uET1nUgB1kA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "xD++8gDoB0A="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "jGqwIWKPeEA="}}
+   }
+  },
+  {
+   "label": "quarter: thermal, all plans",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s32"},
+    "terminal_value_eur": {"$shared": "s1"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s34"},
+    "import_limit_penalty_eur": {"$shared": "s35"},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "2VUxXHWxnUDx1kqrAEGsQPC5u7HJzqNAUt00ZxlfrkDIVW/2CMCVQJsnnuYR96JATpW5kyTwpkDwq/cjkq+9QBGSWLleFZdA7dLhD26Xo0A="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "20XYasWnm0CGKB0Av2yrQHIJpTkqAqNALhbbuyXerUC4yPzT45KUQHikgmxyj6JA4IK1f5KCpkCCZi+c9oW9QMZ96WvNV5VAUThEXMrjokA="}},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAGqfWlPdQrI/bON4hpfLoT8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACPoMQqfO2nP18DidKLjWo/sWgf6f1Toj8="}},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "quarter: thermal, shared heat",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s37"},
+    "terminal_value_eur": {"$shared": "s1"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s34"},
+    "import_limit_penalty_eur": {"$shared": "s38"},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "2VUxXHWxnUAmAEVusQ+dQETVxfh0J51As46i8lDknED/7KakS8icQCUjji/AbJxADo05nstunEDBqfqn1DycQDx/rEhLY51AvoauGUHunEA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "20XYasWnm0DbRdhqxaebQNtF2GrFp5tA20XYasWnm0DbRdhqxaebQNtF2GrFp5tA20XYasWnm0DbRdhqxaebQNtF2GrFp5tA20XYasWnm0A="}},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "quarter: thermal, no plan",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "quarter: thermal, idle plan",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "F7eUd6lX/L8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Z6SjlA5y8UA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "0tPwwGIr5UA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "OVH5OCBx20A="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "W2fiLsu+CEA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "heated: thermal, all plans",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s39"},
+    "terminal_value_eur": {"$shared": "s1"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s40"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "hLqXq3iWskBSPGyxohO8QPBc+L1ThbtAW7nGMTE6vECV9yMxFbKsQHzV7X1CkrBA1LFuo8zktkBkpkbNR82uQBH2j/VBE7RAY4IAJ+DqpUA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "/6dwLUqKskAf+EsHnAO8QCB9MuXYc7tARKImX6guvEDEMvGBIJysQDp0JumSibBAdiQdW27btkDzIqdhcLiuQB5pW3x1BLRA1UZPM5PPpUA="}},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALGnuSQIP5k/AAAAAAAAAAAAAAAAAAAAAPUrr3FNVKs/AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "heated: thermal, shared heat",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s41"},
+    "terminal_value_eur": {"$shared": "s1"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s40"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "hLqXq3iWskC8xa7seZiyQNElp1aumbJAUFc/csKVskBuqGPcdpWyQCJRu5T6krJA4EgoOe6SskAeBuTz+5SyQGYvTG6HmbJAOd2yW8yXskA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "/6dwLUqKskD/p3AtSoqyQP+ncC1KirJA/6dwLUqKskD/p3AtSoqyQP+ncC1KirJA/6dwLUqKskD/p3AtSoqyQP+ncC1KirJA/6dwLUqKskA="}},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "heated: thermal, no plan",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "heated: thermal, idle plan",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "kLFK5P+EXT8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "GBLMxFpX50A="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Ql6lUABtyEA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "qDbeI9Q74UA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "L0j7gICfAUA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "heated+tail: lookahead, all plans",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s39"},
+    "terminal_value_eur": {"$shared": "s42"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "qt0zRehNwUCUXSFFtSXKQLd8sm9zn8lAvF4Y0KFMykCgwENqBba6QJd9K5/K3r5A54OYOZVUxUAOtY4vlK28QCMcHl6Mr8JAwumAkZpftEA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "lsW/NHtKwUAC7TiVYSDKQDLFk0VOmslAEREGXodIykDI4mM3n666QOyg3Qeg2L5ANPr2SChRxUBgZ+r+hqa8QD6aI0wrq8JACC8WgVlXtEA="}},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEj8AASPRqA/AAAAAAAAAAAAAAAAAAAAALoICGJYnrE/AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "heated+tail: lookahead, shared heat",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s41"},
+    "terminal_value_eur": {"$shared": "s42"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "qt0zRehNwUDtIjdv407BQBzMFgeVTsFAXl/pX41OwUCGg9x5R07BQHOb5f+PTcFAClkUB4tNwUCgumPVJE7BQB3wdLAST8FAre4pl4lOwUA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "lsW/NHtKwUCWxb80e0rBQJbFvzR7SsFAlsW/NHtKwUCWxb80e0rBQJbFvzR7SsFAlsW/NHtKwUCWxb80e0rBQJbFvzR7SsFAlsW/NHtKwUA="}},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "heated+tail: lookahead, no plan",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "heated+tail: lookahead, idle plan",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "kLFK5P+EXT8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "BH88Of1v6z8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "RzrrIoKy6UA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "G6JuX6vH1kA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "FliV4dmc3EA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "7j6e/ei4BkA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "pvonly: targets, all plans",
+   "args": {
+    "problem": "pvonly",
+    "settings": "targets",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s43"},
+    "terminal_value_eur": {"$shared": "s1"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s44"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s45"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "pvonly: targets, shared heat",
+   "args": {
+    "problem": "pvonly",
+    "settings": "targets",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s43"},
+    "terminal_value_eur": {"$shared": "s1"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s44"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s45"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "pvonly: targets, no plan",
+   "args": {
+    "problem": "pvonly",
+    "settings": "targets",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "pvonly: targets, idle plan",
+   "args": {
+    "problem": "pvonly",
+    "settings": "targets",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AMiK8kYiib8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AMiK8kYiib8="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "rough: targets, all plans",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s46"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "k6TstQ5DB0DrhGhes/cHQD6LrGBEzQ5Av9t7SOBgFEB4XbqIWHEJQO6P0fW6Mw5AZmytIe19EUA3FqjG+B0RQFqy4OPa4BVAWOCYjGLMGkA="}},
+    "vehicle_target_penalty_eur": {"$shared": "s47"},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "KsU7XUXLb0B0hbvx0Fh1QKE69Qvm8mdA6Ueto4mkY0AuMgwGyoVoQLEwO7djtmtAaVGigBR/XUAXbjeAlUNsQOOaMWx081lAQ53AnUJkW0A="}},
+    "ac_break_even_penalty_eur": {"$shared": "s48"},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAMjSqjWfivA8AAAAAAAAAADI0qo1n4rwPAAAAAAAAAAAyNKqNZ+K8DwAAAAAAAAAAEWafYIZTzBAaqBjRPk3J0A="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "YK5XUaH6EUFXGDTJNLAOQfl+OXwBJhBBlLMj+0pTEUG+XKHX+44QQYtFSPeX7hFBr/XkxLpqD0HhseD0stMQQV/n5LU/JRFBuOIfnizPD0E="}},
+    "comfort_penalty_eur": {"$shared": "s49"},
+    "protection_penalty_eur": {"$shared": "s50"},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "YUat/uBwKUBYgycufzsnQP79KbLveSdA6irdgXZLKUDm7HG+O5kpQPChvSkSHipA+GIQEjOfKECuB9tGBGooQJfFvzWWcShA8pPQETy2KEA="}},
+    "vehicle_value_eur": {"$shared": "s51"},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "YR/upGO4rEAbP562EzesQFGl4A4cX6xAAgMH/YyEq0DdO1Ybj1ymQOJWLbZCoK5AB4pJxbXvrEACDj3rbi+qQMaAuBftf6RAQ+drwBa8pEA="}}
+   }
+  },
+  {
+   "label": "rough: targets, shared heat",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s52"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "k6TstQ5DB0AkaKx/7JYLQDuQn7DtoxBAaxEexjtUFEDPL0N83nIJQJ3ERgkL6w5AtHUYg8B/EEDULbd1BZAQQFvGSjItxxZAuTGJRPJSGkA="}},
+    "vehicle_target_penalty_eur": {"$shared": "s47"},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "KsU7XUXLb0AQLm8lr110QLNaFU1xO3FAxpe9Z3UeXUCADwv0PcBlQPyLdWrTK2VAfK2tXLrIWUAK3HknjzFsQBRXmvYsoFZAZscDB8qRW0A="}},
+    "ac_break_even_penalty_eur": {"$shared": "s48"},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjSqjWfigA9AAAAAAAAAAAAAAAAAAAAAK2WXR8pTzBA8dsWw5nnKEA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "X65XUaH6EUEQLe4KUvcRQR6+PLGa/RFB0krxTHj1EUG/Den3pO4RQXF0xqtC/BFBJGub9pn7EUGbv9WTtfYRQUvQIan26RFB3C+s1A7pEUE="}},
+    "comfort_penalty_eur": {"$shared": "s53"},
+    "protection_penalty_eur": {"$shared": "s54"},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "YUat/uBwKUBhRq3+4HApQGFGrf7gcClAYUat/uBwKUBhRq3+4HApQGFGrf7gcClAYUat/uBwKUBhRq3+4HApQGFGrf7gcClAYUat/uBwKUA="}},
+    "vehicle_value_eur": {"$shared": "s51"},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "YR/upGO4rEAcbTeRNYCqQLpRPwWhAq5AqrfW8TUlq0DDVwdlVVOnQCklIggHFa5AUyH/UeNKrkDMSDtni92qQNJ/gzCNFqVAbd74cziMpEA="}}
+   }
+  },
+  {
+   "label": "rough: targets, no plan",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "rough: targets, idle plan",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "DezdiUZo2z8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "sIwiqqeSIUA="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "L3rK4FQwXkA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "6zue7YxxNUA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "emIp8eeKFEE="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "FsC+fZB38kA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "V+wddC2QD0E="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "sqFH63wlLEA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bCAH/bdOoUA="}}
+   }
+  },
+  {
+   "label": "rough+tail: lookahead, all plans",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s46"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Ey/6DLVP6T+eRBR7jFXpPw2TNwcgjuk/41CiUIng6T9FEtLDwmHpP9eYrP4oiek//n1sub6w6T+1GBUIiqrpPyae4r9e+ek/xbd1cdRK6j8="}},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAE+c4XGyFPM8AAAAAAAAAABPnOFxshTzPAAAAAAAAAAAT5zhcbIU8zwAAAAAAAAAAH5JKIoJ0DJAfY/GdXXIKkA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "jFTt+b+8EUHG/WakqTMOQQzs0kx60w9BZuWHbDIZEUEnb1F/p14QQYKOo9MsrRFBwRotqBPyDkHhSmdSH5sQQc6VAnlN+RBBwDgksWd2D0E="}},
+    "comfort_penalty_eur": {"$shared": "s49"},
+    "protection_penalty_eur": {"$shared": "s50"},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "hfocmX2qJkCcucz4xrIkQOoIfvxn6iRAMsHR4CeJJkCYT+6Gcc4mQOCJhrfKRCdARO57j67vJUD1OL/KTMAlQLwvplgLxyVAAvATWTQEJkA="}},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "rough+tail: lookahead, shared heat",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s52"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Ey/6DLVP6T9b2hRfiHPpP07Y0WSlouk/TOWh/rff6T/ttvpfz2HpP7eYW4YWj+k/yY4Fbk6g6T81LO3LW6HpP/xruR5ECOo/WR1B0flC6j8="}},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE+c4XGyFAM9AAAAAAAAAAAAAAAAAAAAAKEhnIwb0DJAsi0KwFi6LEA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "jFTt+b+8EUE5NMxNurwRQfGl8Z6/vBFB4/WVAcG8EUE7CBfOu7wRQZPeOdK/vBFBqfbrSMq8EUGDFwozx7wRQSJqUw0NvRFBMPapJQm9EUE="}},
+    "comfort_penalty_eur": {"$shared": "s53"},
+    "protection_penalty_eur": {"$shared": "s54"},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "hfocmX2qJkCF+hyZfaomQIX6HJl9qiZAhfocmX2qJkCF+hyZfaomQIX6HJl9qiZAhfocmX2qJkCF+hyZfaomQIX6HJl9qiZAhfocmX2qJkA="}},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "rough+tail: lookahead, no plan",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "rough+tail: lookahead, idle plan",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "DezdiUZo2z8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ivwlc2X76j8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "SeqxVytmFEE="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "FsC+fZB38kA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "V+wddC2QD0E="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AKHvxI0TKUA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "uneven: auto, all plans",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s55"},
+    "terminal_value_eur": {"$shared": "s56"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s57"},
+    "import_limit_penalty_eur": {"$shared": "s58"},
+    "total_eur": {"$shared": "s59"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "uneven: auto, shared heat",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s55"},
+    "terminal_value_eur": {"$shared": "s56"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s57"},
+    "import_limit_penalty_eur": {"$shared": "s58"},
+    "total_eur": {"$shared": "s59"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "uneven: auto, no plan",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "uneven: auto, idle plan",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "o/I/5ju97r8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "fJLYP5d12T8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "8B0WwwO89b8="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "uneven+tail: lookahead, all plans",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s55"},
+    "terminal_value_eur": {"$shared": "s60"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s61"},
+    "total_eur": {"$shared": "s62"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "uneven+tail: lookahead, shared heat",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s55"},
+    "terminal_value_eur": {"$shared": "s60"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s61"},
+    "total_eur": {"$shared": "s62"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "uneven+tail: lookahead, no plan",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "uneven+tail: lookahead, idle plan",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "o/I/5ju97r8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Ldq7E7Iv4D8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "aOb9/HZ2978="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "derated: auto, all plans",
+   "args": {
+    "problem": "derated",
+    "settings": "auto",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s63"},
+    "terminal_value_eur": {"$shared": "s64"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s65"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s66"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "derated: auto, shared heat",
+   "args": {
+    "problem": "derated",
+    "settings": "auto",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s63"},
+    "terminal_value_eur": {"$shared": "s64"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s65"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s66"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "derated: auto, no plan",
+   "args": {
+    "problem": "derated",
+    "settings": "auto",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "derated: auto, idle plan",
+   "args": {
+    "problem": "derated",
+    "settings": "auto",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "iEiV7+6b9D8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4fYl/TfNyj8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "rInw70dC8T8="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "derated+tail: lookahead, all plans",
+   "args": {
+    "problem": "derated+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s63"},
+    "terminal_value_eur": {"$shared": "s67"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s68"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "derated+tail: lookahead, shared heat",
+   "args": {
+    "problem": "derated+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s63"},
+    "terminal_value_eur": {"$shared": "s67"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s68"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "derated+tail: lookahead, no plan",
+   "args": {
+    "problem": "derated+tail",
+    "settings": "lookahead",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "derated+tail: lookahead, idle plan",
+   "args": {
+    "problem": "derated+tail",
+    "settings": "lookahead",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "iEiV7+6b9D8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "B1FztkX79r8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "yEwEU5rLBUA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "hollow: targets, all plans",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s69"},
+    "terminal_value_eur": {"$shared": "s70"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s71"},
+    "ac_break_even_penalty_eur": {"$shared": "s72"},
+    "import_limit_penalty_eur": {"$shared": "s69"},
+    "total_eur": {"$shared": "s69"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s73"},
+    "reserve_penalty_eur": {"$shared": "s74"}
+   }
+  },
+  {
+   "label": "hollow: targets, shared heat",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s69"},
+    "terminal_value_eur": {"$shared": "s70"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s71"},
+    "ac_break_even_penalty_eur": {"$shared": "s72"},
+    "import_limit_penalty_eur": {"$shared": "s69"},
+    "total_eur": {"$shared": "s69"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s73"},
+    "reserve_penalty_eur": {"$shared": "s74"}
+   }
+  },
+  {
+   "label": "hollow: targets, no plan",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "hollow: targets, idle plan",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "SvZC+0nwX0A="}}
+   }
+  },
+  {
+   "label": "small: fixed, all plans",
+   "args": {
+    "problem": "small",
+    "settings": "fixed",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s75"},
+    "terminal_value_eur": {"$shared": "s76"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s77"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s78"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "small: fixed, shared heat",
+   "args": {
+    "problem": "small",
+    "settings": "fixed",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s75"},
+    "terminal_value_eur": {"$shared": "s76"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s77"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s78"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "small: fixed, no plan",
+   "args": {
+    "problem": "small",
+    "settings": "fixed",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "small: fixed, idle plan",
+   "args": {
+    "problem": "small",
+    "settings": "fixed",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "9sTNCoWnq78="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "/3CGMIwC9j8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "J9/cWMjf9r8="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "moment: targets, all plans",
+   "args": {
+    "problem": "moment",
+    "settings": "targets",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s79"},
+    "terminal_value_eur": {"$shared": "s80"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s81"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s82"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "moment: targets, shared heat",
+   "args": {
+    "problem": "moment",
+    "settings": "targets",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s79"},
+    "terminal_value_eur": {"$shared": "s80"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s81"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s82"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "moment: targets, no plan",
+   "args": {
+    "problem": "moment",
+    "settings": "targets",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "moment: targets, idle plan",
+   "args": {
+    "problem": "moment",
+    "settings": "targets",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "yAIc6ddZiL8="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "tK731Ce44T8="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "vx6cNI8Z4r8="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "flat: default, all plans",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s83"},
+    "terminal_value_eur": {"$shared": "s1"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s84"},
+    "import_limit_penalty_eur": {"$shared": "s85"},
+    "total_eur": {"$shared": "s86"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "flat: default, shared heat",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s83"},
+    "terminal_value_eur": {"$shared": "s1"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s84"},
+    "import_limit_penalty_eur": {"$shared": "s85"},
+    "total_eur": {"$shared": "s86"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "flat: default, no plan",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "flat: default, idle plan",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "nothing: default, all plans",
+   "args": {
+    "problem": "nothing",
+    "settings": "default",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s1"},
+    "terminal_value_eur": {"$shared": "s1"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s1"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "nothing: default, shared heat",
+   "args": {
+    "problem": "nothing",
+    "settings": "default",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": true
+   },
+   "result": {
+    "balance_eur": {"$shared": "s1"},
+    "terminal_value_eur": {"$shared": "s1"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$shared": "s1"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "nothing: default, no plan",
+   "args": {
+    "problem": "nothing",
+    "settings": "default",
+    "plans": [],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "nothing: default, idle plan",
+   "args": {
+    "problem": "nothing",
+    "settings": "default",
+    "plans": [null],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "protection_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  }
+ ]
+}

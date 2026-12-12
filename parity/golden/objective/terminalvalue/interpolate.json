@@ -1,0 +1,309 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/terminalvalue/interpolate",
+ "function": "akkudoktoreos.optimization.terminalvalue:interpolate",
+ "description": "interpolate: no points, the clamp at 0 and -0.0, at and outside the ends, at knots, repeated points, NaN.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAECPQAAAAAAAiKNAAAAAAACIo0AAAAAAAHC3QA=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAADXo3A9CtfTPzMzMzMzM+M/ZmZmZmZm5j/NzMzMzMzsPw=="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}}
+ },
+ "calls": [
+  {
+   "label": "no points",
+   "args": {
+    "xp": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "fp": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "x": {"$f64": "4014000000000000", "repr": "5.0"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "x -1.0, clamp True",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "clamp_at_zero": true
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "x -1.0, clamp False",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "x 0.0, clamp True",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "0000000000000000", "repr": "0.0"},
+    "clamp_at_zero": true
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "x 0.0, clamp False",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "0000000000000000", "repr": "0.0"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "x -0.0, clamp True",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "clamp_at_zero": true
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "x -0.0, clamp False",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "x 1e-300, clamp True",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "01a56e1fc2f8f359", "repr": "1e-300"},
+    "clamp_at_zero": true
+   },
+   "result": {"$f64": "00eb360f96fc0bca", "repr": "3.1000000000000003e-304"}
+  },
+  {
+   "label": "x 1e-300, clamp False",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "01a56e1fc2f8f359", "repr": "1e-300"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "00eb360f96fc0bca", "repr": "3.1000000000000003e-304"}
+  },
+  {
+   "label": "x 1000.0, clamp True",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "clamp_at_zero": true
+   },
+   "result": {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+  },
+  {
+   "label": "x 1000.0, clamp False",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+  },
+  {
+   "label": "x 1700.0, clamp True",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "409a900000000000", "repr": "1700.0"},
+    "clamp_at_zero": true
+   },
+   "result": {"$f64": "3fdc8057619f0fb3", "repr": "0.4453333333333333"}
+  },
+  {
+   "label": "x 1700.0, clamp False",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "409a900000000000", "repr": "1700.0"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "3fdc8057619f0fb3", "repr": "0.4453333333333333"}
+  },
+  {
+   "label": "x 2500.0, clamp True",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "40a3880000000000", "repr": "2500.0"},
+    "clamp_at_zero": true
+   },
+   "result": {"$f64": "3fe6666666666666", "repr": "0.7"}
+  },
+  {
+   "label": "x 2500.0, clamp False",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "40a3880000000000", "repr": "2500.0"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "3fe6666666666666", "repr": "0.7"}
+  },
+  {
+   "label": "x 5999.0, clamp True",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "40b76f0000000000", "repr": "5999.0"},
+    "clamp_at_zero": true
+   },
+   "result": {"$f64": "3feccc54f67650de", "repr": "0.8999428571428572"}
+  },
+  {
+   "label": "x 5999.0, clamp False",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "40b76f0000000000", "repr": "5999.0"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "3feccc54f67650de", "repr": "0.8999428571428572"}
+  },
+  {
+   "label": "x 6000.0, clamp True",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "clamp_at_zero": true
+   },
+   "result": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+  },
+  {
+   "label": "x 6000.0, clamp False",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+  },
+  {
+   "label": "x 7000.0, clamp True",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "40bb580000000000", "repr": "7000.0"},
+    "clamp_at_zero": true
+   },
+   "result": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+  },
+  {
+   "label": "x 7000.0, clamp False",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "40bb580000000000", "repr": "7000.0"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+  },
+  {
+   "label": "x nan, clamp True",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "clamp_at_zero": true
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "x nan, clamp False",
+   "args": {
+    "xp": {"$shared": "s0"},
+    "fp": {"$shared": "s1"},
+    "x": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "one point",
+   "args": {
+    "xp": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFEA="}},
+    "fp": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAEA="}},
+    "x": {"$f64": "4008000000000000", "repr": "3.0"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "4000000000000000", "repr": "2.0"}
+  },
+  {
+   "label": "a NaN point",
+   "args": {
+    "xp": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAD4fwAAAAAAABBA"}},
+    "fp": {"$shared": "s2"},
+    "x": {"$f64": "4000000000000000", "repr": "2.0"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "descending points",
+   "args": {
+    "xp": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAEEAAAAAAAAAAQAAAAAAAAAAA"}},
+    "fp": {"$shared": "s2"},
+    "x": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "clamp_at_zero": false
+   },
+   "result": {"$f64": "3ff0000000000000", "repr": "1.0"}
+  }
+ ]
+}

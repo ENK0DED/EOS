@@ -18,6 +18,7 @@ eos-gbm = { path = "crates/eos-gbm" }
 eos-kernel = { path = "crates/eos-kernel" }
 eos-models = { path = "crates/eos-models" }
 eos-numeric = { path = "crates/eos-numeric" }
+eos-objective = { path = "crates/eos-objective" }
 eos-parity = { path = "crates/eos-parity" }
 eos-random = { path = "crates/eos-random" }
 eos-linprog = { path = "crates/eos-linprog" }

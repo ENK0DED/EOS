@@ -1,0 +1,512 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/objective/vehicle_value",
+ "function": "parity.targets.objective:vehicle_value",
+ "description": "Objective.vehicle_value.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "house: none, vehicle 0",
+   "args": {
+    "problem": "house",
+    "settings": "none",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house: fixed, vehicle 0",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house: auto, vehicle 0",
+   "args": {
+    "problem": "house",
+    "settings": "auto",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house: mode, vehicle 0",
+   "args": {
+    "problem": "house",
+    "settings": "mode",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house+tail: auto, vehicle 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "auto",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house+tail: lookahead, vehicle 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "lookahead",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house+tail: estimates, vehicle 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "estimates",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house+tail: exportzero, vehicle 0",
+   "args": {
+    "problem": "house+tail",
+    "settings": "exportzero",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many: targets, vehicle 0",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "vehicle": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "hbRlpALB4kB3KQjHM/flQCtbnLEYGDc/dykIxzP35UCd1aNA3VvnQOSmf21CkTk/"}}
+  },
+  {
+   "label": "many: targets, vehicle 1",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "vehicle": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "/H4i0AGz4ECpgIJDkfbgQPiozTBauCU/qYCCQ5H24EB4S5bPGUfhQE4t4BtMaCs/eEuWzxlH4UAGiz2We13hQDsGFo14Jy8/"}}
+  },
+  {
+   "label": "many: targets, vehicle 2",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "vehicle": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many+tail: lookahead, vehicle 0",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "vehicle": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+  },
+  {
+   "label": "many+tail: lookahead, vehicle 1",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "vehicle": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+  },
+  {
+   "label": "many+tail: lookahead, vehicle 2",
+   "args": {
+    "problem": "many+tail",
+    "settings": "lookahead",
+    "vehicle": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many+tail: exportzero, vehicle 0",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "vehicle": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+  },
+  {
+   "label": "many+tail: exportzero, vehicle 1",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "vehicle": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+  },
+  {
+   "label": "many+tail: exportzero, vehicle 2",
+   "args": {
+    "problem": "many+tail",
+    "settings": "exportzero",
+    "vehicle": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "quarter: targets, vehicle 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "vehicle": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "x8b8sv806UAAAAAAAH3pQPQg5WDsljk/"}}
+  },
+  {
+   "label": "quarter: targets, vehicle 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "targets",
+    "vehicle": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "quarter: thermal, vehicle 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "vehicle": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+  },
+  {
+   "label": "quarter: thermal, vehicle 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "thermal",
+    "vehicle": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: thermal, vehicle 0",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated+tail: lookahead, vehicle 0",
+   "args": {
+    "problem": "heated+tail",
+    "settings": "lookahead",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "pvonly: targets, vehicle 0",
+   "args": {
+    "problem": "pvonly",
+    "settings": "targets",
+    "vehicle": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "youVumVExkAdLrxg31fbQEQoezIGrAQ/"}}
+  },
+  {
+   "label": "pvonly: targets, vehicle 1",
+   "args": {
+    "problem": "pvonly",
+    "settings": "targets",
+    "vehicle": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "rough: targets, vehicle 0",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "vehicle": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+  },
+  {
+   "label": "rough: targets, vehicle 1",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "vehicle": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "qP3Tw1bd1EAgxLL8tUnVQPINQJjGvjc/"}}
+  },
+  {
+   "label": "rough: targets, vehicle 2",
+   "args": {
+    "problem": "rough",
+    "settings": "targets",
+    "vehicle": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "rough+tail: lookahead, vehicle 0",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "vehicle": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+  },
+  {
+   "label": "rough+tail: lookahead, vehicle 1",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "vehicle": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+  },
+  {
+   "label": "rough+tail: lookahead, vehicle 2",
+   "args": {
+    "problem": "rough+tail",
+    "settings": "lookahead",
+    "vehicle": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "uneven: auto, vehicle 0",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "vehicle": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+  },
+  {
+   "label": "uneven: auto, vehicle 1",
+   "args": {
+    "problem": "uneven",
+    "settings": "auto",
+    "vehicle": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "uneven+tail: lookahead, vehicle 0",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "vehicle": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+  },
+  {
+   "label": "uneven+tail: lookahead, vehicle 1",
+   "args": {
+    "problem": "uneven+tail",
+    "settings": "lookahead",
+    "vehicle": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "derated: auto, vehicle 0",
+   "args": {
+    "problem": "derated",
+    "settings": "auto",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "derated+tail: lookahead, vehicle 0",
+   "args": {
+    "problem": "derated+tail",
+    "settings": "lookahead",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "hollow: targets, vehicle 0",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "vehicle": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "joZ3AQeLxECUSfveznrSQEQoezIGrAQ/"}}
+  },
+  {
+   "label": "hollow: targets, vehicle 1",
+   "args": {
+    "problem": "hollow",
+    "settings": "targets",
+    "vehicle": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "small: fixed, vehicle 0",
+   "args": {
+    "problem": "small",
+    "settings": "fixed",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "moment: targets, vehicle 0",
+   "args": {
+    "problem": "moment",
+    "settings": "targets",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "flat: default, vehicle 0",
+   "args": {
+    "problem": "flat",
+    "settings": "default",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nothing: default, vehicle 0",
+   "args": {
+    "problem": "nothing",
+    "settings": "default",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  }
+ ]
+}

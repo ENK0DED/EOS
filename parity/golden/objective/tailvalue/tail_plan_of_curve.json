@@ -1,0 +1,73 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/tailvalue/tail_plan_of_curve",
+ "function": "parity.targets.objectivetail:tail_plan_of_curve",
+ "description": "tail_plan of a curve without trace.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "no trace",
+   "args": {
+    "energy_wh": {"$f64": "4059000000000000", "repr": "100.0"}
+   },
+   "result": {
+    "slot": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "hour_from_start": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "action": [],
+    "alternative_action": [],
+    "decision_margin_euro": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "soc_start_percentage": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "soc_end_percentage": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "grid_import_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "grid_export_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "battery_charge_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "battery_discharge_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_price_euro_per_kwh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "feed_in_tariff_euro_per_kwh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "slot_value_euro": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "remaining_value_euro": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ac_charge_factor": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "dc_charge_allowed": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "discharge_allowed": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "battery_grid_export_factor": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  }
+ ]
+}

@@ -1,0 +1,284 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/objective/held_full_charge_soc",
+ "function": "akkudoktoreos.optimization.objective:held_full_charge_soc",
+ "description": "held_full_charge_soc: no values, history only, with a final value, windows of 0, 1, 2 and beyond the values, equal values, NaN, a negative count.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "Wvv8cYGxWEDNkPGz2t1VQEXxc7SNbVZAXE/Qdm04UEAJUqNb8zpXQGyEE4x1jlRAEMkiIIidWEA="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "VoKeWfFfUUDYQVqpOdRYQDumhCy6BVhA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAVEAAAAAAAAD4fw=="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAACAVkAAAAAAAMBXQA=="}}
+ },
+ "calls": [
+  {
+   "label": "no values",
+   "args": {
+    "earlier": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "current": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "last": 0,
+    "final_pct": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "window": 0
+   },
+   "result": {"$f64": "fff0000000000000", "repr": "-inf"}
+  },
+  {
+   "label": "no values, a window",
+   "args": {
+    "earlier": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "current": {"$shared": "s0"},
+    "last": 0,
+    "final_pct": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "window": 2
+   },
+   "result": {"$f64": "fff0000000000000", "repr": "-inf"}
+  },
+  {
+   "label": "history only",
+   "args": {
+    "earlier": {"$shared": "s1"},
+    "current": {"$shared": "s0"},
+    "last": 0,
+    "final_pct": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "window": 0
+   },
+   "result": {"$f64": "4058d439a95a41d8", "repr": "99.31601938070469"}
+  },
+  {
+   "label": "window 0",
+   "args": {
+    "earlier": {"$shared": "s1"},
+    "current": {"$shared": "s0"},
+    "last": 5,
+    "final_pct": {"$f64": "4058600000000000", "repr": "97.5"},
+    "window": 0
+   },
+   "result": {"$f64": "4058d439a95a41d8", "repr": "99.31601938070469"}
+  },
+  {
+   "label": "window 0, no final",
+   "args": {
+    "earlier": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "current": {"$shared": "s0"},
+    "last": 7,
+    "final_pct": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "window": 0
+   },
+   "result": {"$f64": "4058b18171fcfb5a", "repr": "98.77352571206339"}
+  },
+  {
+   "label": "window 1",
+   "args": {
+    "earlier": {"$shared": "s1"},
+    "current": {"$shared": "s0"},
+    "last": 5,
+    "final_pct": {"$f64": "4058600000000000", "repr": "97.5"},
+    "window": 1
+   },
+   "result": {"$f64": "405805ba2c84a63b", "repr": "96.0894881530193"}
+  },
+  {
+   "label": "window 1, no final",
+   "args": {
+    "earlier": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "current": {"$shared": "s0"},
+    "last": 7,
+    "final_pct": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "window": 1
+   },
+   "result": {"$f64": "4055dddab3f190cd", "repr": "87.46647356596368"}
+  },
+  {
+   "label": "window 2",
+   "args": {
+    "earlier": {"$shared": "s1"},
+    "current": {"$shared": "s0"},
+    "last": 5,
+    "final_pct": {"$f64": "4058600000000000", "repr": "97.5"},
+    "window": 2
+   },
+   "result": {"$f64": "405805ba2c84a63b", "repr": "96.0894881530193"}
+  },
+  {
+   "label": "window 2, no final",
+   "args": {
+    "earlier": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "current": {"$shared": "s0"},
+    "last": 7,
+    "final_pct": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "window": 2
+   },
+   "result": {"$f64": "4055dddab3f190cd", "repr": "87.46647356596368"}
+  },
+  {
+   "label": "window 4",
+   "args": {
+    "earlier": {"$shared": "s1"},
+    "current": {"$shared": "s0"},
+    "last": 5,
+    "final_pct": {"$f64": "4058600000000000", "repr": "97.5"},
+    "window": 4
+   },
+   "result": {"$f64": "4055dddab3f190cd", "repr": "87.46647356596368"}
+  },
+  {
+   "label": "window 4, no final",
+   "args": {
+    "earlier": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "current": {"$shared": "s0"},
+    "last": 7,
+    "final_pct": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "window": 4
+   },
+   "result": {"$f64": "4050386d76d04f5c", "repr": "64.88168115942739"}
+  },
+  {
+   "label": "window 11",
+   "args": {
+    "earlier": {"$shared": "s1"},
+    "current": {"$shared": "s0"},
+    "last": 5,
+    "final_pct": {"$f64": "4058600000000000", "repr": "97.5"},
+    "window": 11
+   },
+   "result": {"$f64": "4050386d76d04f5c", "repr": "64.88168115942739"}
+  },
+  {
+   "label": "window 11, no final",
+   "args": {
+    "earlier": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "current": {"$shared": "s0"},
+    "last": 7,
+    "final_pct": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "window": 11
+   },
+   "result": {"$f64": "4050386d76d04f5c", "repr": "64.88168115942739"}
+  },
+  {
+   "label": "window 12",
+   "args": {
+    "earlier": {"$shared": "s1"},
+    "current": {"$shared": "s0"},
+    "last": 5,
+    "final_pct": {"$f64": "4058600000000000", "repr": "97.5"},
+    "window": 12
+   },
+   "result": {"$f64": "4050386d76d04f5c", "repr": "64.88168115942739"}
+  },
+  {
+   "label": "window 12, no final",
+   "args": {
+    "earlier": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "current": {"$shared": "s0"},
+    "last": 7,
+    "final_pct": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "window": 12
+   },
+   "result": {"$f64": "4050386d76d04f5c", "repr": "64.88168115942739"}
+  },
+  {
+   "label": "window -1",
+   "args": {
+    "earlier": {"$shared": "s1"},
+    "current": {"$shared": "s0"},
+    "last": 5,
+    "final_pct": {"$f64": "4058600000000000", "repr": "97.5"},
+    "window": -1
+   },
+   "result": {"$f64": "4058d439a95a41d8", "repr": "99.31601938070469"}
+  },
+  {
+   "label": "window -1, no final",
+   "args": {
+    "earlier": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "current": {"$shared": "s0"},
+    "last": 7,
+    "final_pct": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "window": -1
+   },
+   "result": {"$f64": "4058b18171fcfb5a", "repr": "98.77352571206339"}
+  },
+  {
+   "label": "zeros and equal values",
+   "args": {
+    "earlier": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAIAAAAAAAAAAAA=="}},
+    "current": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAA"}},
+    "last": 3,
+    "final_pct": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "window": 1
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "NaN",
+   "args": {
+    "earlier": {"$shared": "s2"},
+    "current": {"$shared": "s3"},
+    "last": 2,
+    "final_pct": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "window": 0
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaN in a window",
+   "args": {
+    "earlier": {"$shared": "s2"},
+    "current": {"$shared": "s3"},
+    "last": 2,
+    "final_pct": {"$f64": "4056c00000000000", "repr": "91.0"},
+    "window": 1
+   },
+   "result": {"$f64": "4056c00000000000", "repr": "91.0"}
+  },
+  {
+   "label": "a negative count",
+   "args": {
+    "earlier": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "current": {"$shared": "s0"},
+    "last": -2,
+    "final_pct": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "window": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "negative dimensions not allowed"
+   }
+  }
+ ]
+}
