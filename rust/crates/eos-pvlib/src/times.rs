@@ -62,16 +62,41 @@ impl Unit {
     }
 }
 
-/// A duration as pandas holds it, `pd.Timedelta`: whole nanoseconds in a unit.
+/// A duration as pandas holds it, `pd.Timedelta`: whole nanoseconds in a unit, not NaT.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Timedelta {
-    /// The duration in nanoseconds, a whole number of ticks of the unit.
-    pub nanoseconds: i64,
+    /// The duration in nanoseconds, a whole number of ticks of the unit, not `i64::MIN`.
+    nanoseconds: i64,
     /// The unit pandas gives the duration.
-    pub unit: Unit,
+    unit: Unit,
 }
 
 impl Timedelta {
+    /// Returns a duration of whole nanoseconds in a unit.
+    ///
+    /// # Errors
+    ///
+    /// [`TimeError::InvalidDuration`] for `NaT` (`i64::MIN`), which pandas holds and this
+    /// crate does not, and for nanoseconds that are not whole ticks of the unit.
+    pub fn new(nanoseconds: i64, unit: Unit) -> Result<Self, TimeError> {
+        if nanoseconds == i64::MIN || nanoseconds % unit.nanoseconds() != 0 {
+            return Err(TimeError::InvalidDuration { nanoseconds, unit });
+        }
+        Ok(Self { nanoseconds, unit })
+    }
+
+    /// Returns the duration in nanoseconds.
+    #[must_use]
+    pub fn nanoseconds(self) -> i64 {
+        self.nanoseconds
+    }
+
+    /// Returns the unit of the duration.
+    #[must_use]
+    pub fn unit(self) -> Unit {
+        self.unit
+    }
+
     /// Returns `pd.Timedelta(minutes=minutes)` for whole minutes, which pandas 3 holds in
     /// microseconds.
     ///
@@ -97,7 +122,7 @@ impl Timedelta {
         }
     }
 
-    /// Returns `-self`.
+    /// Returns `-self`, which cannot overflow: a duration is not `i64::MIN`.
     #[must_use]
     pub fn negated(self) -> Self {
         Self {
@@ -106,8 +131,10 @@ impl Timedelta {
         }
     }
 
-    /// Returns `self / 2` of pandas: the ticks divided as floats and truncated, which for
-    /// the even numbers of ticks of whole minutes is exact.
+    /// Returns `self / 2` of pandas: the ticks divided as integers, truncated toward zero
+    /// (measured with pandas 3.1.1: 9007199254740995 ns / 2 is 4503599627370497 ns, and
+    /// -9007199254740995 ns / 2 is -4503599627370497 ns, where floats would give
+    /// 4503599627370498).
     #[must_use]
     pub fn halved(self) -> Self {
         let ticks = self.nanoseconds / self.unit.nanoseconds();
@@ -134,8 +161,33 @@ pub enum TimeError {
         /// Position in the index.
         position: usize,
     },
-    /// A time stamp or a shifted one is outside the nanoseconds that 64 bits hold.
+    /// A time stamp or a shifted one is outside the nanoseconds that 64 bits hold, in an
+    /// index of another unit than nanoseconds, which pandas holds in its own ticks.
     OutOfRange,
+    /// `pd.Timedelta` would be `NaT` or not whole ticks of its unit.
+    InvalidDuration {
+        /// The nanoseconds.
+        nanoseconds: i64,
+        /// The unit.
+        unit: Unit,
+    },
+    /// The `OverflowError` of pandas for a shifted index of nanoseconds: the sum does not
+    /// fit int64 or is `NaT` (`add_overflowsafe`).
+    Overflow,
+}
+
+impl TimeError {
+    /// Returns the name of the Python exception class, `None` where pandas raises none.
+    #[must_use]
+    pub fn kind(&self) -> Option<&'static str> {
+        match self {
+            Self::Overflow => Some("OverflowError"),
+            Self::NotWhole { .. }
+            | Self::NotATime { .. }
+            | Self::OutOfRange
+            | Self::InvalidDuration { .. } => None,
+        }
+    }
 }
 
 impl std::fmt::Display for TimeError {
@@ -156,6 +208,13 @@ impl std::fmt::Display for TimeError {
                 "a time stamp is outside the nanoseconds since 1970 that 64 bits hold, which \
                  is not supported",
             ),
+            Self::InvalidDuration { nanoseconds, unit } => write!(
+                formatter,
+                "a duration of {nanoseconds} ns in the unit {} is NaT or not whole ticks, \
+                 which is not supported",
+                unit.name()
+            ),
+            Self::Overflow => formatter.write_str("Overflow in int64 addition"),
         }
     }
 }
@@ -235,21 +294,27 @@ impl DatetimeIndex {
     ///
     /// # Errors
     ///
-    /// If a shifted time does not fit 64 bits of nanoseconds.
+    /// [`TimeError::Overflow`], the `OverflowError` of pandas, where the result is in
+    /// nanoseconds and a sum does not fit int64 or is `NaT`; [`TimeError::OutOfRange`]
+    /// where a result of a coarser unit does not fit 64 bits of nanoseconds, which pandas
+    /// holds in its own ticks.
     pub fn shifted(&self, delta: Timedelta) -> Result<Self, TimeError> {
+        let unit = self.unit.finer(delta.unit);
+        let error = if unit == Unit::Nanosecond {
+            TimeError::Overflow
+        } else {
+            TimeError::OutOfRange
+        };
         let nanoseconds = self
             .nanoseconds
             .iter()
             .map(|&time| {
                 time.checked_add(delta.nanoseconds)
                     .filter(|&shifted| shifted != i64::MIN)
-                    .ok_or(TimeError::OutOfRange)
+                    .ok_or_else(|| error.clone())
             })
             .collect::<Result<Vec<i64>, TimeError>>()?;
-        Ok(Self {
-            nanoseconds,
-            unit: self.unit.finer(delta.unit),
-        })
+        Ok(Self { nanoseconds, unit })
     }
 
     /// Returns `pvlib/solarposition.py:_datetime_to_unixtime`: the time stamps as float
@@ -350,4 +415,53 @@ pub fn day_of_year(nanoseconds: i64) -> i64 {
 #[must_use]
 pub fn is_leap_year(nanoseconds: i64) -> bool {
     is_leap(civil(nanoseconds).year)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn durations_are_whole_ticks_and_not_nat() {
+        assert!(Timedelta::new(i64::MIN, Unit::Nanosecond).is_err());
+        assert!(Timedelta::new(1_500, Unit::Microsecond).is_err());
+        assert_eq!(
+            Timedelta::new(-i64::MAX, Unit::Nanosecond).map(Timedelta::negated),
+            Timedelta::new(i64::MAX, Unit::Nanosecond)
+        );
+        // pandas 3.1.1 divides the ticks as integers, truncated toward zero.
+        let halved = |nanoseconds, unit| {
+            Timedelta::new(nanoseconds, unit).map(|delta| delta.halved().nanoseconds())
+        };
+        assert_eq!(
+            halved(9_007_199_254_740_995, Unit::Nanosecond),
+            Ok(4_503_599_627_370_497)
+        );
+        assert_eq!(
+            halved(-9_007_199_254_740_995, Unit::Nanosecond),
+            Ok(-4_503_599_627_370_497)
+        );
+        assert_eq!(halved(3_000, Unit::Microsecond), Ok(1_000));
+        assert_eq!(halved(-3_000, Unit::Microsecond), Ok(-1_000));
+    }
+
+    #[test]
+    fn shifts_raise_the_overflow_of_pandas_in_nanoseconds() {
+        let shift = Timedelta::seven_and_a_half_minutes();
+        let index = |time| DatetimeIndex::new(vec![time], Unit::Nanosecond).expect("a time");
+        let last = i64::MAX - shift.nanoseconds();
+        assert!(index(last).shifted(shift).is_ok());
+        assert_eq!(index(last + 1).shifted(shift), Err(TimeError::Overflow));
+        // A sum that is NaT overflows too.
+        let first = i64::MIN + shift.nanoseconds();
+        assert_eq!(
+            index(first).shifted(shift.negated()),
+            Err(TimeError::Overflow)
+        );
+        assert!(index(first + 1).shifted(shift.negated()).is_ok());
+        // An index of microseconds that leaves the nanoseconds of 64 bits.
+        let micro = DatetimeIndex::new(vec![last / 1_000 * 1_000 + 1_000], Unit::Microsecond)
+            .expect("a time");
+        assert_eq!(micro.shifted(shift), Err(TimeError::OutOfRange));
+    }
 }

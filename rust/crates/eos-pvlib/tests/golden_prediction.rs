@@ -19,6 +19,7 @@ use eos_pvlib::prediction::pvforecastakkudoktorlocal::{
 use eos_pvlib::prediction::weatherabc::{
     estimate_irradiance_from_cloud_cover, estimate_preciptable_water,
 };
+use eos_pvlib::times::TimeError;
 
 #[test]
 fn irradiance_from_cloud_cover() -> Result<(), Error> {
@@ -76,18 +77,25 @@ fn basis_angles() -> Result<(), Error> {
 /// Replays a case of `solar_basis_angles`.
 fn replay_basis_angles(report: &mut Report, name: &str) -> Result<(), Error> {
     for call in &Case::load(name)?.calls {
-        let angles = solar_basis_angles(
+        match solar_basis_angles(
             &index_of(call)?,
             float(call, "latitude")?,
             float(call, "longitude")?,
-        )
-        .expect("times that fit");
-        report.add(call.compare_result(columns([
-            ("azimuth", angles.azimuth.as_slice()),
-            ("apparent_elevation", angles.apparent_elevation.as_slice()),
-        ])));
+        ) {
+            Ok(angles) => report.add(call.compare_result(columns([
+                ("azimuth", angles.azimuth.as_slice()),
+                ("apparent_elevation", angles.apparent_elevation.as_slice()),
+            ]))),
+            Err(error) => compare_time_error(report, call, &error),
+        }
     }
     Ok(())
+}
+
+/// Compares an error of shifted times with the exception the call recorded.
+fn compare_time_error(report: &mut Report, call: &Call, error: &TimeError) {
+    report.add(call.compare_raised(error.kind().expect("an error of pandas")));
+    assert_eq!(error.to_string(), common::message(call), "{}", call.place());
 }
 
 /// Returns the location of a call.
@@ -119,13 +127,16 @@ fn geometry_of_the_forecast() -> Result<(), Error> {
         "pvlib/eos/forecast_geometry_of_time_stamps",
     ] {
         for call in &Case::load(name)?.calls {
-            let geometry = forecast_geometry(
+            match forecast_geometry(
                 &index_of(call)?,
                 call.arg("resolution_minutes")?.as_i64()?,
                 &place(call)?,
-            )
-            .expect("times that fit");
-            report.add(call.compare_result(Value::map(geometry_entries(&geometry))));
+            ) {
+                Ok(geometry) => {
+                    report.add(call.compare_result(Value::map(geometry_entries(&geometry))));
+                }
+                Err(error) => compare_time_error(&mut report, call, &error),
+            }
         }
     }
     report.finish();
@@ -140,12 +151,14 @@ fn geometry_of_the_adaptation() -> Result<(), Error> {
         "pvlib/eos/physical_geometry_of_time_stamps",
     ] {
         for call in &Case::load(name)?.calls {
-            let (geometry, clearsky) =
-                physical_geometry(&index_of(call)?, &place(call)?, &turbidity(call)?)
-                    .expect("times that fit");
-            let mut entries = geometry_entries(&geometry);
-            entries.push(("clearsky", clear_sky_columns(&clearsky)));
-            report.add(call.compare_result(Value::map(entries)));
+            match physical_geometry(&index_of(call)?, &place(call)?, &turbidity(call)?) {
+                Ok((geometry, clearsky)) => {
+                    let mut entries = geometry_entries(&geometry);
+                    entries.push(("clearsky", clear_sky_columns(&clearsky)));
+                    report.add(call.compare_result(Value::map(entries)));
+                }
+                Err(error) => compare_time_error(&mut report, call, &error),
+            }
         }
     }
     report.finish();
