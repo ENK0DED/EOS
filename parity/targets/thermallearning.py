@@ -528,6 +528,10 @@ def _state_case(utc: Any, berlin: Any) -> Case:
     for name in ("negative_idle_tolerance_w", "model_input_power_w", "min_model_input_w"):
         for label, value in (("10**30", 10**30), ("10**400", 10**400)):
             call(f"int {name} {label}", h, **{name: str(value)})
+    # The gain is checked before the tolerance converts: a zero gain refuses first.
+    for label, value in (("10**400", 10**400), ("-10**400", -(10**400))):
+        call(f"zero gain, tolerance {label}", h, power_to_model_input=0.0,
+             negative_idle_tolerance_w=str(value))  # fmt: skip
     call("float window", h, room_observation_window_seconds=1800.5)
     # Leases and history lengths beyond 64 bits.
     call("lease 2**63", h, age=str(2**63))

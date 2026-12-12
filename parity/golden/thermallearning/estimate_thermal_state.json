@@ -5184,6 +5184,126 @@
    }
   },
   {
+   "label": "zero gain, tolerance 10**400",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "outdoor": {
+     "key": "outdoor",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "power": {
+     "key": "power",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s5"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 0, 0, 30, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "start": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 1, 5, 30, 0],
+     0,
+     ["ZoneInfo", "Europe/Berlin"]
+    ],
+    "max_age_seconds": 1200,
+    "minimum_history_hours": 24,
+    "options": {
+     "power_to_model_input": {"$f64": "0000000000000000", "repr": "0.0"},
+     "negative_idle_tolerance_w": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Positive finite input gain and nonnegative idle tolerance required"
+   }
+  },
+  {
+   "label": "zero gain, tolerance -10**400",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "outdoor": {
+     "key": "outdoor",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "power": {
+     "key": "power",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s5"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 0, 0, 30, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "start": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 1, 5, 30, 0],
+     0,
+     ["ZoneInfo", "Europe/Berlin"]
+    ],
+    "max_age_seconds": 1200,
+    "minimum_history_hours": 24,
+    "options": {
+     "power_to_model_input": {"$f64": "0000000000000000", "repr": "0.0"},
+     "negative_idle_tolerance_w": "-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Positive finite input gain and nonnegative idle tolerance required"
+   }
+  },
+  {
    "label": "float window",
    "args": {
     "model": {
