@@ -59,6 +59,20 @@ fn storages_compare_like_the_python_dataclass() {
 }
 
 #[test]
+#[allow(clippy::eq_op, reason = "the test is that a value differs from itself")]
+fn a_storage_with_a_nan_is_not_equal_to_itself() {
+    // The Python dataclass compares tuples, which take the same float object for equal.
+    // Rust has no such identity: PORTING.md lists it under what the port does differently.
+    let mut field = StorageParams::new(5000.0);
+    field.lcos_per_kwh = f64::NAN;
+    assert!(field != field);
+    assert_ne!(field, field.clone());
+    let mut rate = StorageParams::new(5000.0);
+    rate.charge_rates = vec![0.5, f64::NAN];
+    assert_ne!(rate, rate.clone());
+}
+
+#[test]
 fn pack_storages() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("models/storage/pack_storages")?.calls {
