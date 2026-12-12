@@ -1,7 +1,7 @@
 {
  "format": "eos-rest/1",
  "case": "a/config",
- "description": "Every configuration operation once: read, read a value, write a value, write settings, save the file, list backups, reset, revert to the saved backup.",
+ "description": "Every configuration operation once: read, read a value, write a value, write settings, save the file, list backups, reset, revert to a backup id that does not exist (the save makes no backup with that id: 500).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",

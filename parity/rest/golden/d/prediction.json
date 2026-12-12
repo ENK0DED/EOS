@@ -1,7 +1,7 @@
 {
  "format": "eos-rest/1",
  "case": "d/prediction",
- "description": "Prediction data: enable the import provider, import 48 hourly values from local midnight, read them back as keys, series (raw and resampled), list and data frame, delete a range.",
+ "description": "Prediction data: enable the import provider, import 48 hourly values (they start at the start of the prediction, 08:00Z, the hour of the frozen instant), read them back as keys, series (raw and resampled), list and data frame, delete a range.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",

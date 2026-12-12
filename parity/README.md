@@ -624,19 +624,31 @@ the recorder and for `parity.rest.serve` alike:
 - no periodic jobs: the retention manager of the lifespan does not start; a case that
   wants them steps them with the control (below),
 - no network: `requests` is answered from the fixtures of the case (by method and URL
-  without the query, `tests/testdata` holds the provider answers), any other request,
-  socket connection or name lookup fails and fails the recording,
-- restart starts no new process.
+  without the query, `tests/testdata` holds the provider answers), any other request
+  of `requests`, socket connection (`socket.connect`) or name lookup
+  (`getaddrinfo`) fails and fails the recording; a UDP connection fails without
+  counting (the server finds its own address that way), and other socket calls
+  (`sendto` without a connection) are not intercepted: the cases do not reach them,
+- restart starts no new process; its answer names the process id of the stand-in,
+  4243 (`PINNED_PID + 1`).
+
+These pins make a frozen test server, not an ordinary start: an ordinary server reads
+the real clock, runs its periodic jobs from the start (the first tick saves the
+configuration at once) and draws random ids. A case that needs the periodic jobs or a
+later instant asks for them with the control (below).
 
 In the recorder only, the process id is 4242, and shutdown and restart do not end the
 process. Before every request the configuration backups (`EOS.config.<id>`) get the
 instant of the case as their modification time: `GET /v1/config/backup` answers it.
 
-The cases are in `rest/cases.py`, in the groups of the brief: (a) every operation once
-on the default configuration plus the documentation routes and routing errors, (b)
+The cases are in `rest/cases.py`, in the groups of the brief: (a) most operations once
+on the default configuration plus the documentation routes, routing errors and wire
+formats (50 of the 75 operations have their success there; every operation has one in
+some case), (b)
 validation errors of every operation with a body or parameters, (c) the configuration
 life cycle with the file on disk, (d) measurement and prediction data in every offered
-form, (e) an optimization run end to end, (f) the legacy endpoints. `rest/test_rest.py`
+form and their error branches, (e) optimization runs end to end, configured from
+stored data and over time, (f) the legacy endpoints. `rest/test_rest.py`
 checks that every operation of the recorded `/openapi.json` has a successful exchange and
 that recording twice gives the same bytes.
 
@@ -650,8 +662,11 @@ space of indentation:
   (written into the root before the start, paths relative to it), `fixtures` (answers
   to outgoing requests: `method`, `url`, `status`, `headers`, `body`, or `error`),
   `watch` (glob patterns of the files below the root that are compared),
-- `startup` and `shutdown`: the watched files that the start and the end of the server
-  wrote, and the outgoing requests,
+- `startup`: every watched file after the start (a file of the set-up that the start
+  left unchanged too) and the outgoing requests of the start; `shutdown`: the watched
+  files that the end changed or removed. `a/docs` watches no file, `a/profile` and
+  `b/presence_profile` only `profile/*`; all other cases the configuration
+  (`EOS.config.json`, `EOS.config.*`),
 - `exchanges`, each with `label`; `request`: `method`, `target` (path and query as
   sent), `headers` (in order, as sent), `body`; `response`: `status`, `headers` (as the
   application set them: not `date`, `server`, `connection`, `keep-alive`,
@@ -674,7 +689,8 @@ under test (a HEAD answer keeps the length it was sent with: no route that answe
 names the root).
 
 No byte of a case depends on where it is recorded: the recorder takes over only `HOME`,
-`PATH` and `TMPDIR` of its caller (`parity.record.KEPT`), starts from the repository
+`PATH` and `TMPDIR` of its caller (`parity.record.KEPT`) and `NUMBA_CACHE_DIR` (or
+its default below `HOME`; it holds compiled code, no result), starts from the repository
 root whatever the current folder, records each case in a process of its own whatever
 `--jobs`, and the files of a root are compared in sorted order. `rest/test_rest.py`
 records one case of each group under two temporary folders of different length, from
@@ -717,11 +733,41 @@ The control is test-only; a server must not offer it without the variable.
   cases). A failing job is logged and the others run. It answers 200 with
   `{"ran": ["autosave_config", ...]}`, a failed job as `"<name>: failed"`.
 
+What a server under test must do besides, as the Python server under
+`parity.rest.serve` does:
+
+- The root is an absolute path, also the folder of data and output; the client
+  compares the files in it while the server runs, so every write of a request is on
+  disk before its answer ends.
+- It listens only once its start (the lifespan: the configuration file, a migration)
+  is done: the client compares the start files as soon as the port accepts. The port
+  is the one the client chose; it may lie outside the range EOS accepts in its
+  settings, which keep 8503.
+- The process the client started is the server and ends on `SIGTERM` (exit status 0,
+  or by the signal), and after shutdown and restart by itself with status 0.
+- The clock: the process runs with `TZ=UTC`; answers in the configured zone
+  (`general.timezone`, from the location) come from the settings, not the process.
+- Ids: per process, a counter for each kind starts at 1: `plan-instruction` and
+  `absence`. The n-th id is the UUID of the first 16 bytes of the SHA-256 of the ASCII
+  text `eos-parity/<kind>/<n>`, with the version (4) and variant bits of RFC 4122 set.
+  A plan instruction id is `<resource>@<uuid>` (`bat1@9b0b0027-5d4a-4c6b-a0a5-f5ffb4b05a88`
+  is the first), an absence id the first 12 hex digits of the UUID (`8915dcd5efb9`),
+  in answers and in validation errors alike. The seed `20261216` of Python's `random`
+  and of temporary names shows in no answer.
+- The version: `general.version` is the version string of the reference package,
+  `0.4.0rc7.dev2612111285354784` in the cases.
+- Fixtures: an entry with `"error": "connection"` fails the request as without a
+  network; an entry answers every request with its method and URL (it is not used up);
+  `body` is a UTF-8 string sent as is.
+
+The base URL of the replay is `http://host:port`; its scheme and any path are ignored.
+
 The server must hold the pins above: no periodic jobs between requests, no
 configuration from outside the root, deterministic ids as the cases show, a restart that
 leaves no second server behind. It answers the version string of the reference
 (`general.version` in every configuration answer). The client sends the recorded
-`host` header (`localhost:8503`) whatever the port, and the configuration keeps the
+`host` header (`localhost:8503`, and `evil.example` in the one exchange of `a/docs`
+about an untrusted host) whatever the port, and the configuration keeps the
 default `server.port` 8503: the port the server listens on shows in no answer.
 
 ### Replaying

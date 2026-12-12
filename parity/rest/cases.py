@@ -183,7 +183,8 @@ def _group_a() -> list[Scenario]:
         Scenario(
             "a/config",
             "Every configuration operation once: read, read a value, write a value, write "
-            "settings, save the file, list backups, reset, revert to the saved backup.",
+            "settings, save the file, list backups, reset, revert to a backup id that does not "
+            "exist (the save makes no backup with that id: 500).",
             (
                 _get("config", "/v1/config"),
                 _get("backups", "/v1/config/backup"),
@@ -1413,9 +1414,10 @@ def _group_d() -> list[Scenario]:
         ),
         Scenario(
             "d/prediction",
-            "Prediction data: enable the import provider, import 48 hourly values from local "
-            "midnight, read them back as keys, series (raw and resampled), list and data "
-            "frame, delete a range.",
+            "Prediction data: enable the import provider, import 48 hourly values (they start "
+            "at the start of the prediction, 08:00Z, the hour of the frozen instant), read "
+            "them back as keys, series (raw and resampled), list and data frame, delete a "
+            "range.",
             (
                 Step(
                     "configure",
