@@ -140,6 +140,15 @@ def _case() -> Case:
         ("negative budget beyond 64 bits", {"maximum_steps": str(-(2**63) - 1)}),
     ):  # fmt: skip
         call(label, h, **changes)
+    # The sum of two int conductances stays an int until the first segment with both
+    # inputs held divides by it: with one sample each at `now` no segment runs and the
+    # history check refuses first; a second later the division converts the sum, beyond
+    # the float range. Their floats are 1e308 each, whose float sum is inf.
+    single = _histories(51, 0, 900, utc)
+    for seconds in (0, 1):
+        for kind, conductance in (("int", str(10**308)), ("float", float(10**308))):
+            call(f"{kind} conductances 10**308 at {seconds} s", single, now=_dt(seconds, utc),
+                 water_conductance_w_per_k=conductance, room_conductance_w_per_k=conductance)  # fmt: skip
     messy = {
         "room": _perturb(52, h["room"], gaps=((20, 3),), duplicates=5, shuffle=True),
         "water": _perturb(53, h["water"], duplicates=4, shuffle=True),

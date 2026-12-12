@@ -3034,6 +3034,174 @@
    }
   },
   {
+   "label": "int conductances 10**308 at 0 s",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AGDosfAOBgA="}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "uB6F61H4NEA="}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "zone": ["timezone", 0, null]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AGDosfAOBgA="}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAQ0A="}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 0, 0, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": "100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "room_conductance_w_per_k": "100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Insufficient continuous fresh room/water history for emitter observation"
+   }
+  },
+  {
+   "label": "float conductances 10**308 at 0 s",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AGDosfAOBgA="}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "uB6F61H4NEA="}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "zone": ["timezone", 0, null]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AGDosfAOBgA="}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAQ0A="}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 0, 0, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+     "room_conductance_w_per_k": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Insufficient continuous fresh room/water history for emitter observation"
+   }
+  },
+  {
+   "label": "int conductances 10**308 at 1 s",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AGDosfAOBgA="}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "uB6F61H4NEA="}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "zone": ["timezone", 0, null]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AGDosfAOBgA="}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAQ0A="}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 0, 0, 1, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": "100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "room_conductance_w_per_k": "100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "float conductances 10**308 at 1 s",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AGDosfAOBgA="}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "uB6F61H4NEA="}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "zone": ["timezone", 0, null]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AGDosfAOBgA="}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAQ0A="}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 0, 0, 1, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+     "room_conductance_w_per_k": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Insufficient continuous fresh room/water history for emitter observation"
+   }
+  },
+  {
    "label": "messy",
    "args": {
     "room": {

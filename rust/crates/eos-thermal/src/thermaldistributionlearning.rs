@@ -196,11 +196,12 @@ pub fn estimate_emitter_temperature(
     let (mut lower, mut upper) = (minimum_c, maximum_c);
     let mut known_since: Option<f64> = None;
     let (mut used, mut gaps): (i64, i64) = (0, 0);
-    // Two int conductances add exactly; the division converts the sum.
-    let conductance = p
+    // Two int conductances add exactly; Python converts the sum where it first divides by
+    // it, in the first segment with both inputs held.
+    let conductance_sum = p
         .water_conductance_w_per_k
-        .add(&p.room_conductance_w_per_k)?
-        .to_f64()?;
+        .add(&p.room_conductance_w_per_k)?;
+    let mut conductance: Option<f64> = None;
     for pair in ordered.windows(2) {
         let (at, until) = (pair[0], pair[1]);
         let tr = held(&room, &room_times, at, until, lease);
@@ -215,6 +216,10 @@ pub fn estimate_emitter_temperature(
         if known_since.is_none() {
             known_since = Some(at);
         }
+        let conductance = match conductance {
+            Some(value) => value,
+            None => *conductance.insert(conductance_sum.to_f64()?),
+        };
         let equilibrium = (water_conductance * tw + room_conductance * tr) / conductance;
         let decay = math::exp(-conductance * (until - at) / p.capacity_j_per_k)
             .map_err(|e| Error::from_exception(&e))?;
