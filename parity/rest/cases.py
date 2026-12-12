@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from parity.rest import harness
 from parity.rest.harness import Fixture
 from parity.rest.scenario import BUNDLED_PROFILES, NEW_PID, PID, Scenario, Step
 
@@ -27,6 +28,17 @@ NO_AKKUDOKTOR = (
     Fixture("GET", AKKUDOKTOR_PRICES, error="connection"),
     Fixture("GET", AKKUDOKTOR_FORECAST, error="connection"),
 )
+
+
+# The set-up variable of the test-only control routes (``harness.ENV_CONTROL``).
+CONTROL = ((harness.ENV_CONTROL, "1"),)
+STEP = harness.CONTROL_PREFIX + "/step"
+CLOCK = harness.CONTROL_PREFIX + "/clock"
+
+
+def _clock(label: str, now: str) -> Step:
+    """Move the frozen clock of the server (``harness.CONTROL_PREFIX``)."""
+    return Step(label, "PUT", CLOCK, json={"now": now})
 
 
 @functools.cache
@@ -56,7 +68,8 @@ def _docs() -> Scenario:
         "The OpenAPI document byte for byte, the documentation pages, the redirects of the "
         "root and of EOSdash paths, an unknown path (also from an untrusted host), a "
         "trailing slash, wrong methods (caught by the catch-all routes or answered 405), HEAD "
-        "of the documentation routes and an unknown optimization algorithm.",
+        "of the documentation routes, an unknown optimization algorithm, and the test-only "
+        "control routes on a server without their variable.",
         (
             _get("openapi", "/openapi.json"),
             _get("docs", "/docs"),
@@ -68,6 +81,13 @@ def _docs() -> Scenario:
             _get("eosdash page", "/eosdash/configuration?tab=general"),
             _get("eosdash encoded traversal", "/eosdash/%2E%2E/%2E%2E/secret"),
             _get("eosdash scheme", "/eosdash//evil.example/x"),
+            Step("control without its variable", "POST", STEP),
+            Step(
+                "clock without its variable",
+                "PUT",
+                CLOCK,
+                json={"now": "2026-09-17T00:00:00+00:00"},
+            ),
             _get("unknown path", "/nope"),
             _get("unknown path from untrusted host", "/nope", headers=(("host", "evil.example"),)),
             _get("unknown v1 path", "/v1/nope"),
@@ -959,6 +979,44 @@ def _group_c() -> list[Scenario]:
             ),
             environment=(("EOS_GENERAL__LATITUDE", "45.5"), ("EOS_PREDICTION__HOURS", "24")),
         ),
+        Scenario(
+            "c/first_step",
+            "What a normally started server does at its first tick, stepped by the control "
+            "(every periodic job once: automatic save of the configuration, cache cleanup, "
+            "database save and compaction, energy management): the configuration and the "
+            "file before and after; a change of the settings, a second step, reset and save.",
+            (
+                _get("config before", "/v1/config"),
+                Step("first step", "POST", STEP),
+                _get("config after", "/v1/config"),
+                Step("settings", "PUT", "/v1/config", json={"general": {"latitude": 47.0}}),
+                Step("second step", "POST", STEP),
+                Step("reset", "POST", "/v1/config/reset"),
+                _get("latitude after reset", "/v1/config/general/latitude"),
+                Step("save", "PUT", "/v1/config/file"),
+                _get("backups", "/v1/config/backup"),
+            ),
+            environment=CONTROL,
+        ),
+        Scenario(
+            "c/first_step_file",
+            "The first tick of a server started with a configuration file of an older "
+            "version and a manual save mode set in the environment: the file stays as it is.",
+            (
+                Step("first step", "POST", STEP),
+                _get("config", "/v1/config/general"),
+                Step(
+                    "manual mode off",
+                    "PUT",
+                    "/v1/config/general/config_save_mode",
+                    json="AUTOMATIC",
+                ),
+                Step("second step", "POST", STEP),
+                _get("backups", "/v1/config/backup"),
+            ),
+            environment=CONTROL + (("EOS_GENERAL__CONFIG_SAVE_MODE", "MANUAL"),),
+            files=(("EOS.config.json", _config_file("eos_config_minimal_0_1_0.json")),),
+        ),
     ]
 
 
@@ -1287,6 +1345,7 @@ def _forecasts() -> dict[str, list[float]]:
 
 
 def _group_e() -> list[Scenario]:
+    hourly = testdata("genetic0/optimize_input_1.json")
     settings = {
         "prediction": {"hours": 48},
         "optimization": {
@@ -1350,7 +1409,9 @@ def _group_e() -> list[Scenario]:
         Scenario(
             "e/compatibility",
             "The configured compatibility run (POST /v1/optimize) on the same configuration "
-            "with the German forecast names, then the solutions it publishes.",
+            "with the German forecast names, then the solutions it publishes; a failing run "
+            "(too short forecasts) and every result after it; a run without a body; a "
+            "configured run after it and GENETIC0.",
             (
                 Step("configure", "PUT", "/v1/config", json=settings),
                 Step("optimize", "POST", "/v1/optimize", json=compat),
@@ -1369,7 +1430,104 @@ def _group_e() -> list[Scenario]:
                     "/v1/optimize",
                     json={"soc": {"bat1": 55.0}, "forecasts": {"pv_prognose_wh": [0.0]}},
                 ),
+                *(
+                    Step(
+                        f"after the failed optimize: {step.label}",
+                        step.method,
+                        step.target,
+                        exclude=step.exclude,
+                    )
+                    for step in results
+                ),
+                Step("optimize without a body", "POST", "/v1/optimize"),
+                Step(
+                    "configured run after optimize",
+                    "POST",
+                    "/v1/energy-management/run",
+                    json={"soc": {"bat1": 40.0}, "forecasts": forecasts},
+                ),
+                _get(
+                    "genetic0 after the run", "/v1/energy-management/optimization/solution/GENETIC0"
+                ),
             ),
+        ),
+        Scenario(
+            "e/sequence",
+            "Planning over time, the clock moved by the control between the runs: health; "
+            "a run an hour later; every result; a failing run (an unknown changed device) "
+            "and one with too short forecasts an hour later, every result after them; a "
+            "second successful run an hour later and every result; an hourly run "
+            "(POST /optimize) and both reports, then a configured run and GENETIC0 again. "
+            "Generation times, the last run, the instruction ids and the report show which "
+            "run each answer comes from.",
+            (
+                Step("configure", "PUT", "/v1/config", json=settings),
+                _get("health at the start", "/v1/health", exclude=(PID,)),
+                _clock("one hour later", "2026-09-16T09:20:30.500000+00:00"),
+                Step(
+                    "run",
+                    "POST",
+                    "/v1/energy-management/run",
+                    json={"soc": {"bat1": 55.0}, "forecasts": forecasts},
+                ),
+                *(
+                    Step(f"first: {s.label}", s.method, s.target, exclude=s.exclude)
+                    for s in results
+                ),
+                _get("first: report", "/visualization_results.pdf"),
+                _clock("two hours later", "2026-09-16T10:20:30.500000+00:00"),
+                Step(
+                    "run with an unknown changed device",
+                    "POST",
+                    "/v1/energy-management/run",
+                    json={
+                        "soc": {"bat1": 50.0},
+                        "forecasts": forecasts,
+                        "changed_devices": ["nope"],
+                    },
+                ),
+                Step(
+                    "run with too short forecasts",
+                    "POST",
+                    "/v1/energy-management/run",
+                    json={"soc": {"bat1": 50.0}, "forecasts": {"pv_forecast_wh": [0.0]}},
+                ),
+                *(
+                    Step(f"after the failures: {s.label}", s.method, s.target, exclude=s.exclude)
+                    for s in results
+                ),
+                _clock("three hours later", "2026-09-16T11:20:30.500000+00:00"),
+                Step(
+                    "second run",
+                    "POST",
+                    "/v1/energy-management/run",
+                    json={"soc": {"bat1": 30.0}, "forecasts": forecasts},
+                ),
+                *(
+                    Step(f"second: {s.label}", s.method, s.target, exclude=s.exclude)
+                    for s in results
+                ),
+                Step("hourly", "POST", "/optimize?start_hour=13", json=hourly),
+                _get(
+                    "genetic0 after hourly", "/v1/energy-management/optimization/solution/GENETIC0"
+                ),
+                _get(
+                    "genetic pdf after hourly",
+                    "/v1/energy-management/optimization/solution/GENETIC/pdf",
+                ),
+                _get("report after hourly", "/visualization_results.pdf"),
+                Step(
+                    "run after hourly",
+                    "POST",
+                    "/v1/energy-management/run",
+                    json={"soc": {"bat1": 35.0}, "forecasts": forecasts},
+                ),
+                _get(
+                    "genetic0 after the run", "/v1/energy-management/optimization/solution/GENETIC0"
+                ),
+                _get("report after the run", "/visualization_results.pdf"),
+            ),
+            environment=CONTROL,
         ),
     ]
 

@@ -228,6 +228,15 @@ def frozen_process(now_us: int) -> Iterator[None]:
         yield
 
 
+def set_frozen_now(now_us: int) -> None:
+    """Move the clock of ``frozen_process`` to ``now_us``; it stays frozen there.
+
+    dateutil's parser keeps the year of the process start, as a process that ran on.
+    """
+    _FrozenDatetime.now_us = now_us
+    _FrozenDatetime.reads = 0
+
+
 TimeModule = tuple[tuple[str, str], int, int, int]
 
 

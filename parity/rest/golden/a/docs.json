@@ -1,7 +1,7 @@
 {
  "format": "eos-rest/1",
  "case": "a/docs",
- "description": "The OpenAPI document byte for byte, the documentation pages, the redirects of the root and of EOSdash paths, an unknown path (also from an untrusted host), a trailing slash, wrong methods (caught by the catch-all routes or answered 405), HEAD of the documentation routes and an unknown optimization algorithm.",
+ "description": "The OpenAPI document byte for byte, the documentation pages, the redirects of the root and of EOSdash paths, an unknown path (also from an untrusted host), a trailing slash, wrong methods (caught by the catch-all routes or answered 405), HEAD of the documentation routes, an unknown optimization algorithm, and the test-only control routes on a server without their variable.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -355,6 +355,71 @@
     ],
     "body": {
      "text": ""
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "control without its variable",
+   "request": {
+    "method": "POST",
+    "target": "/__parity/step",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "2412"],
+     ["content-type", "text/html; charset=utf-8"]
+    ],
+    "body": {
+     "text": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Energy Optimization System (EOS) Error</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;\n            background-color: #f5f5f5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            padding: 20px;\n            box-sizing: border-box;\n        }\n        .error-container {\n            background: white;\n            padding: 2rem;\n            border-radius: 8px;\n            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);\n            max-width: 500px;\n            width: 100%;\n            text-align: center;\n        }\n        .error-code {\n            font-size: 4rem;\n            font-weight: bold;\n            color: #e53e3e;\n            margin: 0;\n        }\n        .error-title {\n            font-size: 1.5rem;\n            color: #2d3748;\n            margin: 1rem 0;\n        }\n        .error-message {\n            color: #4a5568;\n            margin-bottom: 1.5rem;\n        }\n        .error-details {\n            background: #f7fafc;\n            padding: 1rem;\n            border-radius: 4px;\n            margin-bottom: 1.5rem;\n            text-align: center;\n            font-family: monospace;\n            white-space: pre-wrap;\n            word-break: break-word;\n        }\n        .back-button {\n            background: #3182ce;\n            color: white;\n            border: none;\n            padding: 0.75rem 1.5rem;\n            border-radius: 4px;\n            text-decoration: none;\n            display: inline-block;\n            transition: background-color 0.2s;\n        }\n        .back-button:hover {\n            background: #2c5282;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"error-container\">\n        <h1 class=\"error-code\">404</h1>\n        <h2 class=\"error-title\">Page Not Found</h2>\n        <p class=\"error-message\">URL is unknown: &#x27;http://localhost:8503/__parity/step&#x27;. Did you want to connect to EOSdash?</p>\n        <div class=\"error-details\">Unknown URL</div>\n        <a href=\"http://localhost:8504/\" class=\"back-button\">Open EOSdash</a>\n        <a href=\"/docs\" class=\"back-button\">Back to Home</a>\n    </div>\n</body>\n</html>\n"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "clock without its variable",
+   "request": {
+    "method": "PUT",
+    "target": "/__parity/clock",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "35"]
+    ],
+    "body": {
+     "text": "{\"now\":\"2026-09-17T00:00:00+00:00\"}"
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "2413"],
+     ["content-type", "text/html; charset=utf-8"]
+    ],
+    "body": {
+     "text": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Energy Optimization System (EOS) Error</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;\n            background-color: #f5f5f5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            padding: 20px;\n            box-sizing: border-box;\n        }\n        .error-container {\n            background: white;\n            padding: 2rem;\n            border-radius: 8px;\n            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);\n            max-width: 500px;\n            width: 100%;\n            text-align: center;\n        }\n        .error-code {\n            font-size: 4rem;\n            font-weight: bold;\n            color: #e53e3e;\n            margin: 0;\n        }\n        .error-title {\n            font-size: 1.5rem;\n            color: #2d3748;\n            margin: 1rem 0;\n        }\n        .error-message {\n            color: #4a5568;\n            margin-bottom: 1.5rem;\n        }\n        .error-details {\n            background: #f7fafc;\n            padding: 1rem;\n            border-radius: 4px;\n            margin-bottom: 1.5rem;\n            text-align: center;\n            font-family: monospace;\n            white-space: pre-wrap;\n            word-break: break-word;\n        }\n        .back-button {\n            background: #3182ce;\n            color: white;\n            border: none;\n            padding: 0.75rem 1.5rem;\n            border-radius: 4px;\n            text-decoration: none;\n            display: inline-block;\n            transition: background-color 0.2s;\n        }\n        .back-button:hover {\n            background: #2c5282;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"error-container\">\n        <h1 class=\"error-code\">404</h1>\n        <h2 class=\"error-title\">Page Not Found</h2>\n        <p class=\"error-message\">URL is unknown: &#x27;http://localhost:8503/__parity/clock&#x27;. Did you want to connect to EOSdash?</p>\n        <div class=\"error-details\">Unknown URL</div>\n        <a href=\"http://localhost:8504/\" class=\"back-button\">Open EOSdash</a>\n        <a href=\"/docs\" class=\"back-button\">Back to Home</a>\n    </div>\n</body>\n</html>\n"
     }
    },
    "files": {},

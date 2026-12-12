@@ -62,6 +62,12 @@ from urllib.parse import urlsplit, urlunsplit
 # Variables of the set-up contract (``parity/README.md``).
 ENV_NOW = "EOS_PARITY_NOW"
 ENV_FIXTURES = "EOS_PARITY_FIXTURES"
+# "1": the server offers the test-only control routes (``CONTROL_PREFIX``).
+ENV_CONTROL = "EOS_PARITY_CONTROL"
+CONTROL_PREFIX = "/__parity"
+# The retention manager jobs that a step of the control does not run: the dashboard is
+# not part of the REST cases.
+UNSTEPPED_JOBS = ("supervise_eosdash",)
 
 # The process id the in-process recording reports.
 PINNED_PID = 4242
@@ -160,12 +166,14 @@ class Pins:
         unanswered: Outgoing requests and connections that no fixture answered.
         shutdown_requested: How often restart or shutdown scheduled the shutdown task.
         started: Command lines of processes that restart started (in process: not started).
+        retention_manager: The retention manager of the lifespan, once it is made.
     """
 
     outgoing: list[str] = field(default_factory=list)
     unanswered: list[str] = field(default_factory=list)
     shutdown_requested: int = 0
     started: list[list[str]] = field(default_factory=list)
+    retention_manager: Any = None
 
     def take_outgoing(self) -> list[str]:
         """Return and forget the outgoing requests noted so far."""
@@ -174,6 +182,16 @@ class Pins:
 
 
 PINS = Pins()
+
+
+@dataclass
+class Clock:
+    """The frozen wall clock of the process (``set_clock`` moves it)."""
+
+    now_us: int = 0
+
+
+CLOCK = Clock()
 
 
 # Kept open for the life of the process: the frozen clocks of the datetimeutil target.
@@ -191,14 +209,24 @@ def _pin_clock(now_us: int) -> None:
 
     from parity.targets import datetimeutil as datetimeutil_target
 
+    CLOCK.now_us = now_us
+
     def pandas_now(cls: type, tz: Any = None) -> pd.Timestamp:
-        stamp = pd.Timestamp(now_us, unit="us", tz="UTC")
+        stamp = pd.Timestamp(CLOCK.now_us, unit="us", tz="UTC")
         if tz is None:  # local wall time of the process, TZ=UTC
             return stamp.tz_localize(None)
         return stamp.tz_convert(tz)
 
     _CLOCKS.enter_context(datetimeutil_target.frozen_process(now_us))
     pd.Timestamp.now = classmethod(pandas_now)  # type: ignore[method-assign,assignment]
+
+
+def set_clock(now_us: int) -> None:
+    """Move every frozen wall clock of ``_pin_clock`` and ``_pin_module_clocks`` to ``now_us``."""
+    from parity.targets import datetimeutil as datetimeutil_target
+
+    CLOCK.now_us = now_us
+    datetimeutil_target.set_frozen_now(now_us)
 
 
 def _module_proxy(module: types.ModuleType, **replaced: Any) -> types.SimpleNamespace:
@@ -220,7 +248,7 @@ def _pin_module_clocks(now_us: int) -> None:
         "akkudoktoreos.prediction.elecpriceresidualloadengine",
     ):
         module = importlib.import_module(name)
-        module.time = _module_proxy(time, time=lambda: now_us / 1e6)  # type: ignore[attr-defined]
+        module.time = _module_proxy(time, time=lambda: CLOCK.now_us / 1e6)  # type: ignore[attr-defined]
 
 
 def _pin_uuids() -> None:
@@ -335,6 +363,10 @@ def _pin_server(in_process: bool) -> types.ModuleType:
     class QuietRetentionManager(eos.RetentionManager):
         """The retention manager of the lifespan without its tick loop."""
 
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            super().__init__(*args, **kwargs)
+            PINS.retention_manager = self
+
         async def run(self, **kwargs: Any) -> None:
             return None
 
@@ -350,6 +382,8 @@ def _pin_server(in_process: bool) -> types.ModuleType:
 
     eos.subprocess = _module_proxy(subprocess, Popen=NotStarted)
     module: types.ModuleType = eos
+    if os.environ.get(ENV_CONTROL) == "1":
+        _add_control(eos.app)
     if not in_process:
         return module
 
@@ -366,6 +400,40 @@ def _pin_server(in_process: bool) -> types.ModuleType:
     eos.psutil = _module_proxy(psutil, Process=process)
     eos.server_shutdown_task = shutdown_task
     return module
+
+
+def _add_control(app: Any) -> None:
+    """Add the test-only control routes before every route of the server.
+
+    ``PUT /__parity/clock`` with ``{"now": "<ISO 8601 instant with offset>"}`` moves the
+    frozen clock and answers ``{"now": ...}`` as sent. ``POST /__parity/step`` runs every
+    job of the retention manager once, in the order of registration, one after the other,
+    as the first tick after the start (every job is due): jobs whose interval setting is
+    ``null`` and ``UNSTEPPED_JOBS`` are skipped. It answers ``{"ran": [names]}`` with a
+    job that failed as ``"<name>: failed"``; a failure is logged as by the tick loop.
+    """
+    from fastapi import Body
+    from fastapi.routing import APIRoute
+
+    async def clock(body: dict[str, str] = Body(...)) -> dict[str, str]:  # noqa: B008
+        set_clock(instant_us(body["now"]))
+        return {"now": body["now"]}
+
+    async def step() -> dict[str, list[str]]:
+        manager = PINS.retention_manager
+        ran = []
+        for job in list(manager._jobs.values()) if manager is not None else []:
+            if job.name in UNSTEPPED_JOBS or job.interval() is None:
+                continue
+            await manager._run_job(job)
+            ran.append(job.name if job.last_error is None else f"{job.name}: failed")
+        return {"ran": ran}
+
+    routes = [
+        APIRoute(f"{CONTROL_PREFIX}/clock", clock, methods=["PUT"], include_in_schema=False),
+        APIRoute(f"{CONTROL_PREFIX}/step", step, methods=["POST"], include_in_schema=False),
+    ]
+    app.router.routes[0:0] = routes
 
 
 def install(now: str, fixtures: Sequence[Fixture], *, in_process: bool) -> types.ModuleType:

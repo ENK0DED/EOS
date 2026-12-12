@@ -621,7 +621,8 @@ the recorder and for `parity.rest.serve` alike:
   `time.perf_counter` stands still (durations 0.0, no time limit reached),
 - random ids: `uuid4` of plan instructions and of absences is
   `parity_uuid(kind, n)`; `random` and the names of temporary files are seeded,
-- no periodic jobs: the retention manager of the lifespan does not start,
+- no periodic jobs: the retention manager of the lifespan does not start; a case that
+  wants them steps them with the control (below),
 - no network: `requests` is answered from the fixtures of the case (by method and URL
   without the query, `tests/testdata` holds the provider answers), any other request,
   socket connection or name lookup fails and fails the recording,
@@ -700,6 +701,21 @@ only from a clean environment (`env -i PATH="$PATH" HOME="$HOME" <variables> ...
 | `EOS_PARITY_NOW` | The frozen wall clock, ISO 8601 with offset (`2026-09-16T08:20:30.123456+00:00`). |
 | `EOS_PARITY_FIXTURES` | Optional. A JSON file with the list of fixtures: the only answers outgoing HTTP requests get; any other outgoing request fails as without a network. |
 | `setup.environment` | Further variables of the case (`EOS_GENERAL__LATITUDE=45.5`), with `@EOS_PARITY_ROOT@` replaced. |
+| `EOS_PARITY_CONTROL` | `1` in the `setup.environment` of a case that uses the control: the server offers the two routes below, before all of its own. |
+
+The control is test-only; a server must not offer it without the variable.
+
+- `PUT /__parity/clock` with the JSON body `{"now": "<ISO 8601 instant with offset>"}`
+  moves every frozen wall clock to that instant, where it stays; it answers 200 with
+  the body as sent (`{"now": ...}`). dateutil's parser keeps the year of the start.
+  Backups keep the case instant as their modification time.
+- `POST /__parity/step` runs each job of the retention manager once, as the first tick
+  after the start, where every job is due: in the order of registration (automatic save
+  of the configuration, cache cleanup, database save, database compaction, energy
+  management), one after the other, each finished before the next. A job whose interval
+  setting is `null` is skipped, and so is the supervision of EOSdash (not part of the
+  cases). A failing job is logged and the others run. It answers 200 with
+  `{"ran": ["autosave_config", ...]}`, a failed job as `"<name>: failed"`.
 
 The server must hold the pins above: no periodic jobs between requests, no
 configuration from outside the root, deterministic ids as the cases show, a restart that
