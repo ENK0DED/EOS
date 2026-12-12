@@ -1212,6 +1212,7 @@ def _group_d() -> list[Scenario]:
     update_day = (
         f"start_datetime=2024-12-10T00:00:00{q}01:00&end_datetime=2024-12-11T00:00:00{q}01:00"
     )
+    pv_day = f"start_datetime=2024-10-08T00:00:00{q}02:00&end_datetime=2024-10-09T00:00:00{q}02:00"
     update_settings = {
         "prediction": {"hours": 48},
         "elecprice": {"provider": "ElecPriceAkkudoktor"},
@@ -1683,7 +1684,8 @@ def _group_d() -> list[Scenario]:
             "prices and PV forecast of tests/testdata, at the date of the prices): both update "
             "paths, cached and forced, the data they store; imports to an unknown provider, to "
             "a provider without import, with a null body, to a disabled provider without and "
-            "with force_enable, and a failing import that keeps the data.",
+            "with force_enable; then the load import enabled, a valid import read back, a "
+            "failing import and the same values read again.",
             (
                 Step("configure", "PUT", "/v1/config", json=update_settings),
                 _get("enabled providers", "/v1/prediction/providers?enabled=true"),
@@ -1734,11 +1736,24 @@ def _group_d() -> list[Scenario]:
                     "/v1/prediction/import/LoadImport?force_enable=true",
                     json={"loadforecast_power_w": [500.0, 600.0]},
                 ),
+                _get(
+                    "load of the disabled provider",
+                    f"/v1/prediction/list?key=loadforecast_power_w&{update_day}",
+                ),
+                Step(
+                    "enable the load import", "PUT", "/v1/config/load/provider", json="LoadImport"
+                ),
+                Step(
+                    "import to the enabled provider",
+                    "PUT",
+                    "/v1/prediction/import/LoadImport",
+                    json={"loadforecast_power_w": [500.0, 600.0, 700.0, 800.0]},
+                ),
                 _get("load", f"/v1/prediction/list?key=loadforecast_power_w&{update_day}"),
                 Step(
                     "failing import",
                     "PUT",
-                    "/v1/prediction/import/LoadImport?force_enable=true",
+                    "/v1/prediction/import/LoadImport",
                     json={"loadforecast_power_w": "many"},
                 ),
                 _get(
@@ -1755,6 +1770,27 @@ def _group_d() -> list[Scenario]:
                 Fixture("GET", AKKUDOKTOR_PRICES, body=akkudoktor_prices),
                 Fixture("GET", AKKUDOKTOR_FORECAST, body=akkudoktor_pv),
             ),
+        ),
+        Scenario(
+            "d/update_pv",
+            "The Akkudoktor PV forecast updated on a date of its fixture (tests/testdata, "
+            "2024-10-06 to 2024-10-17): the update and the values it stores, read as a list "
+            "and as a raw series.",
+            (
+                Step(
+                    "configure",
+                    "PUT",
+                    "/v1/config",
+                    json={"prediction": {"hours": 48}, "pvforecast": update_settings["pvforecast"]},
+                ),
+                Step("update", "POST", "/v1/prediction/update/PVForecastAkkudoktor"),
+                _get("keys", "/v1/prediction/keys"),
+                _get("pv", f"/v1/prediction/list?key=pvforecast_ac_power&{pv_day}"),
+                _get("pv dc", f"/v1/prediction/list?key=pvforecast_dc_power&{pv_day}"),
+                _get("pv raw", f"/v1/prediction/series?key=pvforecast_ac_power&{pv_day}"),
+            ),
+            now="2024-10-08T08:20:30.123456+00:00",
+            fixtures=(Fixture("GET", AKKUDOKTOR_FORECAST, body=akkudoktor_pv),),
         ),
         Scenario(
             "d/prediction_reads",

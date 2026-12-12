@@ -1,5 +1,6 @@
 """Tests of the REST golden cases: format, coverage, determinism and the replay client."""
 
+import ast
 import copy
 import json
 import os
@@ -643,3 +644,73 @@ class TestShutdownTask:
         )
         assert result.returncode == 0, result.stderr[-3000:]
         assert result.stdout.strip().endswith("recorded")
+
+
+# Records a case with a server weakened in one way and prints the labels of the exchanges
+# that differ from the recording: a case that pins the behaviour must show a difference.
+WEAKENED = """
+import os, pathlib, sys, tempfile
+from parity import record
+from parity.rest import cases, format as fmt, harness, scenario
+if os.environ.get("EOS_PARITY_PINNED") != "1":
+    os.execve(
+        sys.executable,
+        [sys.executable, "-c", sys.argv[1], *sys.argv[1:]],
+        record.pinned_environment(os.environ),
+    )
+_, _, mutation, name = sys.argv
+sys.argv = sys.argv[:1]
+pin_server = harness._pin_server
+
+
+def weakened(in_process):
+    eos = pin_server(in_process)
+    from akkudoktoreos.core import dataabc
+    from akkudoktoreos.core.coreabc import get_prediction
+    original_import = dataabc.DataImportMixin.import_from_json
+
+    async def import_from_json(self, json_str, *args, **kwargs):
+        try:
+            return await original_import(self, json_str, *args, **kwargs)
+        except Exception:
+            if mutation == "discard":
+                await get_prediction().key_delete_by_datetime(key="loadforecast_power_w")
+            raise
+
+    dataabc.DataImportMixin.import_from_json = import_from_json
+    return eos
+
+
+harness._pin_server = weakened
+chosen = next(case for case in cases.scenarios() if case.name == name)
+with tempfile.TemporaryDirectory() as folder:
+    result = scenario.run(chosen, pathlib.Path(folder) / "root")
+recorded = fmt.load(name)["exchanges"]
+print([mine["label"] for mine, theirs in zip(result["exchanges"], recorded) if mine != theirs])
+"""
+
+
+class TestWeakenedServer:
+    """A server that loses data a case pins fails that case."""
+
+    @pytest.mark.parametrize(
+        ("mutation", "name", "first"),
+        [
+            ("none", "d/update", None),
+            # A failed import that drops the data of the provider.
+            ("discard", "d/update", "load after the failure"),
+        ],
+    )
+    def test_the_case_shows_the_weakened_server(
+        self, mutation: str, name: str, first: Optional[str]
+    ) -> None:
+        result = subprocess.run(  # noqa: S603 - fixed arguments
+            [sys.executable, "-c", WEAKENED, WEAKENED, mutation, name],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+        assert result.returncode == 0, result.stderr[-3000:]
+        differing = ast.literal_eval(result.stdout.strip().splitlines()[-1])
+        assert (differing[0] if differing else None) == first, differing
