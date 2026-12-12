@@ -32,16 +32,21 @@ from .const import (
     DOMAIN,
     EVENT_PLAN_UPDATED,
     FORECAST_KEYS,
+    FORECAST_LOAD,
     FORECAST_PROVIDER_SECTIONS,
+    FORECAST_PV,
     KIND_HEAT_SOURCE,
     PLAN_MAX_AGE,
 )
-from .models import PlanData, config_value, device_schedules, value_at
+from .models import PlanData, config_value, delivered_span, device_schedules, value_at
 
 if TYPE_CHECKING:
     from .measurements import MeasurementPusher
 
 _LOGGER = logging.getLogger(__name__)
+
+#: Power forecasts with daily energy totals.
+DAILY_TOTAL_KINDS = (FORECAST_PV, FORECAST_LOAD)
 
 _PROVIDER_FAILURE = re.compile(r"Provider (\S+) fails on update")
 
@@ -171,6 +176,7 @@ class WattwerkPlanCoordinator(DataUpdateCoordinator[PlanData]):
             data.forecasts = previous.forecasts
             data.provider_problems = previous.provider_problems
             data.fetched_at = previous.fetched_at
+            data.delivered = previous.delivered
             data.schedules = previous.schedules
             return data
 
@@ -259,8 +265,38 @@ class WattwerkPlanCoordinator(DataUpdateCoordinator[PlanData]):
         except WattwerkApiError as err:
             _LOGGER.debug("Forecasts not available: %s", err)
             data.forecasts = None
+        if data.forecasts is not None:
+            data.delivered = await self._delivered_spans(start, end)
 
         data.provider_problems = await self._provider_problems(data, config, now)
+
+    async def _delivered_spans(
+        self, start: datetime, end: datetime
+    ) -> dict[str, tuple[datetime, datetime]]:
+        """Find which hours of the power forecasts the provider delivered.
+
+        The data frame fills the hours before the first forecast value of a fresh
+        server with invented values; the raw series has only delivered ones.
+
+        Args:
+            start: Start of the fetched forecasts.
+            end: End of the fetched forecasts.
+
+        Returns:
+            Delivered span by prediction key; a key whose raw series cannot be read
+            is missing, so its daily totals are unknown.
+        """
+        spans: dict[str, tuple[datetime, datetime]] = {}
+        for kind in DAILY_TOTAL_KINDS:
+            key = FORECAST_KEYS[kind]
+            try:
+                series = await self.client.get_prediction_series(key, start=start, end=end)
+            except WattwerkApiError as err:
+                _LOGGER.debug("Raw forecast %s not available: %s", key, err)
+                continue
+            if span := delivered_span(series):
+                spans[key] = span
+        return spans
 
     async def _provider_problems(
         self, data: PlanData, config: dict[str, Any], now: datetime

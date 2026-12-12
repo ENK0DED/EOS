@@ -172,7 +172,9 @@ together like this:
   plan, solution, optimizer details, thermal plans (only with heat sources) and
   the forecasts (`GET /v1/prediction/dataframe` with the four forecast keys,
   from local midnight until the end of tomorrow or the prediction horizon,
-  whichever is later).
+  whichever is later), and the raw series of the PV and load forecasts over the
+  same span (`GET /v1/prediction/series` without `processing`) to learn which
+  hours the provider delivered.
   A missing plan (no run yet) is not an error. A plan counts only inside its window
   (`valid_from` ≤ now < `valid_until`): outside it "plan valid" is off and the
   mode, next mode, next change and next start sensors are unknown. A thermal
@@ -225,7 +227,15 @@ cards such as ApexCharts read with a data generator). PV and load add the
 energy of today, of the rest of today and of tomorrow (kWh). Days are the days
 of Home Assistant's time zone; the forecasts are fetched from the start of the
 local day, and a total the forecast does not cover completely is unknown (a
-missing forecast is no zero). Price and feed-in tariff add minimum, maximum and
+missing forecast is no zero). Only delivered values count: the data frame of a
+server that started during the day fills the hours before its first forecast
+with invented values (it refuses `fill_method=none`), while the raw series
+holds only what the provider delivered. Its first value to its last (plus one
+slot) is the delivered span; values outside it do not count, so "today" stays
+unknown until the first local day the provider covered from midnight. Without
+the raw series all totals are unknown. Durations are measured in UTC, so the
+days of the clock changes have 23 and 25 hours. The energy dashboard gets only
+delivered hours as well. Price and feed-in tariff add minimum, maximum and
 average. These attributes are excluded from the
 recorder. The PV forecast is also given to the energy dashboard through
 `energy.py` (`async_get_solar_forecast`, Wh per hour).

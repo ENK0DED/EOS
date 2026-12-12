@@ -656,16 +656,83 @@ async def test_daily_totals_in_local_days(
     hass: HomeAssistant, berlin: None, now: str, today: float | None, tomorrow: float | None
 ) -> None:
     """Daily totals cover whole local days; a day without full forecast is unknown."""
-    frame = {
-        "data": {
-            f"2026-12-13T{hour:02d}:00:00+01:00": {"loadforecast_power_w": 1000.0}
-            for hour in range(24)
-        }
-    }
-    attributes = _forecast_attributes("loadforecast_power_w", True)
-    result = attributes(None, PlanData(health={}, forecasts=frame), dt_util.parse_datetime(now))  # type: ignore[arg-type]
+    start = dt_util.parse_datetime("2026-12-13T00:00:00+01:00")
+    result = _daily_totals(start, 24, start, now)
     assert result["energy_today_kwh"] == (pytest.approx(today) if today else None)
     assert result["energy_tomorrow_kwh"] == (pytest.approx(tomorrow) if tomorrow else None)
+
+
+def _daily_totals(
+    start: datetime, hours: int, delivered_from: datetime, now: str
+) -> dict[str, Any]:
+    """Return the attributes of the load forecast for hourly 1 kW from ``start``.
+
+    The provider delivered the values from ``delivered_from`` on; the hours before
+    stand for values the server filled in.
+    """
+    frame = {
+        "data": {
+            (start + timedelta(hours=hour)).isoformat(): {"loadforecast_power_w": 1000.0}
+            for hour in range(hours)
+        }
+    }
+    data = PlanData(
+        health={},
+        forecasts=frame,
+        delivered={"loadforecast_power_w": (delivered_from, start + timedelta(hours=hours))},
+    )
+    attributes = _forecast_attributes("loadforecast_power_w", True)
+    return attributes(None, data, dt_util.parse_datetime(now))  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("start", "hours", "today"),
+    [
+        ("2026-03-28T23:00:00+00:00", 23, 23.0),  # spring forward: a day of 23 hours
+        ("2026-10-24T22:00:00+00:00", 25, 25.0),  # fall back: a day of 25 hours
+        ("2026-10-24T22:00:00+00:00", 24, None),  # the 25th hour is missing
+        ("2026-03-28T23:00:00+00:00", 22, None),
+    ],
+)
+async def test_daily_totals_on_days_of_23_and_25_hours(
+    hass: HomeAssistant, berlin: None, start: str, hours: int, today: float | None
+) -> None:
+    """A local day is as long as it is in UTC."""
+    moment = dt_util.parse_datetime(start)
+    noon = (moment + timedelta(hours=12)).isoformat()
+    result = _daily_totals(moment, hours, moment, noon)
+    assert result["energy_today_kwh"] == (pytest.approx(today) if today else None)
+
+
+async def test_daily_totals_leave_out_filled_hours(hass: HomeAssistant, berlin: None) -> None:
+    """Hours the server filled in before the first delivered value are no forecast."""
+    midnight = dt_util.parse_datetime("2026-12-12T00:00:00+01:00")
+    delivered = dt_util.parse_datetime("2026-12-12T20:00:00+00:00")
+    result = _daily_totals(midnight, 72, delivered, "2026-12-12T20:30:00+00:00")
+    assert result["energy_today_kwh"] is None
+    assert result["energy_rest_of_today_kwh"] == pytest.approx(2.5)
+    assert result["energy_tomorrow_kwh"] == pytest.approx(24.0)
+
+
+async def test_delivered_span_from_raw_series(
+    hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The raw series of each power forecast tells which hours the provider delivered."""
+    calls = requests(aioclient_mock, "get", "/v1/prediction/series")
+    assert sorted(call[1].query["key"] for call in calls) == [
+        "loadforecast_power_w",
+        "pvforecast_ac_power",
+    ]
+    assert all("processing" not in call[1].query for call in calls)
+    span = loaded.runtime_data.plan.data.delivered["pvforecast_ac_power"]
+    assert [moment.isoformat() for moment in span] == [
+        "2026-12-12T19:00:00+00:00",
+        "2026-12-14T19:00:00+00:00",
+    ]
+    # The recording starts at 20:00 local time, so today is unknown, tomorrow is not.
+    state = hass.states.get(f"sensor.{SYSTEM}_pv_forecast")
+    assert state.attributes["energy_today_kwh"] is None
+    assert state.attributes["energy_tomorrow_kwh"] is not None
 
 
 async def test_forecasts_fetched_from_local_midnight(

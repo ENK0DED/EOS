@@ -225,23 +225,37 @@ def value_at(points: list[Point], now: datetime) -> float | None:
     return None
 
 
-def energy_between(points: list[Point], start: datetime, end: datetime) -> float | None:
+def energy_between(
+    points: list[Point],
+    start: datetime,
+    end: datetime,
+    delivered: tuple[datetime, datetime] | None = None,
+) -> float | None:
     """Return the energy [Wh] of a power series [W] between two moments.
+
+    Durations are measured in UTC, so a local day of 23 or 25 hours has 23 or 25
+    hours.
 
     Args:
         points: Power series in time order, slots without overlap.
         start: Begin of the period.
         end: End of the period (exclusive).
+        delivered: Span with values the provider delivered; values outside it (filled
+            in by the server) do not count. None counts every value.
 
     Returns:
         The energy, or None when the series does not cover the whole period: a
         missing forecast is no zero.
     """
+    start, end = start.astimezone(dt_util.UTC), end.astimezone(dt_util.UTC)
+    first, last = (start, end) if delivered is None else delivered
     total = 0.0
     covered = 0.0
     for point in points:
-        overlap_start = max(point.start, start)
-        overlap_end = min(point.end, end)
+        overlap_start = max(
+            point.start.astimezone(dt_util.UTC), start, first.astimezone(dt_util.UTC)
+        )
+        overlap_end = min(point.end.astimezone(dt_util.UTC), end, last.astimezone(dt_util.UTC))
         if overlap_end > overlap_start:
             seconds = (overlap_end - overlap_start).total_seconds()
             covered += seconds
@@ -249,6 +263,32 @@ def energy_between(points: list[Point], start: datetime, end: datetime) -> float
     if covered < (end - start).total_seconds() - 1e-6:
         return None
     return total
+
+
+def delivered_span(series: Any) -> tuple[datetime, datetime] | None:
+    """Return the span a raw series of the server has values for.
+
+    The raw series (``GET /v1/prediction/series`` without ``processing``) holds only
+    the values the provider delivered; the data frame fills the hours around them.
+    The last value counts for as long as the distance to the value before it.
+
+    Args:
+        series: Raw series as the server serializes it (``data`` by date-time).
+
+    Returns:
+        Start and end (exclusive), or None with fewer than two values.
+    """
+    data = series.get("data") if isinstance(series, Mapping) else None
+    if not isinstance(data, Mapping):
+        return None
+    times = sorted(
+        moment
+        for key, value in data.items()
+        if as_float(value) is not None and (moment := parse_datetime(key)) is not None
+    )
+    if len(times) < 2:
+        return None
+    return times[0], times[-1] + (times[-1] - times[-2])
 
 
 def series_attribute(points: list[Point], scale: float = 1.0) -> list[dict[str, Any]]:
@@ -335,6 +375,8 @@ class PlanData:
     provider_problems: dict[str, str] = field(default_factory=dict)
     fetched_at: datetime | None = None
     schedules: dict[str, DeviceSchedule] = field(default_factory=dict)
+    #: Span with values the provider delivered, by prediction key (daily totals only).
+    delivered: dict[str, tuple[datetime, datetime]] = field(default_factory=dict)
 
     @property
     def reported_run(self) -> datetime | None:

@@ -142,6 +142,7 @@ async def test_get_forecast(
     hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:
     """A forecast is answered as a sorted list; kind names the key."""
+    aioclient_mock.clear_requests()
     answer(aioclient_mock, "get", "/v1/prediction/series", "prediction_series_pv")
     result = await _action(
         hass,
@@ -166,6 +167,7 @@ async def test_get_forecast_unknown_key(
     hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:
     """An unknown key gives the reason of the server."""
+    aioclient_mock.clear_requests()
     answer(aioclient_mock, "get", "/v1/prediction/series", "prediction_series_unknown")
     with pytest.raises(HomeAssistantError) as error:
         await _action(hass, "get_forecast", loaded, key="nope")
@@ -579,6 +581,7 @@ async def test_get_forecast_resampled(
     hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:
     """An interval asks the server to resample; the answer has that spacing."""
+    aioclient_mock.clear_requests()
     aioclient_mock.get(
         f"{BASE_URL}/v1/prediction/series?processing=resampled",
         json=body("prediction_series_load_2h"),
@@ -588,3 +591,5 @@ async def test_get_forecast_resampled(
     starts = [dt_util.parse_datetime(point["start"]) for point in result["forecast"]]
     assert {later - earlier for earlier, later in zip(starts, starts[1:])} == {timedelta(hours=2)}
     assert [point["value"] for point in result["forecast"][:2]] == [419.6, 496.2]
+    query = requests(aioclient_mock, "get", "/v1/prediction/series")[0][1].query
+    assert (query["key"], query["interval"]) == ("loadforecast_power_w", "2 hours")

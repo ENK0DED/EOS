@@ -28,13 +28,17 @@ async def async_get_solar_forecast(
     data = entry.runtime_data.plan.data
     if data is None:
         return None
-    points = data.forecast(FORECAST_KEYS[FORECAST_PV])
+    key = FORECAST_KEYS[FORECAST_PV]
+    points = data.forecast(key)
+    span = data.delivered.get(key)
+    if span is None:
+        return {"wh_hours": {}}
     hours: list[datetime] = sorted(
         {point.start.replace(minute=0, second=0, microsecond=0) for point in points}
     )
     wh_hours: dict[str, float | int] = {}
     for hour in hours:
-        energy = energy_between(points, hour, hour + timedelta(hours=1))
-        if energy is not None:  # an hour the forecast does not cover is left out
+        energy = energy_between(points, hour, hour + timedelta(hours=1), span)
+        if energy is not None:  # an hour the provider did not deliver is left out
             wh_hours[hour.isoformat()] = round(energy, 1)
     return {"wh_hours": wh_hours}

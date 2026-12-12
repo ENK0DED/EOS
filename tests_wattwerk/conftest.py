@@ -151,6 +151,7 @@ ROUTES: dict[str, tuple[str, str, str]] = {
     "solution": ("get", "/v1/energy-management/optimization/solution", "solution"),
     "thermal_plan": ("get", "/v1/energy-management/thermal-plan", "thermal_plan"),
     "dataframe": ("get", "/v1/prediction/dataframe", "prediction_dataframe"),
+    "series": ("get", "/v1/prediction/series", "prediction_series_pv"),
     "log": ("get", "/v1/logging/log", "log_provider_failing"),
     "measurement_keys": ("get", "/v1/measurement/keys", "measurement_keys"),
 }

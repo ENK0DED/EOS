@@ -104,14 +104,19 @@ def _forecast_attributes(key: str, energy: bool) -> PlanAttributes:
         points = data.forecast(key)
         result: dict[str, Any] = {"forecast": series_attribute(points)}
         if energy:
-            # Days are the days of the time zone of Home Assistant. A total that the
-            # forecast does not cover completely is unknown.
+            # Days are the days of the time zone of Home Assistant. A total counts
+            # only values the provider delivered (the data frame fills the hours
+            # before the first one); a day they do not cover completely is unknown.
             today = dt_util.start_of_local_day(dt_util.as_local(now))
             tomorrow = dt_util.start_of_local_day(today + timedelta(days=1, hours=12))
             after = dt_util.start_of_local_day(tomorrow + timedelta(days=1, hours=12))
-            result["energy_today_kwh"] = _kwh(energy_between(points, today, tomorrow))
-            result["energy_rest_of_today_kwh"] = _kwh(energy_between(points, now, tomorrow))
-            result["energy_tomorrow_kwh"] = _kwh(energy_between(points, tomorrow, after))
+            span = data.delivered.get(key)
+            for name, start, end in (
+                ("energy_today_kwh", today, tomorrow),
+                ("energy_rest_of_today_kwh", now, tomorrow),
+                ("energy_tomorrow_kwh", tomorrow, after),
+            ):
+                result[name] = _kwh(energy_between(points, start, end, span)) if span else None
         elif points:
             values = [point.value for point in points]
             result["minimum"] = min(values)
