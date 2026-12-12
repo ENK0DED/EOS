@@ -35,9 +35,9 @@ use crate::Error;
 /// `OverflowError` `cannot fit 'int' into an index-sized integer` for an indent beyond
 /// `isize::MAX`; `TypeError` `keys must be str, int, float, bool or None, not {type}` for a
 /// dict key of another type; `ValueError` of an int of more than [`INT_MAX_STR_DIGITS`]
-/// digits. `Error::Undefined` where the text of the indents would pass [`MEMORY_BOUND`]
-/// bytes (Python raises `MemoryError` or not by its machine) and beyond [`MAX_NESTING`]
-/// nested containers.
+/// digits; `RecursionError` beyond [`MAX_NESTING`] nested containers. `Error::Undefined`
+/// where the text of the indents would pass [`MEMORY_BOUND`] bytes (Python raises
+/// `MemoryError` or not by its machine).
 pub fn dumps(value: &Value, indent: Option<usize>) -> Result<String, Error> {
     if let Some(width) = indent {
         if isize::try_from(width).is_err() {
@@ -178,10 +178,11 @@ fn int_text(int: &Int) -> Result<String, Error> {
     }
 }
 
-/// The containers `json.dumps` of the reference nests at most, measured at the top level
-/// of a call: 9998 lists or dicts are encoded, 9999 raise `RecursionError: maximum
-/// recursion depth exceeded while encoding a JSON object` (the C recursion limit of
-/// CPython 3.13, of which the frames of the caller take their share).
+/// The containers `json.dumps` nests at most here: 9998 lists or dicts are encoded, 9999
+/// raise `RecursionError: maximum recursion depth exceeded while encoding a JSON
+/// object`. That is the bound of CPython 3.13 measured with `json.dumps` called from the
+/// top level of a module; its own bound is the C recursion limit, of which the frames of
+/// the caller take their share, so a caller deeper in the stack meets it earlier.
 pub const MAX_NESTING: usize = 9998;
 
 /// A list or dict being encoded: its items, the next one, its closing bracket, its level
@@ -231,7 +232,7 @@ fn encode(value: &Value, indent: Option<usize>, out: &mut String) -> Result<(), 
 ///
 /// # Errors
 ///
-/// `Error::Undefined` beyond [`MAX_NESTING`] containers.
+/// `RecursionError` beyond [`MAX_NESTING`] containers.
 fn open<'a>(
     value: &'a Value,
     indent: Option<usize>,
@@ -250,10 +251,12 @@ fn open<'a>(
         scalar => return encode_scalar(scalar, out),
     };
     if stack.len() >= MAX_NESTING {
-        return Err(Error::Undefined(format!(
-            "a JSON value of more than {MAX_NESTING} nested lists and dicts, where Python \
-             raises RecursionError at a depth that depends on the stack of its caller"
-        )));
+        // The C encoder enters `Py_EnterRecursiveCall(" while encoding a JSON object")`
+        // for lists and dicts alike.
+        return Err(Error::py(
+            "RecursionError",
+            "maximum recursion depth exceeded while encoding a JSON object",
+        ));
     }
     out.push(open);
     if items.is_empty() {
@@ -299,6 +302,8 @@ fn encode_scalar(value: &Value, out: &mut String) -> Result<(), Error> {
 
 #[cfg(test)]
 mod tests {
+    use eos_numeric::PyException as _;
+
     use super::*;
 
     /// A list of lists `depth` deep, built and dumped on a stack of 2 MiB (that of a test
@@ -322,12 +327,15 @@ mod tests {
 
     #[test]
     fn nesting_takes_no_stack() {
-        let text = dumped_at_depth(MAX_NESTING).expect("9998 levels are encoded");
-        let expected = format!("{}0{}", "[".repeat(MAX_NESTING), "]".repeat(MAX_NESTING));
+        // The depths of the reference, not of the constant.
+        let text = dumped_at_depth(9998).expect("9998 levels are encoded");
+        let expected = format!("{}0{}", "[".repeat(9998), "]".repeat(9998));
         assert!(text == expected, "the text of 9998 nested lists");
-        assert!(matches!(
-            dumped_at_depth(MAX_NESTING + 1),
-            Err(Error::Undefined(_))
-        ));
+        let error = dumped_at_depth(9999).expect_err("9999 levels are refused");
+        assert_eq!(error.class_name(), "RecursionError");
+        assert_eq!(
+            error.to_string(),
+            "maximum recursion depth exceeded while encoding a JSON object"
+        );
     }
 }

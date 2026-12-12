@@ -5103,11 +5103,16 @@ registry functions and the scenarios of the store on disk). Targets:
   (`dump_json_power_of_ten`: 10**4299 encoded, 10**4300 and 10**5000 refused; the
   recorder runs with the default limit, its environment holding only the pinned
   settings, so no `PYTHONINTMAXSTRDIGITS`). The encoder keeps
-  its open containers on a stack of its own, not the call stack: Python encodes 9998
-  nested containers and raises `RecursionError` beyond (at a depth that depends on the
-  caller), the port is `Error::Undefined` beyond 9998 (unit test
-  `nesting_takes_no_stack`; the recursive encoder overflowed the stack of a test thread
-  at 5000).
+  its open containers on a stack of its own, not the call stack (the recursive encoder
+  overflowed the stack of a test thread at 5000), and stops at 9998 nested lists and
+  dicts: the 9999th is `RecursionError: maximum recursion depth exceeded while encoding
+  a JSON object`, the text of the C encoder for lists and dicts alike (unit test
+  `nesting_takes_no_stack`, with the literal depths 9998 and 9999). 9998 is the bound of
+  CPython 3.13 measured with `json.dumps` called from the top level of a module. CPython's
+  own bound is the C recursion limit, of which the frames of the caller take their
+  share, so in Python a caller deeper in the stack meets `RecursionError` earlier; the
+  port's bound does not move. No case records it: a recording would measure the stack
+  of the recorder.
 - No public function panics for an argument its type can hold: the indexes of the crate
   follow a length check or a checked read (`py_item`), counts are `i128` or checked, and
   allocations pass `MEMORY_BOUND` first (an audit of `repeat`, `with_capacity`, indexing,
