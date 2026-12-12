@@ -53,7 +53,7 @@ fn deep_merge_of_nested_values() -> Result<(), Error> {
             &decode(call.arg("source_data")?),
             &decode(call.arg("update_data")?),
         );
-        report.add(call.compare_result(encode(&merged)));
+        report.add(call.compare_outcome(merged.map(|value| encode(&value))));
     }
     report.finish();
     Ok(())

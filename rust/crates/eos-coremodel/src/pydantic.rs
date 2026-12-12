@@ -21,7 +21,7 @@
 //! - `hash(instance)` is `hash(instance._uuid)`, the SipHash of Python's `str` hash under
 //!   `PYTHONHASHSEED=0` ([`crate::pyhash`]); with another seed Python's value differs.
 
-use std::borrow::Cow;
+use std::collections::HashMap;
 use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};
 use std::sync::Arc;
@@ -32,13 +32,94 @@ use eos_pydantic::schema::{
     ComputedField, Config, Default as FieldDefault, ModelBuilder, ModelClass, ModelField,
 };
 use eos_pydantic::serialize::{self, DumpOptions};
-use eos_pydantic::value::{Dict, ExtObject, ExtValue, ModelInstance, Value, py_eq, py_hash};
+use eos_pydantic::value::{
+    Dict, ExtObject, ExtValue, ModelInstance, PyErrorValue, Value, py_eq, py_hash,
+};
 use eos_time::pystr;
 
 use crate::error::{PyError, PyResult};
 use crate::hint::{Builtin, ClassRef, Hint, field_hint, type_repr};
 use crate::pyhash::str_hash;
 use crate::pyjson;
+
+// --------------------------------------------------------------------------------------
+// The depth of values
+// --------------------------------------------------------------------------------------
+
+/// The deepest value the helpers copy, compare, write into or hand to `eos-pydantic`: the
+/// number of nested containers (list, tuple, dict, set, frozenset, model; the value itself
+/// counted, a scalar has none). Deeper values raise `RecursionError`.
+///
+/// Python has no such count: its helpers recurse until the interpreter's limits stop them,
+/// at a depth that depends on the stack of the caller (`deep_merge` at about 1,000 nested
+/// dicts, `merge_models` at about 500 levels of the update, which `copy.deepcopy` copies).
+/// `eos-pydantic` clones, compares, drops and dumps values by recursion; on a thread with a
+/// 2 MiB stack and without optimization its first operation to overflow does so at about
+/// 930 nested models. 600 leaves room above every value [`pyjson::loads`] returns
+/// ([`pyjson::LOADS_DEPTH_LIMIT`]) for the models that hold it.
+pub const DEPTH_LIMIT: usize = 600;
+
+/// `RecursionError: maximum recursion depth exceeded`.
+fn recursion_error() -> PyError {
+    PyError::new("RecursionError", "maximum recursion depth exceeded")
+}
+
+/// The number of nested containers of `value`, counted without recursion; a count above
+/// `limit` stops the walk and is returned as `limit + 1`.
+#[must_use]
+pub fn depth(value: &Value, limit: usize) -> usize {
+    let mut deepest = 0;
+    let mut stack: Vec<(&Value, usize)> = vec![(value, 1)];
+    while let Some((value, level)) = stack.pop() {
+        match value {
+            Value::List(items) | Value::Tuple(items) | Value::Set(items) | Value::FrozenSet(items) => {
+                stack.extend(items.iter().map(|item| (item, level + 1)));
+            }
+            Value::Dict(dict) => {
+                for (key, item) in dict.iter() {
+                    stack.push((key, level + 1));
+                    stack.push((item, level + 1));
+                }
+            }
+            Value::Model(model) => {
+                let pairs = model
+                    .dict
+                    .iter()
+                    .chain(model.extra.iter().flatten())
+                    .chain(model.private.iter().flatten());
+                stack.extend(pairs.map(|(_, item)| (item, level + 1)));
+            }
+            _ => continue,
+        }
+        deepest = deepest.max(level);
+        if deepest > limit {
+            return limit + 1;
+        }
+    }
+    deepest
+}
+
+/// `RecursionError` unless `value` placed below `above` containers stays within
+/// [`DEPTH_LIMIT`].
+fn check_depth(value: &Value, above: usize) -> PyResult<()> {
+    let limit = DEPTH_LIMIT.saturating_sub(above);
+    if depth(value, limit) > limit {
+        return Err(recursion_error());
+    }
+    Ok(())
+}
+
+/// A copy of a value within [`DEPTH_LIMIT`].
+fn checked_clone(value: &Value) -> PyResult<Value> {
+    check_depth(value, 0)?;
+    Ok(value.clone())
+}
+
+/// `str(value)` of a value within [`DEPTH_LIMIT`].
+fn checked_str(value: &Value) -> PyResult<String> {
+    check_depth(value, 0)?;
+    Ok(value.str())
+}
 
 // --------------------------------------------------------------------------------------
 // deep_merge, merge_models
@@ -48,29 +129,125 @@ use crate::pyjson;
 /// objects of the source, new keys last), anything else replaced by the update.
 ///
 /// The reference returns objects of its inputs (a value of the update is the same object
-/// in the result); the port returns copies.
-#[must_use]
-pub fn deep_merge(source_data: &Value, update_data: &Value) -> Value {
-    if let (Value::Dict(source), Value::Dict(update)) = (source_data, update_data) {
-        let mut merged = source.clone();
-        for (key, update_value) in update.iter() {
-            let value = match merged.get(key) {
-                Some(existing) => deep_merge(existing, update_value),
-                None => update_value.clone(),
+/// in the result, so a list the update holds twice is one list in the result); the port
+/// returns copies, each value of the inputs copied at most once, and merges without
+/// recursion.
+///
+/// # Errors
+///
+/// `RecursionError` of an input deeper than [`DEPTH_LIMIT`] (Python raises it for about
+/// 1,000 nested dicts that both inputs share, and copies nothing).
+pub fn deep_merge(source_data: &Value, update_data: &Value) -> PyResult<Value> {
+    check_depth(source_data, 0)?;
+    check_depth(update_data, 0)?;
+    let (Value::Dict(source), Value::Dict(update)) = (source_data, update_data) else {
+        return Ok(update_data.clone());
+    };
+    let mut frames = vec![MergeFrame::new(source, update, None)];
+    loop {
+        let Some(frame) = frames.last_mut() else {
+            return Err(PyError::new("RuntimeError", "deep_merge lost its place"));
+        };
+        if let Some(&(key, source_value)) = frame.source.get(frame.next) {
+            frame.next += 1;
+            let merged = match frame.matched[frame.next - 1] {
+                None => source_value.clone(),
+                Some(position) => {
+                    let update_value = frame.update[position].1;
+                    if let (Value::Dict(inner_source), Value::Dict(inner_update)) =
+                        (source_value, update_value)
+                    {
+                        let child = MergeFrame::new(inner_source, inner_update, Some(key.clone()));
+                        frames.push(child);
+                        continue;
+                    }
+                    update_value.clone()
+                }
             };
-            merged.insert(key.clone(), value);
+            frame.out.insert(key.clone(), merged);
+            continue;
         }
-        return Value::Dict(merged);
+        for &position in &frame.added {
+            let (key, value) = frame.update[position];
+            frame.out.insert(key.clone(), value.clone());
+        }
+        let Some(done) = frames.pop() else {
+            return Err(PyError::new("RuntimeError", "deep_merge lost its place"));
+        };
+        let merged = Value::Dict(done.out);
+        match (frames.last_mut(), done.key) {
+            (Some(parent), Some(key)) => parent.out.insert(key, merged),
+            _ => return Ok(merged),
+        }
     }
-    update_data.clone()
+}
+
+/// A pair of dicts `deep_merge` is merging.
+struct MergeFrame<'a> {
+    source: Vec<(&'a Value, &'a Value)>,
+    update: Vec<(&'a Value, &'a Value)>,
+    /// For each entry of the source, the position of the update's entry with an equal key.
+    matched: Vec<Option<usize>>,
+    /// The positions of the update's entries whose key the source does not have.
+    added: Vec<usize>,
+    /// The next entry of the source.
+    next: usize,
+    out: Dict,
+    /// The key of this pair in the dict of the frame below.
+    key: Option<Value>,
+}
+
+impl<'a> MergeFrame<'a> {
+    fn new(source: &'a Dict, update: &'a Dict, key: Option<Value>) -> Self {
+        let source: Vec<(&Value, &Value)> = source.iter().collect();
+        let update: Vec<(&Value, &Value)> = update.iter().collect();
+        let mut matched = vec![None; source.len()];
+        let mut added = Vec::new();
+        let all_str = source
+            .iter()
+            .chain(&update)
+            .all(|(key, _)| matches!(key, Value::Str(_)));
+        let by_text: HashMap<&str, usize> = if all_str {
+            source
+                .iter()
+                .enumerate()
+                .filter_map(|(position, (key, _))| key.as_str_like().map(|text| (text, position)))
+                .collect()
+        } else {
+            HashMap::new()
+        };
+        for (position, (key, _)) in update.iter().enumerate() {
+            let found = if all_str {
+                key.as_str_like().and_then(|text| by_text.get(text).copied())
+            } else {
+                source.iter().position(|(existing, _)| py_eq(existing, key))
+            };
+            match found {
+                Some(source_position) => matched[source_position] = Some(position),
+                None => added.push(position),
+            }
+        }
+        Self {
+            source,
+            update,
+            matched,
+            added,
+            next: 0,
+            out: Dict::new(),
+            key,
+        }
+    }
 }
 
 /// `merge_models(source, update_dict)`: the source dumped with `exclude_unset=True` and
 /// without computed fields, then [`deep_merge`] with the update.
 ///
+/// Python merges a `copy.deepcopy` of the update: a list the update holds twice is one
+/// list in the result, apart from the update's. The port's copies hold it twice.
+///
 /// # Errors
 ///
-/// The errors of `model_dump`.
+/// The errors of `model_dump` and of [`deep_merge`].
 pub fn merge_models(source: &Value, update_dict: &Value) -> PyResult<Value> {
     let args = DumpArgs {
         options: DumpOptions {
@@ -81,7 +258,7 @@ pub fn merge_models(source: &Value, update_dict: &Value) -> PyResult<Value> {
         ..DumpArgs::default()
     };
     let source_dict = model_dump(source, &args)?;
-    Ok(deep_merge(&source_dict, update_dict))
+    deep_merge(&source_dict, update_dict)
 }
 
 // --------------------------------------------------------------------------------------
@@ -327,10 +504,10 @@ pub struct PrivateStore {
 fn store_key(instance: &Value) -> PyResult<Value> {
     model_hash(instance)?;
     match instance {
-        Value::Model(model) => private_value(model, "_uuid")
-            .cloned()
-            .ok_or_else(|| no_attribute(model, "_uuid")),
-        other => Ok(other.clone()),
+        Value::Model(model) => checked_clone(
+            private_value(model, "_uuid").ok_or_else(|| no_attribute(model, "_uuid"))?,
+        ),
+        other => checked_clone(other),
     }
 }
 
@@ -384,7 +561,7 @@ impl PrivateStore {
         Ok(self
             .entry(&id)
             .and_then(|attrs| attrs.iter().find(|(name, _)| name == key))
-            .map_or(default, |(_, value)| value.clone()))
+            .map_or(Ok(default), |(_, value)| checked_clone(value))?)
     }
 
     /// `del_private_attr(model, key)`.
@@ -570,28 +747,27 @@ fn no_attribute(model: &ModelInstance, name: &str) -> PyError {
     ))
 }
 
-/// `getattr(instance, name)` of a pydantic model: a computed field, `__dict__` (a dict of
-/// the fields), a field, a private attribute, an extra attribute (`BaseModel.__getattr__`).
-///
-/// # Errors
-///
-/// `AttributeError` of a name the instance does not have (from the `KeyError` of the
-/// private or extra attributes, if it has some); `Unported` for an attribute of the class
-/// (a method, `model_config`, a dunder name of `dir(instance)` other than `__dict__`).
-pub fn getattr(model: &ModelInstance, name: &str) -> PyResult<Value> {
+/// What `getattr(instance, name)` finds, borrowed where the instance holds it.
+enum Attribute<'a> {
+    /// A field, private or extra attribute.
+    Held(&'a Value),
+    /// The value of a computed field.
+    Computed(Value),
+    /// `__dict__`: the fields as a dict.
+    Fields(&'a ModelInstance),
+}
+
+/// `getattr(instance, name)` without a copy (see [`getattr`]).
+fn attribute<'a>(model: &'a ModelInstance, name: &str) -> PyResult<Attribute<'a>> {
     let class = &model.class;
     if let Some(computed) = class.computed.iter().find(|c| c.name == name) {
-        return Ok((computed.func)(model));
+        return Ok(Attribute::Computed((computed.func)(model)));
     }
     if name == "__dict__" {
-        let mut dict = Dict::new();
-        for (field, value) in &model.dict {
-            dict.insert(Value::Str(field.clone()), value.clone());
-        }
-        return Ok(Value::Dict(dict));
+        return Ok(Attribute::Fields(model));
     }
     if let Some((_, value)) = model.dict.iter().find(|(key, _)| key == name) {
-        return Ok(value.clone());
+        return Ok(Attribute::Held(value));
     }
     if is_class_attribute(class, name) {
         return Err(PyError::unported(format!(
@@ -601,7 +777,7 @@ pub fn getattr(model: &ModelInstance, name: &str) -> PyResult<Value> {
     }
     if class.private.iter().any(|(private, _)| private == name) {
         return private_value(model, name)
-            .cloned()
+            .map(Attribute::Held)
             .ok_or_else(|| no_attribute(model, name).from_cause(PyError::key(name)));
     }
     if let Some(extra) = &model.extra
@@ -610,10 +786,36 @@ pub fn getattr(model: &ModelInstance, name: &str) -> PyResult<Value> {
         return extra
             .iter()
             .find(|(key, _)| key == name)
-            .map(|(_, value)| value.clone())
+            .map(|(_, value)| Attribute::Held(value))
             .ok_or_else(|| no_attribute(model, name).from_cause(PyError::key(name)));
     }
     Err(no_attribute(model, name))
+}
+
+/// `instance.__dict__`: a dict of the fields.
+fn fields_dict(model: &ModelInstance) -> PyResult<Value> {
+    let mut dict = Dict::new();
+    for (name, value) in &model.dict {
+        dict.insert(Value::Str(name.clone()), checked_clone(value)?);
+    }
+    Ok(Value::Dict(dict))
+}
+
+/// `getattr(instance, name)` of a pydantic model: a computed field, `__dict__` (a dict of
+/// the fields), a field, a private attribute, an extra attribute (`BaseModel.__getattr__`).
+///
+/// # Errors
+///
+/// `AttributeError` of a name the instance does not have (from the `KeyError` of the
+/// private or extra attributes, if it has some); `Unported` for an attribute of the class
+/// (a method, `model_config`, a dunder name of `dir(instance)` other than `__dict__`);
+/// `RecursionError` of a value deeper than [`DEPTH_LIMIT`].
+pub fn getattr(model: &ModelInstance, name: &str) -> PyResult<Value> {
+    match attribute(model, name)? {
+        Attribute::Held(value) => checked_clone(value),
+        Attribute::Computed(value) => Ok(value),
+        Attribute::Fields(model) => fields_dict(model),
+    }
 }
 
 // --------------------------------------------------------------------------------------
@@ -812,17 +1014,15 @@ impl Index {
 fn invalid_index(
     key: &str,
     path: &str,
-    parent: &Value,
+    parent: &str,
     parent_key: &[String],
-    model: &Value,
+    model: &str,
     error: &PyError,
 ) -> PyError {
     PyError::index(format!(
-        "Invalid list index '{key}' at '{path}': key = '{key}'; parent = '{}', parent_key = \
-         '{}'; model = '{}'; {error}",
-        parent.str(),
+        "Invalid list index '{key}' at '{path}': key = '{key}'; parent = '{parent}', \
+         parent_key = '{}'; model = '{model}'; {error}",
         keys_repr(parent_key),
-        model.str()
     ))
 }
 
@@ -844,51 +1044,143 @@ fn segments(path: &str) -> Vec<&str> {
     path.trim_matches('/').split('/').collect()
 }
 
-/// One step of `get_nested_value`.
-fn get_step<'a>(model: &'a Value, key: &str, path: &str) -> PyResult<Cow<'a, Value>> {
-    match model {
-        Value::List(items) => {
-            let position = parse_index(key).and_then(|index| index.position(items.len()));
-            match position {
-                Ok(position) => Ok(Cow::Borrowed(&items[position])),
-                Err(error) => Err(PyError::index(format!(
-                    "Invalid list index at '{path}': {key}; {error}"
-                ))),
-            }
+/// Where `get_nested_value` and `_validate_path_structure` are: a value of the instance,
+/// a value made on the way (a computed field, an initialized value), or `__dict__`.
+enum Node<'a> {
+    Held(&'a Value),
+    Made(Value),
+    Fields(&'a ModelInstance),
+}
+
+impl Node<'_> {
+    /// `str(node)`.
+    fn str(&self) -> PyResult<String> {
+        match self {
+            Self::Held(value) => checked_str(value),
+            Self::Made(value) => checked_str(value),
+            Self::Fields(model) => checked_str(&fields_dict(model)?),
         }
-        Value::Dict(dict) => match dict.get(&Value::Str(key.to_owned())) {
-            Some(value) => Ok(Cow::Borrowed(value)),
-            None => Err(PyError::key(&format!(
-                "Invalid dict key at '{path}': {key}; {}",
-                PyError::key(key)
-            ))),
-        },
-        Value::Model(instance) => getattr(instance, key).map(Cow::Owned),
-        _ => Err(PyError::key(&format!("Key '{key}' not found in model."))),
+    }
+
+    /// The node as a value of its own.
+    fn into_value(self) -> PyResult<Value> {
+        match self {
+            Self::Held(value) => checked_clone(value),
+            Self::Made(value) => Ok(value),
+            Self::Fields(model) => fields_dict(model),
+        }
     }
 }
 
-/// `PydanticModelNestedValueMixin.get_nested_value(path)`.
+/// `node[key]` of a dict, `None` for a key it does not have.
+fn dict_item<'a>(node: &Node<'a>, key: &str) -> Option<Node<'a>> {
+    match node {
+        Node::Held(Value::Dict(dict)) => dict.get(&Value::Str(key.to_owned())).map(Node::Held),
+        Node::Made(Value::Dict(dict)) => dict
+            .get(&Value::Str(key.to_owned()))
+            .map(|value| Node::Made(value.clone())),
+        Node::Fields(model) => model
+            .dict
+            .iter()
+            .find(|(name, _)| name == key)
+            .map(|(_, value)| Node::Held(value)),
+        _ => None,
+    }
+}
+
+/// The list a node is, if it is one.
+fn node_list<'n>(node: &'n Node<'_>) -> Option<&'n [Value]> {
+    match node {
+        Node::Held(Value::List(items)) | Node::Made(Value::List(items)) => Some(items),
+        _ => None,
+    }
+}
+
+/// The dict a node is, if it is one.
+fn is_dict(node: &Node<'_>) -> bool {
+    matches!(
+        node,
+        Node::Held(Value::Dict(_)) | Node::Made(Value::Dict(_)) | Node::Fields(_)
+    )
+}
+
+/// The model a node is, if it is one.
+fn node_model<'n>(node: &'n Node<'_>) -> Option<&'n ModelInstance> {
+    match node {
+        Node::Held(Value::Model(model)) | Node::Made(Value::Model(model)) => Some(model),
+        _ => None,
+    }
+}
+
+/// `item` of a list node at `position`.
+fn list_item<'a>(node: &Node<'a>, position: usize) -> Node<'a> {
+    match node {
+        Node::Held(Value::List(items)) => Node::Held(&items[position]),
+        Node::Made(Value::List(items)) => Node::Made(items[position].clone()),
+        _ => Node::Made(Value::None),
+    }
+}
+
+/// A field, private or extra attribute of a model node.
+fn model_attribute<'a>(node: &Node<'a>, name: &str) -> PyResult<Node<'a>> {
+    match node {
+        Node::Held(Value::Model(model)) => Ok(match attribute(model, name)? {
+            Attribute::Held(value) => Node::Held(value),
+            Attribute::Computed(value) => Node::Made(value),
+            Attribute::Fields(model) => Node::Fields(model),
+        }),
+        Node::Made(Value::Model(model)) => Ok(Node::Made(getattr(model, name)?)),
+        _ => Err(PyError::new(
+            "RuntimeError",
+            "getattr of a value that is no model",
+        )),
+    }
+}
+
+/// One step of `get_nested_value`.
+fn get_step<'a>(node: &Node<'a>, key: &str, path: &str) -> PyResult<Node<'a>> {
+    if let Some(items) = node_list(node) {
+        let position = parse_index(key).and_then(|index| index.position(items.len()));
+        return match position {
+            Ok(position) => Ok(list_item(node, position)),
+            Err(error) => Err(PyError::index(format!(
+                "Invalid list index at '{path}': {key}; {error}"
+            ))),
+        };
+    }
+    if is_dict(node) {
+        return dict_item(node, key).ok_or_else(|| {
+            PyError::key(&format!(
+                "Invalid dict key at '{path}': {key}; {}",
+                PyError::key(key)
+            ))
+        });
+    }
+    if node_model(node).is_some() {
+        return model_attribute(node, key);
+    }
+    Err(PyError::key(&format!("Key '{key}' not found in model.")))
+}
+
+/// `PydanticModelNestedValueMixin.get_nested_value(path)`: the value is copied once, at
+/// the end of the path.
 ///
 /// # Errors
 ///
 /// `IndexError` and `KeyError` of a list index or dict key that is not there,
 /// `AttributeError` of an attribute a model does not have, `KeyError` below a value that
-/// is no container.
+/// is no container, `RecursionError` of a value deeper than [`DEPTH_LIMIT`].
 pub fn get_nested_value(instance: &Value, path: &str) -> PyResult<Value> {
-    let mut current: Cow<'_, Value> = Cow::Borrowed(instance);
+    let mut node = Node::Held(instance);
     for key in segments(path) {
-        current = match current {
-            Cow::Borrowed(value) => get_step(value, key, path)?,
-            Cow::Owned(value) => Cow::Owned(get_step(&value, key, path)?.into_owned()),
-        };
+        node = get_step(&node, key, path)?;
     }
-    Ok(current.into_owned())
+    node.into_value()
 }
 
 /// `PydanticModelNestedValueMixin._validate_path_structure(path)`: walks the path by the
-/// types of the model, values that are `None` initialized on the way (on copies; the
-/// instance does not change).
+/// types of the model, values that are `None` initialized on the way (new values; the
+/// instance does not change and is not copied).
 ///
 /// # Errors
 ///
@@ -897,54 +1189,83 @@ pub fn get_nested_value(instance: &Value, path: &str) -> PyResult<Value> {
 /// [`initialize_value`].
 pub fn validate_path_structure(instance: &Value, path: &str) -> PyResult<()> {
     let elements = segments(path);
-    let mut model: Value = instance.clone();
-    let mut parent: Value = instance.clone();
+    let mut model = Node::Held(instance);
+    // The last model on the way, for the message of an invalid list index.
+    let mut parent: Option<Node<'_>> = None;
     let mut parent_key: Vec<String> = Vec::new();
     let mut parent_key_types: Vec<Hint> = Vec::new();
     for (i, key) in elements.iter().enumerate() {
         let is_final_key = i == elements.len() - 1;
         parent_key.push((*key).to_owned());
-        let next_value = match &model {
-            Value::Model(instance) => {
-                parent = model.clone();
-                parent_key = vec![(*key).to_owned()];
-                parent_key_types = get_key_types(&instance.class, key)?;
-                if is_final_key {
-                    return Ok(());
-                }
-                match instance.dict.iter().find(|(name, _)| name == key) {
-                    Some((_, value)) if !matches!(value, Value::None) => value.clone(),
-                    _ => {
-                        let next_type = type_at(&parent_key_types, parent_key.len() - 1)?;
-                        initialize_value(&next_type)?.unwrap_or(Value::None)
-                    }
-                }
+        let next_value = if let Some(instance) = node_model(&model) {
+            parent_key = vec![(*key).to_owned()];
+            parent_key_types = get_key_types(&instance.class, key)?;
+            if is_final_key {
+                return Ok(());
             }
-            Value::List(items) => {
-                let index = parse_index(key).map_err(|error| {
-                    invalid_index(key, path, &parent, &parent_key, &model, &error)
-                })?;
-                type_at(&parent_key_types, parent_key.len() - 1)?;
-                if !index.below_len(items.len()) {
-                    return Ok(());
+            let held: Option<&Value> = match &model {
+                Node::Held(value) => Some(*value),
+                _ => None,
+            };
+            let field = match held {
+                Some(Value::Model(held)) => held
+                    .dict
+                    .iter()
+                    .find(|(name, _)| name == key)
+                    .map(|(_, value)| Node::Held(value)),
+                _ => instance
+                    .dict
+                    .iter()
+                    .find(|(name, _)| name == key)
+                    .map(|(_, value)| Node::Made(value.clone())),
+            };
+            let next = match field {
+                Some(Node::Held(Value::None) | Node::Made(Value::None)) | None => {
+                    let next_type = type_at(&parent_key_types, parent_key.len() - 1)?;
+                    Node::Made(initialize_value(&next_type)?.unwrap_or(Value::None))
                 }
-                let next = items[index.position(items.len())?].clone();
-                if is_final_key {
-                    return Ok(());
+                Some(found) => found,
+            };
+            parent = Some(model);
+            next
+        } else if let Some(items) = node_list(&model) {
+            let index = match parse_index(key) {
+                Ok(index) => index,
+                Err(error) => {
+                    let parent_text = match &parent {
+                        Some(parent) => parent.str()?,
+                        None => checked_str(instance)?,
+                    };
+                    return Err(invalid_index(
+                        key,
+                        path,
+                        &parent_text,
+                        &parent_key,
+                        &model.str()?,
+                        &error,
+                    ));
                 }
-                next
+            };
+            type_at(&parent_key_types, parent_key.len() - 1)?;
+            if !index.below_len(items.len()) {
+                return Ok(());
             }
-            Value::Dict(dict) => {
-                type_at(&parent_key_types, parent_key.len() - 1)?;
-                if is_final_key {
-                    return Ok(());
-                }
-                match dict.get(&Value::Str((*key).to_owned())) {
-                    Some(value) => value.clone(),
-                    None => return Ok(()),
-                }
+            let next = list_item(&model, index.position(items.len())?);
+            if is_final_key {
+                return Ok(());
             }
-            _ => return Err(PyError::key(&format!("Key '{key}' not found in model."))),
+            next
+        } else if is_dict(&model) {
+            type_at(&parent_key_types, parent_key.len() - 1)?;
+            if is_final_key {
+                return Ok(());
+            }
+            match dict_item(&model, key) {
+                Some(value) => value,
+                None => return Ok(()),
+            }
+        } else {
+            return Err(PyError::key(&format!("Key '{key}' not found in model.")));
         };
         model = next_value;
     }
@@ -968,11 +1289,9 @@ enum Step {
     Key(String),
 }
 
-fn resolve<'a>(value: &'a Value, steps: &[Step]) -> Option<&'a Value> {
-    let Some((first, rest)) = steps.split_first() else {
-        return Some(value);
-    };
-    let next = match (first, value) {
+/// One step down from a value, by a step that is no dict key.
+fn step_ref<'a>(value: &'a Value, step: &Step) -> Option<&'a Value> {
+    match (step, value) {
         (Step::Attr(name), Value::Model(model)) => model
             .dict
             .iter()
@@ -986,42 +1305,117 @@ fn resolve<'a>(value: &'a Value, steps: &[Step]) -> Option<&'a Value> {
         (Step::Index(index), Value::List(items)) => items.get(*index),
         (Step::Key(key), Value::Dict(dict)) => dict.get(&Value::Str(key.clone())),
         _ => None,
-    }?;
-    resolve(next, rest)
+    }
 }
 
-/// Runs `f` on the value at `steps`; a dict on the way is rebuilt with its entries in
-/// their order (`eos-pydantic`'s dict lends no entry mutably).
-fn with_mut<R>(value: &mut Value, steps: &[Step], f: impl FnOnce(&mut Value) -> R) -> Option<R> {
-    let Some((first, rest)) = steps.split_first() else {
-        return Some(f(value));
-    };
-    match (first, value) {
-        (Step::Attr(name), Value::Model(model)) => {
-            let slot = model.dict.iter_mut().find(|(key, _)| key == name)?;
-            with_mut(&mut slot.1, rest, f)
-        }
-        (Step::Root, Value::Model(model)) => {
-            let slot = model.dict.iter_mut().find(|(key, _)| key == "root")?;
-            with_mut(&mut slot.1, rest, f)
-        }
-        (Step::Index(index), Value::List(items)) => with_mut(items.get_mut(*index)?, rest, f),
-        (Step::Key(key), Value::Dict(dict)) => {
-            let wanted = Value::Str(key.clone());
-            let mut pairs = std::mem::take(dict).into_pairs();
-            let result = match pairs.iter().position(|(k, _)| py_eq(k, &wanted)) {
-                Some(position) => with_mut(&mut pairs[position].1, rest, f),
-                None => None,
-            };
-            let mut rebuilt = Dict::new();
-            for (k, v) in pairs {
-                rebuilt.insert(k, v);
-            }
-            *dict = rebuilt;
-            result
-        }
+fn resolve<'a>(value: &'a Value, steps: &[Step]) -> Option<&'a Value> {
+    let mut current = value;
+    for step in steps {
+        current = step_ref(current, step)?;
+    }
+    Some(current)
+}
+
+/// One step down from a value, by a step that is no dict key, for a change.
+fn step_mut<'a>(value: &'a mut Value, step: &Step) -> Option<&'a mut Value> {
+    match (step, value) {
+        (Step::Attr(name), Value::Model(model)) => model
+            .dict
+            .iter_mut()
+            .find(|(key, _)| key == name)
+            .map(|(_, v)| v),
+        (Step::Root, Value::Model(model)) => model
+            .dict
+            .iter_mut()
+            .find(|(key, _)| key == "root")
+            .map(|(_, v)| v),
+        (Step::Index(index), Value::List(items)) => items.get_mut(*index),
         _ => None,
     }
+}
+
+/// Follows `steps`, none of them a dict key, for a change.
+fn resolve_mut<'a>(value: &'a mut Value, steps: &[Step]) -> Option<&'a mut Value> {
+    let mut current = value;
+    for step in steps {
+        current = step_mut(current, step)?;
+    }
+    Some(current)
+}
+
+/// Runs `f` on the value at `steps`, without recursion.
+///
+/// `eos-pydantic`'s dict lends no entry mutably: the entries of each dict on the way are
+/// taken out of it (the dict is left empty in its place), and the dict is built again from
+/// them in their order once `f` is done.
+fn with_mut<R>(root: &mut Value, steps: &[Step], f: impl FnOnce(&mut Value) -> R) -> Option<R> {
+    // The positions of the dict keys among the steps.
+    let keys: Vec<usize> = steps
+        .iter()
+        .enumerate()
+        .filter(|(_, step)| matches!(step, Step::Key(_)))
+        .map(|(position, _)| position)
+        .collect();
+    // For each dict on the way: its entries and the position of the key's entry.
+    let mut taken: Vec<(Vec<(Value, Value)>, usize)> = Vec::new();
+    let mut lost = false;
+    for (n, &position) in keys.iter().enumerate() {
+        let from = if n == 0 { 0 } else { keys[n - 1] + 1 };
+        let base = match taken.last_mut() {
+            None => Some(&mut *root),
+            Some((pairs, entry)) => Some(&mut pairs[*entry].1),
+        };
+        let Some(Value::Dict(dict)) = base.and_then(|base| resolve_mut(base, &steps[from..position]))
+        else {
+            lost = true;
+            break;
+        };
+        let Step::Key(key) = &steps[position] else {
+            lost = true;
+            break;
+        };
+        let wanted = Value::Str(key.clone());
+        let pairs = std::mem::take(dict).into_pairs();
+        match pairs.iter().position(|(k, _)| py_eq(k, &wanted)) {
+            Some(entry) => taken.push((pairs, entry)),
+            None => {
+                *dict = rebuild(pairs);
+                lost = true;
+                break;
+            }
+        }
+    }
+    let mut result = None;
+    if !lost {
+        let from = keys.last().map_or(0, |last| last + 1);
+        let base = match taken.last_mut() {
+            None => &mut *root,
+            Some((pairs, entry)) => &mut pairs[*entry].1,
+        };
+        result = resolve_mut(base, &steps[from..]).map(f);
+    }
+    // Put the dicts back, the innermost first.
+    while let Some((pairs, _)) = taken.pop() {
+        let n = taken.len();
+        let from = if n == 0 { 0 } else { keys[n - 1] + 1 };
+        let base = match taken.last_mut() {
+            None => &mut *root,
+            Some((outer, entry)) => &mut outer[*entry].1,
+        };
+        if let Some(Value::Dict(dict)) = resolve_mut(base, &steps[from..keys[n]]) {
+            *dict = rebuild(pairs);
+        }
+    }
+    result
+}
+
+/// A dict of entries in their order.
+fn rebuild(pairs: Vec<(Value, Value)>) -> Dict {
+    let mut dict = Dict::new();
+    for (key, value) in pairs {
+        dict.insert(key, value);
+    }
+    dict
 }
 
 /// The walk lost the value it was at: cannot happen, the steps were just resolved.
@@ -1094,7 +1488,7 @@ fn check_type(next_type: &Hint, key: &str, path: &str, value: &Value) -> PyResul
             "Expected type {} for key '{key}' in path '{path}', but got {}: {}",
             next_type.repr(),
             type_repr(value),
-            value.str()
+            checked_str(value)?
         )));
     }
     Ok(())
@@ -1130,6 +1524,7 @@ fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
                 parent_key = vec![key.to_owned()];
                 parent_key_types = get_key_types(&instance.class, key)?;
                 if is_final_key {
+                    check_depth(value, steps.len() + 1)?;
                     let result = with_mut(root, &steps, |target| {
                         validate_assignment(target, key, value.clone())
                     })
@@ -1173,7 +1568,14 @@ fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
                     Err(error) => {
                         let parent = resolve(root, &parent_steps).ok_or_else(lost)?;
                         let model = resolve(root, &steps).ok_or_else(lost)?;
-                        return Err(invalid_index(key, path, parent, &parent_key, model, &error));
+                        return Err(invalid_index(
+                            key,
+                            path,
+                            &checked_str(parent)?,
+                            &parent_key,
+                            &checked_str(model)?,
+                            &error,
+                        ));
                     }
                 };
                 let next_type = type_at(&parent_key_types, parent_key.len() - 1)?;
@@ -1223,6 +1625,7 @@ fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
                 };
                 if is_final_key {
                     check_type(&next_type, key, path, value)?;
+                    check_depth(value, steps.len() + 1)?;
                     with_mut(root, &steps, |list| {
                         if let Value::List(items) = list {
                             items[position] = value.clone();
@@ -1238,6 +1641,7 @@ fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
                 let wanted = Value::Str(key.to_owned());
                 if is_final_key {
                     check_type(&next_type, key, path, value)?;
+                    check_depth(value, steps.len() + 1)?;
                     with_mut(root, &steps, |target| {
                         if let Value::Dict(dict) = target {
                             dict.insert(wanted, value.clone());
@@ -1286,13 +1690,15 @@ const CALLBACKS: &str = "nested_value_callbacks";
 /// The errors of the walk (`KeyError`, `IndexError`, `TypeError`, `ValueError` of a
 /// failed validation with the `ValidationError` as cause), raised after the changes made
 /// before them; the `TypeError` of a model without a hash, raised after the change; the
-/// errors of the callbacks.
+/// errors of the callbacks; `RecursionError`, before any change, of an instance deeper
+/// than [`DEPTH_LIMIT`] or of a value that would be deeper than it at its place.
 pub fn set_nested_value(
     instance: &mut Value,
     store: &PrivateStore,
     path: &str,
     value: &Value,
 ) -> PyResult<()> {
+    check_depth(instance, 0)?;
     let path = path.trim_matches('/');
     let old_value = get_nested_value(instance, path).unwrap_or(Value::None);
     set_core(instance, path, value)?;
@@ -1440,8 +1846,9 @@ pub fn pydantic_base_model(name: &str) -> ModelBuilder {
 /// # Errors
 ///
 /// Any other exception of an assignment (a `KeyError` of a validator), after the fields
-/// before it were reset.
+/// before it were reset; `RecursionError` of an instance deeper than [`DEPTH_LIMIT`].
 pub fn reset_to_defaults(instance: &mut Value) -> PyResult<()> {
+    check_depth(instance, 0)?;
     let Value::Model(model) = &*instance else {
         return Err(PyError::type_error(
             "reset_to_defaults of a value that is no model",
@@ -1497,8 +1904,10 @@ impl Default for DumpArgs {
 ///
 /// # Errors
 ///
-/// The `PydanticSerializationError` and `ValueError` of pydantic's dump.
+/// The `PydanticSerializationError` and `ValueError` of pydantic's dump; `RecursionError`
+/// of an instance deeper than [`DEPTH_LIMIT`].
 pub fn model_dump(instance: &Value, args: &DumpArgs) -> PyResult<Value> {
+    check_depth(instance, 0)?;
     let exclude = args
         .exclude_computed_fields
         .unwrap_or(!args.include_computed_fields);
@@ -1547,8 +1956,15 @@ pub fn to_json(instance: &Value) -> PyResult<String> {
 ///
 /// # Errors
 ///
-/// The `ValidationError` of the validation (and what a validator raises).
+/// The `ValidationError` of the validation (and what a validator raises); the
+/// `RecursionError` of data deeper than [`DEPTH_LIMIT`] as [`ModelError::Raised`].
 pub fn from_dict(class: &Arc<ModelClass>, data: &Value) -> Result<Value, ModelError> {
+    if let Err(error) = check_depth(data, 1) {
+        return Err(ModelError::Raised(PyErrorValue {
+            class: error.class.to_owned(),
+            message: error.message,
+        }));
+    }
     model::model_validate(class, data, None)
 }
 
@@ -1569,7 +1985,7 @@ pub enum FromJsonError {
 /// The errors of [`pyjson::loads`] and of the validation.
 pub fn from_json(class: &Arc<ModelClass>, json_str: &str) -> Result<Value, FromJsonError> {
     let data = pyjson::loads(json_str).map_err(FromJsonError::Json)?;
-    model::model_validate(class, &data, None).map_err(FromJsonError::Model)
+    from_dict(class, &data).map_err(FromJsonError::Model)
 }
 
 /// A field or a computed field, as `model_fields[name]` or `model_computed_fields[name]`.

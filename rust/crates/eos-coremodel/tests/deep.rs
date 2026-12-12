@@ -1,0 +1,245 @@
+//! Values as deep as the port takes them, and deeper: every helper returns a result or a
+//! `RecursionError`, and nothing ends the process. Each test runs its body on a thread
+//! with a 2 MiB stack in a child process (this test binary started again for the one
+//! test), so that a stack overflow fails the test instead of aborting the binary.
+
+use std::process::{Command, Stdio};
+use std::sync::Arc;
+
+use eos_coremodel::pydantic::{self as core, DEPTH_LIMIT, DumpArgs, PrivateStore};
+use eos_coremodel::pyjson;
+use eos_pydantic::model;
+use eos_pydantic::schema::{Field, ModelClass, Type};
+use eos_pydantic::value::{Dict, Int, Value};
+
+/// The variable that tells a child process which test body to run.
+const CHILD: &str = "EOS_COREMODEL_DEEP_CHILD";
+
+/// The stack of the thread a body runs on: that of a thread Rust spawns by default.
+const STACK: usize = 2 << 20;
+
+/// Runs `body` on a thread with a [`STACK`] stack in a child process.
+fn in_child(name: &str, body: fn()) {
+    if std::env::var(CHILD).as_deref() == Ok(name) {
+        let thread = std::thread::Builder::new()
+            .stack_size(STACK)
+            .spawn(body)
+            .expect("a thread");
+        thread.join().expect("the body passed");
+        return;
+    }
+    let output = Command::new(std::env::current_exe().expect("the test binary"))
+        .args(["--exact", name, "--test-threads=1", "--nocapture"])
+        .env(CHILD, name)
+        .stdin(Stdio::null())
+        .output()
+        .expect("the child process ran");
+    assert!(
+        output.status.success(),
+        "{name} ended with {}:\n{}\n{}",
+        output.status,
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr),
+    );
+}
+
+/// `depth` nested lists around `0`.
+fn lists(depth: usize) -> Value {
+    let mut value = Value::from(0);
+    for _ in 0..depth {
+        value = Value::List(vec![value]);
+    }
+    value
+}
+
+/// `depth` nested dicts `{"a": ...}` around `0`.
+fn dicts(depth: usize) -> Value {
+    let mut value = Value::from(0);
+    for _ in 0..depth {
+        value = Value::Dict(Dict::from_str_pairs(vec![("a".to_owned(), value)]));
+    }
+    value
+}
+
+/// Drops a value of any depth without recursion.
+fn dismantle(value: Value) {
+    let mut stack = vec![value];
+    while let Some(value) = stack.pop() {
+        match value {
+            Value::List(items) | Value::Tuple(items) | Value::Set(items) => stack.extend(items),
+            Value::Dict(dict) => {
+                for (key, item) in dict.into_pairs() {
+                    stack.push(key);
+                    stack.push(item);
+                }
+            }
+            Value::Model(model) => {
+                let model = *model;
+                stack.extend(model.dict.into_iter().map(|(_, item)| item));
+            }
+            _ => {}
+        }
+    }
+}
+
+/// `class D(PydanticBaseModel): payload: Any = None; flag: int = 0;
+/// grid: list[list[list[int]]] = [[[]]]`.
+fn class_d() -> Arc<ModelClass> {
+    core::pydantic_base_model("D")
+        .field("payload", Type::Any, Field::default(Value::None))
+        .field("flag", Type::Int, Field::default(0))
+        .field(
+            "grid",
+            Type::list(Type::list(Type::list(Type::Int))),
+            Field::default(Value::List(vec![Value::List(vec![Value::List(Vec::new())])])),
+        )
+        .build()
+}
+
+/// `D.model_construct(payload=payload)`.
+fn d_with(payload: Value) -> Value {
+    model::model_construct(&class_d(), vec![("payload".to_owned(), payload)])
+}
+
+fn is_int(value: &Value, expected: i64) -> bool {
+    matches!(value, Value::Int(Int::Small(found)) if *found == expected)
+}
+
+fn recursion_error<T: std::fmt::Debug>(result: Result<T, eos_coremodel::error::PyError>) {
+    let error = result.expect_err("too deep");
+    assert_eq!(error.class, "RecursionError", "{error}");
+    assert_eq!(error.message, "maximum recursion depth exceeded");
+}
+
+/// The text of `depth` nested arrays around `0` and of `depth` nested objects.
+fn texts(depth: usize) -> (String, String) {
+    (
+        format!("{}0{}", "[".repeat(depth), "]".repeat(depth)),
+        format!("{}0{}", "{\"a\":".repeat(depth), "}".repeat(depth)),
+    )
+}
+
+#[test]
+fn the_deepest_text_loads_passes_every_helper() {
+    in_child("the_deepest_text_loads_passes_every_helper", || {
+        let depth = pyjson::LOADS_DEPTH_LIMIT;
+        let (array, object) = texts(depth);
+        assert_eq!(depth, 500);
+        let payload = pyjson::loads(&array).expect("the deepest array");
+        let nested = pyjson::loads(&object).expect("the deepest object");
+
+        // get: one element at the end of the path, and the whole field.
+        let mut instance = d_with(payload);
+        let path = format!("payload{}", "/0".repeat(depth));
+        let found = core::get_nested_value(&instance, &path).expect("the innermost item");
+        assert!(is_int(&found, 0));
+        let field = core::get_nested_value(&instance, "payload").expect("the field");
+
+        // track an unrelated field, set it, replace the deep field and set it again.
+        let mut store = PrivateStore::new();
+        let callback = core::function(|_, _, _, _| Ok(()));
+        core::track_nested_value(&instance, &mut store, "flag", &callback).expect("tracked");
+        core::track_nested_value(&instance, &mut store, "payload", &callback).expect("tracked");
+        core::set_nested_value(&mut instance, &mut store, "flag", &Value::from(1)).expect("set");
+        core::set_nested_value(&mut instance, &mut store, "payload", &Value::None).expect("set");
+        core::set_nested_value(&mut instance, &mut store, "payload", &field).expect("set");
+        core::set_nested_value(&mut instance, &mut store, "grid/0/0", &field).expect("set");
+
+        // merge and dump.
+        let merged = core::deep_merge(&nested, &nested).expect("merged");
+        let update = Value::Dict(Dict::from_str_pairs(vec![("payload".to_owned(), nested)]));
+        let merged_model = core::merge_models(&instance, &update).expect("merged");
+        core::model_dump(&instance, &DumpArgs::default()).expect("dumped");
+        let json_mode = DumpArgs {
+            json_mode: true,
+            ..DumpArgs::default()
+        };
+        let _ = core::model_dump(&instance, &json_mode);
+        // The text of the instance is one level deeper than its payload: loads refuses it.
+        let text = core::to_json(&instance).expect("written");
+        match core::from_json(&class_d(), &text) {
+            Err(core::FromJsonError::Json(error)) => assert_eq!(error.class, "RecursionError"),
+            other => panic!("not refused: {other:?}"),
+        }
+        let (_, inner_object) = texts(depth - 1);
+        let text = format!("{{\"payload\": {inner_object}}}");
+        core::from_json(&class_d(), &text).expect("read");
+        core::reset_to_defaults(&mut instance).expect("reset");
+
+        // drop: every value here goes out of scope on this thread.
+        drop((merged, merged_model, field, instance, store));
+    });
+}
+
+#[test]
+fn deeper_values_raise_recursion_error() {
+    in_child("deeper_values_raise_recursion_error", || {
+        // Text one level deeper than the bound.
+        let (array, object) = texts(pyjson::LOADS_DEPTH_LIMIT + 1);
+        assert_eq!(pyjson::loads(&array).expect_err("too deep").class, "RecursionError");
+        assert_eq!(pyjson::loads(&object).expect_err("too deep").class, "RecursionError");
+
+        // Values made in Rust, far deeper than any helper takes.
+        let deep = 20_000;
+        let deep_dicts = dicts(deep);
+        recursion_error(core::deep_merge(&deep_dicts, &Value::Dict(Dict::new())));
+        recursion_error(core::deep_merge(&Value::Dict(Dict::new()), &deep_dicts));
+        let mut instance = d_with(lists(deep));
+        recursion_error(core::get_nested_value(&instance, "payload"));
+        assert!(is_int(
+            &core::get_nested_value(&instance, "flag").expect("the flag"),
+            0
+        ));
+        let path = format!("payload{}", "/0".repeat(deep));
+        assert!(is_int(
+            &core::get_nested_value(&instance, &path).expect("the innermost item"),
+            0
+        ));
+        let mut store = PrivateStore::new();
+        recursion_error(core::set_nested_value(
+            &mut instance,
+            &mut store,
+            "flag",
+            &Value::from(1),
+        ));
+        recursion_error(core::model_dump(&instance, &DumpArgs::default()));
+        recursion_error(core::merge_models(&instance, &Value::Dict(Dict::new())));
+        recursion_error(core::to_json(&instance));
+        recursion_error(core::reset_to_defaults(&mut instance));
+        let data = Value::Dict(Dict::from_str_pairs(vec![(
+            "payload".to_owned(),
+            lists(deep),
+        )]));
+        let error = core::from_dict(&class_d(), &data).expect_err("too deep");
+        assert!(format!("{error:?}").contains("RecursionError"), "{error:?}");
+        dismantle(data);
+
+        // A value that would be deeper than the bound at its place: below the model and
+        // two lists, a value of 597 nested lists makes 600 levels.
+        assert_eq!(DEPTH_LIMIT, 600);
+        let mut shallow = d_with(lists(590));
+        recursion_error(core::set_nested_value(
+            &mut shallow,
+            &mut store,
+            "grid/0/0",
+            &lists(598),
+        ));
+        recursion_error(core::set_nested_value(
+            &mut shallow,
+            &mut store,
+            "payload",
+            &lists(600),
+        ));
+        core::set_nested_value(&mut shallow, &mut store, "grid/0/0", &lists(597))
+            .expect("in bounds");
+        core::set_nested_value(&mut shallow, &mut store, "payload", &lists(599))
+            .expect("in bounds");
+        // get copies the value it finds, not the instance.
+        recursion_error(core::get_nested_value(&d_with(lists(601)), "payload"));
+        core::get_nested_value(&d_with(lists(600)), "payload").expect("in bounds");
+
+        dismantle(instance);
+        dismantle(deep_dicts);
+        dismantle(shallow);
+    });
+}

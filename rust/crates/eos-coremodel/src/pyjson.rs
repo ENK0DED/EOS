@@ -21,8 +21,12 @@ use num_bigint::BigInt;
 
 use crate::error::{PyError, PyResult};
 
-/// The deepest nesting [`loads`] reads (`Py_C_RECURSION_LIMIT` of CPython 3.13).
-pub const LOADS_DEPTH_LIMIT: usize = 10_000;
+/// The deepest nesting [`loads`] reads: the 501st open array or object raises
+/// `RecursionError`. CPython 3.13 counts the open containers against its C recursion limit
+/// and refuses the 9,999th at the top level of a script, fewer below deeper callers; the
+/// port's bound is lower so that every value it returns passes through the model helpers,
+/// which refuse values deeper than [`crate::pydantic::DEPTH_LIMIT`].
+pub const LOADS_DEPTH_LIMIT: usize = 500;
 
 /// The deepest nesting [`dumps`] writes (the default `sys.getrecursionlimit()`).
 pub const DUMPS_DEPTH_LIMIT: usize = 1_000;
