@@ -99,7 +99,11 @@ pub(crate) fn numpy_index(index: usize, length: usize) -> Result<usize, Error> {
     Ok(eos_models::error::numpy_index(index, length, 0)?)
 }
 
-/// Returns an element of a Python tuple, or its `IndexError`.
+/// Returns an element of a Python tuple, or its `IndexError`: an index beyond 64 bits
+/// signed does not fit an index-sized integer, and Python says so first.
 pub(crate) fn tuple_item<T>(items: &[T], index: usize) -> Result<&T, Error> {
+    if i64::try_from(index).is_err() {
+        return Err(Error::index("cannot fit 'int' into an index-sized integer"));
+    }
     items.get(index).ok_or_else(Error::tuple_index)
 }

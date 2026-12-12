@@ -339,6 +339,18 @@ def large_deadlines(problem: str, deadline: int) -> dict[str, Any]:
     }
 
 
+def large_index(problem: str, settings: str, accessor: str, index: str) -> Any:
+    """Call an accessor of ``Objective`` with the int of the decimal text ``index``.
+
+    The codec writes ints of 64 bits only; the index is passed as its text.
+    ``thermal_terminal_eur`` gets final temperatures of 20 °C.
+    """
+    built = osc.objective(problem, settings)
+    if accessor == "thermal_terminal_eur":
+        return built.thermal_terminal_eur(int(index), np.full(2, 20.0))
+    return getattr(built, accessor)(int(index))
+
+
 def curve(problem: str, settings: str) -> dict[str, Any]:
     """Read ``Objective.curve``."""
     return curve_fields(osc.objective(problem, settings).curve)
@@ -576,6 +588,25 @@ def _accessor_cases(rng: np.random.Generator) -> list[Case]:
     )
     for given in (2**63 - 1, -(2**63), 2**53 + 1, 2**62 + 2**9 + 1):
         large.call(f"many+tail, {given}", "many+tail", given)
+    indices = case(
+        large_index,
+        "Accessors of Objective that index a tuple, with indices at and beyond 2^63 - 1: "
+        "a Python index beyond 64 bits has its own IndexError.",
+    )
+    for accessor in (
+        "vehicle_value",
+        "heat_value_per_wh",
+        "thermal_terminal_eur",
+        "reserve_wh",
+        "reserve_miss_per_wh",
+    ):
+        for index in (2**63 - 1, 2**63, 2**64 - 1):
+            indices.call(
+                f"heated: thermal, {accessor}, {index}", "heated", "thermal", accessor, str(index)
+            )
+            indices.call(
+                f"many: targets, {accessor}, {index}", "many", "targets", accessor, str(index)
+            )
     for problem_name, settings_name in osc.SETUPS:
         label = f"{problem_name}: {settings_name}"
         task = osc.problem(problem_name)

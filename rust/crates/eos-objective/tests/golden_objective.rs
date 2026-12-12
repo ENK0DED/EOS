@@ -544,6 +544,31 @@ fn int_value(value: i128) -> Value {
 }
 
 #[test]
+fn accessors_take_large_indices_as_python() -> Result<(), Error> {
+    let mut setups = Setups::load()?;
+    replay("objective/objective/large_index", |call, report| {
+        let objective = setups.of(call)?;
+        let index: usize = call
+            .arg("index")?
+            .as_str()?
+            .parse()
+            .map_err(|_| Error::Value("an index of 64 bits".to_owned()))?;
+        let actual = match call.arg("accessor")?.as_str()? {
+            "vehicle_value" => objective.vehicle_value(index).map(Value::from),
+            "heat_value_per_wh" => objective.heat_value_per_wh(index).map(Value::from),
+            "thermal_terminal_eur" => objective
+                .thermal_terminal_eur(index, &[20.0, 20.0])
+                .map(Value::from),
+            "reserve_wh" => objective.reserve_wh(index).map(Value::from),
+            "reserve_miss_per_wh" => objective.reserve_miss_per_wh(index).map(Value::from),
+            other => return Err(Error::Value(format!("an unknown accessor {other}"))),
+        };
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })
+}
+
+#[test]
 fn accessors_read_large_deadlines_as_python() -> Result<(), Error> {
     let mut setups = Setups::load()?;
     replay("objective/objective/large_deadlines", |call, report| {

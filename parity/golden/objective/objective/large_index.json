@@ -1,0 +1,425 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/objective/large_index",
+ "function": "parity.targets.objective:large_index",
+ "description": "Accessors of Objective that index a tuple, with indices at and beyond 2^63 - 1: a Python index beyond 64 bits has its own IndexError.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "heated: thermal, vehicle_value, 9223372036854775807",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "vehicle_value",
+    "index": "9223372036854775807"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many: targets, vehicle_value, 9223372036854775807",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "vehicle_value",
+    "index": "9223372036854775807"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: thermal, vehicle_value, 9223372036854775808",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "vehicle_value",
+    "index": "9223372036854775808"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "many: targets, vehicle_value, 9223372036854775808",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "vehicle_value",
+    "index": "9223372036854775808"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "heated: thermal, vehicle_value, 18446744073709551615",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "vehicle_value",
+    "index": "18446744073709551615"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "many: targets, vehicle_value, 18446744073709551615",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "vehicle_value",
+    "index": "18446744073709551615"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "heated: thermal, heat_value_per_wh, 9223372036854775807",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "heat_value_per_wh",
+    "index": "9223372036854775807"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many: targets, heat_value_per_wh, 9223372036854775807",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "heat_value_per_wh",
+    "index": "9223372036854775807"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: thermal, heat_value_per_wh, 9223372036854775808",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "heat_value_per_wh",
+    "index": "9223372036854775808"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "many: targets, heat_value_per_wh, 9223372036854775808",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "heat_value_per_wh",
+    "index": "9223372036854775808"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "heated: thermal, heat_value_per_wh, 18446744073709551615",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "heat_value_per_wh",
+    "index": "18446744073709551615"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "many: targets, heat_value_per_wh, 18446744073709551615",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "heat_value_per_wh",
+    "index": "18446744073709551615"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "heated: thermal, thermal_terminal_eur, 9223372036854775807",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "thermal_terminal_eur",
+    "index": "9223372036854775807"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many: targets, thermal_terminal_eur, 9223372036854775807",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "thermal_terminal_eur",
+    "index": "9223372036854775807"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: thermal, thermal_terminal_eur, 9223372036854775808",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "thermal_terminal_eur",
+    "index": "9223372036854775808"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "many: targets, thermal_terminal_eur, 9223372036854775808",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "thermal_terminal_eur",
+    "index": "9223372036854775808"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "heated: thermal, thermal_terminal_eur, 18446744073709551615",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "thermal_terminal_eur",
+    "index": "18446744073709551615"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "many: targets, thermal_terminal_eur, 18446744073709551615",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "thermal_terminal_eur",
+    "index": "18446744073709551615"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "heated: thermal, reserve_wh, 9223372036854775807",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "reserve_wh",
+    "index": "9223372036854775807"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "many: targets, reserve_wh, 9223372036854775807",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "reserve_wh",
+    "index": "9223372036854775807"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: thermal, reserve_wh, 9223372036854775808",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "reserve_wh",
+    "index": "9223372036854775808"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "many: targets, reserve_wh, 9223372036854775808",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "reserve_wh",
+    "index": "9223372036854775808"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "heated: thermal, reserve_wh, 18446744073709551615",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "reserve_wh",
+    "index": "18446744073709551615"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "many: targets, reserve_wh, 18446744073709551615",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "reserve_wh",
+    "index": "18446744073709551615"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "heated: thermal, reserve_miss_per_wh, 9223372036854775807",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "reserve_miss_per_wh",
+    "index": "9223372036854775807"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many: targets, reserve_miss_per_wh, 9223372036854775807",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "reserve_miss_per_wh",
+    "index": "9223372036854775807"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: thermal, reserve_miss_per_wh, 9223372036854775808",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "reserve_miss_per_wh",
+    "index": "9223372036854775808"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "many: targets, reserve_miss_per_wh, 9223372036854775808",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "reserve_miss_per_wh",
+    "index": "9223372036854775808"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "heated: thermal, reserve_miss_per_wh, 18446744073709551615",
+   "args": {
+    "problem": "heated",
+    "settings": "thermal",
+    "accessor": "reserve_miss_per_wh",
+    "index": "18446744073709551615"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "many: targets, reserve_miss_per_wh, 18446744073709551615",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "accessor": "reserve_miss_per_wh",
+    "index": "18446744073709551615"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  }
+ ]
+}
