@@ -7,8 +7,13 @@
 //! - [`load_grid_interpolator_path`]: `load_grid_interpolator(path)` of a path, with the
 //!   `OSError` of `open(path, "rb")`; eos-scipy reads the bytes of the pickle.
 //!
-//! The pickle reader is eos-scipy's: the opcodes of the binary protocols 1 to 5, and of
-//! the text protocol only `GLOBAL` and `PERSID` (see the module `pickle` of eos-scipy).
+//! The pickle reader is eos-scipy's (see its module `pickle`): the binary opcodes of the
+//! protocols 1 to 5 apart from `READONLY_BUFFER` (0x98), and of the text opcodes only
+//! `GLOBAL` and `PERSID`. Protocol 1 writes some values with text opcodes (a bool as
+//! `INT`, `I01\n`; an int beyond 32 bits as `LONG`), so such a pickle is refused with
+//! `NotImplementedError` ("Not ported: the pickle opcode 0x49. ..."), where Python goes
+//! on (for `I01\n.`, to the `UnpicklingError` "File does not hold a
+//! RegularGridInterpolator.").
 //! A path is read with `load_grid_interpolator_file`, as Python reads a file opened by
 //! its path; where a malformed pickle crosses the end of a frame Python's outcome depends
 //! on the size of the buffer of the file, and the port refuses it with
