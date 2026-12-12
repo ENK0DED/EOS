@@ -16,6 +16,13 @@
 //! standard library; the pendulum classes go through pendulum's operators
 //! (`eos_time::duration`). The clock of `pendulum.today()` is that of the current
 //! `eos_time::context::Context`.
+//!
+//! The fields of `eos_time`'s dates, times and date-times are public and can hold values
+//! that no Python object holds (month 13, day 0, hour 24, fold 2). No function here
+//! indexes the calendar by them: the constructors, the methods of [`TimeWindow`] (for
+//! their argument and the window's own `start_time`, `end_time` and `date`), the grids of
+//! `to_array` and `cycles_to_matrix` return `NotImplementedError` for them before anything
+//! else, an input without a counterpart in the reference.
 
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
@@ -227,6 +234,51 @@ fn start_of_day(moment: &DateTime) -> Result<DateTime> {
         return Ok(std_replace_clock(moment, [0, 0, 0, 0], 0));
     }
     Ok(datetimeutil::start_of_day(moment)?)
+}
+
+/// The `NotImplementedError` for fields that no Python value holds (`what` names the
+/// type, `reason` is the `ValueError` message of Python's constructor).
+fn outside_python(what: &str, reason: &str) -> Error {
+    Error::new(
+        Kind::NotImplementedError,
+        format!("no Python {what} has these fields: {reason}"),
+    )
+}
+
+/// The fields of `dt` are those of a Python `datetime` (year 1 to 9999, a day of its
+/// month, a clock of 0..23, 0..59, 0..59, 0..999999 and a fold of 0 or 1); the public
+/// fields of `eos_time` can hold others, which its calendar indexes by.
+fn check_datetime(dt: &DateTime) -> Result<()> {
+    let n = &dt.n;
+    eos_time::calendar::check_date(n.year, i64::from(n.month), i64::from(n.day))
+        .and_then(|()| {
+            eos_time::calendar::check_time(
+                i64::from(n.hour),
+                i64::from(n.minute),
+                i64::from(n.second),
+                i64::from(n.microsecond),
+                i64::from(dt.fold),
+            )
+        })
+        .map_err(|reason| outside_python("datetime", &reason))
+}
+
+/// The fields of `date` are those of a Python `date`.
+fn check_date(date: &Date) -> Result<()> {
+    eos_time::calendar::check_date(date.year, i64::from(date.month), i64::from(date.day))
+        .map_err(|reason| outside_python("date", &reason))
+}
+
+/// The fields of `time` are those of a Python `time`.
+fn check_time(time: &Time) -> Result<()> {
+    eos_time::calendar::check_time(
+        i64::from(time.hour),
+        i64::from(time.minute),
+        i64::from(time.second),
+        i64::from(time.microsecond),
+        i64::from(time.fold),
+    )
+    .map_err(|reason| outside_python("time", &reason))
 }
 
 /// `dt.replace(hour=t.hour, minute=t.minute, second=t.second, microsecond=t.microsecond,
@@ -454,6 +506,8 @@ impl Grid<'_> {
         limit: u64,
         step: impl FnMut(&DateTime) -> Result<Option<f64>>,
     ) -> Result<Vec<f64>> {
+        check_datetime(self.start_datetime)?;
+        check_datetime(self.end_datetime)?;
         check_boundary(self.boundary)?;
         let interval_s = self.interval.total_seconds();
         let start = if self.align_to_interval && interval_s > 0.0 {
@@ -704,7 +758,8 @@ impl TimeWindow {
     ///
     /// # Errors
     ///
-    /// The first failure, see [`InitError`].
+    /// The first failure, see [`InitError`]; before all others a `NotImplementedError`
+    /// at `start_time`, `end_time` or `date` for fields that no Python value holds.
     pub fn new(
         init: TimeWindowInit,
         process_day_names: &[&str; 7],
@@ -719,6 +774,13 @@ impl TimeWindow {
 
     /// The field validation of [`TimeWindow::new`], without the model validator.
     fn fields(init: TimeWindowInit) -> std::result::Result<(Self, Collected), InitError> {
+        check_time(&init.start_time).map_err(|e| InitError::raised(Some("start_time"), e))?;
+        if let Some(t) = &init.end_time {
+            check_time(t).map_err(|e| InitError::raised(Some("end_time"), e))?;
+        }
+        if let Some(d) = &init.date {
+            check_date(d).map_err(|e| InitError::raised(Some("date"), e))?;
+        }
         let mut collected = Collected::default();
         let start_time = collected
             .field(
@@ -867,13 +929,29 @@ impl TimeWindow {
         Ok(value.str())
     }
 
+    /// The time and date fields of the window are those of Python values (see
+    /// [`check_datetime`]).
+    fn check_fields(&self) -> Result<()> {
+        check_time(&self.start_time)?;
+        if let Some(t) = &self.end_time {
+            check_time(t)?;
+        }
+        if let Some(d) = &self.date {
+            check_date(d)?;
+        }
+        Ok(())
+    }
+
     /// `_window_start_end(reference_date)`: the start and the exclusive end of the window
     /// on the day of `reference_date`.
     ///
     /// # Errors
     ///
-    /// Errors of the date-time arithmetic.
+    /// Errors of the date-time arithmetic; `NotImplementedError` for fields of the window
+    /// or of `reference_date` that no Python value holds.
     pub fn window_start_end(&self, reference_date: &DateTime) -> Result<(DateTime, DateTime)> {
+        self.check_fields()?;
+        check_datetime(reference_date)?;
         let start_day = start_of_day(reference_date)?;
         let start = replace_clock(&start_day, &self.start_time)?;
         let duration_end = plus(&start, &self.duration)?;
@@ -899,8 +977,11 @@ impl TimeWindow {
     ///
     /// # Errors
     ///
-    /// `AttributeError` for the weekday of a `datetime.datetime`.
+    /// `AttributeError` for the weekday of a `datetime.datetime`; `NotImplementedError`
+    /// for fields of the window or of `start_date` that no Python value holds.
     pub fn matches_start_date(&self, start_date: &DateTime) -> Result<bool> {
+        self.check_fields()?;
+        check_datetime(start_date)?;
         if let Some(date) = &self.date
             && start_date.date() != *date
         {
@@ -926,8 +1007,11 @@ impl TimeWindow {
     ///
     /// # Errors
     ///
-    /// Errors of the date-time arithmetic.
+    /// Errors of the date-time arithmetic; `NotImplementedError` for fields of the window
+    /// or of `date_time` that no Python value holds.
     pub fn contains(&self, date_time: &DateTime, duration: Option<&Duration>) -> Result<bool> {
+        self.check_fields()?;
+        check_datetime(date_time)?;
         let current_day = start_of_day(date_time)?;
         let days = ceil(self.duration.total_seconds() / 86400.0)? + 1;
         let days_back = if days > 1 { days } else { 1 };
@@ -1072,7 +1156,8 @@ impl ValueTimeWindow {
     ///
     /// # Errors
     ///
-    /// The first failure, see [`InitError`].
+    /// The first failure, see [`InitError`]; before all others a `NotImplementedError`
+    /// at `start_time`, `end_time` or `date` for fields that no Python value holds.
     pub fn new(
         init: TimeWindowInit,
         value: Option<f64>,
@@ -1404,8 +1489,9 @@ impl<W: AsWindow> TimeWindowSequence<W> {
     ///
     /// # Errors
     ///
-    /// `ValueError` for a `boundary` other than `"context"`, errors of the windows and of
-    /// the date-time arithmetic; `MemoryError` for a grid of more than 2^32 values (the
+    /// `NotImplementedError` for fields of `start_datetime` or `end_datetime` that no
+    /// Python value holds; `ValueError` for a `boundary` other than `"context"`, errors of
+    /// the windows and of the date-time arithmetic; `MemoryError` for a grid of more than 2^32 values (the
     /// memory bound of `eos_numeric`) and for an interval that does not advance the grid
     /// (0 seconds, or one that rounds to 0 microseconds) over a range that is not empty, with
     /// which the reference never returns.
@@ -1768,7 +1854,8 @@ impl CycleTimeWindowSequence {
     ///
     /// # Errors
     ///
-    /// The errors of the floor, of `int()`, of `np.zeros` (`negative dimensions are not
+    /// `NotImplementedError` for fields of `start_datetime` or `end_datetime` that no
+    /// Python value holds; the errors of the floor, of `int()`, of `np.zeros` (`negative dimensions are not
     /// allowed` for an end before the start), of the rows, and `ValueError("could not
     /// broadcast input array from shape (n,) into shape (steps,)")`.
     pub fn cycles_to_matrix(
@@ -1777,6 +1864,8 @@ impl CycleTimeWindowSequence {
         end_datetime: &DateTime,
         interval: &Duration,
     ) -> Result<(Vec<Cycle>, NdArray<f64>)> {
+        check_datetime(start_datetime)?;
+        check_datetime(end_datetime)?;
         let interval_s = interval.total_seconds();
         let start = if interval_s > 0.0 {
             floor_to_interval(start_datetime, interval_s)?
@@ -1826,9 +1915,12 @@ mod tests {
     use eos_time::error::Kind;
     use eos_time::timedelta::TimeDelta;
 
+    use eos_time::datetime::{Date, DateClass};
+    use eos_time::datetimeutil::Input;
+
     use super::{
-        C_DAY_NAMES, Cycle, Grid, TimeWindow, TimeWindowInit, TimeWindowSequence, ValueTimeWindow,
-        ValueTimeWindowSequence,
+        C_DAY_NAMES, Cycle, CycleTimeWindowSequence, DayOfWeek, Failure, Grid, TimeWindow,
+        TimeWindowInit, TimeWindowSequence, ValueTimeWindow, ValueTimeWindowSequence,
     };
     use crate::Error;
 
@@ -1910,6 +2002,128 @@ mod tests {
         assert!(dropped.is_empty());
         let error = micro_grid_values(false, 0, true).expect_err("NaNs beyond 0");
         assert_eq!(kind(&error), Some(Kind::MemoryError));
+    }
+
+    /// Date-times whose public fields no Python `datetime` holds: month 13, month 0, day 0
+    /// and day 32.
+    fn malformed() -> Vec<DateTime> {
+        let valid = naive(0).n;
+        [(13, 1), (0, 1), (1, 0), (1, 32)]
+            .into_iter()
+            .map(|(month, day)| {
+                let n = Naive {
+                    month,
+                    day,
+                    ..valid
+                };
+                DateTime::new(n, 0, None, DtClass::Pendulum)
+            })
+            .collect()
+    }
+
+    fn not_implemented<T: std::fmt::Debug>(outcome: Result<T, Error>) {
+        let error = outcome.expect_err("no Python value");
+        assert_eq!(kind(&error), Some(Kind::NotImplementedError), "{error}");
+    }
+
+    /// Every function that reads a date-time refuses fields outside Python's domain with
+    /// `NotImplementedError` instead of indexing the calendar by them.
+    #[test]
+    fn date_fields_outside_python_are_not_implemented() {
+        let hour = Duration::timedelta(TimeDelta::from_microseconds(3_600_000_000).expect("1 h"));
+        let midnight = Time::new(0, 0, 0, 0, None, TimeClass::Eos).expect("a valid time");
+        let mut init = TimeWindowInit::new(midnight.clone());
+        init.end_time = Some(midnight);
+        init.day_of_week = Some(DayOfWeek::Int(6));
+        let window = TimeWindow::new(init.clone(), &C_DAY_NAMES).expect("a window");
+        let value_window = ValueTimeWindow::new(init, Some(1.0), &C_DAY_NAMES).expect("a window");
+        let mut windows = TimeWindowSequence::new(vec![window.clone()]);
+        let values = ValueTimeWindowSequence::new(vec![value_window.clone()]);
+        let cycles = CycleTimeWindowSequence::new(vec![value_window]);
+        let valid = naive(0);
+        for dt in malformed() {
+            not_implemented(window.matches_start_date(&dt));
+            not_implemented(window.window_start_end(&dt));
+            not_implemented(window.contains(&dt, None));
+            not_implemented(window.earliest_start_time(&hour, Some(&dt)));
+            not_implemented(window.latest_start_time(&hour, Some(&dt)));
+            not_implemented(window.can_fit_duration(&hour, Some(&dt)));
+            not_implemented(window.available_duration(Some(&dt)));
+            not_implemented(windows.contains(&dt, None));
+            not_implemented(windows.earliest_start_time(&hour, Some(&dt)));
+            not_implemented(windows.latest_start_time(&hour, Some(&dt)));
+            not_implemented(windows.can_fit_duration(&hour, Some(&dt)));
+            not_implemented(windows.available_duration(Some(&dt)));
+            not_implemented(windows.get_applicable_windows(Some(&dt)));
+            not_implemented(windows.find_windows_for_duration(&hour, Some(&dt)));
+            not_implemented(windows.get_all_possible_start_times(&hour, Some(&dt)));
+            not_implemented(windows.sort_windows_by_start_time(Some(&dt)));
+            for (start, end) in [(&dt, &valid), (&valid, &dt)] {
+                not_implemented(windows.to_array(start, end, &hour, false, "context", true));
+                not_implemented(values.to_array(start, end, &hour, false, "context", true));
+                not_implemented(cycles.cycle_to_array(
+                    Cycle::Int(1),
+                    start,
+                    end,
+                    &hour,
+                    false,
+                    "context",
+                    true,
+                ));
+                not_implemented(cycles.cycles_to_matrix(start, end, &hour));
+            }
+            not_implemented(values.get_value_for_datetime(&dt));
+            let _ = TimeWindow::transform_to_duration(&Input::DateTime(dt.clone()));
+        }
+    }
+
+    /// A window whose own time or date fields no Python value holds is refused the same
+    /// way, at construction and in its methods.
+    #[test]
+    fn window_fields_outside_python_are_not_implemented() {
+        let hour = Duration::timedelta(TimeDelta::from_microseconds(3_600_000_000).expect("1 h"));
+        let late = Time {
+            hour: 24,
+            ..Time::new(0, 0, 0, 0, None, TimeClass::Eos).expect("a valid time")
+        };
+        let built = TimeWindow::new(TimeWindowInit::new(late.clone()), &C_DAY_NAMES);
+        let error = built.expect_err("no Python time");
+        assert!(
+            matches!(&error.failure, Failure::Raised(e) if kind(e) == Some(Kind::NotImplementedError)),
+            "{error:?}"
+        );
+        let date = Date {
+            month: 13,
+            ..Date::new(2024, 1, 1, DateClass::Pendulum).expect("a valid date")
+        };
+        let mut init =
+            TimeWindowInit::new(Time::new(0, 0, 0, 0, None, TimeClass::Eos).expect("a time"));
+        init.date = Some(date);
+        let built = TimeWindow::new(init.clone(), &C_DAY_NAMES);
+        assert!(built.is_err());
+        init.date = None;
+        let valid = TimeWindow::new(init, &C_DAY_NAMES).expect("a window");
+        let late_window = TimeWindow {
+            start_time: late,
+            ..valid.clone()
+        };
+        let date_window = TimeWindow {
+            date: Some(date),
+            ..valid
+        };
+        for window in [late_window, date_window] {
+            not_implemented(window.contains(&naive(0), None));
+            not_implemented(window.matches_start_date(&naive(0)));
+            not_implemented(window.earliest_start_time(&hour, Some(&naive(0))));
+            not_implemented(TimeWindowSequence::new(vec![window]).to_array(
+                &naive(0),
+                &naive(1),
+                &hour,
+                false,
+                "context",
+                true,
+            ));
+        }
     }
 
     /// `int()` of the cycles follows Python's order of ints, also beyond 64 bits.
