@@ -1,0 +1,1304 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/logging/read_file_log_border",
+ "function": "parity.targets.corelogging:read_file_log_border",
+ "description": "read_file_log in text mode with a UTF-8 sequence split by the border of a chunk of 8192 bytes (at 8192 and 65536): every split of valid sequences of two, three and four bytes, of surrogates (ED A0 to ED BF stays open at a border that is not the end), of overlong and out-of-range ones and of bad continuations; and prefixes at the end of the file.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "8192: c3a9 split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "ww=="},
+    "tail": {"$bytes": "qSIK"}
+   },
+   "result": {
+    "entries": ["\u00e9"],
+    "loads": [
+     [
+      "\"\u00e9\"\n",
+      {
+       "value": "\u00e9"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: e282ac split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "4g=="},
+    "tail": {"$bytes": "gqwiCg=="}
+   },
+   "result": {
+    "entries": ["\u20ac"],
+    "loads": [
+     [
+      "\"\u20ac\"\n",
+      {
+       "value": "\u20ac"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: e282ac split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "4oI="},
+    "tail": {"$bytes": "rCIK"}
+   },
+   "result": {
+    "entries": ["\u20ac"],
+    "loads": [
+     [
+      "\"\u20ac\"\n",
+      {
+       "value": "\u20ac"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: e0a080 split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "4A=="},
+    "tail": {"$bytes": "oIAiCg=="}
+   },
+   "result": {
+    "entries": ["\u0800"],
+    "loads": [
+     [
+      "\"\u0800\"\n",
+      {
+       "value": "\u0800"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: e0a080 split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "4KA="},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "entries": ["\u0800"],
+    "loads": [
+     [
+      "\"\u0800\"\n",
+      {
+       "value": "\u0800"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: ed9fbf split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "7Q=="},
+    "tail": {"$bytes": "n78iCg=="}
+   },
+   "result": {
+    "entries": ["\ud7ff"],
+    "loads": [
+     [
+      "\"\ud7ff\"\n",
+      {
+       "value": "\ud7ff"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: ed9fbf split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "7Z8="},
+    "tail": {"$bytes": "vyIK"}
+   },
+   "result": {
+    "entries": ["\ud7ff"],
+    "loads": [
+     [
+      "\"\ud7ff\"\n",
+      {
+       "value": "\ud7ff"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: ee8080 split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "7g=="},
+    "tail": {"$bytes": "gIAiCg=="}
+   },
+   "result": {
+    "entries": ["\ue000"],
+    "loads": [
+     [
+      "\"\ue000\"\n",
+      {
+       "value": "\ue000"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: ee8080 split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "7oA="},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "entries": ["\ue000"],
+    "loads": [
+     [
+      "\"\ue000\"\n",
+      {
+       "value": "\ue000"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: f09f9880 split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "8A=="},
+    "tail": {"$bytes": "n5iAIgo="}
+   },
+   "result": {
+    "entries": ["\ud83d\ude00"],
+    "loads": [
+     [
+      "\"\ud83d\ude00\"\n",
+      {
+       "value": "\ud83d\ude00"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: f09f9880 split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "8J8="},
+    "tail": {"$bytes": "mIAiCg=="}
+   },
+   "result": {
+    "entries": ["\ud83d\ude00"],
+    "loads": [
+     [
+      "\"\ud83d\ude00\"\n",
+      {
+       "value": "\ud83d\ude00"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: f09f9880 split after 3",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "8J+Y"},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "entries": ["\ud83d\ude00"],
+    "loads": [
+     [
+      "\"\ud83d\ude00\"\n",
+      {
+       "value": "\ud83d\ude00"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: f48fbfbf split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "9A=="},
+    "tail": {"$bytes": "j7+/Igo="}
+   },
+   "result": {
+    "entries": ["\udbff\udfff"],
+    "loads": [
+     [
+      "\"\udbff\udfff\"\n",
+      {
+       "value": "\udbff\udfff"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: f48fbfbf split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "9I8="},
+    "tail": {"$bytes": "v78iCg=="}
+   },
+   "result": {
+    "entries": ["\udbff\udfff"],
+    "loads": [
+     [
+      "\"\udbff\udfff\"\n",
+      {
+       "value": "\udbff\udfff"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: f48fbfbf split after 3",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "9I+/"},
+    "tail": {"$bytes": "vyIK"}
+   },
+   "result": {
+    "entries": ["\udbff\udfff"],
+    "loads": [
+     [
+      "\"\udbff\udfff\"\n",
+      {
+       "value": "\udbff\udfff"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: f0908080 split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "8A=="},
+    "tail": {"$bytes": "kICAIgo="}
+   },
+   "result": {
+    "entries": ["\ud800\udc00"],
+    "loads": [
+     [
+      "\"\ud800\udc00\"\n",
+      {
+       "value": "\ud800\udc00"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: f0908080 split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "8JA="},
+    "tail": {"$bytes": "gIAiCg=="}
+   },
+   "result": {
+    "entries": ["\ud800\udc00"],
+    "loads": [
+     [
+      "\"\ud800\udc00\"\n",
+      {
+       "value": "\ud800\udc00"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: f0908080 split after 3",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "8JCA"},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "entries": ["\ud800\udc00"],
+    "loads": [
+     [
+      "\"\ud800\udc00\"\n",
+      {
+       "value": "\ud800\udc00"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "8192: eda080 split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "7Q=="},
+    "tail": {"$bytes": "oIAiCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: eda080 split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "7aA="},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: edbfbf split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "7Q=="},
+    "tail": {"$bytes": "v78iCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: edbfbf split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "7b8="},
+    "tail": {"$bytes": "vyIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: edaf41 split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "7Q=="},
+    "tail": {"$bytes": "r0EiCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: edaf41 split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "7a8="},
+    "tail": {"$bytes": "QSIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: e09f80 split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "4A=="},
+    "tail": {"$bytes": "n4AiCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xe0 in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: e09f80 split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "4J8="},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xe0 in position 8190: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: f08f8080 split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "8A=="},
+    "tail": {"$bytes": "j4CAIgo="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xf0 in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: f08f8080 split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "8I8="},
+    "tail": {"$bytes": "gIAiCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xf0 in position 8190: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: f08f8080 split after 3",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "8I+A"},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xf0 in position 8189: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: f4908080 split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "9A=="},
+    "tail": {"$bytes": "kICAIgo="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xf4 in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: f4908080 split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "9JA="},
+    "tail": {"$bytes": "gIAiCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xf4 in position 8190: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: f4908080 split after 3",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "9JCA"},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xf4 in position 8189: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: c080 split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "wA=="},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xc0 in position 8191: invalid start byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: e228a1 split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "4g=="},
+    "tail": {"$bytes": "KKEiCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xe2 in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: e228a1 split after 2",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "4ig="},
+    "tail": {"$bytes": "oSIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xe2 in position 8190: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: c328 split after 1",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "ww=="},
+    "tail": {"$bytes": "KCIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xc3 in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: eda0 at the end of the file",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "7aA="},
+    "tail": {"$bytes": ""}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: edbf at the end of the file",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "7b8="},
+    "tail": {"$bytes": ""}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: e282 at the end of the file",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "4oI="},
+    "tail": {"$bytes": ""}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode bytes in position 0-1: unexpected end of data"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: f09f98 at the end of the file",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "8J+Y"},
+    "tail": {"$bytes": ""}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode bytes in position 0-2: unexpected end of data"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: c3 at the end of the file",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "ww=="},
+    "tail": {"$bytes": ""}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xc3 in position 0: unexpected end of data"],
+    "loads": []
+   }
+  },
+  {
+   "label": "8192: e09f at the end of the file",
+   "args": {
+    "border": 8192,
+    "head": {"$bytes": "4J8="},
+    "tail": {"$bytes": ""}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xe0 in position 8190: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: c3a9 split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "ww=="},
+    "tail": {"$bytes": "qSIK"}
+   },
+   "result": {
+    "entries": ["\u00e9"],
+    "loads": [
+     [
+      "\"\u00e9\"\n",
+      {
+       "value": "\u00e9"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: e282ac split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "4g=="},
+    "tail": {"$bytes": "gqwiCg=="}
+   },
+   "result": {
+    "entries": ["\u20ac"],
+    "loads": [
+     [
+      "\"\u20ac\"\n",
+      {
+       "value": "\u20ac"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: e282ac split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "4oI="},
+    "tail": {"$bytes": "rCIK"}
+   },
+   "result": {
+    "entries": ["\u20ac"],
+    "loads": [
+     [
+      "\"\u20ac\"\n",
+      {
+       "value": "\u20ac"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: e0a080 split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "4A=="},
+    "tail": {"$bytes": "oIAiCg=="}
+   },
+   "result": {
+    "entries": ["\u0800"],
+    "loads": [
+     [
+      "\"\u0800\"\n",
+      {
+       "value": "\u0800"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: e0a080 split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "4KA="},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "entries": ["\u0800"],
+    "loads": [
+     [
+      "\"\u0800\"\n",
+      {
+       "value": "\u0800"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: ed9fbf split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "7Q=="},
+    "tail": {"$bytes": "n78iCg=="}
+   },
+   "result": {
+    "entries": ["\ud7ff"],
+    "loads": [
+     [
+      "\"\ud7ff\"\n",
+      {
+       "value": "\ud7ff"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: ed9fbf split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "7Z8="},
+    "tail": {"$bytes": "vyIK"}
+   },
+   "result": {
+    "entries": ["\ud7ff"],
+    "loads": [
+     [
+      "\"\ud7ff\"\n",
+      {
+       "value": "\ud7ff"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: ee8080 split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "7g=="},
+    "tail": {"$bytes": "gIAiCg=="}
+   },
+   "result": {
+    "entries": ["\ue000"],
+    "loads": [
+     [
+      "\"\ue000\"\n",
+      {
+       "value": "\ue000"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: ee8080 split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "7oA="},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "entries": ["\ue000"],
+    "loads": [
+     [
+      "\"\ue000\"\n",
+      {
+       "value": "\ue000"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: f09f9880 split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "8A=="},
+    "tail": {"$bytes": "n5iAIgo="}
+   },
+   "result": {
+    "entries": ["\ud83d\ude00"],
+    "loads": [
+     [
+      "\"\ud83d\ude00\"\n",
+      {
+       "value": "\ud83d\ude00"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: f09f9880 split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "8J8="},
+    "tail": {"$bytes": "mIAiCg=="}
+   },
+   "result": {
+    "entries": ["\ud83d\ude00"],
+    "loads": [
+     [
+      "\"\ud83d\ude00\"\n",
+      {
+       "value": "\ud83d\ude00"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: f09f9880 split after 3",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "8J+Y"},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "entries": ["\ud83d\ude00"],
+    "loads": [
+     [
+      "\"\ud83d\ude00\"\n",
+      {
+       "value": "\ud83d\ude00"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: f48fbfbf split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "9A=="},
+    "tail": {"$bytes": "j7+/Igo="}
+   },
+   "result": {
+    "entries": ["\udbff\udfff"],
+    "loads": [
+     [
+      "\"\udbff\udfff\"\n",
+      {
+       "value": "\udbff\udfff"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: f48fbfbf split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "9I8="},
+    "tail": {"$bytes": "v78iCg=="}
+   },
+   "result": {
+    "entries": ["\udbff\udfff"],
+    "loads": [
+     [
+      "\"\udbff\udfff\"\n",
+      {
+       "value": "\udbff\udfff"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: f48fbfbf split after 3",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "9I+/"},
+    "tail": {"$bytes": "vyIK"}
+   },
+   "result": {
+    "entries": ["\udbff\udfff"],
+    "loads": [
+     [
+      "\"\udbff\udfff\"\n",
+      {
+       "value": "\udbff\udfff"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: f0908080 split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "8A=="},
+    "tail": {"$bytes": "kICAIgo="}
+   },
+   "result": {
+    "entries": ["\ud800\udc00"],
+    "loads": [
+     [
+      "\"\ud800\udc00\"\n",
+      {
+       "value": "\ud800\udc00"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: f0908080 split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "8JA="},
+    "tail": {"$bytes": "gIAiCg=="}
+   },
+   "result": {
+    "entries": ["\ud800\udc00"],
+    "loads": [
+     [
+      "\"\ud800\udc00\"\n",
+      {
+       "value": "\ud800\udc00"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: f0908080 split after 3",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "8JCA"},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "entries": ["\ud800\udc00"],
+    "loads": [
+     [
+      "\"\ud800\udc00\"\n",
+      {
+       "value": "\ud800\udc00"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "65536: eda080 split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "7Q=="},
+    "tail": {"$bytes": "oIAiCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: eda080 split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "7aA="},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: edbfbf split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "7Q=="},
+    "tail": {"$bytes": "v78iCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: edbfbf split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "7b8="},
+    "tail": {"$bytes": "vyIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: edaf41 split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "7Q=="},
+    "tail": {"$bytes": "r0EiCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: edaf41 split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "7a8="},
+    "tail": {"$bytes": "QSIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: e09f80 split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "4A=="},
+    "tail": {"$bytes": "n4AiCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xe0 in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: e09f80 split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "4J8="},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xe0 in position 8190: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: f08f8080 split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "8A=="},
+    "tail": {"$bytes": "j4CAIgo="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xf0 in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: f08f8080 split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "8I8="},
+    "tail": {"$bytes": "gIAiCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xf0 in position 8190: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: f08f8080 split after 3",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "8I+A"},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xf0 in position 8189: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: f4908080 split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "9A=="},
+    "tail": {"$bytes": "kICAIgo="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xf4 in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: f4908080 split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "9JA="},
+    "tail": {"$bytes": "gIAiCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xf4 in position 8190: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: f4908080 split after 3",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "9JCA"},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xf4 in position 8189: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: c080 split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "wA=="},
+    "tail": {"$bytes": "gCIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xc0 in position 8191: invalid start byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: e228a1 split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "4g=="},
+    "tail": {"$bytes": "KKEiCg=="}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xe2 in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: e228a1 split after 2",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "4ig="},
+    "tail": {"$bytes": "oSIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xe2 in position 8190: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: c328 split after 1",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "ww=="},
+    "tail": {"$bytes": "KCIK"}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xc3 in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: eda0 at the end of the file",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "7aA="},
+    "tail": {"$bytes": ""}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: edbf at the end of the file",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "7b8="},
+    "tail": {"$bytes": ""}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: e282 at the end of the file",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "4oI="},
+    "tail": {"$bytes": ""}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode bytes in position 0-1: unexpected end of data"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: f09f98 at the end of the file",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "8J+Y"},
+    "tail": {"$bytes": ""}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode bytes in position 0-2: unexpected end of data"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: c3 at the end of the file",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "ww=="},
+    "tail": {"$bytes": ""}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xc3 in position 0: unexpected end of data"],
+    "loads": []
+   }
+  },
+  {
+   "label": "65536: e09f at the end of the file",
+   "args": {
+    "border": 65536,
+    "head": {"$bytes": "4J8="},
+    "tail": {"$bytes": ""}
+   },
+   "result": {
+    "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xe0 in position 8190: invalid continuation byte"],
+    "loads": []
+   }
+  }
+ ]
+}

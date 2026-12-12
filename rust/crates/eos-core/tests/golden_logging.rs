@@ -18,7 +18,7 @@ use eos_core::logging::{
 use eos_core::logread::{self, JsonEntry, JsonLoads, ReadOptions};
 use eos_core::loguru::{self, ExtraValue, LevelArg, Record, Serialized};
 use eos_core::pathlib::{Fs, PyPath};
-use eos_parity::{Case, Error, Map, Report, Value};
+use eos_parity::{Call, Case, Error, Map, Report, Value};
 use eos_time::datetime::{DateTime, DtClass, Naive};
 use eos_time::error::{Kind, PyError, PyResult};
 use eos_time::timedelta::{Num, TimeDelta};
@@ -356,26 +356,47 @@ impl JsonLoads for Table {
     }
 }
 
+/// The `json.loads` table of a recorded call of `read_file_log_file`.
+fn table_of(call: &Call) -> Result<Table, Error> {
+    let expected = call
+        .result()
+        .ok_or_else(|| Error::Value("no result".into()))?;
+    let rows = expected
+        .get("loads")?
+        .as_list()?
+        .iter()
+        .map(|row| {
+            let row = row.as_list()?;
+            Ok((row[0].as_str()?.to_owned(), row[1].clone()))
+        })
+        .collect::<Result<Vec<_>, Error>>()?;
+    Ok(Table {
+        rows,
+        asked: Vec::new(),
+    })
+}
+
+/// The result `read_file_log_file` of the recorder returns: entries or error, and the
+/// lines `json.loads` was asked for.
+fn read_value(outcome: PyResult<Vec<Json>>, table: &mut Table) -> Value {
+    let loads = Value::List(std::mem::take(&mut table.asked));
+    match outcome {
+        Ok(entries) => Value::map([
+            (
+                "entries",
+                Value::List(entries.iter().map(Json::value).collect()),
+            ),
+            ("loads", loads),
+        ]),
+        Err(e) => Value::map([("error", error_value(&e)), ("loads", loads)]),
+    }
+}
+
 #[test]
 fn read_file_log_file() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("core/logging/read_file_log_file")?.calls {
-        let expected = call
-            .result()
-            .ok_or_else(|| Error::Value("no result".into()))?;
-        let rows = expected
-            .get("loads")?
-            .as_list()?
-            .iter()
-            .map(|row| {
-                let row = row.as_list()?;
-                Ok((row[0].as_str()?.to_owned(), row[1].clone()))
-            })
-            .collect::<Result<Vec<_>, Error>>()?;
-        let mut table = Table {
-            rows,
-            asked: Vec::new(),
-        };
+        let mut table = table_of(call)?;
         let tree = build(&Value::List(Vec::new()))?;
         let io = |e: std::io::Error| Error::Value(e.to_string());
         let content = call.arg("content")?;
@@ -428,18 +449,35 @@ fn read_file_log_file() -> Result<(), Error> {
             call.skip("a regex the port refuses with NotImplementedError");
             continue;
         }
-        let loads = Value::List(std::mem::take(&mut table.asked));
-        let actual = match outcome {
-            Ok(entries) => Value::map([
-                (
-                    "entries",
-                    Value::List(entries.iter().map(Json::value).collect()),
-                ),
-                ("loads", loads),
-            ]),
-            Err(e) => Value::map([("error", error_value(&e)), ("loads", loads)]),
-        };
-        report.add(call.compare_result(actual));
+        report.add(call.compare_result(read_value(outcome, &mut table)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn read_file_log_border() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("core/logging/read_file_log_border")?.calls {
+        let mut table = table_of(call)?;
+        let tree = build(&Value::List(Vec::new()))?;
+        let border = usize::try_from(call.arg("border")?.as_i64()?)
+            .map_err(|e| Error::Value(e.to_string()))?;
+        let head = call.arg("head")?.as_bytes()?;
+        // Blank lines, then `"` and the head up to the byte `border`, then the tail.
+        let mut content = vec![b'\n'; border - 1 - head.len()];
+        content.push(b'"');
+        content.extend_from_slice(head);
+        content.extend_from_slice(call.arg("tail")?.as_bytes()?);
+        fs::write(tree.root.join("log.json"), &content).map_err(|e| Error::Value(e.to_string()))?;
+        let fs = Fs::new(&tree.root);
+        let outcome = logread::read_file_log(
+            &fs,
+            &PyPath::new("log.json"),
+            &ReadOptions::default(),
+            &mut table,
+        );
+        report.add(call.compare_result(read_value(outcome, &mut table)));
     }
     report.finish();
     Ok(())

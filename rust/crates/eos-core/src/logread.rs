@@ -12,7 +12,8 @@
 //!   truth of the parsed values: a zero duration or interval filters nothing.
 //! - Text mode (`open("r", encoding="utf-8")`, `readlines()`): strict UTF-8 decoded in
 //!   chunks of 8192 bytes, so the position of a `UnicodeDecodeError` counts from the start
-//!   of its chunk (with the bytes of a sequence the chunk before left open); universal
+//!   of its chunk (with the bytes of a sequence the chunk before left open, also the
+//!   start `ED A0..BF` of a surrogate, see [`decode_step`]); universal
 //!   newlines; lines keep their `\n`.
 //! - Tail mode: bytes from the end, a line at each `\n` with bytes, until `limit * 5`
 //!   lines (the line where it stops is kept in part), each decoded with `errors="ignore"`;
@@ -498,10 +499,17 @@ pub fn read_file_log<J: JsonLoads>(
 /// The position and text of the first error of decoding `data` as UTF-8, or the number
 /// of bytes of a sequence left open at its end (`final_` false), as
 /// `codecs.utf_8_decode(data, "strict", final_)`.
+///
+/// Not final, CPython leaves open what Rust also leaves open (`error_len()` is `None`),
+/// and one thing more: `ED A0` to `ED BF` as the last two bytes, the start of a surrogate,
+/// which is invalid (`unicode_decode_utf8`, "Truncated surrogate code in range
+/// D800-DFFF"). Its error is raised with the next chunk, at the position of the `ED` in
+/// that one, or at the end of the file.
 fn decode_step(data: &[u8], final_: bool) -> PyResult<usize> {
     match std::str::from_utf8(data) {
         Ok(_) => Ok(0),
         Err(e) if e.error_len().is_none() && !final_ => Ok(data.len() - e.valid_up_to()),
+        Err(e) if !final_ && matches!(data[e.valid_up_to()..], [0xED, 0xA0..=0xBF]) => Ok(2),
         Err(_) => pystr::decode_utf8(data).map(|_| 0),
     }
 }

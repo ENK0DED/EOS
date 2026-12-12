@@ -136,6 +136,19 @@ def read_file_log_file(
     return {"entries": entries, "loads": recorder.table}
 
 
+def read_file_log_border(border: int, head: bytes, tail: bytes) -> dict[str, Any]:
+    """Call ``read_file_log`` in text mode on a file whose byte ``border`` follows ``head``.
+
+    The file is blank lines, then ``"`` and ``head`` up to the byte ``border``, then
+    ``tail``: the blank lines keep the file small in the case (only the line of the
+    sequence reaches ``json.loads``).
+    """
+    padding = b"\n" * (border - 1 - len(head))
+    return read_file_log_file(
+        padding + b'"' + head + tail, "file", 100, None, None, None, None, None, False
+    )
+
+
 # --------------------------------------------------------------------------- loguru lines
 
 
@@ -675,7 +688,36 @@ def _read_cases() -> list[Case]:
     call("invalid to_time", flat, to_time="2026-13-01")
     call("empty filters are none", flat, level="", contains="", regex="", from_time="",
          to_time="")  # fmt: skip
-    return [read]
+    return [read, _border_case()]
+
+
+def _border_case() -> Case:
+    border = Case(
+        "core/logging/read_file_log_border",
+        read_file_log_border,
+        "read_file_log in text mode with a UTF-8 sequence split by the border of a chunk of "
+        "8192 bytes (at 8192 and 65536): every split of valid sequences of two, three and four "
+        "bytes, of surrogates (ED A0 to ED BF stays open at a border that is not the end), of "
+        "overlong and out-of-range ones and of bad continuations; and prefixes at the end of "
+        "the file.",
+    )
+    sequences = [
+        "c3a9", "e282ac", "e0a080", "ed9fbf", "ee8080", "f09f9880", "f48fbfbf", "f0908080",
+        "eda080", "edbfbf", "edaf41", "e09f80", "f08f8080", "f4908080", "c080", "e228a1", "c328",
+    ]  # fmt: skip
+    for at in [8192, 65536]:
+        for text in sequences:
+            sequence = bytes.fromhex(text)
+            for split in range(1, len(sequence)):
+                border.call(
+                    f"{at}: {text} split after {split}",
+                    at,
+                    sequence[:split],
+                    sequence[split:] + b'"\n',
+                )
+        for text in ["eda0", "edbf", "e282", "f09f98", "c3", "e09f"]:
+            border.call(f"{at}: {text} at the end of the file", at, bytes.fromhex(text), b"")
+    return border
 
 
 def _track_cases() -> list[Case]:
