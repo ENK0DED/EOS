@@ -15,7 +15,7 @@
 //! - Text mode (`open("r", encoding="utf-8")`, `readlines()`): strict UTF-8 decoded in
 //!   chunks of 8192 bytes, so the position of a `UnicodeDecodeError` counts from the start
 //!   of its chunk (with the bytes of a sequence the chunk before left open, also the
-//!   start `ED A0..BF` of a surrogate, see [`decode_step`]); universal
+//!   start `ED A0..BF` of a surrogate, see `decode_step`); universal
 //!   newlines; lines keep their `\n`.
 //! - Tail mode: bytes from the end, a line at each `\n` with bytes, until `limit * 5`
 //!   lines (the line where it stops is kept in part), each decoded with `errors="ignore"`;
@@ -176,7 +176,7 @@ const ESCAPED_PUNCTUATION: &str = ".^$*+?{}[]()|\\-/";
 /// (also lazy) after an atom; classes `[...]` with `^`, ranges and these escapes; the
 /// escapes `\d`, `\s` (Python's Unicode sets, as [`pyre`] translates them), `\n`, `\t`,
 /// `\r` and of `.^$*+?{}[]()|\-/`; a `$` only where it ends a top-level alternative
-/// ([`dollar_ends`]). For these, Python and the translated pattern accept the same strings.
+/// (`dollar_ends`). For these, Python and the translated pattern accept the same strings.
 ///
 /// # Errors
 ///
