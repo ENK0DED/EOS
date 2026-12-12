@@ -524,6 +524,34 @@ fn diagnostics_value(diagnostics: &TailDiagnostics) -> Value {
     ])
 }
 
+/// Returns the curve with the trace `_changed` of the target makes for the argument
+/// `change` of a call.
+fn changed(mut curve: ValueCurve, call: &Call) -> Result<ValueCurve, Error> {
+    let Some(change) = call.args().get("change") else {
+        return Ok(curve);
+    };
+    let Some(trace) = curve.trace.as_mut() else {
+        return Ok(curve);
+    };
+    let zeros = |shape: &[usize]| NdArray::filled(shape, 0.0);
+    match change.as_str()? {
+        "" => {}
+        "no tariffs" => trace.arrays[3].clear(),
+        "no action rows" => trace.actions = zeros(&[0, 4]),
+        "no actions" => trace.actions = zeros(&[0, 0]),
+        "actions of no dimension" => trace.actions = zeros(&[]),
+        "actions of one dimension" => trace.actions = zeros(&[4]),
+        "three columns" => trace.actions = zeros(&[1, 3]),
+        "actions of three dimensions" => {
+            let shape = [trace.actions.shape(), &[1]].concat();
+            trace.actions = NdArray::from_vec(&shape, trace.actions.as_slice().to_vec())
+                .expect("the same elements");
+        }
+        other => return Err(Error::Value(format!("an unknown change {other}"))),
+    }
+    Ok(curve)
+}
+
 #[test]
 fn tail_plan_matches_python() -> Result<(), Error> {
     let builds = Builds::load()?;
@@ -533,6 +561,7 @@ fn tail_plan_matches_python() -> Result<(), Error> {
         let curve = curves
             .entry(name.clone())
             .or_insert_with(|| builds.of(&name).curve());
+        let curve = &changed(curve.clone(), call)?;
         let actual = tail_plan(
             curve,
             number(call.arg("energy_wh")?)?,
@@ -566,11 +595,11 @@ fn tail_diagnostics_match_python() -> Result<(), Error> {
         let curve = if build.is_null() {
             ValueCurve::default()
         } else {
-            builds.of(build.as_str()?).curve()
+            changed(builds.of(build.as_str()?).curve(), call)?
         };
-        let actual =
-            tail_diagnostics(&curve).map_or(Value::Null, |found| diagnostics_value(&found));
-        report.add(call.compare_result(actual));
+        let actual = tail_diagnostics(&curve)
+            .map(|found| found.map_or(Value::Null, |found| diagnostics_value(&found)));
+        report.add(compare_outcome(call, actual));
         Ok(())
     })
 }

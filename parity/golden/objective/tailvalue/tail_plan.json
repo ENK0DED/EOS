@@ -146,7 +146,8 @@
    "args": {
     "build": "plain",
     "energy_wh": {"$f64": "c07f400000000000", "repr": "-500.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s0"},
@@ -177,7 +178,8 @@
    "args": {
     "build": "plain",
     "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s0"},
@@ -208,7 +210,8 @@
    "args": {
     "build": "plain",
     "energy_wh": {"$f64": "40a28285ff9063eb", "repr": "2369.261715423772"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s0"},
@@ -239,7 +242,8 @@
    "args": {
     "build": "plain",
     "energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s0"},
@@ -270,7 +274,8 @@
    "args": {
     "build": "fewer points",
     "energy_wh": {"$f64": "c07f400000000000", "repr": "-500.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s0"},
@@ -301,7 +306,8 @@
    "args": {
     "build": "fewer points",
     "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s0"},
@@ -332,7 +338,8 @@
    "args": {
     "build": "fewer points",
     "energy_wh": {"$f64": "40af222ffdcec62e", "repr": "3985.093733274166"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s0"},
@@ -363,7 +370,8 @@
    "args": {
     "build": "fewer points",
     "energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s0"},
@@ -394,7 +402,8 @@
    "args": {
     "build": "market",
     "energy_wh": {"$f64": "c07f400000000000", "repr": "-500.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -425,7 +434,8 @@
    "args": {
     "build": "market",
     "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -456,7 +466,8 @@
    "args": {
     "build": "market",
     "energy_wh": {"$f64": "40bd471ab2794c7d", "repr": "7495.104285794424"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -487,7 +498,8 @@
    "args": {
     "build": "market",
     "energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -518,7 +530,8 @@
    "args": {
     "build": "market, no capacities",
     "energy_wh": {"$f64": "c07f400000000000", "repr": "-500.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -549,7 +562,8 @@
    "args": {
     "build": "market, no capacities",
     "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -580,7 +594,8 @@
    "args": {
     "build": "market, no capacities",
     "energy_wh": {"$f64": "40bdaf57451c710d", "repr": "7599.340898301697"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -611,7 +626,8 @@
    "args": {
     "build": "market, no capacities",
     "energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -642,7 +658,8 @@
    "args": {
     "build": "market, feed-in limit 0",
     "energy_wh": {"$f64": "c07f400000000000", "repr": "-500.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -673,7 +690,8 @@
    "args": {
     "build": "market, feed-in limit 0",
     "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -704,7 +722,8 @@
    "args": {
     "build": "market, feed-in limit 0",
     "energy_wh": {"$f64": "40a6c78a8b1be116", "repr": "2915.770592566706"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -735,7 +754,8 @@
    "args": {
     "build": "market, feed-in limit 0",
     "energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -766,7 +786,8 @@
    "args": {
     "build": "market, negative AC",
     "energy_wh": {"$f64": "c07f400000000000", "repr": "-500.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -797,7 +818,8 @@
    "args": {
     "build": "market, negative AC",
     "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -828,7 +850,8 @@
    "args": {
     "build": "market, negative AC",
     "energy_wh": {"$f64": "40a0517fd1341337", "repr": "2088.7496429704147"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -859,7 +882,8 @@
    "args": {
     "build": "market, negative AC",
     "energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s39"},
@@ -890,7 +914,8 @@
    "args": {
     "build": "no tail",
     "energy_wh": {"$f64": "c07f400000000000", "repr": "-500.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
@@ -921,7 +946,8 @@
    "args": {
     "build": "no tail",
     "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
@@ -952,7 +978,8 @@
    "args": {
     "build": "no tail",
     "energy_wh": {"$f64": "40907044365ccee1", "repr": "1052.066613626601"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
@@ -983,7 +1010,8 @@
    "args": {
     "build": "no tail",
     "energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
@@ -1014,7 +1042,8 @@
    "args": {
     "build": "empty continuation",
     "energy_wh": {"$f64": "c07f400000000000", "repr": "-500.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s0"},
@@ -1045,7 +1074,8 @@
    "args": {
     "build": "empty continuation",
     "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s0"},
@@ -1076,7 +1106,8 @@
    "args": {
     "build": "empty continuation",
     "energy_wh": {"$f64": "40baf1a58de2ccee", "repr": "6897.646696257621"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s0"},
@@ -1107,7 +1138,8 @@
    "args": {
     "build": "empty continuation",
     "energy_wh": {"$f64": "41cdcd6500000000", "repr": "1000000000.0"},
-    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"}
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": ""
    },
    "result": {
     "slot": {"$shared": "s0"},
@@ -1131,6 +1163,71 @@
     "dc_charge_allowed": {"$shared": "s24"},
     "discharge_allowed": {"$shared": "s24"},
     "battery_grid_export_factor": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "plain, 0.0 Wh, no action rows",
+   "args": {
+    "build": "plain",
+    "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": "no action rows"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "list index out of range"
+   }
+  },
+  {
+   "label": "plain, 0.0 Wh, no actions",
+   "args": {
+    "build": "plain",
+    "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": "no actions"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "list index out of range"
+   }
+  },
+  {
+   "label": "plain, 0.0 Wh, actions of no dimension",
+   "args": {
+    "build": "plain",
+    "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": "actions of no dimension"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "plain, 0.0 Wh, actions of one dimension",
+   "args": {
+    "build": "plain",
+    "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": "actions of one dimension"
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "plain, 0.0 Wh, actions of three dimensions",
+   "args": {
+    "build": "plain",
+    "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": "actions of three dimensions"
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
    }
   }
  ]

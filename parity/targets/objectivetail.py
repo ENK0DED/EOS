@@ -159,9 +159,33 @@ def plan_columns(plan: list[TailPlanSlot]) -> dict[str, Any]:
     return columns
 
 
-def tail_plan(build: str, energy_wh: float, control_horizon_hours: float) -> dict[str, Any]:
-    """Call ``tail_plan`` on the curve of a build; the slots as columns (``plan_columns``)."""
-    return plan_columns(tl.tail_plan(_curve(build), energy_wh, control_horizon_hours))
+def _changed(curve: ValueCurve, change: str) -> ValueCurve:
+    """Return a curve whose trace has an action table or tariffs of another shape."""
+    trace = curve.trace
+    if not change or trace is None:
+        return curve
+    if change == "no tariffs":
+        return replace(curve, trace=replace(trace, arrays=(*trace.arrays[:3], np.zeros(0))))
+    actions = {
+        "no action rows": np.zeros((0, 4)),
+        "no actions": np.zeros((0, 0)),
+        "actions of no dimension": np.zeros(()),
+        "actions of one dimension": np.zeros(4),
+        "three columns": np.zeros((1, 3)),
+        "actions of three dimensions": trace.actions[..., None].copy(),
+    }[change]
+    return replace(curve, trace=replace(trace, actions=actions))
+
+
+def tail_plan(
+    build: str, energy_wh: float, control_horizon_hours: float, change: str = ""
+) -> dict[str, Any]:
+    """Call ``tail_plan`` on the curve of a build; the slots as columns (``plan_columns``).
+
+    ``change`` changes the trace of the curve first (``_changed``).
+    """
+    curve = _changed(_curve(build), change)
+    return plan_columns(tl.tail_plan(curve, energy_wh, control_horizon_hours))
 
 
 def tail_plan_of_curve(energy_wh: float) -> dict[str, Any]:
@@ -169,9 +193,12 @@ def tail_plan_of_curve(energy_wh: float) -> dict[str, Any]:
     return plan_columns(tl.tail_plan(ValueCurve(), energy_wh, 0.0))
 
 
-def tail_diagnostics(build: Optional[str]) -> Optional[dict]:
-    """Call ``tail_diagnostics`` on the curve of a build (None: a curve without trace)."""
-    curve = ValueCurve() if build is None else _curve(build)
+def tail_diagnostics(build: Optional[str], change: str = "") -> Optional[dict]:
+    """Call ``tail_diagnostics`` on the curve of a build (None: a curve without trace).
+
+    ``change`` changes the trace of the curve first (``_changed``).
+    """
+    curve = ValueCurve() if build is None else _changed(_curve(build), change)
     found = tl.tail_diagnostics(curve)
     return None if found is None else found.model_dump()
 
@@ -466,6 +493,16 @@ def record() -> list[Case]:
     for name in builds():
         for energy in (-500.0, 0.0, float(rng.uniform(0.0, 9000.0)), 1e9):
             plan.call(f"{name}, {energy!r} Wh", name, energy, 2.5)
+    # Traces of other shapes: Python's errors where the compiled replay stays inside its
+    # arrays (three columns or no tariffs read outside them there).
+    for change in (
+        "no action rows",
+        "no actions",
+        "actions of no dimension",
+        "actions of one dimension",
+        "actions of three dimensions",
+    ):
+        plan.call(f"plain, 0.0 Wh, {change}", "plain", 0.0, 2.5, change)
     without = Case(
         "objective/tailvalue/tail_plan_of_curve",
         tail_plan_of_curve,
@@ -480,6 +517,16 @@ def record() -> list[Case]:
     diagnostics.call("no trace", None)
     for name in builds():
         diagnostics.call(name, name)
+    for change in (
+        "no action rows",
+        "no actions",
+        "actions of no dimension",
+        "actions of one dimension",
+        "actions of three dimensions",
+        "three columns",
+        "no tariffs",
+    ):
+        diagnostics.call(f"plain, {change}", "plain", change)
     slot = Case(
         "objective/tailvalue/tail_plan_slot_model",
         tail_plan_slot_model,

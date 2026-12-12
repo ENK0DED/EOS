@@ -43,14 +43,16 @@
   {
    "label": "no trace",
    "args": {
-    "build": null
+    "build": null,
+    "change": ""
    },
    "result": null
   },
   {
    "label": "plain",
    "args": {
-    "build": "plain"
+    "build": "plain",
+    "change": ""
    },
    "result": {
     "slots": 12,
@@ -67,7 +69,8 @@
   {
    "label": "fewer points",
    "args": {
-    "build": "fewer points"
+    "build": "fewer points",
+    "change": ""
    },
    "result": {
     "slots": 12,
@@ -84,7 +87,8 @@
   {
    "label": "market",
    "args": {
-    "build": "market"
+    "build": "market",
+    "change": ""
    },
    "result": {
     "slots": 16,
@@ -101,7 +105,8 @@
   {
    "label": "market, no capacities",
    "args": {
-    "build": "market, no capacities"
+    "build": "market, no capacities",
+    "change": ""
    },
    "result": {
     "slots": 16,
@@ -118,7 +123,8 @@
   {
    "label": "market, feed-in limit 0",
    "args": {
-    "build": "market, feed-in limit 0"
+    "build": "market, feed-in limit 0",
+    "change": ""
    },
    "result": {
     "slots": 16,
@@ -135,7 +141,8 @@
   {
    "label": "market, negative AC",
    "args": {
-    "build": "market, negative AC"
+    "build": "market, negative AC",
+    "change": ""
    },
    "result": {
     "slots": 16,
@@ -152,14 +159,16 @@
   {
    "label": "no tail",
    "args": {
-    "build": "no tail"
+    "build": "no tail",
+    "change": ""
    },
    "result": null
   },
   {
    "label": "empty continuation",
    "args": {
-    "build": "empty continuation"
+    "build": "empty continuation",
+    "change": ""
    },
    "result": {
     "slots": 12,
@@ -171,6 +180,97 @@
     "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
     "negative_import_price_slots": 0,
     "positive_battery_export_slots": 0
+   }
+  },
+  {
+   "label": "plain, no action rows",
+   "args": {
+    "build": "plain",
+    "change": "no action rows"
+   },
+   "result": {
+    "slots": 12,
+    "slot_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "soc_grid_points": 101,
+    "min_import_price_euro_per_kwh": {"$f64": "3fc3a7820f9f6812", "repr": "0.1535494400293947"},
+    "max_import_price_euro_per_kwh": {"$f64": "3fd46ad829a0d0b2", "repr": "0.31902126374485384"},
+    "min_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "negative_import_price_slots": 0,
+    "positive_battery_export_slots": 0
+   }
+  },
+  {
+   "label": "plain, no actions",
+   "args": {
+    "build": "plain",
+    "change": "no actions"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 1 with size 0"
+   }
+  },
+  {
+   "label": "plain, actions of no dimension",
+   "args": {
+    "build": "plain",
+    "change": "actions of no dimension"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "too many indices for array: array is 0-dimensional, but 2 were indexed"
+   }
+  },
+  {
+   "label": "plain, actions of one dimension",
+   "args": {
+    "build": "plain",
+    "change": "actions of one dimension"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "too many indices for array: array is 1-dimensional, but 2 were indexed"
+   }
+  },
+  {
+   "label": "plain, actions of three dimensions",
+   "args": {
+    "build": "plain",
+    "change": "actions of three dimensions"
+   },
+   "result": {
+    "slots": 12,
+    "slot_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "soc_grid_points": 101,
+    "min_import_price_euro_per_kwh": {"$f64": "3fc3a7820f9f6812", "repr": "0.1535494400293947"},
+    "max_import_price_euro_per_kwh": {"$f64": "3fd46ad829a0d0b2", "repr": "0.31902126374485384"},
+    "min_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "negative_import_price_slots": 0,
+    "positive_battery_export_slots": 0
+   }
+  },
+  {
+   "label": "plain, three columns",
+   "args": {
+    "build": "plain",
+    "change": "three columns"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 1 with size 3"
+   }
+  },
+  {
+   "label": "plain, no tariffs",
+   "args": {
+    "build": "plain",
+    "change": "no tariffs"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "zero-size array to reduction operation minimum which has no identity"
    }
   }
  ]

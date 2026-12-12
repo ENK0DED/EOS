@@ -24,6 +24,7 @@ use eos_numeric::unchecked::{Leading, LeadingMut, Unchecked, UncheckedMut};
 use eos_numeric::{NdArray, View2, np, py};
 
 use crate::Error;
+use crate::error::numpy_index;
 use crate::solutionmodel::{TailDiagnostics, TailPlanSlot};
 use crate::terminalvalue::{ValueCurve, interpolate, interpolate_with};
 
@@ -818,7 +819,12 @@ pub fn tail_plan(
         ));
     };
     let start = np::clip(start, lowest, highest);
-    let count = trace.actions.shape()[0];
+    // `trace.actions.shape[0]`.
+    let count = *trace
+        .actions
+        .shape()
+        .first()
+        .ok_or_else(Error::tuple_index)?;
     let mut steps = NdArray::try_filled(&[slots, RP_COLUMNS], 0.0)?;
     let mut candidates = NdArray::try_filled(&[slots, count], 0.0)?;
     replay_tail(
@@ -829,18 +835,25 @@ pub fn tail_plan(
         &mut steps,
         &mut candidates,
     )?;
-    let width = trace.actions.shape()[1];
-    let table: Vec<TailAction> = trace
-        .actions
-        .as_slice()
-        .chunks(width)
-        .map(|row| Ok((int_of(row[0])?, int_of(row[1])?, row[2], row[3])))
+    // `replay_tail` took the actions: they have two dimensions.
+    let width = trace.actions.shape().get(1).copied().unwrap_or(0);
+    let table: Vec<TailAction> = (0..count)
+        .map(|action| {
+            let row = &trace.actions.as_slice()[action * width..(action + 1) * width];
+            // `a[k]` of the row: numpy's IndexError behind its end.
+            let item = |k: usize| -> Result<f64, Error> { Ok(row[numpy_index(k, width)?]) };
+            Ok((int_of(item(0)?)?, int_of(item(1)?)?, item(2)?, item(3)?))
+        })
         .collect::<Result<_, Error>>()?;
     let names: Vec<&str> = table.iter().map(|&action| action_name(action)).collect();
     let mut plan = Vec::with_capacity(slots);
     for slot in 0..slots {
         let row = &steps.as_slice()[slot * RP_COLUMNS..(slot + 1) * RP_COLUMNS];
-        let chosen = usize::try_from(int_of(row[RP_ACTION])?).expect("an action number");
+        // `table[chosen]` of a Python list; the replay writes action numbers only.
+        let chosen = usize::try_from(int_of(row[RP_ACTION])?)
+            .ok()
+            .filter(|&chosen| chosen < table.len())
+            .ok_or_else(|| Error::index("list index out of range"))?;
         let (dc, discharge, ac_rate, export_rate) = table[chosen];
         let values = &candidates.as_slice()[slot * count..(slot + 1) * count];
         let best = values[chosen];
@@ -857,6 +870,11 @@ pub fn tail_plan(
         }
         #[allow(clippy::cast_precision_loss, reason = "a slot number, exact")]
         let hour = slot as f64;
+        // `float(pvs[slot])` and the others: numpy's IndexError for a shorter series, in
+        // the order of the arguments.
+        let pv_wh = pvs[numpy_index(slot, pvs.len())?];
+        let load_wh = loads[numpy_index(slot, loads.len())?];
+        let tariff = tariffs[numpy_index(slot, tariffs.len())?];
         plan.push(TailPlanSlot {
             slot: i64::try_from(slot).expect("a slot number"),
             hour_from_start: control_horizon_hours + hour * trace.slot_duration_h,
@@ -865,14 +883,14 @@ pub fn tail_plan(
             decision_margin_euro: alternative.map_or(0.0, |(value, _)| py::max(best - value, 0.0)),
             soc_start_percentage: row[RP_SOC_START_WH] / trace.capacity_wh * 100.0,
             soc_end_percentage: row[RP_SOC_END_WH] / trace.capacity_wh * 100.0,
-            pv_wh: pvs[slot],
-            load_wh: loads[slot],
+            pv_wh,
+            load_wh,
             grid_import_wh: row[RP_IMPORT],
             grid_export_wh: row[RP_EXPORT],
             battery_charge_wh: row[RP_CHARGE],
             battery_discharge_wh: row[RP_DISCHARGE],
             import_price_euro_per_kwh: prices[slot] * 1000.0,
-            feed_in_tariff_euro_per_kwh: tariffs[slot] * 1000.0,
+            feed_in_tariff_euro_per_kwh: tariff * 1000.0,
             slot_value_euro: row[RP_REWARD],
             remaining_value_euro: row[RP_REMAINING],
             ac_charge_factor: ac_rate,
@@ -888,36 +906,67 @@ pub fn tail_plan(
 ///
 /// Port of `tailvalue.py:tail_diagnostics`. `None` for a curve without trace or without
 /// tail slots.
-#[must_use]
-pub fn tail_diagnostics(curve: &ValueCurve) -> Option<TailDiagnostics> {
-    let trace = curve.trace.as_ref()?;
+///
+/// # Errors
+///
+/// numpy's errors of a trace whose arrays have other shapes than the ones
+/// [`build_tail_value_curve`] makes: `ValueError` for no tariffs ("zero-size array to
+/// reduction operation minimum which has no identity"), `IndexError` for actions of fewer
+/// than two dimensions or of fewer than four columns.
+pub fn tail_diagnostics(curve: &ValueCurve) -> Result<Option<TailDiagnostics>, Error> {
+    let Some(trace) = curve.trace.as_ref() else {
+        return Ok(None);
+    };
     let [prices, _, _, tariffs] = &trace.arrays;
     if prices.is_empty() {
-        return None;
+        return Ok(None);
     }
     let count = |values: &[f64], test: fn(f64) -> bool| {
         i64::try_from(values.iter().filter(|&&value| test(value)).count()).expect("a count")
     };
-    let width = trace.actions.shape()[1];
-    let sells = trace
-        .actions
-        .as_slice()
-        .chunks(width)
-        .any(|row| row[3] > 0.0);
-    let extreme = |value: Option<f64>| value.expect("the tail has slots") * 1000.0;
-    Some(TailDiagnostics {
+    let extreme = |value: Option<f64>, name: &str| {
+        value.map(|value| value * 1000.0).ok_or_else(|| {
+            Error::value(format!(
+                "zero-size array to reduction operation {name} which has no identity"
+            ))
+        })
+    };
+    Ok(Some(TailDiagnostics {
         slots: i64::try_from(prices.len()).expect("a count"),
         slot_hours: trace.slot_duration_h,
         soc_grid_points: i64::try_from(trace.states.len()).expect("a count"),
-        min_import_price_euro_per_kwh: extreme(np::min(prices)),
-        max_import_price_euro_per_kwh: extreme(np::max(prices)),
-        min_feed_in_tariff_euro_per_kwh: extreme(np::min(tariffs)),
-        max_feed_in_tariff_euro_per_kwh: extreme(np::max(tariffs)),
+        min_import_price_euro_per_kwh: extreme(np::min(prices), "minimum")?,
+        max_import_price_euro_per_kwh: extreme(np::max(prices), "maximum")?,
+        min_feed_in_tariff_euro_per_kwh: extreme(np::min(tariffs), "minimum")?,
+        max_feed_in_tariff_euro_per_kwh: extreme(np::max(tariffs), "maximum")?,
         negative_import_price_slots: count(prices, |value| value < 0.0),
-        positive_battery_export_slots: if sells {
+        positive_battery_export_slots: if sells(&trace.actions)? {
             count(tariffs, |value| value > 0.0)
         } else {
             0
         },
-    })
+    }))
+}
+
+/// Returns `np.any(actions[:, 3] > 0.0)`: of an action table of two or more dimensions,
+/// every element of the parts `actions[i, 3]`.
+fn sells(actions: &NdArray<f64>) -> Result<bool, Error> {
+    let shape = actions.shape();
+    let [rows, columns, rest @ ..] = shape else {
+        return Err(Error::index(format!(
+            "too many indices for array: array is {}-dimensional, but 2 were indexed",
+            shape.len()
+        )));
+    };
+    if *columns <= 3 {
+        return Err(Error::index(format!(
+            "index 3 is out of bounds for axis 1 with size {columns}"
+        )));
+    }
+    let part: usize = rest.iter().product();
+    let values = actions.as_slice();
+    Ok((0..*rows).any(|row| {
+        let start = (row * columns + 3) * part;
+        values[start..start + part].iter().any(|&value| value > 0.0)
+    }))
 }
