@@ -22,6 +22,7 @@ import warnings
 from pathlib import Path
 from typing import Annotated, Any, Callable, Literal, Optional, Union
 
+from annotated_types import Ge
 from pydantic import (
     AfterValidator,
     AliasChoices,
@@ -228,9 +229,9 @@ class Unions(BaseModel):
     same: Union[str, Annotated[str, AfterValidator(_same)]]
     lit: Union[Literal["x"], str]
     paths: Optional[Union[Path, int]] = None
-    # Equal in Python, not in JSON: the union keeps the place of the first, the value of
+    # Equal in JSON, not in typing: the union keeps the place of the first, the value of
     # the last.
-    bound: Union[Annotated[float, Field(ge=1)], Annotated[float, Field(ge=1.0)]] = 2.0
+    bound: Union[Annotated[float, Ge(1)], Annotated[float, Ge(1.0), AfterValidator(_same)]] = 2.0
 
 
 # --------------------------------------------------------------------------------------

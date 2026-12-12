@@ -421,7 +421,7 @@ fn build() -> Classes {
             "bound",
             Type::Union(vec![
                 annotated(Type::Float, vec![Meta::Ge(Value::from(1))]),
-                annotated(Type::Float, vec![Meta::Ge(Value::from(1.0))]),
+                annotated(Type::Float, vec![Meta::Ge(Value::from(1.0)), same()]),
             ]),
             Field::default(2.0),
         )

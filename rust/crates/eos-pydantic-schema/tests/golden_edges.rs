@@ -732,3 +732,37 @@ fn a_cycle_of_serializers_through_two_classes_is_not_ported() {
         }
     });
 }
+
+/// Two `Annotated` members of a union whose metadata are equal by value: `typing` merges
+/// them for `annotated_types` objects (`Ge(1) == Ge(1.0)`) and keeps them apart for
+/// `Field(ge=1)`, which compares by identity. `eos-pydantic` declares both alike, so the
+/// port returns `Unsupported`; so it does for two functions of one name in two `Arc`s.
+#[test]
+fn a_union_of_members_that_may_be_equal_in_python_is_not_ported() {
+    let ge = |bound: Value| annotated(Type::Float, vec![Meta::Ge(bound)]);
+    let unions = [
+        Type::Union(vec![ge(Value::from(1)), ge(Value::from(1.0))]),
+        Type::Union(vec![
+            annotated(Type::Int, vec![same()]),
+            annotated(Type::Int, vec![same()]),
+        ]),
+    ];
+    let registry = Registry::new();
+    for union in &unions {
+        let failure = type_adapter_json_schema(&registry, union, None, &Options::default())
+            .expect_err("members that may be equal");
+        assert_eq!(
+            eos_numeric::PyException::class_name(&failure),
+            "NotPorted",
+            "{failure}"
+        );
+    }
+    // Members that differ are kept apart (the union of pydantic's feature case `bound`).
+    let distinct = Type::Union(vec![ge(Value::from(1)), ge(Value::from(2))]);
+    let generated = type_adapter_json_schema(&registry, &distinct, None, &Options::default())
+        .expect("a schema");
+    assert_eq!(
+        Json::Object(generated.schema).dumps(),
+        r#"{"anyOf": [{"minimum": 1, "type": "number"}, {"minimum": 2, "type": "number"}]}"#
+    );
+}

@@ -786,21 +786,19 @@ impl<'r> Session<'r> {
             Type::Float => leaf(Kind::Float(NumberBounds::default())),
             Type::Str => Ok(Node::str()),
             Type::Bytes => leaf(Kind::Bytes(Lengths::default())),
-            Type::Literal(values) => leaf(Kind::Literal(values.clone())),
+            Type::Literal(values) => leaf(Kind::Literal(literal_values(values))),
             Type::Enum(class) => self.enum_schema(class),
-            Type::Optional(inner) => Ok(Node::new(Kind::Nullable(Box::new(
-                self.generate_schema(inner)?,
-            )))),
-            Type::Union(members) => {
-                let nullable = members.iter().any(|m| matches!(m, Type::None));
+            Type::Optional(_) | Type::Union(_) => {
+                let members = union_members(annotation)?;
+                let nullable = members.iter().any(Option::is_none);
                 let mut choices = Vec::new();
-                for member in members.iter().filter(|m| !matches!(m, Type::None)) {
+                for member in members.into_iter().flatten() {
                     choices.push(self.generate_schema(member)?);
                 }
-                let schema = if choices.len() == 1 {
-                    choices.remove(0)
-                } else {
-                    Node::new(Kind::Union(choices))
+                let schema = match choices.len() {
+                    0 => return leaf(Kind::None),
+                    1 => choices.remove(0),
+                    _ => Node::new(Kind::Union(choices)),
                 };
                 Ok(if nullable {
                     Node::new(Kind::Nullable(Box::new(schema)))
@@ -1546,6 +1544,252 @@ impl<'r> Session<'r> {
             self.gather(child, gathered)?;
         }
         Ok(())
+    }
+}
+
+/// The values of `Literal[...]` as `typing` keeps them: a value repeated with the same
+/// type is dropped (`1` and `True` are kept apart).
+fn literal_values(values: &[Value]) -> Vec<Value> {
+    let mut kept: Vec<Value> = Vec::new();
+    for value in values {
+        let repeated = kept.iter().any(|k| {
+            std::mem::discriminant(k) == std::mem::discriminant(value)
+                && eos_pydantic::value::py_eq(k, value)
+        });
+        if !repeated {
+            kept.push(value.clone());
+        }
+    }
+    kept
+}
+
+/// The members of a union (or `Optional`) as `typing.Union` keeps them: nested unions and
+/// `Optional` flattened (`None` stands for `NoneType`), a member equal to an earlier one
+/// dropped.
+///
+/// # Errors
+///
+/// [`SchemaError::Unsupported`] where the port cannot tell whether two members are equal
+/// in Python (see [`type_eq`]).
+fn union_members(annotation: &Type) -> Result<Vec<Option<&Type>>, SchemaError> {
+    fn flatten<'t>(annotation: &'t Type, out: &mut Vec<Option<&'t Type>>) {
+        match annotation {
+            Type::Union(members) => {
+                for member in members {
+                    flatten(member, out);
+                }
+            }
+            Type::Optional(inner) => {
+                flatten(inner, out);
+                out.push(None);
+            }
+            Type::None => out.push(None),
+            other => out.push(Some(other)),
+        }
+    }
+    let mut flat = Vec::new();
+    flatten(annotation, &mut flat);
+    let mut kept: Vec<Option<&Type>> = Vec::new();
+    for member in flat {
+        let mut repeated = false;
+        for earlier in &kept {
+            repeated = match (earlier, member) {
+                (None, None) => true,
+                (Some(a), Some(b)) => type_eq(a, b)?,
+                _ => false,
+            };
+            if repeated {
+                break;
+            }
+        }
+        if !repeated {
+            kept.push(member);
+        }
+    }
+    Ok(kept)
+}
+
+/// `a == b` of two annotations in Python, as `typing` compares the members of a union.
+///
+/// # Errors
+///
+/// [`SchemaError::Unsupported`] where the declaration does not tell: two `Annotated` that
+/// are equal but for metadata whose equality depends on what Python object it stands
+/// for (see [`meta_eq`]).
+fn type_eq(a: &Type, b: &Type) -> Result<bool, SchemaError> {
+    fn flat_annotated<'t>(annotation: &'t Type, metadata: &mut Vec<&'t Meta>) -> &'t Type {
+        match annotation {
+            Type::Annotated(inner, items) => {
+                let source = flat_annotated(inner, metadata);
+                metadata.extend(items.iter());
+                source
+            }
+            other => other,
+        }
+    }
+    Ok(match (a, b) {
+        (Type::Annotated(..), Type::Annotated(..)) => {
+            let (mut first, mut second) = (Vec::new(), Vec::new());
+            let source_a = flat_annotated(a, &mut first);
+            let source_b = flat_annotated(b, &mut second);
+            if first.len() != second.len() || !type_eq(source_a, source_b)? {
+                return Ok(false);
+            }
+            let mut undecided = None;
+            for (x, y) in first.iter().zip(&second) {
+                match meta_eq(x, y) {
+                    Ok(true) => {}
+                    Ok(false) => return Ok(false),
+                    Err(error) => undecided = Some(error),
+                }
+            }
+            if let Some(error) = undecided {
+                return Err(error);
+            }
+            true
+        }
+        (Type::Optional(_) | Type::Union(_), Type::Optional(_) | Type::Union(_)) => {
+            let (first, second) = (union_members(a)?, union_members(b)?);
+            let contains = |members: &[Option<&Type>], member: &Option<&Type>| {
+                members.iter().try_fold(false, |found, m| {
+                    Ok::<bool, SchemaError>(
+                        found
+                            || match (m, member) {
+                                (None, None) => true,
+                                (Some(x), Some(y)) => type_eq(x, y)?,
+                                _ => false,
+                            },
+                    )
+                })
+            };
+            let mut equal = true;
+            for member in &first {
+                equal &= contains(&second, member)?;
+            }
+            for member in &second {
+                equal &= contains(&first, member)?;
+            }
+            equal
+        }
+        (Type::Any, Type::Any)
+        | (Type::None, Type::None)
+        | (Type::Bool, Type::Bool)
+        | (Type::StrictBool, Type::StrictBool)
+        | (Type::Int, Type::Int)
+        | (Type::Float, Type::Float)
+        | (Type::Str, Type::Str)
+        | (Type::Bytes, Type::Bytes) => true,
+        (Type::Literal(x), Type::Literal(y)) => {
+            let (x, y) = (literal_values(x), literal_values(y));
+            let has = |values: &[Value], v: &Value| {
+                values.iter().any(|w| {
+                    std::mem::discriminant(w) == std::mem::discriminant(v)
+                        && eos_pydantic::value::py_eq(w, v)
+                })
+            };
+            x.len() == y.len() && x.iter().all(|v| has(&y, v))
+        }
+        (Type::Enum(x), Type::Enum(y)) => Arc::ptr_eq(x, y),
+        (Type::Model(x), Type::Model(y)) => Arc::ptr_eq(x, y),
+        (Type::List(x), Type::List(y))
+        | (Type::Set(x), Type::Set(y))
+        | (Type::TupleOf(x), Type::TupleOf(y)) => type_eq(x, y)?,
+        (Type::Tuple(x), Type::Tuple(y)) => {
+            if x.len() != y.len() {
+                return Ok(false);
+            }
+            for (p, q) in x.iter().zip(y) {
+                if !type_eq(p, q)? {
+                    return Ok(false);
+                }
+            }
+            true
+        }
+        (Type::Dict(k, v), Type::Dict(l, w)) => type_eq(k, l)? && type_eq(v, w)?,
+        (Type::Ext(x), Type::Ext(y)) => x.name() == y.name(),
+        _ => false,
+    })
+}
+
+/// `a == b` of two items of `Annotated` metadata in Python.
+///
+/// A validator (`AfterValidator(f)`, ...) is a dataclass that compares its function by
+/// identity: the same `Arc` is the same function, a function of another name is another;
+/// two `Arc`s of one name may or may not be the same Python function. A constraint stands
+/// for an `annotated_types` object (`Ge(1) == Ge(1.0)`) or for the `FieldInfo` of
+/// `Field(ge=1)`, which compares by identity; general metadata for a `StringConstraints`
+/// (a dataclass) or the metadata of `Field(pattern=...)` (by identity).
+///
+/// # Errors
+///
+/// [`SchemaError::Unsupported`] where the equality depends on what the item stands for.
+fn meta_eq(a: &Meta, b: &Meta) -> Result<bool, SchemaError> {
+    let undecided = || {
+        Err(SchemaError::Unsupported(format!(
+            "a union of two Annotated members that may be equal in Python: {} and {}",
+            a.text(),
+            b.text()
+        )))
+    };
+    let same_function = |x: *const (), y: *const (), name_x: &str, name_y: &str| {
+        if std::ptr::addr_eq(x, y) {
+            Ok(true)
+        } else if name_x == name_y {
+            undecided()
+        } else {
+            Ok(false)
+        }
+    };
+    match (a, b) {
+        (Meta::Before(x, n), Meta::Before(y, m))
+        | (Meta::After(x, n), Meta::After(y, m))
+        | (Meta::Plain(x, n), Meta::Plain(y, m)) => same_function(
+            Arc::as_ptr(x).cast::<()>(),
+            Arc::as_ptr(y).cast::<()>(),
+            n,
+            m,
+        ),
+        (Meta::Wrap(x, n), Meta::Wrap(y, m)) => same_function(
+            Arc::as_ptr(x).cast::<()>(),
+            Arc::as_ptr(y).cast::<()>(),
+            n,
+            m,
+        ),
+        (Meta::Strict(x), Meta::Strict(y)) if x != y => Ok(false),
+        (Meta::MinLen(x), Meta::MinLen(y)) | (Meta::MaxLen(x), Meta::MaxLen(y)) if x != y => {
+            Ok(false)
+        }
+        (Meta::Gt(x), Meta::Gt(y))
+        | (Meta::Ge(x), Meta::Ge(y))
+        | (Meta::Lt(x), Meta::Lt(y))
+        | (Meta::Le(x), Meta::Le(y))
+        | (Meta::MultipleOf(x), Meta::MultipleOf(y))
+            if !eos_pydantic::value::py_eq(x, y) =>
+        {
+            Ok(false)
+        }
+        (
+            Meta::General {
+                pattern: p,
+                strip_whitespace: s,
+                allow_inf_nan: i,
+            },
+            Meta::General {
+                pattern: q,
+                strip_whitespace: t,
+                allow_inf_nan: j,
+            },
+        ) if (p, s, i) != (q, t, j) => Ok(false),
+        (Meta::Strict(_), Meta::Strict(_))
+        | (Meta::MinLen(_), Meta::MinLen(_))
+        | (Meta::MaxLen(_), Meta::MaxLen(_))
+        | (Meta::Gt(_), Meta::Gt(_))
+        | (Meta::Ge(_), Meta::Ge(_))
+        | (Meta::Lt(_), Meta::Lt(_))
+        | (Meta::Le(_), Meta::Le(_))
+        | (Meta::MultipleOf(_), Meta::MultipleOf(_))
+        | (Meta::General { .. }, Meta::General { .. }) => undecided(),
+        _ => Ok(false),
     }
 }
 
