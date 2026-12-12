@@ -1455,3 +1455,44 @@ pub fn run_batch(
     }
     Ok(())
 }
+
+/// Checks the number of dimensions of the plan arrays of a batch, as numba does when it
+/// compiles [`run_batch`] or another function that hands `plans_x[plan]` to `run_plan`:
+/// three for each, three or more for the PV charge permissions (see [`run_batch`]).
+///
+/// # Errors
+///
+/// `TypingError` for the first array of another number of dimensions.
+pub fn check_batch(plans: &BatchPlanArrays<'_>) -> Result<(), Error> {
+    BatchViews::of(plans).map(|_| ())
+}
+
+/// Simulates plan `plan` of a batch from slot 0 like [`run_plan`], with the arrays as
+/// compiled code hands them over: `plans_x[plan]` without a check, PV charge permissions of
+/// more dimensions as in [`run_batch`]. For a function of another module that calls
+/// `run_plan` with the plans of a batch, as `objective.py:evaluate_plans` does.
+///
+/// # Errors
+///
+/// Like [`run_plan`], and `TypingError` as [`check_batch`] returns it.
+pub fn run_batch_plan(
+    soc: &mut [f64],
+    inputs: &KernelInputs<'_>,
+    plans: &BatchPlanArrays<'_>,
+    plan: usize,
+    series: &mut NdArray<f64>,
+    device: &mut NdArray<f64>,
+    totals: &mut [f64],
+) -> Result<(), Error> {
+    run_plan_into(
+        0,
+        soc,
+        inputs,
+        &BatchViews::of(plans)?.plan(plan),
+        series,
+        device,
+        LeadingMut::slice("totals", totals),
+        None,
+        f64::INFINITY,
+    )
+}
