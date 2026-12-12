@@ -391,7 +391,14 @@ pub fn rated_export_energy_ac_wh(
 /// it compiles `run_plan` or `run_batch` for them: before the function runs, so also for a
 /// batch without plans. Measured for every array and 0 to 5 dimensions (numba 0.68.1):
 /// each needs the dimensions of the reference, and `s_available` two or more.
-fn check_inputs(inputs: &KernelInputs<'_>) -> Result<(), Error> {
+///
+/// [`run_batch`] runs this check first. A compiled function of another module that calls
+/// `run_plan` (numba compiles the nested kernel with it) runs it before anything else.
+///
+/// # Errors
+///
+/// `TypingError` for the first array of another number of dimensions.
+pub fn check_inputs(inputs: &KernelInputs<'_>) -> Result<(), Error> {
     check_dimensions(
         inputs.s_fields,
         inputs.s_tables,
