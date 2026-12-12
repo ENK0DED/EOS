@@ -31,10 +31,14 @@ eos-time = { path = "crates/eos-time" }
 eos-timewindow = { path = "crates/eos-timewindow" }
 eos-core = { path = "crates/eos-core" }
 eos-pandas = { path = "crates/eos-pandas" }
+eos-pydantic = { path = "crates/eos-pydantic" }
 
 base64 = "0.22"
 cc = "1"
 miniz_oxide = "0.8"
+# The big ints of pydantic-core 2.50.5 (its regular expressions: `regex` below).
+num-bigint = { version = "0.4", default-features = false, features = ["std"] }
+num-traits = { version = "0.2", default-features = false, features = ["std"] }
 # Without derive: the one implementation of `Deserialize` is written by hand.
 serde = { version = "1", default-features = false, features = ["std"] }
 serde_json = "1"

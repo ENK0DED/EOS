@@ -1,0 +1,1097 @@
+//! The values pydantic receives and returns: Python objects as far as EOS's models hold them.
+//!
+//! A [`Value`] is a Python object of one of the kinds a model of EOS validates or dumps:
+//! `None`, `bool`, `int` of any size, `float`, `str`, `bytes`, `list`, `tuple`, `dict` (in
+//! insertion order), `set`, `frozenset`, enum members, model instances, exceptions (the
+//! `ctx` of a `value_error`) and an extension slot for the types of other crates
+//! ([`ExtObject`]: `pathlib.Path` and `uuid.UUID` here, dates later).
+//!
+//! What Python decides by object identity (a list that holds itself, `x is y`) has no Rust
+//! form: two values are equal when their contents are, with Python's `==` for the leaves
+//! ([`py_eq`]), so `[nan] == [nan]` is false here where Python, comparing the same object,
+//! says true.
+
+use std::any::Any;
+use std::cmp::Ordering;
+use std::fmt;
+use std::sync::Arc;
+
+use num_bigint::BigInt;
+use num_traits::{ToPrimitive, Zero};
+
+use crate::schema::ModelClass;
+
+/// A Python `int`: 64 bits where it fits, a big int otherwise.
+///
+/// The two forms never overlap: [`Int::from_big`] turns a big int that fits into
+/// [`Int::Small`], so equal ints have equal forms.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Int {
+    /// An int from `-2**63` to `2**63 - 1`.
+    Small(i64),
+    /// An int outside 64 bits.
+    Big(BigInt),
+}
+
+impl Int {
+    /// Returns the int of a big int, in the small form where it fits.
+    #[must_use]
+    pub fn from_big(big: BigInt) -> Self {
+        match big.to_i64() {
+            Some(small) => Self::Small(small),
+            None => Self::Big(big),
+        }
+    }
+
+    /// Returns the int as a big int.
+    #[must_use]
+    pub fn to_big(&self) -> BigInt {
+        match self {
+            Self::Small(small) => BigInt::from(*small),
+            Self::Big(big) => big.clone(),
+        }
+    }
+
+    /// Returns the int if it fits 64 bits.
+    #[must_use]
+    pub fn as_i64(&self) -> Option<i64> {
+        match self {
+            Self::Small(small) => Some(*small),
+            Self::Big(_) => None,
+        }
+    }
+
+    /// Returns `float(int)` of Python: the nearest float, halves to even, or `None` where
+    /// Python raises `OverflowError("int too large to convert to float")`.
+    #[must_use]
+    pub fn to_f64(&self) -> Option<f64> {
+        match self {
+            #[allow(clippy::cast_precision_loss, reason = "Python rounds the same way")]
+            Self::Small(small) => Some(*small as f64),
+            Self::Big(big) => big.to_f64().filter(|value| value.is_finite()),
+        }
+    }
+
+    /// Returns the float of the int as num-bigint computes it, infinity above the largest
+    /// float (`BigInt::to_f64` of pydantic-core, used for big ints from JSON).
+    #[must_use]
+    pub fn to_f64_saturating(&self) -> f64 {
+        match self {
+            #[allow(
+                clippy::cast_precision_loss,
+                reason = "pydantic-core casts the same way"
+            )]
+            Self::Small(small) => *small as f64,
+            Self::Big(big) => big.to_f64().unwrap_or(f64::NAN),
+        }
+    }
+
+    /// Returns whether the int is 0.
+    #[must_use]
+    pub fn is_zero(&self) -> bool {
+        match self {
+            Self::Small(small) => *small == 0,
+            Self::Big(big) => big.is_zero(),
+        }
+    }
+
+    /// Returns the remainder of the division, with the sign of the dividend (Rust's `%`,
+    /// as pydantic-core's `Rem for &Int`).
+    #[must_use]
+    pub fn rem(&self, divisor: &Self) -> Self {
+        match (self, divisor) {
+            (Self::Small(a), Self::Small(b)) => match a.checked_rem(*b) {
+                Some(remainder) => Self::Small(remainder),
+                None => Self::Small(0),
+            },
+            _ => Self::from_big(self.to_big() % divisor.to_big()),
+        }
+    }
+}
+
+impl PartialOrd for Int {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Int {
+    fn cmp(&self, other: &Self) -> Ordering {
+        match (self, other) {
+            (Self::Small(a), Self::Small(b)) => a.cmp(b),
+            _ => self.to_big().cmp(&other.to_big()),
+        }
+    }
+}
+
+impl fmt::Display for Int {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Small(small) => write!(f, "{small}"),
+            Self::Big(big) => write!(f, "{big}"),
+        }
+    }
+}
+
+impl From<i64> for Int {
+    fn from(value: i64) -> Self {
+        Self::Small(value)
+    }
+}
+
+/// How the members of an enum class compare and validate, by the type mixed in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EnumKind {
+    /// `enum.Enum` without a mixed-in type.
+    Plain,
+    /// `enum.StrEnum` (`ReprEnum`: the `repr` of a member shows its value with `str`'s repr).
+    StrEnum,
+    /// `class X(str, Enum)`.
+    StrMixin,
+    /// `enum.IntEnum` or `class X(int, Enum)`.
+    IntMixin,
+}
+
+/// An enum class: its name, kind and members in definition order.
+#[derive(Debug)]
+pub struct EnumClass {
+    /// The class name (`__name__` and `__qualname__`).
+    pub name: String,
+    /// The mixed-in type.
+    pub kind: EnumKind,
+    /// The members: name and value.
+    pub members: Vec<(String, Value)>,
+}
+
+impl EnumClass {
+    /// Returns a new enum class.
+    #[must_use]
+    pub fn new(name: &str, kind: EnumKind, members: Vec<(&str, Value)>) -> Arc<Self> {
+        Arc::new(Self {
+            name: name.to_owned(),
+            kind,
+            members: members
+                .into_iter()
+                .map(|(n, v)| (n.to_owned(), v))
+                .collect(),
+        })
+    }
+
+    /// Returns the member of the given name.
+    ///
+    /// # Panics
+    ///
+    /// If the class has no such member: a declaration error.
+    #[must_use]
+    pub fn member(self: &Arc<Self>, name: &str) -> Value {
+        let index = self
+            .members
+            .iter()
+            .position(|(n, _)| n == name)
+            .unwrap_or_else(|| panic!("enum {} has no member {name}", self.name));
+        Value::Enum(EnumMember {
+            class: Arc::clone(self),
+            index,
+        })
+    }
+
+    /// Returns every member in definition order.
+    #[must_use]
+    pub fn all_members(self: &Arc<Self>) -> Vec<EnumMember> {
+        (0..self.members.len())
+            .map(|index| EnumMember {
+                class: Arc::clone(self),
+                index,
+            })
+            .collect()
+    }
+}
+
+/// A member of an enum class.
+#[derive(Debug, Clone)]
+pub struct EnumMember {
+    /// The class of the member.
+    pub class: Arc<EnumClass>,
+    /// The position of the member in its class.
+    pub index: usize,
+}
+
+impl EnumMember {
+    /// Returns the member's name.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.class.members[self.index].0
+    }
+
+    /// Returns the member's value (`member.value`).
+    #[must_use]
+    pub fn value(&self) -> &Value {
+        &self.class.members[self.index].1
+    }
+
+    /// Returns whether two members are the same object.
+    #[must_use]
+    pub fn is(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.class, &other.class) && self.index == other.index
+    }
+}
+
+/// An instance of a model: its `__dict__`, fields set, extra and private attributes.
+#[derive(Debug, Clone)]
+pub struct ModelInstance {
+    /// The class.
+    pub class: Arc<ModelClass>,
+    /// `__dict__`: the fields in the order validation set them (a `RootModel` holds `root`).
+    pub dict: Vec<(String, Value)>,
+    /// `__pydantic_fields_set__`, in the order the names were added.
+    pub fields_set: Vec<String>,
+    /// `__pydantic_extra__`: `None` unless the model allows extra.
+    pub extra: Option<Vec<(String, Value)>>,
+    /// `__pydantic_private__`: the private attributes, `None` if the model has none.
+    pub private: Option<Vec<(String, Value)>>,
+}
+
+impl ModelInstance {
+    /// Returns the value of a field or extra attribute (`getattr`).
+    #[must_use]
+    pub fn get(&self, name: &str) -> Option<&Value> {
+        self.dict
+            .iter()
+            .chain(self.extra.iter().flatten())
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value)
+    }
+
+    /// Returns `model_fields_set`, sorted.
+    #[must_use]
+    pub fn fields_set_sorted(&self) -> Vec<String> {
+        let mut names = self.fields_set.clone();
+        names.sort();
+        names.dedup();
+        names
+    }
+
+    /// Adds a name to the fields set.
+    pub fn add_field_set(&mut self, name: &str) {
+        if !self.fields_set.iter().any(|n| n == name) {
+            self.fields_set.push(name.to_owned());
+        }
+    }
+
+    /// Sets an entry of `__dict__`, at the end if it is new (`dict[key] = value`).
+    pub fn set_dict(&mut self, name: &str, value: Value) {
+        match self.dict.iter_mut().find(|(key, _)| key == name) {
+            Some(entry) => entry.1 = value,
+            None => self.dict.push((name.to_owned(), value)),
+        }
+    }
+}
+
+/// An exception object, as it stands in the `ctx` of a `value_error` or `assertion_error`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PyErrorValue {
+    /// The class name (`ValueError`).
+    pub class: String,
+    /// `str(exception)`.
+    pub message: String,
+}
+
+/// An object of a type that another crate (or this one) adds: what pydantic does with a
+/// type through `__get_pydantic_core_schema__`.
+pub trait ExtObject: fmt::Debug + Send + Sync {
+    /// The class name, as `input_type=` of an error shows it (`PosixPath`).
+    fn type_name(&self) -> &str;
+    /// `repr(object)`.
+    fn repr(&self) -> String;
+    /// `str(object)`.
+    fn str(&self) -> String;
+    /// `object == other` for an object of the same crate.
+    fn equals(&self, other: &dyn ExtObject) -> bool;
+    /// Whether the object is an instance of the class of the given name
+    /// (`isinstance(object, cls)`).
+    fn is_instance_of(&self, class: &str) -> bool;
+    /// The object, for a downcast by its crate.
+    fn as_any(&self) -> &dyn Any;
+    /// `hash(object)`, where a set holds it. `None` if the crate does not compute it.
+    fn py_hash(&self) -> Option<i64> {
+        None
+    }
+    /// The JSON string that pydantic-core's inference writes for the object (`str` of a
+    /// UUID or a `Path`), `None` for a type it does not know (`ObType::Unknown`).
+    fn json_str(&self) -> Option<String> {
+        Some(self.str())
+    }
+    /// `repr(type(object))`, for the error on a type pydantic-core cannot serialize.
+    fn class_repr(&self) -> String {
+        format!("<class '{}'>", self.type_name())
+    }
+}
+
+/// A value of an extension type.
+#[derive(Debug, Clone)]
+pub struct ExtValue(pub Arc<dyn ExtObject>);
+
+/// A Python object as pydantic receives and returns it.
+#[derive(Debug, Clone)]
+pub enum Value {
+    /// `None`.
+    None,
+    /// `True` or `False`.
+    Bool(bool),
+    /// An `int`.
+    Int(Int),
+    /// A `float`.
+    Float(f64),
+    /// A `str`.
+    Str(String),
+    /// A `bytes`.
+    Bytes(Vec<u8>),
+    /// A `list`.
+    List(Vec<Value>),
+    /// A `tuple`.
+    Tuple(Vec<Value>),
+    /// A `dict`, in insertion order.
+    Dict(Dict),
+    /// A `set`, in the order Python iterates it.
+    Set(Vec<Value>),
+    /// A `frozenset`, in the order Python iterates it.
+    FrozenSet(Vec<Value>),
+    /// An enum member.
+    Enum(EnumMember),
+    /// A model instance.
+    Model(Box<ModelInstance>),
+    /// An exception object.
+    Exception(PyErrorValue),
+    /// An object of an extension type.
+    Ext(ExtValue),
+}
+
+impl From<bool> for Value {
+    fn from(value: bool) -> Self {
+        Self::Bool(value)
+    }
+}
+
+impl From<i64> for Value {
+    fn from(value: i64) -> Self {
+        Self::Int(Int::Small(value))
+    }
+}
+
+impl From<i32> for Value {
+    fn from(value: i32) -> Self {
+        Self::Int(Int::Small(i64::from(value)))
+    }
+}
+
+impl From<f64> for Value {
+    fn from(value: f64) -> Self {
+        Self::Float(value)
+    }
+}
+
+impl From<&str> for Value {
+    fn from(value: &str) -> Self {
+        Self::Str(value.to_owned())
+    }
+}
+
+impl From<String> for Value {
+    fn from(value: String) -> Self {
+        Self::Str(value)
+    }
+}
+
+impl From<Int> for Value {
+    fn from(value: Int) -> Self {
+        Self::Int(value)
+    }
+}
+
+/// A Python `dict`: entries in insertion order, keys unique by Python's `==`.
+#[derive(Debug, Clone, Default)]
+pub struct Dict(Vec<(Value, Value)>);
+
+impl Dict {
+    /// Returns an empty dict.
+    #[must_use]
+    pub fn new() -> Self {
+        Self(Vec::new())
+    }
+
+    /// Returns a dict of string keys.
+    #[must_use]
+    pub fn from_str_pairs(pairs: Vec<(String, Value)>) -> Self {
+        let mut dict = Self::new();
+        for (key, value) in pairs {
+            dict.insert(Value::Str(key), value);
+        }
+        dict
+    }
+
+    /// Sets `dict[key] = value`: an equal key keeps its place and its key object.
+    pub fn insert(&mut self, key: Value, value: Value) {
+        match self
+            .0
+            .iter_mut()
+            .find(|(existing, _)| py_eq(existing, &key))
+        {
+            Some(entry) => entry.1 = value,
+            None => self.0.push((key, value)),
+        }
+    }
+
+    /// Returns `dict.get(key)`.
+    #[must_use]
+    pub fn get(&self, key: &Value) -> Option<&Value> {
+        self.0
+            .iter()
+            .find(|(existing, _)| py_eq(existing, key))
+            .map(|(_, value)| value)
+    }
+
+    /// Returns the value of a string key.
+    #[must_use]
+    pub fn get_str(&self, key: &str) -> Option<&Value> {
+        self.0
+            .iter()
+            .find(|(existing, _)| {
+                matches!(existing, Value::Str(s) if s == key) || str_eq(existing, key)
+            })
+            .map(|(_, value)| value)
+    }
+
+    /// Returns the entries in order.
+    pub fn iter(&self) -> impl ExactSizeIterator<Item = (&Value, &Value)> {
+        self.0.iter().map(|(key, value)| (key, value))
+    }
+
+    /// Returns the number of entries.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    /// Returns whether the dict is empty.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// Returns the entries.
+    #[must_use]
+    pub fn into_pairs(self) -> Vec<(Value, Value)> {
+        self.0
+    }
+
+    /// Removes and returns the value of a key (`dict.pop(key)`).
+    pub fn remove(&mut self, key: &Value) -> Option<Value> {
+        let index = self
+            .0
+            .iter()
+            .position(|(existing, _)| py_eq(existing, key))?;
+        Some(self.0.remove(index).1)
+    }
+}
+
+/// Returns whether a value is a `str` (or a `str` subclass, an enum member of a str kind)
+/// equal to `text`.
+fn str_eq(value: &Value, text: &str) -> bool {
+    match value {
+        Value::Str(s) => s == text,
+        Value::Enum(member) if member.class.kind != EnumKind::Plain => {
+            matches!(member.value(), Value::Str(s) if s == text)
+        }
+        _ => false,
+    }
+}
+
+/// The number a value stands for in Python's numeric comparisons: bool, int and float, and
+/// members of int enums.
+enum Number<'a> {
+    Int(Int),
+    Float(f64),
+    Ref(&'a Int),
+}
+
+fn as_number(value: &Value) -> Option<Number<'_>> {
+    match value {
+        Value::Bool(b) => Some(Number::Int(Int::Small(i64::from(*b)))),
+        Value::Int(i) => Some(Number::Ref(i)),
+        Value::Float(f) => Some(Number::Float(*f)),
+        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => as_number(member.value()),
+        _ => None,
+    }
+}
+
+/// Compares an int with a float exactly, as Python does: `None` for NaN.
+fn compare_int_float(int: &Int, float: f64) -> Option<Ordering> {
+    if float.is_nan() {
+        return None;
+    }
+    if float.is_infinite() {
+        return Some(if float > 0.0 {
+            Ordering::Less
+        } else {
+            Ordering::Greater
+        });
+    }
+    let whole = float.trunc();
+    let whole_int = BigInt::from_f64_exact(whole);
+    match int.to_big().cmp(&whole_int) {
+        Ordering::Equal => {
+            if float == whole {
+                Some(Ordering::Equal)
+            } else if float > whole {
+                Some(Ordering::Less)
+            } else {
+                Some(Ordering::Greater)
+            }
+        }
+        other => Some(other),
+    }
+}
+
+/// The exact big int of a whole float.
+trait FromF64Exact {
+    fn from_f64_exact(value: f64) -> Self;
+}
+
+impl FromF64Exact for BigInt {
+    fn from_f64_exact(value: f64) -> Self {
+        num_traits::FromPrimitive::from_f64(value).unwrap_or_default()
+    }
+}
+
+/// Returns the exact big int of a whole, finite float (`int(x)` of Python).
+#[must_use]
+pub fn int_of_whole_float(value: f64) -> Int {
+    Int::from_big(BigInt::from_f64_exact(value))
+}
+
+/// Compares two numbers as Python's `<`, `==`, `>` do: `None` when unordered (NaN).
+fn compare_numbers(a: &Number<'_>, b: &Number<'_>) -> Option<Ordering> {
+    let int_of = |n: &Number<'_>| -> Option<Int> {
+        match n {
+            Number::Int(i) => Some(i.clone()),
+            Number::Ref(i) => Some((*i).clone()),
+            Number::Float(_) => None,
+        }
+    };
+    match (a, b) {
+        (Number::Float(x), Number::Float(y)) => x.partial_cmp(y),
+        (Number::Float(x), other) => int_of(other)
+            .and_then(|i| compare_int_float(&i, *x))
+            .map(Ordering::reverse),
+        (other, Number::Float(y)) => int_of(other).and_then(|i| compare_int_float(&i, *y)),
+        (x, y) => Some(int_of(x)?.cmp(&int_of(y)?)),
+    }
+}
+
+/// Two values that Python does not order (`<` raises `TypeError`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Unorderable;
+
+/// Returns `a < b`, `a == b`, `a > b` of Python as an ordering: numbers with numbers, strings
+/// with strings; `Ok(None)` for NaN, `Err(Unorderable)` where Python raises `TypeError`.
+///
+/// # Errors
+///
+/// Values Python does not order.
+pub fn py_compare(a: &Value, b: &Value) -> Result<Option<Ordering>, Unorderable> {
+    if let (Some(x), Some(y)) = (as_number(a), as_number(b)) {
+        return Ok(compare_numbers(&x, &y));
+    }
+    match (a.as_str_like(), b.as_str_like()) {
+        (Some(x), Some(y)) => Ok(Some(x.cmp(y))),
+        _ => Err(Unorderable),
+    }
+}
+
+/// Returns `a == b` of Python for two values (see the module docs for identity).
+#[must_use]
+pub fn py_eq(a: &Value, b: &Value) -> bool {
+    if let (Some(x), Some(y)) = (as_number(a), as_number(b)) {
+        return compare_numbers(&x, &y) == Some(Ordering::Equal);
+    }
+    match (a, b) {
+        (Value::None, Value::None) => true,
+        (Value::Str(x), _) => str_eq(b, x),
+        (_, Value::Str(y)) => str_eq(a, y),
+        (Value::Bytes(x), Value::Bytes(y)) => x == y,
+        (Value::List(x), Value::List(y)) | (Value::Tuple(x), Value::Tuple(y)) => {
+            x.len() == y.len() && x.iter().zip(y).all(|(p, q)| py_eq(p, q))
+        }
+        (Value::Dict(x), Value::Dict(y)) => {
+            x.len() == y.len()
+                && x.iter()
+                    .all(|(key, value)| y.get(key).is_some_and(|other| py_eq(value, other)))
+        }
+        (Value::Set(x) | Value::FrozenSet(x), Value::Set(y) | Value::FrozenSet(y)) => {
+            x.len() == y.len()
+                && x.iter()
+                    .all(|item| y.iter().any(|other| py_eq(item, other)))
+        }
+        (Value::Enum(x), Value::Enum(y)) => {
+            if x.is(y) {
+                return true;
+            }
+            // A str mix-in compares as its value with other strings, not with other members
+            // of a plain enum.
+            matches!(x.class.kind, EnumKind::StrEnum | EnumKind::StrMixin)
+                && matches!(y.class.kind, EnumKind::StrEnum | EnumKind::StrMixin)
+                && py_eq(x.value(), y.value())
+        }
+        (Value::Model(x), Value::Model(y)) => model_eq(x, y),
+        (Value::Exception(_), Value::Exception(_)) => false,
+        (Value::Ext(x), Value::Ext(y)) => x.0.equals(y.0.as_ref()),
+        _ => false,
+    }
+}
+
+/// Returns `x == y` of two model instances: `BaseModel.__eq__` of pydantic 2.14.4
+/// (`main.py:1232`): the same class, equal private attributes and extra (`None` and `{}`
+/// equal), and equal `__dict__`.
+#[must_use]
+pub fn model_eq(x: &ModelInstance, y: &ModelInstance) -> bool {
+    let pairs_eq = |p: &[(String, Value)], q: &[(String, Value)]| {
+        p.len() == q.len()
+            && p.iter().all(|(key, value)| {
+                q.iter()
+                    .find(|(other, _)| other == key)
+                    .is_some_and(|(_, other)| py_eq(value, other))
+            })
+    };
+    let empty: Vec<(String, Value)> = Vec::new();
+    Arc::ptr_eq(&x.class, &y.class)
+        && match (&x.private, &y.private) {
+            (None, None) => true,
+            (Some(p), Some(q)) => pairs_eq(p, q),
+            _ => false,
+        }
+        && pairs_eq(
+            x.extra.as_ref().unwrap_or(&empty),
+            y.extra.as_ref().unwrap_or(&empty),
+        )
+        && pairs_eq(&x.dict, &y.dict)
+}
+
+impl Value {
+    /// Returns the class name of the value, as `input_type=` shows it (`type(v).__qualname__`).
+    #[must_use]
+    pub fn type_name(&self) -> String {
+        match self {
+            Self::None => "NoneType".to_owned(),
+            Self::Bool(_) => "bool".to_owned(),
+            Self::Int(_) => "int".to_owned(),
+            Self::Float(_) => "float".to_owned(),
+            Self::Str(_) => "str".to_owned(),
+            Self::Bytes(_) => "bytes".to_owned(),
+            Self::List(_) => "list".to_owned(),
+            Self::Tuple(_) => "tuple".to_owned(),
+            Self::Dict(_) => "dict".to_owned(),
+            Self::Set(_) => "set".to_owned(),
+            Self::FrozenSet(_) => "frozenset".to_owned(),
+            Self::Enum(member) => member.class.name.clone(),
+            Self::Model(model) => model.class.name.clone(),
+            Self::Exception(error) => error.class.clone(),
+            Self::Ext(ext) => ext.0.type_name().to_owned(),
+        }
+    }
+
+    /// Returns `repr(value)` of Python.
+    #[must_use]
+    pub fn repr(&self) -> String {
+        match self {
+            Self::None => "None".to_owned(),
+            Self::Bool(true) => "True".to_owned(),
+            Self::Bool(false) => "False".to_owned(),
+            Self::Int(int) => int.to_string(),
+            Self::Float(float) => eos_numeric::pyfmt::float_repr(*float),
+            Self::Str(text) => eos_pvlib::pystr::repr(text),
+            Self::Bytes(bytes) => bytes_repr(bytes),
+            Self::List(items) => format!("[{}]", join_repr(items)),
+            Self::Tuple(items) if items.len() == 1 => format!("({},)", items[0].repr()),
+            Self::Tuple(items) => format!("({})", join_repr(items)),
+            Self::Dict(dict) => format!(
+                "{{{}}}",
+                dict.iter()
+                    .map(|(key, value)| format!("{}: {}", key.repr(), value.repr()))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+            Self::Set(items) if items.is_empty() => "set()".to_owned(),
+            Self::Set(items) => format!("{{{}}}", join_repr(items)),
+            Self::FrozenSet(items) if items.is_empty() => "frozenset()".to_owned(),
+            Self::FrozenSet(items) => format!("frozenset({{{}}})", join_repr(items)),
+            Self::Enum(member) => format!(
+                "<{}.{}: {}>",
+                member.class.name,
+                member.name(),
+                member.value().repr()
+            ),
+            Self::Model(model) => crate::model::model_repr(model),
+            Self::Exception(error) => {
+                format!(
+                    "{}({})",
+                    error.class,
+                    eos_pvlib::pystr::repr(&error.message)
+                )
+            }
+            Self::Ext(ext) => ext.0.repr(),
+        }
+    }
+
+    /// Returns `str(value)` of Python.
+    #[must_use]
+    pub fn str(&self) -> String {
+        match self {
+            Self::Str(text) => text.clone(),
+            Self::Enum(member) => match member.class.kind {
+                EnumKind::StrEnum => member.value().str(),
+                EnumKind::IntMixin | EnumKind::StrMixin | EnumKind::Plain => {
+                    format!("{}.{}", member.class.name, member.name())
+                }
+            },
+            Self::Model(model) => crate::model::model_str(model),
+            Self::Exception(error) => error.message.clone(),
+            Self::Ext(ext) => ext.0.str(),
+            other => other.repr(),
+        }
+    }
+
+    /// Returns the text of a `str` or of a member of a str enum (a `str` subclass).
+    #[must_use]
+    pub fn as_str_like(&self) -> Option<&str> {
+        match self {
+            Self::Str(text) => Some(text),
+            Self::Enum(member)
+                if matches!(member.class.kind, EnumKind::StrEnum | EnumKind::StrMixin) =>
+            {
+                member.value().as_str_like()
+            }
+            _ => None,
+        }
+    }
+}
+
+fn join_repr(items: &[Value]) -> String {
+    items.iter().map(Value::repr).collect::<Vec<_>>().join(", ")
+}
+
+/// Returns `repr(bytes)` of Python.
+#[must_use]
+pub fn bytes_repr(bytes: &[u8]) -> String {
+    let quote = if bytes.contains(&b'\'') && !bytes.contains(&b'"') {
+        b'"'
+    } else {
+        b'\''
+    };
+    let mut text = String::with_capacity(bytes.len() + 3);
+    text.push('b');
+    text.push(char::from(quote));
+    for &byte in bytes {
+        match byte {
+            b'\\' => text.push_str("\\\\"),
+            b'\t' => text.push_str("\\t"),
+            b'\n' => text.push_str("\\n"),
+            b'\r' => text.push_str("\\r"),
+            _ if byte == quote => {
+                text.push('\\');
+                text.push(char::from(byte));
+            }
+            0x20..0x7f => text.push(char::from(byte)),
+            _ => text.push_str(&format!("\\x{byte:02x}")),
+        }
+    }
+    text.push(char::from(quote));
+    text
+}
+
+// --------------------------------------------------------------------------------------
+// Python's hash and the iteration order of a set
+// --------------------------------------------------------------------------------------
+
+/// The modulus of Python's numeric hash, `2**61 - 1` (`sys.hash_info.modulus`).
+const HASH_MODULUS: u64 = (1 << 61) - 1;
+
+/// Returns `hash(value)` of Python 3.13 for the values whose hash this crate computes: ints,
+/// floats, bools, `None`, tuples of them and members of int enums; `None` for the others.
+#[must_use]
+pub fn py_hash(value: &Value) -> Option<i64> {
+    match value {
+        Value::None => Some(0xFCA8_6420),
+        Value::Bool(b) => Some(i64::from(*b)),
+        Value::Int(int) => Some(int_hash(int)),
+        Value::Float(float) => Some(float_hash(*float)),
+        Value::Tuple(items) => tuple_hash(items),
+        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => py_hash(member.value()),
+        Value::Ext(ext) => ext.0.py_hash(),
+        _ => None,
+    }
+}
+
+fn int_hash(int: &Int) -> i64 {
+    let modulus = BigInt::from(HASH_MODULUS);
+    let big = int.to_big();
+    let magnitude = (num_traits::Signed::abs(&big) % &modulus)
+        .to_i64()
+        .expect("below the modulus");
+    let hash = if num_traits::Signed::is_negative(&big) {
+        -magnitude
+    } else {
+        magnitude
+    };
+    if hash == -1 { -2 } else { hash }
+}
+
+/// `_Py_HashDouble` of CPython 3.13.
+fn float_hash(value: f64) -> i64 {
+    if !value.is_finite() {
+        if value.is_infinite() {
+            return if value > 0.0 { 314_159 } else { -314_159 };
+        }
+        // A NaN hashes by its address in CPython; sets of NaN have no fixed order.
+        return 0;
+    }
+    let (mut mantissa, mut exponent) = frexp(value);
+    let mut sign = 1i64;
+    if mantissa < 0.0 {
+        sign = -1;
+        mantissa = -mantissa;
+    }
+    let mut hash: u64 = 0;
+    while mantissa != 0.0 {
+        hash = ((hash << 28) & HASH_MODULUS) | (hash >> (61 - 28));
+        mantissa *= 268_435_456.0;
+        exponent -= 28;
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "CPython's cast"
+        )]
+        let y = mantissa as u64;
+        #[allow(clippy::cast_precision_loss, reason = "y is below 2**28")]
+        {
+            mantissa -= y as f64;
+        }
+        hash += y;
+        if hash >= HASH_MODULUS {
+            hash -= HASH_MODULUS;
+        }
+    }
+    let exponent = if exponent >= 0 {
+        exponent % 61
+    } else {
+        60 - ((-1 - exponent) % 61)
+    };
+    #[allow(clippy::cast_sign_loss, reason = "0 to 60")]
+    let shift = exponent as u32;
+    hash = ((hash << shift) & HASH_MODULUS) | (hash >> (61 - shift));
+    #[allow(clippy::cast_possible_wrap, reason = "below 2**61")]
+    let result = (hash as i64) * sign;
+    if result == -1 { -2 } else { result }
+}
+
+/// `frexp` of C: a mantissa in `[0.5, 1)` and an exponent.
+fn frexp(value: f64) -> (f64, i32) {
+    if value == 0.0 {
+        return (value, 0);
+    }
+    let bits = value.to_bits();
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_possible_wrap,
+        reason = "11 bits"
+    )]
+    let raw_exponent = ((bits >> 52) & 0x7ff) as i32;
+    if raw_exponent == 0 {
+        // Subnormal: scale up first.
+        let (mantissa, exponent) = frexp(value * 2f64.powi_exact(64));
+        return (mantissa, exponent - 64);
+    }
+    let exponent = raw_exponent - 1022;
+    let mantissa = f64::from_bits((bits & !(0x7ff << 52)) | (1022 << 52));
+    (mantissa, exponent)
+}
+
+/// An exact power of two.
+trait PowiExact {
+    fn powi_exact(self, exponent: i32) -> f64;
+}
+
+impl PowiExact for f64 {
+    fn powi_exact(self, exponent: i32) -> f64 {
+        let mut result = 1.0;
+        for _ in 0..exponent {
+            result *= self;
+        }
+        result
+    }
+}
+
+/// `tuplehash` of CPython 3.13 (xxHash-based).
+fn tuple_hash(items: &[Value]) -> Option<i64> {
+    const PRIME_1: u64 = 11_400_714_785_074_694_791;
+    const PRIME_2: u64 = 14_029_467_366_897_019_727;
+    const PRIME_5: u64 = 2_870_177_450_012_600_261;
+    let mut acc: u64 = PRIME_5;
+    for item in items {
+        #[allow(clippy::cast_sign_loss, reason = "CPython's cast to Py_uhash_t")]
+        let lane = py_hash(item)? as u64;
+        acc = acc.wrapping_add(lane.wrapping_mul(PRIME_2));
+        acc = acc.rotate_left(31);
+        acc = acc.wrapping_mul(PRIME_1);
+    }
+    acc = acc.wrapping_add((items.len() as u64) ^ (PRIME_5 ^ 3_527_539));
+    if acc == u64::MAX {
+        return Some(1_546_275_796);
+    }
+    #[allow(clippy::cast_possible_wrap, reason = "CPython's cast to Py_hash_t")]
+    Some(acc as i64)
+}
+
+/// Returns the items of a new Python `set` built by adding `items` in order: equal items
+/// once, in the order CPython 3.13's hash table iterates them (`setobject.c`: a table of 8
+/// slots, 9 linear probes then perturbation, growth when 3/5 full).
+///
+/// Items whose hash this crate does not compute ([`py_hash`]) keep the order they were
+/// added in, after the hashed ones; a set of strings therefore has another order than in
+/// Python.
+#[must_use]
+pub fn py_set(items: Vec<Value>) -> Vec<Value> {
+    let mut table = SetTable::new();
+    let mut unhashed: Vec<Value> = Vec::new();
+    for item in items {
+        match py_hash(&item) {
+            Some(hash) => table.add(item, hash),
+            None => {
+                if !unhashed.iter().any(|existing| py_eq(existing, &item)) {
+                    unhashed.push(item);
+                }
+            }
+        }
+    }
+    let mut ordered = table.into_items();
+    ordered.extend(unhashed);
+    ordered
+}
+
+struct SetTable {
+    slots: Vec<Option<(Value, i64)>>,
+    used: usize,
+}
+
+impl SetTable {
+    const LINEAR_PROBES: usize = 9;
+    const PERTURB_SHIFT: u32 = 5;
+
+    fn new() -> Self {
+        Self {
+            slots: vec![None; 8],
+            used: 0,
+        }
+    }
+
+    fn add(&mut self, item: Value, hash: i64) {
+        if self.lookup_insert(item, hash) {
+            self.used += 1;
+            let mask = self.slots.len() - 1;
+            if self.used * 5 >= mask * 3 {
+                let minused = if self.used > 50_000 {
+                    self.used * 2
+                } else {
+                    self.used * 4
+                };
+                self.resize(minused);
+            }
+        }
+    }
+
+    /// Inserts an item that is not in the table; returns false if an equal one is.
+    fn lookup_insert(&mut self, item: Value, hash: i64) -> bool {
+        let mask = self.slots.len() - 1;
+        #[allow(clippy::cast_sign_loss, reason = "CPython's cast to size_t")]
+        let mut perturb = hash as u64;
+        #[allow(
+            clippy::cast_sign_loss,
+            clippy::cast_possible_truncation,
+            reason = "masked"
+        )]
+        let mut i = (hash as u64 as usize) & mask;
+        loop {
+            let probes = if i + Self::LINEAR_PROBES <= mask {
+                Self::LINEAR_PROBES
+            } else {
+                0
+            };
+            for j in 0..=probes {
+                match &self.slots[i + j] {
+                    None => {
+                        self.slots[i + j] = Some((item, hash));
+                        return true;
+                    }
+                    Some((existing, existing_hash)) => {
+                        if *existing_hash == hash && py_eq(existing, &item) {
+                            return false;
+                        }
+                    }
+                }
+            }
+            perturb >>= Self::PERTURB_SHIFT;
+            #[allow(clippy::cast_possible_truncation, reason = "masked")]
+            {
+                i = (i * 5 + 1 + perturb as usize) & mask;
+            }
+        }
+    }
+
+    fn resize(&mut self, minused: usize) {
+        let mut size = 8;
+        while size <= minused {
+            size <<= 1;
+        }
+        let old = std::mem::replace(&mut self.slots, vec![None; size]);
+        for (item, hash) in old.into_iter().flatten() {
+            self.insert_clean(item, hash);
+        }
+    }
+
+    fn insert_clean(&mut self, item: Value, hash: i64) {
+        let mask = self.slots.len() - 1;
+        #[allow(clippy::cast_sign_loss, reason = "CPython's cast to size_t")]
+        let mut perturb = hash as u64;
+        #[allow(
+            clippy::cast_sign_loss,
+            clippy::cast_possible_truncation,
+            reason = "masked"
+        )]
+        let mut i = (hash as u64 as usize) & mask;
+        loop {
+            let probes = if i + Self::LINEAR_PROBES <= mask {
+                Self::LINEAR_PROBES
+            } else {
+                0
+            };
+            for j in 0..=probes {
+                if self.slots[i + j].is_none() {
+                    self.slots[i + j] = Some((item, hash));
+                    return;
+                }
+            }
+            perturb >>= Self::PERTURB_SHIFT;
+            #[allow(clippy::cast_possible_truncation, reason = "masked")]
+            {
+                i = (i * 5 + 1 + perturb as usize) & mask;
+            }
+        }
+    }
+
+    fn into_items(self) -> Vec<Value> {
+        self.slots
+            .into_iter()
+            .flatten()
+            .map(|(item, _)| item)
+            .collect()
+    }
+}

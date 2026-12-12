@@ -1,0 +1,744 @@
+//! Models: `model_validate`, `model_validate_json`, assignment, `model_construct`,
+//! `model_copy`, `repr` and `str` (pydantic 2.14.4 `main.py`; pydantic-core 2.50.5
+//! `validators/model.rs` and `validators/model_fields.rs`).
+
+use std::sync::Arc;
+
+use crate::errors::{
+    ErrorKind, InputType, LineError, LocItem, ValError, ValResult, ValidationError,
+};
+use crate::json::{JsonValue, parse};
+use crate::schema::{Default, Extra, ModelClass, ModelValidatorFn};
+use crate::validate::{Exactness, Handler, Input, State, json_to_value, validate};
+use crate::value::{Dict, ModelInstance, PyErrorValue, Value};
+
+/// What a call on a model raises.
+#[derive(Debug, Clone)]
+pub enum Error {
+    /// A `ValidationError`.
+    Validation(ValidationError),
+    /// Another exception: one a validator function raised, or `ValueError` of an assignment
+    /// to an unknown field.
+    Raised(PyErrorValue),
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Validation(error) => write!(f, "{error}"),
+            Self::Raised(error) => write!(f, "{}", error.message),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+fn into_error(error: ValError, title: &str, input_type: InputType) -> Error {
+    match error {
+        ValError::Lines(errors) => Error::Validation(ValidationError {
+            title: title.to_owned(),
+            input_type,
+            errors,
+        }),
+        ValError::Raised(raised) => Error::Raised(raised),
+    }
+}
+
+/// `Model.model_validate(data, strict=strict)`.
+///
+/// # Errors
+///
+/// The `ValidationError` of invalid data, or an exception of a validator function.
+pub fn model_validate(
+    class: &Arc<ModelClass>,
+    data: &Value,
+    strict: Option<bool>,
+) -> Result<Value, Error> {
+    let mut state = State {
+        strict,
+        ..State::default()
+    };
+    validate_model(class, Input::Py(data), &mut state)
+        .map_err(|e| into_error(e, &class.name, InputType::Python))
+}
+
+/// `Model.model_validate_json(text, strict=strict)`.
+///
+/// # Errors
+///
+/// The `ValidationError` of invalid JSON or data, or an exception of a validator function.
+pub fn model_validate_json(
+    class: &Arc<ModelClass>,
+    text: &str,
+    strict: Option<bool>,
+) -> Result<Value, Error> {
+    let json = match parse(text) {
+        Ok(json) => json,
+        Err(error) => {
+            let kind = ErrorKind::new(
+                "json_invalid",
+                vec![("error", Value::Str(error.description(text)))],
+            );
+            return Err(Error::Validation(ValidationError {
+                title: class.name.clone(),
+                input_type: InputType::Json,
+                errors: vec![LineError::new(kind, Value::Str(text.to_owned()))],
+            }));
+        }
+    };
+    let mut state = State {
+        strict,
+        ..State::default()
+    };
+    validate_model(class, Input::Json(&json), &mut state)
+        .map_err(|e| into_error(e, &class.name, InputType::Json))
+}
+
+/// The private attributes of a new instance: `None` if the class has none.
+fn new_private(class: &ModelClass) -> Option<Vec<(String, Value)>> {
+    if class.private.is_empty() {
+        None
+    } else {
+        Some(
+            class
+                .private
+                .iter()
+                .map(|(name, factory)| (name.clone(), factory()))
+                .collect(),
+        )
+    }
+}
+
+/// Validates an input as the model: the after and wrap model validators around the model
+/// itself (`apply_model_validators(..., 'outer')`).
+pub(crate) fn validate_model(
+    class: &Arc<ModelClass>,
+    input: Input<'_>,
+    state: &mut State,
+) -> ValResult<Value> {
+    let outer: Vec<&ModelValidatorFn> = class
+        .model_validators
+        .iter()
+        .map(|v| &v.func)
+        .filter(|f| !matches!(f, ModelValidatorFn::Before(_)))
+        .collect();
+    validate_outer(class, &outer, input, state)
+}
+
+fn validate_outer(
+    class: &Arc<ModelClass>,
+    outer: &[&ModelValidatorFn],
+    input: Input<'_>,
+    state: &mut State,
+) -> ValResult<Value> {
+    let Some((last, rest)) = outer.split_last() else {
+        return model_core(class, input, state);
+    };
+    let info = crate::validate::Info::default();
+    match last {
+        ModelValidatorFn::After(func) => {
+            let model = validate_outer(class, rest, input, state)?;
+            func(&model, &info).map_err(|e| fn_error(e, &input.to_value()))
+        }
+        ModelValidatorFn::Wrap(func) => {
+            let value = input.to_value();
+            let mut call = |inner: &Value| validate_outer(class, rest, Input::Py(inner), state);
+            let mut handler = Handler::new(&mut call);
+            func(&value, &mut handler, &info).map_err(|e| fn_error(e, &value))
+        }
+        ModelValidatorFn::Before(_) => validate_outer(class, rest, input, state),
+    }
+}
+
+fn fn_error(error: crate::validate::FnError, input: &Value) -> ValError {
+    error.into_val_error(input)
+}
+
+/// `ModelValidator.validate`: an instance as it is, anything else through the fields.
+fn model_core(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) -> ValResult<Value> {
+    if let Input::Py(Value::Model(model)) = input
+        && Arc::ptr_eq(&model.class, class)
+    {
+        return Ok(Value::Model(model.clone()));
+    }
+    state.floor_exactness(Exactness::Strict);
+    if class.root {
+        let field = &class.fields[0];
+        let old_field_name = state.field_name.replace("root".to_owned());
+        let output = validate(&field.schema, input, state);
+        state.field_name = old_field_name;
+        return Ok(Value::Model(Box::new(ModelInstance {
+            class: Arc::clone(class),
+            dict: vec![("root".to_owned(), output?)],
+            fields_set: vec!["root".to_owned()],
+            extra: None,
+            private: None,
+        })));
+    }
+    let before: Vec<_> = class
+        .model_validators
+        .iter()
+        .filter_map(|v| match &v.func {
+            ModelValidatorFn::Before(func) => Some(func),
+            _ => None,
+        })
+        .collect();
+    let (dict, extra, fields_set) = validate_inner(class, &before, input, state)?;
+    Ok(Value::Model(Box::new(ModelInstance {
+        class: Arc::clone(class),
+        dict,
+        fields_set,
+        extra,
+        private: new_private(class),
+    })))
+}
+
+type Fields = (
+    Vec<(String, Value)>,
+    Option<Vec<(String, Value)>>,
+    Vec<String>,
+);
+
+/// The before model validators around the fields (`apply_model_validators(..., 'inner')`):
+/// the one defined last runs first.
+fn validate_inner(
+    class: &Arc<ModelClass>,
+    before: &[&crate::validate::ValidatorFn],
+    input: Input<'_>,
+    state: &mut State,
+) -> ValResult<Fields> {
+    let Some((last, rest)) = before.split_last() else {
+        return model_fields(class, input, state);
+    };
+    let value = input.to_value();
+    let output =
+        last(&value, &crate::validate::Info::default()).map_err(|e| fn_error(e, &value))?;
+    validate_inner(class, rest, Input::Py(&output), state)
+}
+
+/// The key of an input mapping, Python or JSON.
+enum Mapping<'a> {
+    Py(&'a Dict),
+    Json(&'a [(String, JsonValue)]),
+}
+
+/// `ModelFieldsValidator.validate`.
+#[allow(clippy::too_many_lines, reason = "one function in pydantic-core")]
+fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) -> ValResult<Fields> {
+    let mapping = match input {
+        Input::Py(Value::Dict(dict)) => Mapping::Py(dict),
+        Input::Json(JsonValue::Object(pairs)) => Mapping::Json(pairs),
+        _ => {
+            return Err(ValError::new(
+                ErrorKind::new(
+                    "model_type",
+                    vec![("class_name", Value::Str(class.name.clone()))],
+                ),
+                input.to_value(),
+            ));
+        }
+    };
+    let extra_behavior = class.config.extra;
+    let mut output: Vec<(String, Value)> = Vec::new();
+    let mut errors: Vec<LineError> = Vec::new();
+    let mut fields_set: Vec<String> = Vec::new();
+    let mut fields_set_count = 0;
+    let mut used_keys: Vec<String> = Vec::new();
+
+    // JSON: one pass over the keys; for each field the value of its best key, the later
+    // of equal keys (`is_higher_priority_than`), and the other keys as possible extras.
+    let mut json_found: Vec<Option<(usize, &str, &JsonValue)>> = vec![None; class.fields.len()];
+    let mut json_extra: Vec<(&str, &JsonValue)> = Vec::new();
+    if let Mapping::Json(pairs) = &mapping {
+        for (key, value) in *pairs {
+            let mut matched = false;
+            for (index, field) in class.fields.iter().enumerate() {
+                if let Some(priority) = field.lookup.iter().position(|k| k == key) {
+                    matched = true;
+                    let better = match json_found[index] {
+                        None => true,
+                        Some((current, _, _)) => priority <= current,
+                    };
+                    if better {
+                        json_found[index] = Some((priority, key.as_str(), value));
+                    }
+                }
+            }
+            if !matched {
+                match json_extra.iter_mut().find(|(k, _)| *k == key) {
+                    Some(entry) => entry.1 = value,
+                    None => json_extra.push((key.as_str(), value)),
+                }
+            }
+        }
+    }
+
+    let old_data = state.data.take();
+    let old_field_name = state.field_name.take();
+    for (index, field) in class.fields.iter().enumerate() {
+        state.data = Some(output.clone());
+        state.field_name = Some(field.name.clone());
+        let found: Option<(String, Input<'_>)> = match &mapping {
+            Mapping::Py(dict) => field.lookup.iter().find_map(|key| {
+                dict.get_str(key)
+                    .map(|value| (key.clone(), Input::Py(value)))
+            }),
+            Mapping::Json(_) => {
+                json_found[index].map(|(_, key, value)| (key.to_owned(), Input::Json(value)))
+            }
+        };
+        if let Some((key, value)) = found {
+            used_keys.push(key.clone());
+            match validate(&field.schema, value, state) {
+                Ok(value) => {
+                    output.push((field.name.clone(), value));
+                    fields_set.push(field.name.clone());
+                    fields_set_count += 1;
+                }
+                Err(ValError::Lines(lines)) => {
+                    // `loc_by_alias`: the key the value was found under.
+                    errors.extend(
+                        lines
+                            .into_iter()
+                            .map(|line| line.with_outer(LocItem::Str(key.clone()))),
+                    );
+                }
+                Err(raised) => {
+                    state.data = old_data;
+                    state.field_name = old_field_name;
+                    return Err(raised);
+                }
+            }
+            continue;
+        }
+        let default = match &field.field.default {
+            Default::Required => None,
+            Default::Value(value) => Some(value.clone()),
+            Default::Factory(factory, _) => Some(factory()),
+        };
+        match default {
+            None => {
+                let loc = if field.lookup_has_alias {
+                    field.lookup[0].clone()
+                } else {
+                    field.name.clone()
+                };
+                errors.push(
+                    LineError::new(ErrorKind::simple("missing"), input.to_value())
+                        .with_outer(LocItem::Str(loc)),
+                );
+            }
+            Some(value) if field.validate_default => {
+                match validate(&field.schema, Input::Py(&value), state) {
+                    Ok(value) => output.push((field.name.clone(), value)),
+                    Err(ValError::Lines(lines)) => {
+                        errors.extend(
+                            lines
+                                .into_iter()
+                                .map(|line| line.with_outer(LocItem::Str(field.name.clone()))),
+                        );
+                    }
+                    Err(raised) => {
+                        state.data = old_data;
+                        state.field_name = old_field_name;
+                        return Err(raised);
+                    }
+                }
+            }
+            Some(value) => output.push((field.name.clone(), value)),
+        }
+    }
+    state.data = old_data;
+    state.field_name = old_field_name;
+    *state.fields_set_count.get_or_insert(0) += fields_set_count;
+
+    let mut extra: Option<Vec<(String, Value)>> = (extra_behavior == Extra::Allow).then(Vec::new);
+    if extra_behavior != Extra::Ignore {
+        let mut handle =
+            |key: &str, value: Value, errors: &mut Vec<LineError>, fields_set: &mut Vec<String>| {
+                match extra_behavior {
+                    Extra::Forbid => errors.push(
+                        LineError::new(ErrorKind::simple("extra_forbidden"), value)
+                            .with_outer(LocItem::Str(key.to_owned())),
+                    ),
+                    Extra::Allow => {
+                        if let Some(extra) = extra.as_mut() {
+                            match extra.iter_mut().find(|(k, _)| k == key) {
+                                Some(entry) => entry.1 = value,
+                                None => extra.push((key.to_owned(), value)),
+                            }
+                        }
+                        fields_set.push(key.to_owned());
+                    }
+                    Extra::Ignore => {}
+                }
+            };
+        match &mapping {
+            Mapping::Py(dict) => {
+                for (key, value) in dict.iter() {
+                    let Some(text) = key.as_str_like() else {
+                        errors.push(
+                            LineError::new(ErrorKind::simple("invalid_key"), key.clone())
+                                .with_outer(LocItem::from_value(key)),
+                        );
+                        continue;
+                    };
+                    if used_keys.iter().any(|k| k == text) {
+                        continue;
+                    }
+                    handle(text, value.clone(), &mut errors, &mut fields_set);
+                }
+            }
+            Mapping::Json(_) => {
+                for (key, value) in &json_extra {
+                    handle(key, json_to_value(value), &mut errors, &mut fields_set);
+                }
+            }
+        }
+    }
+    if !errors.is_empty() {
+        return Err(ValError::Lines(errors));
+    }
+    Ok((output, extra, fields_set))
+}
+
+// --------------------------------------------------------------------------------------
+// Assignment
+// --------------------------------------------------------------------------------------
+
+/// `setattr(instance, name, value)`: `BaseModel.__setattr__` of pydantic 2.14.4.
+///
+/// # Errors
+///
+/// The `ValidationError` of a frozen model or field or of an invalid value (with
+/// `validate_assignment`), or `ValueError` for an unknown field.
+pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Error> {
+    let Value::Model(model) = instance else {
+        return Err(Error::Raised(PyErrorValue {
+            class: "TypeError".into(),
+            message: "setattr of a value that is not a model".into(),
+        }));
+    };
+    let class = Arc::clone(&model.class);
+    let frozen_error = |type_name: &str| {
+        Error::Validation(ValidationError {
+            title: class.name.clone(),
+            input_type: InputType::Python,
+            errors: vec![
+                LineError::new(ErrorKind::simple(type_name), value.clone())
+                    .with_outer(LocItem::Str(name.to_owned())),
+            ],
+        })
+    };
+    if class.config.frozen {
+        return Err(frozen_error("frozen_instance"));
+    }
+    if class.field(name).is_some_and(|f| f.field.frozen) {
+        return Err(frozen_error("frozen_field"));
+    }
+    if class.config.validate_assignment {
+        let mut state = State::default();
+        return assign_outer(
+            &class,
+            &outer_validators(&class),
+            instance,
+            name,
+            &value,
+            &mut state,
+        )
+        .map_err(|e| into_error(e, &class.name, InputType::Python));
+    }
+    if class.field(name).is_none() {
+        if class.config.extra != Extra::Allow {
+            return Err(Error::Raised(PyErrorValue {
+                class: "ValueError".into(),
+                message: format!("\"{}\" object has no field \"{name}\"", class.name),
+            }));
+        }
+        let extra = model.extra.get_or_insert_with(Vec::new);
+        match extra.iter_mut().find(|(k, _)| k == name) {
+            Some(entry) => entry.1 = value,
+            None => extra.push((name.to_owned(), value)),
+        }
+        model.add_field_set(name);
+        return Ok(());
+    }
+    model.set_dict(name, value);
+    model.add_field_set(name);
+    Ok(())
+}
+
+fn outer_validators(class: &ModelClass) -> Vec<ModelValidatorFn> {
+    class
+        .model_validators
+        .iter()
+        .map(|v| v.func.clone())
+        .filter(|f| !matches!(f, ModelValidatorFn::Before(_)))
+        .collect()
+}
+
+fn assign_outer(
+    class: &Arc<ModelClass>,
+    outer: &[ModelValidatorFn],
+    instance: &mut Value,
+    name: &str,
+    value: &Value,
+    state: &mut State,
+) -> ValResult<()> {
+    let Some((last, rest)) = outer.split_last() else {
+        return assign_core(class, instance, name, value, state);
+    };
+    let info = crate::validate::Info::default();
+    match last {
+        ModelValidatorFn::After(func) => {
+            assign_outer(class, rest, instance, name, value, state)?;
+            func(instance, &info).map_err(|e| fn_error(e, instance))?;
+            Ok(())
+        }
+        ModelValidatorFn::Wrap(func) => {
+            let model = instance.clone();
+            let mut target = instance.clone();
+            let mut call = |inner: &Value| {
+                target = inner.clone();
+                assign_outer(class, rest, &mut target, name, value, state)?;
+                Ok(target.clone())
+            };
+            let mut handler = Handler::new(&mut call);
+            let output = func(&model, &mut handler, &info).map_err(|e| fn_error(e, &model))?;
+            if let Value::Model(_) = output {
+                *instance = output;
+            }
+            Ok(())
+        }
+        ModelValidatorFn::Before(_) => assign_outer(class, rest, instance, name, value, state),
+    }
+}
+
+/// `ModelValidator.validate_assignment` and `ModelFieldsValidator.validate_assignment`.
+fn assign_core(
+    class: &Arc<ModelClass>,
+    instance: &mut Value,
+    name: &str,
+    value: &Value,
+    state: &mut State,
+) -> ValResult<()> {
+    let Value::Model(model) = instance else {
+        return Ok(());
+    };
+    if class.root {
+        if name != "root" {
+            return Err(no_such_attribute(name, value));
+        }
+        state.field_name = Some("root".into());
+        let output = validate(&class.fields[0].schema, Input::Py(value), state)?;
+        model.set_dict("root", output);
+        return Ok(());
+    }
+    let mut input_dict = Dict::from_str_pairs(model.dict.clone());
+    for (key, extra_value) in model.extra.iter().flatten() {
+        input_dict.insert(Value::Str(key.clone()), extra_value.clone());
+    }
+    input_dict.insert(Value::Str(name.to_owned()), value.clone());
+    let mut input_value = Value::Dict(input_dict);
+    for validator in class.model_validators.iter().rev() {
+        if let ModelValidatorFn::Before(func) = &validator.func {
+            input_value = func(&input_value, &crate::validate::Info::default())
+                .map_err(|e| fn_error(e, &input_value))?;
+        }
+    }
+    let Value::Dict(dict) = input_value else {
+        return Err(ValError::Raised(PyErrorValue {
+            class: "TypeError".into(),
+            message: "a before model validator returned no dict on assignment".into(),
+        }));
+    };
+    let mut pairs: Vec<(String, Value)> = dict
+        .into_pairs()
+        .into_iter()
+        .map(|(k, v)| (k.as_str_like().map_or_else(|| k.repr(), str::to_owned), v))
+        .collect();
+    let set = |pairs: &mut Vec<(String, Value)>, output: Value| match pairs
+        .iter_mut()
+        .find(|(k, _)| k == name)
+    {
+        Some(entry) => entry.1 = output,
+        None => pairs.push((name.to_owned(), output)),
+    };
+    if let Some(field) = class.field(name) {
+        if field.field.frozen {
+            return Err(ValError::Lines(vec![
+                LineError::new(ErrorKind::simple("frozen_field"), value.clone())
+                    .with_outer(LocItem::Str(name.to_owned())),
+            ]));
+        }
+        state.data = Some(pairs.iter().filter(|(k, _)| k != name).cloned().collect());
+        state.field_name = Some(name.to_owned());
+        let output = validate(&field.schema, Input::Py(value), state)
+            .map_err(|e| e.with_outer(&LocItem::Str(name.to_owned())))?;
+        set(&mut pairs, output);
+    } else if class.config.extra == Extra::Allow {
+        set(&mut pairs, value.clone());
+    } else {
+        return Err(no_such_attribute(name, value));
+    }
+    let extra = if class.config.extra == Extra::Allow {
+        let mut fields = Vec::new();
+        for field in &class.fields {
+            if let Some(position) = pairs.iter().position(|(k, _)| *k == field.name) {
+                fields.push(pairs.remove(position));
+            }
+        }
+        let extra = std::mem::replace(&mut pairs, fields);
+        Some(extra)
+    } else {
+        None
+    };
+    model.dict = pairs;
+    model.extra = extra;
+    model.add_field_set(name);
+    Ok(())
+}
+
+fn no_such_attribute(name: &str, value: &Value) -> ValError {
+    ValError::Lines(vec![
+        LineError::new(
+            ErrorKind::new(
+                "no_such_attribute",
+                vec![("attribute", Value::Str(name.to_owned()))],
+            ),
+            value.clone(),
+        )
+        .with_outer(LocItem::Str(name.to_owned())),
+    ])
+}
+
+// --------------------------------------------------------------------------------------
+// Construct, copy, repr
+// --------------------------------------------------------------------------------------
+
+/// `Model.model_construct(**values)`.
+#[must_use]
+pub fn model_construct(class: &Arc<ModelClass>, values: Vec<(String, Value)>) -> Value {
+    let mut values = values;
+    let mut take = |key: &str| {
+        values
+            .iter()
+            .position(|(k, _)| k == key)
+            .map(|p| values.remove(p).1)
+    };
+    let mut dict: Vec<(String, Value)> = Vec::new();
+    let mut fields_set: Vec<String> = Vec::new();
+    for field in &class.fields {
+        let mut found = None;
+        if let Some(alias) = &field.field.alias {
+            found = take(alias);
+        }
+        if found.is_none() {
+            let aliases: Vec<String> = if field.field.validation_alias.is_empty() {
+                field.field.alias.iter().cloned().collect()
+            } else {
+                field.field.validation_alias.clone()
+            };
+            for alias in aliases {
+                if let Some(value) = take(&alias) {
+                    found = Some(value);
+                    break;
+                }
+            }
+        }
+        if found.is_none() {
+            found = take(&field.name);
+        }
+        match found {
+            Some(value) => {
+                dict.push((field.name.clone(), value));
+                fields_set.push(field.name.clone());
+            }
+            None => match &field.field.default {
+                Default::Required => {}
+                Default::Value(value) => dict.push((field.name.clone(), value.clone())),
+                Default::Factory(factory, _) => dict.push((field.name.clone(), factory())),
+            },
+        }
+    }
+    let extra = (class.config.extra == Extra::Allow && !class.root).then_some(values);
+    Value::Model(Box::new(ModelInstance {
+        class: Arc::clone(class),
+        dict,
+        fields_set,
+        extra,
+        private: new_private(class),
+    }))
+}
+
+/// `instance.model_copy(update=update, deep=deep)`: values are copied as they are (this
+/// crate's values hold no shared objects, so the copy is always deep).
+#[must_use]
+pub fn model_copy(instance: &Value, update: Option<Vec<(String, Value)>>, deep: bool) -> Value {
+    let _ = deep;
+    let mut copied = instance.clone();
+    let Value::Model(model) = &mut copied else {
+        return copied;
+    };
+    if let Some(update) = update
+        && !update.is_empty()
+    {
+        let allow = model.class.config.extra == Extra::Allow;
+        let class = Arc::clone(&model.class);
+        for (key, value) in &update {
+            if allow && class.field(key).is_none() {
+                let extra = model.extra.get_or_insert_with(Vec::new);
+                match extra.iter_mut().find(|(k, _)| k == key) {
+                    Some(entry) => entry.1 = value.clone(),
+                    None => extra.push((key.clone(), value.clone())),
+                }
+            } else {
+                model.set_dict(key, value.clone());
+            }
+        }
+        for (key, _) in &update {
+            model.add_field_set(key);
+        }
+    }
+    copied
+}
+
+/// `__repr_args__`: fields of `__dict__` with `repr`, the extra, the computed fields.
+fn repr_args(model: &ModelInstance) -> Vec<(String, Value)> {
+    let computed: Vec<(String, Value)> = model
+        .class
+        .computed
+        .iter()
+        .filter(|c| c.repr)
+        .map(|c| (c.name.clone(), (c.func)(model)))
+        .collect();
+    let mut args: Vec<(String, Value)> = model
+        .dict
+        .iter()
+        .filter(|(key, _)| model.class.field(key).is_some_and(|f| f.field.repr))
+        .cloned()
+        .collect();
+    args.extend(model.extra.iter().flatten().cloned());
+    args.extend(computed);
+    args
+}
+
+/// `repr(instance)`.
+#[must_use]
+pub fn model_repr(model: &ModelInstance) -> String {
+    let args: Vec<String> = repr_args(model)
+        .iter()
+        .map(|(k, v)| format!("{k}={}", v.repr()))
+        .collect();
+    format!("{}({})", model.class.name, args.join(", "))
+}
+
+/// `str(instance)`.
+#[must_use]
+pub fn model_str(model: &ModelInstance) -> String {
+    repr_args(model)
+        .iter()
+        .map(|(k, v)| format!("{k}={}", v.repr()))
+        .collect::<Vec<_>>()
+        .join(" ")
+}

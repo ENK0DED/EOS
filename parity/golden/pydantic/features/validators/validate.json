@@ -1,0 +1,2104 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/validators/validate",
+ "function": "parity.targets.pydanticfeatures:validate",
+ "description": "field validators before, after, wrap and plain, two after validators in order, AfterValidator, a validator of several fields and of '*', model validators before, after and wrap in order; ValueError and AssertionError in each.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "FieldValidators python {'before': ' 5 '}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "before": " 5 "
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=5, after=0, wrap=0, plain=0, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["before"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 5,
+       "after": 0,
+       "wrap": 0,
+       "plain": 0,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["before"],
+      null
+     ],
+     "dump": {
+      "before": 5,
+      "after": 0,
+      "wrap": 0,
+      "plain": 0,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":5,\"after\":0,\"wrap\":0,\"plain\":0,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'before': ' 5 '}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "before": " 5 "
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "before"],
+       "msg": "Input should be a valid integer",
+       "input": "5",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nbefore\n  Input should be a valid integer [type=int_type, input_value='5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": "[{\"type\":\"int_type\",\"loc\":[\"before\"],\"msg\":\"Input should be a valid integer\",\"input\":\"5\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'before': 'none'}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "before": "none"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=0, wrap=0, plain=0, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["before"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 0,
+       "wrap": 0,
+       "plain": 0,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["before"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 0,
+      "wrap": 0,
+      "plain": 0,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":0,\"wrap\":0,\"plain\":0,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'before': 'none'}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "before": "none"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=0, wrap=0, plain=0, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["before"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 0,
+       "wrap": 0,
+       "plain": 0,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["before"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 0,
+      "wrap": 0,
+      "plain": 0,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":0,\"wrap\":0,\"plain\":0,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'before': 'x'}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "before": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "before"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nbefore\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"before\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'before': 'x'}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "before": "x"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "before"],
+       "msg": "Input should be a valid integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nbefore\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": "[{\"type\":\"int_type\",\"loc\":[\"before\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'after': -1}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "after": -1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "after"],
+       "msg": "Value error, must not be negative",
+       "input": -1,
+       "ctx": {
+        "error": ["exception", "ValueError", "must not be negative"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nafter\n  Value error, must not be negative [type=value_error, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, must not be negative\",\"input\":-1,\"ctx\":{\"error\":\"must not be negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'after': -1}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "after": -1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "after"],
+       "msg": "Value error, must not be negative",
+       "input": -1,
+       "ctx": {
+        "error": ["exception", "ValueError", "must not be negative"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nafter\n  Value error, must not be negative [type=value_error, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, must not be negative\",\"input\":-1,\"ctx\":{\"error\":\"must not be negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'after': 13}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "after": 13
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "after"],
+       "msg": "Assertion failed, 13 is unlucky",
+       "input": 13,
+       "ctx": {
+        "error": ["exception", "AssertionError", "13 is unlucky"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nafter\n  Assertion failed, 13 is unlucky [type=assertion_error, input_value=13, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"after\"],\"msg\":\"Assertion failed, 13 is unlucky\",\"input\":13,\"ctx\":{\"error\":\"13 is unlucky\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'after': 13}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "after": 13
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "after"],
+       "msg": "Assertion failed, 13 is unlucky",
+       "input": 13,
+       "ctx": {
+        "error": ["exception", "AssertionError", "13 is unlucky"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nafter\n  Assertion failed, 13 is unlucky [type=assertion_error, input_value=13, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"after\"],\"msg\":\"Assertion failed, 13 is unlucky\",\"input\":13,\"ctx\":{\"error\":\"13 is unlucky\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'after': 20}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "after": 20
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=40, wrap=0, plain=0, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["after"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 40,
+       "wrap": 0,
+       "plain": 0,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["after"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 40,
+      "wrap": 0,
+      "plain": 0,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":40,\"wrap\":0,\"plain\":0,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'after': 20}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "after": 20
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=40, wrap=0, plain=0, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["after"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 40,
+       "wrap": 0,
+       "plain": 0,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["after"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 40,
+      "wrap": 0,
+      "plain": 0,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":40,\"wrap\":0,\"plain\":0,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'after': 60}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "after": 60
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "after"],
+       "msg": "Value error, 120 is above 100",
+       "input": 60,
+       "ctx": {
+        "error": ["exception", "ValueError", "120 is above 100"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nafter\n  Value error, 120 is above 100 [type=value_error, input_value=60, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, 120 is above 100\",\"input\":60,\"ctx\":{\"error\":\"120 is above 100\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'after': 60}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "after": 60
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "after"],
+       "msg": "Value error, 120 is above 100",
+       "input": 60,
+       "ctx": {
+        "error": ["exception", "ValueError", "120 is above 100"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nafter\n  Value error, 120 is above 100 [type=value_error, input_value=60, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, 120 is above 100\",\"input\":60,\"ctx\":{\"error\":\"120 is above 100\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'after': '4'}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "after": "4"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=8, wrap=0, plain=0, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["after"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 8,
+       "wrap": 0,
+       "plain": 0,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["after"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 8,
+      "wrap": 0,
+      "plain": 0,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":8,\"wrap\":0,\"plain\":0,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'after': '4'}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "after": "4"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "after"],
+       "msg": "Input should be a valid integer",
+       "input": "4",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nafter\n  Input should be a valid integer [type=int_type, input_value='4', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": "[{\"type\":\"int_type\",\"loc\":[\"after\"],\"msg\":\"Input should be a valid integer\",\"input\":\"4\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'wrap': 'x'}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "wrap": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=0, wrap=-1, plain=0, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["wrap"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 0,
+       "wrap": -1,
+       "plain": 0,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["wrap"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 0,
+      "wrap": -1,
+      "plain": 0,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":0,\"wrap\":-1,\"plain\":0,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'wrap': 'x'}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "wrap": "x"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=0, wrap=-1, plain=0, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["wrap"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 0,
+       "wrap": -1,
+       "plain": 0,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["wrap"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 0,
+      "wrap": -1,
+      "plain": 0,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":0,\"wrap\":-1,\"plain\":0,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'wrap': 3.5}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "wrap": {"$f64": "400c000000000000", "repr": "3.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_from_float",
+       "loc": ["tuple", "wrap"],
+       "msg": "Input should be a valid integer, got a number with a fractional part",
+       "input": {"$f64": "400c000000000000", "repr": "3.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/int_from_float"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nwrap\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=3.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float",
+     "json": "[{\"type\":\"int_from_float\",\"loc\":[\"wrap\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":3.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'wrap': 3.5}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "wrap": {"$f64": "400c000000000000", "repr": "3.5"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "wrap"],
+       "msg": "Input should be a valid integer",
+       "input": {"$f64": "400c000000000000", "repr": "3.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nwrap\n  Input should be a valid integer [type=int_type, input_value=3.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": "[{\"type\":\"int_type\",\"loc\":[\"wrap\"],\"msg\":\"Input should be a valid integer\",\"input\":3.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'wrap': '7'}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "wrap": "7"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=0, wrap=7, plain=0, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["wrap"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 0,
+       "wrap": 7,
+       "plain": 0,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["wrap"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 0,
+      "wrap": 7,
+      "plain": 0,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":0,\"wrap\":7,\"plain\":0,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'wrap': '7'}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "wrap": "7"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=0, wrap=-1, plain=0, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["wrap"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 0,
+       "wrap": -1,
+       "plain": 0,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["wrap"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 0,
+      "wrap": -1,
+      "plain": 0,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":0,\"wrap\":-1,\"plain\":0,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'plain': 'abc'}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "plain": "abc"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=0, wrap=0, plain=3, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["plain"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 0,
+       "wrap": 0,
+       "plain": 3,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["plain"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 0,
+      "wrap": 0,
+      "plain": 3,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":0,\"wrap\":0,\"plain\":3,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'plain': 'abc'}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "plain": "abc"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=0, wrap=0, plain=3, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["plain"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 0,
+       "wrap": 0,
+       "plain": 3,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["plain"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 0,
+      "wrap": 0,
+      "plain": 3,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":0,\"wrap\":0,\"plain\":3,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'plain': 5}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "plain": 5
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=0, wrap=0, plain=5, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["plain"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 0,
+       "wrap": 0,
+       "plain": 5,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["plain"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 0,
+      "wrap": 0,
+      "plain": 5,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":0,\"wrap\":0,\"plain\":5,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'plain': 5}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "plain": 5
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=0, wrap=0, plain=5, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["plain"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 0,
+       "wrap": 0,
+       "plain": 5,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["plain"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 0,
+      "wrap": 0,
+      "plain": 5,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":0,\"wrap\":0,\"plain\":5,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'plain': 5.0}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "plain": {"$f64": "4014000000000000", "repr": "5.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "plain"],
+       "msg": "Value error, expected a string or an int",
+       "input": {"$f64": "4014000000000000", "repr": "5.0"},
+       "ctx": {
+        "error": ["exception", "ValueError", "expected a string or an int"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nplain\n  Value error, expected a string or an int [type=value_error, input_value=5.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":5.0,\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'plain': 5.0}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "plain": {"$f64": "4014000000000000", "repr": "5.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "plain"],
+       "msg": "Value error, expected a string or an int",
+       "input": {"$f64": "4014000000000000", "repr": "5.0"},
+       "ctx": {
+        "error": ["exception", "ValueError", "expected a string or an int"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nplain\n  Value error, expected a string or an int [type=value_error, input_value=5.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":5.0,\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'plain': None}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "plain": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "plain"],
+       "msg": "Value error, expected a string or an int",
+       "input": null,
+       "ctx": {
+        "error": ["exception", "ValueError", "expected a string or an int"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nplain\n  Value error, expected a string or an int [type=value_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":null,\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'plain': None}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "plain": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "plain"],
+       "msg": "Value error, expected a string or an int",
+       "input": null,
+       "ctx": {
+        "error": ["exception", "ValueError", "expected a string or an int"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nplain\n  Value error, expected a string or an int [type=value_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":null,\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'pair_a': ''}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "pair_a": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "pair_a"],
+       "msg": "Value error, pair_a must not be empty",
+       "input": "",
+       "ctx": {
+        "error": ["exception", "ValueError", "pair_a must not be empty"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\npair_a\n  Value error, pair_a must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"pair_a\"],\"msg\":\"Value error, pair_a must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_a must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'pair_a': ''}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "pair_a": ""
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "pair_a"],
+       "msg": "Value error, pair_a must not be empty",
+       "input": "",
+       "ctx": {
+        "error": ["exception", "ValueError", "pair_a must not be empty"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\npair_a\n  Value error, pair_a must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"pair_a\"],\"msg\":\"Value error, pair_a must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_a must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'pair_a': '', 'pair_b': ''}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "pair_a": "",
+     "pair_b": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "pair_a"],
+       "msg": "Value error, pair_a must not be empty",
+       "input": "",
+       "ctx": {
+        "error": ["exception", "ValueError", "pair_a must not be empty"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "pair_b"],
+       "msg": "Value error, pair_b must not be empty",
+       "input": "",
+       "ctx": {
+        "error": ["exception", "ValueError", "pair_b must not be empty"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "2 validation errors for FieldValidators\npair_a\n  Value error, pair_a must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\npair_b\n  Value error, pair_b must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"pair_a\"],\"msg\":\"Value error, pair_a must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_a must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"pair_b\"],\"msg\":\"Value error, pair_b must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_b must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'pair_a': '', 'pair_b': ''}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "pair_a": "",
+     "pair_b": ""
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "pair_a"],
+       "msg": "Value error, pair_a must not be empty",
+       "input": "",
+       "ctx": {
+        "error": ["exception", "ValueError", "pair_a must not be empty"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "pair_b"],
+       "msg": "Value error, pair_b must not be empty",
+       "input": "",
+       "ctx": {
+        "error": ["exception", "ValueError", "pair_b must not be empty"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "2 validation errors for FieldValidators\npair_a\n  Value error, pair_a must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\npair_b\n  Value error, pair_b must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"pair_a\"],\"msg\":\"Value error, pair_a must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_a must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"pair_b\"],\"msg\":\"Value error, pair_b must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_b must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'annotated': '  '}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "annotated": "  "
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "annotated"],
+       "msg": "Value error, must not be blank",
+       "input": "  ",
+       "ctx": {
+        "error": ["exception", "ValueError", "must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nannotated\n  Value error, must not be blank [type=value_error, input_value='  ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"annotated\"],\"msg\":\"Value error, must not be blank\",\"input\":\"  \",\"ctx\":{\"error\":\"must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'annotated': '  '}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "annotated": "  "
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "annotated"],
+       "msg": "Value error, must not be blank",
+       "input": "  ",
+       "ctx": {
+        "error": ["exception", "ValueError", "must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nannotated\n  Value error, must not be blank [type=value_error, input_value='  ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"annotated\"],\"msg\":\"Value error, must not be blank\",\"input\":\"  \",\"ctx\":{\"error\":\"must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'annotated': ''}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "annotated": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "annotated"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nannotated\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"annotated\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'annotated': ''}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "annotated": ""
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "annotated"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nannotated\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"annotated\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'annotated': 5}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "annotated": 5
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "annotated"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nannotated\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"annotated\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'annotated': 5}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "annotated": 5
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "annotated"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FieldValidators\nannotated\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"annotated\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators python {'after': -1, 'wrap': None, 'plain': [], 'pair_b': ''}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "after": -1,
+     "wrap": null,
+     "plain": ["list"],
+     "pair_b": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 4,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "after"],
+       "msg": "Value error, must not be negative",
+       "input": -1,
+       "ctx": {
+        "error": ["exception", "ValueError", "must not be negative"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "int_type",
+       "loc": ["tuple", "wrap"],
+       "msg": "Input should be a valid integer",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "plain"],
+       "msg": "Value error, expected a string or an int",
+       "input": ["list"],
+       "ctx": {
+        "error": ["exception", "ValueError", "expected a string or an int"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "pair_b"],
+       "msg": "Value error, pair_b must not be empty",
+       "input": "",
+       "ctx": {
+        "error": ["exception", "ValueError", "pair_b must not be empty"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "4 validation errors for FieldValidators\nafter\n  Value error, must not be negative [type=value_error, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nwrap\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nplain\n  Value error, expected a string or an int [type=value_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\npair_b\n  Value error, pair_b must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, must not be negative\",\"input\":-1,\"ctx\":{\"error\":\"must not be negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"int_type\",\"loc\":[\"wrap\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":[],\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"pair_b\"],\"msg\":\"Value error, pair_b must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_b must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators strict {'after': -1, 'wrap': None, 'plain': [], 'pair_b': ''}",
+   "args": {
+    "model": "FieldValidators",
+    "data": {
+     "after": -1,
+     "wrap": null,
+     "plain": ["list"],
+     "pair_b": ""
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "FieldValidators",
+     "count": 4,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "after"],
+       "msg": "Value error, must not be negative",
+       "input": -1,
+       "ctx": {
+        "error": ["exception", "ValueError", "must not be negative"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "int_type",
+       "loc": ["tuple", "wrap"],
+       "msg": "Input should be a valid integer",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "plain"],
+       "msg": "Value error, expected a string or an int",
+       "input": ["list"],
+       "ctx": {
+        "error": ["exception", "ValueError", "expected a string or an int"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "pair_b"],
+       "msg": "Value error, pair_b must not be empty",
+       "input": "",
+       "ctx": {
+        "error": ["exception", "ValueError", "pair_b must not be empty"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "4 validation errors for FieldValidators\nafter\n  Value error, must not be negative [type=value_error, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nwrap\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nplain\n  Value error, expected a string or an int [type=value_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\npair_b\n  Value error, pair_b must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, must not be negative\",\"input\":-1,\"ctx\":{\"error\":\"must not be negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"int_type\",\"loc\":[\"wrap\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":[],\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"pair_b\"],\"msg\":\"Value error, pair_b must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_b must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "FieldValidators json json",
+   "args": {
+    "model": "FieldValidators",
+    "data": "{\"after\": \"3\", \"plain\": \"abcd\", \"wrap\": \"q\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FieldValidators(before=0, after=6, wrap=-1, plain=4, pair_a='a', pair_b='b', annotated='x')",
+     "fields_set": ["after", "plain", "wrap"],
+     "value": [
+      "model",
+      "FieldValidators",
+      {
+       "before": 0,
+       "after": 6,
+       "wrap": -1,
+       "plain": 4,
+       "pair_a": "a",
+       "pair_b": "b",
+       "annotated": "x"
+      },
+      ["after", "plain", "wrap"],
+      null
+     ],
+     "dump": {
+      "before": 0,
+      "after": 6,
+      "wrap": -1,
+      "plain": 4,
+      "pair_a": "a",
+      "pair_b": "b",
+      "annotated": "x"
+     },
+     "dump_json": "{\"before\":0,\"after\":6,\"wrap\":-1,\"plain\":4,\"pair_a\":\"a\",\"pair_b\":\"b\",\"annotated\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "StarValidator python {}",
+   "args": {
+    "model": "StarValidator",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "StarValidator(a='a', b='b')",
+     "fields_set": [],
+     "value": [
+      "model",
+      "StarValidator",
+      {
+       "a": "a",
+       "b": "b"
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "a": "a",
+      "b": "b"
+     },
+     "dump_json": "{\"a\":\"a\",\"b\":\"b\"}"
+    }
+   }
+  },
+  {
+   "label": "StarValidator python {'a': ' '}",
+   "args": {
+    "model": "StarValidator",
+    "data": {
+     "a": " "
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "StarValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "a"],
+       "msg": "Value error, blank",
+       "input": " ",
+       "ctx": {
+        "error": ["exception", "ValueError", "blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for StarValidator\na\n  Value error, blank [type=value_error, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"a\"],\"msg\":\"Value error, blank\",\"input\":\" \",\"ctx\":{\"error\":\"blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "StarValidator python {'a': ' ', 'b': ''}",
+   "args": {
+    "model": "StarValidator",
+    "data": {
+     "a": " ",
+     "b": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "StarValidator",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "a"],
+       "msg": "Value error, blank",
+       "input": " ",
+       "ctx": {
+        "error": ["exception", "ValueError", "blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "b"],
+       "msg": "Value error, blank",
+       "input": "",
+       "ctx": {
+        "error": ["exception", "ValueError", "blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "2 validation errors for StarValidator\na\n  Value error, blank [type=value_error, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nb\n  Value error, blank [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"a\"],\"msg\":\"Value error, blank\",\"input\":\" \",\"ctx\":{\"error\":\"blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"b\"],\"msg\":\"Value error, blank\",\"input\":\"\",\"ctx\":{\"error\":\"blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "StarValidator python {'b': 1}",
+   "args": {
+    "model": "StarValidator",
+    "data": {
+     "b": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "StarValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "b"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for StarValidator\nb\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"b\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ModelValidators python {}",
+   "args": {
+    "model": "ModelValidators",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ModelValidators(a=0, b=0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "ModelValidators",
+      {
+       "a": 0,
+       "b": 0
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "a": 0,
+      "b": 0
+     },
+     "dump_json": "{\"a\":0,\"b\":0}"
+    }
+   }
+  },
+  {
+   "label": "ModelValidators python {'a': 1, 'b': 2}",
+   "args": {
+    "model": "ModelValidators",
+    "data": {
+     "a": 1,
+     "b": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ModelValidators(a=1, b=2)",
+     "fields_set": ["a", "b"],
+     "value": [
+      "model",
+      "ModelValidators",
+      {
+       "a": 1,
+       "b": 2
+      },
+      ["a", "b"],
+      null
+     ],
+     "dump": {
+      "a": 1,
+      "b": 2
+     },
+     "dump_json": "{\"a\":1,\"b\":2}"
+    }
+   }
+  },
+  {
+   "label": "ModelValidators python [3, 4]",
+   "args": {
+    "model": "ModelValidators",
+    "data": ["list", 3, 4],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ModelValidators(a=3, b=4)",
+     "fields_set": ["a", "b"],
+     "value": [
+      "model",
+      "ModelValidators",
+      {
+       "a": 3,
+       "b": 4
+      },
+      ["a", "b"],
+      null
+     ],
+     "dump": {
+      "a": 3,
+      "b": 4
+     },
+     "dump_json": "{\"a\":3,\"b\":4}"
+    }
+   }
+  },
+  {
+   "label": "ModelValidators python '5,6'",
+   "args": {
+    "model": "ModelValidators",
+    "data": "5,6",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ModelValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, sum above 10",
+       "input": "5,6",
+       "ctx": {
+        "error": ["exception", "ValueError", "sum above 10"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ModelValidators\n  Value error, sum above 10 [type=value_error, input_value='5,6', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, sum above 10\",\"input\":\"5,6\",\"ctx\":{\"error\":\"sum above 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ModelValidators python 'zero'",
+   "args": {
+    "model": "ModelValidators",
+    "data": "zero",
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ModelValidators(a=0, b=0)",
+     "fields_set": ["a", "b"],
+     "value": [
+      "model",
+      "ModelValidators",
+      {
+       "a": 0,
+       "b": 0
+      },
+      ["a", "b"],
+      null
+     ],
+     "dump": {
+      "a": 0,
+      "b": 0
+     },
+     "dump_json": "{\"a\":0,\"b\":0}"
+    }
+   }
+  },
+  {
+   "label": "ModelValidators python {'a': 6, 'b': 6}",
+   "args": {
+    "model": "ModelValidators",
+    "data": {
+     "a": 6,
+     "b": 6
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ModelValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, sum above 10",
+       "input": {
+        "a": 6,
+        "b": 6
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "sum above 10"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ModelValidators\n  Value error, sum above 10 [type=value_error, input_value={'a': 6, 'b': 6}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, sum above 10\",\"input\":{\"a\":6,\"b\":6},\"ctx\":{\"error\":\"sum above 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ModelValidators python {'a': 1, 'b': -1}",
+   "args": {
+    "model": "ModelValidators",
+    "data": {
+     "a": 1,
+     "b": -1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ModelValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple"],
+       "msg": "Assertion failed, b is negative",
+       "input": {
+        "a": 1,
+        "b": -1
+       },
+       "ctx": {
+        "error": ["exception", "AssertionError", "b is negative"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for ModelValidators\n  Assertion failed, b is negative [type=assertion_error, input_value={'a': 1, 'b': -1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[],\"msg\":\"Assertion failed, b is negative\",\"input\":{\"a\":1,\"b\":-1},\"ctx\":{\"error\":\"b is negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ModelValidators python [1]",
+   "args": {
+    "model": "ModelValidators",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ModelValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ModelValidators",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "ModelValidators"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ModelValidators\n  Input should be a valid dictionary or instance of ModelValidators [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ModelValidators\",\"input\":[1],\"ctx\":{\"class_name\":\"ModelValidators\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ModelValidators python 'x'",
+   "args": {
+    "model": "ModelValidators",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ModelValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ModelValidators",
+       "input": ["list", "x"],
+       "ctx": {
+        "class_name": "ModelValidators"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ModelValidators\n  Input should be a valid dictionary or instance of ModelValidators [type=model_type, input_value=['x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ModelValidators\",\"input\":[\"x\"],\"ctx\":{\"class_name\":\"ModelValidators\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ModelValidators python None",
+   "args": {
+    "model": "ModelValidators",
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ModelValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ModelValidators",
+       "input": null,
+       "ctx": {
+        "class_name": "ModelValidators"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ModelValidators\n  Input should be a valid dictionary or instance of ModelValidators [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ModelValidators\",\"input\":null,\"ctx\":{\"class_name\":\"ModelValidators\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ModelValidators python {'a': 'x'}",
+   "args": {
+    "model": "ModelValidators",
+    "data": {
+     "a": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ModelValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "a"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for ModelValidators\na\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "ModelValidators json json list",
+   "args": {
+    "model": "ModelValidators",
+    "data": "[2, 3]",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ModelValidators(a=2, b=3)",
+     "fields_set": ["a", "b"],
+     "value": [
+      "model",
+      "ModelValidators",
+      {
+       "a": 2,
+       "b": 3
+      },
+      ["a", "b"],
+      null
+     ],
+     "dump": {
+      "a": 2,
+      "b": 3
+     },
+     "dump_json": "{\"a\":2,\"b\":3}"
+    }
+   }
+  },
+  {
+   "label": "ModelValidators json json text",
+   "args": {
+    "model": "ModelValidators",
+    "data": "\"7,8\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ModelValidators",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, sum above 10",
+       "input": "7,8",
+       "ctx": {
+        "error": ["exception", "ValueError", "sum above 10"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ModelValidators\n  Value error, sum above 10 [type=value_error, input_value='7,8', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, sum above 10\",\"input\":\"7,8\",\"ctx\":{\"error\":\"sum above 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,1215 @@
+"""Golden cases of pydantic 2.14.4 / pydantic-core 2.50.5, one small model per feature.
+
+``rust/crates/eos-pydantic`` reproduces what EOS sees of its pydantic models: which inputs
+are accepted and what they become, the errors of a refused input, and the dumps. Each model
+below has one feature (a type, a constraint, a config key, a validator mode); the Rust test
+declares the same models and replays every call.
+
+Values are passed and returned in the tagged form of ``parity/pydanticcodec.py``. Every call
+returns an outcome: for an accepted input the ``repr``, the sorted ``model_fields_set``, the
+instance itself, ``model_dump()`` and ``model_dump_json()``; for a refused one the title, the
+count, ``errors()``, ``str()`` and ``json()`` of the ``ValidationError``. Other exceptions are
+recorded as raised.
+"""
+
+import enum
+import json
+import math
+from pathlib import Path, PurePosixPath
+from typing import Annotated, Any, Literal, Optional, Union
+from uuid import UUID
+
+from pydantic import (
+    AfterValidator,
+    AliasChoices,
+    BaseModel,
+    ConfigDict,
+    Field,
+    RootModel,
+    StrictBool,
+    StringConstraints,
+    ValidationError,
+    ValidationInfo,
+    ValidatorFunctionWrapHandler,
+    computed_field,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
+
+from parity.case import Case
+from parity.pydanticcodec import decode, encode, error_outcome, instance_outcome
+
+
+# --------------------------------------------------------------------------------------
+# Enums
+# --------------------------------------------------------------------------------------
+class Color(enum.StrEnum):
+    """A ``StrEnum`` as most enums of EOS are."""
+
+    RED = "red"
+    GREEN = "green"
+
+
+class Mode(str, enum.Enum):
+    """A ``str, Enum`` as ``CurveInterpolation`` is."""
+
+    AUTO = "auto"
+    OFF = "off"
+
+
+class Level(enum.Enum):
+    """An enum without a mixed-in type."""
+
+    LOW = 1
+    HIGH = 2
+
+
+ENUMS: dict[str, type[enum.Enum]] = {"Color": Color, "Mode": Mode, "Level": Level}
+
+
+# --------------------------------------------------------------------------------------
+# Scalars, lax and strict
+# --------------------------------------------------------------------------------------
+class IntField(BaseModel):
+    """``int``."""
+
+    x: int
+
+
+class IntStrict(BaseModel):
+    """``int`` with ``Field(strict=True)``."""
+
+    x: int = Field(strict=True)
+
+
+class FloatField(BaseModel):
+    """``float``."""
+
+    x: float
+
+
+class FloatStrict(BaseModel):
+    """``float`` with ``Field(strict=True)``."""
+
+    x: float = Field(strict=True)
+
+
+class FloatFinite(BaseModel):
+    """``float`` with ``Field(allow_inf_nan=False)``."""
+
+    x: float = Field(allow_inf_nan=False)
+
+
+class BoolField(BaseModel):
+    """``bool``."""
+
+    x: bool
+
+
+class BoolStrict(BaseModel):
+    """``StrictBool``."""
+
+    x: StrictBool
+
+
+class StrField(BaseModel):
+    """``str``."""
+
+    x: str
+
+
+class StrStrict(BaseModel):
+    """``str`` with ``Field(strict=True)``."""
+
+    x: str = Field(strict=True)
+
+
+class BytesField(BaseModel):
+    """``bytes``."""
+
+    x: bytes
+
+
+class NoneField(BaseModel):
+    """``None``."""
+
+    x: None
+
+
+class AnyField(BaseModel):
+    """``Any``."""
+
+    x: Any
+
+
+class OptionalInt(BaseModel):
+    """``Optional[int]``."""
+
+    x: Optional[int]
+
+
+class UuidField(BaseModel):
+    """``UUID``."""
+
+    x: UUID
+
+
+class PathField(BaseModel):
+    """``pathlib.Path``."""
+
+    x: Path
+
+
+# --------------------------------------------------------------------------------------
+# Constraints
+# --------------------------------------------------------------------------------------
+class IntBounds(BaseModel):
+    """``int`` with every bound and ``multiple_of``."""
+
+    ge: int = Field(default=0, ge=0)
+    gt: int = Field(default=1, gt=0)
+    le: int = Field(default=0, le=10)
+    lt: int = Field(default=0, lt=10)
+    multiple: int = Field(default=0, multiple_of=900)
+    float_bound: int = Field(default=0, ge=0.0, le=1e3)
+
+
+class FloatBounds(BaseModel):
+    """``float`` with every bound, int and float bounds, ``multiple_of``."""
+
+    ge: float = Field(default=0.0, ge=0)
+    gt: float = Field(default=1.0, gt=0.0)
+    le: float = Field(default=0.0, le=100.0)
+    lt: float = Field(default=0.0, lt=1)
+    multiple: float = Field(default=0.0, multiple_of=0.5)
+    finite_ge: float = Field(default=0.0, ge=-1.5, allow_inf_nan=False, strict=True)
+
+
+class StrConstraints(BaseModel):
+    """``str`` with lengths, a pattern and ``StringConstraints``."""
+
+    short: str = Field(default="a", min_length=1, max_length=3)
+    hexcolor: Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")] = "#000000"
+    sha: Optional[str] = Field(default=None, pattern=r"^[a-f0-9]{4}$")
+    stripped: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5)
+    ] = "x"
+    ident: Annotated[str, StringConstraints(strict=True, min_length=1)] = "id"
+
+
+class ListBounds(BaseModel):
+    """``list`` with ``min_length`` and ``max_length``."""
+
+    items: list[int] = Field(default_factory=lambda: [1], min_length=1, max_length=3)
+
+
+# --------------------------------------------------------------------------------------
+# Literal and Enum
+# --------------------------------------------------------------------------------------
+class LiteralStr(BaseModel):
+    """``Literal`` of strings."""
+
+    x: Literal["a", "b"]
+
+
+class LiteralMixed(BaseModel):
+    """``Literal`` of an int, a bool and a string."""
+
+    x: Literal[1, True, "1"]
+
+
+class LiteralInt(BaseModel):
+    """``Literal`` of ints, as ``HouseholdInput.polarity``."""
+
+    x: Literal[-1, 1] = 1
+
+
+class EnumFields(BaseModel):
+    """A ``StrEnum``, a ``str, Enum`` and a plain enum."""
+
+    color: Color = Color.RED
+    mode: Mode = Mode.AUTO
+    level: Level = Level.LOW
+
+
+class EnumValues(BaseModel):
+    """The same fields with ``use_enum_values=True`` (the config of ``PydanticBaseModel``)."""
+
+    model_config = ConfigDict(use_enum_values=True)
+
+    color: Color = Color.RED
+    mode: Mode = Mode.AUTO
+    level: Level = Level.LOW
+
+
+# --------------------------------------------------------------------------------------
+# Unions
+# --------------------------------------------------------------------------------------
+class Cat(BaseModel):
+    """A member of the unions below."""
+
+    kind: Literal["cat"] = "cat"
+    lives: int = 9
+
+
+class Dog(BaseModel):
+    """A member of the unions below."""
+
+    kind: Literal["dog"] = "dog"
+    name: str = "rex"
+
+
+class UnionScalars(BaseModel):
+    """Smart unions of scalars in both orders."""
+
+    int_str: Union[int, str] = 0
+    str_int: Union[str, int] = 0
+    float_int: Union[float, int] = 0.0
+    int_float: Union[int, float] = 0
+    bool_int: Union[bool, int] = False
+    none_mixed: Union[int, str, None] = None
+
+
+class UnionModels(BaseModel):
+    """A smart union of models and one of containers."""
+
+    pet: Union[Cat, Dog] = Field(default_factory=Cat)
+    shape: Union[list[int], dict[str, int]] = Field(default_factory=list)
+
+
+class Tagged(BaseModel):
+    """A union with a ``discriminator``, as ``EnergyManagementPlan.instructions``."""
+
+    pet: Annotated[Union[Cat, Dog], Field(discriminator="kind")]
+
+
+# --------------------------------------------------------------------------------------
+# Containers, nested models, RootModel
+# --------------------------------------------------------------------------------------
+class Containers(BaseModel):
+    """``list``, ``tuple`` both ways, ``set`` and ``dict``."""
+
+    items: list[int] = Field(default_factory=list)
+    variadic: tuple[float, ...] = ()
+    pair: tuple[int, str] = (0, "")
+    numbers: set[int] = Field(default_factory=set)
+    mapping: dict[str, int] = Field(default_factory=dict)
+    by_int: dict[int, float] = Field(default_factory=dict)
+
+
+class Inner(BaseModel):
+    """A nested model."""
+
+    a: int
+    b: str = "b"
+
+
+class Outer(BaseModel):
+    """A model with nested models, also in a list and optional."""
+
+    inner: Inner
+    many: list[Inner] = Field(default_factory=list)
+    maybe: Optional[Inner] = None
+
+
+class Numbers(RootModel[list[int]]):
+    """A ``RootModel``."""
+
+
+class HasRoot(BaseModel):
+    """A field holding a ``RootModel``."""
+
+    numbers: Numbers = Field(default_factory=lambda: Numbers([1]))
+
+
+# --------------------------------------------------------------------------------------
+# Fields: defaults, aliases, exclude, frozen
+# --------------------------------------------------------------------------------------
+class Defaults(BaseModel):
+    """Required fields, defaults, factories and a validated default."""
+
+    required: int
+    plain: int = 5
+    none: Optional[str] = None
+    factory: list[int] = Field(default_factory=lambda: [1, 2])
+    checked: int = Field(default="7", validate_default=True)
+
+
+class Aliases(BaseModel):
+    """``alias``, ``validation_alias``, ``AliasChoices`` and ``serialization_alias``."""
+
+    from_: int = Field(default=0, alias="from")
+    target: int = Field(default=0, validation_alias="to", serialization_alias="destination")
+    choice: float = Field(default=0.0, validation_alias=AliasChoices("pv_wh", "pv_forecast_wh"))
+
+
+class AliasesByName(BaseModel):
+    """The same fields with ``populate_by_name=True``."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    from_: int = Field(default=0, alias="from")
+    target: int = Field(default=0, validation_alias="to", serialization_alias="destination")
+    choice: float = Field(default=0.0, validation_alias=AliasChoices("pv_wh", "pv_forecast_wh"))
+
+
+class Excluded(BaseModel):
+    """A field with ``exclude=True`` and a frozen field."""
+
+    model_config = ConfigDict(validate_assignment=True)
+
+    shown: int = 1
+    hidden: bool = Field(default=False, exclude=True)
+    fixed: str = Field(default="f", frozen=True)
+
+
+# --------------------------------------------------------------------------------------
+# Model config
+# --------------------------------------------------------------------------------------
+class ExtraForbid(BaseModel):
+    """``extra="forbid"``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    a: int = 0
+    b: str = ""
+
+
+class ExtraIgnore(BaseModel):
+    """``extra="ignore"`` (the default, set explicitly)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    a: int = 0
+    b: str = ""
+
+
+class ExtraAllow(BaseModel):
+    """``extra="allow"``."""
+
+    model_config = ConfigDict(extra="allow")
+
+    a: int = 0
+    b: str = ""
+
+
+class Frozen(BaseModel):
+    """``frozen=True``."""
+
+    model_config = ConfigDict(frozen=True)
+
+    a: int = 0
+
+
+class Assigned(BaseModel):
+    """``validate_assignment=True`` with a model validator that runs again."""
+
+    model_config = ConfigDict(validate_assignment=True, extra="forbid")
+
+    low: int = 0
+    high: int = 10
+
+    @model_validator(mode="after")
+    def ordered(self) -> "Assigned":
+        """Refuse ``low > high``."""
+        if self.low > self.high:
+            raise ValueError(f"low {self.low} above high {self.high}")
+        return self
+
+
+class ConfigDefaults(BaseModel):
+    """``validate_default=True``, ``allow_inf_nan=False`` and ``arbitrary_types_allowed``."""
+
+    model_config = ConfigDict(
+        validate_default=True, allow_inf_nan=False, arbitrary_types_allowed=True
+    )
+
+    a: int = "3"  # type: ignore[assignment]
+    b: float = 1.0
+
+
+# --------------------------------------------------------------------------------------
+# Validators
+# --------------------------------------------------------------------------------------
+def _not_blank(value: str) -> str:
+    """``AfterValidator`` of ``thermalmodels.py:_require_nonblank``."""
+    if not value.strip():
+        raise ValueError("must not be blank")
+    return value
+
+
+class FieldValidators(BaseModel):
+    """``@field_validator`` in the modes before, after, wrap and plain, and ``AfterValidator``."""
+
+    before: int = 0
+    after: int = 0
+    wrap: int = 0
+    plain: int = 0
+    pair_a: str = "a"
+    pair_b: str = "b"
+    annotated: Annotated[
+        str, StringConstraints(strict=True, min_length=1), AfterValidator(_not_blank)
+    ] = "x"
+
+    @field_validator("before", mode="before")
+    @classmethod
+    def strip_text(cls, value: Any) -> Any:
+        """Strip a string and map ``"none"`` to ``0``."""
+        if isinstance(value, str):
+            value = value.strip()
+            if value == "none":
+                return 0
+        return value
+
+    @field_validator("after")
+    @classmethod
+    def positive(cls, value: int) -> int:
+        """Refuse negatives (``ValueError``), 13 (``AssertionError``), and double the rest."""
+        if value < 0:
+            raise ValueError("must not be negative")
+        if value == 13:
+            raise AssertionError("13 is unlucky")
+        return value * 2
+
+    @field_validator("after")
+    @classmethod
+    def below_limit(cls, value: int) -> int:
+        """Runs after ``positive``: refuse more than 100."""
+        if value > 100:
+            raise ValueError(f"{value} is above 100")
+        return value
+
+    @field_validator("wrap", mode="wrap")
+    @classmethod
+    def fallback(cls, value: Any, handler: ValidatorFunctionWrapHandler) -> int:
+        """Return -1 where the inner validation fails on a string, re-raise otherwise."""
+        try:
+            return handler(value)
+        except ValidationError:
+            if isinstance(value, str):
+                return -1
+            raise
+
+    @field_validator("plain", mode="plain")
+    @classmethod
+    def length(cls, value: Any) -> int:
+        """Return the length of a string, the value itself for an int, refuse the rest."""
+        if isinstance(value, str):
+            return len(value)
+        if type(value) is int:
+            return value
+        raise ValueError("expected a string or an int")
+
+    @field_validator("pair_a", "pair_b")
+    @classmethod
+    def not_empty(cls, value: str, info: ValidationInfo) -> str:
+        """Refuse an empty string, naming the field."""
+        if value == "":
+            raise ValueError(f"{info.field_name} must not be empty")
+        return value
+
+
+class StarValidator(BaseModel):
+    """``@field_validator("*")`` as ``ThermalDistributionMeasurementBindings``."""
+
+    a: str = "a"
+    b: str = "b"
+
+    @field_validator("*")
+    @classmethod
+    def nonblank(cls, value: str) -> str:
+        """Refuse blank strings."""
+        if not value.strip():
+            raise ValueError("blank")
+        return value
+
+
+class ModelValidators(BaseModel):
+    """``@model_validator`` before, after and wrap, two of each kind of order."""
+
+    a: int = 0
+    b: int = 0
+
+    @model_validator(mode="before")
+    @classmethod
+    def from_list(cls, data: Any) -> Any:
+        """Accept ``[a, b]``."""
+        if isinstance(data, list) and len(data) == 2:
+            return {"a": data[0], "b": data[1]}
+        return data
+
+    @model_validator(mode="before")
+    @classmethod
+    def from_text(cls, data: Any) -> Any:
+        """Accept ``"a,b"``; runs before ``from_list``."""
+        if isinstance(data, str):
+            return data.split(",")
+        return data
+
+    @model_validator(mode="after")
+    def sum_small(self) -> "ModelValidators":
+        """Refuse ``a + b > 10``."""
+        if self.a + self.b > 10:
+            raise ValueError("sum above 10")
+        return self
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def catch(cls, data: Any, handler: Any) -> "ModelValidators":
+        """Turn the input ``"zero"`` into a model of zeros."""
+        if data == "zero":
+            return handler({"a": 0, "b": 0})
+        return handler(data)
+
+    @model_validator(mode="after")
+    def b_not_negative(self) -> "ModelValidators":
+        """Runs after ``sum_small`` and ``catch``."""
+        if self.b < 0:
+            raise AssertionError("b is negative")
+        return self
+
+
+# --------------------------------------------------------------------------------------
+# Serialization
+# --------------------------------------------------------------------------------------
+class Computed(BaseModel):
+    """``@computed_field`` and ``@field_serializer``."""
+
+    width: float = 2.0
+    height: float = 3.0
+    tags: list[str] = Field(default_factory=list)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def area(self) -> float:
+        """Width times height."""
+        return self.width * self.height
+
+    @computed_field(description="The number of tags.")  # type: ignore[prop-decorator]
+    @property
+    def tag_count(self) -> int:
+        """The number of tags."""
+        return len(self.tags)
+
+    @field_serializer("tags")
+    def join_tags(self, tags: list[str]) -> str:
+        """Dump the tags as one string."""
+        return ",".join(tags)
+
+
+class Dumped(BaseModel):
+    """Values whose dumps differ between the modes: floats, bytes, enums, tuples, sets, paths."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    number: float = 0.5
+    count: Optional[int] = None
+    text: str = Field(default="t", serialization_alias="Text")
+    raw: bytes = b"\x00ab"
+    color: Color = Color.GREEN
+    pair: tuple[int, ...] = (1, 2)
+    numbers: set[int] = Field(default_factory=lambda: {3, 1, 2})
+    path: Path = Path("/var/x")
+    inner: Optional[Inner] = None
+    mapping: dict[str, Any] = Field(default_factory=dict)
+
+
+MODELS: dict[str, type[BaseModel]] = {
+    model.__name__: model
+    for model in (
+        IntField, IntStrict, FloatField, FloatStrict, FloatFinite, BoolField, BoolStrict,
+        StrField, StrStrict, BytesField, NoneField, AnyField, OptionalInt, UuidField,
+        PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, LiteralStr,
+        LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
+        UnionModels, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
+        AliasesByName, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, Frozen, Assigned,
+        ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
+    )
+}  # fmt: skip
+
+
+# --------------------------------------------------------------------------------------
+# The recorded functions
+# --------------------------------------------------------------------------------------
+def validate(model: str, data: Any, kind: str) -> dict[str, Any]:
+    """Validate ``data`` with the model named ``model`` and return the outcome.
+
+    ``kind`` is ``python`` (``model_validate``), ``strict`` (``model_validate(strict=True)``),
+    ``json`` (``model_validate_json`` of the text ``data``) or ``json_strict``.
+    """
+    cls = MODELS[model]
+    try:
+        if kind == "python":
+            instance = cls.model_validate(decode(data, ENUMS, MODELS))
+        elif kind == "strict":
+            instance = cls.model_validate(decode(data, ENUMS, MODELS), strict=True)
+        elif kind == "json":
+            instance = cls.model_validate_json(data)
+        else:
+            instance = cls.model_validate_json(data, strict=True)
+    except ValidationError as error:
+        return {"error": error_outcome(error)}
+    return {"ok": instance_outcome(instance)}
+
+
+def assign(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
+    """Validate ``data``, then assign ``value`` to the attribute ``field``."""
+    instance = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
+    try:
+        setattr(instance, field, decode(value, ENUMS, MODELS))
+    except ValidationError as error:
+        return {"error": error_outcome(error)}
+    return {"ok": instance_outcome(instance)}
+
+
+def dump(model: str, data: Any, options: dict[str, Any]) -> dict[str, Any]:
+    """Validate ``data``, then return ``model_dump`` and ``model_dump_json`` with ``options``.
+
+    ``options`` holds the keywords of both (``include`` and ``exclude`` encoded), with
+    ``mode`` only for ``model_dump`` and ``indent`` only for ``model_dump_json``.
+    """
+    instance = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
+    keywords = {key: decode(value, ENUMS, MODELS) for key, value in options.items()}
+    indent = keywords.pop("indent", None)
+    python = instance.model_dump(**keywords)
+    keywords.pop("mode", None)
+    return {"python": encode(python), "json": instance.model_dump_json(indent=indent, **keywords)}
+
+
+def construct(model: str, values: dict[str, Any]) -> dict[str, Any]:
+    """Return the outcome of ``model_construct(**values)``."""
+    instance = MODELS[model].model_construct(**decode(values, ENUMS, MODELS))
+    return {"repr": repr(instance), "value": encode(instance)}
+
+
+def copy(model: str, data: Any, update: Optional[dict[str, Any]], deep: bool) -> dict[str, Any]:
+    """Validate ``data``, then return the outcome of ``model_copy(update=..., deep=...)``."""
+    instance = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
+    copied = instance.model_copy(update=decode(update, ENUMS, MODELS), deep=deep)
+    return {"repr": repr(copied), "value": encode(copied), "equal": copied == instance}
+
+
+def equal(model: str, first: Any, second: Any) -> bool:
+    """Return whether the models validated from ``first`` and ``second`` are equal."""
+    cls = MODELS[model]
+    return cls.model_validate(decode(first, ENUMS, MODELS)) == cls.model_validate(
+        decode(second, ENUMS, MODELS)
+    )
+
+
+# --------------------------------------------------------------------------------------
+# Inputs
+# --------------------------------------------------------------------------------------
+_LONG_DIGITS = "1" * 4300
+_TOO_LONG_DIGITS = "1" * 4301
+
+# Every kind of Python value the value type can express.
+SCALARS: list[Any] = [
+    None, True, False, 0, 1, -1, 2, 7, 2**53 + 1, 2**63 - 1, 2**63, -(2**63), -(2**63) - 1,
+    10**30, -(10**400), 0.0, -0.0, 1.0, -1.0, 1.5, 2.5, 0.1, 1e20, 2.0**63, -(2.0**63),
+    9007199254740993.0, 1e308, 5e-324, math.nan, math.inf, -math.inf,
+    "", " ", "0", "1", "-1", " 1 ", "+1", "+-1", "1_000", "_1", "1__0", "1.0", "1.00", "1.5",
+    "1e3", "0x10", "00012", "-0", "0.0", "-00.000", "1.", ".5", "nan", "NaN", "inf",
+    "-Infinity", "infinity", " 2.5 ", "1_0.5", "yes", "No", "off", "ON", "t", "f", "y", "n",
+    "true", "FALSE", "abc", "a" * 60, "€uro", "quote ' and \" both", "line\nbreak",
+    b"", b"1", b"yes", b"1.5", b"\xff", b"abc",
+]  # fmt: skip
+
+CONTAINERS: list[Any] = [
+    [], [1], [1, "2", 3.0], (1, 2), (1, "x"), {1, 2}, frozenset({3}), {}, {"a": 1},
+    {1: "one", "b": None}, [[1], {"k": (1,)}],
+]  # fmt: skip
+
+OTHERS: list[Any] = [
+    Color.RED, Mode.OFF, Level.HIGH, Path("/srv/x"), PurePosixPath("rel/y"),
+    UUID("12345678-1234-5678-1234-567812345678"),
+]  # fmt: skip
+
+JSON_SCALARS: list[str] = [
+    "null", "true", "false", "0", "1", "-1", "-0", "1.0", "-0.0", "1.5", "1e3", "1E-2",
+    "2.5e-324", "1e400", "-1e400", "9007199254740993", "9223372036854775807",
+    "9223372036854775808", "-9223372036854775809", "123456789012345678901234567890", "NaN", "Infinity", "-Infinity", '""', '"1"', '" 1 "', '"1.5"', '"yes"',
+    '"abc"', '"\\u20acuro"', '"\\ud83d\\ude00"', "[]", "[1]", "[1, 2]", '{"a": 1}', "{}",
+]  # fmt: skip
+
+BROKEN_JSON: list[str] = [
+    "", " ", "{", '{"x"', '{"x":', '{"x": 1', '{"x": 1,', '{"x": 1,}', '{"x" 1}', "{x: 1}",
+    '{"x": 01}', '{"x": 1.}', '{"x": .5}', '{"x": -}', '{"x": 1e}', '{"x": tru}',
+    '{"x": nul}', '{"x": "a', '{"x": "\\q"}', '{"x": "\\u12"}', '{"x": "\\ud800"}',
+    '{"x": "\\udc00"}', '{"x": "a\x01b"}', '{"x": [1, 2}', '{"x": [1,]}', "[1, 2",
+    '{"x": 1} 2', '{"x": 1}\n\n  x', '\n{"x":\n nan}', '{"x": Infinityy}', '{"x": -Inf}',
+    '{"x": 1, "x": "two"}', '{"x": "two", "x": 1}', "[" * 300 + "]" * 300,
+]  # fmt: skip
+
+
+def _json_object(field: str, text: str) -> str:
+    """Return the JSON text of an object holding ``text`` as ``field``."""
+    return f'{{"{field}": {text}}}'
+
+
+# Strings of many digits, for the numbers only (they make the files large).
+LONG_SCALARS: list[Any] = [
+    _LONG_DIGITS,
+    _TOO_LONG_DIGITS,
+    "-" + _LONG_DIGITS,
+    "0" * 5000,
+    "0." + "0" * 5000,
+]
+LONG_JSON: list[str] = [_LONG_DIGITS, _TOO_LONG_DIGITS, "0." + "0" * 5000 + "1"]
+
+
+def _scalar_case(name: str, models: list[str], description: str, numbers: bool = False) -> Case:
+    """Return a case of ``validate`` with every scalar input for each of ``models``.
+
+    ``numbers`` adds the strings and JSON numbers of thousands of digits.
+    """
+    case = Case(f"pydantic/features/{name}/validate", validate, description)
+    for model in models:
+        if numbers:
+            for index, value in enumerate(LONG_SCALARS):
+                case.call(f"{model} python long #{index}", model, {"x": value}, "python")
+            for index, text in enumerate(LONG_JSON):
+                case.call(f"{model} json long #{index}", model, _json_object("x", text), "json")
+        for index, value in enumerate(SCALARS + CONTAINERS + OTHERS):
+            case.call(
+                f"{model} python #{index} {value!r:.60}", model, {"x": encode(value)}, "python"
+            )
+        for index, value in enumerate(SCALARS):
+            case.call(
+                f"{model} strict #{index} {value!r:.60}", model, {"x": encode(value)}, "strict"
+            )
+        for index, text in enumerate(JSON_SCALARS):
+            data = _json_object("x", text)
+            case.call(f"{model} json #{index} {text:.60}", model, data, "json")
+            case.call(f"{model} json strict #{index} {text:.60}", model, data, "json_strict")
+        case.call(f"{model} python missing", model, {}, "python")
+        case.call(f"{model} python not a dict", model, encode([1]), "python")
+        case.call(f"{model} json not an object", model, "[1]", "json")
+    return case
+
+
+# Texts for the UUID parser of the uuid crate 1.23.4: each form, and each of its errors.
+UUID_TEXTS: list[str] = [
+    "12345678123456781234567812345678", "12345678-1234-5678-1234-567812345678",
+    "{12345678-1234-5678-1234-567812345678}", "urn:uuid:12345678-1234-5678-1234-567812345678",
+    "ABCDEF00-1234-5678-9ABC-DEF012345678", "", "1", "g2345678123456781234567812345678",
+    "1234567812345678123456781234567", "123456781234567812345678123456789",
+    "12345678-1234-5678-1234-56781234567", "12345678-1234-5678-1234-5678123456789",
+    "1234567-12345-5678-1234-567812345678", "12345678-123-45678-1234-567812345678",
+    "12345678-1234-567-81234-567812345678", "12345678-1234-5678-123-4567812345678",
+    "12345678-1234-5678-1234", "1-2-3-4-5-6", "12345678-1234-5678-1234-5678-12345678",
+    "{12345678-1234-5678-1234-56781234567x}", "{12345678123456781234567812345678}",
+    "urn:uuid:12345678-1234-5678-1234-56781234567", "urn:uuid:123", "{}", "{",
+    "12345678-1234-5678-1234-56781234567\u0161", "\u0161" * 16, "12345678-1234-5678-1234-5678123456\u00e9",
+    "x" * 46, " 12345678-1234-5678-1234-567812345678",
+]  # fmt: skip
+UUID_BYTES: list[bytes] = [
+    b"0123456789abcdef", b"0123456789abcde", b"12345678-1234-5678-1234-567812345678",
+    b"\xff" * 16, b"\xff" * 17, b"",
+]  # fmt: skip
+
+
+def _json_str(text: str) -> str:
+    """Return ``text`` as a JSON string literal."""
+    return json.dumps(text)
+
+
+def _calls(
+    case: Case, model: str, inputs: list[tuple[str, Any]], kinds: tuple[str, ...] = ("python",)
+) -> None:
+    """Record ``validate`` of ``model`` for each labelled input, Python values encoded."""
+    for label, value in inputs:
+        for kind in kinds:
+            data = value if kind.startswith("json") else encode(value)
+            case.call(f"{model} {kind} {label}", model, data, kind)
+
+
+def record() -> list[Case]:
+    """Record the cases of the feature models."""
+    cases = [
+        _scalar_case(
+            "int", ["IntField", "IntStrict"], "int, lax and strict: every kind of value.", True
+        ),
+        _scalar_case(
+            "float",
+            ["FloatField", "FloatStrict", "FloatFinite"],
+            "float, lax, strict and without inf and nan: every kind of value.",
+            True,
+        ),
+        _scalar_case(
+            "bool", ["BoolField", "BoolStrict"], "bool and StrictBool: every kind of value.", True
+        ),
+        _scalar_case("str", ["StrField", "StrStrict"], "str, lax and strict: every kind of value."),
+        _scalar_case("bytes", ["BytesField"], "bytes: every kind of value."),
+        _scalar_case(
+            "none_any_optional",
+            ["NoneField", "AnyField", "OptionalInt"],
+            "None, Any and Optional[int]: every kind of value.",
+        ),
+        _scalar_case("uuid_path", ["UuidField", "PathField"], "UUID and pathlib.Path."),
+        _scalar_case(
+            "literal_enum",
+            ["LiteralStr", "LiteralMixed", "LiteralInt"],
+            "Literal of strings, of mixed types and of ints: every kind of value.",
+        ),
+    ]
+
+    uuid_case = next(case for case in cases if case.name == "pydantic/features/uuid_path/validate")
+    _calls(
+        uuid_case,
+        "UuidField",
+        [(f"text {t!r}", {"x": t}) for t in UUID_TEXTS]
+        + [(f"bytes {b!r}", {"x": b}) for b in UUID_BYTES],
+        ("python", "strict"),
+    )
+    _calls(
+        uuid_case,
+        "UuidField",
+        [(f"text {t!r}", _json_object("x", _json_str(t))) for t in UUID_TEXTS],
+        ("json",),
+    )
+
+    json_errors = Case(
+        "pydantic/features/json/validate",
+        validate,
+        "model_validate_json of broken JSON texts: the message and position of each error of "
+        "pydantic's JSON reader, duplicate keys, nesting.",
+    )
+    _calls(
+        json_errors,
+        "IntField",
+        [(f"#{i} {t!r:.60}", t) for i, t in enumerate(BROKEN_JSON)],
+        ("json",),
+    )
+    _calls(
+        json_errors,
+        "AnyField",
+        [(f"value #{i} {t!r:.60}", _json_object("x", t)) for i, t in enumerate(JSON_SCALARS)],
+        ("json",),
+    )
+    _calls(
+        json_errors,
+        "AnyField",
+        [(f"#{i} {t!r:.60}", t) for i, t in enumerate(BROKEN_JSON)],
+        ("json",),
+    )
+    cases.append(json_errors)
+
+    constraints = Case(
+        "pydantic/features/constraints/validate",
+        validate,
+        "ge, gt, le, lt and multiple_of of ints and floats, string lengths, patterns and "
+        "StringConstraints, list lengths: values at, inside and outside each bound.",
+    )
+    numbers = [-1, 0, 1, 5, 9, 10, 11, 900, 1800, 901, 1000, 1001, 10**20, -0.0, 0.5, 1.0,
+               0.75, 99.5, 100.0, 100.5, -1.5, -1.6, math.nan, math.inf, -math.inf, "2", "1e2", True]  # fmt: skip
+    for field in ("ge", "gt", "le", "lt", "multiple", "float_bound"):
+        _calls(
+            constraints,
+            "IntBounds",
+            [(f"{field}={v!r}", {field: v}) for v in numbers],
+            ("python", "strict"),
+        )
+    for field in ("ge", "gt", "le", "lt", "multiple", "finite_ge"):
+        _calls(
+            constraints,
+            "FloatBounds",
+            [(f"{field}={v!r}", {field: v}) for v in numbers],
+            ("python", "strict"),
+        )
+    texts = ["", "a", "abc", "abcd", "  ", " x ", "#00ff00", "#00FF0", "#00ff00 ", "ABCD",
+             "€€€", "€€€€", "ab\n", 5, b"ab", Color.RED]  # fmt: skip
+    for field in ("short", "hexcolor", "sha", "stripped", "ident"):
+        _calls(
+            constraints,
+            "StrConstraints",
+            [(f"{field}={v!r}", {field: v}) for v in texts],
+            ("python", "strict"),
+        )
+    _calls(constraints, "StrConstraints", [("sha=None", {"sha": None})])
+    lists = [[], [1], [1, 2, 3], [1, 2, 3, 4], ["x", 2, "y", 4], (1, 2), {1}, "abc"]
+    _calls(
+        constraints,
+        "ListBounds",
+        [(f"items={v!r}", {"items": v}) for v in lists],
+        ("python", "strict"),
+    )
+    _calls(constraints, "ListBounds", [("items json", '{"items": [1, "x", 2, 3]}')], ("json",))
+    cases.append(constraints)
+
+    enums = Case(
+        "pydantic/features/enum/validate",
+        validate,
+        "StrEnum, str-Enum and plain enum fields, with and without use_enum_values: members, "
+        "values, wrong values, other enums' members.",
+    )
+    enum_inputs = [Color.RED, Color.GREEN, Mode.AUTO, Mode.OFF, Level.LOW, Level.HIGH, "red", "auto",
+                   "off", "RED", 1, 2, 1.0, "1", 3, None, True]  # fmt: skip
+    for model in ("EnumFields", "EnumValues"):
+        for field in ("color", "mode", "level"):
+            _calls(
+                enums,
+                model,
+                [(f"{field}={v!r}", {field: v}) for v in enum_inputs],
+                ("python", "strict"),
+            )
+        for text in ('{"color": "green"}', '{"mode": "off"}', '{"level": 2}', '{"level": "2"}',
+                     '{"color": "blue"}', '{"level": 2.0}', "{}"):  # fmt: skip
+            _calls(enums, model, [(text, text)], ("json", "json_strict"))
+    cases.append(enums)
+
+    unions = Case(
+        "pydantic/features/union/validate",
+        validate,
+        "Smart unions of scalars in both orders, of models and of containers, and a union with a "
+        "discriminator: which member wins, and the errors of every member.",
+    )
+    union_inputs = [0, 1, 1.0, 1.5, "1", "1.5", "x", True, None, b"1", [1], 10**30, math.nan]
+    for field in ("int_str", "str_int", "float_int", "int_float", "bool_int", "none_mixed"):
+        _calls(
+            unions,
+            "UnionScalars",
+            [(f"{field}={v!r}", {field: v}) for v in union_inputs],
+            ("python", "strict"),
+        )
+        for text in ("1", "1.0", '"1"', "true", "null", "[1]"):
+            _calls(
+                unions,
+                "UnionScalars",
+                [(f"{field}={text}", _json_object(field, text))],
+                ("json", "json_strict"),
+            )
+    pets = [{}, {"kind": "cat"}, {"kind": "dog"}, {"name": "max"}, {"lives": 3}, {"kind": "cow"},
+            {"kind": "dog", "lives": 1}, {"lives": "x"}, {"kind": 1}, Cat(), Dog(name="d"), "cat", None]  # fmt: skip
+    _calls(unions, "UnionModels", [(f"pet={v!r}", {"pet": v}) for v in pets], ("python", "strict"))
+    _calls(unions, "Tagged", [(f"pet={v!r}", {"pet": v}) for v in pets], ("python", "strict"))
+    for text in (
+        '{"kind": "dog", "name": 5}',
+        '{"kind": "cat"}',
+        '{"name": "x"}',
+        '{"kind": "cow"}',
+        "[]",
+    ):
+        _calls(unions, "UnionModels", [(f"pet json {text}", _json_object("pet", text))], ("json",))
+        _calls(unions, "Tagged", [(f"pet json {text}", _json_object("pet", text))], ("json",))
+    shapes = [[1, 2], {"a": 1}, (1,), {"a": "x"}, ["x"], "ab", 5]
+    _calls(unions, "UnionModels", [(f"shape={v!r}", {"shape": v}) for v in shapes], ("python",))
+    cases.append(unions)
+
+    containers = Case(
+        "pydantic/features/containers/validate",
+        validate,
+        "list, tuple (variadic and of two positions), set, dict with str and int keys: every "
+        "kind of container, item errors with their locations, lax item conversions.",
+    )
+    sequences = [[], [1, 2], (1, 2), {1, 2}, frozenset({2}), [1, "x", 3.5, None], "ab", {"a": 1}, 5, None,
+                 [1, 1, 2], [True, 1.0, "3"]]  # fmt: skip
+    for field in ("items", "variadic", "pair", "numbers"):
+        _calls(
+            containers,
+            "Containers",
+            [(f"{field}={v!r}", {field: v}) for v in sequences],
+            ("python", "strict"),
+        )
+    _calls(
+        containers,
+        "Containers",
+        [("pair=(1, 2, 3)", {"pair": (1, 2, 3)}), ("pair=[5]", {"pair": [5]})],
+    )
+    mappings = [{}, {"a": 1}, {"a": "1", "b": "x"}, {1: 2}, {"1": 2.5, 1: 3}, {(1,): 1}, [("a", 1)], None,
+                {"a": True}, {"x": 1.0}, {"x": 1.5}]  # fmt: skip
+    for field in ("mapping", "by_int"):
+        _calls(
+            containers,
+            "Containers",
+            [(f"{field}={v!r}", {field: v}) for v in mappings],
+            ("python", "strict"),
+        )
+    for text in ('{"items": [1, "2", 3.0]}', '{"variadic": [1, 2.5, "3"]}', '{"pair": [1, 2]}',
+                 '{"numbers": [3, 1, 3]}', '{"mapping": {"a": 1, "a": 2}}', '{"by_int": {"1": 1, "x": 2}}',
+                 '{"by_int": {"01": 1, "1": 2}}', '{"items": {"a": 1}}'):  # fmt: skip
+        _calls(containers, "Containers", [(text, text)], ("json", "json_strict"))
+    nested = [{"inner": {"a": 1}}, {"inner": {"a": "x"}, "many": [{"a": 1}, {"b": 2}, 3]},
+              {"inner": Inner(a=2)}, {"inner": {"a": 1}, "maybe": None}, {"inner": {"a": 1}, "maybe": {"a": "1"}},
+              {"inner": [("a", 1)]}, {}, {"inner": None}]  # fmt: skip
+    _calls(containers, "Outer", [(repr(v), v) for v in nested], ("python", "strict"))
+    _calls(
+        containers,
+        "Outer",
+        [("json nested", '{"inner": {"a": 1, "b": 2}, "many": [{"a": "1"}]}')],
+        ("json",),
+    )
+    roots = [[1, 2], [], ["1"], "x", None, (1,), Numbers([4])]
+    _calls(containers, "Numbers", [(repr(v), v) for v in roots], ("python", "strict"))
+    _calls(containers, "Numbers", [("json", "[1, 2]"), ("json object", '{"root": [1]}')], ("json",))
+    _calls(
+        containers, "HasRoot", [(repr(v), {"numbers": v}) for v in ([1], ["x"], Numbers([2]), None)]
+    )
+    cases.append(containers)
+
+    fields = Case(
+        "pydantic/features/fields/validate",
+        validate,
+        "Required fields, defaults, default factories, validate_default, aliases with and "
+        "without populate_by_name, extra forbid, ignore and allow, exclude and frozen fields.",
+    )
+    _calls(fields, "Defaults", [(repr(v), v) for v in ({}, {"required": 1}, {"required": "2", "plain": None},
+                                                       {"required": 1, "checked": "x"}, {"required": 1, "factory": [3]})])  # fmt: skip
+    alias_inputs = [{}, {"from": 1}, {"from_": 1}, {"from": 1, "from_": 2}, {"to": 2}, {"target": 2},
+                    {"pv_wh": 1.5}, {"pv_forecast_wh": 2.5}, {"choice": 3.5}, {"pv_wh": "x", "pv_forecast_wh": 1}]  # fmt: skip
+    for model in ("Aliases", "AliasesByName"):
+        _calls(fields, model, [(repr(v), v) for v in alias_inputs])
+        _calls(
+            fields, model, [("json from", '{"from": 3, "to": 4, "pv_forecast_wh": 5}')], ("json",)
+        )
+    extra_inputs = [{"a": 1}, {"a": 1, "c": 2}, {"c": 3, "a": "x", "d": [1]}, {1: 2}, {"b": None}]
+    for model in ("ExtraForbid", "ExtraIgnore", "ExtraAllow"):
+        _calls(fields, model, [(repr(v), v) for v in extra_inputs])
+        _calls(fields, model, [("json extra", '{"z": 1, "a": 2, "y": [1.5]}')], ("json",))
+    _calls(fields, "Excluded", [(repr(v), v) for v in ({}, {"hidden": True, "fixed": "g"})])
+    _calls(fields, "ConfigDefaults", [(repr(v), v) for v in ({}, {"b": math.inf}, {"b": "nan"})])
+    cases.append(fields)
+
+    validators = Case(
+        "pydantic/features/validators/validate",
+        validate,
+        "field validators before, after, wrap and plain, two after validators in order, "
+        "AfterValidator, a validator of several fields and of '*', model validators before, "
+        "after and wrap in order; ValueError and AssertionError in each.",
+    )
+    field_inputs = [{"before": " 5 "}, {"before": "none"}, {"before": "x"}, {"after": -1}, {"after": 13},
+                    {"after": 20}, {"after": 60}, {"after": "4"}, {"wrap": "x"}, {"wrap": 3.5}, {"wrap": "7"},
+                    {"plain": "abc"}, {"plain": 5}, {"plain": 5.0}, {"plain": None}, {"pair_a": ""},
+                    {"pair_a": "", "pair_b": ""}, {"annotated": "  "}, {"annotated": ""}, {"annotated": 5},
+                    {"after": -1, "wrap": None, "plain": [], "pair_b": ""}]  # fmt: skip
+    _calls(
+        validators, "FieldValidators", [(repr(v), v) for v in field_inputs], ("python", "strict")
+    )
+    _calls(
+        validators,
+        "FieldValidators",
+        [("json", '{"after": "3", "plain": "abcd", "wrap": "q"}')],
+        ("json",),
+    )
+    _calls(
+        validators,
+        "StarValidator",
+        [(repr(v), v) for v in ({}, {"a": " "}, {"a": " ", "b": ""}, {"b": 1})],
+    )
+    model_inputs = [{}, {"a": 1, "b": 2}, [3, 4], "5,6", "zero", {"a": 6, "b": 6}, {"a": 1, "b": -1},
+                    [1], "x", None, {"a": "x"}]  # fmt: skip
+    _calls(validators, "ModelValidators", [(repr(v), v) for v in model_inputs])
+    _calls(
+        validators, "ModelValidators", [("json list", "[2, 3]"), ("json text", '"7,8"')], ("json",)
+    )
+    cases.append(validators)
+
+    serialization = Case(
+        "pydantic/features/serialization/validate",
+        validate,
+        "computed fields and a field serializer, and the dumps of floats, bytes, enums, "
+        "tuples, sets, paths and nested values in both modes.",
+    )
+    _calls(
+        serialization,
+        "Computed",
+        [(repr(v), v) for v in ({}, {"width": 0.1, "height": 0.2, "tags": ["a", "b"]})],
+    )
+    dumped_inputs = [{}, {"number": math.nan}, {"number": math.inf, "count": 10**30}, {"number": 1e16},
+                     {"number": 1e-7, "raw": b"a\"\\\n\x7f"}, {"text": "é \x00\"\\/"},
+                     {"numbers": {-1, 7, 3, 100, 0}}, {"numbers": [5, 2**40, -(2**40)]},
+                     {"mapping": {"f": 0.1, "t": (1, "x"), "s": {"a"}, "n": None, "b": b"x", "e": Color.RED}},
+                     {"inner": {"a": 1}, "path": "rel/p"}, {"number": 123456789.0, "count": -5}, {"raw": b"\xff"}]  # fmt: skip
+    _calls(serialization, "Dumped", [(repr(v), v) for v in dumped_inputs])
+    cases.append(serialization)
+
+    assignment = Case(
+        "pydantic/features/assign",
+        assign,
+        "validate_assignment, a model validator after it, frozen models and fields, assignment "
+        "without validation, unknown attributes.",
+    )
+    for field, value in (
+        ("low", 5),
+        ("low", 20),
+        ("low", "x"),
+        ("high", "3"),
+        ("high", -1),
+        ("other", 1),
+    ):
+        assignment.call(f"Assigned {field}={value!r}", "Assigned", {}, field, encode(value))
+    for field, value in (("shown", "2"), ("shown", "x"), ("hidden", "yes"), ("fixed", "g")):
+        assignment.call(f"Excluded {field}={value!r}", "Excluded", {}, field, encode(value))
+    assignment.call("Frozen a=1", "Frozen", {}, "a", 1)
+    assignment.call("IntField x='not validated'", "IntField", {"x": 1}, "x", "not validated")
+    assignment.call("IntField y=1", "IntField", {"x": 1}, "y", 1)
+    assignment.call("ExtraAllow c=1", "ExtraAllow", {}, "c", 1)
+    cases.append(assignment)
+
+    dumps = Case(
+        "pydantic/features/dump",
+        dump,
+        "model_dump and model_dump_json with include, exclude, by_alias, exclude_unset, "
+        "exclude_defaults, exclude_none, round_trip and indent.",
+    )
+    sample = {"number": 2.5, "text": "x", "inner": {"a": 1}, "mapping": {"k": [1, None], "z": None}}
+    options: list[dict[str, Any]] = [
+        {}, {"mode": "json"}, {"by_alias": True}, {"exclude_unset": True}, {"exclude_defaults": True},
+        {"exclude_none": True}, {"round_trip": True}, {"indent": 2}, {"indent": 0},
+        {"include": encode({"number", "inner"})}, {"exclude": encode({"raw", "numbers", "path"})},
+        {"include": encode({"inner": {"a"}, "mapping": {"k": {0}}})}, {"exclude": encode({"mapping": {"z"}, "inner": True})},
+        {"exclude_unset": True, "exclude_none": True, "by_alias": True, "indent": 1},
+        {"mode": "json", "exclude_defaults": True, "round_trip": True},
+    ]  # fmt: skip
+    for option in options:
+        dumps.call(f"Dumped {option!r}", "Dumped", encode(sample), option)
+    for option in ({}, {"exclude_unset": True}, {"by_alias": True}, {"exclude": encode({"area"})}):
+        dumps.call(f"Computed {option!r}", "Computed", {"width": 4.0}, option)
+    for option in ({}, {"by_alias": True}, {"exclude_unset": True}):
+        dumps.call(f"Aliases {option!r}", "Aliases", {"from": 1, "to": 2}, option)
+    for option in ({}, {"exclude_defaults": True}, {"mode": "json"}):
+        dumps.call(
+            f"ExtraAllow {option!r}", "ExtraAllow", encode({"a": 1, "zz": (1, 2), "b": ""}), option
+        )
+        dumps.call(f"Excluded {option!r}", "Excluded", {"hidden": True}, option)
+        dumps.call(f"EnumValues {option!r}", "EnumValues", {"color": "green"}, option)
+        dumps.call(f"Numbers {option!r}", "Numbers", encode([3, 4]), option)
+    cases.append(dumps)
+
+    constructed = Case(
+        "pydantic/features/construct",
+        construct,
+        "model_construct: no validation, defaults filled in, fields set from the keywords, "
+        "aliases, extra keys.",
+    )
+    for model, values in (("Defaults", {}), ("Defaults", {"required": "x", "plain": 2}),
+                          ("Aliases", {"from": 1, "to": 2, "pv_wh": 3}), ("ExtraAllow", {"a": 1, "q": 2}),
+                          ("ExtraForbid", {"a": 1, "q": 2}), ("Outer", {"inner": {"a": 1}})):  # fmt: skip
+        constructed.call(f"{model} {values!r}", model, encode(values))
+    cases.append(constructed)
+
+    copies = Case(
+        "pydantic/features/copy",
+        copy,
+        "model_copy with and without update, shallow and deep, and the equality of the copy.",
+    )
+    for model, data, update, deep in (("Outer", {"inner": {"a": 1}}, None, False), ("Outer", {"inner": {"a": 1}}, None, True),
+                                      ("Outer", {"inner": {"a": 1}}, {"maybe": "not validated"}, False),
+                                      ("ExtraAllow", {"a": 1, "z": 2}, {"z": 3, "a": 2, "new": 4}, False),
+                                      ("Defaults", {"required": 1}, {"plain": 9}, True)):  # fmt: skip
+        copies.call(f"{model} {update!r} deep={deep}", model, encode(data), encode(update), deep)
+    cases.append(copies)
+
+    equality = Case(
+        "pydantic/features/equal",
+        equal,
+        "Equality of models: same fields, other fields, extra, fields set.",
+    )
+    for model, first, second in (("Inner", {"a": 1}, {"a": 1}), ("Inner", {"a": 1}, {"a": 1, "b": "b"}),
+                                 ("Inner", {"a": 1}, {"a": 2}), ("Inner", {"a": 1}, {"a": 1.0}),
+                                 ("ExtraAllow", {"z": 1}, {"z": 2}), ("ExtraAllow", {"z": 1}, {"z": 1.0}),
+                                 ("FloatField", {"x": float("nan")}, {"x": float("nan")})):  # fmt: skip
+        equality.call(f"{model} {first!r} {second!r}", model, encode(first), encode(second))
+    cases.append(equality)
+    return cases

@@ -1,0 +1,2983 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/json/validate",
+ "function": "parity.targets.pydanticfeatures:validate",
+ "description": "model_validate_json of broken JSON texts: the message and position of each error of pydantic's JSON reader, duplicate keys, nesting.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "IntField json #0 ''",
+   "args": {
+    "model": "IntField",
+    "data": "",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing a value at line 1 column 0",
+       "input": "",
+       "ctx": {
+        "error": "EOF while parsing a value at line 1 column 0"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 0\",\"input\":\"\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 0\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #1 ' '",
+   "args": {
+    "model": "IntField",
+    "data": " ",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing a value at line 1 column 1",
+       "input": " ",
+       "ctx": {
+        "error": "EOF while parsing a value at line 1 column 1"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing a value at line 1 column 1 [type=json_invalid, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 1\",\"input\":\" \",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #2 '{'",
+   "args": {
+    "model": "IntField",
+    "data": "{",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing an object at line 1 column 1",
+       "input": "{",
+       "ctx": {
+        "error": "EOF while parsing an object at line 1 column 1"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing an object at line 1 column 1 [type=json_invalid, input_value='{', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 1\",\"input\":\"{\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #3 '{\"x\"'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing an object at line 1 column 4",
+       "input": "{\"x\"",
+       "ctx": {
+        "error": "EOF while parsing an object at line 1 column 4"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing an object at line 1 column 4 [type=json_invalid, input_value='{\"x\"', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 4\",\"input\":\"{\\\"x\\\"\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 4\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #4 '{\"x\":'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\":",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing a value at line 1 column 5",
+       "input": "{\"x\":",
+       "ctx": {
+        "error": "EOF while parsing a value at line 1 column 5"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing a value at line 1 column 5 [type=json_invalid, input_value='{\"x\":', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 5\",\"input\":\"{\\\"x\\\":\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 5\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #5 '{\"x\": 1'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": 1",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing an object at line 1 column 7",
+       "input": "{\"x\": 1",
+       "ctx": {
+        "error": "EOF while parsing an object at line 1 column 7"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing an object at line 1 column 7 [type=json_invalid, input_value='{\"x\": 1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 7\",\"input\":\"{\\\"x\\\": 1\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 7\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #6 '{\"x\": 1,'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": 1,",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing a value at line 1 column 8",
+       "input": "{\"x\": 1,",
+       "ctx": {
+        "error": "EOF while parsing a value at line 1 column 8"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing a value at line 1 column 8 [type=json_invalid, input_value='{\"x\": 1,', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 8\",\"input\":\"{\\\"x\\\": 1,\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #7 '{\"x\": 1,}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": 1,}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: trailing comma at line 1 column 9",
+       "input": "{\"x\": 1,}",
+       "ctx": {
+        "error": "trailing comma at line 1 column 9"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: trailing comma at line 1 column 9 [type=json_invalid, input_value='{\"x\": 1,}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing comma at line 1 column 9\",\"input\":\"{\\\"x\\\": 1,}\",\"ctx\":{\"error\":\"trailing comma at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #8 '{\"x\" 1}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\" 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected `:` at line 1 column 6",
+       "input": "{\"x\" 1}",
+       "ctx": {
+        "error": "expected `:` at line 1 column 6"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: expected `:` at line 1 column 6 [type=json_invalid, input_value='{\"x\" 1}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `:` at line 1 column 6\",\"input\":\"{\\\"x\\\" 1}\",\"ctx\":{\"error\":\"expected `:` at line 1 column 6\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #9 '{x: 1}'",
+   "args": {
+    "model": "IntField",
+    "data": "{x: 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: key must be a string at line 1 column 2",
+       "input": "{x: 1}",
+       "ctx": {
+        "error": "key must be a string at line 1 column 2"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: key must be a string at line 1 column 2 [type=json_invalid, input_value='{x: 1}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: key must be a string at line 1 column 2\",\"input\":\"{x: 1}\",\"ctx\":{\"error\":\"key must be a string at line 1 column 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #10 '{\"x\": 01}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": 01}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: invalid number at line 1 column 8",
+       "input": "{\"x\": 01}",
+       "ctx": {
+        "error": "invalid number at line 1 column 8"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: invalid number at line 1 column 8 [type=json_invalid, input_value='{\"x\": 01}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 8\",\"input\":\"{\\\"x\\\": 01}\",\"ctx\":{\"error\":\"invalid number at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #11 '{\"x\": 1.}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": 1.}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: invalid number at line 1 column 9",
+       "input": "{\"x\": 1.}",
+       "ctx": {
+        "error": "invalid number at line 1 column 9"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: invalid number at line 1 column 9 [type=json_invalid, input_value='{\"x\": 1.}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 9\",\"input\":\"{\\\"x\\\": 1.}\",\"ctx\":{\"error\":\"invalid number at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #12 '{\"x\": .5}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": .5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected value at line 1 column 7",
+       "input": "{\"x\": .5}",
+       "ctx": {
+        "error": "expected value at line 1 column 7"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: expected value at line 1 column 7 [type=json_invalid, input_value='{\"x\": .5}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected value at line 1 column 7\",\"input\":\"{\\\"x\\\": .5}\",\"ctx\":{\"error\":\"expected value at line 1 column 7\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #13 '{\"x\": -}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": -}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: invalid number at line 1 column 8",
+       "input": "{\"x\": -}",
+       "ctx": {
+        "error": "invalid number at line 1 column 8"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: invalid number at line 1 column 8 [type=json_invalid, input_value='{\"x\": -}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 8\",\"input\":\"{\\\"x\\\": -}\",\"ctx\":{\"error\":\"invalid number at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #14 '{\"x\": 1e}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": 1e}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: invalid number at line 1 column 9",
+       "input": "{\"x\": 1e}",
+       "ctx": {
+        "error": "invalid number at line 1 column 9"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: invalid number at line 1 column 9 [type=json_invalid, input_value='{\"x\": 1e}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 9\",\"input\":\"{\\\"x\\\": 1e}\",\"ctx\":{\"error\":\"invalid number at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #15 '{\"x\": tru}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": tru}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected ident at line 1 column 10",
+       "input": "{\"x\": tru}",
+       "ctx": {
+        "error": "expected ident at line 1 column 10"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: expected ident at line 1 column 10 [type=json_invalid, input_value='{\"x\": tru}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 10\",\"input\":\"{\\\"x\\\": tru}\",\"ctx\":{\"error\":\"expected ident at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #16 '{\"x\": nul}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": nul}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected ident at line 1 column 10",
+       "input": "{\"x\": nul}",
+       "ctx": {
+        "error": "expected ident at line 1 column 10"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: expected ident at line 1 column 10 [type=json_invalid, input_value='{\"x\": nul}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 10\",\"input\":\"{\\\"x\\\": nul}\",\"ctx\":{\"error\":\"expected ident at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #17 '{\"x\": \"a'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": \"a",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing a string at line 1 column 8",
+       "input": "{\"x\": \"a",
+       "ctx": {
+        "error": "EOF while parsing a string at line 1 column 8"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing a string at line 1 column 8 [type=json_invalid, input_value='{\"x\": \"a', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a string at line 1 column 8\",\"input\":\"{\\\"x\\\": \\\"a\",\"ctx\":{\"error\":\"EOF while parsing a string at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #18 '{\"x\": \"\\\\q\"}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": \"\\q\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: invalid escape at line 1 column 9",
+       "input": "{\"x\": \"\\q\"}",
+       "ctx": {
+        "error": "invalid escape at line 1 column 9"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: invalid escape at line 1 column 9 [type=json_invalid, input_value='{\"x\": \"\\\\q\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid escape at line 1 column 9\",\"input\":\"{\\\"x\\\": \\\"\\\\q\\\"}\",\"ctx\":{\"error\":\"invalid escape at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #19 '{\"x\": \"\\\\u12\"}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": \"\\u12\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: invalid escape at line 1 column 12",
+       "input": "{\"x\": \"\\u12\"}",
+       "ctx": {
+        "error": "invalid escape at line 1 column 12"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: invalid escape at line 1 column 12 [type=json_invalid, input_value='{\"x\": \"\\\\u12\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid escape at line 1 column 12\",\"input\":\"{\\\"x\\\": \\\"\\\\u12\\\"}\",\"ctx\":{\"error\":\"invalid escape at line 1 column 12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #20 '{\"x\": \"\\\\ud800\"}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": \"\\ud800\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: unexpected end of hex escape at line 1 column 14",
+       "input": "{\"x\": \"\\ud800\"}",
+       "ctx": {
+        "error": "unexpected end of hex escape at line 1 column 14"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: unexpected end of hex escape at line 1 column 14 [type=json_invalid, input_value='{\"x\": \"\\\\ud800\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: unexpected end of hex escape at line 1 column 14\",\"input\":\"{\\\"x\\\": \\\"\\\\ud800\\\"}\",\"ctx\":{\"error\":\"unexpected end of hex escape at line 1 column 14\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #21 '{\"x\": \"\\\\udc00\"}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": \"\\udc00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: lone leading surrogate in hex escape at line 1 column 13",
+       "input": "{\"x\": \"\\udc00\"}",
+       "ctx": {
+        "error": "lone leading surrogate in hex escape at line 1 column 13"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: lone leading surrogate in hex escape at line 1 column 13 [type=json_invalid, input_value='{\"x\": \"\\\\udc00\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: lone leading surrogate in hex escape at line 1 column 13\",\"input\":\"{\\\"x\\\": \\\"\\\\udc00\\\"}\",\"ctx\":{\"error\":\"lone leading surrogate in hex escape at line 1 column 13\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #22 '{\"x\": \"a\\x01b\"}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": \"a\u0001b\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: control character (\\u0000-\\u001F) found while parsing a string at line 1 column 9",
+       "input": "{\"x\": \"a\u0001b\"}",
+       "ctx": {
+        "error": "control character (\\u0000-\\u001F) found while parsing a string at line 1 column 9"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: control character (\\u0000-\\u001F) found while parsing a string at line 1 column 9 [type=json_invalid, input_value='{\"x\": \"a\\x01b\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: control character (\\\\u0000-\\\\u001F) found while parsing a string at line 1 column 9\",\"input\":\"{\\\"x\\\": \\\"a\\u0001b\\\"}\",\"ctx\":{\"error\":\"control character (\\\\u0000-\\\\u001F) found while parsing a string at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #23 '{\"x\": [1, 2}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": [1, 2}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected `,` or `]` at line 1 column 12",
+       "input": "{\"x\": [1, 2}",
+       "ctx": {
+        "error": "expected `,` or `]` at line 1 column 12"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: expected `,` or `]` at line 1 column 12 [type=json_invalid, input_value='{\"x\": [1, 2}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `,` or `]` at line 1 column 12\",\"input\":\"{\\\"x\\\": [1, 2}\",\"ctx\":{\"error\":\"expected `,` or `]` at line 1 column 12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #24 '{\"x\": [1,]}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": [1,]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: trailing comma at line 1 column 10",
+       "input": "{\"x\": [1,]}",
+       "ctx": {
+        "error": "trailing comma at line 1 column 10"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: trailing comma at line 1 column 10 [type=json_invalid, input_value='{\"x\": [1,]}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing comma at line 1 column 10\",\"input\":\"{\\\"x\\\": [1,]}\",\"ctx\":{\"error\":\"trailing comma at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #25 '[1, 2'",
+   "args": {
+    "model": "IntField",
+    "data": "[1, 2",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing a list at line 1 column 5",
+       "input": "[1, 2",
+       "ctx": {
+        "error": "EOF while parsing a list at line 1 column 5"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing a list at line 1 column 5 [type=json_invalid, input_value='[1, 2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a list at line 1 column 5\",\"input\":\"[1, 2\",\"ctx\":{\"error\":\"EOF while parsing a list at line 1 column 5\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #26 '{\"x\": 1} 2'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": 1} 2",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: trailing characters at line 1 column 10",
+       "input": "{\"x\": 1} 2",
+       "ctx": {
+        "error": "trailing characters at line 1 column 10"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: trailing characters at line 1 column 10 [type=json_invalid, input_value='{\"x\": 1} 2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing characters at line 1 column 10\",\"input\":\"{\\\"x\\\": 1} 2\",\"ctx\":{\"error\":\"trailing characters at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #27 '{\"x\": 1}\\n\\n  x'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": 1}\n\n  x",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: trailing characters at line 3 column 3",
+       "input": "{\"x\": 1}\n\n  x",
+       "ctx": {
+        "error": "trailing characters at line 3 column 3"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: trailing characters at line 3 column 3 [type=json_invalid, input_value='{\"x\": 1}\\n\\n  x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing characters at line 3 column 3\",\"input\":\"{\\\"x\\\": 1}\\n\\n  x\",\"ctx\":{\"error\":\"trailing characters at line 3 column 3\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #28 '\\n{\"x\":\\n nan}'",
+   "args": {
+    "model": "IntField",
+    "data": "\n{\"x\":\n nan}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected ident at line 3 column 3",
+       "input": "\n{\"x\":\n nan}",
+       "ctx": {
+        "error": "expected ident at line 3 column 3"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: expected ident at line 3 column 3 [type=json_invalid, input_value='\\n{\"x\":\\n nan}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 3 column 3\",\"input\":\"\\n{\\\"x\\\":\\n nan}\",\"ctx\":{\"error\":\"expected ident at line 3 column 3\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #29 '{\"x\": Infinityy}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": Infinityy}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected `,` or `}` at line 1 column 15",
+       "input": "{\"x\": Infinityy}",
+       "ctx": {
+        "error": "expected `,` or `}` at line 1 column 15"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: expected `,` or `}` at line 1 column 15 [type=json_invalid, input_value='{\"x\": Infinityy}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `,` or `}` at line 1 column 15\",\"input\":\"{\\\"x\\\": Infinityy}\",\"ctx\":{\"error\":\"expected `,` or `}` at line 1 column 15\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #30 '{\"x\": -Inf}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": -Inf}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected ident at line 1 column 11",
+       "input": "{\"x\": -Inf}",
+       "ctx": {
+        "error": "expected ident at line 1 column 11"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: expected ident at line 1 column 11 [type=json_invalid, input_value='{\"x\": -Inf}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 11\",\"input\":\"{\\\"x\\\": -Inf}\",\"ctx\":{\"error\":\"expected ident at line 1 column 11\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #31 '{\"x\": 1, \"x\": \"two\"}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": 1, \"x\": \"two\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "two",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for IntField\nx\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='two', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"two\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "IntField json #32 '{\"x\": \"two\", \"x\": 1}'",
+   "args": {
+    "model": "IntField",
+    "data": "{\"x\": \"two\", \"x\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "IntField(x=1)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "IntField",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": 1
+     },
+     "dump_json": "{\"x\":1}"
+    }
+   }
+  },
+  {
+   "label": "IntField json #33 '[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[",
+   "args": {
+    "model": "IntField",
+    "data": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: recursion limit exceeded at line 1 column 202",
+       "input": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+       "ctx": {
+        "error": "recursion limit exceeded at line 1 column 202"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for IntField\n  Invalid JSON: recursion limit exceeded at line 1 column 202 [type=json_invalid, input_value='[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: recursion limit exceeded at line 1 column 202\",\"input\":\"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\",\"ctx\":{\"error\":\"recursion limit exceeded at line 1 column 202\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #0 'null'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": null
+     },
+     "dump_json": "{\"x\":null}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #1 'true'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=True)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": true
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": true
+     },
+     "dump_json": "{\"x\":true}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #2 'false'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": false}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=False)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": false
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": false
+     },
+     "dump_json": "{\"x\":false}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #3 '0'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=0)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": 0
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": 0
+     },
+     "dump_json": "{\"x\":0}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #4 '1'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=1)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": 1
+     },
+     "dump_json": "{\"x\":1}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #5 '-1'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": -1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=-1)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": -1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": -1
+     },
+     "dump_json": "{\"x\":-1}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #6 '-0'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": -0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=0)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": 0
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": 0
+     },
+     "dump_json": "{\"x\":0}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #7 '1.0'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1.0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=1.0)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"x\":1.0}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #8 '-0.0'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": -0.0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=-0.0)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     "dump_json": "{\"x\":-0.0}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #9 '1.5'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1.5}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=1.5)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     "dump_json": "{\"x\":1.5}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #10 '1e3'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1e3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=1000.0)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": {"$f64": "408f400000000000", "repr": "1000.0"}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {"$f64": "408f400000000000", "repr": "1000.0"}
+     },
+     "dump_json": "{\"x\":1000.0}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #11 '1E-2'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1E-2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=0.01)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": {"$f64": "3f847ae147ae147b", "repr": "0.01"}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {"$f64": "3f847ae147ae147b", "repr": "0.01"}
+     },
+     "dump_json": "{\"x\":0.01}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #12 '2.5e-324'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 2.5e-324}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=5e-324)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": {"$f64": "0000000000000001", "repr": "5e-324"}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {"$f64": "0000000000000001", "repr": "5e-324"}
+     },
+     "dump_json": "{\"x\":5e-324}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #13 '1e400'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1e400}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=inf)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "dump_json": "{\"x\":null}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #14 '-1e400'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": -1e400}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=-inf)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_json": "{\"x\":null}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #15 '9007199254740993'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 9007199254740993}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=9007199254740993)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": 9007199254740993
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": 9007199254740993
+     },
+     "dump_json": "{\"x\":9007199254740993}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #16 '9223372036854775807'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 9223372036854775807}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=9223372036854775807)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": 9223372036854775807
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": 9223372036854775807
+     },
+     "dump_json": "{\"x\":9223372036854775807}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #17 '9223372036854775808'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 9223372036854775808}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=9223372036854775808)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": ["int", "9223372036854775808"]
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["int", "9223372036854775808"]
+     },
+     "dump_json": "{\"x\":9223372036854775808}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #18 '-9223372036854775809'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": -9223372036854775809}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=-9223372036854775809)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": ["int", "-9223372036854775809"]
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["int", "-9223372036854775809"]
+     },
+     "dump_json": "{\"x\":-9223372036854775809}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #19 '123456789012345678901234567890'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 123456789012345678901234567890}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=123456789012345678901234567890)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": ["int", "123456789012345678901234567890"]
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["int", "123456789012345678901234567890"]
+     },
+     "dump_json": "{\"x\":123456789012345678901234567890}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #20 'NaN'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": NaN}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=nan)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "dump_json": "{\"x\":null}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #21 'Infinity'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": Infinity}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=inf)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "dump_json": "{\"x\":null}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #22 '-Infinity'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": -Infinity}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=-inf)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "dump_json": "{\"x\":null}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #23 '\"\"'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x='')",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": ""
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ""
+     },
+     "dump_json": "{\"x\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #24 '\"1\"'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"1\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x='1')",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": "1"
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "1"
+     },
+     "dump_json": "{\"x\":\"1\"}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #25 '\" 1 \"'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \" 1 \"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=' 1 ')",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": " 1 "
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": " 1 "
+     },
+     "dump_json": "{\"x\":\" 1 \"}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #26 '\"1.5\"'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"1.5\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x='1.5')",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": "1.5"
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "1.5"
+     },
+     "dump_json": "{\"x\":\"1.5\"}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #27 '\"yes\"'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"yes\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x='yes')",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": "yes"
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "yes"
+     },
+     "dump_json": "{\"x\":\"yes\"}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #28 '\"abc\"'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"abc\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x='abc')",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": "abc"
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "abc"
+     },
+     "dump_json": "{\"x\":\"abc\"}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #29 '\"\\\\u20acuro\"'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"\\u20acuro\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x='\u20acuro')",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": "\u20acuro"
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "\u20acuro"
+     },
+     "dump_json": "{\"x\":\"\u20acuro\"}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #30 '\"\\\\ud83d\\\\ude00\"'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"\\ud83d\\ude00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x='\ud83d\ude00')",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": "\ud83d\ude00"
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "\ud83d\ude00"
+     },
+     "dump_json": "{\"x\":\"\ud83d\ude00\"}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #31 '[]'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": []}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=[])",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": ["list"]
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["list"]
+     },
+     "dump_json": "{\"x\":[]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #32 '[1]'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": [1]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=[1])",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": ["list", 1]
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["list", 1]
+     },
+     "dump_json": "{\"x\":[1]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #33 '[1, 2]'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": [1, 2]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=[1, 2])",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": ["list", 1, 2]
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["list", 1, 2]
+     },
+     "dump_json": "{\"x\":[1,2]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #34 '{\"a\": 1}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": {\"a\": 1}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x={'a': 1})",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": {
+        "a": 1
+       }
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {
+       "a": 1
+      }
+     },
+     "dump_json": "{\"x\":{\"a\":1}}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json value #35 '{}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": {}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x={})",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": {}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {}
+     },
+     "dump_json": "{\"x\":{}}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #0 ''",
+   "args": {
+    "model": "AnyField",
+    "data": "",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing a value at line 1 column 0",
+       "input": "",
+       "ctx": {
+        "error": "EOF while parsing a value at line 1 column 0"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 0\",\"input\":\"\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 0\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #1 ' '",
+   "args": {
+    "model": "AnyField",
+    "data": " ",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing a value at line 1 column 1",
+       "input": " ",
+       "ctx": {
+        "error": "EOF while parsing a value at line 1 column 1"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing a value at line 1 column 1 [type=json_invalid, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 1\",\"input\":\" \",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #2 '{'",
+   "args": {
+    "model": "AnyField",
+    "data": "{",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing an object at line 1 column 1",
+       "input": "{",
+       "ctx": {
+        "error": "EOF while parsing an object at line 1 column 1"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing an object at line 1 column 1 [type=json_invalid, input_value='{', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 1\",\"input\":\"{\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #3 '{\"x\"'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing an object at line 1 column 4",
+       "input": "{\"x\"",
+       "ctx": {
+        "error": "EOF while parsing an object at line 1 column 4"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing an object at line 1 column 4 [type=json_invalid, input_value='{\"x\"', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 4\",\"input\":\"{\\\"x\\\"\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 4\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #4 '{\"x\":'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\":",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing a value at line 1 column 5",
+       "input": "{\"x\":",
+       "ctx": {
+        "error": "EOF while parsing a value at line 1 column 5"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing a value at line 1 column 5 [type=json_invalid, input_value='{\"x\":', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 5\",\"input\":\"{\\\"x\\\":\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 5\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #5 '{\"x\": 1'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing an object at line 1 column 7",
+       "input": "{\"x\": 1",
+       "ctx": {
+        "error": "EOF while parsing an object at line 1 column 7"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing an object at line 1 column 7 [type=json_invalid, input_value='{\"x\": 1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 7\",\"input\":\"{\\\"x\\\": 1\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 7\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #6 '{\"x\": 1,'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1,",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing a value at line 1 column 8",
+       "input": "{\"x\": 1,",
+       "ctx": {
+        "error": "EOF while parsing a value at line 1 column 8"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing a value at line 1 column 8 [type=json_invalid, input_value='{\"x\": 1,', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 8\",\"input\":\"{\\\"x\\\": 1,\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #7 '{\"x\": 1,}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1,}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: trailing comma at line 1 column 9",
+       "input": "{\"x\": 1,}",
+       "ctx": {
+        "error": "trailing comma at line 1 column 9"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: trailing comma at line 1 column 9 [type=json_invalid, input_value='{\"x\": 1,}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing comma at line 1 column 9\",\"input\":\"{\\\"x\\\": 1,}\",\"ctx\":{\"error\":\"trailing comma at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #8 '{\"x\" 1}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\" 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected `:` at line 1 column 6",
+       "input": "{\"x\" 1}",
+       "ctx": {
+        "error": "expected `:` at line 1 column 6"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: expected `:` at line 1 column 6 [type=json_invalid, input_value='{\"x\" 1}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `:` at line 1 column 6\",\"input\":\"{\\\"x\\\" 1}\",\"ctx\":{\"error\":\"expected `:` at line 1 column 6\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #9 '{x: 1}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{x: 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: key must be a string at line 1 column 2",
+       "input": "{x: 1}",
+       "ctx": {
+        "error": "key must be a string at line 1 column 2"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: key must be a string at line 1 column 2 [type=json_invalid, input_value='{x: 1}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: key must be a string at line 1 column 2\",\"input\":\"{x: 1}\",\"ctx\":{\"error\":\"key must be a string at line 1 column 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #10 '{\"x\": 01}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 01}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: invalid number at line 1 column 8",
+       "input": "{\"x\": 01}",
+       "ctx": {
+        "error": "invalid number at line 1 column 8"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: invalid number at line 1 column 8 [type=json_invalid, input_value='{\"x\": 01}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 8\",\"input\":\"{\\\"x\\\": 01}\",\"ctx\":{\"error\":\"invalid number at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #11 '{\"x\": 1.}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1.}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: invalid number at line 1 column 9",
+       "input": "{\"x\": 1.}",
+       "ctx": {
+        "error": "invalid number at line 1 column 9"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: invalid number at line 1 column 9 [type=json_invalid, input_value='{\"x\": 1.}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 9\",\"input\":\"{\\\"x\\\": 1.}\",\"ctx\":{\"error\":\"invalid number at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #12 '{\"x\": .5}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": .5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected value at line 1 column 7",
+       "input": "{\"x\": .5}",
+       "ctx": {
+        "error": "expected value at line 1 column 7"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: expected value at line 1 column 7 [type=json_invalid, input_value='{\"x\": .5}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected value at line 1 column 7\",\"input\":\"{\\\"x\\\": .5}\",\"ctx\":{\"error\":\"expected value at line 1 column 7\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #13 '{\"x\": -}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": -}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: invalid number at line 1 column 8",
+       "input": "{\"x\": -}",
+       "ctx": {
+        "error": "invalid number at line 1 column 8"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: invalid number at line 1 column 8 [type=json_invalid, input_value='{\"x\": -}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 8\",\"input\":\"{\\\"x\\\": -}\",\"ctx\":{\"error\":\"invalid number at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #14 '{\"x\": 1e}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1e}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: invalid number at line 1 column 9",
+       "input": "{\"x\": 1e}",
+       "ctx": {
+        "error": "invalid number at line 1 column 9"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: invalid number at line 1 column 9 [type=json_invalid, input_value='{\"x\": 1e}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 9\",\"input\":\"{\\\"x\\\": 1e}\",\"ctx\":{\"error\":\"invalid number at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #15 '{\"x\": tru}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": tru}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected ident at line 1 column 10",
+       "input": "{\"x\": tru}",
+       "ctx": {
+        "error": "expected ident at line 1 column 10"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: expected ident at line 1 column 10 [type=json_invalid, input_value='{\"x\": tru}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 10\",\"input\":\"{\\\"x\\\": tru}\",\"ctx\":{\"error\":\"expected ident at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #16 '{\"x\": nul}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": nul}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected ident at line 1 column 10",
+       "input": "{\"x\": nul}",
+       "ctx": {
+        "error": "expected ident at line 1 column 10"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: expected ident at line 1 column 10 [type=json_invalid, input_value='{\"x\": nul}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 10\",\"input\":\"{\\\"x\\\": nul}\",\"ctx\":{\"error\":\"expected ident at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #17 '{\"x\": \"a'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"a",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing a string at line 1 column 8",
+       "input": "{\"x\": \"a",
+       "ctx": {
+        "error": "EOF while parsing a string at line 1 column 8"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing a string at line 1 column 8 [type=json_invalid, input_value='{\"x\": \"a', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a string at line 1 column 8\",\"input\":\"{\\\"x\\\": \\\"a\",\"ctx\":{\"error\":\"EOF while parsing a string at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #18 '{\"x\": \"\\\\q\"}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"\\q\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: invalid escape at line 1 column 9",
+       "input": "{\"x\": \"\\q\"}",
+       "ctx": {
+        "error": "invalid escape at line 1 column 9"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: invalid escape at line 1 column 9 [type=json_invalid, input_value='{\"x\": \"\\\\q\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid escape at line 1 column 9\",\"input\":\"{\\\"x\\\": \\\"\\\\q\\\"}\",\"ctx\":{\"error\":\"invalid escape at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #19 '{\"x\": \"\\\\u12\"}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"\\u12\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: invalid escape at line 1 column 12",
+       "input": "{\"x\": \"\\u12\"}",
+       "ctx": {
+        "error": "invalid escape at line 1 column 12"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: invalid escape at line 1 column 12 [type=json_invalid, input_value='{\"x\": \"\\\\u12\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid escape at line 1 column 12\",\"input\":\"{\\\"x\\\": \\\"\\\\u12\\\"}\",\"ctx\":{\"error\":\"invalid escape at line 1 column 12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #20 '{\"x\": \"\\\\ud800\"}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"\\ud800\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: unexpected end of hex escape at line 1 column 14",
+       "input": "{\"x\": \"\\ud800\"}",
+       "ctx": {
+        "error": "unexpected end of hex escape at line 1 column 14"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: unexpected end of hex escape at line 1 column 14 [type=json_invalid, input_value='{\"x\": \"\\\\ud800\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: unexpected end of hex escape at line 1 column 14\",\"input\":\"{\\\"x\\\": \\\"\\\\ud800\\\"}\",\"ctx\":{\"error\":\"unexpected end of hex escape at line 1 column 14\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #21 '{\"x\": \"\\\\udc00\"}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"\\udc00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: lone leading surrogate in hex escape at line 1 column 13",
+       "input": "{\"x\": \"\\udc00\"}",
+       "ctx": {
+        "error": "lone leading surrogate in hex escape at line 1 column 13"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: lone leading surrogate in hex escape at line 1 column 13 [type=json_invalid, input_value='{\"x\": \"\\\\udc00\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: lone leading surrogate in hex escape at line 1 column 13\",\"input\":\"{\\\"x\\\": \\\"\\\\udc00\\\"}\",\"ctx\":{\"error\":\"lone leading surrogate in hex escape at line 1 column 13\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #22 '{\"x\": \"a\\x01b\"}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"a\u0001b\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: control character (\\u0000-\\u001F) found while parsing a string at line 1 column 9",
+       "input": "{\"x\": \"a\u0001b\"}",
+       "ctx": {
+        "error": "control character (\\u0000-\\u001F) found while parsing a string at line 1 column 9"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: control character (\\u0000-\\u001F) found while parsing a string at line 1 column 9 [type=json_invalid, input_value='{\"x\": \"a\\x01b\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: control character (\\\\u0000-\\\\u001F) found while parsing a string at line 1 column 9\",\"input\":\"{\\\"x\\\": \\\"a\\u0001b\\\"}\",\"ctx\":{\"error\":\"control character (\\\\u0000-\\\\u001F) found while parsing a string at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #23 '{\"x\": [1, 2}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": [1, 2}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected `,` or `]` at line 1 column 12",
+       "input": "{\"x\": [1, 2}",
+       "ctx": {
+        "error": "expected `,` or `]` at line 1 column 12"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: expected `,` or `]` at line 1 column 12 [type=json_invalid, input_value='{\"x\": [1, 2}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `,` or `]` at line 1 column 12\",\"input\":\"{\\\"x\\\": [1, 2}\",\"ctx\":{\"error\":\"expected `,` or `]` at line 1 column 12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #24 '{\"x\": [1,]}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": [1,]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: trailing comma at line 1 column 10",
+       "input": "{\"x\": [1,]}",
+       "ctx": {
+        "error": "trailing comma at line 1 column 10"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: trailing comma at line 1 column 10 [type=json_invalid, input_value='{\"x\": [1,]}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing comma at line 1 column 10\",\"input\":\"{\\\"x\\\": [1,]}\",\"ctx\":{\"error\":\"trailing comma at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #25 '[1, 2'",
+   "args": {
+    "model": "AnyField",
+    "data": "[1, 2",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing a list at line 1 column 5",
+       "input": "[1, 2",
+       "ctx": {
+        "error": "EOF while parsing a list at line 1 column 5"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing a list at line 1 column 5 [type=json_invalid, input_value='[1, 2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a list at line 1 column 5\",\"input\":\"[1, 2\",\"ctx\":{\"error\":\"EOF while parsing a list at line 1 column 5\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #26 '{\"x\": 1} 2'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1} 2",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: trailing characters at line 1 column 10",
+       "input": "{\"x\": 1} 2",
+       "ctx": {
+        "error": "trailing characters at line 1 column 10"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: trailing characters at line 1 column 10 [type=json_invalid, input_value='{\"x\": 1} 2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing characters at line 1 column 10\",\"input\":\"{\\\"x\\\": 1} 2\",\"ctx\":{\"error\":\"trailing characters at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #27 '{\"x\": 1}\\n\\n  x'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1}\n\n  x",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: trailing characters at line 3 column 3",
+       "input": "{\"x\": 1}\n\n  x",
+       "ctx": {
+        "error": "trailing characters at line 3 column 3"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: trailing characters at line 3 column 3 [type=json_invalid, input_value='{\"x\": 1}\\n\\n  x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing characters at line 3 column 3\",\"input\":\"{\\\"x\\\": 1}\\n\\n  x\",\"ctx\":{\"error\":\"trailing characters at line 3 column 3\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #28 '\\n{\"x\":\\n nan}'",
+   "args": {
+    "model": "AnyField",
+    "data": "\n{\"x\":\n nan}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected ident at line 3 column 3",
+       "input": "\n{\"x\":\n nan}",
+       "ctx": {
+        "error": "expected ident at line 3 column 3"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: expected ident at line 3 column 3 [type=json_invalid, input_value='\\n{\"x\":\\n nan}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 3 column 3\",\"input\":\"\\n{\\\"x\\\":\\n nan}\",\"ctx\":{\"error\":\"expected ident at line 3 column 3\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #29 '{\"x\": Infinityy}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": Infinityy}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected `,` or `}` at line 1 column 15",
+       "input": "{\"x\": Infinityy}",
+       "ctx": {
+        "error": "expected `,` or `}` at line 1 column 15"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: expected `,` or `}` at line 1 column 15 [type=json_invalid, input_value='{\"x\": Infinityy}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `,` or `}` at line 1 column 15\",\"input\":\"{\\\"x\\\": Infinityy}\",\"ctx\":{\"error\":\"expected `,` or `}` at line 1 column 15\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #30 '{\"x\": -Inf}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": -Inf}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: expected ident at line 1 column 11",
+       "input": "{\"x\": -Inf}",
+       "ctx": {
+        "error": "expected ident at line 1 column 11"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: expected ident at line 1 column 11 [type=json_invalid, input_value='{\"x\": -Inf}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 11\",\"input\":\"{\\\"x\\\": -Inf}\",\"ctx\":{\"error\":\"expected ident at line 1 column 11\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #31 '{\"x\": 1, \"x\": \"two\"}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": 1, \"x\": \"two\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x='two')",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": "two"
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": "two"
+     },
+     "dump_json": "{\"x\":\"two\"}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #32 '{\"x\": \"two\", \"x\": 1}'",
+   "args": {
+    "model": "AnyField",
+    "data": "{\"x\": \"two\", \"x\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AnyField(x=1)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AnyField",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": 1
+     },
+     "dump_json": "{\"x\":1}"
+    }
+   }
+  },
+  {
+   "label": "AnyField json #33 '[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[",
+   "args": {
+    "model": "AnyField",
+    "data": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: recursion limit exceeded at line 1 column 202",
+       "input": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+       "ctx": {
+        "error": "recursion limit exceeded at line 1 column 202"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for AnyField\n  Invalid JSON: recursion limit exceeded at line 1 column 202 [type=json_invalid, input_value='[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: recursion limit exceeded at line 1 column 202\",\"input\":\"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\",\"ctx\":{\"error\":\"recursion limit exceeded at line 1 column 202\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+    }
+   }
+  }
+ ]
+}

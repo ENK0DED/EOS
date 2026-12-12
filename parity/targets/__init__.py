@@ -233,5 +233,11 @@ TARGETS = {
             "parity.targets.pandasindex",
             "pandas DatetimeIndex and TimedeltaIndex as EOS uses them",
         ),
+        Target(
+            "pydantic_features",
+            "pydantic/features",
+            "parity.targets.pydanticfeatures",
+            "pydantic's validation, errors and dumps, one small model per feature",
+        ),
     )
 }

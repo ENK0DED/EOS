@@ -1,0 +1,966 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/dump",
+ "function": "parity.targets.pydanticfeatures:dump",
+ "description": "model_dump and model_dump_json with include, exclude, by_alias, exclude_unset, exclude_defaults, exclude_none, round_trip and indent.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Dumped {}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "count": null,
+     "text": "x",
+     "raw": {"$bytes": "AGFi"},
+     "color": ["enum", "Color", "GREEN"],
+     "pair": ["tuple", 1, 2],
+     "numbers": ["set", 1, 2, 3],
+     "path": ["path", "PosixPath", "/var/x"],
+     "inner": {
+      "a": 1,
+      "b": "b"
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "json": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+   }
+  },
+  {
+   "label": "Dumped {'mode': 'json'}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "count": null,
+     "text": "x",
+     "raw": "\u0000ab",
+     "color": "green",
+     "pair": ["list", 1, 2],
+     "numbers": ["list", 1, 2, 3],
+     "path": "/var/x",
+     "inner": {
+      "a": 1,
+      "b": "b"
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "json": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+   }
+  },
+  {
+   "label": "Dumped {'by_alias': True}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "count": null,
+     "Text": "x",
+     "raw": {"$bytes": "AGFi"},
+     "color": ["enum", "Color", "GREEN"],
+     "pair": ["tuple", 1, 2],
+     "numbers": ["set", 1, 2, 3],
+     "path": ["path", "PosixPath", "/var/x"],
+     "inner": {
+      "a": 1,
+      "b": "b"
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "json": "{\"number\":2.5,\"count\":null,\"Text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+   }
+  },
+  {
+   "label": "Dumped {'exclude_unset': True}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "json": "{\"number\":2.5,\"text\":\"x\",\"inner\":{\"a\":1},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+   }
+  },
+  {
+   "label": "Dumped {'exclude_defaults': True}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "json": "{\"number\":2.5,\"text\":\"x\",\"inner\":{\"a\":1},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+   }
+  },
+  {
+   "label": "Dumped {'exclude_none': True}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "raw": {"$bytes": "AGFi"},
+     "color": ["enum", "Color", "GREEN"],
+     "pair": ["tuple", 1, 2],
+     "numbers": ["set", 1, 2, 3],
+     "path": ["path", "PosixPath", "/var/x"],
+     "inner": {
+      "a": 1,
+      "b": "b"
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "json": "{\"number\":2.5,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+   }
+  },
+  {
+   "label": "Dumped {'round_trip': True}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "round_trip": true
+    }
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "count": null,
+     "text": "x",
+     "raw": {"$bytes": "AGFi"},
+     "color": ["enum", "Color", "GREEN"],
+     "pair": ["tuple", 1, 2],
+     "numbers": ["set", 1, 2, 3],
+     "path": ["path", "PosixPath", "/var/x"],
+     "inner": {
+      "a": 1,
+      "b": "b"
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "json": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+   }
+  },
+  {
+   "label": "Dumped {'indent': 2}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "count": null,
+     "text": "x",
+     "raw": {"$bytes": "AGFi"},
+     "color": ["enum", "Color", "GREEN"],
+     "pair": ["tuple", 1, 2],
+     "numbers": ["set", 1, 2, 3],
+     "path": ["path", "PosixPath", "/var/x"],
+     "inner": {
+      "a": 1,
+      "b": "b"
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "json": "{\n  \"number\": 2.5,\n  \"count\": null,\n  \"text\": \"x\",\n  \"raw\": \"\\u0000ab\",\n  \"color\": \"green\",\n  \"pair\": [\n    1,\n    2\n  ],\n  \"numbers\": [\n    1,\n    2,\n    3\n  ],\n  \"path\": \"/var/x\",\n  \"inner\": {\n    \"a\": 1,\n    \"b\": \"b\"\n  },\n  \"mapping\": {\n    \"k\": [\n      1,\n      null\n    ],\n    \"z\": null\n  }\n}"
+   }
+  },
+  {
+   "label": "Dumped {'indent': 0}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "indent": 0
+    }
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "count": null,
+     "text": "x",
+     "raw": {"$bytes": "AGFi"},
+     "color": ["enum", "Color", "GREEN"],
+     "pair": ["tuple", 1, 2],
+     "numbers": ["set", 1, 2, 3],
+     "path": ["path", "PosixPath", "/var/x"],
+     "inner": {
+      "a": 1,
+      "b": "b"
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "json": "{\n\"number\": 2.5,\n\"count\": null,\n\"text\": \"x\",\n\"raw\": \"\\u0000ab\",\n\"color\": \"green\",\n\"pair\": [\n1,\n2\n],\n\"numbers\": [\n1,\n2,\n3\n],\n\"path\": \"/var/x\",\n\"inner\": {\n\"a\": 1,\n\"b\": \"b\"\n},\n\"mapping\": {\n\"k\": [\n1,\nnull\n],\n\"z\": null\n}\n}"
+   }
+  },
+  {
+   "label": "Dumped {'include': ['set', 'inner', 'number']}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "include": ["set", "inner", "number"]
+    }
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "inner": {
+      "a": 1,
+      "b": "b"
+     }
+    },
+    "json": "{\"number\":2.5,\"inner\":{\"a\":1,\"b\":\"b\"}}"
+   }
+  },
+  {
+   "label": "Dumped {'exclude': ['set', 'path', 'raw', 'numbers']}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "exclude": ["set", "path", "raw", "numbers"]
+    }
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "count": null,
+     "text": "x",
+     "color": ["enum", "Color", "GREEN"],
+     "pair": ["tuple", 1, 2],
+     "inner": {
+      "a": 1,
+      "b": "b"
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "json": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"color\":\"green\",\"pair\":[1,2],\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+   }
+  },
+  {
+   "label": "Dumped {'include': {'inner': ['set', 'a'], 'mapping': {'k': ['set', 0]}}}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "include": {
+      "inner": ["set", "a"],
+      "mapping": {
+       "k": ["set", 0]
+      }
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1]
+     }
+    },
+    "json": "{\"inner\":{\"a\":1},\"mapping\":{\"k\":[1]}}"
+   }
+  },
+  {
+   "label": "Dumped {'exclude': {'mapping': ['set', 'z'], 'inner': True}}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "exclude": {
+      "mapping": ["set", "z"],
+      "inner": true
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "count": null,
+     "text": "x",
+     "raw": {"$bytes": "AGFi"},
+     "color": ["enum", "Color", "GREEN"],
+     "pair": ["tuple", 1, 2],
+     "numbers": ["set", 1, 2, 3],
+     "path": ["path", "PosixPath", "/var/x"],
+     "mapping": {
+      "k": ["list", 1, null]
+     }
+    },
+    "json": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"mapping\":{\"k\":[1,null]}}"
+   }
+  },
+  {
+   "label": "Dumped {'exclude_unset': True, 'exclude_none': True, 'by_alias': True, 'indent': 1}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "exclude_unset": true,
+     "exclude_none": true,
+     "by_alias": true,
+     "indent": 1
+    }
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "Text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "json": "{\n \"number\": 2.5,\n \"Text\": \"x\",\n \"inner\": {\n  \"a\": 1\n },\n \"mapping\": {\n  \"k\": [\n   1,\n   null\n  ],\n  \"z\": null\n }\n}"
+   }
+  },
+  {
+   "label": "Dumped {'mode': 'json', 'exclude_defaults': True, 'round_trip': True}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "round_trip": true
+    }
+   },
+   "result": {
+    "python": {
+     "number": {"$f64": "4004000000000000", "repr": "2.5"},
+     "text": "x",
+     "inner": {
+      "a": 1
+     },
+     "mapping": {
+      "k": ["list", 1, null],
+      "z": null
+     }
+    },
+    "json": "{\"number\":2.5,\"text\":\"x\",\"inner\":{\"a\":1},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+   }
+  },
+  {
+   "label": "Computed {}",
+   "args": {
+    "model": "Computed",
+    "data": {
+     "width": {"$f64": "4010000000000000", "repr": "4.0"}
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "width": {"$f64": "4010000000000000", "repr": "4.0"},
+     "height": {"$f64": "4008000000000000", "repr": "3.0"},
+     "tags": "",
+     "area": {"$f64": "4028000000000000", "repr": "12.0"},
+     "tag_count": 0
+    },
+    "json": "{\"width\":4.0,\"height\":3.0,\"tags\":\"\",\"area\":12.0,\"tag_count\":0}"
+   }
+  },
+  {
+   "label": "Computed {'exclude_unset': True}",
+   "args": {
+    "model": "Computed",
+    "data": {
+     "width": {"$f64": "4010000000000000", "repr": "4.0"}
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "width": {"$f64": "4010000000000000", "repr": "4.0"},
+     "area": {"$f64": "4028000000000000", "repr": "12.0"},
+     "tag_count": 0
+    },
+    "json": "{\"width\":4.0,\"area\":12.0,\"tag_count\":0}"
+   }
+  },
+  {
+   "label": "Computed {'by_alias': True}",
+   "args": {
+    "model": "Computed",
+    "data": {
+     "width": {"$f64": "4010000000000000", "repr": "4.0"}
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "width": {"$f64": "4010000000000000", "repr": "4.0"},
+     "height": {"$f64": "4008000000000000", "repr": "3.0"},
+     "tags": "",
+     "area": {"$f64": "4028000000000000", "repr": "12.0"},
+     "tag_count": 0
+    },
+    "json": "{\"width\":4.0,\"height\":3.0,\"tags\":\"\",\"area\":12.0,\"tag_count\":0}"
+   }
+  },
+  {
+   "label": "Computed {'exclude': ['set', 'area']}",
+   "args": {
+    "model": "Computed",
+    "data": {
+     "width": {"$f64": "4010000000000000", "repr": "4.0"}
+    },
+    "options": {
+     "exclude": ["set", "area"]
+    }
+   },
+   "result": {
+    "python": {
+     "width": {"$f64": "4010000000000000", "repr": "4.0"},
+     "height": {"$f64": "4008000000000000", "repr": "3.0"},
+     "tags": "",
+     "tag_count": 0
+    },
+    "json": "{\"width\":4.0,\"height\":3.0,\"tags\":\"\",\"tag_count\":0}"
+   }
+  },
+  {
+   "label": "Aliases {}",
+   "args": {
+    "model": "Aliases",
+    "data": {
+     "from": 1,
+     "to": 2
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "from_": 1,
+     "target": 2,
+     "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "json": "{\"from_\":1,\"target\":2,\"choice\":0.0}"
+   }
+  },
+  {
+   "label": "Aliases {'by_alias': True}",
+   "args": {
+    "model": "Aliases",
+    "data": {
+     "from": 1,
+     "to": 2
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "from": 1,
+     "destination": 2,
+     "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "json": "{\"from\":1,\"destination\":2,\"choice\":0.0}"
+   }
+  },
+  {
+   "label": "Aliases {'exclude_unset': True}",
+   "args": {
+    "model": "Aliases",
+    "data": {
+     "from": 1,
+     "to": 2
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "from_": 1,
+     "target": 2
+    },
+    "json": "{\"from_\":1,\"target\":2}"
+   }
+  },
+  {
+   "label": "ExtraAllow {}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": {
+     "a": 1,
+     "zz": ["tuple", 1, 2],
+     "b": ""
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "a": 1,
+     "b": "",
+     "zz": ["tuple", 1, 2]
+    },
+    "json": "{\"a\":1,\"b\":\"\",\"zz\":[1,2]}"
+   }
+  },
+  {
+   "label": "Excluded {}",
+   "args": {
+    "model": "Excluded",
+    "data": {
+     "hidden": true
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "shown": 1,
+     "fixed": "f"
+    },
+    "json": "{\"shown\":1,\"fixed\":\"f\"}"
+   }
+  },
+  {
+   "label": "EnumValues {}",
+   "args": {
+    "model": "EnumValues",
+    "data": {
+     "color": "green"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "color": "green",
+     "mode": ["enum", "Mode", "AUTO"],
+     "level": ["enum", "Level", "LOW"]
+    },
+    "json": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+   }
+  },
+  {
+   "label": "Numbers {}",
+   "args": {
+    "model": "Numbers",
+    "data": ["list", 3, 4],
+    "options": {}
+   },
+   "result": {
+    "python": ["list", 3, 4],
+    "json": "[3,4]"
+   }
+  },
+  {
+   "label": "ExtraAllow {'exclude_defaults': True}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": {
+     "a": 1,
+     "zz": ["tuple", 1, 2],
+     "b": ""
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "a": 1,
+     "zz": ["tuple", 1, 2]
+    },
+    "json": "{\"a\":1,\"zz\":[1,2]}"
+   }
+  },
+  {
+   "label": "Excluded {'exclude_defaults': True}",
+   "args": {
+    "model": "Excluded",
+    "data": {
+     "hidden": true
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {},
+    "json": "{}"
+   }
+  },
+  {
+   "label": "EnumValues {'exclude_defaults': True}",
+   "args": {
+    "model": "EnumValues",
+    "data": {
+     "color": "green"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "color": "green"
+    },
+    "json": "{\"color\":\"green\"}"
+   }
+  },
+  {
+   "label": "Numbers {'exclude_defaults': True}",
+   "args": {
+    "model": "Numbers",
+    "data": ["list", 3, 4],
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": ["list", 3, 4],
+    "json": "[3,4]"
+   }
+  },
+  {
+   "label": "ExtraAllow {'mode': 'json'}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": {
+     "a": 1,
+     "zz": ["tuple", 1, 2],
+     "b": ""
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "a": 1,
+     "b": "",
+     "zz": ["list", 1, 2]
+    },
+    "json": "{\"a\":1,\"b\":\"\",\"zz\":[1,2]}"
+   }
+  },
+  {
+   "label": "Excluded {'mode': 'json'}",
+   "args": {
+    "model": "Excluded",
+    "data": {
+     "hidden": true
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "shown": 1,
+     "fixed": "f"
+    },
+    "json": "{\"shown\":1,\"fixed\":\"f\"}"
+   }
+  },
+  {
+   "label": "EnumValues {'mode': 'json'}",
+   "args": {
+    "model": "EnumValues",
+    "data": {
+     "color": "green"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "color": "green",
+     "mode": "auto",
+     "level": 1
+    },
+    "json": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+   }
+  },
+  {
+   "label": "Numbers {'mode': 'json'}",
+   "args": {
+    "model": "Numbers",
+    "data": ["list", 3, 4],
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": ["list", 3, 4],
+    "json": "[3,4]"
+   }
+  }
+ ]
+}

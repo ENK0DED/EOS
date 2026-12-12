@@ -1,0 +1,171 @@
+"""Python values and pydantic outcomes in the form of a golden case.
+
+The golden codec (``parity/codec.py``) holds plain JSON, floats with their bits and bytes. A
+value that pydantic receives or returns can be more: a tuple, a set, an int of any size, an
+enum member, a model instance, a path. The targets ``parity/targets/pydantic*.py`` write such
+values in a tagged form that the Rust test (``eos-pydantic/tests``) reads back:
+
+- ``None``, ``bool``, ``str``, ``float``, ``bytes``: as themselves.
+- ``int``: a JSON number if it fits 64 bits with a sign, else ``["int", "<decimal>"]``.
+- ``list``, ``tuple``, ``set``, ``frozenset``: ``["list", item, ...]`` and so on, the items in
+  the order Python iterates them.
+- ``dict``: a JSON object if every key is a ``str`` that is not a tag of the golden codec,
+  else ``["dict", [key, value], ...]``, in the order of the dict.
+- an enum member: ``["enum", "<class>", "<member name>"]``.
+- a model instance: ``["model", "<class>", {field: value, ...}, [field set, sorted], extra]``
+  with the fields in the order of ``__dict__`` and ``extra`` the encoded
+  ``__pydantic_extra__`` (``None`` when the model keeps no extra).
+- ``pathlib.PurePath`` and its subclasses: ``["path", "<class>", "<str>"]``; ``uuid.UUID``:
+  ``["uuid", "<str>"]``.
+- an exception: ``["exception", "<class>", "<str>"]`` (the ``ctx`` of a ``value_error``).
+
+A list is always tagged, so the forms do not overlap. Anything else raises ``TypeError``.
+"""
+
+import enum
+from pathlib import PurePath
+from typing import Any
+from uuid import UUID
+
+from pydantic import BaseModel, ValidationError
+
+# Keys that the golden codec reserves for its tagged values.
+_RESERVED_KEYS = frozenset({"$f64", "$np", "$nd", "$bytes", "$shared"})
+
+_INT64_MIN = -(2**63)
+_INT64_MAX = 2**63 - 1
+
+
+def encode(value: Any) -> Any:
+    """Return ``value`` in the tagged form described in the module docstring."""
+    kind = type(value)
+    if value is None or kind is bool or kind is str or kind is float or kind is bytes:
+        return value
+    if kind is int:
+        if _INT64_MIN <= value <= _INT64_MAX:
+            return value
+        return ["int", str(value)]
+    if kind is list:
+        return ["list", *(encode(item) for item in value)]
+    if kind is tuple:
+        return ["tuple", *(encode(item) for item in value)]
+    if kind is set:
+        return ["set", *(encode(item) for item in value)]
+    if kind is frozenset:
+        return ["frozenset", *(encode(item) for item in value)]
+    if kind is dict:
+        if all(type(key) is str and key not in _RESERVED_KEYS for key in value):
+            return {key: encode(item) for key, item in value.items()}
+        return ["dict", *([encode(key), encode(item)] for key, item in value.items())]
+    if isinstance(value, enum.Enum):
+        return ["enum", kind.__name__, value.name]
+    if isinstance(value, BaseModel):
+        extra = value.__pydantic_extra__
+        return [
+            "model",
+            kind.__name__,
+            {key: encode(item) for key, item in value.__dict__.items()},
+            sorted(value.model_fields_set),
+            None if extra is None else encode(extra),
+        ]
+    if isinstance(value, PurePath):
+        return ["path", kind.__name__, str(value)]
+    if kind is UUID:
+        return ["uuid", str(value)]
+    if isinstance(value, BaseException):
+        return ["exception", kind.__name__, str(value)]
+    raise TypeError(f"no golden form for a value of type {kind.__qualname__}: {value!r}")
+
+
+def decode(
+    value: Any,
+    enums: dict[str, type[enum.Enum]],
+    models: dict[str, type[BaseModel]],
+) -> Any:
+    """Return the Python value of an encoded input.
+
+    Args:
+        value: The encoded value.
+        enums: The enum classes an encoded member may name.
+        models: The model classes an encoded instance may name.
+    """
+    if isinstance(value, dict):
+        return {key: decode(item, enums, models) for key, item in value.items()}
+    if not isinstance(value, list):
+        return value
+    tag, *items = value
+    if tag == "int":
+        return int(items[0])
+    if tag == "list":
+        return [decode(item, enums, models) for item in items]
+    if tag == "tuple":
+        return tuple(decode(item, enums, models) for item in items)
+    if tag == "set":
+        return {decode(item, enums, models) for item in items}
+    if tag == "frozenset":
+        return frozenset(decode(item, enums, models) for item in items)
+    if tag == "dict":
+        return {decode(key, enums, models): decode(item, enums, models) for key, item in items}
+    if tag == "enum":
+        return enums[items[0]][items[1]]
+    if tag == "path":
+        return PurePath(items[1]) if items[0] == "PurePosixPath" else _path(items[1])
+    if tag == "uuid":
+        return UUID(items[0])
+    if tag == "model":
+        fields, fields_set, extra = items[1:]
+        return _instance(
+            models[items[0]],
+            decode(fields, enums, models),
+            fields_set,
+            decode(extra, enums, models),
+        )
+    raise ValueError(f"unknown tag {tag!r}")
+
+
+def _instance(
+    cls: type[BaseModel],
+    fields: dict[str, Any],
+    fields_set: list[str],
+    extra: dict[str, Any] | None,
+) -> BaseModel:
+    """Return an instance of ``cls`` with exactly the given state, as ``model_construct`` sets it."""
+    instance = cls.__new__(cls)
+    object.__setattr__(instance, "__dict__", fields)
+    object.__setattr__(instance, "__pydantic_fields_set__", set(fields_set))
+    if not cls.__pydantic_root_model__:
+        object.__setattr__(instance, "__pydantic_extra__", extra)
+    if cls.__pydantic_post_init__:
+        instance.model_post_init(None)
+    elif not cls.__pydantic_root_model__:
+        object.__setattr__(instance, "__pydantic_private__", None)
+    return instance
+
+
+def _path(text: str) -> Any:
+    """Return ``pathlib.Path(text)``."""
+    from pathlib import Path
+
+    return Path(text)
+
+
+def error_outcome(error: ValidationError) -> dict[str, Any]:
+    """Return what a caller sees of a ``ValidationError``."""
+    return {
+        "title": error.title,
+        "count": error.error_count(),
+        "errors": encode(error.errors()),
+        "str": str(error),
+        "json": error.json(),
+    }
+
+
+def instance_outcome(instance: BaseModel) -> dict[str, Any]:
+    """Return what a caller sees of a validated model: its ``repr``, dumps and fields set."""
+    return {
+        "repr": repr(instance),
+        "fields_set": sorted(instance.model_fields_set),
+        "value": encode(instance),
+        "dump": encode(BaseModel.model_dump(instance)),
+        "dump_json": BaseModel.model_dump_json(instance),
+    }

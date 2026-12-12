@@ -1,0 +1,894 @@
+//! Replays the golden cases of `parity/targets/pydanticfeatures.py`: one small model per
+//! feature, declared here as the target declares it in Python.
+
+mod common;
+
+use std::sync::{Arc, OnceLock};
+
+use common::Registry;
+use eos_parity::Error;
+use eos_pydantic::ext::{PathObject, PathType, UuidType};
+use eos_pydantic::schema::{
+    Config, Extra, Field, FieldValidatorFn, Meta, ModelBuilder, ModelValidatorFn, Type,
+};
+use eos_pydantic::validate::{FnError, Handler, Info};
+use eos_pydantic::value::{Dict, EnumClass, EnumKind, Int, ModelInstance, Value, py_eq, py_set};
+use num_bigint::BigInt;
+
+/// `str.strip()` of Python: Unicode white space and the separators `\x1c` to `\x1f`.
+fn py_strip(text: &str) -> &str {
+    text.trim_matches(|c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c))
+}
+
+fn int_of(value: &Value) -> BigInt {
+    match value {
+        Value::Int(int) => int.to_big(),
+        Value::Bool(b) => BigInt::from(u8::from(*b)),
+        other => panic!("not an int: {}", other.repr()),
+    }
+}
+
+fn field<'a>(model: &'a Value, name: &str) -> &'a Value {
+    match model {
+        Value::Model(model) => model.get(name).expect("a field"),
+        other => panic!("not a model: {}", other.repr()),
+    }
+}
+
+fn after(
+    func: impl Fn(&Value, &Info) -> Result<Value, FnError> + Send + Sync + 'static,
+) -> FieldValidatorFn {
+    FieldValidatorFn::After(Arc::new(func))
+}
+
+#[allow(
+    clippy::too_many_lines,
+    reason = "one declaration per model of the target"
+)]
+fn registry() -> &'static Registry {
+    static REGISTRY: OnceLock<Registry> = OnceLock::new();
+    REGISTRY.get_or_init(|| {
+        let mut registry = Registry::default();
+        let color = EnumClass::new(
+            "Color",
+            EnumKind::StrEnum,
+            vec![("RED", Value::from("red")), ("GREEN", Value::from("green"))],
+        );
+        let mode = EnumClass::new(
+            "Mode",
+            EnumKind::StrMixin,
+            vec![("AUTO", Value::from("auto")), ("OFF", Value::from("off"))],
+        );
+        let level = EnumClass::new(
+            "Level",
+            EnumKind::Plain,
+            vec![("LOW", Value::from(1)), ("HIGH", Value::from(2))],
+        );
+        for class in [&color, &mode, &level] {
+            registry.enums.insert(class.name.clone(), Arc::clone(class));
+        }
+
+        // Scalars, lax and strict.
+        let x = |name: &str, annotation: Type, field: Field| {
+            ModelBuilder::new(name)
+                .field("x", annotation, field)
+                .build()
+        };
+        let int_field = x("IntField", Type::Int, Field::required());
+        let int_strict = x("IntStrict", Type::Int, Field::required().strict(true));
+        let float_field = x("FloatField", Type::Float, Field::required());
+        let float_strict = x("FloatStrict", Type::Float, Field::required().strict(true));
+        let float_finite = x(
+            "FloatFinite",
+            Type::Float,
+            Field::required().allow_inf_nan(false),
+        );
+        let bool_field = x("BoolField", Type::Bool, Field::required());
+        let bool_strict = x("BoolStrict", Type::StrictBool, Field::required());
+        let str_field = x("StrField", Type::Str, Field::required());
+        let str_strict = x("StrStrict", Type::Str, Field::required().strict(true));
+        let bytes_field = x("BytesField", Type::Bytes, Field::required());
+        let none_field = x("NoneField", Type::None, Field::required());
+        let any_field = x("AnyField", Type::Any, Field::required());
+        let optional_int = x("OptionalInt", Type::optional(Type::Int), Field::required());
+        let uuid_field = x("UuidField", UuidType::annotation(), Field::required());
+        let path_field = x("PathField", PathType::annotation(), Field::required());
+
+        // Constraints.
+        let int_bounds = ModelBuilder::new("IntBounds")
+            .field("ge", Type::Int, Field::default(0).ge(0))
+            .field("gt", Type::Int, Field::default(1).gt(0))
+            .field("le", Type::Int, Field::default(0).le(10))
+            .field("lt", Type::Int, Field::default(0).lt(10))
+            .field("multiple", Type::Int, Field::default(0).multiple_of(900))
+            .field("float_bound", Type::Int, Field::default(0).ge(0.0).le(1e3))
+            .build();
+        let float_bounds = ModelBuilder::new("FloatBounds")
+            .field("ge", Type::Float, Field::default(0.0).ge(0))
+            .field("gt", Type::Float, Field::default(1.0).gt(0.0))
+            .field("le", Type::Float, Field::default(0.0).le(100.0))
+            .field("lt", Type::Float, Field::default(0.0).lt(1))
+            .field(
+                "multiple",
+                Type::Float,
+                Field::default(0.0).multiple_of(0.5),
+            )
+            .field(
+                "finite_ge",
+                Type::Float,
+                Field::default(0.0)
+                    .ge(-1.5)
+                    .allow_inf_nan(false)
+                    .strict(true),
+            )
+            .build();
+        let str_constraints = ModelBuilder::new("StrConstraints")
+            .field(
+                "short",
+                Type::Str,
+                Field::default("a").min_length(1).max_length(3),
+            )
+            .field(
+                "hexcolor",
+                Type::annotated(
+                    Type::Str,
+                    Meta::string_constraints(None, None, None, Some(r"^#[0-9A-Fa-f]{6}$"), None),
+                ),
+                Field::default("#000000"),
+            )
+            .field(
+                "sha",
+                Type::optional(Type::Str),
+                Field::default(Value::None).pattern(r"^[a-f0-9]{4}$"),
+            )
+            .field(
+                "stripped",
+                Type::annotated(
+                    Type::Str,
+                    Meta::string_constraints(None, Some(1), Some(5), None, Some(true)),
+                ),
+                Field::default("x"),
+            )
+            .field(
+                "ident",
+                Type::annotated(
+                    Type::Str,
+                    Meta::string_constraints(Some(true), Some(1), None, None, None),
+                ),
+                Field::default("id"),
+            )
+            .build();
+        let list_bounds = ModelBuilder::new("ListBounds")
+            .field(
+                "items",
+                Type::list(Type::Int),
+                Field::factory("<lambda>", || Value::List(vec![Value::from(1)]))
+                    .min_length(1)
+                    .max_length(3),
+            )
+            .build();
+
+        // Literals and enums.
+        let literal_str = x(
+            "LiteralStr",
+            Type::Literal(vec!["a".into(), "b".into()]),
+            Field::required(),
+        );
+        let literal_mixed = x(
+            "LiteralMixed",
+            Type::Literal(vec![Value::from(1), Value::Bool(true), Value::from("1")]),
+            Field::required(),
+        );
+        let literal_int = x(
+            "LiteralInt",
+            Type::Literal(vec![Value::from(-1), Value::from(1)]),
+            Field::default(1),
+        );
+        let enum_fields = |name: &str, config: Config| {
+            ModelBuilder::new(name)
+                .config(config)
+                .field(
+                    "color",
+                    Type::Enum(Arc::clone(&color)),
+                    Field::default(color.member("RED")),
+                )
+                .field(
+                    "mode",
+                    Type::Enum(Arc::clone(&mode)),
+                    Field::default(mode.member("AUTO")),
+                )
+                .field(
+                    "level",
+                    Type::Enum(Arc::clone(&level)),
+                    Field::default(level.member("LOW")),
+                )
+                .build()
+        };
+        let enum_plain = enum_fields("EnumFields", Config::default());
+        let enum_values = enum_fields(
+            "EnumValues",
+            Config {
+                use_enum_values: true,
+                ..Config::default()
+            },
+        );
+
+        // Unions.
+        let cat = ModelBuilder::new("Cat")
+            .field(
+                "kind",
+                Type::Literal(vec!["cat".into()]),
+                Field::default("cat"),
+            )
+            .field("lives", Type::Int, Field::default(9))
+            .build();
+        let dog = ModelBuilder::new("Dog")
+            .field(
+                "kind",
+                Type::Literal(vec!["dog".into()]),
+                Field::default("dog"),
+            )
+            .field("name", Type::Str, Field::default("rex"))
+            .build();
+        let union = |members: Vec<Type>| Type::Union(members);
+        let union_scalars = ModelBuilder::new("UnionScalars")
+            .field(
+                "int_str",
+                union(vec![Type::Int, Type::Str]),
+                Field::default(0),
+            )
+            .field(
+                "str_int",
+                union(vec![Type::Str, Type::Int]),
+                Field::default(0),
+            )
+            .field(
+                "float_int",
+                union(vec![Type::Float, Type::Int]),
+                Field::default(0.0),
+            )
+            .field(
+                "int_float",
+                union(vec![Type::Int, Type::Float]),
+                Field::default(0),
+            )
+            .field(
+                "bool_int",
+                union(vec![Type::Bool, Type::Int]),
+                Field::default(false),
+            )
+            .field(
+                "none_mixed",
+                union(vec![Type::Int, Type::Str, Type::None]),
+                Field::default(Value::None),
+            )
+            .build();
+        let new_cat = {
+            let cat = Arc::clone(&cat);
+            move || {
+                eos_pydantic::model::model_validate(&cat, &Value::Dict(Dict::new()), None)
+                    .expect("a cat")
+            }
+        };
+        let union_models = ModelBuilder::new("UnionModels")
+            .field(
+                "pet",
+                union(vec![
+                    Type::Model(Arc::clone(&cat)),
+                    Type::Model(Arc::clone(&dog)),
+                ]),
+                Field::factory("Cat", new_cat),
+            )
+            .field(
+                "shape",
+                union(vec![
+                    Type::list(Type::Int),
+                    Type::dict(Type::Str, Type::Int),
+                ]),
+                Field::factory("list", || Value::List(Vec::new())),
+            )
+            .build();
+        let tagged = ModelBuilder::new("Tagged")
+            .field(
+                "pet",
+                union(vec![
+                    Type::Model(Arc::clone(&cat)),
+                    Type::Model(Arc::clone(&dog)),
+                ]),
+                Field::required().discriminator("kind"),
+            )
+            .build();
+
+        // Containers and nested models.
+        let containers = ModelBuilder::new("Containers")
+            .field(
+                "items",
+                Type::list(Type::Int),
+                Field::factory("list", || Value::List(Vec::new())),
+            )
+            .field(
+                "variadic",
+                Type::tuple_of(Type::Float),
+                Field::default(Value::Tuple(Vec::new())),
+            )
+            .field(
+                "pair",
+                Type::Tuple(vec![Type::Int, Type::Str]),
+                Field::default(Value::Tuple(vec![Value::from(0), Value::from("")])),
+            )
+            .field(
+                "numbers",
+                Type::set(Type::Int),
+                Field::factory("set", || Value::Set(Vec::new())),
+            )
+            .field(
+                "mapping",
+                Type::dict(Type::Str, Type::Int),
+                Field::factory("dict", || Value::Dict(Dict::new())),
+            )
+            .field(
+                "by_int",
+                Type::dict(Type::Int, Type::Float),
+                Field::factory("dict", || Value::Dict(Dict::new())),
+            )
+            .build();
+        let inner = ModelBuilder::new("Inner")
+            .field("a", Type::Int, Field::required())
+            .field("b", Type::Str, Field::default("b"))
+            .build();
+        let outer = ModelBuilder::new("Outer")
+            .field("inner", Type::Model(Arc::clone(&inner)), Field::required())
+            .field(
+                "many",
+                Type::list(Type::Model(Arc::clone(&inner))),
+                Field::factory("list", || Value::List(Vec::new())),
+            )
+            .field(
+                "maybe",
+                Type::optional(Type::Model(Arc::clone(&inner))),
+                Field::default(Value::None),
+            )
+            .build();
+        let numbers =
+            ModelBuilder::root("Numbers", Type::list(Type::Int), Field::required()).build();
+        let numbers_one = {
+            let numbers = Arc::clone(&numbers);
+            move || {
+                eos_pydantic::model::model_validate(
+                    &numbers,
+                    &Value::List(vec![Value::from(1)]),
+                    None,
+                )
+                .expect("numbers")
+            }
+        };
+        let has_root = ModelBuilder::new("HasRoot")
+            .field(
+                "numbers",
+                Type::Model(Arc::clone(&numbers)),
+                Field::factory("<lambda>", numbers_one),
+            )
+            .build();
+
+        // Fields.
+        let defaults = ModelBuilder::new("Defaults")
+            .field("required", Type::Int, Field::required())
+            .field("plain", Type::Int, Field::default(5))
+            .field(
+                "none",
+                Type::optional(Type::Str),
+                Field::default(Value::None),
+            )
+            .field(
+                "factory",
+                Type::list(Type::Int),
+                Field::factory("<lambda>", || {
+                    Value::List(vec![Value::from(1), Value::from(2)])
+                }),
+            )
+            .field(
+                "checked",
+                Type::Int,
+                Field::default("7").validate_default(true),
+            )
+            .build();
+        let aliases = |name: &str, config: Config| {
+            ModelBuilder::new(name)
+                .config(config)
+                .field("from_", Type::Int, Field::default(0).alias("from"))
+                .field(
+                    "target",
+                    Type::Int,
+                    Field::default(0)
+                        .validation_alias(&["to"])
+                        .serialization_alias("destination"),
+                )
+                .field(
+                    "choice",
+                    Type::Float,
+                    Field::default(0.0).validation_alias(&["pv_wh", "pv_forecast_wh"]),
+                )
+                .build()
+        };
+        let aliases_plain = aliases("Aliases", Config::default());
+        let aliases_by_name = aliases(
+            "AliasesByName",
+            Config {
+                populate_by_name: true,
+                ..Config::default()
+            },
+        );
+        let excluded = ModelBuilder::new("Excluded")
+            .config(Config {
+                validate_assignment: true,
+                ..Config::default()
+            })
+            .field("shown", Type::Int, Field::default(1))
+            .field("hidden", Type::Bool, Field::default(false).exclude())
+            .field("fixed", Type::Str, Field::default("f").frozen())
+            .build();
+        let extra = |name: &str, extra: Extra| {
+            ModelBuilder::new(name)
+                .config(Config {
+                    extra,
+                    ..Config::default()
+                })
+                .field("a", Type::Int, Field::default(0))
+                .field("b", Type::Str, Field::default(""))
+                .build()
+        };
+        let extra_forbid = extra("ExtraForbid", Extra::Forbid);
+        let extra_ignore = extra("ExtraIgnore", Extra::Ignore);
+        let extra_allow = extra("ExtraAllow", Extra::Allow);
+        let frozen = ModelBuilder::new("Frozen")
+            .config(Config {
+                frozen: true,
+                ..Config::default()
+            })
+            .field("a", Type::Int, Field::default(0))
+            .build();
+        let assigned = ModelBuilder::new("Assigned")
+            .config(Config {
+                validate_assignment: true,
+                extra: Extra::Forbid,
+                ..Config::default()
+            })
+            .field("low", Type::Int, Field::default(0))
+            .field("high", Type::Int, Field::default(10))
+            .model_validator(
+                "ordered",
+                ModelValidatorFn::After(Arc::new(|model, _| {
+                    let (low, high) = (int_of(field(model, "low")), int_of(field(model, "high")));
+                    if low > high {
+                        return Err(FnError::Value(format!("low {low} above high {high}")));
+                    }
+                    Ok(model.clone())
+                })),
+            )
+            .build();
+        let config_defaults = ModelBuilder::new("ConfigDefaults")
+            .config(Config {
+                validate_default: true,
+                allow_inf_nan: false,
+                arbitrary_types_allowed: true,
+                ..Config::default()
+            })
+            .field("a", Type::Int, Field::default("3"))
+            .field("b", Type::Float, Field::default(1.0))
+            .build();
+
+        // Validators.
+        let not_blank = Meta::after("_not_blank", |value| match value.as_str_like() {
+            Some(text) if py_strip(text).is_empty() => {
+                Err(FnError::Value("must not be blank".into()))
+            }
+            _ => Ok(value.clone()),
+        });
+        let field_validators = ModelBuilder::new("FieldValidators")
+            .field("before", Type::Int, Field::default(0))
+            .field("after", Type::Int, Field::default(0))
+            .field("wrap", Type::Int, Field::default(0))
+            .field("plain", Type::Int, Field::default(0))
+            .field("pair_a", Type::Str, Field::default("a"))
+            .field("pair_b", Type::Str, Field::default("b"))
+            .field(
+                "annotated",
+                Type::annotated(
+                    Type::Str,
+                    [
+                        Meta::string_constraints(Some(true), Some(1), None, None, None),
+                        vec![not_blank],
+                    ]
+                    .concat(),
+                ),
+                Field::default("x"),
+            )
+            .field_validator(
+                &["before"],
+                "strip_text",
+                FieldValidatorFn::Before(Arc::new(|value, _| {
+                    if let Value::Str(text) = value {
+                        let stripped = py_strip(text);
+                        if stripped == "none" {
+                            return Ok(Value::from(0));
+                        }
+                        return Ok(Value::from(stripped));
+                    }
+                    Ok(value.clone())
+                })),
+            )
+            .field_validator(
+                &["after"],
+                "positive",
+                after(|value, _| {
+                    let int = int_of(value);
+                    if int < BigInt::from(0) {
+                        return Err(FnError::Value("must not be negative".into()));
+                    }
+                    if int == BigInt::from(13) {
+                        return Err(FnError::Assertion("13 is unlucky".into()));
+                    }
+                    Ok(Value::Int(Int::from_big(int * 2)))
+                }),
+            )
+            .field_validator(
+                &["after"],
+                "below_limit",
+                after(|value, _| {
+                    if int_of(value) > BigInt::from(100) {
+                        return Err(FnError::Value(format!("{} is above 100", value.str())));
+                    }
+                    Ok(value.clone())
+                }),
+            )
+            .field_validator(
+                &["wrap"],
+                "fallback",
+                FieldValidatorFn::Wrap(Arc::new(
+                    |value, handler: &mut Handler<'_>, _| match handler.call(value) {
+                        Ok(output) => Ok(output),
+                        Err(FnError::Validation(_)) if matches!(value, Value::Str(_)) => {
+                            Ok(Value::from(-1))
+                        }
+                        Err(error) => Err(error),
+                    },
+                )),
+            )
+            .field_validator(
+                &["plain"],
+                "length",
+                FieldValidatorFn::Plain(Arc::new(|value, _| match value {
+                    Value::Str(text) => Ok(Value::from(
+                        i64::try_from(text.chars().count()).expect("short"),
+                    )),
+                    Value::Int(_) => Ok(value.clone()),
+                    _ => Err(FnError::Value("expected a string or an int".into())),
+                })),
+            )
+            .field_validator(
+                &["pair_a", "pair_b"],
+                "not_empty",
+                after(|value, info| {
+                    if matches!(value, Value::Str(text) if text.is_empty()) {
+                        let name = info.field_name.clone().unwrap_or_default();
+                        return Err(FnError::Value(format!("{name} must not be empty")));
+                    }
+                    Ok(value.clone())
+                }),
+            )
+            .build();
+        let star_validator = ModelBuilder::new("StarValidator")
+            .field("a", Type::Str, Field::default("a"))
+            .field("b", Type::Str, Field::default("b"))
+            .field_validator(
+                &["*"],
+                "nonblank",
+                after(|value, _| match value.as_str_like() {
+                    Some(text) if py_strip(text).is_empty() => Err(FnError::Value("blank".into())),
+                    _ => Ok(value.clone()),
+                }),
+            )
+            .build();
+        let model_validators = ModelBuilder::new("ModelValidators")
+            .field("a", Type::Int, Field::default(0))
+            .field("b", Type::Int, Field::default(0))
+            .model_validator(
+                "from_list",
+                ModelValidatorFn::Before(Arc::new(|data, _| match data {
+                    Value::List(items) if items.len() == 2 => {
+                        Ok(Value::Dict(Dict::from_str_pairs(vec![
+                            ("a".into(), items[0].clone()),
+                            ("b".into(), items[1].clone()),
+                        ])))
+                    }
+                    other => Ok(other.clone()),
+                })),
+            )
+            .model_validator(
+                "from_text",
+                ModelValidatorFn::Before(Arc::new(|data, _| match data {
+                    Value::Str(text) => Ok(Value::List(text.split(',').map(Value::from).collect())),
+                    other => Ok(other.clone()),
+                })),
+            )
+            .model_validator(
+                "sum_small",
+                ModelValidatorFn::After(Arc::new(|model, _| {
+                    if int_of(field(model, "a")) + int_of(field(model, "b")) > BigInt::from(10) {
+                        return Err(FnError::Value("sum above 10".into()));
+                    }
+                    Ok(model.clone())
+                })),
+            )
+            .model_validator(
+                "catch",
+                ModelValidatorFn::Wrap(Arc::new(|data, handler: &mut Handler<'_>, _| {
+                    if py_eq(data, &Value::from("zero")) {
+                        return handler.call(&Value::Dict(Dict::from_str_pairs(vec![
+                            ("a".into(), Value::from(0)),
+                            ("b".into(), Value::from(0)),
+                        ])));
+                    }
+                    handler.call(data)
+                })),
+            )
+            .model_validator(
+                "b_not_negative",
+                ModelValidatorFn::After(Arc::new(|model, _| {
+                    if int_of(field(model, "b")) < BigInt::from(0) {
+                        return Err(FnError::Assertion("b is negative".into()));
+                    }
+                    Ok(model.clone())
+                })),
+            )
+            .build();
+
+        // Serialization.
+        let float_of = |model: &ModelInstance, name: &str| match model.get(name) {
+            Some(Value::Float(float)) => *float,
+            Some(Value::Int(int)) => int.to_f64().expect("a small int"),
+            other => panic!("not a float: {other:?}"),
+        };
+        let computed = ModelBuilder::new("Computed")
+            .field("width", Type::Float, Field::default(2.0))
+            .field("height", Type::Float, Field::default(3.0))
+            .field(
+                "tags",
+                Type::list(Type::Str),
+                Field::factory("list", || Value::List(Vec::new())),
+            )
+            .computed_field("area", Type::Float, None, move |model| {
+                Value::Float(float_of(model, "width") * float_of(model, "height"))
+            })
+            .computed_field(
+                "tag_count",
+                Type::Int,
+                Some("The number of tags."),
+                |model| match model.get("tags") {
+                    Some(Value::List(tags)) => {
+                        Value::from(i64::try_from(tags.len()).expect("few tags"))
+                    }
+                    _ => Value::from(0),
+                },
+            )
+            .field_serializer(&["tags"], "join_tags", |_, tags| match tags {
+                Value::List(tags) => {
+                    Value::Str(tags.iter().map(Value::str).collect::<Vec<_>>().join(","))
+                }
+                other => other.clone(),
+            })
+            .build();
+        let dumped = ModelBuilder::new("Dumped")
+            .config(Config {
+                populate_by_name: true,
+                ..Config::default()
+            })
+            .field("number", Type::Float, Field::default(0.5))
+            .field(
+                "count",
+                Type::optional(Type::Int),
+                Field::default(Value::None),
+            )
+            .field(
+                "text",
+                Type::Str,
+                Field::default("t").serialization_alias("Text"),
+            )
+            .field(
+                "raw",
+                Type::Bytes,
+                Field::default(Value::Bytes(b"\x00ab".to_vec())),
+            )
+            .field(
+                "color",
+                Type::Enum(Arc::clone(&color)),
+                Field::default(color.member("GREEN")),
+            )
+            .field(
+                "pair",
+                Type::tuple_of(Type::Int),
+                Field::default(Value::Tuple(vec![Value::from(1), Value::from(2)])),
+            )
+            .field(
+                "numbers",
+                Type::set(Type::Int),
+                Field::factory("<lambda>", || {
+                    Value::Set(py_set(vec![Value::from(3), Value::from(1), Value::from(2)]))
+                }),
+            )
+            .field(
+                "path",
+                PathType::annotation(),
+                Field::default(PathObject::new("/var/x", true).value()),
+            )
+            .field(
+                "inner",
+                Type::optional(Type::Model(Arc::clone(&inner))),
+                Field::default(Value::None),
+            )
+            .field(
+                "mapping",
+                Type::dict(Type::Str, Type::Any),
+                Field::factory("dict", || Value::Dict(Dict::new())),
+            )
+            .build();
+
+        registry.add(&[
+            &int_field,
+            &int_strict,
+            &float_field,
+            &float_strict,
+            &float_finite,
+            &bool_field,
+            &bool_strict,
+            &str_field,
+            &str_strict,
+            &bytes_field,
+            &none_field,
+            &any_field,
+            &optional_int,
+            &uuid_field,
+            &path_field,
+            &int_bounds,
+            &float_bounds,
+            &str_constraints,
+            &list_bounds,
+            &literal_str,
+            &literal_mixed,
+            &literal_int,
+            &enum_plain,
+            &enum_values,
+            &cat,
+            &dog,
+            &union_scalars,
+            &union_models,
+            &tagged,
+            &containers,
+            &inner,
+            &outer,
+            &numbers,
+            &has_root,
+            &defaults,
+            &aliases_plain,
+            &aliases_by_name,
+            &excluded,
+            &extra_forbid,
+            &extra_ignore,
+            &extra_allow,
+            &frozen,
+            &assigned,
+            &config_defaults,
+            &field_validators,
+            &star_validator,
+            &model_validators,
+            &computed,
+            &dumped,
+        ]);
+        registry
+    })
+}
+
+#[test]
+fn int_of_every_kind_of_value() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/int/validate", registry())
+}
+
+#[test]
+fn float_of_every_kind_of_value() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/float/validate", registry())
+}
+
+#[test]
+fn bool_of_every_kind_of_value() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/bool/validate", registry())
+}
+
+#[test]
+fn str_of_every_kind_of_value() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/str/validate", registry())
+}
+
+#[test]
+fn bytes_of_every_kind_of_value() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/bytes/validate", registry())
+}
+
+#[test]
+fn none_any_and_optional() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/none_any_optional/validate", registry())
+}
+
+#[test]
+fn uuid_and_path() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/uuid_path/validate", registry())
+}
+
+#[test]
+fn literals() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/literal_enum/validate", registry())
+}
+
+#[test]
+fn broken_json() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/json/validate", registry())
+}
+
+#[test]
+fn constraints() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/constraints/validate", registry())
+}
+
+#[test]
+fn enums() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/enum/validate", registry())
+}
+
+#[test]
+fn unions() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/union/validate", registry())
+}
+
+#[test]
+fn containers_and_nested_models() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/containers/validate", registry())
+}
+
+#[test]
+fn fields_defaults_aliases_extra() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/fields/validate", registry())
+}
+
+#[test]
+fn field_and_model_validators() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/validators/validate", registry())
+}
+
+#[test]
+fn computed_fields_and_dumps_of_values() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/serialization/validate", registry())
+}
+
+#[test]
+fn assignment() -> Result<(), Error> {
+    common::replay_assign("pydantic/features/assign", registry())
+}
+
+#[test]
+fn dump_options() -> Result<(), Error> {
+    common::replay_dump("pydantic/features/dump", registry())
+}
+
+#[test]
+fn construct() -> Result<(), Error> {
+    common::replay_construct("pydantic/features/construct", registry())
+}
+
+#[test]
+fn copy() -> Result<(), Error> {
+    common::replay_copy("pydantic/features/copy", registry())
+}
+
+#[test]
+fn equality() -> Result<(), Error> {
+    common::replay_equal("pydantic/features/equal", registry())
+}

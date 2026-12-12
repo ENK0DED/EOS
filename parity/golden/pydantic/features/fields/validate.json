@@ -1,0 +1,1635 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/fields/validate",
+ "function": "parity.targets.pydanticfeatures:validate",
+ "description": "Required fields, defaults, default factories, validate_default, aliases with and without populate_by_name, extra forbid, ignore and allow, exclude and frozen fields.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Defaults python {}",
+   "args": {
+    "model": "Defaults",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Defaults",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "required"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for Defaults\nrequired\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"required\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "Defaults python {'required': 1}",
+   "args": {
+    "model": "Defaults",
+    "data": {
+     "required": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Defaults(required=1, plain=5, none=None, factory=[1, 2], checked=7)",
+     "fields_set": ["required"],
+     "value": [
+      "model",
+      "Defaults",
+      {
+       "required": 1,
+       "plain": 5,
+       "none": null,
+       "factory": ["list", 1, 2],
+       "checked": 7
+      },
+      ["required"],
+      null
+     ],
+     "dump": {
+      "required": 1,
+      "plain": 5,
+      "none": null,
+      "factory": ["list", 1, 2],
+      "checked": 7
+     },
+     "dump_json": "{\"required\":1,\"plain\":5,\"none\":null,\"factory\":[1,2],\"checked\":7}"
+    }
+   }
+  },
+  {
+   "label": "Defaults python {'required': '2', 'plain': None}",
+   "args": {
+    "model": "Defaults",
+    "data": {
+     "required": "2",
+     "plain": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Defaults",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "plain"],
+       "msg": "Input should be a valid integer",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for Defaults\nplain\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": "[{\"type\":\"int_type\",\"loc\":[\"plain\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "Defaults python {'required': 1, 'checked': 'x'}",
+   "args": {
+    "model": "Defaults",
+    "data": {
+     "required": 1,
+     "checked": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Defaults",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "checked"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for Defaults\nchecked\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"checked\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "Defaults python {'required': 1, 'factory': [3]}",
+   "args": {
+    "model": "Defaults",
+    "data": {
+     "required": 1,
+     "factory": ["list", 3]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Defaults(required=1, plain=5, none=None, factory=[3], checked=7)",
+     "fields_set": ["factory", "required"],
+     "value": [
+      "model",
+      "Defaults",
+      {
+       "required": 1,
+       "plain": 5,
+       "none": null,
+       "factory": ["list", 3],
+       "checked": 7
+      },
+      ["factory", "required"],
+      null
+     ],
+     "dump": {
+      "required": 1,
+      "plain": 5,
+      "none": null,
+      "factory": ["list", 3],
+      "checked": 7
+     },
+     "dump_json": "{\"required\":1,\"plain\":5,\"none\":null,\"factory\":[3],\"checked\":7}"
+    }
+   }
+  },
+  {
+   "label": "Aliases python {}",
+   "args": {
+    "model": "Aliases",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=0, choice=0.0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases python {'from': 1}",
+   "args": {
+    "model": "Aliases",
+    "data": {
+     "from": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=1, target=0, choice=0.0)",
+     "fields_set": ["from_"],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["from_"],
+      null
+     ],
+     "dump": {
+      "from_": 1,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases python {'from_': 1}",
+   "args": {
+    "model": "Aliases",
+    "data": {
+     "from_": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=0, choice=0.0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases python {'from': 1, 'from_': 2}",
+   "args": {
+    "model": "Aliases",
+    "data": {
+     "from": 1,
+     "from_": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=1, target=0, choice=0.0)",
+     "fields_set": ["from_"],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["from_"],
+      null
+     ],
+     "dump": {
+      "from_": 1,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases python {'to': 2}",
+   "args": {
+    "model": "Aliases",
+    "data": {
+     "to": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=2, choice=0.0)",
+     "fields_set": ["target"],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["target"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 2,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases python {'target': 2}",
+   "args": {
+    "model": "Aliases",
+    "data": {
+     "target": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=0, choice=0.0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases python {'pv_wh': 1.5}",
+   "args": {
+    "model": "Aliases",
+    "data": {
+     "pv_wh": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=0, choice=1.5)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.5}"
+    }
+   }
+  },
+  {
+   "label": "Aliases python {'pv_forecast_wh': 2.5}",
+   "args": {
+    "model": "Aliases",
+    "data": {
+     "pv_forecast_wh": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=0, choice=2.5)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.5}"
+    }
+   }
+  },
+  {
+   "label": "Aliases python {'choice': 3.5}",
+   "args": {
+    "model": "Aliases",
+    "data": {
+     "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=0, choice=0.0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases python {'pv_wh': 'x', 'pv_forecast_wh': 1}",
+   "args": {
+    "model": "Aliases",
+    "data": {
+     "pv_wh": "x",
+     "pv_forecast_wh": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Aliases",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "pv_wh"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for Aliases\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "Aliases json json from",
+   "args": {
+    "model": "Aliases",
+    "data": "{\"from\": 3, \"to\": 4, \"pv_forecast_wh\": 5}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=3, target=4, choice=5.0)",
+     "fields_set": ["choice", "from_", "target"],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 3,
+       "target": 4,
+       "choice": {"$f64": "4014000000000000", "repr": "5.0"}
+      },
+      ["choice", "from_", "target"],
+      null
+     ],
+     "dump": {
+      "from_": 3,
+      "target": 4,
+      "choice": {"$f64": "4014000000000000", "repr": "5.0"}
+     },
+     "dump_json": "{\"from_\":3,\"target\":4,\"choice\":5.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName python {}",
+   "args": {
+    "model": "AliasesByName",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=0, target=0, choice=0.0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName python {'from': 1}",
+   "args": {
+    "model": "AliasesByName",
+    "data": {
+     "from": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=1, target=0, choice=0.0)",
+     "fields_set": ["from_"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["from_"],
+      null
+     ],
+     "dump": {
+      "from_": 1,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName python {'from_': 1}",
+   "args": {
+    "model": "AliasesByName",
+    "data": {
+     "from_": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=1, target=0, choice=0.0)",
+     "fields_set": ["from_"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["from_"],
+      null
+     ],
+     "dump": {
+      "from_": 1,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName python {'from': 1, 'from_': 2}",
+   "args": {
+    "model": "AliasesByName",
+    "data": {
+     "from": 1,
+     "from_": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=1, target=0, choice=0.0)",
+     "fields_set": ["from_"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["from_"],
+      null
+     ],
+     "dump": {
+      "from_": 1,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName python {'to': 2}",
+   "args": {
+    "model": "AliasesByName",
+    "data": {
+     "to": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=0, target=2, choice=0.0)",
+     "fields_set": ["target"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["target"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 2,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName python {'target': 2}",
+   "args": {
+    "model": "AliasesByName",
+    "data": {
+     "target": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=0, target=2, choice=0.0)",
+     "fields_set": ["target"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["target"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 2,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName python {'pv_wh': 1.5}",
+   "args": {
+    "model": "AliasesByName",
+    "data": {
+     "pv_wh": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=0, target=0, choice=1.5)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.5}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName python {'pv_forecast_wh': 2.5}",
+   "args": {
+    "model": "AliasesByName",
+    "data": {
+     "pv_forecast_wh": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=0, target=0, choice=2.5)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.5}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName python {'choice': 3.5}",
+   "args": {
+    "model": "AliasesByName",
+    "data": {
+     "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=0, target=0, choice=3.5)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":3.5}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName python {'pv_wh': 'x', 'pv_forecast_wh': 1}",
+   "args": {
+    "model": "AliasesByName",
+    "data": {
+     "pv_wh": "x",
+     "pv_forecast_wh": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesByName",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "pv_wh"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for AliasesByName\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName json json from",
+   "args": {
+    "model": "AliasesByName",
+    "data": "{\"from\": 3, \"to\": 4, \"pv_forecast_wh\": 5}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=3, target=4, choice=5.0)",
+     "fields_set": ["choice", "from_", "target"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 3,
+       "target": 4,
+       "choice": {"$f64": "4014000000000000", "repr": "5.0"}
+      },
+      ["choice", "from_", "target"],
+      null
+     ],
+     "dump": {
+      "from_": 3,
+      "target": 4,
+      "choice": {"$f64": "4014000000000000", "repr": "5.0"}
+     },
+     "dump_json": "{\"from_\":3,\"target\":4,\"choice\":5.0}"
+    }
+   }
+  },
+  {
+   "label": "ExtraForbid python {'a': 1}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ExtraForbid(a=1, b='')",
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ExtraForbid",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "a": 1,
+      "b": ""
+     },
+     "dump_json": "{\"a\":1,\"b\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "ExtraForbid python {'a': 1, 'c': 2}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": {
+     "a": 1,
+     "c": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "c"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for ExtraForbid\nc\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"c\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraForbid python {'c': 3, 'a': 'x', 'd': [1]}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": {
+     "c": 3,
+     "a": "x",
+     "d": ["list", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraForbid",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "a"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "c"],
+       "msg": "Extra inputs are not permitted",
+       "input": 3,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "d"],
+       "msg": "Extra inputs are not permitted",
+       "input": ["list", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "3 validation errors for ExtraForbid\na\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\nc\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nd\n  Extra inputs are not permitted [type=extra_forbidden, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"extra_forbidden\",\"loc\":[\"c\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"d\"],\"msg\":\"Extra inputs are not permitted\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraForbid python {1: 2}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": [
+     "dict",
+     [1, 2]
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "invalid_key",
+       "loc": ["tuple", 1],
+       "msg": "Keys should be strings",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/invalid_key"
+      }
+     ],
+     "str": "1 validation error for ExtraForbid\n1\n  Keys should be strings [type=invalid_key, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/invalid_key",
+     "json": "[{\"type\":\"invalid_key\",\"loc\":[1],\"msg\":\"Keys should be strings\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/invalid_key\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraForbid python {'b': None}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": {
+     "b": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "b"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for ExtraForbid\nb\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"b\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraForbid json json extra",
+   "args": {
+    "model": "ExtraForbid",
+    "data": "{\"z\": 1, \"a\": 2, \"y\": [1.5]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraForbid",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "z"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "y"],
+       "msg": "Extra inputs are not permitted",
+       "input": [
+        "list",
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "2 validation errors for ExtraForbid\nz\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\ny\n  Extra inputs are not permitted [type=extra_forbidden, input_value=[1.5], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"z\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"y\"],\"msg\":\"Extra inputs are not permitted\",\"input\":[1.5],\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraIgnore python {'a': 1}",
+   "args": {
+    "model": "ExtraIgnore",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ExtraIgnore(a=1, b='')",
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ExtraIgnore",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "a": 1,
+      "b": ""
+     },
+     "dump_json": "{\"a\":1,\"b\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "ExtraIgnore python {'a': 1, 'c': 2}",
+   "args": {
+    "model": "ExtraIgnore",
+    "data": {
+     "a": 1,
+     "c": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ExtraIgnore(a=1, b='')",
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ExtraIgnore",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "a": 1,
+      "b": ""
+     },
+     "dump_json": "{\"a\":1,\"b\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "ExtraIgnore python {'c': 3, 'a': 'x', 'd': [1]}",
+   "args": {
+    "model": "ExtraIgnore",
+    "data": {
+     "c": 3,
+     "a": "x",
+     "d": ["list", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraIgnore",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "a"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for ExtraIgnore\na\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraIgnore python {1: 2}",
+   "args": {
+    "model": "ExtraIgnore",
+    "data": [
+     "dict",
+     [1, 2]
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ExtraIgnore(a=0, b='')",
+     "fields_set": [],
+     "value": [
+      "model",
+      "ExtraIgnore",
+      {
+       "a": 0,
+       "b": ""
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "a": 0,
+      "b": ""
+     },
+     "dump_json": "{\"a\":0,\"b\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "ExtraIgnore python {'b': None}",
+   "args": {
+    "model": "ExtraIgnore",
+    "data": {
+     "b": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraIgnore",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "b"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for ExtraIgnore\nb\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"b\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraIgnore json json extra",
+   "args": {
+    "model": "ExtraIgnore",
+    "data": "{\"z\": 1, \"a\": 2, \"y\": [1.5]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ExtraIgnore(a=2, b='')",
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ExtraIgnore",
+      {
+       "a": 2,
+       "b": ""
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "a": 2,
+      "b": ""
+     },
+     "dump_json": "{\"a\":2,\"b\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow python {'a': 1}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ExtraAllow(a=1, b='')",
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a"],
+      {}
+     ],
+     "dump": {
+      "a": 1,
+      "b": ""
+     },
+     "dump_json": "{\"a\":1,\"b\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow python {'a': 1, 'c': 2}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": {
+     "a": 1,
+     "c": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ExtraAllow(a=1, b='', c=2)",
+     "fields_set": ["a", "c"],
+     "value": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "c"],
+      {
+       "c": 2
+      }
+     ],
+     "dump": {
+      "a": 1,
+      "b": "",
+      "c": 2
+     },
+     "dump_json": "{\"a\":1,\"b\":\"\",\"c\":2}"
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow python {'c': 3, 'a': 'x', 'd': [1]}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": {
+     "c": 3,
+     "a": "x",
+     "d": ["list", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraAllow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "a"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for ExtraAllow\na\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow python {1: 2}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": [
+     "dict",
+     [1, 2]
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraAllow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "invalid_key",
+       "loc": ["tuple", 1],
+       "msg": "Keys should be strings",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/invalid_key"
+      }
+     ],
+     "str": "1 validation error for ExtraAllow\n1\n  Keys should be strings [type=invalid_key, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/invalid_key",
+     "json": "[{\"type\":\"invalid_key\",\"loc\":[1],\"msg\":\"Keys should be strings\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/invalid_key\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow python {'b': None}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": {
+     "b": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraAllow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "b"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for ExtraAllow\nb\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"b\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow json json extra",
+   "args": {
+    "model": "ExtraAllow",
+    "data": "{\"z\": 1, \"a\": 2, \"y\": [1.5]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ExtraAllow(a=2, b='', z=1, y=[1.5])",
+     "fields_set": ["a", "y", "z"],
+     "value": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 2,
+       "b": ""
+      },
+      ["a", "y", "z"],
+      {
+       "z": 1,
+       "y": [
+        "list",
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ]
+      }
+     ],
+     "dump": {
+      "a": 2,
+      "b": "",
+      "z": 1,
+      "y": [
+       "list",
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ]
+     },
+     "dump_json": "{\"a\":2,\"b\":\"\",\"z\":1,\"y\":[1.5]}"
+    }
+   }
+  },
+  {
+   "label": "Excluded python {}",
+   "args": {
+    "model": "Excluded",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Excluded(shown=1, hidden=False, fixed='f')",
+     "fields_set": [],
+     "value": [
+      "model",
+      "Excluded",
+      {
+       "shown": 1,
+       "hidden": false,
+       "fixed": "f"
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "shown": 1,
+      "fixed": "f"
+     },
+     "dump_json": "{\"shown\":1,\"fixed\":\"f\"}"
+    }
+   }
+  },
+  {
+   "label": "Excluded python {'hidden': True, 'fixed': 'g'}",
+   "args": {
+    "model": "Excluded",
+    "data": {
+     "hidden": true,
+     "fixed": "g"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "Excluded(shown=1, hidden=True, fixed='g')",
+     "fields_set": ["fixed", "hidden"],
+     "value": [
+      "model",
+      "Excluded",
+      {
+       "shown": 1,
+       "hidden": true,
+       "fixed": "g"
+      },
+      ["fixed", "hidden"],
+      null
+     ],
+     "dump": {
+      "shown": 1,
+      "fixed": "g"
+     },
+     "dump_json": "{\"shown\":1,\"fixed\":\"g\"}"
+    }
+   }
+  },
+  {
+   "label": "ConfigDefaults python {}",
+   "args": {
+    "model": "ConfigDefaults",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ConfigDefaults(a=3, b=1.0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "ConfigDefaults",
+      {
+       "a": 3,
+       "b": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "a": 3,
+      "b": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"a\":3,\"b\":1.0}"
+    }
+   }
+  },
+  {
+   "label": "ConfigDefaults python {'b': inf}",
+   "args": {
+    "model": "ConfigDefaults",
+    "data": {
+     "b": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ConfigDefaults",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "b"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for ConfigDefaults\nb\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"b\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "ConfigDefaults python {'b': 'nan'}",
+   "args": {
+    "model": "ConfigDefaults",
+    "data": {
+     "b": "nan"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ConfigDefaults",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "b"],
+       "msg": "Input should be a finite number",
+       "input": "nan",
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for ConfigDefaults\nb\n  Input should be a finite number [type=finite_number, input_value='nan', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"b\"],\"msg\":\"Input should be a finite number\",\"input\":\"nan\",\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  }
+ ]
+}
