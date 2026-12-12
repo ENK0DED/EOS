@@ -1013,6 +1013,25 @@ impl DateTime {
         self.add_wide(&WideUnits::of(u, 1))
     }
 
+    /// `.add(**_signature)` of `DateTime + Duration`: `add` with the microseconds of the
+    /// signature replaced by `microseconds` where they exceed 64 bits
+    /// ([`Duration::signature_microseconds`](crate::duration::Duration)).
+    ///
+    /// # Errors
+    ///
+    /// As `add`.
+    pub(crate) fn add_signature(
+        &self,
+        u: &Units,
+        microseconds: Option<i128>,
+    ) -> PyResult<DateTime> {
+        let mut wide = WideUnits::of(u, 1);
+        if let Some(us) = microseconds {
+            wide.microseconds = Wide::Int(us);
+        }
+        self.add_wide(&wide)
+    }
+
     /// `.subtract(...)`: `add` of the negated arguments.
     ///
     /// # Errors

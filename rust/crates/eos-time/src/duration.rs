@@ -94,6 +94,11 @@ pub struct Duration {
     /// `_signature`: the constructor arguments (for `DateTime + Duration`); `None` when one
     /// of them exceeds 64 bits.
     pub signature: Option<Units>,
+    /// `_signature["microseconds"]` (`microseconds + milliseconds * 1000` of ints) when it
+    /// exceeds 64 bits; `signature.microseconds` is then 0. Kept whole: `add_duration`
+    /// carries it into seconds, minutes, hours and days only after it chose between
+    /// elapsed time and the calendar by the days, weeks, months and years.
+    pub signature_microseconds: Option<i128>,
     /// Interval parts.
     pub interval: Option<Box<IntervalData>>,
 }
@@ -147,6 +152,7 @@ impl Duration {
             p_seconds: 0,
             p_microseconds: 0,
             signature: Some(Units::default()),
+            signature_microseconds: None,
             interval: None,
         }
     }
@@ -226,49 +232,33 @@ impl Duration {
                 weeks,
             )?,
         };
-        let (mut sig_days, mut sig_seconds) = (days, seconds);
-        let us_sig = match (microseconds, milliseconds) {
+        // `microseconds + milliseconds * 1000`: a Python int of any size for ints.
+        let (us_sig, wide_us) = match (microseconds, milliseconds) {
             (Num::Int(a), Num::Int(b)) => {
                 let total = i128::from(a) + i128::from(b) * 1000;
                 match i64::try_from(total) {
-                    Ok(v) => Num::Int(v),
-                    Err(_) => {
-                        // `add_duration` carries the microseconds into seconds and days
-                        // with integer divmods, so the split adds to the same instant.
-                        let sign = if total < 0 { -1 } else { 1 };
-                        let (whole, micro) = (total.abs() / 1_000_000, total.abs() % 1_000_000);
-                        let wide = || {
-                            PyError::new(
-                                Kind::NotImplementedError,
-                                "a pendulum.Duration whose _signature microseconds exceed 64 bits \
-                                 next to float days or seconds is not ported",
-                            )
-                        };
-                        let (Num::Int(d), Num::Int(sec)) = (days, seconds) else {
-                            return Err(wide());
-                        };
-                        let split = |v: i128| i64::try_from(v * sign).map_err(|_| wide());
-                        sig_days =
-                            Num::Int(d.checked_add(split(whole / 86_400)?).ok_or_else(wide)?);
-                        sig_seconds =
-                            Num::Int(sec.checked_add(split(whole % 86_400)?).ok_or_else(wide)?);
-                        Num::Int(split(micro)?)
-                    }
+                    Ok(v) => (Num::Int(v), None),
+                    Err(_) => (Num::ZERO, Some(total)),
                 }
             }
-            _ => Num::Float(microseconds.as_f64() + milliseconds.as_f64() * 1000.0),
+            _ => (
+                Num::Float(microseconds.as_f64() + milliseconds.as_f64() * 1000.0),
+                None,
+            ),
         };
         let signature = Units {
             years,
             months,
             weeks,
-            days: sig_days,
+            days,
             hours,
             minutes,
-            seconds: sig_seconds,
+            seconds,
             microseconds: us_sig,
         };
-        Self::from_timedelta(td, years, months, Some(signature), class)
+        let mut duration = Self::from_timedelta(td, years, months, Some(signature), class)?;
+        duration.signature_microseconds = wide_us;
+        Ok(duration)
     }
 
     /// The rest of `Duration.__new__` once its `timedelta` part is built: the pendulum
@@ -312,6 +302,7 @@ impl Duration {
             p_seconds,
             p_microseconds,
             signature,
+            signature_microseconds: None,
             interval: None,
         })
     }
@@ -827,7 +818,7 @@ impl DateTime {
         }
         match delta.class {
             DurClass::Pendulum | DurClass::Pydantic => match &delta.signature {
-                Some(signature) => self.add(signature),
+                Some(signature) => self.add_signature(signature, delta.signature_microseconds),
                 None => Err(PyError::new(
                     Kind::NotImplementedError,
                     "adding a pendulum.Duration whose _signature exceeds 64 bits is not ported",

@@ -29405,6 +29405,606 @@
     "type": "OverflowError",
     "message": "number too small to fit in target type"
    }
+  },
+  {
+   "label": "Europe/Berlin plus milliseconds 10**16 seconds -10**13",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": -10000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 30, 12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1711796400000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "Europe/Berlin plus milliseconds 10**16 seconds -10**13+86400",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": -9999999913600
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 13, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1711882800000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin plus milliseconds 10**16 seconds -10**13+86401",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": -9999999913599
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 13, 0, 1, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1711882801000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin plus milliseconds 10**16 seconds -10**13+86400.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": {"$f64": "c2a2309ce29d0000", "repr": "-9999999913600.0"}
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 13, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1711882800000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "Europe/Berlin plus milliseconds 10**16 seconds 1.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "UTC plus milliseconds 10**16 seconds -10**13",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": -10000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 30, 12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1711800000000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "UTC plus milliseconds 10**16 seconds -10**13+86400",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": -9999999913600
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1711886400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "UTC plus milliseconds 10**16 seconds -10**13+86401",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": -9999999913599
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 12, 0, 1, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1711886401000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "UTC plus milliseconds 10**16 seconds -10**13+86400.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": {"$f64": "c2a2309ce29d0000", "repr": "-9999999913600.0"}
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1711886400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "UTC plus milliseconds 10**16 seconds 1.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "None plus milliseconds 10**16 seconds -10**13",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": -10000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 30, 12, 0, 0, 0],
+    "fold": 1,
+    "tz": null
+   }
+  },
+  {
+   "label": "None plus milliseconds 10**16 seconds -10**13+86400",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": -9999999913600
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 12, 0, 0, 0],
+    "fold": 1,
+    "tz": null
+   }
+  },
+  {
+   "label": "None plus milliseconds 10**16 seconds -10**13+86401",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": -9999999913599
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 12, 0, 1, 0],
+    "fold": 1,
+    "tz": null
+   }
+  },
+  {
+   "label": "None plus milliseconds 10**16 seconds -10**13+86400.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": {"$f64": "c2a2309ce29d0000", "repr": "-9999999913600.0"}
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 12, 0, 0, 0],
+    "fold": 1,
+    "tz": null
+   }
+  },
+  {
+   "label": "None plus milliseconds 10**16 seconds 1.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 12],
+     "fold": 0,
+     "tz": null
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "UTC plus milliseconds 10**16 seconds 2**63-1 minutes cancelling",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "milliseconds": 10000000000000000,
+      "seconds": 9223372036854775807,
+      "minutes": -153723033947579597
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2023, 12, 31, 23, 59, 47, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1704067187000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
   }
  ]
 }

@@ -1601,6 +1601,17 @@ the bullet says how it was checked.
   `ints_beyond_64_bits`, `wide_duration_components`, measured with 2**63, -2**63-1,
   2**100 and -2**100). The golden codec carries 64-bit ints only (`parity/codec.py`
   raises for wider ones), so these are unit tests and not golden calls.
+- `_signature["microseconds"]` is `microseconds + milliseconds * 1000`, one Python int:
+  `milliseconds=10**16` gives 10**19. The port keeps it whole beyond 64 bits
+  (`Duration::signature_microseconds`), because `add_duration` chooses between elapsed
+  time and the calendar by the days, weeks, months and years *before* it carries the
+  microseconds into seconds, minutes, hours and days: splitting them into days first
+  turns `2024-03-30 12:00 Europe/Berlin + duration(milliseconds=10**16,
+  seconds=-10**13 + 86400)` from 2024-03-31 13:00 +02:00 (elapsed) into 12:00 (calendar),
+  and a carry into 64-bit seconds rejected `Duration(milliseconds=10**16,
+  seconds=2**63 - 1, minutes=-153723033947579597)`, which is -13 seconds
+  (`datetime_method` "... plus milliseconds 10**16 seconds ...", also with float
+  seconds).
 - Operations (`operations.rs`, `operation`): `+`, `-`, `==`, `<` and `hash` of dates,
   `+`, `-` and `<` of times, `*` and `/` of durations and intervals with ints, floats and
   other durations, `//` with ints and other durations (Python raises `TypeError:
@@ -1656,7 +1667,7 @@ the bullet says how it was checked.
   | Input | Python | Reached by |
   |---|---|---|
   | A `Duration` whose `_days`, years or months exceed 64 bits, from arithmetic or direct construction: `Duration(years=2, days=-730) * 2**62`, `pendulum.duration(years=7 * 10**16, weeks=-365 * 10**16)` | Years 2**63 with a zero `timedelta`; `total_seconds()` 0.0 and `_days` -25550000000000001456 | No route from the configuration or REST to calendar arguments of this size |
-  | A `_signature` beyond 64 bits: `a + d` for `d = to_duration((2**100, -24 * 2**100, 0, 0))` (refused at the addition; `a - d` works), and a duration whose microseconds exceed 64 bits next to float days or seconds (refused when it is built) | `a + d` is `a`; the duration is built | Only code passing such ints; strings and the golden codec carry 64 bits |
+  | A `_signature` beyond 64 bits: `a + d` for `d = to_duration((2**100, -24 * 2**100, 0, 0))` (refused at the addition; `a - d` works) | `a + d` is `a` | Only code passing such ints; strings and the golden codec carry 64 bits |
   | `strftime` `%s`, and `%Z` with a flag, width or modifier on an aware value | UTC: naive 0001-01-01 `%s` is "-62135596800"; Berlin 9999-12-31 23:59:59.999999 `%EZ` is "UTC" | No: EOS calls `strftime` with fixed directives only (`%Y-%m-%d` in `weatheropenmeteo.py`, `pvforecastakkudoktorlocal.py`; `%Y-%m` in `elecpriceresidualload.py`, `elecpriceresidualloadengine.py`; `%Y-%m-%dT%H:%M:%SZ`, `%y%m%d%H` in `core/version.py`) |
   | `pendulum.parse("12:00/14:00", tz=None)` | `AttributeError: 'Time' object has no attribute 'year'` (an explicit `None` differs from no `tz`) | No: `datetimeutil.py` passes a zone at 818, 827, 837 and 1061, and pendulum's default at 1291 |
   | `str.format` (the `as_string` of `to_duration`) with `S=55296`: `{S.bit_length}`, `__doc__` and `__text_signature__` of a method, lookups through `None` or objects whose lookup is not ported, `{S:c}` | The method text holds an address; `__doc__` begins "Number of bits necessary", `__text_signature__` is "($self, /)", `{S.__module__.__class__}` is "<class 'NoneType'>", `{S.__class__.__mro__[1].__name__}` is "object", `c` gives the lone surrogate U+D800 (a Rust `String` cannot hold it) | No: the templates are set by code (`core/dataabc.py` passes "pandas") |

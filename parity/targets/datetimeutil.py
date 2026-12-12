@@ -2655,6 +2655,42 @@ def _datetime_method_case() -> Case:
         for start in (_dt((2000, 1, 1)), _dt((2000, 1, 1), _tz("UTC"))):
             label = f"{start['tz']} plus duration {name}"
             case.call(label, _ctx(), start, "plus", [duration])
+    # The signature microseconds 10**19 of milliseconds=10**16, cancelled by the seconds or
+    # minutes so the sum is in range: add_duration carries them into seconds, minutes,
+    # hours and days, after it chose elapsed time (no days, weeks, months or years) over
+    # the calendar. Across the Berlin DST change the two give other instants.
+    for zone in ("Europe/Berlin", "UTC", None):
+        start = _dt((2024, 3, 30, 12), _tz(zone) if zone else None)
+        for text, seconds in (
+            ("-10**13", -(10**13)),
+            ("-10**13+86400", -(10**13) + 86400),
+            ("-10**13+86401", -(10**13) + 86401),
+            ("-10**13+86400.0", -(10**13) + 86400.0),
+            ("1.0", 1.0),
+        ):
+            duration = {
+                "kind": "duration",
+                "class": "pendulum",
+                "milliseconds": 10**16,
+                "seconds": seconds,
+            }
+            label = f"{zone} plus milliseconds 10**16 seconds {text}"
+            case.call(label, _ctx(), start, "plus", [duration])
+    intmax = 2**63 - 1
+    cancelled = {
+        "kind": "duration",
+        "class": "pendulum",
+        "milliseconds": 10**16,
+        "seconds": intmax,
+        "minutes": -(intmax + 10**13) // 60,
+    }
+    case.call(
+        "UTC plus milliseconds 10**16 seconds 2**63-1 minutes cancelling",
+        _ctx(),
+        _dt((2024, 1, 1), _tz("UTC")),
+        "plus",
+        [cancelled],
+    )
     return case
 
 
