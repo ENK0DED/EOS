@@ -125,38 +125,51 @@ class TestCoverage:
         assert len({path for _, path in operations}) == 66
 
     def test_every_operation_has_a_successful_exchange(self) -> None:
-        # Each request is credited to the route the router gives it: the first route in
-        # router order (the order of /openapi.json, plus the routes outside it) whose path
-        # and method match, so a static route is not credited to a parameterized one.
-        order: list[tuple[str, str]] = []
-        for operation in _operations():
-            if operation == ("GET", "/v1/energy-management/optimization/solution/GENETIC/pdf"):
-                order.append(("GET", UNKNOWN_ALGORITHM))
-            order.append(operation)
-        patterns = [(method, path, _route_pattern(path)) for method, path in order]
-        credited = set()
-        for name in fmt.case_names():
-            for exchange in fmt.load(name)["exchanges"]:
-                if exchange["response"]["status"] >= 300:
-                    continue
-                method = exchange["request"]["method"]
-                target = urllib.parse.unquote(exchange["request"]["target"].split("?")[0])
-                for route_method, path, pattern in patterns:
-                    if route_method == method and pattern.match(target):
-                        credited.add((route_method, path))
-                        break
+        requests = [
+            (exchange["request"]["method"], exchange["request"]["target"])
+            for name in fmt.case_names()
+            for exchange in fmt.load(name)["exchanges"]
+            if exchange["response"]["status"] < 300
+        ]
+        credited = _credited(requests)
         assert [f"{m} {p}" for m, p in _operations() if (m, p) not in credited] == []
 
-    def test_a_static_route_is_not_credited_to_a_parameterized_one(self) -> None:
-        pattern = _route_pattern("/v1/config/{path}")
-        assert pattern.match("/v1/config/general/latitude/")
-        assert not _route_pattern(UNKNOWN_ALGORITHM).match(
-            "/v1/energy-management/optimization/solution/GENETIC/pdf"
-        )
+    def test_a_request_is_credited_to_the_first_route_only(self) -> None:
+        # GET /v1/config/backup matches the static route and the greedy /v1/config/{path}
+        # after it; the router gives it to the static one only.
+        assert _credited([("GET", "/v1/config/backup")]) == {("GET", "/v1/config/backup")}
+        assert _credited([("GET", "/v1/config/general/latitude/")]) == {
+            ("GET", "/v1/config/{path}")
+        }
+        assert _credited([("GET", "/v1/energy-management/optimization/solution/X")]) == {
+            ("GET", UNKNOWN_ALGORITHM)
+        }
 
 
 # The route of an unknown optimization algorithm: outside /openapi.json, before the PDF.
 UNKNOWN_ALGORITHM = "/v1/energy-management/optimization/solution/{algorithm}"
+
+
+def _credited(requests: list[tuple[str, str]]) -> set[tuple[str, str]]:
+    """The routes that the requests (method, target) are given to.
+
+    Each request goes to the first route in router order (the order of /openapi.json,
+    plus the unknown-algorithm route outside it) whose method and path match.
+    """
+    order: list[tuple[str, str]] = []
+    for operation in _operations():
+        if operation == ("GET", "/v1/energy-management/optimization/solution/GENETIC/pdf"):
+            order.append(("GET", UNKNOWN_ALGORITHM))
+        order.append(operation)
+    patterns = [(method, path, _route_pattern(path)) for method, path in order]
+    credited = set()
+    for method, target in requests:
+        path = urllib.parse.unquote(target.split("?")[0])
+        for route_method, route, pattern in patterns:
+            if route_method == method and pattern.match(path):
+                credited.add((route_method, route))
+                break
+    return credited
 
 
 def _route_pattern(path: str) -> re.Pattern[str]:
@@ -351,7 +364,7 @@ class TestReplay:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
         monkeypatch.chdir(tmp_path)
-        assert replay.main(["--prepare", "root", "a/health"]) == 0
+        assert replay.main(["--prepare", "root", "a/config"]) == 0
         setup = dict(line.split("=", 1) for line in capsys.readouterr().out.splitlines())
         port = replay._free_port()
         command = [sys.executable, "-m", "parity.rest.serve", "--port", str(port)]
@@ -361,10 +374,11 @@ class TestReplay:
         try:
             assert replay._wait_for_port("127.0.0.1", port, process) is None
             url = f"http://127.0.0.1:{port}"
-            assert replay.main([url, "a/health", "--root", "root"]) == 0
+            # a/config answers the root: a relative --root must be resolved to match.
+            assert replay.main([url, "a/config", "--root", "root"]) == 0
             # The start is compared in this mode too.
             (tmp_path / "root" / "EOS.config.json").write_text("{}")
-            assert replay.main([url, "a/health", "--root", "root"]) == 1
+            assert replay.main([url, "a/config", "--root", "root"]) == 1
             assert "start: file EOS.config.json" in capsys.readouterr().out
         finally:
             process.terminate()
