@@ -54,7 +54,10 @@ impl Skips<'_> {
     pub fn check(&self, case: &Case) -> Result<(), Error> {
         for label in self.labels {
             if !case.calls.iter().any(|call| call.label == *label) {
-                return Err(setup(format!("{} records no call {label:?} to skip", case.name)));
+                return Err(setup(format!(
+                    "{} records no call {label:?} to skip",
+                    case.name
+                )));
             }
         }
         Ok(())

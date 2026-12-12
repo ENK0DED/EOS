@@ -144,40 +144,44 @@ fn build_distribution_dynamics() -> Result<(), Error> {
         labels: &["water bool seconds", "water str seconds"],
         reason: "the Rust function takes the duration as an f64",
     };
-    replay_skipping("thermaldistribution/build_distribution_dynamics", &skips, |call| {
-        let Some(seconds) = number(call.arg("seconds")?) else {
-            return Ok(None);
-        };
-        let building = room_model(call.arg("building")?)?;
-        let d = distribution(call.arg("distribution")?)?;
-        let signal = flow_or_fan(call.arg("options")?)?;
-        let dynamics = match td::build_distribution_dynamics(&building, &d, seconds, &signal) {
-            Ok(dynamics) => dynamics,
-            Err(error) => return Ok(Some(Err(error))),
-        };
-        let recorded = call.result().map(Golden::as_list).transpose()?;
-        let n = dynamics.b.len();
-        let arrays = [
-            Array::from_f64(&[n, n], dynamics.a.as_slice()),
-            Array::from_f64(&[n], &dynamics.b),
-            Array::from_f64(&[n], &dynamics.e),
-        ];
-        let results = arrays
-            .into_iter()
-            .enumerate()
-            .map(|(i, array)| {
-                // The reference returns views into the augmented transition matrix.
-                match recorded
-                    .and_then(|items| items.get(i))
-                    .map(Golden::as_array)
-                {
-                    Some(Ok(view)) => Golden::Array(array.as_recorded(view)),
-                    _ => Golden::Array(array),
-                }
-            })
-            .collect();
-        Ok(Some(Ok(Golden::List(results))))
-    })
+    replay_skipping(
+        "thermaldistribution/build_distribution_dynamics",
+        &skips,
+        |call| {
+            let Some(seconds) = number(call.arg("seconds")?) else {
+                return Ok(None);
+            };
+            let building = room_model(call.arg("building")?)?;
+            let d = distribution(call.arg("distribution")?)?;
+            let signal = flow_or_fan(call.arg("options")?)?;
+            let dynamics = match td::build_distribution_dynamics(&building, &d, seconds, &signal) {
+                Ok(dynamics) => dynamics,
+                Err(error) => return Ok(Some(Err(error))),
+            };
+            let recorded = call.result().map(Golden::as_list).transpose()?;
+            let n = dynamics.b.len();
+            let arrays = [
+                Array::from_f64(&[n, n], dynamics.a.as_slice()),
+                Array::from_f64(&[n], &dynamics.b),
+                Array::from_f64(&[n], &dynamics.e),
+            ];
+            let results = arrays
+                .into_iter()
+                .enumerate()
+                .map(|(i, array)| {
+                    // The reference returns views into the augmented transition matrix.
+                    match recorded
+                        .and_then(|items| items.get(i))
+                        .map(Golden::as_array)
+                    {
+                        Some(Ok(view)) => Golden::Array(array.as_recorded(view)),
+                        _ => Golden::Array(array),
+                    }
+                })
+                .collect();
+            Ok(Some(Ok(Golden::List(results))))
+        },
+    )
 }
 
 /// The temperatures of a call, `None` where one is not a number.

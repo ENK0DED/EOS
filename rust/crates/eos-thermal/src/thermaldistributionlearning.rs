@@ -234,8 +234,8 @@ pub fn estimate_emitter_temperature(
     }
     // `end - known_since < minimum_history_hours * 3600`: an int product is exact.
     let history = p.minimum_history_hours.mul_int(3600);
-    let Some(known_since) = known_since
-        .filter(|since| history.compare_f64(end - since) != Some(Ordering::Greater))
+    let Some(known_since) =
+        known_since.filter(|since| history.compare_f64(end - since) != Some(Ordering::Greater))
     else {
         return Err(Error::value(
             "Insufficient continuous fresh room/water history for emitter observation",
