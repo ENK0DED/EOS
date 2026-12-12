@@ -516,21 +516,21 @@ def _version_cases() -> list[Case]:
         is_excluded_dir_each,
         "is_excluded_dir: fnmatch of the last part of a path against sets of patterns. Fixed "
         "names and patterns for every branch of fnmatch.translate (stars, ?, classes with "
-        "ranges, negation, ranges that are merged or empty, escapes, an unclosed [, set "
+        "ranges, negation, ranges that are merged or empty (also to a lone !), escapes, an unclosed [, set "
         "operators), then random names and patterns over the characters "
         f"{_ALPHABET!r}. Seed {SEED}.",
     )
     names = [
         "", "x__pycache__", "__pycache__", "a_generated", "a_autosum", "x/y_generated",
         "abc", "a-b", "a]b", "a!b", "a[b", "-", "!", "]", "^", "\\", "&", "a\nb", "é", "aé",
-        ".", "..", "dir/", "a.b", "[]", "[!]", "ab", "ba", "aaa", "Z",
+        ".", "..", "dir/", "a.b", "[]", "[!]", "ab", "ba", "aaa", "Z", "x",
     ]  # fmt: skip
     patterns = [
         ["*_autosum", "*__pycache__", "*_generated"], [], ["*"], ["?"], ["??"], ["a*"],
         ["*b"], ["a*b"], ["*a*"], ["**b"], ["[ab]"], ["[!ab]"], ["[a-c]*"], ["[c-a]"],
         ["[c-b-a]"], ["[!b-a]"], ["[]a]"], ["[!]a]"], ["[a-]"], ["[--a]"], ["[\\]"],
         ["[a&&b]"], ["[^x]"], ["[[]"], ["["], ["a[b"], ["[!]"], ["[]"], ["[a-c-e]"],
-        ["*[!a]*"], ["a\nb"], ["[é-ê]"], ["*.*"], ["[!-a]"], ["[z-a-c]"],
+        ["*[!a]*"], ["a\nb"], ["[é-ê]"], ["*.*"], ["[!-a]"], ["[z-a-c]"], ["[z-a!]"],
     ]  # fmt: skip
     excluded.call("fixed names and patterns", names, patterns)
     random_names = [_random_text(rng, int(rng.integers(0, 7))) for _ in range(120)]
@@ -541,7 +541,7 @@ def _version_cases() -> list[Case]:
         "core/version/hash_config_tree",
         hash_config_tree,
         "HashConfig: paths that exist and do not, excluded files resolved through links "
-        "and when they do not exist.",
+        "and when they do not exist, a link to itself.",
     )
     tree = _exclusion_tree()
     config.call("paths and excluded files", tree, [b"p", b"p/keep/../keep"], [".py"],
@@ -551,6 +551,9 @@ def _version_cases() -> list[Case]:
     config.call("an absolute path that does not exist", tree, [b"/nonexistent-eos/x"], [], [], [])
     config.call("no paths", [], [], [], [], [])
     config.call("a broken link as path", tree, [b"p/keep/broken.py"], [], [], [])
+    loop = [*tree, _link(b"p/keep/loop.py", b"loop.py")]
+    config.call("a link to itself", loop, [b"p", b"p/keep/loop.py"], [".py"], [], [])
+    config.call("a link to itself, excluded", loop, [b"p"], [".py"], [], [b"p/keep/loop.py"])
 
     collect = Case(
         "core/version/collect_files_tree",
@@ -559,7 +562,8 @@ def _version_cases() -> list[Case]:
         "them, links to files and folders, broken links, suffixes in any case, hidden "
         "files, names whose order as path parts differs from their order as text or bytes "
         "(a/z.py, a-b/y.py, a.b/x.py; é, U+E000, an invalid byte, an encoded surrogate), "
-        "two roots that overlap, a root that is a file, an unreadable folder.",
+        "two roots that overlap, a root that is a file, an unreadable folder, an excluded "
+        "folder that lists but does not open, a link to itself.",
     )
     suffixes = [".py", ".md", ".json"]
     patterns_ = ["*_autosum", "*__pycache__", "*_generated"]
@@ -587,6 +591,12 @@ def _version_cases() -> list[Case]:
         [*tree, _dir(b"p/shut"), _file(b"p/shut/s.py", b"s"), _mode(b"p/shut", 0o444)],
         [b"p"], suffixes, patterns_, [],
     )  # fmt: skip
+    collect.call(
+        "an excluded folder that lists but does not open",
+        [*tree, _dir(b"p/blocked"), _file(b"p/blocked/a.py", b"a"), _mode(b"p/blocked", 0o444)],
+        [b"p"], suffixes, [*patterns_, "blocked"], [],
+    )  # fmt: skip
+    collect.call("a link to itself", loop, [b"p"], suffixes, patterns_, [])
 
     hashed = Case(
         "core/version/hash_files_tree",

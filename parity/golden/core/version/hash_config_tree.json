@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "core/version/hash_config_tree",
  "function": "parity.targets.corever:hash_config_tree",
- "description": "HashConfig: paths that exist and do not, excluded files resolved through links and when they do not exist.",
+ "description": "HashConfig: paths that exist and do not, excluded files resolved through links and when they do not exist, a link to itself.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -547,6 +547,263 @@
    "raises": {
     "type": "ValueError",
     "message": "Path does not exist: p/keep/broken.py"
+   }
+  },
+  {
+   "label": "a link to itself",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXw=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXy9jLnB5"},
+      "data": {"$bytes": "Y2FjaGU="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVwL2cucHk="},
+      "data": {"$bytes": "Z2Vu"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZA=="},
+      "data": {"$bytes": "bm90IGEgZm9sZGVy"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZC5weQ=="},
+      "data": {"$bytes": "YSBmaWxl"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9rZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2sucHk="},
+      "data": {"$bytes": "a2VlcA0K"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2V4Y2x1ZGVkLnB5"},
+      "data": {"$bytes": "ZXhjbHVkZWQ="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2xpbmsucHk="},
+      "target": {"$bytes": "ay5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2Jyb2tlbi5weQ=="},
+      "target": {"$bytes": "bWlzc2luZy5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZWRfZ2VuZXJhdGVk"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZGly"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "b3V0c2lkZS9vLnB5"},
+      "data": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL291dC5weQ=="},
+      "target": {"$bytes": "Li4vLi4vb3V0c2lkZS9vLnB5"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0vcy5qc29u"},
+      "data": {"$bytes": "e30="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3g="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3gvbi5weQ=="},
+      "data": {"$bytes": "bm90IGV4Y2x1ZGVk"}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2xvb3AucHk="},
+      "target": {"$bytes": "bG9vcC5weQ=="}
+     }
+    ],
+    "paths": [
+     {"$bytes": "cA=="},
+     {"$bytes": "cC9rZWVwL2xvb3AucHk="}
+    ],
+    "allowed_suffixes": [".py"],
+    "excluded_dir_patterns": [],
+    "excluded_files": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Path does not exist: p/keep/loop.py"
+   }
+  },
+  {
+   "label": "a link to itself, excluded",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXw=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXy9jLnB5"},
+      "data": {"$bytes": "Y2FjaGU="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVwL2cucHk="},
+      "data": {"$bytes": "Z2Vu"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZA=="},
+      "data": {"$bytes": "bm90IGEgZm9sZGVy"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZC5weQ=="},
+      "data": {"$bytes": "YSBmaWxl"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9rZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2sucHk="},
+      "data": {"$bytes": "a2VlcA0K"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2V4Y2x1ZGVkLnB5"},
+      "data": {"$bytes": "ZXhjbHVkZWQ="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2xpbmsucHk="},
+      "target": {"$bytes": "ay5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2Jyb2tlbi5weQ=="},
+      "target": {"$bytes": "bWlzc2luZy5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZWRfZ2VuZXJhdGVk"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZGly"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "b3V0c2lkZS9vLnB5"},
+      "data": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL291dC5weQ=="},
+      "target": {"$bytes": "Li4vLi4vb3V0c2lkZS9vLnB5"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0vcy5qc29u"},
+      "data": {"$bytes": "e30="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3g="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3gvbi5weQ=="},
+      "data": {"$bytes": "bm90IGV4Y2x1ZGVk"}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2xvb3AucHk="},
+      "target": {"$bytes": "bG9vcC5weQ=="}
+     }
+    ],
+    "paths": [
+     {"$bytes": "cA=="}
+    ],
+    "allowed_suffixes": [".py"],
+    "excluded_dir_patterns": [],
+    "excluded_files": [
+     {"$bytes": "cC9rZWVwL2xvb3AucHk="}
+    ]
+   },
+   "result": {
+    "paths": [
+     {"$bytes": "cA=="}
+    ],
+    "allowed_suffixes": [".py"],
+    "excluded_dir_patterns": [],
+    "excluded_files": [
+     {"$bytes": "cC9rZWVwL2xvb3AucHk="}
+    ]
    }
   }
  ]

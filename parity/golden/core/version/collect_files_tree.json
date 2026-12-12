@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "core/version/collect_files_tree",
  "function": "parity.targets.corever:collect_files_tree",
- "description": "collect_files: excluded folders (also above the root and as links), files in them, links to files and folders, broken links, suffixes in any case, hidden files, names whose order as path parts differs from their order as text or bytes (a/z.py, a-b/y.py, a.b/x.py; \u00e9, U+E000, an invalid byte, an encoded surrogate), two roots that overlap, a root that is a file, an unreadable folder.",
+ "description": "collect_files: excluded folders (also above the root and as links), files in them, links to files and folders, broken links, suffixes in any case, hidden files, names whose order as path parts differs from their order as text or bytes (a/z.py, a-b/y.py, a.b/x.py; \u00e9, U+E000, an invalid byte, an encoded surrogate), two roots that overlap, a root that is a file, an unreadable folder, an excluded folder that lists but does not open, a link to itself.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -1801,6 +1801,267 @@
     "type": "PermissionError",
     "message": "[Errno 13] Permission denied: 'p/shut/s.py'"
    }
+  },
+  {
+   "label": "an excluded folder that lists but does not open",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXw=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXy9jLnB5"},
+      "data": {"$bytes": "Y2FjaGU="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVwL2cucHk="},
+      "data": {"$bytes": "Z2Vu"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZA=="},
+      "data": {"$bytes": "bm90IGEgZm9sZGVy"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZC5weQ=="},
+      "data": {"$bytes": "YSBmaWxl"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9rZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2sucHk="},
+      "data": {"$bytes": "a2VlcA0K"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2V4Y2x1ZGVkLnB5"},
+      "data": {"$bytes": "ZXhjbHVkZWQ="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2xpbmsucHk="},
+      "target": {"$bytes": "ay5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2Jyb2tlbi5weQ=="},
+      "target": {"$bytes": "bWlzc2luZy5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZWRfZ2VuZXJhdGVk"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZGly"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "b3V0c2lkZS9vLnB5"},
+      "data": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL291dC5weQ=="},
+      "target": {"$bytes": "Li4vLi4vb3V0c2lkZS9vLnB5"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0vcy5qc29u"},
+      "data": {"$bytes": "e30="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3g="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3gvbi5weQ=="},
+      "data": {"$bytes": "bm90IGV4Y2x1ZGVk"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9ibG9ja2Vk"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9ibG9ja2VkL2EucHk="},
+      "data": {"$bytes": "YQ=="}
+     },
+     {
+      "kind": "mode",
+      "path": {"$bytes": "cC9ibG9ja2Vk"},
+      "mode": 292
+     }
+    ],
+    "paths": [
+     {"$bytes": "cA=="}
+    ],
+    "allowed_suffixes": [".py", ".md", ".json"],
+    "excluded_dir_patterns": ["*_autosum", "*__pycache__", "*_generated", "blocked"],
+    "excluded_files": []
+   },
+   "raises": {
+    "type": "PermissionError",
+    "message": "[Errno 13] Permission denied: 'p/blocked/a.py'"
+   }
+  },
+  {
+   "label": "a link to itself",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXw=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfXy9jLnB5"},
+      "data": {"$bytes": "Y2FjaGU="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC94X2dlbmVyYXRlZC9kZWVwL2cucHk="},
+      "data": {"$bytes": "Z2Vu"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZA=="},
+      "data": {"$bytes": "bm90IGEgZm9sZGVy"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9maWxlX2dlbmVyYXRlZC5weQ=="},
+      "data": {"$bytes": "YSBmaWxl"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9rZWVw"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2sucHk="},
+      "data": {"$bytes": "a2VlcA0K"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9rZWVwL2V4Y2x1ZGVkLnB5"},
+      "data": {"$bytes": "ZXhjbHVkZWQ="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2xpbmsucHk="},
+      "target": {"$bytes": "ay5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2Jyb2tlbi5weQ=="},
+      "target": {"$bytes": "bWlzc2luZy5weQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZWRfZ2VuZXJhdGVk"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9saW5rZGly"},
+      "target": {"$bytes": "a2VlcA=="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "b3V0c2lkZS9vLnB5"},
+      "data": {"$bytes": "b3V0c2lkZQ=="}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL291dC5weQ=="},
+      "target": {"$bytes": "Li4vLi4vb3V0c2lkZS9vLnB5"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9hX2F1dG9zdW0vcy5qc29u"},
+      "data": {"$bytes": "e30="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3g="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cC9fX3B5Y2FjaGVfX3gvbi5weQ=="},
+      "data": {"$bytes": "bm90IGV4Y2x1ZGVk"}
+     },
+     {
+      "kind": "symlink",
+      "path": {"$bytes": "cC9rZWVwL2xvb3AucHk="},
+      "target": {"$bytes": "bG9vcC5weQ=="}
+     }
+    ],
+    "paths": [
+     {"$bytes": "cA=="}
+    ],
+    "allowed_suffixes": [".py", ".md", ".json"],
+    "excluded_dir_patterns": ["*_autosum", "*__pycache__", "*_generated"],
+    "excluded_files": []
+   },
+   "result": [
+    {"$bytes": "b3V0c2lkZS9vLnB5"},
+    {"$bytes": "cC9fX3B5Y2FjaGVfX3gvbi5weQ=="},
+    {"$bytes": "cC9maWxlX2dlbmVyYXRlZC5weQ=="},
+    {"$bytes": "cC9rZWVwL2V4Y2x1ZGVkLnB5"},
+    {"$bytes": "cC9rZWVwL2sucHk="},
+    {"$bytes": "cC9rZWVwL2sucHk="}
+   ]
   }
  ]
 }
