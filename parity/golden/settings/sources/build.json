@@ -14603,6 +14603,320 @@
    }
   },
   {
+   "label": "EmptyAlias by field names",
+   "args": {
+    "settings": "EmptyAlias",
+    "environ": [
+     ["P_EXTRA", "3"],
+     ["P_VA", "6"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "extra": "3",
+       "va": "6"
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "extra": "3",
+     "va": "6"
+    },
+    "outcome": {
+     "error": {
+      "title": "EmptyAlias",
+      "count": 2,
+      "errors": [
+       "list",
+       {
+        "type": "extra_forbidden",
+        "loc": ["tuple", "extra"],
+        "msg": "Extra inputs are not permitted",
+        "input": "3",
+        "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+       },
+       {
+        "type": "extra_forbidden",
+        "loc": ["tuple", "va"],
+        "msg": "Extra inputs are not permitted",
+        "input": "6",
+        "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+       }
+      ],
+      "str": "2 validation errors for EmptyAlias\nextra\n  Extra inputs are not permitted [type=extra_forbidden, input_value='3', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nva\n  Extra inputs are not permitted [type=extra_forbidden, input_value='6', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+      "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"extra\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"3\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"va\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"6\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EmptyAlias by the second choice",
+   "args": {
+    "settings": "EmptyAlias",
+    "environ": [
+     ["C2", "5"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "": "5"
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "": "5"
+    },
+    "outcome": {
+     "ok": {
+      "repr": "EmptyAlias(extra=5, va=5, choice=5)",
+      "fields_set": ["choice", "extra", "va"],
+      "value": [
+       "model",
+       "EmptyAlias",
+       {
+        "extra": 5,
+        "va": 5,
+        "choice": 5
+       },
+       ["choice", "extra", "va"],
+       null
+      ],
+      "dump": {
+       "extra": 5,
+       "va": 5,
+       "choice": 5
+      },
+      "dump_json": "{\"extra\":5,\"va\":5,\"choice\":5}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EmptyAlias nothing",
+   "args": {
+    "settings": "EmptyAlias",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {},
+    "outcome": {
+     "ok": {
+      "repr": "EmptyAlias(extra=2, va=0, choice=0)",
+      "fields_set": [],
+      "value": [
+       "model",
+       "EmptyAlias",
+       {
+        "extra": 2,
+        "va": 0,
+        "choice": 0
+       },
+       [],
+       null
+      ],
+      "dump": {
+       "extra": 2,
+       "va": 0,
+       "choice": 0
+      },
+      "dump_json": "{\"extra\":2,\"va\":0,\"choice\":0}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EmptyAlias init by field name",
+   "args": {
+    "settings": "EmptyAlias",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "extra": 4
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "extra": 4
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "extra": 4
+    },
+    "outcome": {
+     "error": {
+      "title": "EmptyAlias",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "extra_forbidden",
+        "loc": ["tuple", "extra"],
+        "msg": "Extra inputs are not permitted",
+        "input": 4,
+        "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+       }
+      ],
+      "str": "1 validation error for EmptyAlias\nextra\n  Extra inputs are not permitted [type=extra_forbidden, input_value=4, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+      "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"extra\"],\"msg\":\"Extra inputs are not permitted\",\"input\":4,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EmptyAlias init by field name in capitals",
+   "args": {
+    "settings": "EmptyAlias",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "EXTRA": 4
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "extra": 4
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "extra": 4
+    },
+    "outcome": {
+     "error": {
+      "title": "EmptyAlias",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "extra_forbidden",
+        "loc": ["tuple", "extra"],
+        "msg": "Extra inputs are not permitted",
+        "input": 4,
+        "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+       }
+      ],
+      "str": "1 validation error for EmptyAlias\nextra\n  Extra inputs are not permitted [type=extra_forbidden, input_value=4, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+      "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"extra\"],\"msg\":\"Extra inputs are not permitted\",\"input\":4,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
+    }
+   }
+  },
+  {
    "label": "NoDecode not decoded",
    "args": {
     "settings": "NoDecode",

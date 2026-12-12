@@ -493,6 +493,27 @@ fn classes() -> &'static Classes {
         );
         add(
             settings_model(
+                "EmptyAlias",
+                false,
+                false,
+                vec![
+                    ("extra", Type::Int, Field::default(2).alias("")),
+                    ("va", Type::Int, Field::default(0).validation_alias(&[""])),
+                    (
+                        "choice",
+                        Type::Int,
+                        Field::default(0).validation_alias(&["", "c2"]),
+                    ),
+                ],
+            ),
+            SettingsConfig {
+                env_prefix: "P_".into(),
+                ..SettingsConfig::default()
+            },
+            None,
+        );
+        add(
+            settings_model(
                 "Deeper",
                 false,
                 false,

@@ -235,7 +235,8 @@ impl EnvSettingsSource {
     ) -> Vec<(String, String, bool)> {
         let mut infos = Vec::new();
         let aliases = field.validation_alias();
-        if !aliases.is_empty() {
+        let aliased = field.validation_alias_is_true();
+        if aliased {
             let prefix = if matches!(
                 self.env_prefix_target,
                 PrefixTarget::Alias | PrefixTarget::All
@@ -252,7 +253,7 @@ impl EnvSettingsSource {
                 ));
             }
         }
-        if aliases.is_empty() || validate_by_name_enabled(model_config) {
+        if !aliased || validate_by_name_enabled(model_config) {
             let prefix = if matches!(
                 self.env_prefix_target,
                 PrefixTarget::Variable | PrefixTarget::All

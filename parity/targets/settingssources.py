@@ -326,6 +326,16 @@ class Raising(BaseSettings):
     number: Annotated[int, AfterValidator(_raise_for)] = 0
 
 
+class EmptyAlias(BaseSettings):
+    """Empty aliases: a str alias that is empty counts as none, a choice that is empty not."""
+
+    model_config = SettingsConfigDict(env_prefix="P_")
+
+    extra: int = Field(2, alias="")
+    va: int = Field(0, validation_alias="")
+    choice: int = Field(0, validation_alias=AliasChoices("", "c2"))
+
+
 class Deeper(BaseSettings):
     """Values nested as deep as ``json.loads`` decodes, from init, the environment and a file.
 
@@ -380,6 +390,7 @@ SETTINGS: dict[str, type[BaseSettings]] = {
         JsonFirst,
         Unions,
         Raising,
+        EmptyAlias,
         Deeper,
     )
 }
@@ -949,6 +960,17 @@ def _others(case: Case) -> None:
             ("validator passes", _env("NUMBER=3"), {}),
             ("validator raises RuntimeError", _env("NUMBER=1"), {}),
             ("validator raises KeyError", [], {"number": 2}),
+        ],
+    )
+    _calls(
+        case,
+        "EmptyAlias",
+        [
+            ("by field names", _env("P_EXTRA=3", "P_VA=6"), {}),
+            ("by the second choice", _env("C2=5"), {}),
+            ("nothing", [], {}),
+            ("init by field name", [], {"extra": 4}),
+            ("init by field name in capitals", [], {"EXTRA": 4}),
         ],
     )
     _calls(

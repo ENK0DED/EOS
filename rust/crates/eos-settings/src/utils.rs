@@ -60,6 +60,33 @@ impl FieldInfo {
             self.field.validation_alias.clone()
         }
     }
+
+    /// Whether `field_info.validation_alias` is true in a truth test: not `None` and not
+    /// the empty `str` (`Field(alias="")`, `validation_alias=""`). `eos-pydantic` holds one
+    /// alias as a list of one name, so `AliasChoices("")` reads as the empty `str` too.
+    #[must_use]
+    pub fn validation_alias_is_true(&self) -> bool {
+        is_true(&self.validation_alias())
+    }
+
+    /// `any((field_info.alias, field_info.validation_alias))`.
+    #[must_use]
+    pub fn any_alias_is_true(&self) -> bool {
+        self.field
+            .alias
+            .as_deref()
+            .is_some_and(|alias| !alias.is_empty())
+            || is_true(&self.field.validation_alias)
+    }
+}
+
+/// The truth of a validation alias as `eos-pydantic` holds it.
+fn is_true(aliases: &[String]) -> bool {
+    match aliases {
+        [] => false,
+        [only] => !only.is_empty(),
+        _ => true,
+    }
 }
 
 /// `_strip_annotated(annotation)`.
@@ -229,7 +256,7 @@ pub fn get_alias_names(
 ) -> Vec<String> {
     let aliases = field.validation_alias();
     let mut names: Vec<String> = Vec::new();
-    if !validate_by_alias || aliases.is_empty() {
+    if !validate_by_alias || !field.any_alias_is_true() {
         names.push(field_name.to_owned());
     } else {
         names.extend(aliases);
