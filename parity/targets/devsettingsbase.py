@@ -8,6 +8,7 @@ descriptions. The random device id of ``device_default_id`` is recorded by its s
 
 import json
 import math
+import random
 import string
 from typing import Any
 
@@ -57,6 +58,31 @@ def device_default_id_shape(count: int) -> dict[str, Any]:
         "distinct": len(set(ids)) == len(ids),
         "alphabet": alphabet,
     }
+
+
+def device_default_id_bytes(data: list[int]) -> str:
+    """``device_default_id`` with ``os.urandom`` replaced by the bytes ``data``.
+
+    ``secrets.choice`` draws through ``SystemRandom.getrandbits``, which reads
+    ``random._urandom`` (``os.urandom``) one byte per draw. Once the bytes run out, the stub
+    raises ``OSError(5, "Input/output error")``, as a failing random source does.
+    """
+    source = iter(data)
+
+    def urandom(size: int) -> bytes:
+        if size != 1:
+            raise AssertionError(f"expected one byte, got a request of {size}")
+        try:
+            return bytes([next(source)])
+        except StopIteration:
+            raise OSError(5, "Input/output error") from None
+
+    original = random._urandom  # type: ignore[attr-defined]
+    setattr(random, "_urandom", urandom)
+    try:
+        return device_default_id()
+    finally:
+        setattr(random, "_urandom", original)
 
 
 def _random_floats(seed: int, count: int, low: float, high: float) -> list[float]:
@@ -238,6 +264,23 @@ def _device_default_id_case() -> Case:
     return case
 
 
+def _device_default_id_bytes_case() -> Case:
+    case = Case(
+        "devsettings/base/device_default_id_bytes",
+        device_default_id_bytes,
+        "device_default_id from fixed bytes of os.urandom: the top six bits pick a letter, "
+        "62 and above are drawn again, an OSError of the source propagates.",
+    )
+    case.call("byte 128", [128] + [0] * 9)
+    case.call("every byte", list(range(256)))
+    case.call("rejected", list(range(248, 256)) + list(range(0, 256, 25)))
+    case.call("top of the alphabet", [244, 245, 246, 247, 4, 8, 100, 200, 252, 1, 2, 3])
+    case.call("exhausted", [0, 4, 8])
+    case.call("exhausted while rejecting", [0] * 9 + [255, 248])
+    case.call("no bytes", [])
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the base and grid settings."""
     return [
@@ -246,4 +289,5 @@ def record() -> list[Case]:
         _dump_case(),
         _describe_case(),
         _device_default_id_case(),
+        _device_default_id_bytes_case(),
     ]

@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use eos_pydantic::schema::{Config, FieldValidatorFn, ModelBuilder, ModelValidatorFn};
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{Dict, ModelInstance, Value};
+use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value};
 
 /// `config/configabc.py:OHMRAKEL42_ALGORITHM_NAME`, the value of `str(ConfigScope.OHMRAKEL42)`.
 pub const OHMRAKEL42: &str = "OHMRAKEL42";
@@ -37,18 +37,65 @@ pub fn settings_base_with(name: &str, config: Config) -> ModelBuilder {
         .private_attr("_uuid", || Value::from(instance_uuid()))
 }
 
-/// The `_uuid` of a new instance: a UUID of version 4 form that no other instance of the
-/// process holds.
+/// The `_uuid` of a new instance: `str(uuid.uuid4())`, sixteen bytes of the random source
+/// of the operating system with the version and variant bits of a version 4 UUID.
 ///
-/// Python draws a random `uuid.uuid4()`; what counts is that it differs between instances:
-/// `BaseModel.__eq__` compares the private attributes, so two instances are never equal,
-/// and `exclude_defaults` keeps a field whose `default_factory` builds a model. A counter
-/// gives that without randomness. No case records the UUID itself.
+/// Python draws it for every instance: `BaseModel.__eq__` compares the private attributes,
+/// so two instances are never equal (two equal UUIDs have a chance of 2^-122), and
+/// `exclude_defaults` keeps a field whose `default_factory` builds a model.
+///
+/// `eos-pydantic` has no private attribute factory that can fail. Where Python's
+/// `os.urandom` raises `OSError`, the port takes a UUID of a per-process counter instead,
+/// which differs from every other UUID the process draws this way.
 #[must_use]
 pub fn instance_uuid() -> String {
-    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-    let number = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    format!("00000000-0000-4000-8000-{:012x}", number & 0xffff_ffff_ffff)
+    let mut bytes = [0u8; 16];
+    if os_random(&mut bytes).is_err() {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let number = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        bytes[8..].copy_from_slice(&number.to_be_bytes());
+    }
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    let hex: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
+    format!(
+        "{}-{}-{}-{}-{}",
+        &hex[0..8],
+        &hex[8..12],
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..32]
+    )
+}
+
+/// `os.urandom(len(buffer))`: fills the buffer from `/dev/urandom`.
+///
+/// # Errors
+///
+/// The `OSError` of opening or reading the file, with errno and text as Python writes them.
+pub fn os_random(buffer: &mut [u8]) -> Result<(), PyErrorValue> {
+    use std::io::Read;
+    let os_error = |error: &std::io::Error, file: Option<&str>| {
+        let text = error.to_string();
+        let text = text
+            .split(" (os error")
+            .next()
+            .unwrap_or(text.as_str())
+            .to_owned();
+        let message = match (error.raw_os_error(), file) {
+            (Some(errno), Some(file)) => format!("[Errno {errno}] {text}: '{file}'"),
+            (Some(errno), None) => format!("[Errno {errno}] {text}"),
+            (None, _) => text,
+        };
+        PyErrorValue {
+            class: "OSError".into(),
+            message,
+        }
+    };
+    let mut file = std::fs::File::open("/dev/urandom")
+        .map_err(|error| os_error(&error, Some("/dev/urandom")))?;
+    file.read_exact(buffer)
+        .map_err(|error| os_error(&error, None))
 }
 
 /// A dict of str keys in the given order.

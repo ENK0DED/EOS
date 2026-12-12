@@ -356,8 +356,8 @@ fn validate_maps(model: &ModelInstance) -> Result<(), eos_pydantic::validate::Fn
         }
     }
     for (_, mut ordered) in slices {
-        // sorted(key=thermal_power_w) is stable and compares with `<`: -0.0 and 0.0 keep
-        // their order.
+        // sorted(key=thermal_power_w): the points of one slice in thermal-power order. Ties
+        // cannot arise, thermal power is positive and duplicate coordinates are refused above.
         ordered.sort_by(|a, b| {
             number(a, "thermal_power_w")
                 .partial_cmp(&number(b, "thermal_power_w"))
