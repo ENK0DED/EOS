@@ -149,6 +149,16 @@ def _case() -> Case:
         for kind, conductance in (("int", str(10**308)), ("float", float(10**308))):
             call(f"{kind} conductances 10**308 at {seconds} s", single, now=_dt(seconds, utc),
                  water_conductance_w_per_k=conductance, room_conductance_w_per_k=conductance)  # fmt: skip
+    three = _histories(51, 3, 900, utc)
+    at = _dt(3 * 3600 + 120, utc)
+    # Ints for the reals that Python converts in float arithmetic, beyond 64 bits as digits;
+    # 10**400 fails the finiteness check, and the history hours times 3600 stay an int:
+    # 10**305 * 3600 is beyond the float range.
+    for name in ("capacity_j_per_k", "maximum_initial_uncertainty_c", "minimum_history_hours"):
+        for label, value in (("2**53 + 1", 2**53 + 1), ("2**63", str(2**63)),
+                             ("10**30", str(10**30)), ("10**305", str(10**305)),
+                             ("10**400", str(10**400))):  # fmt: skip
+            call(f"int {name} {label}", three, now=at, **{name: value})
     messy = {
         "room": _perturb(52, h["room"], gaps=((20, 3),), duplicates=5, shuffle=True),
         "water": _perturb(53, h["water"], duplicates=4, shuffle=True),

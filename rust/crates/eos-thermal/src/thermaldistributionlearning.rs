@@ -51,13 +51,14 @@ pub fn thermal_emitter_estimate() -> &'static Arc<ModelClass> {
 
 /// The declared parameters of [`estimate_emitter_temperature`].
 ///
-/// The conductances and the temperature bounds are ints or floats: Python adds two int
-/// conductances exactly and compares int bounds exactly. The other floats only take part
-/// in float arithmetic, where Python converts an int the same way.
+/// The real parameters are ints or floats, as Python takes them: it checks them in order
+/// with `math.isfinite` (an int beyond the float range raises there), adds two int
+/// conductances exactly, compares int bounds exactly and multiplies int history hours by
+/// 3600 exactly; each converts where Python's arithmetic does.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EmitterParameters {
     /// `capacity_j_per_k`.
-    pub capacity_j_per_k: f64,
+    pub capacity_j_per_k: Number,
     /// `water_conductance_w_per_k`.
     pub water_conductance_w_per_k: Number,
     /// `room_conductance_w_per_k`.
@@ -67,12 +68,12 @@ pub struct EmitterParameters {
     /// `maximum_temperature_c`.
     pub maximum_temperature_c: Number,
     /// `maximum_initial_uncertainty_c`.
-    pub maximum_initial_uncertainty_c: f64,
+    pub maximum_initial_uncertainty_c: Number,
     /// `max_age_seconds`, a Python int of any size: compared exactly, and added to the
     /// timestamps as `float(max_age_seconds)`.
     pub max_age_seconds: Int,
     /// `minimum_history_hours`.
-    pub minimum_history_hours: f64,
+    pub minimum_history_hours: Number,
     /// `maximum_steps`, default `20000`.
     pub maximum_steps: i64,
 }
@@ -121,13 +122,13 @@ pub fn estimate_emitter_temperature(
 ) -> Result<Value> {
     let p = parameters;
     let numbers = [
-        Number::Float(p.capacity_j_per_k),
+        p.capacity_j_per_k.clone(),
         p.water_conductance_w_per_k.clone(),
         p.room_conductance_w_per_k.clone(),
         p.minimum_temperature_c.clone(),
         p.maximum_temperature_c.clone(),
-        Number::Float(p.maximum_initial_uncertainty_c),
-        Number::Float(p.minimum_history_hours),
+        p.maximum_initial_uncertainty_c.clone(),
+        p.minimum_history_hours.clone(),
     ];
     // `any(...)` in order: `math.isfinite` of an int beyond the float range raises
     // `OverflowError` once the values before it are finite.
@@ -147,12 +148,12 @@ pub fn estimate_emitter_temperature(
         p.maximum_temperature_c.to_f64()?,
     );
     let max_age_seconds = saturating_i64(&p.max_age_seconds);
-    if p.capacity_j_per_k <= 0.0
+    if !p.capacity_j_per_k.is_positive()
         || !p.water_conductance_w_per_k.is_positive()
         || p.room_conductance_w_per_k.compare_f64(0.0) == Some(Ordering::Less)
         || p.minimum_temperature_c.compare(&p.maximum_temperature_c) != Some(Ordering::Less)
-        || p.maximum_initial_uncertainty_c <= 0.0
-        || p.minimum_history_hours <= 0.0
+        || !p.maximum_initial_uncertainty_c.is_positive()
+        || !p.minimum_history_hours.is_positive()
         || p.maximum_steps <= 0
         || max_age_seconds <= 0
     {
@@ -196,6 +197,8 @@ pub fn estimate_emitter_temperature(
     let (mut lower, mut upper) = (minimum_c, maximum_c);
     let mut known_since: Option<f64> = None;
     let (mut used, mut gaps): (i64, i64) = (0, 0);
+    // The parameters are finite: their floats exist.
+    let capacity = p.capacity_j_per_k.to_f64()?;
     // Two int conductances add exactly; Python converts the sum where it first divides by
     // it, in the first segment with both inputs held.
     let conductance_sum = p
@@ -221,7 +224,7 @@ pub fn estimate_emitter_temperature(
             None => *conductance.insert(conductance_sum.to_f64()?),
         };
         let equilibrium = (water_conductance * tw + room_conductance * tr) / conductance;
-        let decay = math::exp(-conductance * (until - at) / p.capacity_j_per_k)
+        let decay = math::exp(-conductance * (until - at) / capacity)
             .map_err(|e| Error::from_exception(&e))?;
         (lower, upper) = (
             equilibrium + (lower - equilibrium) * decay,
@@ -229,16 +232,17 @@ pub fn estimate_emitter_temperature(
         );
         used += 1;
     }
-    let history = p.minimum_history_hours * 3600.0;
-    let Some(known_since) =
-        known_since.filter(|since| (end - since).partial_cmp(&history) != Some(Ordering::Less))
+    // `end - known_since < minimum_history_hours * 3600`: an int product is exact.
+    let history = p.minimum_history_hours.mul_int(3600);
+    let Some(known_since) = known_since
+        .filter(|since| history.compare_f64(end - since) != Some(Ordering::Greater))
     else {
         return Err(Error::value(
             "Insufficient continuous fresh room/water history for emitter observation",
         ));
     };
     let width = upper - lower;
-    if width > p.maximum_initial_uncertainty_c + 1e-10 {
+    if width > p.maximum_initial_uncertainty_c.to_f64()? + 1e-10 {
         return Err(Error::value(
             "Emitter initial-state uncertainty remains above the configured limit",
         ));
