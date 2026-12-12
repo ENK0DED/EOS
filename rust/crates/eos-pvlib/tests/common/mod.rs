@@ -3,6 +3,7 @@
 
 use eos_parity::{Array, Call, Error, Value};
 use eos_pvlib::Numeric;
+use eos_pvlib::times::{DatetimeIndex, Unit};
 
 /// Returns a float array argument of a call.
 pub fn floats(call: &Call, name: &str) -> Result<Vec<f64>, Error> {
@@ -23,15 +24,39 @@ pub fn number(value: &Value) -> Result<f64, Error> {
     }
 }
 
-/// Returns the times of a call in seconds since 1970, recorded as whole seconds.
-pub fn unixtime(call: &Call, name: &str) -> Result<Vec<f64>, Error> {
-    #[expect(clippy::cast_precision_loss, reason = "seconds since 1970 fit a float")]
-    Ok(call
-        .arg(name)?
-        .to_i64s()?
-        .iter()
-        .map(|&seconds| seconds as f64)
-        .collect())
+/// Returns the index of the unit `s` that a call recorded as whole seconds since 1970
+/// (`_index` of the target).
+pub fn index(call: &Call, name: &str) -> Result<DatetimeIndex, Error> {
+    Ok(DatetimeIndex::from_seconds(&call.arg(name)?.to_i64s()?).expect("times of pandas"))
+}
+
+/// Returns the unit of an index as the target names it.
+pub fn unit(name: &str) -> Unit {
+    match name {
+        "s" => Unit::Second,
+        "ms" => Unit::Millisecond,
+        "us" => Unit::Microsecond,
+        "ns" => Unit::Nanosecond,
+        other => panic!("unit {other} is not known"),
+    }
+}
+
+/// Returns the index of a call: `nanoseconds` and `unit` (`_times` of the target) if the
+/// call has them, else whole seconds `unix_seconds` (`_index`).
+pub fn index_of(call: &Call) -> Result<DatetimeIndex, Error> {
+    if call.arg("nanoseconds").is_ok() {
+        times(call)
+    } else {
+        index(call, "unix_seconds")
+    }
+}
+
+/// Returns the index that a call recorded as `nanoseconds` and `unit` (`_times` of the
+/// target).
+pub fn times(call: &Call) -> Result<DatetimeIndex, Error> {
+    let nanoseconds = call.arg("nanoseconds")?.to_i64s()?;
+    let unit = unit(call.arg("unit")?.as_str()?);
+    Ok(DatetimeIndex::new(nanoseconds, unit).expect("times of pandas"))
 }
 
 /// An argument recorded as a number or as an array of floats.
@@ -112,15 +137,9 @@ pub fn solar_position_columns(positions: &eos_pvlib::solarposition::SolarPositio
 
 pub mod sam;
 
-/// Returns the times of a dict argument in seconds since 1970, recorded as whole seconds.
-pub fn entry_times(value: &Value, name: &str) -> Result<Vec<f64>, Error> {
-    #[expect(clippy::cast_precision_loss, reason = "seconds since 1970 fit a float")]
-    Ok(value
-        .get(name)?
-        .to_i64s()?
-        .iter()
-        .map(|&seconds| seconds as f64)
-        .collect())
+/// Returns the index of the unit `s` of a dict argument, recorded as whole seconds.
+pub fn entry_index(value: &Value, name: &str) -> Result<DatetimeIndex, Error> {
+    Ok(DatetimeIndex::from_seconds(&value.get(name)?.to_i64s()?).expect("times of pandas"))
 }
 
 /// Returns a setting of a dict argument, `None` if the dict does not hold it or holds
@@ -181,20 +200,25 @@ pub fn stream(seed: u64, count: usize, low: f64, high: f64) -> Vec<f64> {
         .collect()
 }
 
-/// Returns rising whole seconds from 2000 on, one in each interval of 26000 s:
-/// `_sweep_times` of the target.
-pub fn sweep_times(seed: u64, count: usize) -> Vec<f64> {
-    const STEP: f64 = 26000.0;
-    const Y2000: f64 = 946_684_800.0;
-    stream(seed, count, 0.0, STEP)
-        .iter()
-        .enumerate()
+/// Returns an index of the unit `s` of rising whole seconds from 2000 on, one in each
+/// interval of 26000 s: `_sweep_times` of the target.
+pub fn sweep_times(seed: u64, count: usize) -> DatetimeIndex {
+    const STEP: i64 = 26000;
+    const Y2000: i64 = 946_684_800;
+    #[expect(clippy::cast_precision_loss, reason = "the step is small")]
+    let offsets = stream(seed, count, 0.0, STEP as f64);
+    let seconds: Vec<i64> = (0_i64..)
+        .zip(&offsets)
         .map(|(row, offset)| {
-            #[expect(clippy::cast_precision_loss, reason = "a row number is small")]
-            let start = Y2000 + row as f64 * STEP;
-            start + offset.floor()
+            #[expect(
+                clippy::cast_possible_truncation,
+                reason = "a whole number below the step"
+            )]
+            let offset = offset.floor() as i64;
+            Y2000 + row * STEP + offset
         })
-        .collect()
+        .collect();
+    DatetimeIndex::from_seconds(&seconds).expect("times of pandas")
 }
 
 /// Returns the seed and the number of rows of a large sweep.

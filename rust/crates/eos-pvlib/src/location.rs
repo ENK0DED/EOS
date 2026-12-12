@@ -9,6 +9,7 @@ use crate::atmosphere::{self, AirmassModel};
 use crate::clearsky::{self, ClearSky};
 use crate::irradiance;
 use crate::solarposition::{self, SolarPositions};
+use crate::times::{self, DatetimeIndex};
 use crate::tools::{self, Coordinate, OutOfRange};
 
 /// Returns row and column of a place in `Altitude.h5` and `LinkeTurbidities.h5`, the
@@ -61,18 +62,18 @@ pub struct Airmass {
 }
 
 impl Location {
-    /// Returns `Location.get_solarposition`: the sun positions at times in seconds since
-    /// 1970 UTC. Without a pressure in pascal, the one of the altitude counts.
+    /// Returns `Location.get_solarposition`: the sun positions at the times of an index.
+    /// Without a pressure in pascal, the one of the altitude counts.
     #[must_use]
     pub fn get_solarposition(
         &self,
-        unixtime: &[f64],
+        time: &DatetimeIndex,
         pressure: Option<f64>,
         temperature: Numeric<'_>,
     ) -> SolarPositions {
         let pressure = pressure.unwrap_or_else(|| atmosphere::alt2pres(self.altitude));
         solarposition::get_solarposition(
-            unixtime,
+            time,
             self.latitude,
             self.longitude,
             Some(self.altitude),
@@ -96,21 +97,20 @@ impl Location {
     }
 
     /// Returns `Location.get_clearsky` with the model `ineichen` and everything else left
-    /// to the function: the clear sky irradiance at times in seconds since 1970 UTC.
+    /// to the function: the clear sky irradiance at the times of an index.
     ///
     /// `linke_turbidity` are the twelve values of `LinkeTurbidities.h5` at the grid cell of
     /// the place.
     #[must_use]
-    pub fn get_clearsky(&self, unixtime: &[f64], linke_turbidity: &[u8; 12]) -> Vec<ClearSky> {
+    pub fn get_clearsky(&self, time: &DatetimeIndex, linke_turbidity: &[u8; 12]) -> Vec<ClearSky> {
         let pressure = atmosphere::alt2pres(self.altitude);
-        let solar_position =
-            self.get_solarposition(unixtime, Some(pressure), Numeric::Scalar(12.0));
-        unixtime
+        let solar_position = self.get_solarposition(time, Some(pressure), Numeric::Scalar(12.0));
+        time.nanoseconds()
             .iter()
             .zip(&solar_position.apparent_zenith)
             .map(|(&time, &apparent_zenith)| {
                 let dni_extra = irradiance::get_extra_radiation(
-                    tools::day_of_year(time),
+                    times::day_of_year(time),
                     irradiance::SOLAR_CONSTANT,
                 );
                 let turbidity = clearsky::lookup_linke_turbidity(linke_turbidity, time);

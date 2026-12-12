@@ -5,7 +5,8 @@ use crate::atmosphere;
 use crate::irradiance;
 use crate::location::{self, Location};
 use crate::npmath::radians;
-use crate::tools::{self, OutOfRange};
+use crate::times::{self, DatetimeIndex};
+use crate::tools::OutOfRange;
 
 /// The estimated irradiance, the three lists of
 /// `WeatherProvider.estimate_irradiance_from_cloud_cover`.
@@ -20,7 +21,7 @@ pub struct EstimatedIrradiance {
 }
 
 /// Returns `prediction/weatherabc.py:WeatherProvider.estimate_irradiance_from_cloud_cover`:
-/// irradiance from the cloud cover in percent at times in seconds since 1970 UTC.
+/// irradiance from the cloud cover in percent at the times of its index.
 ///
 /// The clear sky irradiance of the Ineichen model is scaled by the cloud cover, of which
 /// `offset` percent stay under a closed cover; the DISC model splits it into beam and
@@ -39,16 +40,13 @@ pub struct EstimatedIrradiance {
 pub fn estimate_irradiance_from_cloud_cover(
     lat: f64,
     lon: f64,
-    unixtime: &[f64],
+    index: &DatetimeIndex,
     cloud_cover: &[f64],
     offset: f64,
     altitude_raw: u8,
     linke_turbidity: &[u8; 12],
 ) -> Result<EstimatedIrradiance, OutOfRange> {
-    assert!(
-        unixtime.len() == cloud_cover.len(),
-        "one cloud cover per time"
-    );
+    assert!(index.len() == cloud_cover.len(), "one cloud cover per time");
     // Adjust offset percentage to scaling factor
     let offset_fraction = offset / 100.0;
 
@@ -61,21 +59,21 @@ pub fn estimate_irradiance_from_cloud_cover(
     };
 
     // Get solar position and clear-sky GHI using the Ineichen model
-    let solpos = location.get_solarposition(unixtime, None, Numeric::Scalar(12.0));
-    let clear_sky = location.get_clearsky(unixtime, linke_turbidity);
+    let solpos = location.get_solarposition(index, None, Numeric::Scalar(12.0));
+    let clear_sky = location.get_clearsky(index, linke_turbidity);
 
-    let count = unixtime.len();
+    let count = index.len();
     let mut estimate = EstimatedIrradiance {
         ghi: Vec::with_capacity(count),
         dni: Vec::with_capacity(count),
         dhi: Vec::with_capacity(count),
     };
-    for index in 0..count {
+    for position in 0..count {
         // Convert cloud cover percentage to a scaling factor
-        let cloud_cover_fraction = cloud_cover[index] / 100.0;
+        let cloud_cover_fraction = cloud_cover[position] / 100.0;
 
         // Calculate adjusted GHI with proportional offset adjustment
-        let adjusted_ghi = clear_sky[index].ghi
+        let adjusted_ghi = clear_sky[position].ghi
             * (offset_fraction + (1.0 - offset_fraction) * (1.0 - cloud_cover_fraction));
         let adjusted_ghi = if adjusted_ghi.is_nan() {
             0.0
@@ -84,11 +82,11 @@ pub fn estimate_irradiance_from_cloud_cover(
         };
 
         // Apply DISC model to estimate Direct Normal Irradiance (DNI) from adjusted GHI
-        let zenith = solpos.zenith[index];
+        let zenith = solpos.zenith[position];
         let disc_output = irradiance::disc(
             adjusted_ghi,
             zenith,
-            tools::day_of_year(unixtime[index]),
+            times::day_of_year(index.nanoseconds()[position]),
             101_325.0,
         );
         let adjusted_dni = if disc_output.dni.is_nan() {

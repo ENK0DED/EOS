@@ -11,7 +11,9 @@ by hand. The cases follow the layers of that crate:
 - ``pvlib/eos``: what the call sites in ``src/akkudoktoreos`` compute from their inputs.
 
 pandas objects are not part of the case format. Wrappers build them from arrays and return
-arrays; the description of a case says how. Times are whole seconds since 1970 UTC.
+arrays; the description of a case says how. Times are whole seconds since 1970 UTC
+(``_index``, an index of the unit ``s``) or nanoseconds with the unit of the index
+(``_times``).
 """
 
 import atexit
@@ -101,6 +103,22 @@ def _index(unix_seconds: np.ndarray) -> pd.DatetimeIndex:
     return pd.DatetimeIndex(
         np.asarray(unix_seconds, dtype="int64").astype("datetime64[s]"), tz="UTC"
     )
+
+
+def _times(nanoseconds: np.ndarray, unit: Any) -> pd.DatetimeIndex:
+    """Return the UTC index of time stamps in nanoseconds since 1970, in a unit.
+
+    pandas 3 builds an index from strings or ``datetime`` objects (the weather frames of
+    the reference) in ``us``; ``ns`` holds what pandas held before. The time stamps are
+    whole numbers of the unit.
+    """
+    index = pd.DatetimeIndex(
+        np.asarray(nanoseconds, dtype="int64").astype("datetime64[ns]"), tz="UTC"
+    )
+    result = index.as_unit(unit)
+    if not np.array_equal(result.as_unit("ns").to_numpy(), index.to_numpy()):
+        raise RuntimeError(f"the time stamps are not whole numbers of {unit}")
+    return result
 
 
 def _grid(day_of_2026: int, steps: int = 96, minutes: int = 15) -> np.ndarray:
@@ -575,6 +593,126 @@ def calendar(unix_seconds: np.ndarray) -> dict[str, np.ndarray]:
         "dayofyear": times.dayofyear.to_numpy().astype("int64"),
         "is_leap_year": np.asarray(times.is_leap_year).astype("int64"),
     }
+
+
+def calendar_of_time_stamps(nanoseconds: np.ndarray, unit: str) -> dict[str, np.ndarray]:
+    """Return the calendar terms of an index of time stamps in a unit (``_times``).
+
+    ``unixtime`` holds the float seconds ``pvlib.solarposition._datetime_to_unixtime``
+    makes of the index.
+    """
+    times = _times(nanoseconds, unit)
+    return {
+        "year": times.year.to_numpy().astype("int64"),
+        "month": times.month.to_numpy().astype("int64"),
+        "day": times.day.to_numpy().astype("int64"),
+        "dayofyear": times.dayofyear.to_numpy().astype("int64"),
+        "is_leap_year": np.asarray(times.is_leap_year).astype("int64"),
+        "unixtime": solarposition._datetime_to_unixtime(times),
+    }
+
+
+def _nanoseconds(text: str) -> int:
+    """Return a time stamp written as ISO 8601 in UTC as nanoseconds since 1970."""
+    return int(pd.Timestamp(text, tz="UTC").as_unit("ns").value)
+
+
+def _midnights() -> np.ndarray:
+    """Return the nanoseconds around the midnights of year ends and leap days.
+
+    Midnights of 31 December, 1 January, 28 and 29 February and 1 March: the last
+    nanosecond before, midnight, the first after, and the times that a shift of 7.5
+    minutes moves across midnight.
+    """
+    days = [
+        "1969-12-31", "1970-01-01", "1999-12-31", "2000-02-28", "2000-02-29", "2000-03-01",
+        "2023-12-31", "2024-02-28", "2024-02-29", "2024-03-01", "2024-12-31", "2025-02-28",
+        "2025-03-01", "2100-02-28", "2100-03-01", "2100-12-31",
+    ]  # fmt: skip
+    nanoseconds = []
+    for day in days:
+        midnight = _nanoseconds(day)
+        for offset in (-1, 0, 1, 450_000_000_000 - 1, 450_000_000_000, 450_000_000_001):
+            nanoseconds += [midnight + offset, midnight - offset]
+    return np.array(sorted(set(nanoseconds)), dtype="int64")
+
+
+def _whole(nanoseconds: np.ndarray, unit: str) -> np.ndarray:
+    """Return time stamps rounded down to whole numbers of a unit."""
+    tick = {"s": 10**9, "ms": 10**6, "us": 10**3, "ns": 1}[unit]
+    return np.asarray(nanoseconds, dtype="int64") // tick * tick
+
+
+def _time_stamp_cases() -> list[Case]:
+    rng = _rng(17)
+    calendar_case = Case(
+        "pvlib/tools/calendar_of_time_stamps",
+        calendar_of_time_stamps,
+        "The calendar terms of a UTC DatetimeIndex of each unit (s, ms, us, ns: _times of "
+        "the target) and the float seconds pvlib.solarposition._datetime_to_unixtime "
+        "makes of it: (index - epoch) / Timedelta('1s'), whose arithmetic depends on the "
+        "unit. Times around midnight at year ends and leap days (the last nanosecond "
+        "before), the time of review finding H1, and random time stamps with full "
+        "fractions over the whole range of 64 bit nanoseconds.",
+    )
+    midnights = _midnights()
+    full = np.concatenate(
+        [
+            rng.integers(-(2**63) + 2 * 10**10, 2**63 - 2 * 10**10, 500, dtype="int64"),
+            rng.integers(946684800 * 10**9, 2524608000 * 10**9, 500, dtype="int64"),
+        ]
+    )
+    for unit in ("s", "ms", "us", "ns"):
+        calendar_case.call(f"midnights, {unit}", _whole(midnights, unit), unit)
+        calendar_case.call(f"random, {unit}", _whole(full, unit), unit)
+
+    h1 = _nanoseconds("2024-03-01 00:07:29.999999999")
+    forecast = Case(
+        "pvlib/eos/forecast_geometry_of_time_stamps",
+        forecast_geometry_of_time_stamps,
+        "pvlib/eos/forecast_geometry of indexes of time stamps with fractions of a second "
+        "(_times of the target): the shift by half an interval is applied to the whole "
+        "time stamp before pvlib converts it to float seconds, and the day of the year "
+        "comes from the shifted time stamp. Review finding H1 (2024-03-01 "
+        "00:07:29.999999999 UTC at longitude 180: day 60 after the shift, day 61 from "
+        "the float seconds), the last nanoseconds before midnights and random times.",
+    )
+    forecast.call("H1, ns", np.array([h1], dtype="int64"), "ns", 15, 0.0, 180.0, 0.0)
+    forecast.call("H1 in us", _whole(np.array([h1]), "us"), "us", 15, 0.0, 180.0, 0.0)
+    forecast.call("midnights, ns", midnights, "ns", 15, 52.52, 13.405, 38.0)
+    forecast.call("midnights, us, 60 minutes", _whole(midnights, "us"), "us", 60, 0.0, 180.0, 0)
+    randoms = np.sort(rng.integers(946684800 * 10**9, 2524608000 * 10**9, 96, dtype="int64"))
+    forecast.call("random, ns", randoms, "ns", 15, -33.8688, 151.2093, 58.0)
+    forecast.call("random, us", _whole(randoms, "us"), "us", 15, -33.8688, 151.2093, 58.0)
+
+    h2_minus = _nanoseconds("2004-01-10 13:40:47.095471")
+    h2_plus = _nanoseconds("2004-01-10 13:34:38.714434")
+    raw = _turbidity_raw(52.52, 13.405)
+    physical = Case(
+        "pvlib/eos/physical_geometry_of_time_stamps",
+        physical_geometry_of_time_stamps,
+        "pvlib/eos/physical_geometry of indexes of time stamps with fractions of a "
+        "second: the shift of -7.5 minutes is applied to the whole time stamp. Review "
+        "finding H2 (2004-01-10 13:40:47.095471 UTC, near 2**30 s, where shifting the "
+        "float seconds gives another float), midnights and random times.",
+    )
+    physical.call("H2, us", np.array([h2_minus], dtype="int64"), "us", 52.52, 13.405, 38.0, raw)
+    physical.call("H2, ns", np.array([h2_minus], dtype="int64"), "ns", 52.52, 13.405, 38.0, raw)
+    physical.call("midnights, ns", midnights, "ns", 52.52, 13.405, 200, raw)
+    physical.call("random, us", _whole(randoms, "us"), "us", 52.52, 13.405, 38.0, raw)
+
+    basis = Case(
+        "pvlib/eos/solar_basis_angles_of_time_stamps",
+        solar_basis_angles_of_time_stamps,
+        "pvlib/eos/solar_basis_angles of indexes of time stamps with fractions of a "
+        "second: the shift of +7.5 minutes is applied to the whole time stamp. Review "
+        "finding H2 (2004-01-10 13:34:38.714434 UTC), midnights and random times.",
+    )
+    basis.call("H2, us", np.array([h2_plus], dtype="int64"), "us", 52.52, 13.405)
+    basis.call("H2, ns", np.array([h2_plus], dtype="int64"), "ns", 52.52, 13.405)
+    basis.call("midnights, ms", _whole(midnights, "ms"), "ms", 0.0, 180.0)
+    basis.call("random, ns", randoms, "ns", -33.8688, 151.2093)
+    return [calendar_case, forecast, physical, basis]
 
 
 def _calendar_times(rng: np.random.Generator) -> np.ndarray:
@@ -2459,7 +2597,20 @@ def solar_basis_angles(
     The call of pvlib is repeated here; the basis built from its result as in
     ``solar_basis`` must be the one the function returns.
     """
-    index = _index(unix_seconds)
+    return _solar_basis_angles(_index(unix_seconds), latitude, longitude)
+
+
+def solar_basis_angles_of_time_stamps(
+    nanoseconds: np.ndarray, unit: str, latitude: float, longitude: float
+) -> dict[str, np.ndarray]:
+    """Return ``solar_basis_angles`` of an index of time stamps in a unit (``_times``)."""
+    return _solar_basis_angles(_times(nanoseconds, unit), latitude, longitude)
+
+
+def _solar_basis_angles(
+    index: pd.DatetimeIndex, latitude: float, longitude: float
+) -> dict[str, np.ndarray]:
+    """Return ``solar_basis_angles`` of an index."""
     solar = solarposition.get_solarposition(index + pd.Timedelta(minutes=7.5), latitude, longitude)
     azimuth = solar.azimuth.to_numpy()
     elevation = solar.apparent_elevation.to_numpy()
@@ -2495,9 +2646,36 @@ def forecast_geometry(
     The statements of the method that call pvlib are repeated here: the method itself
     needs the provider with its configuration and an Open-Meteo response.
     """
+    return _forecast_geometry(
+        _index(unix_seconds), resolution_minutes, latitude, longitude, altitude
+    )
+
+
+def forecast_geometry_of_time_stamps(
+    nanoseconds: np.ndarray,
+    unit: str,
+    resolution_minutes: int,
+    latitude: float,
+    longitude: float,
+    altitude: Any,
+) -> dict[str, Any]:
+    """Return ``forecast_geometry`` of an index of time stamps in a unit (``_times``)."""
+    return _forecast_geometry(
+        _times(nanoseconds, unit), resolution_minutes, latitude, longitude, altitude
+    )
+
+
+def _forecast_geometry(
+    index: pd.DatetimeIndex,
+    resolution_minutes: int,
+    latitude: float,
+    longitude: float,
+    altitude: Any,
+) -> dict[str, Any]:
+    """Return ``forecast_geometry`` of an index."""
     place = location.Location(latitude=latitude, longitude=longitude, tz="UTC", altitude=altitude)
     interval = pd.Timedelta(minutes=resolution_minutes)
-    solar_times = pd.DatetimeIndex(_index(unix_seconds)) - interval / 2
+    solar_times = pd.DatetimeIndex(index) - interval / 2
     return _geometry(place, solar_times)
 
 
@@ -2509,10 +2687,29 @@ def physical_geometry(
     The statements of the method that call pvlib are repeated here. ``raw`` are the bytes
     of the turbidity file of pvlib at the place, which the Rust port takes as an input.
     """
+    return _physical_geometry(_index(unix_seconds), latitude, longitude, altitude, raw)
+
+
+def physical_geometry_of_time_stamps(
+    nanoseconds: np.ndarray,
+    unit: str,
+    latitude: float,
+    longitude: float,
+    altitude: Any,
+    raw: np.ndarray,
+) -> dict[str, Any]:
+    """Return ``physical_geometry`` of an index of time stamps in a unit (``_times``)."""
+    return _physical_geometry(_times(nanoseconds, unit), latitude, longitude, altitude, raw)
+
+
+def _physical_geometry(
+    index: pd.DatetimeIndex, latitude: float, longitude: float, altitude: Any, raw: np.ndarray
+) -> dict[str, Any]:
+    """Return ``physical_geometry`` of an index."""
     if not np.array_equal(raw, _turbidity_raw(latitude, longitude)):
         raise RuntimeError("raw are not the bytes of the turbidity file")
     place = location.Location(latitude, longitude, tz="UTC", altitude=altitude)
-    times = pd.DatetimeIndex(_index(unix_seconds)) - pd.Timedelta(minutes=7.5)
+    times = pd.DatetimeIndex(index) - pd.Timedelta(minutes=7.5)
     return {**_geometry(place, times), "clearsky": _columns(place.get_clearsky(times))}
 
 
@@ -3353,6 +3550,7 @@ def _cases() -> list[Case]:
         *_solarposition_cases(),
         *_atmosphere_cases(),
         *_tools_cases(),
+        *_time_stamp_cases(),
         *_irradiance_cases(),
         *_component_cases(),
         *_tracking_cases(),

@@ -6,8 +6,8 @@ use std::sync::LazyLock;
 
 use common::sam::cec_database;
 use common::{
-    array, columns, crcs, entry, entry_times, field, float, message, number, optional_number,
-    setting, solar_position_columns, stream, sweep, sweep_times, unixtime,
+    array, columns, crcs, entry, entry_index, field, float, index, message, number,
+    optional_number, setting, solar_position_columns, stream, sweep, sweep_times,
 };
 use eos_parity::{Call, Case, Error, Report, Value};
 use eos_pvlib::location::Location;
@@ -18,6 +18,7 @@ use eos_pvlib::prediction::pvforecastpvlib::{
 };
 use eos_pvlib::sam::SamDatabase;
 use eos_pvlib::temperature;
+use eos_pvlib::times::DatetimeIndex;
 
 /// The module database of the reference.
 static MODULES: LazyLock<SamDatabase> = LazyLock::new(|| cec_database("module"));
@@ -27,7 +28,7 @@ static INVERTERS: LazyLock<SamDatabase> = LazyLock::new(|| cec_database("inverte
 
 /// The columns of the weather of a call.
 struct Columns {
-    unixtime: Vec<f64>,
+    index: DatetimeIndex,
     temp_air: Vec<f64>,
     wind_speed: Vec<f64>,
     ghi: Vec<f64>,
@@ -39,7 +40,7 @@ impl Columns {
     fn read(call: &Call) -> Result<Self, Error> {
         let weather = call.arg("weather")?;
         Ok(Self {
-            unixtime: entry_times(weather, "unix_seconds")?,
+            index: entry_index(weather, "unix_seconds")?,
             temp_air: entry(weather, "temp_air")?,
             wind_speed: entry(weather, "wind_speed")?,
             ghi: entry(weather, "ghi")?,
@@ -179,7 +180,7 @@ fn chain_of(call: &Call, weather: &Columns) -> Result<ModelChainResults, Error> 
             &system,
             &location,
             &Weather {
-                unixtime: &weather.unixtime,
+                index: &weather.index,
                 ghi: &weather.ghi,
                 dni: &weather.dni,
                 dhi: &weather.dhi,
@@ -208,7 +209,7 @@ fn run_model_sweep() -> Result<(), Error> {
     for call in &Case::load("pvlib/sweep/run_model")?.calls {
         let (seed, count) = sweep(call)?;
         let weather = Columns {
-            unixtime: sweep_times(seed, count),
+            index: sweep_times(seed, count),
             temp_air: stream(seed + 1, count, -15.0, 38.0),
             wind_speed: stream(seed + 2, count, 0.0, 14.0),
             ghi: stream(seed + 3, count, 0.0, 1100.0),
@@ -270,7 +271,7 @@ fn pvlib_power() -> Result<(), Error> {
             .collect::<Result<_, _>>()?;
         let outcome = calculate_pvlib_power(
             &PvWeather {
-                unixtime: &weather.unixtime,
+                index: &weather.index,
                 temp_air: &weather.temp_air,
                 wind_speed: &weather.wind_speed,
                 ghi: &weather.ghi,
@@ -304,7 +305,7 @@ fn solar_angles() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("pvlib/eos/compute_solar_angles")?.calls {
         let angles = compute_solar_angles(
-            &unixtime(call, "unix_seconds")?,
+            &index(call, "unix_seconds")?,
             float(call, "latitude")?,
             float(call, "longitude")?,
         );

@@ -11,6 +11,7 @@ use crate::pvsystem::CecModule;
 use crate::sam::{SamDatabase, SamError, SamModel};
 use crate::solarposition;
 use crate::temperature;
+use crate::times::DatetimeIndex;
 use crate::tools::OutOfRange;
 
 /// The kind of device a database holds, `DeviceType` of the reference.
@@ -297,8 +298,8 @@ pub fn sandia_inverter(inverter: &SamModel<'_>) -> SandiaInverter {
 /// The weather columns `_calculate_pvlib_power` passes to pvlib, one value per time.
 #[derive(Debug, Clone, Copy)]
 pub struct PvWeather<'a> {
-    /// The times in seconds since 1970 UTC.
-    pub unixtime: &'a [f64],
+    /// The index of the frame.
+    pub index: &'a DatetimeIndex,
     /// Air temperature in degrees Celsius.
     pub temp_air: &'a [f64],
     /// Wind speed in m/s.
@@ -393,7 +394,7 @@ pub fn run_single_config(
         strings_per_inverter: strings_per_inverter as f64,
     };
     let weather = Weather {
-        unixtime: weather.unixtime,
+        index: weather.index,
         ghi: weather.ghi,
         dni: weather.dni,
         dhi: weather.dhi,
@@ -454,7 +455,7 @@ pub fn calculate_pvlib_power(
         altitude: location::lookup_altitude(altitude_raw),
     };
 
-    let count = weather.unixtime.len();
+    let count = weather.index.len();
     let mut pv_dc_power = vec![0.0; count];
     let mut ac_power = vec![0.0; count];
     // Planes sharing the same inverter_paco feed one physical inverter:
@@ -520,11 +521,11 @@ pub struct SolarAngles {
 }
 
 /// Returns `PVForecastPVLib.compute_solar_angles`: elevation and azimuth of the sun at
-/// times in seconds since 1970 UTC, at sea level.
+/// times of the index of a frame, at sea level.
 #[must_use]
-pub fn compute_solar_angles(unixtime: &[f64], latitude: f64, longitude: f64) -> SolarAngles {
+pub fn compute_solar_angles(index: &DatetimeIndex, latitude: f64, longitude: f64) -> SolarAngles {
     let solpos = solarposition::get_solarposition(
-        unixtime,
+        index,
         latitude,
         longitude,
         None,

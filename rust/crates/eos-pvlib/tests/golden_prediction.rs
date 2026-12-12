@@ -4,9 +4,9 @@
 mod common;
 
 use common::{
-    array, clear_sky_columns, columns, crcs, entry, float, floats, number, optional_number,
-    setting, solar_position_columns, solar_positions, stream, sweep, sweep_times, turbidity,
-    unixtime,
+    array, clear_sky_columns, columns, crcs, entry, float, floats, index_of, number,
+    optional_number, setting, solar_position_columns, solar_positions, stream, sweep, sweep_times,
+    turbidity,
 };
 use eos_parity::{Call, Case, Error, Report, Value};
 use eos_pvlib::irradiance::SkyDiffuseModel;
@@ -28,7 +28,7 @@ fn irradiance_from_cloud_cover() -> Result<(), Error> {
         let estimate = estimate_irradiance_from_cloud_cover(
             float(call, "lat")?,
             float(call, "lon")?,
-            &unixtime(call, "unix_seconds")?,
+            &index_of(call)?,
             &floats(call, "cloud_cover")?,
             number(call.arg("offset")?)?,
             u8::try_from(call.arg("altitude_raw")?.as_i64()?).expect("a byte"),
@@ -64,18 +64,30 @@ fn preciptable_water() -> Result<(), Error> {
 #[test]
 fn basis_angles() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/eos/solar_basis_angles")?.calls {
+    for name in [
+        "pvlib/eos/solar_basis_angles",
+        "pvlib/eos/solar_basis_angles_of_time_stamps",
+    ] {
+        replay_basis_angles(&mut report, name)?;
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays a case of `solar_basis_angles`.
+fn replay_basis_angles(report: &mut Report, name: &str) -> Result<(), Error> {
+    for call in &Case::load(name)?.calls {
         let angles = solar_basis_angles(
-            &unixtime(call, "unix_seconds")?,
+            &index_of(call)?,
             float(call, "latitude")?,
             float(call, "longitude")?,
-        );
+        )
+        .expect("times that fit");
         report.add(call.compare_result(columns([
             ("azimuth", angles.azimuth.as_slice()),
             ("apparent_elevation", angles.apparent_elevation.as_slice()),
         ])));
     }
-    report.finish();
     Ok(())
 }
 
@@ -103,13 +115,19 @@ fn geometry_entries(geometry: &Geometry) -> Vec<(&'static str, Value)> {
 #[test]
 fn geometry_of_the_forecast() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/eos/forecast_geometry")?.calls {
-        let geometry = forecast_geometry(
-            &unixtime(call, "unix_seconds")?,
-            number(call.arg("resolution_minutes")?)?,
-            &place(call)?,
-        );
-        report.add(call.compare_result(Value::map(geometry_entries(&geometry))));
+    for name in [
+        "pvlib/eos/forecast_geometry",
+        "pvlib/eos/forecast_geometry_of_time_stamps",
+    ] {
+        for call in &Case::load(name)?.calls {
+            let geometry = forecast_geometry(
+                &index_of(call)?,
+                call.arg("resolution_minutes")?.as_i64()?,
+                &place(call)?,
+            )
+            .expect("times that fit");
+            report.add(call.compare_result(Value::map(geometry_entries(&geometry))));
+        }
     }
     report.finish();
     Ok(())
@@ -118,15 +136,18 @@ fn geometry_of_the_forecast() -> Result<(), Error> {
 #[test]
 fn geometry_of_the_adaptation() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/eos/physical_geometry")?.calls {
-        let (geometry, clearsky) = physical_geometry(
-            &unixtime(call, "unix_seconds")?,
-            &place(call)?,
-            &turbidity(call)?,
-        );
-        let mut entries = geometry_entries(&geometry);
-        entries.push(("clearsky", clear_sky_columns(&clearsky)));
-        report.add(call.compare_result(Value::map(entries)));
+    for name in [
+        "pvlib/eos/physical_geometry",
+        "pvlib/eos/physical_geometry_of_time_stamps",
+    ] {
+        for call in &Case::load(name)?.calls {
+            let (geometry, clearsky) =
+                physical_geometry(&index_of(call)?, &place(call)?, &turbidity(call)?)
+                    .expect("times that fit");
+            let mut entries = geometry_entries(&geometry);
+            entries.push(("clearsky", clear_sky_columns(&clearsky)));
+            report.add(call.compare_result(Value::map(entries)));
+        }
     }
     report.finish();
     Ok(())
@@ -230,7 +251,8 @@ fn power_of_a_plane_sweep() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("pvlib/sweep/_plane_power_and_poa")?.calls {
         let (seed, count) = sweep(call)?;
-        let geometry = forecast_geometry(&sweep_times(seed, count), 15.0, &place(call)?);
+        let geometry = forecast_geometry(&sweep_times(seed, count), 15, &place(call)?)
+            .expect("times that fit");
         let power = plane_power_and_poa(
             &settings(call)?,
             &plane(call.arg("plane")?)?,

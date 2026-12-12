@@ -3,8 +3,8 @@
 mod common;
 
 use common::{
-    Recorded, array, clear_sky_columns, columns, float, floats, message, number,
-    solar_position_columns, turbidity, unixtime,
+    Recorded, array, clear_sky_columns, columns, float, floats, index, message, number,
+    solar_position_columns, turbidity,
 };
 use eos_parity::{Case, Error, Report, Value};
 use eos_pvlib::Numeric;
@@ -88,9 +88,10 @@ fn lookup_linke_turbidity() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("pvlib/clearsky/lookup_linke_turbidity")?.calls {
         let raw = turbidity(call)?;
-        let actual: Vec<f64> = unixtime(call, "unix_seconds")?
-            .into_iter()
-            .map(|time| clearsky::lookup_linke_turbidity(&raw, time))
+        let actual: Vec<f64> = index(call, "unix_seconds")?
+            .nanoseconds()
+            .iter()
+            .map(|&time| clearsky::lookup_linke_turbidity(&raw, time))
             .collect();
         report.add(call.compare_result(array(&actual)));
     }
@@ -137,7 +138,7 @@ fn place(call: &eos_parity::Call) -> Result<Location, Error> {
 fn get_solarposition() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("pvlib/location/get_solarposition")?.calls {
-        let times = unixtime(call, "unix_seconds")?;
+        let times = index(call, "unix_seconds")?;
         let pressure = call.arg("pressure")?.as_optional_f64()?;
         let temperature = Recorded::read(call.arg("temperature")?)?;
         let positions = place(call)?.get_solarposition(&times, pressure, temperature.numeric());
@@ -151,7 +152,7 @@ fn get_solarposition() -> Result<(), Error> {
 fn get_airmass() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("pvlib/location/get_airmass")?.calls {
-        let times = unixtime(call, "unix_seconds")?;
+        let times = index(call, "unix_seconds")?;
         let place = place(call)?;
         let positions = place.get_solarposition(&times, None, Numeric::Scalar(12.0));
         let (relative, absolute): (Vec<f64>, Vec<f64>) = positions
@@ -175,7 +176,7 @@ fn get_airmass() -> Result<(), Error> {
 fn get_clearsky() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("pvlib/location/get_clearsky")?.calls {
-        let times = unixtime(call, "unix_seconds")?;
+        let times = index(call, "unix_seconds")?;
         let rows = place(call)?.get_clearsky(&times, &turbidity(call)?);
         report.add(call.compare_result(clear_sky_columns(&rows)));
     }

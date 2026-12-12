@@ -2,10 +2,10 @@
 
 mod common;
 
-use common::{Recorded, array, columns, entry, float, floats, message, unixtime};
+use common::{Recorded, array, columns, entry, float, floats, index, message};
 use eos_parity::{Call, Case, Error, Report};
 use eos_pvlib::irradiance::{self, Irradiance, SkyDiffuseModel};
-use eos_pvlib::tools;
+use eos_pvlib::times;
 
 /// The sun positions and irradiances of a `sky` argument.
 struct Sky {
@@ -46,9 +46,10 @@ fn get_extra_radiation() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("pvlib/irradiance/get_extra_radiation")?.calls {
         let solar_constant = float(call, "solar_constant")?;
-        let actual: Vec<f64> = unixtime(call, "unix_seconds")?
-            .into_iter()
-            .map(|time| irradiance::get_extra_radiation(tools::day_of_year(time), solar_constant))
+        let actual: Vec<f64> = index(call, "unix_seconds")?
+            .nanoseconds()
+            .iter()
+            .map(|&time| irradiance::get_extra_radiation(times::day_of_year(time), solar_constant))
             .collect();
         report.add(call.compare_result(array(&actual)));
     }
@@ -275,14 +276,14 @@ fn disc() -> Result<(), Error> {
     for call in &Case::load("pvlib/irradiance/disc")?.calls {
         let ghi = floats(call, "ghi")?;
         let zenith = floats(call, "solar_zenith")?;
-        let times = unixtime(call, "unix_seconds")?;
+        let time = index(call, "unix_seconds")?;
         let pressure = float(call, "pressure")?;
         let rows: Vec<irradiance::Disc> = (0..ghi.len())
             .map(|index| {
                 irradiance::disc(
                     ghi[index],
                     zenith[index],
-                    tools::day_of_year(times[index]),
+                    times::day_of_year(time.nanoseconds()[index]),
                     pressure,
                 )
             })

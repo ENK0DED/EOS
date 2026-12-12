@@ -3,7 +3,7 @@
 use eos_numeric::np;
 
 use crate::npmath::{cosd, fmax, fmin};
-use crate::tools;
+use crate::times;
 
 /// The irradiance under a clear sky, the columns of `pvlib/clearsky.py:ineichen`.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -117,16 +117,17 @@ pub fn interpolate_turbidity(lts: &[u8; 12], dayofyear: i64, is_leap_year: bool)
 }
 
 /// Returns `pvlib/clearsky.py:lookup_linke_turbidity` with interpolation between the
-/// months, for a time in seconds since 1970 UTC.
+/// months, for a time stamp in nanoseconds since 1970 UTC: day of the year and leap year
+/// of its date in UTC.
 ///
 /// `lts` are the twelve values of `LinkeTurbidities.h5` at the grid cell of the location
-/// (row [`tools::degrees_to_index`] of the latitude, column of the longitude).
+/// (row [`crate::tools::degrees_to_index`] of the latitude, column of the longitude).
 #[must_use]
-pub fn lookup_linke_turbidity(lts: &[u8; 12], unixtime: f64) -> f64 {
+pub fn lookup_linke_turbidity(lts: &[u8; 12], nanoseconds: i64) -> f64 {
     let linke_turbidity = interpolate_turbidity(
         lts,
-        tools::day_of_year(unixtime),
-        tools::is_leap_year(unixtime),
+        times::day_of_year(nanoseconds),
+        times::is_leap_year(nanoseconds),
     );
     linke_turbidity / 20.0
 }

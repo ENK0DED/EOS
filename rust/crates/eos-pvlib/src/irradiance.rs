@@ -14,7 +14,7 @@ pub const SOLAR_CONSTANT: f64 = 1366.1;
 
 /// Returns `pvlib/irradiance.py:get_extra_radiation` with the method `spencer`: the
 /// extraterrestrial radiation on the day of the year the reference takes from its index in
-/// UTC ([`crate::tools::day_of_year`]).
+/// UTC ([`crate::times::day_of_year`]).
 #[must_use]
 pub fn get_extra_radiation(dayofyear: i64, solar_constant: f64) -> f64 {
     #[expect(clippy::cast_precision_loss, reason = "a day of the year")]

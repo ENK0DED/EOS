@@ -10,7 +10,7 @@ use crate::npmath::remainder;
 use crate::prediction::fillna0_clip0;
 use crate::solarposition::SolarPositions;
 use crate::temperature::{self, SapmParameters};
-use crate::tools;
+use crate::times::{self, DatetimeIndex, TimeError, Timedelta};
 use crate::tracking;
 use crate::{iam, pvsystem};
 
@@ -81,14 +81,15 @@ pub struct Geometry {
 }
 
 /// Returns solar position, extraterrestrial radiation and relative air mass of a location
-/// at times in seconds since 1970 UTC, as the forecast frames compute them.
+/// at the times of an index, as the forecast frames compute them.
 #[must_use]
-pub fn solar_geometry(times: &[f64], location: &Location) -> Geometry {
-    let solar_position = location.get_solarposition(times, None, Numeric::Scalar(12.0));
-    let dni_extra = times
+pub fn solar_geometry(time: &DatetimeIndex, location: &Location) -> Geometry {
+    let solar_position = location.get_solarposition(time, None, Numeric::Scalar(12.0));
+    let dni_extra = time
+        .nanoseconds()
         .iter()
         .map(|&time| {
-            irradiance::get_extra_radiation(tools::day_of_year(time), irradiance::SOLAR_CONSTANT)
+            irradiance::get_extra_radiation(times::day_of_year(time), irradiance::SOLAR_CONSTANT)
         })
         .collect();
     let airmass_relative = solar_position
@@ -105,8 +106,9 @@ pub fn solar_geometry(times: &[f64], location: &Location) -> Geometry {
 
 /// Returns the geometry of
 /// `prediction/pvforecastakkudoktorlocal.py:PVForecastAkkudoktorLocal._forecast_frame` for
-/// the index of its weather frame (seconds since 1970 UTC): Open-Meteo stamps an interval
-/// mean with the end of the interval, so the sun is taken half an interval earlier.
+/// the index of its weather frame: Open-Meteo stamps an interval mean with the end of the
+/// interval, so the sun is taken half an interval earlier. The shift is applied to the
+/// whole time stamps, as pandas does, before pvlib converts them to float seconds.
 ///
 /// ```python
 /// interval = pd.Timedelta(minutes=settings.resolution_minutes)
@@ -115,11 +117,18 @@ pub fn solar_geometry(times: &[f64], location: &Location) -> Geometry {
 /// dni_extra = pvlib.irradiance.get_extra_radiation(solar_times)
 /// airmass = location.get_airmass(solar_times, solar_position=solpos_solar)["airmass_relative"]
 /// ```
-#[must_use]
-pub fn forecast_geometry(index: &[f64], resolution_minutes: f64, location: &Location) -> Geometry {
-    let half_interval = resolution_minutes * 60.0 / 2.0;
-    let solar_times: Vec<f64> = index.iter().map(|time| time - half_interval).collect();
-    solar_geometry(&solar_times, location)
+///
+/// # Errors
+///
+/// If a shifted time does not fit 64 bits of nanoseconds.
+pub fn forecast_geometry(
+    index: &DatetimeIndex,
+    resolution_minutes: i64,
+    location: &Location,
+) -> Result<Geometry, TimeError> {
+    let interval = Timedelta::minutes(resolution_minutes)?;
+    let solar_times = index.shifted(interval.halved().negated())?;
+    Ok(solar_geometry(&solar_times, location))
 }
 
 /// Returns `PVForecastAkkudoktorLocal._horizon_elevation` for one solar azimuth: the

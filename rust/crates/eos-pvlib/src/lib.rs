@@ -4,8 +4,9 @@
 //! This crate ports the code paths the reference takes, one Rust module per pvlib module,
 //! and on top of them the computations of the EOS call sites.
 //!
-//! pandas is not ported: functions take times as seconds since 1970 UTC and values as
-//! plain slices, one element per time step. Most pvlib functions work element by element;
+//! pandas is not ported: functions take times as a [`times::DatetimeIndex`] (whole
+//! nanoseconds since 1970 UTC and the unit of the pandas index) and values as plain
+//! slices, one element per time step. Most pvlib functions work element by element;
 //! those are ported as functions of one element.
 
 pub mod atmosphere;
@@ -25,6 +26,7 @@ pub mod singlediode;
 pub mod solarposition;
 pub mod spa;
 pub mod temperature;
+pub mod times;
 pub mod tools;
 pub mod tracking;
 

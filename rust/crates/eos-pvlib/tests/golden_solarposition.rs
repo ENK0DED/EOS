@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{Recorded, columns, float, unixtime};
+use common::{Recorded, columns, float, index};
 use eos_parity::{Case, Error, Report};
 use eos_pvlib::solarposition::{self, SolarPositions};
 
@@ -24,7 +24,7 @@ fn get_solarposition() -> Result<(), Error> {
     for call in &Case::load("pvlib/solarposition/get_solarposition")?.calls {
         let temperature = Recorded::read(call.arg("temperature")?)?;
         let positions = solarposition::get_solarposition(
-            &unixtime(call, "unix_seconds")?,
+            &index(call, "unix_seconds")?,
             float(call, "latitude")?,
             float(call, "longitude")?,
             call.arg("altitude")?.as_optional_f64()?,

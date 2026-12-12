@@ -846,11 +846,22 @@ cases named are in `parity/golden/pvlib/`.
   `weather with NaN, ...`).
 - `np.around` rounds halves to the even neighbour: `f64::round_ties_even`
   (`pvlib/tools/_degrees_to_index`).
-- **Times.** pvlib turns an index into seconds since 1970 as float (nanoseconds
-  divided by 1e9): exact for whole seconds. A time with a fraction of a second is
-  rounded there, so pass the float the reference would compute. Day of year and leap
-  year come from the calendar date of the index in its own zone; the reference always
-  passes UTC (`pvlib/tools/calendar`, `pvlib/spa/solar_position`).
+- **Times.** pandas holds a time stamp as a whole number of ticks since 1970 in the unit
+  of the index: `us` for an index that pandas 3 builds from strings or `datetime` objects
+  (the weather frames of the reference), `ns` for one built from nanoseconds. Shifts
+  (`index - pd.Timedelta(minutes=7.5)`, `- interval / 2`) are integer additions, and the
+  day of the year, the month and the leap year come from the integer time stamp converted
+  to UTC (`_pandas_to_doy`, `_interpolate_turbidity` and the monthly look-up call
+  `tz_convert("UTC")`). Only the solar position turns the index into float seconds:
+  `_datetime_to_unixtime` divides `(index - epoch) / pd.Timedelta("1s")`, both in the
+  finer of `us` and the unit of the index, as floats: `ns as f64 / 1e9` for an index of
+  nanoseconds, `us as f64 / 1e6` for one of seconds, milliseconds or microseconds; the
+  two differ for about one time stamp in four with a fraction of a second. So the port
+  takes a `times::DatetimeIndex` (nanoseconds and unit), shifts the integers and converts
+  where pvlib does. Shifting or flooring the float seconds instead moves a time stamp by
+  an ulp near 2^30 s and across midnight in its last nanosecond (`pvlib/tools/
+  calendar_of_time_stamps`, `pvlib/eos/forecast_geometry_of_time_stamps`,
+  `physical_geometry_of_time_stamps`, `solar_basis_angles_of_time_stamps`).
 - **A scalar is not an array of one value.** `ModelChain` passes the air temperature as
   a Series into the solar position, so refraction is computed per time step; a call
   without weather uses 12 °C (`pvlib/modelchain/run_model` against

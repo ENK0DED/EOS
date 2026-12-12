@@ -26,7 +26,7 @@ use crate::pvsystem::{self, CecModule};
 use crate::singlediode::{DiodeParameters, IvPoints};
 use crate::solarposition::SolarPositions;
 use crate::temperature::{self, SapmParameters};
-use crate::tools;
+use crate::times::{self, DatetimeIndex};
 
 /// The system of the model chain: `PVSystem` with one array on a fixed mount.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -50,8 +50,8 @@ pub struct PvSystem {
 /// The columns of the weather frame that the model chain reads, one value per time.
 #[derive(Debug, Clone, Copy)]
 pub struct Weather<'a> {
-    /// The times in seconds since 1970 UTC.
-    pub unixtime: &'a [f64],
+    /// The index of the frame.
+    pub index: &'a DatetimeIndex,
     /// Global horizontal irradiance in W/m².
     pub ghi: &'a [f64],
     /// Direct normal irradiance in W/m².
@@ -108,7 +108,7 @@ pub fn run_model(
     location: &Location,
     weather: &Weather<'_>,
 ) -> ModelChainResults {
-    let count = weather.unixtime.len();
+    let count = weather.index.len();
     assert!(
         [weather.ghi, weather.dni, weather.dhi, weather.temp_air]
             .iter()
@@ -119,7 +119,7 @@ pub fn run_model(
 
     // ModelChain._prep_inputs_solar_pos: the pressure is the one of the altitude.
     let solar_position =
-        location.get_solarposition(weather.unixtime, None, Numeric::Array(weather.temp_air));
+        location.get_solarposition(weather.index, None, Numeric::Array(weather.temp_air));
 
     let mut results = ModelChainResults {
         solar_position,
@@ -151,7 +151,7 @@ pub fn run_model(
 
         // Array.get_irradiance: the extraterrestrial radiation of the day of the index.
         let dni_extra = irradiance::get_extra_radiation(
-            tools::day_of_year(weather.unixtime[index]),
+            times::day_of_year(weather.index.nanoseconds()[index]),
             irradiance::SOLAR_CONSTANT,
         );
         let total_irrad = irradiance::get_total_irradiance(

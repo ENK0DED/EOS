@@ -2,6 +2,7 @@
 
 use crate::Numeric;
 use crate::solarposition;
+use crate::times::{DatetimeIndex, TimeError, Timedelta};
 
 /// The sun positions that `prediction/pvakkuadaptresponse.py:solar_basis` builds its
 /// angular basis from.
@@ -14,11 +15,18 @@ pub struct BasisAngles {
 }
 
 /// Returns the call of pvlib in `prediction/pvakkuadaptresponse.py:solar_basis`: the
-/// position of the sun 7.5 minutes after each time of the index (seconds since 1970 UTC),
-/// at sea level with the defaults of `pvlib.solarposition.get_solarposition`.
-#[must_use]
-pub fn solar_basis_angles(index: &[f64], latitude: f64, longitude: f64) -> BasisAngles {
-    let centers: Vec<f64> = index.iter().map(|time| time + 450.0).collect();
+/// position of the sun 7.5 minutes after each time of the index (shifted as whole time
+/// stamps), at sea level with the defaults of `pvlib.solarposition.get_solarposition`.
+///
+/// # Errors
+///
+/// If a shifted time does not fit 64 bits of nanoseconds.
+pub fn solar_basis_angles(
+    index: &DatetimeIndex,
+    latitude: f64,
+    longitude: f64,
+) -> Result<BasisAngles, TimeError> {
+    let centers = index.shifted(Timedelta::seven_and_a_half_minutes())?;
     let solar = solarposition::get_solarposition(
         &centers,
         latitude,
@@ -27,8 +35,8 @@ pub fn solar_basis_angles(index: &[f64], latitude: f64, longitude: f64) -> Basis
         None,
         Numeric::Scalar(12.0),
     );
-    BasisAngles {
+    Ok(BasisAngles {
         azimuth: solar.azimuth,
         apparent_elevation: solar.apparent_elevation,
-    }
+    })
 }

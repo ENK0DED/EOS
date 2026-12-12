@@ -3,6 +3,7 @@
 use crate::Numeric;
 use crate::atmosphere;
 use crate::spa;
+use crate::times::DatetimeIndex;
 
 /// The columns of the frame `pvlib/solarposition.py:spa_python` returns, one element per
 /// time, all in degrees but the equation of time (minutes).
@@ -45,12 +46,11 @@ pub const ATMOS_REFRACT: f64 = 0.5667;
 /// Returns `pvlib/solarposition.py:spa_python` with `how="numpy"` and the default
 /// `delta_t` and `atmos_refract`.
 ///
-/// `unixtime` holds the times in seconds since 1970 UTC, which is what the reference makes
-/// of its index: its number of ticks divided by the ticks of a second, as floats.
-/// `pressure` is in pascal, `temperature` in degrees Celsius.
+/// pvlib turns the index into float seconds since 1970 with
+/// [`DatetimeIndex::unixtime`]. `pressure` is in pascal, `temperature` in degrees Celsius.
 #[must_use]
 pub fn spa_python(
-    unixtime: &[f64],
+    time: &DatetimeIndex,
     latitude: f64,
     longitude: f64,
     altitude: f64,
@@ -66,6 +66,7 @@ pub fn spa_python(
         delta_t: DELTA_T,
         atmos_refract: ATMOS_REFRACT,
     };
+    let unixtime = time.unixtime();
     let mut result = SolarPositions::default();
     for (index, &time) in unixtime.iter().enumerate() {
         let position = spa::solar_position(time, &observer, temperature.at(index));
@@ -86,7 +87,7 @@ pub fn spa_python(
 /// them the other one follows from it.
 #[must_use]
 pub fn get_solarposition(
-    unixtime: &[f64],
+    time: &DatetimeIndex,
     latitude: f64,
     longitude: f64,
     altitude: Option<f64>,
@@ -99,14 +100,7 @@ pub fn get_solarposition(
         (Some(altitude), None) => (altitude, atmosphere::alt2pres(altitude)),
         (Some(altitude), Some(pressure)) => (altitude, pressure),
     };
-    spa_python(
-        unixtime,
-        latitude,
-        longitude,
-        altitude,
-        pressure,
-        temperature,
-    )
+    spa_python(time, latitude, longitude, altitude, pressure, temperature)
 }
 
 /// Returns `pvlib/solarposition.py:_calculate_simple_day_angle` in radians.
