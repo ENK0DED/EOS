@@ -149,6 +149,9 @@ fn set_nested_value_changes_validates_and_calls_back() -> Result<(), Error> {
                             encode(old),
                             encode(new),
                         ]));
+                        if name_owned == "raise" {
+                            return Err(PyError::value("callback failed"));
+                        }
                         Ok(())
                     });
                     callbacks.push((name.to_owned(), callback.clone()));

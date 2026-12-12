@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{build, decode, encode, error_outcome, registry, str_arg, try_build};
+use common::{build, decode, encode, error_outcome, exception, registry, str_arg, try_build};
 use eos_coremodel::error::{PyError, PyResult};
 use eos_coremodel::pydantic::{self as core, DumpArgs, FromJsonError, PrivateStore};
 use eos_coremodel::pyjson::Indent;
@@ -20,17 +20,23 @@ use eos_pydantic::value::Value;
 const BYTES_GAP: &str = "eos-pydantic raises PydanticSerializationError for bytes that \
                          are not UTF-8 in mode=\"json\", pydantic UnicodeDecodeError";
 
-/// Compares a dump, skipping the call when it meets [`BYTES_GAP`].
+/// The calls that meet [`BYTES_GAP`]: (case, label).
+const BYTES_GAP_CALLS: [(&str, &str); 2] = [
+    ("coremodel/base/model_dump", "dumped json"),
+    ("coremodel/base/model_dump_json", "mode json"),
+];
+
+/// Compares a dump, skipping the two calls of [`BYTES_GAP_CALLS`] while they meet
+/// [`BYTES_GAP`].
 fn compare_dump<V: Into<Golden>>(
+    case: &str,
     call: &Call,
     result: PyResult<V>,
 ) -> Option<Result<(), eos_parity::Mismatch>> {
-    if let Err(error) = &result
+    if BYTES_GAP_CALLS.contains(&(case, call.label.as_str()))
+        && let Err(error) = &result
         && error.class == "PydanticSerializationError"
         && error.message.contains("invalid utf-8")
-        && call
-            .raised()
-            .is_some_and(|raised| raised.kind == "UnicodeDecodeError")
     {
         call.skip(BYTES_GAP);
         return None;
@@ -104,15 +110,15 @@ fn reset_to_defaults_of_every_kind_of_default() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("coremodel/base/reset_to_defaults")?.calls {
         let mut instance = build(str_arg(call, "model"), call.arg("data")?);
-        let result = core::reset_to_defaults(&mut instance).map(|()| {
-            Golden::map([
-                ("model", encode(&instance)),
-                // The port changes the instance in place and returns nothing; the
-                // reference returns the instance itself.
-                ("returns_self", Golden::Bool(true)),
-            ])
-        });
-        report.add(call.compare_outcome(result));
+        // The instance is compared also after an error: the fields before the failing one
+        // keep their defaults.
+        let error = core::reset_to_defaults(&mut instance)
+            .err()
+            .map_or(Golden::Null, |error| exception(&error));
+        report.add(call.compare_result(Golden::map([
+            ("model", encode(&instance)),
+            ("error", error),
+        ])));
     }
     report.finish();
     Ok(())
@@ -130,6 +136,7 @@ fn dump_args(call: &Call) -> Result<(DumpArgs, Option<Indent>), Error> {
             "exclude_unset" => args.options.exclude_unset = value.as_bool()?,
             "exclude_defaults" => args.options.exclude_defaults = value.as_bool()?,
             "exclude_none" => args.options.exclude_none = value.as_bool()?,
+            "by_alias" => args.options.by_alias = value.as_bool()?,
             "include_computed_fields" => args.include_computed_fields = value.as_bool()?,
             "exclude_computed_fields" => {
                 args.exclude_computed_fields = Some(value.as_bool()?);
@@ -149,11 +156,12 @@ fn dump_args(call: &Call) -> Result<(DumpArgs, Option<Indent>), Error> {
 #[test]
 fn model_dump_with_and_without_computed_fields() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("coremodel/base/model_dump")?.calls {
+    let case = "coremodel/base/model_dump";
+    for call in &Case::load(case)?.calls {
         let instance = build(str_arg(call, "model"), call.arg("data")?);
         let (args, _) = dump_args(call)?;
         let dumped = core::model_dump(&instance, &args);
-        if let Some(outcome) = compare_dump(call, dumped.map(|value| encode(&value))) {
+        if let Some(outcome) = compare_dump(case, call, dumped.map(|value| encode(&value))) {
             report.add(outcome);
         }
     }
@@ -164,10 +172,13 @@ fn model_dump_with_and_without_computed_fields() -> Result<(), Error> {
 #[test]
 fn model_dump_json_through_json_dumps() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("coremodel/base/model_dump_json")?.calls {
+    let case = "coremodel/base/model_dump_json";
+    for call in &Case::load(case)?.calls {
         let instance = build(str_arg(call, "model"), call.arg("data")?);
         let (args, indent) = dump_args(call)?;
-        if let Some(outcome) = compare_dump(call, core::model_dump_json(&instance, &args, indent)) {
+        if let Some(outcome) =
+            compare_dump(case, call, core::model_dump_json(&instance, &args, indent))
+        {
             report.add(outcome);
         }
     }
@@ -267,6 +278,11 @@ fn private_steps(model_name: &str, steps: &[Golden]) -> PyResult<Golden> {
         let instance = if is_first { &mut first } else { &mut second };
         let key = step[2].as_str().expect("a key");
         match op {
+            // `instance._uuid = value`.
+            "uuid" => {
+                set_uuid(instance, Value::from(key));
+                results.push(Golden::Null);
+            }
             "assign" => {
                 model::setattr(instance, key, decode(&step[3]))?;
                 results.push(Golden::Null);
