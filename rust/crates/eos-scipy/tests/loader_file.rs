@@ -102,3 +102,35 @@ fn long_reads_beyond_the_end_are_refused() {
         ("UnpicklingError".into(), "pickle data was truncated".into())
     );
 }
+
+/// `BINBYTES8` or `BYTEARRAY8` of protocol 5 with a length, then three bytes and `STOP`.
+fn bytes8(opcode: u8, length: u64) -> Vec<u8> {
+    let mut pickled = vec![0x80, 0x05, opcode];
+    pickled.extend(length.to_le_bytes());
+    pickled.extend(b"xyz.");
+    pickled
+}
+
+#[test]
+fn long_reads_into_bytes_beyond_the_end_are_refused() {
+    // Python allocates the bytes object first: `MemoryError` for 2**63 - 64 bytes,
+    // `pickle data was truncated` where the allocation succeeds.
+    let truncated = (
+        "UnpicklingError".to_owned(),
+        "pickle data was truncated".to_owned(),
+    );
+    for opcode in [0x8e, 0x96] {
+        let huge = bytes8(opcode, (1 << 63) - 64);
+        assert_eq!(outcome(load_grid_interpolator(&huge)), truncated);
+        assert_refused(&huge, "bytes object");
+        assert_refused(
+            &bytes8(opcode, 131_072),
+            "a read of 131072 bytes into a bytes object",
+        );
+        // Shorter than `PREFETCH`: truncated in Python too.
+        assert_eq!(
+            outcome(load_grid_interpolator_file(&bytes8(opcode, 131_071))),
+            truncated
+        );
+    }
+}

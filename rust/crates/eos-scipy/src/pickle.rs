@@ -25,14 +25,22 @@
 //! There the unpickler fills its buffer with `peek` where the file's buffer holds what it
 //! needs, skips what it used before it reads again, and so reads on without a gap; where
 //! `peek` gives less (a frame longer than what is left in the file's buffer, whose size is
-//! `st_blksize`), it reads as from `BytesIO`. The outcome differs between the two only
-//! where a read crosses the end of a frame while the frame still holds bytes (a malformed
-//! pickle), and it depends on the size of the file's buffer there: [`load_file`] refuses
-//! those reads with [`PickleError::Unsupported`]. It also refuses a read of at least
-//! `PREFETCH` (131072) bytes beyond the end of the file, for which `BufferedReader.read`
-//! allocates the whole size first (a `MemoryError` or `OverflowError` for a large one,
-//! where `BytesIO` gives `pickle data was truncated`). Everywhere else both give the
-//! outcome of `BytesIO`.
+//! `st_blksize`), it reads as from `BytesIO`. [`load_file`] refuses with
+//! [`PickleError::Unsupported`] by two rules, each the requested count against the bytes
+//! available; a refusal means Python's outcome may differ, not that it does for this file:
+//!
+//! - An argument (`read`) or a line (`read_line`) that the buffer holds only in part: the
+//!   buffer is a frame that ends before what is asked (a malformed pickle), and Python's
+//!   outcome depends on the size of the file's buffer. The bytes of a bytes object
+//!   (`read_into`, `BINBYTES` and `BYTEARRAY8`) are joined across the end of a frame in
+//!   both and read on.
+//! - A count of at least `PREFETCH` (131072) bytes that is more than the file still holds,
+//!   in `read` and `read_into`: Python allocates the count first (`BufferedReader.read`,
+//!   or the bytes object `readinto` fills), so it raises `MemoryError` or `OverflowError`
+//!   where that fails and reads short where it succeeds, depending on the machine.
+//!   `read_line` asks no count.
+//!
+//! Everywhere else both give the outcome of `BytesIO`.
 //!
 //! What it does not read ends with [`PickleError::Unsupported`], a typed error that is
 //! not an exception of the reference: the opcodes of the text protocols apart from
@@ -1023,12 +1031,7 @@ impl<'a> Unpickler<'a> {
                      the size of the file's buffer)",
                 );
             }
-            if count >= PREFETCH && count > rest.len() {
-                return unsupported(format!(
-                    "a read of {count} bytes beyond the end of a file (BufferedReader.read \
-                     allocates them first)"
-                ));
-            }
+            self.refuse_long_read(count, rest.len(), "")?;
         }
         if self.index as u64 > SSIZE_MAX - count as u64 {
             return unpickling_error("read would overflow (invalid bytecode)");
@@ -1055,12 +1058,33 @@ impl<'a> Unpickler<'a> {
         // function read past it; then the buffer is used up.
         let start = self.file - buffered;
         let rest = &self.data[start..];
+        self.refuse_long_read(count, rest.len(), " into a bytes object")?;
         if count > rest.len() {
             return Err(PickleError::Truncated);
         }
         self.index = self.buffer.len();
         self.file = start + count;
         Ok(&rest[..count])
+    }
+
+    /// The refusal of [`load_file`] for a read of `count` bytes where `available` are
+    /// left: at least `PREFETCH` bytes and more than are left. Python allocates them
+    /// first (`BufferedReader.read`, or the bytes object `readinto` fills), so it raises
+    /// `MemoryError` or `OverflowError` where the allocation fails and reads short where
+    /// it succeeds, depending on the machine.
+    fn refuse_long_read(
+        &self,
+        count: usize,
+        available: usize,
+        into: &str,
+    ) -> Result<(), PickleError> {
+        if self.from_path && count >= PREFETCH && count > available {
+            return unsupported(format!(
+                "a read of {count} bytes{into} beyond the end of a file (Python allocates \
+                 them first)"
+            ));
+        }
+        Ok(())
     }
 
     /// Returns a line of a text argument without its newline: `_Unpickler_Readline`.

@@ -721,10 +721,11 @@ pub fn load_grid_interpolator(
 ///
 /// # Errors
 ///
-/// Those of [`load_grid_interpolator`]. Its outcome differs only for a malformed pickle
-/// whose read crosses the end of a frame, where Python's outcome depends on the size of
-/// the buffer of the file, and for a read of at least 131072 bytes beyond the end of the
-/// file: both are [`PickleError::Unsupported`] (see the module `pickle` of this crate).
+/// Those of [`load_grid_interpolator`], and [`PickleError::Unsupported`] where Python's
+/// outcome may differ, by two rules of the requested count against the bytes available
+/// (see the module `pickle` of this crate): an argument or a line that the buffer holds
+/// only in part (a frame that ends before it), and a count of at least 131072 bytes, of
+/// an argument or of a bytes object, that is more than the file still holds.
 pub fn load_grid_interpolator_file(
     pickled: &[u8],
 ) -> Result<LinearGridInterpolator, GridInterpolatorError> {

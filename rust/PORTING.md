@@ -1488,8 +1488,10 @@ residuals; `np.dot` of two vectors did from 10001 elements on.
   passes a `BytesIO`. The reference opens the table by its path, where Python prefetches
   through `peek`: for a pickle whose argument crosses the end of a frame (no pickler
   writes one) the two readers of Python differ. `load_grid_interpolator` is the first;
-  `load_grid_interpolator_file` reads a file and refuses those reads (see the eos-core
-  section, "A table read from a path").
+  `load_grid_interpolator_file` reads a file and refuses by two rules of the requested
+  count against the bytes available: an argument or line the buffer holds only in part,
+  and a count of at least 131072 bytes beyond the end of the file, also for the bytes of
+  `BINBYTES8` and `BYTEARRAY8` (see the eos-core section, "A table read from a path").
 - **The memo of a pickle is a map, and `MEMOIZE` counts.** The C unpickler gives
   `MEMOIZE` the number of memoized objects as its index, not the index after the largest
   one (`load_grid_interpolator_rejected`, "MEMOIZE after an index further on"). It keeps
@@ -2459,10 +2461,18 @@ so for a malformed pickle whose read crosses the end of a frame that still holds
 the outcome of Python itself changes with the buffer: `80 04 95 02 00 00 00 00 00 00 00
 4a 01 00 00 00 2e` raises `UnpicklingError: File does not hold a RegularGridInterpolator.`
 with a buffer of 4096 bytes and `EOFError: Ran out of input` with one of 2 bytes or from a
-`BytesIO`; a frame of 5142 bytes changes between 4096 and 65536. The port refuses such a
-read or line with the typed `NotImplementedError`, and a read of at least `PREFETCH`
-(131072) bytes beyond the end of the file, which `BufferedReader.read` allocates in full
-first. Everywhere else the outcome is that of `BytesIO`. Case
+`BytesIO`; a frame of 5142 bytes changes between 4096 and 65536. The port refuses with the
+typed `NotImplementedError` by two rules, each the requested count against the bytes
+available (a refusal means Python's outcome may differ, not that it does for this file):
+an argument (`read`) or a line (`read_line`) that the buffer holds only in part, where
+the buffer is a frame that ends before it (the bytes of a bytes object, `read_into` of
+`BINBYTES` and `BYTEARRAY8`, are joined across the end of a frame in both and read on);
+and a count of at least `PREFETCH` (131072) bytes that is more than the file still holds,
+in `read` and `read_into`, because Python allocates the count first (in
+`BufferedReader.read`, or the bytes object `readinto` fills) and so raises `MemoryError`
+or `OverflowError` where that fails and reads short where it succeeds (`80 05 8e`, a
+length of `2**63 - 64`, then `xyz.`: `MemoryError`). `read_line` asks no count.
+Everywhere else the outcome is that of `BytesIO`. Case
 `core/gridinterpolator/load_grid_interpolator_tree`: the label "depends on the buffer"
 marks the outcomes that change between buffers of 2, 4096, 65536 and 1048576 bytes (the
 replay checks the refusal), the others are compared ("frame 1: 4a010000002e framed 1").
