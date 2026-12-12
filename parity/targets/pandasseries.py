@@ -1278,13 +1278,15 @@ def _record_order() -> list[Case]:
     case = Case(
         "pandas/series/series_to_numpy",
         series_to_numpy,
-        "Series.to_numpy of float64, int64 and bool, and with dtype=float.",
+        "Series.to_numpy of float64, int64 and bool, and with dtype=float: read-only where "
+        "no copy is made (no dtype, float64 as float), writable after a conversion.",
     )
     case.call("float64", repeated)
     case.call("int64", series([1, 2]))
     case.call("bool", series([True, False]))
     case.call("int64 as float", series([1, 2]), "float")
     case.call("bool as float", series([True, False]), "float")
+    case.call("float64 as float", series([1.5, np.nan]), "float")
     cases.append(case)
 
     case = Case(

@@ -485,12 +485,14 @@ fn series_to_numpy() -> Result<(), Error> {
     replay("pandas/series/series_to_numpy", |call| {
         let s = series(call.arg("series")?)?;
         let as_float = !call.arg("dtype")?.is_null();
-        // Without a dtype pandas 3 returns a read-only view of the values (copy-on-write).
+        // pandas 3 returns a read-only view where it makes no copy (copy-on-write): without
+        // a dtype, and float64 as float; a conversion gives a new, writable array.
         let view = |value: Value| match value {
             Value::Array(array) => Value::Array(array.read_only()),
             other => other,
         };
         Ok(Ok(match (&s.values, as_float) {
+            (Column::Float64(v), true) => view(Value::from(v.as_slice())),
             (_, true) => Value::from(s.to_f64().map_err(|e| Error::Value(e.to_string()))?),
             (Column::Float64(v), false) => view(Value::from(v.as_slice())),
             (Column::Int64(v), false) => view(Value::from(v.as_slice())),

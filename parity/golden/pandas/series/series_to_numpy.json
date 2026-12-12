@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "pandas/series/series_to_numpy",
  "function": "parity.targets.pandasseries:series_to_numpy",
- "description": "Series.to_numpy of float64, int64 and bool, and with dtype=float.",
+ "description": "Series.to_numpy of float64, int64 and bool, and with dtype=float: read-only where no copy is made (no dtype, float64 as float), writable after a conversion.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -141,6 +141,26 @@
     "dtype": "float"
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAAA=="}}
+  },
+  {
+   "label": "float64 as float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+D8AAAAAAAD4fw=="}}
+    },
+    "dtype": "float"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "writeable": false, "b64": "AAAAAAAA+D8AAAAAAAD4fw=="}}
   }
  ]
 }

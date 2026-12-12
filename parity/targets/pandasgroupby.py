@@ -8,8 +8,9 @@ The reference groups float64 values by an array of hours or dates and by a colum
 (``sum``, ``mean``, ``count``, ``size``, ``transform("mean")``), and takes a rolling
 quantile of hourly values (``rolling(window, min_periods=n).quantile(q)``). The inputs
 hold NaN values and keys, empty and single groups, unsorted keys of int64, str, bool and
-datetime64, values of very different magnitude (to pin the Kahan sum of the Cython
-kernels), zeros of both signs and infinities.
+datetime64, values of very different magnitude (to pin ``np.add.reduceat`` of sorted keys
+without NaN and the Kahan sum of the Cython kernels otherwise), zeros of both signs and
+infinities.
 """
 
 from typing import Any, Optional
