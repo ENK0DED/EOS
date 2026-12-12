@@ -834,6 +834,16 @@ def _nested(case: Case) -> None:
         [("max split", _env("APP_SUB__DEEP__Z=[1]", "APP_MAPPING__A__B=2"), {})],
         options={"_env_nested_max_split": 1},
     )
+    for bound in (-(2**63), 2**63 - 1):
+        _calls(
+            case,
+            "Nested",
+            [
+                (f"max split {bound}, nested name", _env("APP_SUB__X=2"), {}),
+                (f"max split {bound}, no nested name", _env("APP_ITEMS=[1]"), {}),
+            ],
+            options={"_env_nested_max_split": bound},
+        )
     _calls(
         case,
         "Nested",

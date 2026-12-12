@@ -11284,6 +11284,338 @@
    }
   },
   {
+   "label": "Nested max split -9223372036854775808, nested name",
+   "args": {
+    "settings": "Nested",
+    "environ": [
+     ["APP_SUB__X", "2"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {
+     "_env_nested_max_split": -9223372036854775808
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C ssize_t"
+   }
+  },
+  {
+   "label": "Nested max split -9223372036854775808, no nested name",
+   "args": {
+    "settings": "Nested",
+    "environ": [
+     ["APP_ITEMS", "[1]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {
+     "_env_nested_max_split": -9223372036854775808
+    }
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "items": ["list", 1]
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "items": ["list", 1]
+    },
+    "outcome": {
+     "ok": {
+      "repr": "Nested(sub=Sub(x=1, y='a', deep=None), opt=None, items=[1], mapping={}, either=0, aliased=1, choice=0, pet=Cat(kind='cat', lives=9))",
+      "fields_set": ["items"],
+      "value": [
+       "model",
+       "Nested",
+       {
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ],
+        "opt": null,
+        "items": ["list", 1],
+        "mapping": {},
+        "either": 0,
+        "aliased": 1,
+        "choice": 0,
+        "pet": [
+         "model",
+         "Cat",
+         {
+          "kind": "cat",
+          "lives": 9
+         },
+         [],
+         null
+        ]
+       },
+       ["items"],
+       null
+      ],
+      "dump": {
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "opt": null,
+       "items": ["list", 1],
+       "mapping": {},
+       "either": 0,
+       "aliased": 1,
+       "choice": 0,
+       "pet": {
+        "kind": "cat",
+        "lives": 9
+       }
+      },
+      "dump_json": "{\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"opt\":null,\"items\":[1],\"mapping\":{},\"either\":0,\"aliased\":1,\"choice\":0,\"pet\":{\"kind\":\"cat\",\"lives\":9}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "Nested max split 9223372036854775807, nested name",
+   "args": {
+    "settings": "Nested",
+    "environ": [
+     ["APP_SUB__X", "2"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {
+     "_env_nested_max_split": 9223372036854775807
+    }
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "x": "2"
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "sub": {
+      "x": "2"
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": "Nested(sub=Sub(x=2, y='a', deep=None), opt=None, items=[], mapping={}, either=0, aliased=1, choice=0, pet=Cat(kind='cat', lives=9))",
+      "fields_set": ["sub"],
+      "value": [
+       "model",
+       "Nested",
+       {
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 2,
+          "y": "a",
+          "deep": null
+         },
+         ["x"],
+         null
+        ],
+        "opt": null,
+        "items": ["list"],
+        "mapping": {},
+        "either": 0,
+        "aliased": 1,
+        "choice": 0,
+        "pet": [
+         "model",
+         "Cat",
+         {
+          "kind": "cat",
+          "lives": 9
+         },
+         [],
+         null
+        ]
+       },
+       ["sub"],
+       null
+      ],
+      "dump": {
+       "sub": {
+        "x": 2,
+        "y": "a",
+        "deep": null
+       },
+       "opt": null,
+       "items": ["list"],
+       "mapping": {},
+       "either": 0,
+       "aliased": 1,
+       "choice": 0,
+       "pet": {
+        "kind": "cat",
+        "lives": 9
+       }
+      },
+      "dump_json": "{\"sub\":{\"x\":2,\"y\":\"a\",\"deep\":null},\"opt\":null,\"items\":[],\"mapping\":{},\"either\":0,\"aliased\":1,\"choice\":0,\"pet\":{\"kind\":\"cat\",\"lives\":9}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "Nested max split 9223372036854775807, no nested name",
+   "args": {
+    "settings": "Nested",
+    "environ": [
+     ["APP_ITEMS", "[1]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {
+     "_env_nested_max_split": 9223372036854775807
+    }
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "items": ["list", 1]
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "items": ["list", 1]
+    },
+    "outcome": {
+     "ok": {
+      "repr": "Nested(sub=Sub(x=1, y='a', deep=None), opt=None, items=[1], mapping={}, either=0, aliased=1, choice=0, pet=Cat(kind='cat', lives=9))",
+      "fields_set": ["items"],
+      "value": [
+       "model",
+       "Nested",
+       {
+        "sub": [
+         "model",
+         "Sub",
+         {
+          "x": 1,
+          "y": "a",
+          "deep": null
+         },
+         [],
+         null
+        ],
+        "opt": null,
+        "items": ["list", 1],
+        "mapping": {},
+        "either": 0,
+        "aliased": 1,
+        "choice": 0,
+        "pet": [
+         "model",
+         "Cat",
+         {
+          "kind": "cat",
+          "lives": 9
+         },
+         [],
+         null
+        ]
+       },
+       ["items"],
+       null
+      ],
+      "dump": {
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "opt": null,
+       "items": ["list", 1],
+       "mapping": {},
+       "either": 0,
+       "aliased": 1,
+       "choice": 0,
+       "pet": {
+        "kind": "cat",
+        "lives": 9
+       }
+      },
+      "dump_json": "{\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"opt\":null,\"items\":[1],\"mapping\":{},\"either\":0,\"aliased\":1,\"choice\":0,\"pet\":{\"kind\":\"cat\",\"lives\":9}}"
+     }
+    }
+   }
+  },
+  {
    "label": "Nested other delimiter",
    "args": {
     "settings": "Nested",

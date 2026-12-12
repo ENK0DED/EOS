@@ -122,8 +122,10 @@ pub struct EnvSettingsSource {
     pub env_parse_enums: Option<bool>,
     /// `self.env_nested_delimiter`.
     pub env_nested_delimiter: Option<String>,
-    /// `self.maxsplit`: `(env_nested_max_split or 0) - 1`.
-    pub maxsplit: i64,
+    /// `self.maxsplit`: `(env_nested_max_split or 0) - 1`, `None` where that is below
+    /// `i64::MIN` (`env_nested_max_split=-2**63`): Python holds the int, and `str.split`
+    /// raises `OverflowError` for it.
+    pub maxsplit: Option<i64>,
     /// `self.config.get('enable_decoding')`.
     pub enable_decoding: bool,
     /// `self.env_vars`.
@@ -200,10 +202,7 @@ impl EnvSettingsSource {
                 .env_nested_delimiter
                 .clone()
                 .or_else(|| config.env_nested_delimiter.clone()),
-            maxsplit: match max_split {
-                Some(n) if n != 0 => n - 1,
-                _ => -1,
-            },
+            maxsplit: max_split.unwrap_or(0).checked_sub(1),
             enable_decoding: config.enable_decoding,
             env_vars: Vec::new(),
             source_name: "EnvSettingsSource",
@@ -479,7 +478,14 @@ impl EnvSettingsSource {
                 continue;
             };
             let rest = &env_name[prefix.len()..];
-            let mut parts = py_split(rest, delimiter, self.maxsplit);
+            let Some(maxsplit) = self.maxsplit else {
+                return Err(PyError::new(
+                    "OverflowError",
+                    "Python int too large to convert to C ssize_t",
+                )
+                .into());
+            };
+            let mut parts = py_split(rest, delimiter, maxsplit);
             let last_key = parts.pop().unwrap_or_default();
             let mut target: Option<Target> = Some(top.clone());
             for key in &parts {
