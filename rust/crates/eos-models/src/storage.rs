@@ -1,0 +1,875 @@
+//! Energy storage model: house battery and electric vehicle.
+//!
+//! Port of `akkudoktoreos/devices/models/storage.py`.
+//!
+//! A vehicle is a storage with an availability window (it can only charge while plugged in)
+//! and without discharging. The physics: constant or power dependent efficiencies, charge
+//! and discharge power limits that depend on the state of charge, a minimum and maximum
+//! state of charge, and the fallback of a requested charge level to the next lower level
+//! when the battery cannot take it.
+//!
+//! All state lives in the same flat arrays as in Python:
+//!
+//! - `fields`: `(n_storages, N_FIELDS)` scalar parameters, columns `F_*`
+//! - `tables`: `(n_storages, N_TABLES, 101)` curves per power or SoC percent
+//! - `rates`: `(n_storages, n_rates)` charge levels, descending, padded with -1
+//!
+//! Where a division of the compiled Python code can have a divisor of 0 (a `scale` or an
+//! efficiency of 0), Python raises `ZeroDivisionError` and the function here returns that
+//! error. Arguments a call changed before it failed stay changed, as in Python.
+
+use eos_numeric::py::{self, ZeroDivisionError};
+use eos_numeric::{NdArray, np};
+
+use crate::error::{Error, wrapped_index};
+
+/// Resolution of the dense tables: one value per percent, index 0 ... 100.
+pub const TABLE_POINTS: usize = 101;
+
+/// Charge levels of a storage that has none configured.
+pub const DEFAULT_CHARGE_RATES: [f64; 11] = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
+
+/// Column of `fields`: capacity \[Wh\].
+pub const F_CAPACITY_WH: usize = 0;
+/// Column of `fields`: constant charging efficiency.
+pub const F_CHARGING_EFFICIENCY: usize = 1;
+/// Column of `fields`: constant discharging efficiency.
+pub const F_DISCHARGING_EFFICIENCY: usize = 2;
+/// Column of `fields`: rated charge power \[W\].
+pub const F_MAX_CHARGE_W: usize = 3;
+/// Column of `fields`: rated discharge power \[W\].
+pub const F_MAX_DISCHARGE_W: usize = 4;
+/// Column of `fields`: state of charge at the start of the horizon \[%\].
+pub const F_INITIAL_SOC_PCT: usize = 5;
+/// Column of `fields`: minimum state of charge \[%\].
+pub const F_MIN_SOC_PCT: usize = 6;
+/// Column of `fields`: maximum state of charge \[%\].
+pub const F_MAX_SOC_PCT: usize = 7;
+/// Column of `fields`: levelized cost of storage \[EUR/kWh\].
+pub const F_LCOS_PER_KWH: usize = 8;
+/// Column of `fields`: 1 for a vehicle, else 0.
+pub const F_IS_VEHICLE: usize = 9;
+/// Column of `fields`: 1 if the charge power depends on the state of charge.
+pub const F_HAS_CHARGE_LIMIT: usize = 10;
+/// Column of `fields`: 1 if the discharge power depends on the state of charge.
+pub const F_HAS_DISCHARGE_LIMIT: usize = 11;
+/// Column of `fields`: 1 if the charging efficiency depends on the power.
+pub const F_HAS_CHARGE_EFFICIENCY: usize = 12;
+/// Column of `fields`: 1 if the discharging efficiency depends on the power.
+pub const F_HAS_DISCHARGE_EFFICIENCY: usize = 13;
+/// Column of `fields`: table index per Wh of stored energy (100 / capacity).
+pub const F_SOC_INDEX_PER_WH: usize = 14;
+/// Column of `fields`: table index per Wh charged in a slot (100 / rated charge energy).
+pub const F_CHARGE_INDEX_PER_WH: usize = 15;
+/// Column of `fields`: table index per Wh discharged in a slot.
+pub const F_DISCHARGE_INDEX_PER_WH: usize = 16;
+/// Column of `fields`: charge energy of a slot at rated power \[Wh\].
+pub const F_RATED_CHARGE_WH: usize = 17;
+/// Column of `fields`: discharge energy of a slot at rated power \[Wh\].
+pub const F_RATED_DISCHARGE_WH: usize = 18;
+/// Column of `fields`: 1 for a battery that shaves peaks.
+pub const F_PEAK_SHAVING: usize = 19;
+/// Number of columns of `fields`.
+pub const N_FIELDS: usize = 20;
+
+/// Slice of `tables`: raw charge energy of one slot per SoC percent, capped at rated power.
+pub const T_CHARGE_LIMIT_WH: usize = 0;
+/// Slice of `tables`: raw discharge energy of one slot per SoC percent.
+pub const T_DISCHARGE_LIMIT_WH: usize = 1;
+/// Slice of `tables`: charging efficiency per percent of rated charge power.
+pub const T_CHARGE_EFFICIENCY: usize = 2;
+/// Slice of `tables`: discharging efficiency per percent of rated discharge power.
+pub const T_DISCHARGE_EFFICIENCY: usize = 3;
+/// Number of slices of `tables`.
+pub const N_TABLES: usize = 4;
+
+/// The last index of a table, as the signed int the compiled code compares with.
+const LAST_TABLE_INDEX: i64 = 100;
+
+/// Parameters of a house battery or an electric vehicle.
+///
+/// Two storages are equal if all fields but `available` and `discharge_floor_pct` are
+/// equal, like the Python dataclass (`compare=False` on those two).
+#[derive(Debug, Clone)]
+pub struct StorageParams {
+    /// Capacity \[Wh\]; 0 is a battery that stores nothing.
+    pub capacity_wh: f64,
+    /// State of charge at the start of the horizon \[%\].
+    pub initial_soc_pct: f64,
+    /// Discharging stops at this state of charge \[%\]. Vehicles use 0.
+    pub min_soc_pct: f64,
+    /// Charging stops at this state of charge \[%\].
+    pub max_soc_pct: f64,
+    /// Constant charging efficiency, used without curve.
+    pub charging_efficiency: f64,
+    /// Constant discharging efficiency, used without curve.
+    pub discharging_efficiency: f64,
+    /// Rated charge power \[W\].
+    pub max_charge_power_w: f64,
+    /// Rated discharge power \[W\], 0 for a vehicle.
+    pub max_discharge_power_w: f64,
+    /// Levelized cost of storage per kWh the battery delivers \[EUR/kWh\].
+    pub lcos_per_kwh: f64,
+    /// Charge levels as factor of rated power. A level the storage cannot take falls back
+    /// to the next lower one.
+    pub charge_rates: Vec<f64>,
+    /// Battery only: while it is held, it covers the import above the grid import limit,
+    /// and its grid charging is cut to what is left of the limit.
+    pub peak_shaving: bool,
+    /// Finest step of the charge power \[W\], `None` for only the charge levels. It is used
+    /// to fill the grid import limit.
+    pub charge_power_step_w: Option<f64>,
+    /// 101 charge power limits \[W\], index = SoC percent.
+    pub charge_power_limit_w_by_soc: Option<Vec<f64>>,
+    /// 101 discharge power limits \[W\], index = SoC percent.
+    pub discharge_power_limit_w_by_soc: Option<Vec<f64>>,
+    /// `(power_fraction, efficiency)` points of the charge efficiency, replacing the
+    /// constant. The fractions must not descend (`np.interp` does not check that, and its
+    /// result for other curves depends on its search).
+    pub charging_efficiency_curve: Option<Vec<(f64, f64)>>,
+    /// Same for discharging.
+    pub discharging_efficiency_curve: Option<Vec<(f64, f64)>>,
+    /// Electric vehicle: no discharging, charges up to full within a slot.
+    pub is_vehicle: bool,
+    /// Vehicle only: per slot whether it is plugged in (`None`: always).
+    pub available: Option<Vec<bool>>,
+    /// Battery only: per slot the state of charge planned discharge stops at \[%\], e.g. a
+    /// reserve for unplanned consumption. It only raises `min_soc_pct`; slots it does not
+    /// cover, and `None`, keep `min_soc_pct`.
+    pub discharge_floor_pct: Option<Vec<f64>>,
+    /// Battery only: a full charge is being held until its completion is reported. In this
+    /// many slots from slot 0 the battery keeps charging and neither discharges nor
+    /// exports.
+    pub full_charge_hold_slots: i64,
+}
+
+impl StorageParams {
+    /// Returns the parameters of a storage with the defaults of the Python dataclass: empty,
+    /// 0 % to 100 %, efficiencies of 0.88, 5000 W in both directions, the default charge
+    /// levels, no curves, a battery.
+    #[must_use]
+    pub fn new(capacity_wh: f64) -> Self {
+        Self {
+            capacity_wh,
+            initial_soc_pct: 0.0,
+            min_soc_pct: 0.0,
+            max_soc_pct: 100.0,
+            charging_efficiency: 0.88,
+            discharging_efficiency: 0.88,
+            max_charge_power_w: 5000.0,
+            max_discharge_power_w: 5000.0,
+            lcos_per_kwh: 0.0,
+            charge_rates: DEFAULT_CHARGE_RATES.to_vec(),
+            peak_shaving: false,
+            charge_power_step_w: None,
+            charge_power_limit_w_by_soc: None,
+            discharge_power_limit_w_by_soc: None,
+            charging_efficiency_curve: None,
+            discharging_efficiency_curve: None,
+            is_vehicle: false,
+            available: None,
+            discharge_floor_pct: None,
+            full_charge_hold_slots: 0,
+        }
+    }
+}
+
+impl PartialEq for StorageParams {
+    fn eq(&self, other: &Self) -> bool {
+        // All fields but `available` and `discharge_floor_pct`, like the Python dataclass.
+        self.capacity_wh == other.capacity_wh
+            && self.initial_soc_pct == other.initial_soc_pct
+            && self.min_soc_pct == other.min_soc_pct
+            && self.max_soc_pct == other.max_soc_pct
+            && self.charging_efficiency == other.charging_efficiency
+            && self.discharging_efficiency == other.discharging_efficiency
+            && self.max_charge_power_w == other.max_charge_power_w
+            && self.max_discharge_power_w == other.max_discharge_power_w
+            && self.lcos_per_kwh == other.lcos_per_kwh
+            && self.charge_rates == other.charge_rates
+            && self.peak_shaving == other.peak_shaving
+            && self.charge_power_step_w == other.charge_power_step_w
+            && self.charge_power_limit_w_by_soc == other.charge_power_limit_w_by_soc
+            && self.discharge_power_limit_w_by_soc == other.discharge_power_limit_w_by_soc
+            && self.charging_efficiency_curve == other.charging_efficiency_curve
+            && self.discharging_efficiency_curve == other.discharging_efficiency_curve
+            && self.is_vehicle == other.is_vehicle
+            && self.full_charge_hold_slots == other.full_charge_hold_slots
+    }
+}
+
+/// The parameters of storages, flattened into arrays (see the module description).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PackedStorages {
+    /// Scalar parameters, shape `(n_storages, N_FIELDS)`.
+    pub fields: NdArray<f64>,
+    /// Dense curves, shape `(n_storages, N_TABLES, 101)`.
+    pub tables: NdArray<f64>,
+    /// Charge levels, descending, padded with -1, shape `(n_storages, n_rates)`.
+    pub rates: NdArray<f64>,
+    /// 1.0 where the storage may charge, shape `(n_storages, slots)`.
+    pub available: NdArray<f64>,
+}
+
+/// The largest number of step levels [`levels_with_steps`] returns. The reference has no
+/// limit but the memory of the machine.
+const MAX_STEP_LEVELS: i64 = 1 << 24;
+
+/// Returns the distinct values in their order: of equal values (`0.0` and `-0.0`) the
+/// first one, as a Python set keeps them.
+///
+/// # Errors
+///
+/// If a value is NaN: the order of a Python set with a NaN, and of a sort over it, does
+/// not follow from the source of the reference.
+fn distinct(values: &[f64]) -> Result<Vec<f64>, Error> {
+    let mut kept: Vec<f64> = Vec::with_capacity(values.len());
+    for &value in values {
+        if value.is_nan() {
+            return Err(Error::Undefined(
+                "a charge level is NaN: the order of the levels is not defined".to_owned(),
+            ));
+        }
+        if !kept.contains(&value) {
+            kept.push(value);
+        }
+    }
+    Ok(kept)
+}
+
+/// Sorts values without NaN in ascending order, equal values in their order (Python's
+/// `sorted`).
+fn sort_ascending(values: &mut [f64]) {
+    values.sort_by(|left, right| left.partial_cmp(right).expect("no value is NaN"));
+}
+
+/// Returns `math.ceil(x)` or `math.floor(x)` of Python as a 64 bit int.
+fn python_int_of(rounded: f64) -> Result<i64, Error> {
+    if rounded.is_nan() {
+        return Err(Error::value("cannot convert float NaN to integer"));
+    }
+    if rounded.is_infinite() {
+        return Err(Error::Overflow(
+            "cannot convert float infinity to integer".to_owned(),
+        ));
+    }
+    py::int(rounded).ok_or_else(|| {
+        Error::Undefined(
+            "a charge power step gives a level count beyond 64 bits; the reference goes on \
+             with a larger int"
+                .to_owned(),
+        )
+    })
+}
+
+/// Returns the charge levels and the multiples of `charge_power_step_w`, ascending.
+///
+/// The multiples lie between the smallest and the largest positive charge level.
+///
+/// # Errors
+///
+/// What Python raises: `ZeroDivisionError` ("float division by zero") for a step of 0,
+/// `ValueError` for a step of NaN and `OverflowError` for a step so small that the count
+/// of steps is infinite. [`Error::Undefined`] for a NaN charge level, for a step that
+/// gives a NaN level (an infinite step) and for more than 2^24 steps, where the reference
+/// is limited by the memory of its machine.
+pub fn levels_with_steps(storage: &StorageParams) -> Result<Vec<f64>, Error> {
+    let mut levels = distinct(&storage.charge_rates)?;
+    sort_ascending(&mut levels);
+    let positive: Vec<f64> = levels
+        .iter()
+        .copied()
+        .filter(|&level| level > 0.0)
+        .collect();
+    let Some(step_w) = storage.charge_power_step_w else {
+        return Ok(levels);
+    };
+    if positive.is_empty() || storage.max_charge_power_w <= 0.0 {
+        return Ok(levels);
+    }
+    let divide = |level: f64| -> Result<f64, Error> {
+        py::true_div(level * storage.max_charge_power_w, step_w)
+            .map_err(|_| Error::FloatDivisionByZero)
+    };
+    let first = python_int_of(divide(positive[0])?.ceil())?;
+    let last = python_int_of(divide(positive[positive.len() - 1])?.floor())?;
+    if last.saturating_sub(first) >= MAX_STEP_LEVELS {
+        return Err(Error::Undefined(format!(
+            "a charge power step of {step_w} W gives more than {MAX_STEP_LEVELS} levels"
+        )));
+    }
+    // steps = np.arange(first, last + 1) * step_w / max_charge_power_w
+    let mut combined = levels;
+    for multiple in first..=last {
+        #[allow(clippy::cast_precision_loss)]
+        let step = multiple as f64 * step_w / storage.max_charge_power_w;
+        if step.is_nan() {
+            return Err(Error::Undefined(format!(
+                "a charge power step of {step_w} W gives a NaN level"
+            )));
+        }
+        // np.min(np.abs(step - positive), initial=1.0) <= 1e-9
+        let mut nearest = 1.0;
+        for &level in &positive {
+            nearest = np::minimum(nearest, (step - level).abs());
+        }
+        let listed = nearest <= 1e-9;
+        if !listed {
+            combined.push(step);
+        }
+    }
+    sort_ascending(&mut combined);
+    Ok(combined)
+}
+
+/// Interpolates an efficiency curve at every power percent 0 ... 100.
+///
+/// Port of `storage.py:_dense_curve`.
+///
+/// # Errors
+///
+/// `ValueError` for a curve without points, as the unpacking in Python raises it.
+pub fn dense_curve(curve: &[(f64, f64)]) -> Result<Vec<f64>, Error> {
+    if curve.is_empty() {
+        return Err(Error::value(
+            "not enough values to unpack (expected 2, got 0)",
+        ));
+    }
+    let fractions: Vec<f64> = curve.iter().map(|point| point.0).collect();
+    let efficiencies: Vec<f64> = curve.iter().map(|point| point.1).collect();
+    Ok(np::linspace(0.0, 1.0, TABLE_POINTS)
+        .into_iter()
+        .map(|fraction| np::interp(fraction, &fractions, &efficiencies))
+        .collect())
+}
+
+/// Writes the energies of a power limit per SoC percent into a table.
+///
+/// numpy assigns a list of 101 values or repeats a single value; other lengths fail.
+fn write_limit_table(
+    tables: &mut NdArray<f64>,
+    index: usize,
+    table: usize,
+    limits_w: &[f64],
+    slot_duration_h: f64,
+    rated_wh: f64,
+) -> Result<(), Error> {
+    if limits_w.len() != TABLE_POINTS && limits_w.len() != 1 {
+        return Err(Error::Value(format!(
+            "could not broadcast input array from shape ({},) into shape ({TABLE_POINTS},)",
+            limits_w.len()
+        )));
+    }
+    for point in 0..TABLE_POINTS {
+        let limit_w = limits_w[if limits_w.len() == 1 { 0 } else { point }];
+        tables[[index, table, point]] = py::min(limit_w * slot_duration_h, rated_wh);
+    }
+    Ok(())
+}
+
+/// Flattens storage parameters into the arrays the step functions use.
+///
+/// - `storages`: storages in plan order (batteries first, then vehicles).
+/// - `slot_duration_h`: slot duration \[h\].
+/// - `slots`: number of slots of the horizon.
+///
+/// # Errors
+///
+/// `ValueError` for a power limit table that has neither 101 values nor one, and for an
+/// efficiency curve without points, as numpy and Python raise them. [`Error::Undefined`]
+/// for a NaN charge level.
+pub fn pack_storages(
+    storages: &[StorageParams],
+    slot_duration_h: f64,
+    slots: usize,
+) -> Result<PackedStorages, Error> {
+    let count = storages.len();
+    let mut fields = NdArray::filled(&[count, N_FIELDS], 0.0);
+    let mut tables = NdArray::filled(&[count, N_TABLES, TABLE_POINTS], 0.0);
+    let width = storages
+        .iter()
+        .map(|storage| storage.charge_rates.len())
+        .max()
+        .unwrap_or(1);
+    let mut rates = NdArray::filled(&[count, py::max(width, 1)], -1.0);
+    let mut available = NdArray::filled(&[count, slots], 1.0);
+    for (index, storage) in storages.iter().enumerate() {
+        fields[[index, F_CAPACITY_WH]] = storage.capacity_wh;
+        fields[[index, F_CHARGING_EFFICIENCY]] = storage.charging_efficiency;
+        fields[[index, F_DISCHARGING_EFFICIENCY]] = storage.discharging_efficiency;
+        fields[[index, F_MAX_CHARGE_W]] = storage.max_charge_power_w;
+        fields[[index, F_MAX_DISCHARGE_W]] = storage.max_discharge_power_w;
+        fields[[index, F_INITIAL_SOC_PCT]] = storage.initial_soc_pct;
+        fields[[index, F_MIN_SOC_PCT]] = storage.min_soc_pct;
+        fields[[index, F_MAX_SOC_PCT]] = storage.max_soc_pct;
+        fields[[index, F_LCOS_PER_KWH]] = storage.lcos_per_kwh;
+        fields[[index, F_IS_VEHICLE]] = if storage.is_vehicle { 1.0 } else { 0.0 };
+        fields[[index, F_PEAK_SHAVING]] = if storage.peak_shaving && !storage.is_vehicle {
+            1.0
+        } else {
+            0.0
+        };
+        let rated_charge_wh = storage.max_charge_power_w * slot_duration_h;
+        let rated_discharge_wh = storage.max_discharge_power_w * slot_duration_h;
+        fields[[index, F_RATED_CHARGE_WH]] = rated_charge_wh;
+        fields[[index, F_RATED_DISCHARGE_WH]] = rated_discharge_wh;
+        // A rated power or capacity of 0 maps every energy to the 0 % entry.
+        fields[[index, F_SOC_INDEX_PER_WH]] = if storage.capacity_wh > 0.0 {
+            100.0 / storage.capacity_wh
+        } else {
+            0.0
+        };
+        fields[[index, F_CHARGE_INDEX_PER_WH]] = if rated_charge_wh > 0.0 {
+            100.0 / rated_charge_wh
+        } else {
+            0.0
+        };
+        fields[[index, F_DISCHARGE_INDEX_PER_WH]] = if rated_discharge_wh > 0.0 {
+            100.0 / rated_discharge_wh
+        } else {
+            0.0
+        };
+        if let Some(limits_w) = &storage.charge_power_limit_w_by_soc {
+            fields[[index, F_HAS_CHARGE_LIMIT]] = 1.0;
+            write_limit_table(
+                &mut tables,
+                index,
+                T_CHARGE_LIMIT_WH,
+                limits_w,
+                slot_duration_h,
+                rated_charge_wh,
+            )?;
+        }
+        if let Some(limits_w) = &storage.discharge_power_limit_w_by_soc {
+            fields[[index, F_HAS_DISCHARGE_LIMIT]] = 1.0;
+            write_limit_table(
+                &mut tables,
+                index,
+                T_DISCHARGE_LIMIT_WH,
+                limits_w,
+                slot_duration_h,
+                rated_discharge_wh,
+            )?;
+        }
+        if let Some(curve) = &storage.charging_efficiency_curve {
+            fields[[index, F_HAS_CHARGE_EFFICIENCY]] = 1.0;
+            for (point, efficiency) in dense_curve(curve)?.into_iter().enumerate() {
+                tables[[index, T_CHARGE_EFFICIENCY, point]] = efficiency;
+            }
+        }
+        if let Some(curve) = &storage.discharging_efficiency_curve {
+            fields[[index, F_HAS_DISCHARGE_EFFICIENCY]] = 1.0;
+            for (point, efficiency) in dense_curve(curve)?.into_iter().enumerate() {
+                tables[[index, T_DISCHARGE_EFFICIENCY, point]] = efficiency;
+            }
+        }
+        // sorted(set(charge_rates), reverse=True)
+        let mut levels = distinct(&storage.charge_rates)?;
+        sort_ascending(&mut levels);
+        for (position, &level) in levels.iter().rev().enumerate() {
+            rates[[index, position]] = level;
+        }
+        if let Some(window) = &storage.available {
+            for slot in 0..slots {
+                available[[index, slot]] = 0.0;
+            }
+            for (slot, &plugged) in window.iter().take(slots).enumerate() {
+                available[[index, slot]] = if plugged { 1.0 } else { 0.0 };
+            }
+        }
+    }
+    Ok(PackedStorages {
+        fields,
+        tables,
+        rates,
+        available,
+    })
+}
+
+/// Returns the discharge floor of every storage and slot \[Wh\], 0 where none is set.
+///
+/// See [`StorageParams::discharge_floor_pct`]; a floor below the minimum state of charge
+/// has no effect (the step functions take the higher of both).
+#[must_use]
+pub fn pack_discharge_floors(storages: &[StorageParams], slots: usize) -> NdArray<f64> {
+    let mut floors = NdArray::filled(&[storages.len(), slots], 0.0);
+    for (index, storage) in storages.iter().enumerate() {
+        let Some(floor_pct) = &storage.discharge_floor_pct else {
+            continue;
+        };
+        if storage.is_vehicle {
+            continue;
+        }
+        for (slot, &value) in floor_pct.iter().take(slots).enumerate() {
+            floors[[index, slot]] = value / 100.0 * storage.capacity_wh;
+        }
+    }
+    floors
+}
+
+/// Returns a table entry with the index clamped to `0 ... 100`.
+#[must_use]
+pub fn table_entry(tables: &NdArray<f64>, storage: usize, table: usize, index: i64) -> f64 {
+    if index <= 0 {
+        return tables[[storage, table, 0]];
+    }
+    if index > LAST_TABLE_INDEX {
+        return tables[[storage, table, TABLE_POINTS - 1]];
+    }
+    tables[[
+        storage,
+        table,
+        usize::try_from(index).expect("the index is positive"),
+    ]]
+}
+
+/// Returns the entry of an efficiency table as `discharge` and `charge` read it: an index
+/// above 100 is the last entry, and a negative one counts from the end.
+///
+/// # Panics
+///
+/// If the index is below -101. The compiled reference reads other memory there.
+fn efficiency_entry(tables: &NdArray<f64>, storage: usize, table: usize, index: i64) -> f64 {
+    if index <= LAST_TABLE_INDEX {
+        tables[[storage, table, wrapped_index(index, TABLE_POINTS)]]
+    } else {
+        tables[[storage, table, TABLE_POINTS - 1]]
+    }
+}
+
+/// Returns the raw discharge energy of a slot \[Wh\] at the current state of charge.
+#[must_use]
+pub fn discharge_slot_cap_wh(
+    fields: &NdArray<f64>,
+    tables: &NdArray<f64>,
+    soc_wh: f64,
+    storage: usize,
+    slot_duration_h: f64,
+    scale: f64,
+) -> f64 {
+    if fields[[storage, F_HAS_DISCHARGE_LIMIT]] == 0.0 {
+        return fields[[storage, F_MAX_DISCHARGE_W]] * slot_duration_h * scale;
+    }
+    let index = py::njit_int(soc_wh * fields[[storage, F_SOC_INDEX_PER_WH]] + 0.5);
+    table_entry(tables, storage, T_DISCHARGE_LIMIT_WH, index) * scale
+}
+
+/// Returns the discharging efficiency at the slot power of `slot_raw_wh`.
+///
+/// # Errors
+///
+/// If the storage has an efficiency curve and `scale` is 0, where Python raises
+/// `ZeroDivisionError`.
+pub fn discharging_efficiency_at(
+    fields: &NdArray<f64>,
+    tables: &NdArray<f64>,
+    storage: usize,
+    slot_raw_wh: f64,
+    scale: f64,
+) -> Result<f64, ZeroDivisionError> {
+    if fields[[storage, F_HAS_DISCHARGE_EFFICIENCY]] == 0.0 {
+        return Ok(fields[[storage, F_DISCHARGING_EFFICIENCY]]);
+    }
+    let index = py::njit_int(
+        py::true_div(slot_raw_wh, scale)? * fields[[storage, F_DISCHARGE_INDEX_PER_WH]] + 0.5,
+    );
+    Ok(table_entry(tables, storage, T_DISCHARGE_EFFICIENCY, index))
+}
+
+/// Returns the DC energy a full-power discharge delivers in one slot.
+///
+/// # Errors
+///
+/// If the storage has an efficiency curve and `scale` is 0, where Python raises
+/// `ZeroDivisionError`.
+pub fn rated_discharge_energy_dc_wh(
+    fields: &NdArray<f64>,
+    tables: &NdArray<f64>,
+    storage: usize,
+    scale: f64,
+) -> Result<f64, ZeroDivisionError> {
+    let rated_slot_wh = fields[[storage, F_RATED_DISCHARGE_WH]] * scale;
+    Ok(rated_slot_wh * discharging_efficiency_at(fields, tables, storage, rated_slot_wh, scale)?)
+}
+
+/// Returns the DC energy still deliverable within the slot \[Wh\].
+///
+/// `floor_wh` raises the minimum state of charge for this slot (see [`discharge`]); the
+/// Python default is 0.
+///
+/// # Errors
+///
+/// If the storage has an efficiency curve and `scale` is 0, where Python raises
+/// `ZeroDivisionError`.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the parameters of the Python function"
+)]
+pub fn remaining_discharge_energy_dc_wh(
+    fields: &NdArray<f64>,
+    tables: &NdArray<f64>,
+    soc_wh: f64,
+    discharged_raw_wh: f64,
+    storage: usize,
+    slot_duration_h: f64,
+    scale: f64,
+    floor_wh: f64,
+) -> Result<f64, ZeroDivisionError> {
+    let cap_wh = discharge_slot_cap_wh(fields, tables, soc_wh, storage, slot_duration_h, scale);
+    let power_remaining = py::max(cap_wh - discharged_raw_wh, 0.0);
+    let mut min_soc_wh =
+        fields[[storage, F_MIN_SOC_PCT]] / 100.0 * fields[[storage, F_CAPACITY_WH]];
+    if floor_wh > min_soc_wh {
+        min_soc_wh = floor_wh;
+    }
+    let soc_available = py::max(soc_wh - min_soc_wh, 0.0);
+    let raw_remaining = py::min(power_remaining, soc_available);
+    Ok(raw_remaining
+        * discharging_efficiency_at(
+            fields,
+            tables,
+            storage,
+            discharged_raw_wh + raw_remaining,
+            scale,
+        )?)
+}
+
+/// Discharges a storage to deliver `request_dc_wh` (DC side).
+///
+/// The delivery is limited by the request, by the energy above the minimum SoC (or above
+/// `floor_wh` where that is higher), and by the discharge power of the slot: the rated
+/// power or the SoC dependent limit, and at most `limit_factor` times the rated power (the
+/// plan's discharge ceiling). Power already used in this slot counts. The state of charge
+/// and the slot counters are updated.
+///
+/// - `fields`: scalar parameters per storage.
+/// - `tables`: dense curves per storage.
+/// - `soc`: state of charge per storage \[Wh\], updated.
+/// - `discharged_raw`: energy taken from the storage in this slot per storage \[Wh\],
+///   updated.
+/// - `discharged_dc`: energy delivered in this slot per storage \[Wh\], updated.
+/// - `storage`: index of the storage.
+/// - `request_dc_wh`: requested DC energy \[Wh\].
+/// - `slot_duration_h`: slot duration \[h\].
+/// - `scale`: simulated part of the slot (`first_slot_fraction` in slot 0, else 1).
+/// - `limit_factor`: ceiling on the discharge power as factor of the rated power.
+/// - `floor_wh`: stored energy planned discharge stops at in this slot \[Wh\], e.g. a
+///   reserve; it only raises the minimum SoC. The Python default is 0.
+///
+/// Returns `(delivered_dc_wh, losses_wh)`.
+///
+/// # Errors
+///
+/// If an efficiency or (with an efficiency curve) `scale` is 0, where Python raises
+/// `ZeroDivisionError`. Nothing was updated then.
+///
+/// # Panics
+///
+/// With an efficiency curve, if the energy of the slot is so negative that the table index
+/// is below -101, or NaN. The compiled reference reads other memory there.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the parameters of the Python function"
+)]
+pub fn discharge(
+    fields: &NdArray<f64>,
+    tables: &NdArray<f64>,
+    soc: &mut [f64],
+    discharged_raw: &mut [f64],
+    discharged_dc: &mut [f64],
+    storage: usize,
+    request_dc_wh: f64,
+    slot_duration_h: f64,
+    scale: f64,
+    limit_factor: f64,
+    floor_wh: f64,
+) -> Result<(f64, f64), ZeroDivisionError> {
+    let mut min_soc_wh =
+        fields[[storage, F_MIN_SOC_PCT]] / 100.0 * fields[[storage, F_CAPACITY_WH]];
+    if floor_wh > min_soc_wh {
+        min_soc_wh = floor_wh;
+    }
+    let raw_available_wh = py::max(soc[storage] - min_soc_wh, 0.0);
+    if raw_available_wh == 0.0 {
+        // A measured SoC below the reserve must not be raised by discharging.
+        return Ok((0.0, 0.0));
+    }
+    let already_wh = discharged_raw[storage];
+    let mut efficiency = fields[[storage, F_DISCHARGING_EFFICIENCY]];
+    let mut slot_cap_wh = discharge_slot_cap_wh(
+        fields,
+        tables,
+        soc[storage],
+        storage,
+        slot_duration_h,
+        scale,
+    );
+    let ceiling_wh = limit_factor * fields[[storage, F_RATED_DISCHARGE_WH]] * scale;
+    if ceiling_wh < slot_cap_wh {
+        slot_cap_wh = ceiling_wh;
+    }
+    let mut raw_withdrawal_wh = slot_cap_wh - already_wh;
+    if raw_withdrawal_wh < 0.0 {
+        raw_withdrawal_wh = 0.0;
+    }
+    if raw_available_wh < raw_withdrawal_wh {
+        raw_withdrawal_wh = raw_available_wh;
+    }
+    if fields[[storage, F_HAS_DISCHARGE_EFFICIENCY]] != 0.0 {
+        // Efficiency at the slot power: what was discharged already plus this request
+        // (estimated with the constant efficiency), within the possible withdrawal.
+        let mut raw_estimate_wh = py::true_div(request_dc_wh, efficiency)?;
+        if raw_estimate_wh > raw_withdrawal_wh {
+            raw_estimate_wh = raw_withdrawal_wh;
+        }
+        let index = py::njit_int(
+            py::true_div(already_wh + raw_estimate_wh, scale)?
+                * fields[[storage, F_DISCHARGE_INDEX_PER_WH]]
+                + 0.5,
+        );
+        efficiency = efficiency_entry(tables, storage, T_DISCHARGE_EFFICIENCY, index);
+    }
+    let max_deliverable_wh = raw_withdrawal_wh * efficiency;
+    let delivered_wh = py::min(request_dc_wh, max_deliverable_wh);
+    let raw_used_wh = py::true_div(delivered_wh, efficiency)?;
+    let new_soc = soc[storage] - raw_used_wh;
+    soc[storage] = py::max(new_soc, min_soc_wh);
+    discharged_raw[storage] = already_wh + raw_used_wh;
+    discharged_dc[storage] += delivered_wh;
+    Ok((delivered_wh, raw_used_wh - delivered_wh))
+}
+
+/// Charges a storage, either with a raw energy or at a charge level.
+///
+/// `by_factor == false`: `request_wh` is the raw energy offered (PV surplus); the storage
+/// takes what fits. `by_factor == true`: the request is `factor` of the rated charge power.
+/// A battery that cannot take it falls back to the next lower charge level of its list
+/// and, if none fits, takes nothing; a vehicle takes the energy up to full.
+///
+/// The caps of the slot are the rated power (or the SoC dependent limit), the slot cap
+/// `charge_cap_raw` and what was charged in this slot already. `soc`, `charged_raw` and
+/// `charged_stored` are updated.
+///
+/// Returns `(stored_wh, losses_wh)`: stored energy and the losses of the efficiency.
+///
+/// # Errors
+///
+/// If the efficiency or (with an efficiency curve) `scale` is 0, where Python raises
+/// `ZeroDivisionError`. Nothing was updated then.
+///
+/// # Panics
+///
+/// With an efficiency curve, if the energy charged in the slot already is so negative that
+/// the table index is below -101, or NaN. The compiled reference reads other memory there.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the parameters of the Python function"
+)]
+pub fn charge(
+    fields: &NdArray<f64>,
+    tables: &NdArray<f64>,
+    rates: &NdArray<f64>,
+    soc: &mut [f64],
+    charged_raw: &mut [f64],
+    charged_stored: &mut [f64],
+    charge_cap_raw: &[f64],
+    storage: usize,
+    request_wh: f64,
+    factor: f64,
+    by_factor: bool,
+    slot_duration_h: f64,
+    scale: f64,
+) -> Result<(f64, f64), ZeroDivisionError> {
+    let soc_wh = soc[storage];
+    let already_wh = charged_raw[storage];
+    let max_per_slot_wh = py::max(
+        py::min(
+            fields[[storage, F_MAX_CHARGE_W]] * slot_duration_h * scale,
+            charge_cap_raw[storage],
+        ) - already_wh,
+        0.0,
+    );
+    let mut efficiency = fields[[storage, F_CHARGING_EFFICIENCY]];
+    let has_soc_limit = fields[[storage, F_HAS_CHARGE_LIMIT]] != 0.0;
+    let mut soc_limit_raw_wh = 0.0;
+    if has_soc_limit {
+        let index = py::njit_int(soc_wh * fields[[storage, F_SOC_INDEX_PER_WH]] + 0.5);
+        soc_limit_raw_wh =
+            table_entry(tables, storage, T_CHARGE_LIMIT_WH, index) * scale - already_wh;
+        if soc_limit_raw_wh < 0.0 {
+            soc_limit_raw_wh = 0.0;
+        }
+    }
+    if fields[[storage, F_HAS_CHARGE_EFFICIENCY]] != 0.0 {
+        // Efficiency at the slot power: what was charged already plus the intended request.
+        let mut intended_wh = if by_factor {
+            max_per_slot_wh * factor
+        } else {
+            request_wh
+        };
+        if intended_wh > max_per_slot_wh {
+            intended_wh = max_per_slot_wh;
+        }
+        if has_soc_limit && soc_limit_raw_wh < intended_wh {
+            intended_wh = soc_limit_raw_wh;
+        }
+        if intended_wh < 0.0 {
+            intended_wh = 0.0;
+        }
+        let index = py::njit_int(
+            py::true_div(already_wh + intended_wh, scale)?
+                * fields[[storage, F_CHARGE_INDEX_PER_WH]]
+                + 0.5,
+        );
+        efficiency = efficiency_entry(tables, storage, T_CHARGE_EFFICIENCY, index);
+    }
+
+    let max_soc_wh = fields[[storage, F_MAX_SOC_PCT]] / 100.0 * fields[[storage, F_CAPACITY_WH]];
+    let raw_charge_wh = py::true_div(py::max(max_soc_wh - soc_wh, 0.0), efficiency)?;
+    let mut raw_request_wh;
+    if by_factor {
+        raw_request_wh = max_per_slot_wh * factor;
+        if fields[[storage, F_IS_VEHICLE]] != 0.0 {
+            // The vehicle ends charging when full, even within a slot.
+            if raw_charge_wh <= 0.0 {
+                return Ok((0.0, 0.0));
+            }
+        } else if raw_request_wh > raw_charge_wh {
+            // Fall back to the levels below the requested one, highest first.
+            let requested = factor;
+            for position in 0..rates.shape()[1] {
+                let level = rates[[storage, position]];
+                if level < 0.0 {
+                    break;
+                }
+                if level >= requested {
+                    continue;
+                }
+                raw_request_wh = max_per_slot_wh * level;
+                if raw_request_wh <= raw_charge_wh {
+                    break;
+                }
+            }
+            if raw_request_wh > raw_charge_wh {
+                return Ok((0.0, 0.0));
+            }
+        }
+    } else {
+        raw_request_wh = request_wh;
+    }
+
+    let mut max_raw_wh = py::min(raw_charge_wh, max_per_slot_wh);
+    if has_soc_limit && soc_limit_raw_wh < max_raw_wh {
+        max_raw_wh = soc_limit_raw_wh;
+    }
+    let raw_input_wh = if raw_request_wh < max_raw_wh {
+        raw_request_wh
+    } else {
+        max_raw_wh
+    };
+    let stored_wh = raw_input_wh * efficiency;
+    soc[storage] = soc_wh + stored_wh;
+    charged_raw[storage] = already_wh + raw_input_wh;
+    charged_stored[storage] += stored_wh;
+    Ok((stored_wh, raw_input_wh - stored_wh))
+}

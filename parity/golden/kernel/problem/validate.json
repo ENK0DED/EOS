@@ -1,0 +1,775 @@
+{
+ "format": "eos-golden/1",
+ "case": "kernel/problem/validate",
+ "function": "parity.targets.kernelproblem:validate",
+ "description": "The idle plan of a problem with arrays replaced: every message (each array with other rows, other slots, one and three dimensions), and what is accepted: other cycle counts, empty thermal heat of any shape without thermal devices.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [4, 48], "zlib": "eNpjYBgFo2AUjIJRMBIBAAYAAAE="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3, 47], "zlib": "eNpjYBgFo2AUjALaAgAEaAAB"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBgFAwkAAYAAAQ=="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [3, 48, 1], "zlib": "eNpjYBgFo2AUjIKBAQAEgAAB"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAAAAA="}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [1, 48], "zlib": "eNpjYBgFAwkAAYAAAQ=="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+ },
+ "calls": [
+  {
+   "label": "house: the idle plan",
+   "args": {
+    "scenario": "house",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
+   "label": "many: the idle plan",
+   "args": {
+    "scenario": "many",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
+   "label": "quarter: the idle plan",
+   "args": {
+    "scenario": "quarter",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
+   "label": "heated: the idle plan",
+   "args": {
+    "scenario": "heated",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
+   "label": "pvonly: the idle plan",
+   "args": {
+    "scenario": "pvonly",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
+   "label": "derated: the idle plan",
+   "args": {
+    "scenario": "derated",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
+   "label": "moment: the idle plan",
+   "args": {
+    "scenario": "moment",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
+   "label": "rough: the idle plan",
+   "args": {
+    "scenario": "rough",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
+   "label": "uneven: the idle plan",
+   "args": {
+    "scenario": "uneven",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
+   "label": "hollow: the idle plan",
+   "args": {
+    "scenario": "hollow",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
+   "label": "flat: the idle plan",
+   "args": {
+    "scenario": "flat",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
+   "label": "small: the idle plan",
+   "args": {
+    "scenario": "small",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
+   "label": "nothing: the idle plan",
+   "args": {
+    "scenario": "nothing",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
+   "label": "many: battery_grid_charge with a row more",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_grid_charge": {"$shared": "s0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_grid_charge has shape (4, 48), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_grid_charge with a slot less",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_grid_charge": {"$shared": "s1"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_grid_charge has shape (3, 47), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_grid_charge with one dimension",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_grid_charge": {"$shared": "s2"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_grid_charge has shape (48,), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_grid_charge with three dimensions",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_grid_charge": {"$shared": "s3"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_grid_charge has shape (3, 48, 1), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_grid_charge without rows",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_grid_charge has shape (0, 48), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_discharge_limit with a row more",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_discharge_limit": {"$shared": "s0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_discharge_limit has shape (4, 48), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_discharge_limit with a slot less",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_discharge_limit": {"$shared": "s1"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_discharge_limit has shape (3, 47), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_discharge_limit with one dimension",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_discharge_limit": {"$shared": "s2"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_discharge_limit has shape (48,), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_discharge_limit with three dimensions",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_discharge_limit": {"$shared": "s3"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_discharge_limit has shape (3, 48, 1), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_discharge_limit without rows",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_discharge_limit has shape (0, 48), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_pv_charge with a row more",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_pv_charge": {"$shared": "s0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_pv_charge has shape (4, 48), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_pv_charge with a slot less",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_pv_charge": {"$shared": "s1"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_pv_charge has shape (3, 47), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_pv_charge with one dimension",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_pv_charge": {"$shared": "s2"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_pv_charge has shape (48,), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_pv_charge with three dimensions",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_pv_charge": {"$shared": "s3"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_pv_charge has shape (3, 48, 1), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_pv_charge without rows",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_pv_charge has shape (0, 48), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_export with a row more",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_export": {"$shared": "s0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_export has shape (4, 48), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_export with a slot less",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_export": {"$shared": "s1"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_export has shape (3, 47), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_export with one dimension",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_export": {"$shared": "s2"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_export has shape (48,), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_export with three dimensions",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_export": {"$shared": "s3"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_export has shape (3, 48, 1), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: battery_export without rows",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_export": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_export has shape (0, 48), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: vehicle_charge with a row more",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYBgFo2AUjIKBAQAEgAAB"}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "vehicle_charge has shape (3, 48), expected (2, 48)."
+   }
+  },
+  {
+   "label": "many: vehicle_charge with a slot less",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [2, 47], "zlib": "eNpjYBgFo2DkAAAC8AAB"}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "vehicle_charge has shape (2, 47), expected (2, 48)."
+   }
+  },
+  {
+   "label": "many: vehicle_charge with one dimension",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "vehicle_charge": {"$shared": "s2"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "vehicle_charge has shape (48,), expected (2, 48)."
+   }
+  },
+  {
+   "label": "many: vehicle_charge with three dimensions",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [2, 48, 1], "zlib": "eNpjYBgFo2DkAgADAAAB"}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "vehicle_charge has shape (2, 48, 1), expected (2, 48)."
+   }
+  },
+  {
+   "label": "many: vehicle_charge without rows",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "vehicle_charge has shape (0, 48), expected (2, 48)."
+   }
+  },
+  {
+   "label": "many: battery_export and vehicle_charge are wrong",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "battery_export": {"$shared": "s4"},
+     "vehicle_charge": {"$shared": "s4"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_export has shape (1, 1), expected (3, 48)."
+   }
+  },
+  {
+   "label": "many: starts with one cycle",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 1], "b64": "AwAAAAAAAAADAAAAAAAAAA=="}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "many: starts with five cycles",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 5], "b64": "//////////////////////////////////////////////////////////////////////////////////////////////////////////8="}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "many: starts without cycles",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 0], "b64": ""}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "many: starts with a row more",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [3, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "appliance_starts needs one row per appliance."
+   }
+  },
+  {
+   "label": "many: starts without rows",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 2], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "appliance_starts needs one row per appliance."
+   }
+  },
+  {
+   "label": "many: starts with one dimension",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "appliance_starts": {"$shared": "s5"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "appliance_starts needs one row per appliance."
+   }
+  },
+  {
+   "label": "many: starts with three dimensions",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 2, 1], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "appliance_starts needs one row per appliance."
+   }
+  },
+  {
+   "label": "many: thermal heat without a device",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "thermal_heat_w": {"$shared": "s6"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "thermal_heat_w must be empty without thermal devices."
+   }
+  },
+  {
+   "label": "many: one value of thermal heat without a device",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "thermal_heat_w": {"$shared": "s4"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "thermal_heat_w must be empty without thermal devices."
+   }
+  },
+  {
+   "label": "many: empty thermal heat (0, 0)",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "many: empty thermal heat (0, 48)",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "many: empty thermal heat (3, 0)",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [3, 0], "b64": ""}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "many: empty thermal heat with one dimension",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "many: a wrong vehicle_charge and thermal heat without a device",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [2, 4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+     "thermal_heat_w": {"$shared": "s6"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "vehicle_charge has shape (2, 4), expected (2, 48)."
+   }
+  },
+  {
+   "label": "many: wrong starts and thermal heat without a device",
+   "args": {
+    "scenario": "many",
+    "changes": {
+     "appliance_starts": {"$shared": "s5"},
+     "thermal_heat_w": {"$shared": "s6"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "appliance_starts needs one row per appliance."
+   }
+  },
+  {
+   "label": "heated: thermal heat with a row less",
+   "args": {
+    "scenario": "heated",
+    "changes": {
+     "thermal_heat_w": {"$shared": "s7"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "thermal_heat_w has shape (1, 24), expected (2, 24)."
+   }
+  },
+  {
+   "label": "heated: thermal heat with a slot more",
+   "args": {
+    "scenario": "heated",
+    "changes": {
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [2, 25], "zlib": "eNpjYBgFgwkAAAGQAAE="}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "thermal_heat_w has shape (2, 25), expected (2, 24)."
+   }
+  },
+  {
+   "label": "heated: no thermal heat",
+   "args": {
+    "scenario": "heated",
+    "changes": {
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "thermal_heat_w has shape (0, 0), expected (2, 24)."
+   }
+  },
+  {
+   "label": "heated: thermal heat with one dimension",
+   "args": {
+    "scenario": "heated",
+    "changes": {
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "thermal_heat_w has shape (24,), expected (2, 24)."
+   }
+  },
+  {
+   "label": "heated: thermal heat with three dimensions",
+   "args": {
+    "scenario": "heated",
+    "changes": {
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [2, 24, 1], "zlib": "eNpjYBgFAwkAAYAAAQ=="}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "thermal_heat_w has shape (2, 24, 1), expected (2, 24)."
+   }
+  },
+  {
+   "label": "heated: starts with a row",
+   "args": {
+    "scenario": "heated",
+    "changes": {
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [1, 1], "b64": "AAAAAAAAAAA="}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "appliance_starts needs one row per appliance."
+   }
+  },
+  {
+   "label": "heated: starts without rows and four cycles",
+   "args": {
+    "scenario": "heated",
+    "changes": {
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 4], "b64": ""}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "heated: vehicle_charge with a row",
+   "args": {
+    "scenario": "heated",
+    "changes": {
+     "vehicle_charge": {"$shared": "s7"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "vehicle_charge has shape (1, 24), expected (0, 24)."
+   }
+  },
+  {
+   "label": "nothing: a slot",
+   "args": {
+    "scenario": "nothing",
+    "changes": {
+     "battery_grid_charge": {"$shared": "s4"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_grid_charge has shape (1, 1), expected (1, 0)."
+   }
+  }
+ ]
+}

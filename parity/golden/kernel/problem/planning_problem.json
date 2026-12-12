@@ -1,0 +1,1939 @@
+{
+ "format": "eos-golden/1",
+ "case": "kernel/problem/planning_problem",
+ "function": "parity.targets.kernelproblem:planning_problem",
+ "description": "The validation on the problem small (6 slots, a battery, an inverter) with some arguments replaced: valid ones, every message, and pairs of faults that show the order of the checks. Rust cannot build the calls whose label starts with 'python only' (a series with two dimensions, an int in the message).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAwGJAAAAAAACIo0AAAAAAALCtQAAAAAAAIIxA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "X4HrUGKjb0B00t9HG5d4QAna0J75LYdApdlOBE9neUAqiR6WAy93QA9qJ55qgX5A"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "hr0oXuuxJD/0DTr1+jYlP5hwu29S6CU/6gGoqSJVJj8uVq89QQIrP9kgE3j2RC0/"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "6U37nHHQFD/pTfuccdAUP+lN+5xx0BQ/6U37nHHQFD/pTfuccdAUP+lN+5xx0BQ/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "OmPQ8E1kfkDpzdIvkVqHQPJZ70vuTotA+ph6gJAYgkCDwjS3QwCHQDhNwfU2eoVA"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "OE3B9TZ6hUCDwjS3QwCHQPqYeoCQGIJA8lnvS+5Oi0DpzdIvkVqHQDpj0PBNZH5A"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "XMStSTKsQkBIoGUKvXBvQIkz3xWypHZAkKupO4mUPkA="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "XMStSTKsMkBIoGUKvXBfQIkz3xWypGZAkKupO4mULkA="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "OSTUNWaUAz97vfxi23swP3V7m6NGvjc/ec0NU2gIAD8="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "XKCGvNZTzz74+y1rxV/6PpEvSeme/gI/J6+vUQ2nyT4="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "sEsQNzMfM0DINQwBMN81QA=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [6, 2, 2], "b64": "r/0gllEs2D+1Exomzf/hP5bkvJ2A6OE/7Fvbpupa2D8pal+ZDJXeP018FsXLrdw/vUH4ri0Yxj/M4nzDYBvoPzf5KmXdGOg/s+UB4245vD9FVkrmiU3mP6F+A20FSsU/Hk/GoGshsj/RLgdphpPpP1pVYOfG0cI/X+NHI0Ij5z8JBdJYaQ7WPyoKfMR5QOI/0uEOJfQt6T9xq1gv6WbAP+GZOy8T8+o/aTAeBAH9wT8J8tvnsgTkP+RnzhBB29Y/"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [6, 2], "b64": "OYjRHST6Ij/7t5T6XgpHP01jbLlWKlA/e8WHBqMNSz8xrv4ENc03P17GRxkO0EM/UKBtN/z0QT/GI1IbbaVOPzw5yDn9x0k/0SSP20mkKT/djI5qHH8vP8yJQwwWnkk/"}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [6, 2], "b64": "2n0jwx7Bjz9fqTI7cwOwP4STZzjq+7c/1QKWdrDtoD9BxOnD+9K0P8BfprId4YU/eBL3vW75sz9gbD8XTHyuP/U5XtBWpqs/K9xo0G0eoT+PuMuZjzejPyy7lh6iurc/"}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "DGWqT7s/C8BGZ+4eYuMhQKDhSUuPIta/4O+C2lfxD8CgZcXlMxQWQPiRA+W0BhLA"}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "aPKYlb/Q7z9C/g4v0FvqP0Vnn9WXCOk/Y88kTMpX2z9+0Oy39RXqP6jmNnu8Qsw/"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "nIP1I7rmNEAw8ZFhgbUyQAjMrk4AgzNAByyjJ36YM0CCDdlk2a8xQCFsUXPsjzJA"}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "x00sh/qjOEAy38Nnxk82QMwhV85HXzdAo9mJrYvqNUCqSsOOCFAyQCg0kiVWhzVA"}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [6, 5], "b64": "QHccRe2ojkD/nX73JAqXQLEvUbkGa5pAJC87wAjxnECDmTKOz1SjQAAAAAAAAAAAKgNJQ7MdiEA0Xaj5m5aVQCJWQa0Ly55A4k4NqOBcp0C/u6/cQ+hwQL+7r9xD6HBAv7uv3EPocECyFDLFuyGFQLIUMsW7IYVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE7kd+xNhYBAsporED4EkUD+MXzqZUyiQP4xfOplTKJA/jF86mVMokBLqPJGrpmMQEuo8kaumYxAz56HmWmSlEDPnoeZaZKUQB02BfmOqKNA"}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [6, 5], "b64": "aKBzyHdWcUAjavT1xNJ+QGZXITomN4FA/H0/5WEYf0AXGkyVZJCJQAAAAAAAAAAA0INg8QqCbEBM9eeXfAl1QAdK6ijVZYNA8vR8meIYikCP03YvBHVOQFVr6eNuWlVA89J+TpV4TkC1ZIHDqKNkQIS/DSc52WVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6AiAym/V1AjL8qlQhNd0Cp5rgAV5mAQKnmuABXmYBAqea4AFeZgEBkmXsVVcRrQLRxKQPvcGdAgN0K89IucUAuQHlJQAhxQCM4l2GdIoJA"}},
+  "s20": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "BQAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAQAAAAAAAAADAAAAAAAAAAUAAAAAAAAA"}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Gk8YlcLmo0B68Q/LqGx3QA=="}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "PDHgH97qNUDGRbFgSfg1QA=="}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "LMupoRmqMUC88Uix1eIqQAAAAAAAAPD/bb562ciKLkDRLOwiE8UtQPstfru+8CpA"}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "WTwEJ/D1HEBXRxXcmUhMQNsFwqQQd0dAN8axxu6tKkBiEaEUlnkiQF7S9faaP0dA"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [6, 3], "b64": "jzx7k0047D9MvIRPetz4P/3874PGXgVA7jXOCPze/j/7h4V/iZkFQBScQ4kMJ98/n0LougUWAkDml5elQZ/zP/rvbb+P5gFAwKEVGxqdAkBlx2KRcoH+P8SexgjKMANASTtY61GU/j/tha3rlIgEQHaHktm/2eQ/BS3LKmZ8BUDC2pL67tjsP/LYKdBMD/o/"}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [6, 5], "b64": "iHEKbZfg8j/OAL1msKzxP9CHhxAxz/E/TywH4jZs0D++KskMQNrEP0mdND4Atd4/Th+subHD5T+IkXDXGMrSPyFTbh+NZ/Q/7rpgI79Wxz9vfpvcH0v0PzRPethXerI/Rmk+0Cet5j/y0FyrTlviP3JylAlNbNg/256xt9498D8ak00jJrz0Pwex5o+oAe4/ytleh/fX6z+q1MEjDIrpP5JktS6aWeE/8b+zNy6M3j+2MWA43tjDP76hWTRiIvY/tnvVyQji8D+9Bx3DeYXsP+hOxuyYxPM/Pt51ZNvNwT8wdsojDHnjPy1V2lSLGdk/"}},
+  "s27": {"$nd": {"dtype": "<f8", "shape": [6, 5], "b64": "GOhQfwWEYECG1BZoxB1NQHJVySSnX2ZAJhfq0oBlY0DiUfRQo2BgQILUN+cQM2JAw0dOg85hXEDAq0FRPF1AQPNlZsUWv1hA9fd1A7VDNEDPCYknQotNQKivh25miVhAAt6gyrefZ0CW1UVK5/peQMqyEup4GDZAuyKIaXzHTUCUGdLc/l9aQFAqKWaAZ1ZAoqgYOg9wT0BDlUhbrftbQF0cx+yQMlJADMLF+vg3OkD0Qe+06w9WQAkAuqXla1pA7Ud879gGXkB4gGuRJpXsP2XN5Zlo0mRAV0T4YdUeaED6jLrennVoQNj9e7ZNAkVA"}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "VO6DKJXeQ0DUburUeSs2QLMzoG0smExAAAAAAAAA8H8="}},
+  "s29": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "3teSAlumM0CqZkH6J8gzQA=="}},
+  "s30": {"$nd": {"dtype": "<f8", "shape": [4, 2, 2], "b64": "SjUKl2Ey1z+nDSjhskXhP5Ay9T5XL+E/eOtv2xhf1z8okVvKrRffPw4QJbJLKN0/g8Irn412xj/6X3VWWYLoP4ObQqWiO+o/UYoC99m5vj/MYo/pmEfoPwMoTuoTLcc/yMO1lDvisT/XC2VNYzrpP/+2RjowkMI/kRZqsZ7S5j8="}},
+  "s31": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "7R6McbrRQj8KatgR5WI2Px4TT970u0w/bTMYP4c6Pj+7uOiqfv1GP9UeukmYqjk/CYF4pnxEQT+dcsl7YKlKPw=="}},
+  "s32": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "GOxas2Troz8Qj2LA48+0P3N/ppSR4bE/j3+bx8/krz+apacgcmRBPxXlEhkDQqY/WPrzin+psz/F8WtdtZ2gPw=="}},
+  "s33": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "oKqtrR7LCUD4h9q9MiMiQN6JmVoPJxfAsGPVbcswIkA="}},
+  "s34": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Ogeh0il45z/dOna85DruP9+mDm5OFec/VHHLBqTJ7j8="}},
+  "s35": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "6FPUb+NQMkBA3kMoCj0zQMC9IrNsSjJAl2u34NbcM0A="}},
+  "s36": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "PW9qINkRNkAhp0UIpwo3QEQbUccZhDVAvz4uwLnGN0A="}},
+  "s37": {"$nd": {"dtype": "<f8", "shape": [4, 5], "b64": "h0a3ZoMFk0CHRrdmgwWTQNFV+pMtGKFA0VX6ky0YoUBGR4xIv+CiQCpTv3ImXnJAEHv7Lcfrj0AQe/stx+uPQBB7+y3H649AEHv7Lcfrj0AAAAAAAAAAAEB3HEXtqI5A/51+9yQKl0CxL1G5BmuaQCQvO8AI8ZxAxQdUuCxxg0Cs4OOgykKTQEFiiEKkUZ9A8B5GTbNspEBnmxIn6wapQA=="}},
+  "s38": {"$nd": {"dtype": "<f8", "shape": [4, 5], "b64": "MbG6xBV3cUDba0z+2+V2QOO8+qPcQYZAVryufjEwfkD8NYzoeY2CQJWJ/cfatk1ACp+t/xwMekBwfeyRkgpuQHB97JGSCm5AcH3skZIKbkAAAAAAAAAAANbKw+ymOndAA73h9sLog0BbTPVGRRqJQK8t9HovEXxAjZ/1RjEFcUChkx6DQt2CQGd4jLnpUnxAVi0ZSqtYgkCCNo8g+3KOQA=="}},
+  "s39": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "BQAAAAAAAAADAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAA="}},
+  "s40": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "TsFX6pB5lEAqQ7KKlbmdQA=="}},
+  "s41": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ByyjJ36YNUCCDdlk2a8zQA=="}},
+  "s42": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Ja3fBIZMMEAAAAAAAADw/0zpaVmHiypA6wFSoq+WMkA="}},
+  "s43": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "5MxiYZryQ0AxlaPovZ81QNX+bYFOjUhAzBU7NI9KREA="}},
+  "s44": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "kSB2EqIF6D8IDp/66MMCQObMT0XNouA/D5i2i+QcAUBpx1yawLAHQF5tLHk09ANAbupiY6Nz8j/+u2WQtaf9PxtVFr4AB/s/oLRkTGx/BkBSz/XVpA0DQARM5n3EWuU/"}},
+  "s45": {"$nd": {"dtype": "<f8", "shape": [4, 5], "b64": "LGgLUJkR1z9td/slScPyP/xF8dYMxc0/kv3+DngG7j9MGuGUK3z2P09FWd6qvd8//SerB8yF8z/E+XvXC4PEP1ChF9LXufI/mnXLVYeU7D9WVlhj8evpP2hOYvOGDOA/Bv0uoBYE4j94T6389z72P5i4qonajOI/UCks2cAn8z+QjYQEVnLnP6BpfweInOE/IOGNx3Bq8D82X8sKHsrgPw=="}},
+  "s46": {"$nd": {"dtype": "<f8", "shape": [4, 5], "b64": "7Z4uSiTZaEDHsm+tWFxkQEu4n+phRWNAw76r47jaU0Crv+Kz5iJkQNisvw1A+kFADaQZoDkjZ0BbNom+WilmQHcbICLaAGhARfkDwuUBWkDeB5JsZbwcQMiUhYsXnmFA/uStegsqZUBQJJzgDQU2QLUzOUfsO2JAFfRTnMqPYkBl9PjOHY5XQFq042Z03ARARDOTsYtjY0CgkC8dBYALQA=="}},
+  "s47": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "JrK0Ix5YD0DndXSuEiRFQFqZwsKAo15AAAAAAAAA8H8="}},
+  "s48": {"$nd": {"dtype": "<f8", "shape": [9, 2, 2], "b64": "1UUElq8x3z/dLip+i6jbP328F1OGyeg/dff921yOwj/NUGX5z8HUP00a7MewY+M/LllPjgHJ6T8zTHuyudy/P3ulgmNsGuQ/KSZp+uu61D+jUuFESUnEP+bjfg+QZek/i25k7UwQwz+rztXssNbqP58wwOemCtg//9FOtHCV4z+gMETSUCPgPxNxLbNZV98/kwlB89Xm1z9gZDqyktvjP/7f0D4Zvuc/wUSqzeKlxD9fY/UoGg/iP6IbjJLvsNU/m8ako8WS7T+Ftxb0sBCwP69ZvhNkXuM/uofSXO9s2D8YJQJWwYzCPw2VfI+Bpug/78YbF+bI5T+OXYU3LwPOP7hPbHzvp+w/dWhEur04uT/D3HsSzoC+Py5hZXHt/us/"}},
+  "s49": {"$nd": {"dtype": "<f8", "shape": [9, 2], "b64": "SBzTcTulTz+i1R04fL8jP1LCx7KO1zU/JX1QGQtrQj96LnIEnzBCP6QgjOwwAzU/yWo1jA1LMD9NL36LLS1HPyt4DsHXKU0/cTi+YwF7Tj8+lbMeo507P69IVendXUA/J7hinbivRj9W/m78TDI9P075mOKqP0o/73ggOAdcQT+z7gSNjO5GP4W5btOCAjw/"}},
+  "s50": {"$nd": {"dtype": "<f8", "shape": [9, 2], "b64": "PteX3aROtT+dbRrOBZamP2frebnlHrM/erwaBrOvnD89snT3HdygP9NZa0ew14A/fEq3Ggv2tT+EGfCTxeqYP0I+AEcrHak/B2ELC8ELhz/SCEyNXS+wP/WnVcRHsaU/HJdubtWopD+jz0idh7K4P61D/GNoxKQ/HaN/HXRPmT+So+8R9ma5P3NPaH+MK4M/"}},
+  "s51": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "IN1W8xE497+eCnkhwjYbwKwl82ggMidADBFOLv7RDsBw0XxBDgPov3igkQQTnyJAUDuN9K2+GcCs+I6GzVkVQIR7LzgMOxRA"}},
+  "s52": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "WlDLavL81z/D7rU2PgLqP5FkTRaiLO0/gjO4/8s52j/uFTacms/MP9C9MULDwuk/s7jRq+3V0T8KvuIl2trfP8Av3V2ayuI/"}},
+  "s53": {"$nd": {"dtype": "<f8", "shape": [9, 5], "zlib": "eNrbLn/wzlP/YoftUPrD0egN/3snOGwxu8b7pnqRQ6WX5esPc5c7MKCBuKB1awQsmx2+3mRfFmc812FFRrrF8oZFcHXCx/6cT5JuccBFRy16oSGlUOowo1/n6QTrdoc99XM8hYxmOVxLXJs7W2Wpg/Il9+3rPqxymB6+2itvyRSC9JuMB4+MFvQTpP9L7ns02a/VwWZbTvH2qBk46fhXhldqJnQSpC9cCWvRcc4kSAMAuO2nYw=="}},
+  "s54": {"$nd": {"dtype": "<f8", "shape": [9, 5], "zlib": "eNo7vs734PQb8Q43v+tMS1IJdvi5eOoCu2l5Dkf8VjjGXmlymMvV9uxOaZ8DAxrwlrOZxmqd5qCkwqy3d0KVQ5Rh+1X2y/Vwdf/YZUsrGrMdcNH3qoWCGRnDHKSq7RP27Ut18L1jIWWytsOBUfKuQIpmo8PtAu7qtj0dDklmC+blzC9xkE234/xdV4qTLpvzbf3i8EyCdO6fvOvmv3Mcwsu/dxUvLcFJG8l7OC3MTXVYXbGt5Nli3PRTJjZe8W+uBGkAlqKUIw=="}},
+  "s55": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "BQAAAAAAAAAFAAAAAAAAAAIAAAAAAAAABQAAAAAAAAACAAAAAAAAAAEAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAEAAAAAAAAA"}},
+  "s56": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "LVaoUB6rOEBqTYXbzlhBQEbKJxIyvThAT5COHKOpQUD84APFcc0SQOBm1Ds04zBAc4jEy/RTOECSwjH+eNpIQC9ieQhzg0lA"}}
+ },
+ "calls": [
+  {
+   "label": "no change",
+   "args": {
+    "scenario": "small",
+    "changes": {}
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "other series",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "pv_wh": {"$shared": "s4"},
+     "load_wh": {"$shared": "s5"}
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s4"},
+    "load_wh": {"$shared": "s5"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "series of ints",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "pv_wh": [0, 1, 2, 3, 4, 5],
+     "load_wh": [5, 4, 3, 2, 1, 0]
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAFEAAAAAAAAAQQAAAAAAAAAhAAAAAAAAAAEAAAAAAAADwPwAAAAAAAAAA"}},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "tails",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "tail_pv_wh": {"$shared": "s6"},
+     "tail_load_wh": {"$shared": "s7"},
+     "tail_import_price_per_wh": {"$shared": "s8"},
+     "tail_feed_in_tariff_per_wh": {"$shared": "s9"}
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$shared": "s6"},
+    "tail_load_wh": {"$shared": "s7"},
+    "tail_import_price_per_wh": {"$shared": "s8"},
+    "tail_feed_in_tariff_per_wh": {"$shared": "s9"}
+   }
+  },
+  {
+   "label": "no slots",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    }
+   },
+   "result": {
+    "slots": 0,
+    "appliance_cycles": [],
+    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "an infinite slot duration",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "slot_duration_h": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "the smallest slot duration",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "slot_duration_h": {"$f64": "0000000000000001", "repr": "5e-324"}
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "the smallest first slot fraction",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "0000000000000001", "repr": "5e-324"}
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "a first slot fraction of 0.3",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "3fd3333333333333", "repr": "0.3"}
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "direct marketing and limits",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "direct_marketing": true,
+     "grid": {
+      "import_limit_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "export_limit_w": {"$f64": "407f400000000000", "repr": "500.0"}
+     }
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "no battery",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "batteries": [],
+     "inverters": [
+      {
+       "max_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "battery_index": null,
+       "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_to_dc_efficiency_curve": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      }
+     ]
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "two inverters, one without battery",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "inverters": [
+      {
+       "max_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "battery_index": null,
+       "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_to_dc_efficiency_curve": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      },
+      {
+       "max_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_index": 0,
+       "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_to_dc_efficiency_curve": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      }
+     ]
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "two batteries, inverters in the other order",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "batteries": [
+      {
+       "capacity_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+       "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "charge_rates": [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fd3333333333333", "repr": "0.3"},
+        {"$f64": "3fd999999999999a", "repr": "0.4"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3fe3333333333333", "repr": "0.6"},
+        {"$f64": "3fe6666666666666", "repr": "0.7"},
+        {"$f64": "3fe999999999999a", "repr": "0.8"},
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "peak_shaving": false,
+       "charge_power_step_w": null,
+       "charge_power_limit_w_by_soc": null,
+       "discharge_power_limit_w_by_soc": null,
+       "charging_efficiency_curve": null,
+       "discharging_efficiency_curve": null,
+       "is_vehicle": false,
+       "available": null,
+       "discharge_floor_pct": null,
+       "full_charge_hold_slots": 0
+      },
+      {
+       "capacity_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+       "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "charge_rates": [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fd3333333333333", "repr": "0.3"},
+        {"$f64": "3fd999999999999a", "repr": "0.4"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3fe3333333333333", "repr": "0.6"},
+        {"$f64": "3fe6666666666666", "repr": "0.7"},
+        {"$f64": "3fe999999999999a", "repr": "0.8"},
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "peak_shaving": false,
+       "charge_power_step_w": null,
+       "charge_power_limit_w_by_soc": null,
+       "discharge_power_limit_w_by_soc": null,
+       "charging_efficiency_curve": null,
+       "discharging_efficiency_curve": null,
+       "is_vehicle": false,
+       "available": null,
+       "discharge_floor_pct": null,
+       "full_charge_hold_slots": 0
+      }
+     ],
+     "inverters": [
+      {
+       "max_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_index": 1,
+       "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_to_dc_efficiency_curve": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      },
+      {
+       "max_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "battery_index": null,
+       "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_to_dc_efficiency_curve": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      },
+      {
+       "max_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_index": 0,
+       "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_to_dc_efficiency_curve": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      }
+     ]
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "a vehicle",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "vehicles": [
+      {
+       "capacity_wh": {"$f64": "40e3880000000000", "repr": "40000.0"},
+       "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+       "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "charge_rates": [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fd3333333333333", "repr": "0.3"},
+        {"$f64": "3fd999999999999a", "repr": "0.4"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3fe3333333333333", "repr": "0.6"},
+        {"$f64": "3fe6666666666666", "repr": "0.7"},
+        {"$f64": "3fe999999999999a", "repr": "0.8"},
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "peak_shaving": false,
+       "charge_power_step_w": null,
+       "charge_power_limit_w_by_soc": null,
+       "discharge_power_limit_w_by_soc": null,
+       "charging_efficiency_curve": null,
+       "discharging_efficiency_curve": null,
+       "is_vehicle": true,
+       "available": null,
+       "discharge_floor_pct": null,
+       "full_charge_hold_slots": 0
+      }
+     ]
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "appliances without cycles",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "appliances": [
+      {
+       "run_energy_wh": [
+        {"$f64": "4072c00000000000", "repr": "300.0"},
+        {"$f64": "4069000000000000", "repr": "200.0"}
+       ],
+       "pinned_load_wh": null
+      },
+      {
+       "run_energy_wh": [
+        {"$f64": "4072c00000000000", "repr": "300.0"},
+        {"$f64": "4069000000000000", "repr": "200.0"}
+       ],
+       "pinned_load_wh": null
+      }
+     ]
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [1, 1],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "appliances with cycles",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "appliances": [
+      {
+       "run_energy_wh": [
+        {"$f64": "4072c00000000000", "repr": "300.0"},
+        {"$f64": "4069000000000000", "repr": "200.0"}
+       ],
+       "pinned_load_wh": null
+      },
+      {
+       "run_energy_wh": [
+        {"$f64": "4072c00000000000", "repr": "300.0"},
+        {"$f64": "4069000000000000", "repr": "200.0"}
+       ],
+       "pinned_load_wh": null
+      }
+     ],
+     "appliance_cycles": [3, 0]
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [3, 0],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "a thermal device",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "thermal": [
+      {
+       "initial_temperature_c": {"$shared": "s10"},
+       "dynamics_a": {"$shared": "s11"},
+       "dynamics_b": {"$shared": "s12"},
+       "dynamics_e": {"$shared": "s13"},
+       "outdoor_c": {"$shared": "s14"},
+       "slot_hours": {"$shared": "s15"},
+       "comfort_min_c": {"$shared": "s16"},
+       "comfort_max_c": {"$shared": "s17"},
+       "operating_heat_w": {"$shared": "s18"},
+       "operating_electric_w": {"$shared": "s19"},
+       "operating_count": {"$shared": "s20"},
+       "capacity_wh_per_k": {"$shared": "s21"},
+       "reference_temperature_c": {"$shared": "s22"},
+       "protection_min_c": {"$shared": "s23"},
+       "blocked": {"$nd": {"dtype": "|b1", "shape": [6], "b64": "AAEAAQAA"}},
+       "fixed_power_w": {"$shared": "s24"},
+       "initial_running": false,
+       "running_auxiliary_power_w": {"$f64": "4043de952883ee54", "repr": "39.73892694894735"},
+       "startup_energy_wh": {"$f64": "40362b79d4ea6ed4", "repr": "22.169827754244423"},
+       "startup_warmup_s": {"$f64": "404c982c6da033b3", "repr": "57.18885584184991"},
+       "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "reference_heat_w": {"$f64": "4089c61dd36f9ba9", "repr": "824.7645634383563"},
+       "under_weight": {"$shared": "s25"},
+       "name": "rough20261223",
+       "defrost_rate_per_hour": {"$shared": "s26"},
+       "defrost_electric_w": {"$shared": "s27"},
+       "defrost_flags": ["made_by_hand"],
+       "_arrays": [
+        {"$shared": "s11"},
+        {"$shared": "s12"},
+        {"$shared": "s13"},
+        {"$shared": "s14"},
+        {"$shared": "s15"},
+        {"$shared": "s18"},
+        {"$shared": "s19"},
+        {"$shared": "s20"},
+        {"$shared": "s24"},
+        {"$shared": "s28"}
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "load_wh is shorter",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "load_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "OmPQ8E1kfkDpzdIvkVqHQPJZ70vuTotA+ph6gJAYgkCDwjS3QwCHQA=="}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_wh must have 6 values like pv_wh."
+   }
+  },
+  {
+   "label": "import_price_per_wh is longer",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "import_price_per_wh must have 6 values like pv_wh."
+   }
+  },
+  {
+   "label": "feed_in_tariff_per_wh is empty",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "feed_in_tariff_per_wh must have 6 values like pv_wh."
+   }
+  },
+  {
+   "label": "pv_wh is shorter",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "pv_wh": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "OmPQ8E1kfkDpzdIvkVqHQA=="}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_wh must have 2 values like pv_wh."
+   }
+  },
+  {
+   "label": "one tail is missing",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "tail_pv_wh": {"$shared": "s6"},
+     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "tail_import_price_per_wh": {"$shared": "s8"},
+     "tail_feed_in_tariff_per_wh": {"$shared": "s9"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The four tail series must have equal length."
+   }
+  },
+  {
+   "label": "one tail is longer",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "tail_pv_wh": {"$shared": "s6"},
+     "tail_load_wh": {"$shared": "s7"},
+     "tail_import_price_per_wh": {"$shared": "s8"},
+     "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The four tail series must have equal length."
+   }
+  },
+  {
+   "label": "only one tail",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "tail_import_price_per_wh": {"$shared": "s6"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The four tail series must have equal length."
+   }
+  },
+  {
+   "label": "a slot duration that is 0",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "slot_duration_h": {"$f64": "0000000000000000", "repr": "0.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "slot_duration_h must be positive."
+   }
+  },
+  {
+   "label": "a slot duration that is -0.0",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "slot_duration_h": {"$f64": "8000000000000000", "repr": "-0.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "slot_duration_h must be positive."
+   }
+  },
+  {
+   "label": "a slot duration that is negative",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "slot_duration_h": {"$f64": "bfd0000000000000", "repr": "-0.25"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "slot_duration_h must be positive."
+   }
+  },
+  {
+   "label": "a slot duration that is NaN",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "slot_duration_h": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "slot_duration_h must be positive."
+   }
+  },
+  {
+   "label": "a first slot fraction of 0.0",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "0000000000000000", "repr": "0.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "first_slot_fraction must be in (0, 1], got 0.0."
+   }
+  },
+  {
+   "label": "a first slot fraction of -0.0",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "8000000000000000", "repr": "-0.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "first_slot_fraction must be in (0, 1], got -0.0."
+   }
+  },
+  {
+   "label": "a first slot fraction of -0.5",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "bfe0000000000000", "repr": "-0.5"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "first_slot_fraction must be in (0, 1], got -0.5."
+   }
+  },
+  {
+   "label": "a first slot fraction of 1.0000000000000002",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "3ff0000000000001", "repr": "1.0000000000000002"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "first_slot_fraction must be in (0, 1], got 1.0000000000000002."
+   }
+  },
+  {
+   "label": "a first slot fraction of 2.0",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "first_slot_fraction must be in (0, 1], got 2.0."
+   }
+  },
+  {
+   "label": "a first slot fraction of 1e+16",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "4341c37937e08000", "repr": "1e+16"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "first_slot_fraction must be in (0, 1], got 1e+16."
+   }
+  },
+  {
+   "label": "a first slot fraction of 1.5e-07",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "3e8421f5f40d8376", "repr": "1.5e-07"}
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "a first slot fraction of nan",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "first_slot_fraction must be in (0, 1], got nan."
+   }
+  },
+  {
+   "label": "a first slot fraction of inf",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "first_slot_fraction must be in (0, 1], got inf."
+   }
+  },
+  {
+   "label": "a first slot fraction of -inf",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "first_slot_fraction must be in (0, 1], got -inf."
+   }
+  },
+  {
+   "label": "a first slot fraction of -1.5e-7",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "be8421f5f40d8376", "repr": "-1.5e-07"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "first_slot_fraction must be in (0, 1], got -1.5e-07."
+   }
+  },
+  {
+   "label": "a first slot fraction of 123456789.125",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "419d6f3454800000", "repr": "123456789.125"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "first_slot_fraction must be in (0, 1], got 123456789.125."
+   }
+  },
+  {
+   "label": "no inverter",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "inverters": []
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "At least one inverter is required."
+   }
+  },
+  {
+   "label": "no inverter and no battery",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "batteries": [],
+     "inverters": []
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "At least one inverter is required."
+   }
+  },
+  {
+   "label": "a battery without inverter",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "inverters": [
+      {
+       "max_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "battery_index": null,
+       "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_to_dc_efficiency_curve": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      }
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Each battery needs exactly one inverter that refers to its index."
+   }
+  },
+  {
+   "label": "an inverter for a battery that is missing",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "batteries": []
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Each battery needs exactly one inverter that refers to its index."
+   }
+  },
+  {
+   "label": "two inverters for one battery",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "inverters": [
+      {
+       "max_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_index": 0,
+       "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_to_dc_efficiency_curve": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      },
+      {
+       "max_power_w": {"$f64": "4000000000000000", "repr": "2.0"},
+       "battery_index": 0,
+       "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_to_dc_efficiency_curve": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      }
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Each battery needs exactly one inverter that refers to its index."
+   }
+  },
+  {
+   "label": "an inverter for battery 1 of one",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "inverters": [
+      {
+       "max_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_index": 1,
+       "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_to_dc_efficiency_curve": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      }
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Each battery needs exactly one inverter that refers to its index."
+   }
+  },
+  {
+   "label": "two batteries, both inverters for battery 1",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "batteries": [
+      {
+       "capacity_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+       "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "charge_rates": [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fd3333333333333", "repr": "0.3"},
+        {"$f64": "3fd999999999999a", "repr": "0.4"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3fe3333333333333", "repr": "0.6"},
+        {"$f64": "3fe6666666666666", "repr": "0.7"},
+        {"$f64": "3fe999999999999a", "repr": "0.8"},
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "peak_shaving": false,
+       "charge_power_step_w": null,
+       "charge_power_limit_w_by_soc": null,
+       "discharge_power_limit_w_by_soc": null,
+       "charging_efficiency_curve": null,
+       "discharging_efficiency_curve": null,
+       "is_vehicle": false,
+       "available": null,
+       "discharge_floor_pct": null,
+       "full_charge_hold_slots": 0
+      },
+      {
+       "capacity_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+       "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "charge_rates": [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fd3333333333333", "repr": "0.3"},
+        {"$f64": "3fd999999999999a", "repr": "0.4"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3fe3333333333333", "repr": "0.6"},
+        {"$f64": "3fe6666666666666", "repr": "0.7"},
+        {"$f64": "3fe999999999999a", "repr": "0.8"},
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "peak_shaving": false,
+       "charge_power_step_w": null,
+       "charge_power_limit_w_by_soc": null,
+       "discharge_power_limit_w_by_soc": null,
+       "charging_efficiency_curve": null,
+       "discharging_efficiency_curve": null,
+       "is_vehicle": false,
+       "available": null,
+       "discharge_floor_pct": null,
+       "full_charge_hold_slots": 0
+      }
+     ],
+     "inverters": [
+      {
+       "max_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_index": 1,
+       "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_to_dc_efficiency_curve": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      },
+      {
+       "max_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_index": 1,
+       "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_to_dc_efficiency_curve": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      }
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Each battery needs exactly one inverter that refers to its index."
+   }
+  },
+  {
+   "label": "a vehicle that is not marked",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "vehicles": [
+      {
+       "capacity_wh": {"$f64": "40e3880000000000", "repr": "40000.0"},
+       "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+       "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "charge_rates": [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fd3333333333333", "repr": "0.3"},
+        {"$f64": "3fd999999999999a", "repr": "0.4"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3fe3333333333333", "repr": "0.6"},
+        {"$f64": "3fe6666666666666", "repr": "0.7"},
+        {"$f64": "3fe999999999999a", "repr": "0.8"},
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "peak_shaving": false,
+       "charge_power_step_w": null,
+       "charge_power_limit_w_by_soc": null,
+       "discharge_power_limit_w_by_soc": null,
+       "charging_efficiency_curve": null,
+       "discharging_efficiency_curve": null,
+       "is_vehicle": true,
+       "available": null,
+       "discharge_floor_pct": null,
+       "full_charge_hold_slots": 0
+      },
+      {
+       "capacity_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+       "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "charge_rates": [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fd3333333333333", "repr": "0.3"},
+        {"$f64": "3fd999999999999a", "repr": "0.4"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3fe3333333333333", "repr": "0.6"},
+        {"$f64": "3fe6666666666666", "repr": "0.7"},
+        {"$f64": "3fe999999999999a", "repr": "0.8"},
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "peak_shaving": false,
+       "charge_power_step_w": null,
+       "charge_power_limit_w_by_soc": null,
+       "discharge_power_limit_w_by_soc": null,
+       "charging_efficiency_curve": null,
+       "discharging_efficiency_curve": null,
+       "is_vehicle": false,
+       "available": null,
+       "discharge_floor_pct": null,
+       "full_charge_hold_slots": 0
+      }
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Vehicles must be storages with is_vehicle=True."
+   }
+  },
+  {
+   "label": "a battery that is marked as a vehicle",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "batteries": [
+      {
+       "capacity_wh": {"$f64": "40e3880000000000", "repr": "40000.0"},
+       "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+       "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "charge_rates": [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fd3333333333333", "repr": "0.3"},
+        {"$f64": "3fd999999999999a", "repr": "0.4"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3fe3333333333333", "repr": "0.6"},
+        {"$f64": "3fe6666666666666", "repr": "0.7"},
+        {"$f64": "3fe999999999999a", "repr": "0.8"},
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "peak_shaving": false,
+       "charge_power_step_w": null,
+       "charge_power_limit_w_by_soc": null,
+       "discharge_power_limit_w_by_soc": null,
+       "charging_efficiency_curve": null,
+       "discharging_efficiency_curve": null,
+       "is_vehicle": true,
+       "available": null,
+       "discharge_floor_pct": null,
+       "full_charge_hold_slots": 0
+      }
+     ]
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "cycles for one appliance of two",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "appliances": [
+      {
+       "run_energy_wh": [
+        {"$f64": "4072c00000000000", "repr": "300.0"},
+        {"$f64": "4069000000000000", "repr": "200.0"}
+       ],
+       "pinned_load_wh": null
+      },
+      {
+       "run_energy_wh": [
+        {"$f64": "4072c00000000000", "repr": "300.0"},
+        {"$f64": "4069000000000000", "repr": "200.0"}
+       ],
+       "pinned_load_wh": null
+      }
+     ],
+     "appliance_cycles": [2]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "appliance_cycles needs one entry per appliance."
+   }
+  },
+  {
+   "label": "cycles without appliance",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "appliance_cycles": [1]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "appliance_cycles needs one entry per appliance."
+   }
+  },
+  {
+   "label": "a thermal device with other slots",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "thermal": [
+      {
+       "initial_temperature_c": {"$shared": "s29"},
+       "dynamics_a": {"$shared": "s30"},
+       "dynamics_b": {"$shared": "s31"},
+       "dynamics_e": {"$shared": "s32"},
+       "outdoor_c": {"$shared": "s33"},
+       "slot_hours": {"$shared": "s34"},
+       "comfort_min_c": {"$shared": "s35"},
+       "comfort_max_c": {"$shared": "s36"},
+       "operating_heat_w": {"$shared": "s37"},
+       "operating_electric_w": {"$shared": "s38"},
+       "operating_count": {"$shared": "s39"},
+       "capacity_wh_per_k": {"$shared": "s40"},
+       "reference_temperature_c": {"$shared": "s41"},
+       "protection_min_c": {"$shared": "s42"},
+       "blocked": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAQ=="}},
+       "fixed_power_w": {"$shared": "s43"},
+       "initial_running": false,
+       "running_auxiliary_power_w": {"$f64": "400f581e23b4b226", "repr": "3.918026236488248"},
+       "startup_energy_wh": {"$f64": "40452412ae7475e7", "repr": "42.281820113053804"},
+       "startup_warmup_s": {"$f64": "405ea380c2c2995a", "repr": "122.55473393443881"},
+       "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "reference_heat_w": {"$f64": "409e09a1588422a4", "repr": "1922.407564224829"},
+       "under_weight": {"$shared": "s44"},
+       "name": "rough20261223",
+       "defrost_rate_per_hour": {"$shared": "s45"},
+       "defrost_electric_w": {"$shared": "s46"},
+       "defrost_flags": ["made_by_hand"],
+       "_arrays": [
+        {"$shared": "s30"},
+        {"$shared": "s31"},
+        {"$shared": "s32"},
+        {"$shared": "s33"},
+        {"$shared": "s34"},
+        {"$shared": "s37"},
+        {"$shared": "s38"},
+        {"$shared": "s39"},
+        {"$shared": "s43"},
+        {"$shared": "s47"}
+       ]
+      }
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "A thermal device covers 4 slots, the problem has 6."
+   }
+  },
+  {
+   "label": "the second thermal device has other slots",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "thermal": [
+      {
+       "initial_temperature_c": {"$shared": "s10"},
+       "dynamics_a": {"$shared": "s11"},
+       "dynamics_b": {"$shared": "s12"},
+       "dynamics_e": {"$shared": "s13"},
+       "outdoor_c": {"$shared": "s14"},
+       "slot_hours": {"$shared": "s15"},
+       "comfort_min_c": {"$shared": "s16"},
+       "comfort_max_c": {"$shared": "s17"},
+       "operating_heat_w": {"$shared": "s18"},
+       "operating_electric_w": {"$shared": "s19"},
+       "operating_count": {"$shared": "s20"},
+       "capacity_wh_per_k": {"$shared": "s21"},
+       "reference_temperature_c": {"$shared": "s22"},
+       "protection_min_c": {"$shared": "s23"},
+       "blocked": {"$nd": {"dtype": "|b1", "shape": [6], "b64": "AAEAAQAA"}},
+       "fixed_power_w": {"$shared": "s24"},
+       "initial_running": false,
+       "running_auxiliary_power_w": {"$f64": "4043de952883ee54", "repr": "39.73892694894735"},
+       "startup_energy_wh": {"$f64": "40362b79d4ea6ed4", "repr": "22.169827754244423"},
+       "startup_warmup_s": {"$f64": "404c982c6da033b3", "repr": "57.18885584184991"},
+       "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "reference_heat_w": {"$f64": "4089c61dd36f9ba9", "repr": "824.7645634383563"},
+       "under_weight": {"$shared": "s25"},
+       "name": "rough20261223",
+       "defrost_rate_per_hour": {"$shared": "s26"},
+       "defrost_electric_w": {"$shared": "s27"},
+       "defrost_flags": ["made_by_hand"],
+       "_arrays": [
+        {"$shared": "s11"},
+        {"$shared": "s12"},
+        {"$shared": "s13"},
+        {"$shared": "s14"},
+        {"$shared": "s15"},
+        {"$shared": "s18"},
+        {"$shared": "s19"},
+        {"$shared": "s20"},
+        {"$shared": "s24"},
+        {"$shared": "s28"}
+       ]
+      },
+      {
+       "initial_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "brMt0WnJNEALhCeC/zY2QA=="}},
+       "dynamics_a": {"$shared": "s48"},
+       "dynamics_b": {"$shared": "s49"},
+       "dynamics_e": {"$shared": "s50"},
+       "outdoor_c": {"$shared": "s51"},
+       "slot_hours": {"$shared": "s52"},
+       "comfort_min_c": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "dJV38WsPMkDATa0jBZA0QCR5p3zXdzRAoZCprKQCNEAXNVC1NAUxQIgCEpeCnTFAX/qyj10XM0CpNviOI1o0QLrZhacpADFA"}},
+       "comfort_max_c": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "rmAjd8AbNEATg76YOh44QJOWrReTtDVANuHPSAYTN0DuYd1ybwQzQOrdJ+WvFDVAQBxNsUVoNEAayJEZfT84QKRrTn04ZjJA"}},
+       "operating_heat_w": {"$shared": "s53"},
+       "operating_electric_w": {"$shared": "s54"},
+       "operating_count": {"$shared": "s55"},
+       "capacity_wh_per_k": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "LzFasKM4p0CzfH9WEcmDQA=="}},
+       "reference_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "/eaXBAcBNkADPsyY1601QA=="}},
+       "protection_min_c": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8P/+nELtc3cvQAnlZcCd4zFAkk49fOt0LEBQ74yaFlsrQBdYvSjC1C1AAAAAAAAA8P/a4qxC1j8zQKMJZnQEtCtA"}},
+       "blocked": {"$nd": {"dtype": "|b1", "shape": [9], "b64": "AAAAAAEAAAAA"}},
+       "fixed_power_w": {"$shared": "s56"},
+       "initial_running": true,
+       "running_auxiliary_power_w": {"$f64": "402f189765599f46", "repr": "15.548030059042173"},
+       "startup_energy_wh": {"$f64": "4028be4241a33e4f", "repr": "12.37159924619405"},
+       "startup_warmup_s": {"$f64": "4045083a067a9cd0", "repr": "42.064270791882905"},
+       "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "reference_heat_w": {"$f64": "40976c4613bda5bb", "repr": "1499.0684346802143"},
+       "under_weight": {"$nd": {"dtype": "<f8", "shape": [9, 3], "b64": "ZPX5wEPYAUAC3EfUkfoFQG9Ntc4uWgRAD1/0rgu+BUAoQYkNSXQFQAdQUC8iSdQ/dD0MbUT01D/KnExhYkrSP04DpKGfpOg/h131KhrW6T9bsa3APkT6P7C+tGjPwv8/ilUkkKbpwj+Mznh4zDvePxobAmTgGwNA7w1I0Nhr7T/s+gQGgRvpP8TbpNUvIQRA2OKSc52+zT+r5jLCeusHQMKxsSI6Q88//tuWlv3Z8D8fUPiwoMAEQEMz9ka8SgVACMeMRHlU0z/RFWxHy+L1Px7/Ej7/DwNA"}},
+       "name": "rough20261224",
+       "defrost_rate_per_hour": {"$nd": {"dtype": "<f8", "shape": [9, 5], "b64": "YPTkOi7Q7j99CGJlxcXxP1RCFXb2H/c/eLsReYiI8z+r5ndOkqDzP54cgbOuvu0/FlZeDySy3z+AS/VcpKNyP8YsYIVc7/M/1kxwpD337j9rfI10zW71P7mTdKJs1e0/kZCP8PSQ8z9FYWEpTSbpP3aOZ0P0pdY/qIGL/Mdm8D9FQ9gx443dP4walhNRbfc/iWhrJXvT4z+kkTD11FTmP00ANmutOfY/IMAreG12oz86Y3Z74HfjPzBISCRPV7o/4IKWahY/pj94uQpRn/jtP2BrLGzuyvY/3EJtmQnB8D82ZnokMYbzP7E/8xB8X/Q/juBX1Li20D+M7Hl779DrP0rRTMtTzuY/7P/QoBP2tj/5wHxPIL/bP4o+0hzLAug/kB+TXi5ttD8Xwa0c/8LmPxQ3m00G27o/mGLNoWUs6j8Upsoe2+bxP0SlriVBd/U/WoijQCrR1j9EJNiKsNzcP0oWTtQu38c/"}},
+       "defrost_electric_w": {"$nd": {"dtype": "<f8", "shape": [9, 5], "b64": "z2SUvnT2YkB1MzLUkJ9eQLY6cXv9iGRA/dZ7uETLSEBFwUKY21lmQPzxhdxcpFpA+DEWFpJCNkAAz5iqg/c+QM1Eaxa3TmdAGBOKMtUFSUCyOV3ks4hEQC/TRSqH7k9ASN+Go1rDZUBbO/NAWZhmQIyr69zaVVdAG4imixu0Y0D4mzWFci9oQLFDMlH4X1pAgkYGqu3uQECAL5h9Qi1cQJ2HMNih0ldAioLQo4aZYEANWiDwlDsXQHaIwyKwU1tAu8Qn5V8fUUCOebxM8E1SQBCYGjt0/2JA31UHcJkSQkByIQB7n+w0QJG4quJf/1xARDQikkg9TEDtOs71QGVVQGkp9VJ9e2BAUEK6dJucU0D7pzVyMUBoQKV6N4XCZmBAxHmuSYYtVUDAVwGuFLdeQI4ldnPIaGZA6gmW3P1uY0AGPF1MYP1UQHJq+cwTVkpAxcIDmt2fYUBHeicdlTBYQI7B3mm8OWFA"}},
+       "defrost_flags": ["made_by_hand"],
+       "_arrays": [
+        {"$shared": "s48"},
+        {"$shared": "s49"},
+        {"$shared": "s50"},
+        {"$shared": "s51"},
+        {"$shared": "s52"},
+        {"$shared": "s53"},
+        {"$shared": "s54"},
+        {"$shared": "s55"},
+        {"$shared": "s56"},
+        {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Rp9ZZZcYL0BPPqNBQr4oQNCcegY6CEVAAAAAAAAA8H8="}}
+       ]
+      }
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "A thermal device covers 9 slots, the problem has 6."
+   }
+  },
+  {
+   "label": "load_wh is shorter, tails differ",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "load_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "tail_pv_wh": {"$shared": "s6"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_wh must have 6 values like pv_wh."
+   }
+  },
+  {
+   "label": "tails differ, slot duration 0",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "tail_pv_wh": {"$shared": "s6"},
+     "slot_duration_h": {"$f64": "0000000000000000", "repr": "0.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The four tail series must have equal length."
+   }
+  },
+  {
+   "label": "slot duration 0, first slot fraction 2",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "slot_duration_h": {"$f64": "0000000000000000", "repr": "0.0"},
+     "first_slot_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "slot_duration_h must be positive."
+   }
+  },
+  {
+   "label": "first slot fraction 2, no inverter",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": {"$f64": "4000000000000000", "repr": "2.0"},
+     "inverters": []
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "first_slot_fraction must be in (0, 1], got 2.0."
+   }
+  },
+  {
+   "label": "no inverter, vehicle not marked",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "inverters": [],
+     "vehicles": [
+      {
+       "capacity_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+       "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "charge_rates": [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fd3333333333333", "repr": "0.3"},
+        {"$f64": "3fd999999999999a", "repr": "0.4"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3fe3333333333333", "repr": "0.6"},
+        {"$f64": "3fe6666666666666", "repr": "0.7"},
+        {"$f64": "3fe999999999999a", "repr": "0.8"},
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "peak_shaving": false,
+       "charge_power_step_w": null,
+       "charge_power_limit_w_by_soc": null,
+       "discharge_power_limit_w_by_soc": null,
+       "charging_efficiency_curve": null,
+       "discharging_efficiency_curve": null,
+       "is_vehicle": false,
+       "available": null,
+       "discharge_floor_pct": null,
+       "full_charge_hold_slots": 0
+      }
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "At least one inverter is required."
+   }
+  },
+  {
+   "label": "battery without inverter, vehicle not marked",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "inverters": [
+      {
+       "max_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "battery_index": null,
+       "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_to_dc_efficiency_curve": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      }
+     ],
+     "vehicles": [
+      {
+       "capacity_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+       "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "charge_rates": [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fd3333333333333", "repr": "0.3"},
+        {"$f64": "3fd999999999999a", "repr": "0.4"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3fe3333333333333", "repr": "0.6"},
+        {"$f64": "3fe6666666666666", "repr": "0.7"},
+        {"$f64": "3fe999999999999a", "repr": "0.8"},
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "peak_shaving": false,
+       "charge_power_step_w": null,
+       "charge_power_limit_w_by_soc": null,
+       "discharge_power_limit_w_by_soc": null,
+       "charging_efficiency_curve": null,
+       "discharging_efficiency_curve": null,
+       "is_vehicle": false,
+       "available": null,
+       "discharge_floor_pct": null,
+       "full_charge_hold_slots": 0
+      }
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Each battery needs exactly one inverter that refers to its index."
+   }
+  },
+  {
+   "label": "vehicle not marked, cycles without appliance",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "vehicles": [
+      {
+       "capacity_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+       "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+       "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+       "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+       "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "charge_rates": [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fd3333333333333", "repr": "0.3"},
+        {"$f64": "3fd999999999999a", "repr": "0.4"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3fe3333333333333", "repr": "0.6"},
+        {"$f64": "3fe6666666666666", "repr": "0.7"},
+        {"$f64": "3fe999999999999a", "repr": "0.8"},
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "peak_shaving": false,
+       "charge_power_step_w": null,
+       "charge_power_limit_w_by_soc": null,
+       "discharge_power_limit_w_by_soc": null,
+       "charging_efficiency_curve": null,
+       "discharging_efficiency_curve": null,
+       "is_vehicle": false,
+       "available": null,
+       "discharge_floor_pct": null,
+       "full_charge_hold_slots": 0
+      }
+     ],
+     "appliance_cycles": [1]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Vehicles must be storages with is_vehicle=True."
+   }
+  },
+  {
+   "label": "cycles without appliance, thermal device with other slots",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "appliance_cycles": [1],
+     "thermal": [
+      {
+       "initial_temperature_c": {"$shared": "s29"},
+       "dynamics_a": {"$shared": "s30"},
+       "dynamics_b": {"$shared": "s31"},
+       "dynamics_e": {"$shared": "s32"},
+       "outdoor_c": {"$shared": "s33"},
+       "slot_hours": {"$shared": "s34"},
+       "comfort_min_c": {"$shared": "s35"},
+       "comfort_max_c": {"$shared": "s36"},
+       "operating_heat_w": {"$shared": "s37"},
+       "operating_electric_w": {"$shared": "s38"},
+       "operating_count": {"$shared": "s39"},
+       "capacity_wh_per_k": {"$shared": "s40"},
+       "reference_temperature_c": {"$shared": "s41"},
+       "protection_min_c": {"$shared": "s42"},
+       "blocked": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAQ=="}},
+       "fixed_power_w": {"$shared": "s43"},
+       "initial_running": false,
+       "running_auxiliary_power_w": {"$f64": "400f581e23b4b226", "repr": "3.918026236488248"},
+       "startup_energy_wh": {"$f64": "40452412ae7475e7", "repr": "42.281820113053804"},
+       "startup_warmup_s": {"$f64": "405ea380c2c2995a", "repr": "122.55473393443881"},
+       "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "reference_heat_w": {"$f64": "409e09a1588422a4", "repr": "1922.407564224829"},
+       "under_weight": {"$shared": "s44"},
+       "name": "rough20261223",
+       "defrost_rate_per_hour": {"$shared": "s45"},
+       "defrost_electric_w": {"$shared": "s46"},
+       "defrost_flags": ["made_by_hand"],
+       "_arrays": [
+        {"$shared": "s30"},
+        {"$shared": "s31"},
+        {"$shared": "s32"},
+        {"$shared": "s33"},
+        {"$shared": "s34"},
+        {"$shared": "s37"},
+        {"$shared": "s38"},
+        {"$shared": "s39"},
+        {"$shared": "s43"},
+        {"$shared": "s47"}
+       ]
+      }
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "appliance_cycles needs one entry per appliance."
+   }
+  },
+  {
+   "label": "python only: pv_wh with two dimensions",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "pv_wh": {"$nd": {"dtype": "<f8", "shape": [2, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "pv_wh must be one-dimensional."
+   }
+  },
+  {
+   "label": "python only: pv_wh without dimension",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "pv_wh": {"$f64": "4008000000000000", "repr": "3.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_wh must have 1 values like pv_wh."
+   }
+  },
+  {
+   "label": "python only: load_wh with two dimensions",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "load_wh": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_wh must be one-dimensional."
+   }
+  },
+  {
+   "label": "python only: a tail with two dimensions",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [1, 4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "tail_load_wh must be one-dimensional."
+   }
+  },
+  {
+   "label": "python only: a first slot fraction that is the int 2",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": 2
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "first_slot_fraction must be in (0, 1], got 2."
+   }
+  },
+  {
+   "label": "python only: a first slot fraction that is the int 1",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "first_slot_fraction": 1
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  }
+ ]
+}

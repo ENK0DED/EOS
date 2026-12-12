@@ -1,0 +1,155 @@
+{
+ "format": "eos-golden/1",
+ "case": "kernel/simulate/plan_arrays",
+ "function": "parity.targets.kernelsimulate:plan_arrays",
+ "description": "The arrays of a plan as the kernel takes them: plans of the case plans, a plan with another count of cycles, and plans that are not valid.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [1, 5], "b64": "AwAAAAAAAAD//////////wcAAAAAAAAAYwAAAAAAAAD7/////////w=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+ },
+ "calls": [
+  {
+   "label": "many: plan 0",
+   "args": {
+    "scenario": "many",
+    "plan": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYMAGPtgzkAjOngGBN/bGYPDYnpA5s2aCwE6i7YGovwlV/4CAPoQ8RN9Lkv2Dah8u+ZP2uPjY1WO6Y4dc6+vAHe/sH1aJrHN/+Mqe6/riAluu52jqLtijhzMsfFHDG2EejI8uTymQBxkv9xRuHsS919HMfwH1zy24+yD0ZXtc6Qbd/djDgVB4PCDgLkwAcxfMHFi8E4pP9HDFFc5pYPAMhzkf0MLlAZnpFJGuYPah2ks4H6LnR/zuxpX+CYcbur0A+fPAJw=="}},
+    {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMFNEwAOM/IFL9AyLFKXUPpeofEPAnsfY9oJJ7KfU3LnUPSPQXIXPIdT+1woNe9AN7+oYTufopDVdy9eOK1wf2ACUMkyQ="}},
+    {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMRNHogFR5XOrJ1U/IHFL1kUpTy7+U6iM1HGklTq7/qBUfpJpLrjit0ie59hJyD7XjidL4RegDAABHd4w="}},
+    {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNqdk8ENACAIA9mM/bdgBEYwPvwYmqv2Q4INVCgRG50x4uRPrJzzCpVzPeLd/Ptd6WjglYhKD+ly/9tmnfrkv86T5kv1XvvSvtrcg/Ij9SE/k+9dvzf4q9Lbo9vn13fuvbn3TfPW+he1vlpD"}},
+    {"$nd": {"dtype": "<f8", "shape": [2, 48], "zlib": "eNpjYACBG/ZgiuEDGg0Th4EXOPjo+l7g4BMCuMx/QMCcGwTM/4BmDqXuwgUeoNmDy53o4YXuTnTxByTaT8g8UsEDKptDL3Fc4YhQBwChDDAv"}},
+    {"$nd": {"dtype": "<i8", "shape": [2, 2], "b64": "AwAAAAAAAAACAAAAAAAAAA4AAAAAAAAALAAAAAAAAAA="}}
+   ]
+  },
+  {
+   "label": "rough: plan 9",
+   "args": {
+    "scenario": "rough",
+    "plan": 9
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACDBgYo6Hjb5jfrzLL9vyb7Rch6vLdnQJO3ORghyPjiIkyc4ULEQQdO3qf2f2PD3rnf/wgXRwMNDgsWtLH+OrH/k1SHSW7kGVzq4ICjc8qzzp0P4eoen7kRcqz7A4a+sBvygbfU39gvShMPVqk9vj+82tv23pRr9tea1z9b+uml/b++RcYNdh/sX1nk29rIPrJn/JvHa1h5037StQ25gnZf7J2MfUL3cZ3cf64tamJE0Dt7r1gdDUP7Bxj27Nu3dQrrg2cE3Y0Ooj84XQ1/hHD3kfWdKccKXtrfv30i52n2dbh41dbMxdqTvsDDO5vJufVa4g24PLfEM1Gn+E9wfqtUwGOp/5/tFzd+8PP5+dm+J9RxXXz/8f2u71rZ1z++ZX9nW9LDjOWY7j0icOZ9wsan9lPcL+YstHuFLt9ApLcaOqrM2KZnbLQ3+nFpcrXmI7g5SqvCow+8OrAf3bz5PScV43UQ4bB7HcO+MjkE/9Chn/cdDN/A+Qn51p1xc5djmDPl5UL1N48R+oJWnE8RPPHBHpf7lVzPMJZbHbG/w3dYPuXuZ7g+x/VhF/56XkKk49m79wZ+eAHnP1LU8pjy66T9v+nm5XHbztgvO1HlqfDsqb3CjK8aq6yn7H+S6/pQmOuYfXi23OTeZRdxpgsADHrh7w=="}},
+    {"$nd": {"dtype": "<f8", "shape": [3, 36], "b64": "NiQgl3Uwyj/AHMJwgWqFP6nrK+fT3tI/sHnD+gTn4z9zV8Rvj0/wP1I/HwN7Fec/rBq2zPPUxL97dQddbE3xP6BuiucnuJg/zCyaLJjbvT8SH+MT1hnRPwEFYnVgydg/TC1i8QM84j9MRUN8NjK+P4OapzpOS9M/dR8c7Px/8T/Ij3AfgM2xP9EgWBnEotU/fHx5Wdjs5T+pa8VabjvcP7T4WsLCdcA//F6dGcQ2xD+AL/Dnv6buPxMedXP8vt4/HlqIT46Ryz8w8QlhsDnpPzA0y7XEZec/dHs6GsTCr7/gwX+0L4zmP2Dk9snfibK/wxKTIVjj2T8Y0HCZVwHrPwg2kTypK+I/nKZlI0xttj90zu5NyA+5vyzln6a4eO0/Q/NUqQ0s0z/uMqQ8h13LP2ikyVqLnZM/kk87C1Ua7D/wCggt6j+xP0Zcz2c3+M0/HuDhhEE6wL+3pXhJAy7aPwrBAaHdTuw/BlUliRHk4T+oXKbprxrxP5Abr3s01uM/uXSbZYqfwr8Kd6mJa3DBP7JK0vFg+OU/aHPD1oC8kL/SYcnFfbLvPz/G6ou0O9s/2559tUI22D8ga7oIKNedP6ADyUwZDMe/FF3NVw9/6z8WOtXoZg3hP1wXXJ82as4/PXYOFYEl8z+oE1ahGuviP2DCFpH2EcK/2M8SpRp67D/riLllRpncP7ZKvseASew/8Kt8wtQr6z/ofDjb4BfCP318zH0seto/6hnriRktxT8/PDSyTbjUP1p6ocfaDOA/hNyiItlhsD8i6Z9HQMXpP2gM5wuQoZG/BG6r+G+v6T98FI1O8XTwPwx9nEfX7/A/YM9cmUCn6T9YKfgqnEm3v/bNcuXLPfA/LGwfpabTrL/yYqpD2J/tP5T5OWrozuo/8GxrgBHXvz/5/WLWnMm5v/PgVwz/vPE/7PIRyiBS8j956eZOIEu0v/AGpW3gFu0/yG1tjQNUlr9U1qiJDaDDP5J7Z7vFJ+M/2ucH1VUQ5D+g8EaMGUGDP8yrV80so7s/h1vgLpNR8D8IUl/Kv4TFv0Bf0SwkpcG//Z6RoOif1D/0jzs+ZxDiPxgfiR+QdeE/HkUQVw4V4T/aE1lpbI7lP1Q70ZTyO+s/cq1/qMLn7z+GP5iQR0rmP2q2JHiv5PI/"}},
+    {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNqNUsENwEAIcjNG7yqM4AhNL2mao+HQj9EYBLTqib5WKqK2urFnDZ3T/otHwaHM65zycHtT7XQ0znqVX8PgBp/a6LB4w71J59QXDu9q74Bz/dMR/okY3iv8UfI34U95OF+//g139m3Q"}},
+    {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjy/TqFUv9ar/l7J3LG/1u7E/5d+G1+5xL+6WsvzCvUnluzwAFCpsMM8zSN+x3OD3H7rXrlv0MaOBI5xu3360fYeobGpaKZNtazcRQhwYaYAwuaaeN6akf7NHF0cGNnBrjl34v4e6acPXX8TWnz8HtqZi1QPRvwDu4/I0A0yrD+iv7DSIWakz/cYeQe+DggJHVDb280/Z7un2na12+DXdX2KO3sv6fHtizWaRLPnn7GMO9Tp3PV3y688WeIfTWliNh5+zfiCjMWdF1Yf82258R2b1w9QwODGZvQ0R22U+48L8vunsHXLwgVPZW59OtcHcW9Err7ne7AOdvEDprvGTZcTh/25Ij+7P4n9jP5Qurn/Psmz16+C4z/shlqfHYfpfyEh/+nkf2KRbljYw5V/aju3tN/tWcJT8e2yc8dEra1rNx/4G9M3offT0Ft+dNotTJpsrb9jgDTMLy9k7xwP17mHQiPLiu2eOKZ1zxazdBWpZT+pH9n1ITyVjm6/txppfevrOtLZPh5icsO/h+S++V/TFPinijjt2F65ugeeDqg8KzON27gfH38hnMO9DtabBMFl2wd/0nuL5LsgxFHPvf2sse+Z209+ZHDPMCao7O2B5x0P6UyYtYsY+PMOQB4LLXug=="}},
+    {"$nd": {"dtype": "<f8", "shape": [2, 36], "b64": "UTzsjIhT1j9xL8P20bLzPz6QoC8nB+0/jCsDhKY6vb8gzH9oj5vBv3xhv2Kcg7q/htjhQrQn5T+j2PYW8aH0P0ZL8/TvvO8/J1AXA9Qu8D+3UJtg8UnUP6HED9HWot0/cgL/7dVJ0T8QvRfc5WLhP0jlV8GM8ci/WJ1MnP8P6D/GWe/J+w/mP4sNqGGcitE/uBUzqQSq8D9Adk4j/9aSPzvCB915kdM/pVbA7Ydn8D+swJEEj+a5P+zE3YXob7k/kmfWcYJ0wb9BC5Ye+FvTP6BfaOTpGp+/cG0vxv1EuT8ak/0j+IvNP1jqf36Z7fI/QNSep/Zagj9JVv2M6bXUP8DZind1P7m/YtpdpGhh6z94Oo7VW6ivP5yea6RGWO8/SqH2eJnV0D/CE5FsOZLHv2ZF3VdnCeY/wlTN/xKBwz9ySDKFY9bCP6EIrTw5bvI/JCgrgAjy5D86Iv6Uga3oP2FNcTL1//A/gUFD8+Ds8j/AAg3WtgDJP/Lt7KKeJ88//eUAgl0E9D9PlXZmqnPdPzhTzbQoEe0//fg5Uv2t3z9OO95s5fbRPxxhoHRK+eA/aPoGDZDL0T+9fJrAviLcP5ieDmzIC7Y/0qoOzJIR7z+INioG4DvEP/91DLZWWPE/AJEiIqup6j/E4NoKWbXrP4qqGwVr+uA/dvV3Nqq+8T/8eBvTIc6xP7MEiHuGmdE/RtnDTJvI7j803Dpb5Mu8v7Ctz2cWyNI/f0uceOY+8j9krFV117/qP1AMjSgAX/Q/"}},
+    {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "//////////8bAAAAAAAAABUAAAAAAAAAHAAAAAAAAAABAAAAAAAAABIAAAAAAAAA"}}
+   ]
+  },
+  {
+   "label": "heated: plan 1",
+   "args": {
+    "scenario": "heated",
+    "plan": 1
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "mpmZmZmZ6T9mZmZmZmbmP2ZmZmZmZuY/ZmZmZmZm5j+amZmZmZnZPwAAAAAAAAAAAAAAAAAAAACamZmZmZnZPwAAAAAAAAAAMzMzMzMz0z8AAAAAAADwPwAAAAAAAAAAmpmZmZmZ6T+amZmZmZm5PwAAAAAAAAAAzczMzMzM7D+amZmZmZm5PwAAAAAAAAAAmpmZmZmZ6T8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzMzMzMzPjP5qZmZmZmck/"}},
+    {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA4D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAOA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+    {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+    {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4D8AAAAAAADgPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOA/"}},
+    {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}}
+   ]
+  },
+  {
+   "label": "nothing: the idle plan",
+   "args": {
+    "scenario": "nothing",
+    "plan": null
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [1, 0], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [1, 0], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [1, 0], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [1, 0], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    {"$nd": {"dtype": "<i8", "shape": [1, 1], "b64": "//////////8="}}
+   ]
+  },
+  {
+   "label": "pvonly: five cycles",
+   "args": {
+    "scenario": "pvonly",
+    "plan": {
+     "appliance_starts": {"$shared": "s0"}
+    }
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    {"$shared": "s0"}
+   ]
+  },
+  {
+   "label": "many: a plan of another shape",
+   "args": {
+    "scenario": "many",
+    "plan": {
+     "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_pv_charge has shape (3, 4), expected (3, 48)."
+   }
+  },
+  {
+   "label": "heated: no thermal heat",
+   "args": {
+    "scenario": "heated",
+    "plan": {
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "thermal_heat_w has shape (0, 0), expected (2, 24)."
+   }
+  },
+  {
+   "label": "tables: the idle plan",
+   "args": {
+    "scenario": "tables",
+    "plan": null
+   },
+   "result": [
+    {"$shared": "s1"},
+    {"$shared": "s2"},
+    {"$shared": "s2"},
+    {"$shared": "s1"},
+    {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+    {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}}
+   ]
+  }
+ ]
+}

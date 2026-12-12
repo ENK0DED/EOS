@@ -463,496 +463,78 @@ below.
 ## Proving a port
 
 1. Record golden cases for every function (`parity/README.md`): each branch, rough
-   numbers with full mantissas, sweeps (`Case.sweep`), the defaults of every dataclass
-   (an object built with its required arguments only), and inputs where the order of
-   the work shows (see the appliance case: three runs one slot apart with energies
-   `1.0, 1.0, 1e16`).
-2. Replay bit for bit with `eos-parity`. `Report::finish` fails unless every call of
-   every loaded case was compared in full by comparisons that passed: the result or
-   the exception (class and message), and every argument the call changed. A
-   comparison that failed fails the test whether or not its outcome was added to the
-   report. A sweep is replayed over `call.sweep_count()` elements. Every case file
-   must be named by a test (`eos-parity/tests/coverage.rs`).
-3. An array result is compared with its memory layout and its read-only mark, not
-   only element by element: a port that returns the elements of a transposed array or
-   of a view in C order says so (`Array::as_recorded`), because a caller that reduces
-   the result gets other bits (see "Memory layout" above).
-4. Only the four exempt parts (`rust/AGENTS.md`) compare within a tolerance:
-   `Tolerance::approved(Exempt::...)` is 1e-9 relative, without an absolute bound, and
-   only for the cases of its part (`gbm/`, `holtwinters/`, `thermallearning/`,
-   `pvlib/`).
-5. Break the port on purpose (swap operands, reverse a loop, `mul_add`, drop a branch,
-   change a default) and see a case fail. Smooth inputs like `0.95` and `5000.0` hide
-   most rounding differences. Restore a changed file with a fresh modification time
-   (`git checkout -- <file> && touch <file>`, or write it again): cargo builds by
-   modification times, and a file restored with its old time keeps the broken build.
+   numbers with full mantissas, sweeps as arrays.
+2. Replay bit for bit with `eos-parity`. A tolerance needs a reason in the test.
+3. Break the port on purpose (swap operands, `mul_add`, drop a branch) and see a case
+   fail. Smooth inputs like `0.95` and `5000.0` hide most rounding differences.
 
-## Random numbers: eos-random
+## Device models and simulation kernel
 
-The cases live in `parity/golden/random/` (target `random`, `parity/targets/numpyrandom.py`).
-`vehicle_rule_plan` (`optimization/search/warmstart.py:126`) is the only place where the
-planning code itself draws random numbers, and `standard_normal` the only method it calls.
-One library it calls has a generator of its own, see HiGHS below.
+Rules found while porting `devices/models/storage.py`, `devices/models/thermal.py` and
+`optimization/kernel/`. The cases are named with their folder under `parity/golden/`.
 
-| Python | Do not write | Rust form | Why | Case |
-|---|---|---|---|---|
-| `np.random.default_rng(seed)`, `seed` an int | a crate's PCG or `seed_from_u64` | `eos_random::default_rng(seed)` | `SeedSequence` hashes the seed into a pool of four 32-bit words, `PCG64` (not `PCG64DXSM`) takes 128-bit state and stream from it. The seeds of the search are `range(random_starts)`, 0 to 3. A seed over 128 bits: `SeedSequence::new(words)` and `Generator::new`. | `seeding`, `random_raw` |
-| `rng.standard_normal(n)` | `rand_distr::StandardNormal`, Box-Muller, Marsaglia | `Generator::standard_normal(n)` | numpy's ziggurat of 256 boxes with the tables of `ziggurat_constants.h` (`eos_random::ziggurat`, found byte for byte in the reference's `_generator` module). Each draw takes one or more raw outputs; calls continue the stream, `standard_normal(0)` takes none. | `standard_normal`, `standard_normal_sequence` |
-| the tail and the wedges of the ziggurat | `(1.0 - u).ln()`, `mul_add` | `(-u).ln_1p()`, `f64::exp`, `a * u + b` | numpy calls `log1p` (tail, about 1 draw in 4000) and `exp` (wedges, about 1 draw in 70) of glibc; its compiled random module has no FMA instruction. Both functions agree with glibc 2.43 here: 4101 `log1p` and 4096 `exp` points. | `standard_normal_tail`, `log1p_each`, `exp_each` |
-| `rng = np.random.default_rng(seed)` once per `vehicle_rule_plan` call | one generator for all starts | a new `default_rng(seed)` per call | Each start has its own generator. The rule start (`noise=0.0`) makes one and draws nothing (`if noise`). In a call with noise, each vehicle draws `standard_normal(slots)` in vehicle order once it passes the first check (a target or value steps, and a positive charge rate), **before** the check of `need_wh`, `per_slot_wh` and the slots: a vehicle skipped there has still taken its draws. | `vehicle_rule_plan_rng_calls` |
-| a draw on a boundary of the ziggurat | `rabs <= k[i]`, the uniform double as `f32` | `rabs < KI_DOUBLE[idx]`, `next_double()` as `f64` | A stream of a seed reaches such a draw only after billions of outputs, so these cases start from a state: `Pcg64::from_state(state, inc)`, numpy's `bit_generator.state = ...`. | `standard_normal_from_state` |
+### Failures
 
-- The case `vehicle_rule_plan_rng_calls` proves the generator, not the port of
-  `vehicle_rule_plan`: the test of `eos-random` reads the calls from the case. The port of
-  the search has to replay it from the problem (same calls in the same order, the recorded
-  `vehicle_charge`). Two of its problems tell the order of draw and skip apart: vehicle 1
-  without an active target draws nothing, vehicle 1 plugged in in no slot draws and is
-  skipped.
-- **HiGHS.** The heat plan (`optimization/search/heatplan.py:301`) solves a linear program
-  with `scipy.optimize.linprog`, whose solver HiGHS has its own random generator (option
-  `random_seed`, default 0; scipy sets no other value, read from the bundled HiGHS:
-  `Highs().getOptionValue("random_seed")` is 0). The solver uses it inside the simplex
-  method, and a different seed can end in another vertex of the same cost, so in another
-  heat schedule. This generator is not numpy's and not part of `eos-random`: a port of the
-  solver (`eos-linprog`) has to keep seed 0 and the solver's own generator.
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `ZeroDivisionError` in compiled code | `py::true_div(a, b)?`, `eos_models::Error::ZeroDivision` | The message is `division by zero`. | `kernel/core/run_plan` "stalled: the battery discharges from slot 2 on" |
+| `ZeroDivisionError` of Python floats outside compiled code | `eos_models::Error::FloatDivisionByZero` | The message is `float division by zero`: another text for the same exception type. Which one a call gives depends on where the division runs. | `kernel/problem/kernel_arrays` "stepless", `models/storage/levels_with_steps` "step 0.0 W fails" |
+| A compiled function fails after it wrote to its arguments | write through `&mut`, return `Err`, do not undo | The arrays keep what was written before the failing slot, and a batch keeps the plans before the failing one. A caller that catches the error sees them. | `kernel/core/run_plan` "stalled: ...", `kernel/core/run_batch` "stalled: the second plan fails" |
+| `math.exp(x)` in plain Python | `x.exp()`, then `Error::Overflow("math range error")` if the result is infinite and `x` is finite | Python raises `OverflowError`, Rust returns `inf`. | `models/thermal/defrost_at` "negative rate: exp overflows", "negative rate: exp just overflows" |
+| numpy raises while the reference builds arrays | the message as a `ValueError` | The texts are behavior too: `could not broadcast input array from shape (2,) into shape (101,)` (an assignment of another length; length 1 broadcasts), `negative dimensions are not allowed` (`np.zeros` with a negative count). | `kernel/problem/kernel_arrays` "tables", `kernel/simulate/simulate_thermal` "heated: a start behind the horizon" |
+| An index below 0 in compiled code | `eos_models::error::wrapped_index(index, length)` | It counts from the end (numba keeps this without bounds checks); only an index outside the array after that reads other memory, where `wrapped_index` panics. | `models/storage/discharge` "storage 1, table index -1" to "table index -101", `kernel/selfconsumption/expected_direct_power_w` "an axis of one value" |
 
-- `np.random.default_rng()` without a seed, `random.uniform` and `secrets.choice` are not
-  reproducible and have no port: `prediction/pvforecastakkudoktor.py:234` adds up to
-  0.001 degree to the latitude of the request URL (against a cache of the server; the
-  forecast then comes from the server), and `devices/settings/devicebasesettings.py:26`
-  makes default device ids.
-- `uuid.uuid4()` is not reproducible either, and it reaches outputs: `core/emplan.py:864`
-  gives an instruction of an energy management plan (`BaseInstruction`) made with a
-  `resource_id` and without an `id` the id `f"{resource_id}@{uuid4}"`, `thermal/thermalabsences.py:139` gives an absence the id
-  `uuid4().hex[:12]`, and `core/pydantic.py:694` a private `_uuid` per model object. A
-  port makes ids of the same form (version 4 UUID, lower case, with or without hyphens as
-  there); a golden case of such an output compares the id by its form, not its value.
-- `random_state=0` of the gradient boosting (`prediction/elecpriceresidualloadcore.py:79`)
-  seeds a `RandomState` (MT19937) that scikit-learn uses only for early stopping
-  (switched off), feature subsampling (off) and the binning of more than 200 000 rows. The
-  monthly models train on the hourly rows since `SMARD_START` (2024-01-01,
-  `elecpriceresidualloaddata.py:29`), about 26 000 in 2026, and the price curve on eight
-  weeks: the generator does not reach the forecast before about 2046, when the monthly
-  training passes 200 000 rows.
+### Numbers and shapes in messages
 
-## Gradient boosting (`eos-gbm`)
+Messages of the reference hold numbers: `f"{value}"`, `f"{value!r}"`, `f"{heat:.1f}"`,
+`f"{array.shape}"`. Use `eos_numeric::pyfmt`, never `{}` or `{:?}` of Rust.
 
-scikit-learn 1.9.1's `HistGradientBoostingRegressor` as
-`prediction/elecpriceresidualloadcore.py` uses it. Each rule names the golden case that
-fails without it. The cases are replayed bit for bit, with the rule of
-`parity/README.md` for NaN: a NaN is compared as NaN without its sign and payload. Two
-recorded NaN thresholds, of fits with infinite feature values
-(`gbm/binning/find_binning_thresholds`, "infinite values, many", and
-`gbm/regressor/fit_predict/branches`, "infinite feature values"), have another sign bit in the port.
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `repr(x)`, `str(x)`, `f"{x}"` of a float | `pyfmt::float_repr(x)` | Python switches to an exponent below `1e-4` and from `1e16` on (`1e+16`, `1e-05`); Rust never does. `nan`, `inf`, `-inf`, `-0.0` as Python writes them. | `pyfmt/float_repr` "special values", "powers of ten" |
+| the digits of `repr(x)` | `pyfmt::float_repr(x)` | Both languages write the shortest digits that give the float back. Where two such texts exist, Python takes the one nearest to the exact value of the float (a half goes to the even digit) and Rust's formatter does not always: `1004307895972510.2` in Python, `...510.3` in Rust. 5 of the 1200 values of "random magnitudes" differ. | `pyfmt/float_repr` "ties of the last digit: ...", "random magnitudes" |
+| `f"{x:.1f}"` and other fixed decimals | `pyfmt::float_fixed(x, decimals)` | Rounds the exact value of the float, like Rust's `{:.1}`; large values are written out in full (`1.5e300` has 301 digits). | `pyfmt/float_fixed` |
+| `f"{a.shape}"`, `str(tuple)` | `pyfmt::shape_repr(&shape)` | `(3,)` with its comma, `()`, `(2, 48)`. | `pyfmt/shape_text` |
 
-- **Parameters before data.** `fit` checks its parameters first
-  (`sklearn/base.py:_fit_context` calls `_validate_params`), in the alphabetical order of
-  their Python names, and raises `InvalidParameterError` (a subclass of `ValueError` and
-  `TypeError`) for the first one outside its range, even if the data is invalid as well. The
-  float ranges reject NaN and infinity. The message ends with Python's `repr` of the value
-  (`-1e-05`, `-0.0001`, `-9999999999999998.0`, `-1e+16`): Rust's `{}` and `{:e}` do not
-  write it (`gbm/regressor/fit_predict/branches`, "learning_rate …", "all five invalid: …",
-  "max_iter 0 and no rows"). Their digits differ too, for about one float in 4 000: where
-  two shortest strings are equally near the float, Python takes the even last digit
-  (`repr(1000000000000000.25)` is `1000000000000000.2`) and Rust the larger one. Take the
-  number of digits from `{:e}`, write the float again with that precision (Rust rounds the
-  exact value, halves to even) and keep the result if it reads back as the same float
-  ("learning_rate -1000000000000000.2", "learning_rate -0.5000076293945312",
-  "learning_rate -6.151199340820312e-05"). This holds for every port that writes a float
-  as Python does.
+### numpy
 
-- **Float32 gradients, float64 sums.** The gradient of a sample is `(raw - y) as f32`; the
-  histograms add these in float64, in the order of the samples of the node (a split keeps
-  that order in both children). Such a sum is exact while its terms span fewer than
-  `29 - log2(count)` binary orders of magnitude, which hides a wrong order in most data:
-  only `gbm/regressor/fit_predict/branches`, "gradient sums round: …", notices a reversed order, a
-  left-to-right sum at the root, or the wrong child taking the difference of histograms.
-- **Three kinds of sum at one node.** The root takes its gradient sum from the 256 bins of
-  the histogram of feature 0 with numpy's pairwise sum (`np::sum`); the scans of a split
-  add bin after bin from the left (and from the right, if the feature has missing
-  values); the gradient sum of the right child of a split is `node - left`, also when
-  the scan from the right found the split. The hessian sum is the number of samples
-  (constant hessian of 1).
-- **The larger child is a difference.** The histograms of the child with fewer samples
-  are built from its samples, those of the other one are `parent - sibling`; with equal
-  sizes the right child is built ("gradient sums round: children of equal size").
-- **Ties.** A gain replaces the best one only if it is greater (`>`): the first bin, the
-  scan from the left before the one from the right, and the first feature win
-  ("ties of gains …"). Nodes wait for their split in Python's `heapq` with
-  `__lt__ = gain >`; which of several nodes of equal gain is split before the limit of
-  leaves ends the tree is the order of `heapq`'s `_siftdown` and `_siftup`, ported
-  literally ("nodes of equal gain at the limit of N leaves"). A binary heap of another
-  library gives other trees.
-- **`np.percentile(method="averaged_inverted_cdf")`.** The position is `n * q - 1` with
-  `q = percentile / 100`, and its neighbours are found with `floor`. A whole position
-  gives numpy's `_lerp` with weight 0.5, which is `b - (b - a) * 0.5` and not
-  `(a + b) / 2`; the two forms agree for neighbours of similar size, that is for nearly
-  all sorted data (`gbm/binning/find_binning_thresholds`, "510 values of 255
-  magnitudes: whole positions", tells them apart). Any other position gives
-  `b - (b - a) * 0`: the next value `b`, unless the difference overflows to infinity,
-  then NaN ("one infinite value: a NaN threshold stays first"). Midpoints of at most 255
-  distinct values are `(a + b) / 2`, not `a / 2 + b / 2` (`gbm/regressor/fit_predict/branches`,
-  "midpoint of two values: …"), and the binary search of the bins takes the lower middle
-  `left + (right - left - 1) / 2`, which matters next to a NaN threshold ("binary search
-  over a NaN threshold").
-- **Legacy `RandomState`.** `np.random.RandomState(seed)` is MT19937 seeded by Knuth's
-  linear generator; `randint` and `choice(replace=True)` mask 32-bit draws for a range of
-  at most 32 bits and reject those above the limit, a larger range takes 64-bit draws
-  (two 32-bit draws, the first one high); a range of one value draws nothing
-  (`gbm/random/choice`, `choice_above_2_63`). Every fit draws two seeds from
-  `RandomState(random_state)` below `2^32 - 1` (`gbm/random/random_seed`; the four last
-  seeds draw `2^32 - 1` first, which is rejected); the first one seeds the draw of
-  200 000 rows with replacement for the thresholds, which changes the result only for
-  more than 200 000 rows (`gbm/binning/bin_mapper_fit_transform`, "200 001 rows: a sample";
-  `gbm/regressor/fit_predict_seeded/random_state`), the second one the feature subsampling, which the
-  reference does not use. This is not `np.random.default_rng`.
-- **Signed zeros.** The values of leaves keep the sign of zero (`-0.0 / n`), and the
-  baseline is added to `0.0` first, so that a prediction of `-0.0 + -0.0` is `0.0`
-  (`gbm/regressor/fit_predict/branches`, "sign of zero: 0.0 + baseline in predict"). A threshold of
-  a column of negative zeros is `-0.0` ("thresholds of negative zero"). The sign of a
-  threshold that is zero comes from numpy's unstable sort when a column holds `0.0` and
-  `-0.0` and is not reproduced; it compares the same, and no prediction depends on it.
-  The golden cases hold zeros of one sign per column.
-- **Column names.** The model keeps none. The reference fits on a data frame, and
-  scikit-learn rejects a frame to predict whose column names differ from the fitted ones
-  or come in another order. The port checks the number of columns only: the caller must
-  build the columns in the same order for `fit` and `predict`.
-- **Not ported yet: joblib.** The reference saves the fitted monthly Stage A models with
-  `joblib.dump` and loads them with `joblib.load`
-  (`prediction/elecpriceresidualloadengine.py`). That belongs to a later package.
-- **Threads.** The reference gives the same bits with 1, 2, 3, 4, 8 and 16 OpenMP
-  threads (checked on fits with and without monotonic constraints): features are
-  summed in parallel, each on its own histogram, and the samples of a node are split in
-  chunks that are joined in order.
-- **Only `+ - * /`, `floor` and comparisons.** All are exact IEEE 754 operations; no
-  function of the C library that rounds is called, so the platform note above does not
-  apply to this crate.
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `np.array_equal(a, b)` | compare the shapes, then every element with `==` | Arrays of other shapes are not equal (no broadcast), a NaN equals nothing (two plans with the same NaN differ), `0.0` equals `-0.0`. Do not compare bits. | `kernel/simulate/shared_thermal_load` "heated: two plans with the same NaN", "heated: heat 0.0 and -0.0", "heated: heat of another shape" |
 
-## eos-linprog: `scipy.optimize.linprog` and HiGHS
+### Data of the reference
 
-`optimization/search/heatplan.py:plan_heat` solves a linear program with
-`scipy.optimize.linprog(method="highs")`. The crate `eos-linprog` returns the bits of
-that call. Checked against scipy 1.17.1 (HiGHS 1.12.0, commit `4f96ee8` of
-`scipy/highs`), x86-64, GCC 15.2.0, glibc 2.43; the golden cases live in
-`parity/golden/linprog/`.
+The load table of `selfconsumption.load_table()` is a pickle of a scipy object. The
+kernel compiles in a file of plain numbers instead
+(`rust/crates/eos-kernel/data/load_table.bin`), written and checked by
+`python -m parity.loadtable [--check]`. The case `kernel/selfconsumption/load_table`
+proves that Rust reads the bits of the reference. When the data of the reference
+changes, write the file again and record the case again.
 
-| Python | Do not write | Rust form | Why | Case |
-|---|---|---|---|---|
-| `linprog(cost, A_ub=..., b_ub=..., A_eq=..., b_eq=..., bounds=..., method="highs", options=...)` | another LP solver, a newer HiGHS, a HiGHS crate from crates.io | `eos_linprog::linprog(&Problem, &Options)` | A degenerate program has many optimal solutions, and which vertex a simplex returns depends on every pivot. Only the solver code of the reference, compiled the same way, takes the same pivots. `x`, `fun`, `slack`, `con`, the four marginals, `status`, `message`, `nit` and `crossover_nit` are equal bit for bit. | `solve_heatplan`, `solve_other`, `solve_variants`, `highs_version` |
-| the build of HiGHS | `-ffast-math`, FMA, x87, flags from `CFLAGS`, `CPPFLAGS`, `CXXFLAGS` or a compiler wrapper | the build of `eos-linprog/build.rs`, unchanged | With fused multiply-add all 24 recorded heat plans differ, from 1 unit in the last place to more than 1,000 in `x`; with `-mfpmath=387` they differ too. `-O0`, `-O2` and `-march=native` without contraction gave the same bits. The build passes `-ffp-contract=off` and fails if the command line `cc` runs, or a probe program that `cc` compiles to an object like every source of HiGHS and that then runs, shows contraction, fast math, x87 arithmetic, excess precision (`FLT_EVAL_METHOD` in compiled code) or another configuration than `HConfig.h` of the reference (`HIGHSINT64`, a 64 bit `HighsInt`), whichever variable or wrapper brought it. A wrapper that changes the flags by the name of the file is outside the check. GCC and clang 21 pass. See `eos-linprog/vendor/README.md`. | `solve_heatplan`, `solve_other`, `solve_variants`; the build itself |
-| the floating point environment of the process | linking with `-ffast-math` or `-Ofast`, changing the rounding mode or the MXCSR | IEEE 754 defaults in every binary that links the crate; `LinprogError::FloatEnvironment` (`RuntimeError`) otherwise | `-ffast-math` at link time adds `crtfastmath.o`, which flushes subnormals to zero in every thread: `fun` and marginals of 1e-310 become 0. Another rounding mode keeps subnormals but rounds inexact results differently (`1 - 0.1`). The solver thread checks flush-to-zero, denormals-are-zero and the rounding before every solve and refuses to solve in another environment; it also computes the result (the residuals), as the reference runs the whole call in its one-worker executor, so the environment of the calling thread does not matter. | `solve_other` "subnormal …", `linprog::tests::float_mode` |
-| a program larger than the 32 bit sizes of HiGHS | passing it on | `LinprogError::TooLarge` (`RuntimeError`), after the `ValueError`s of scipy and before any buffer of the program | HiGHS computes sizes from rows `R`, columns `C` and entries `E` in 32 bits: `R + 6400`, `C + 6400`, `4 C` (`HVectorBase::setup`), the buffers of the factor up to `4 (E' + R)` (`basis_matrix_limit_size` counts the columns of one length as a whole, so it reaches `E' + R` when the columns have equal length) and the ticks `60 B + 80 R`, `120 B + 80 R` of a true basis (`HFactor.cpp`), with `B = min(E', R²) + R` and `E' = E + 10 min(R, C)` the entries after presolve's fill. Above `i32::MAX` that is signed overflow, undefined behaviour, in the reference too, which raises nothing. The crate computes them in 128 bits and refuses a program where one exceeds `i32::MAX`. Every program with at most 536,870,911 columns and `E + 12 R <= 17,895,697` passes (the recorded heat plans have at most 556 rows and 1,206 entries); a refused program is one where scipy's behaviour is undefined at the largest counts HiGHS can reach, so programs whose real basis or fill stays below these bounds are refused too, as are programs above 536,870,911 columns without rows. Not checked: the sizes that depend on the fill of the LU factors (`HFactor.cpp:118, 453, 1444, 1499`); no program of at most 5,981 rows reaches them. A single dimension above `i32::MAX` would fail in scipy's binding with a `TypeError` of pybind11 (read, not run). | `sparse::tests`, `linprog::tests::a_program_too_large_is_refused_before_a_buffer_is_built` |
-| `sparse.csr_matrix((data, (row, column)), shape=...)` (`heatplan.py:_Rows.matrix`) | a matrix type of a crate, a hash map of entries | `CsrMatrix::from_entries(&[Entry], rows, columns)` | scipy sorts each row by column, adds entries of the same position in the order of the input and keeps zeros it was given or that a sum produced. The order of the input decides only the bits of such sums, so the port of `_Rows` needs the same rows, columns and values, and the same order only where a position repeats. A row with more than 16 entries and a repeated position is refused (`SparseError::UnsupportedDuplicates`): `std::sort` does not keep the order there. The heat plan has at most 5 entries per row. | `csr_from_entries`, `highs_input` |
-| a row or column index outside the shape | a panic, an index error | `SparseError`, whose text is scipy's `ValueError` | The row is checked before the column, the upper limit before the negative one. | `csr_from_entries` |
-| the rows of the program | reordering rows or variables, merging equal rows | keep the order of the reference | HiGHS gets `A_ub` above `A_eq` in one matrix by columns, with the row limits `(-inf, b_ub)` and `(b_eq, b_eq)`. Another order of rows or variables is another program for the simplex, with other pivots. | `highs_input` |
-| `bounds=np.column_stack([lower, upper])` with NaN | rejecting NaN | pass it on | A NaN lower bound is `-inf` and a NaN upper bound `inf` for scipy. `plan_heat` checks the cost and the right-hand sides for finite values, not the bounds. | `solve_other` "NaN bounds mean no bound" |
-| `options={"time_limit": max(time_limit_s, 1e-3)}` | a deadline around the call | `Options { time_limit: Some(seconds) }` | The limit goes to HiGHS, which checks its own clock between iterations: status 1, no `x`. Whether a solve reaches the limit depends on the speed of the machine, so a result under a limit that can be reached is not reproducible, in Python either. Limits of 0 and 1 ns are recorded: their outcome follows from where HiGHS looks at its clock, not from the speed of the machine. 1 ns is over at the first look, before presolve, unless the matrix has no entries (then HiGHS solves without looking); 0 skips that first look (HiGHS tests `time_limit > 0` there), so presolve runs to its own first look unless it removes the whole program first. With `c=[1]`, bounds `[[0, inf]]` and no rows both give status 0; with the row `-x <= -1`, 0 gives status 0 and 1 ns status 1. A negative limit is refused by scipy with a warning and the solve runs without limit; NaN is accepted. | `highs_options`, `solve_other` "time limit of …" |
-| `result.status`, `result.message` | own texts | `OptimizeResult::status`, `::message` | The text is scipy's text followed by `(HiGHS Status n: …)`. Status 4 also comes from scipy's own check of the solution against the tolerance `sqrt(1e-9) * 10`, with its message. | `status_message`, `check_result` |
-| `_check_result(x, …, bounds, …)` with bounds that do not broadcast against `x` | a panic | `check_result` returns `Err(BroadcastError)`, numpy's `ValueError` `operands could not be broadcast together with shapes (2,) (3,) ` (with the closing space) | numpy compares the bounds only after the early returns for no solution and for NaNs, so those return a status. `linprog` passes one pair per variable and never gets it. | `check_result` |
-| an exception of `linprog` (`except Exception` in `plan_heat`, which logs the class and the text) | a panic | `LinprogError`, with `python_type()` and the text as `Display` | `ValueError` for wrong shapes and non-finite values of cost, matrices and right-hand sides. | `solve_other` "ValueError: …" |
-| `_SOLVER_THREAD.submit(linprog, ...).result()` | calling HiGHS from the thread that asks | `eos_linprog::linprog` from any thread | The crate hands every solve to one thread that never ends, as the reference does. The crash the reference names did not show on Linux x86-64 without that thread, in Rust or in scipy; it is kept for other platforms. A panic of the Rust code of a solve is caught on that thread and returned as `LinprogError::SolvePanicked`; the thread serves the next solve, as a Python executor survives an exception of a job. That needs `panic = "unwind"`: under `panic = "abort"` the panic ends the process. A failed start of the thread is tried again on the next call. | `tests/stress.rs`, `tests/exit_while_solving.rs`, `worker::tests` |
-| `result.slack`, `result.ineqlin.residual` (and `con`, `eqlin.residual`) | expecting two arrays | `OptimizeResult::slack` and `ineqlin.residual`, two equal vectors | In scipy each pair is one array (`_linprog_highs`): writing to one changes the other. The port returns copies with the same bits; `plan_heat` reads `status`, `message` and `x` and writes nothing, so no caller of the reference tells them apart. A port that writes to one of them must write to both. | `solve_heatplan`, `solve_other` (`aliases`) |
+### What golden cases of a simulation need
 
-Not a rule but checked: the number of threads of HiGHS does not change a result (the
-scheduler starts half as many threads as the machine has cores; with the option
-`threads` at 1, 2 and 4 every recorded solve of the reference was the same).
+Found by breaking the port on purpose: each of these changes passed all cases built
+from realistic problems.
 
-Changes to the crate that no test can tell apart, and why:
-
-- Dropping `simplex_strategy = kSimplexStrategyDual` from the shim: dual is the default of
-  this HiGHS (`HighsOptions.h`), so the effective options stay the same.
-- Returning optimal after an error of `passOptions`: scipy's options are fixed and the one
-  option of the caller, `time_limit`, is checked before; no value reaches `passOptions`
-  that it refuses (NaN is accepted, a negative limit is not passed).
-- Returning optimal after an error of `run`: no program is known for which `run` returns
-  an error with scipy's options.
-- Reading the solution for model status 9 (unbounded or infeasible): with scipy's options
-  (`allow_unbounded_or_infeasible` off) HiGHS decides between infeasible and unbounded;
-  five programs built for status 9 all gave status 8.
-- An unstable sort in `CsrMatrix::sum_duplicates`: rows with a repeated column are refused
-  above 16 entries, and Rust's unstable sort sorts short slices by insertion, which is
-  stable: in 2,000,000 random rows of 1 to 16 entries with repeated columns it gave the
-  order of the stable sort every time (rows of 21 to 40 entries differed in 39 %).
-- Building the text of an exception with an allocation in the handler of the shim: the
-  allocation would have to fail, which a test cannot cause in the handler alone.
-- The wait for four threads inside `linprog` in `tests/exit_while_solving.rs`: without it
-  the test passes too; its output says how many threads were inside.
-
-## Holt-Winters fallback (`eos-holtwinters`)
-
-The path `priceabc.py:_predict_ets` runs through statsmodels, pandas, scipy's L-BFGS-B
-and OpenBLAS. The golden cases `holtwinters/*` replay bit for bit, without a tolerance.
-What the port had to copy, each with the golden case that proves it:
-
-- **BLAS and LAPACK are OpenBLAS kernels chosen for the CPU** (here: Haswell, one
-  thread). They do not sum in order: `ddot` keeps 16 running sums and fuses the
-  multiplications in whole blocks of 16 but not in the rest; `daxpy`, `dgemv`, `dpotrf`
-  and `dtrtrs` each have their own pattern. numpy's `a @ b` and `np.dot` of two vectors
-  are `ddot`, matrix times vector is `dgemv`. Use `eos_holtwinters::openblas` and do not
-  write the loop yourself; a size that module refuses (it panics) has not been checked
-  against OpenBLAS. Cases: `holtwinters/openblas/*`.
-- **`dnrm2` computes in the 80-bit registers of the x87 unit**, four sums by position,
-  the root rounded to 64 bits and then to a double. Doubles give another last bit. Case:
-  `holtwinters/openblas/dnrm2`.
-- **`dtrtrs` looks for a zero on the diagonal with `damin` and `idamin`**, SSE2 kernels in
-  which a NaN wins or loses by its position. A matrix with a NaN on the diagonal is
-  reported singular or solved accordingly. Case: `holtwinters/openblas/dtrtrs`.
-- **The contract is OpenBLAS with one thread, a stated deviation.** OpenBLAS splits
-  `ddot` over threads above 10000 values (`kernel/x86_64/ddot.c`), so with the default
-  thread count the Python result depends on the number of cores: the dot product of
-  10001 ones, the first two replaced by `1e16` and `-1e16`, with ones is 8749 with one
-  thread and 9945 with 22. A history of 10001 values
-  (`default_rng(42).standard_normal(10001) * 0.0001`, period 168, 3 hours) gives the first
-  forecast `3ec2f866b85b4915` with one thread and in Rust, `3ec2f866b9610896` with 22
-  threads. Up to 10000 values both agree. The port computes as one thread does; the
-  recorder pins `OPENBLAS_NUM_THREADS=1`. Cases: `holtwinters/openblas/ddot`, call
-  "10001 and 10000 values, cancelling", and `holtwinters/priceabc/predict_ets`, call
-  "10001 values, period 168".
-- **The OpenBLAS routines take what the fit passes and say what they leave out.**
-  `dgemv_transposed` takes a sign, not a factor: for other factors the kernel fuses the
-  last scaled sum and returns early for 0, which is not ported. Every routine takes
-  contiguous slices: with other strides `ddot` and `daxpy` of OpenBLAS round
-  differently, `dgemv` with a strided `y` and `dnrm2` do not. `dpotrf` scales a row with
-  the kernel that writes zeros for a factor of 0, not with the public `dscal`, so an
-  infinite diagonal gives zeros in the rest of its row, even where the row is infinite or
-  NaN. The factorization goes on and stops only at a later pivot that is not positive:
-  `[[inf, 1], [0, 2]]` gives `inf, 0, sqrt(2)` and `info` 0, `[[inf, inf], [0, 0]]` gives
-  `inf, 0, 0` and `info` 2. Cases:
-  `holtwinters/openblas/dgemv`, `dscal`, `dpotrf`.
-- **Read the machine code of a compiled extension, not only its source.** In scipy's
-  `_lbfgsb` module `pow(x, 2.0)` is `x * x`, nothing is fused, and `fmax` and `fmin` are
-  calls into glibc 2.43 (a quiet NaN loses; a signalling NaN on either side gives a
-  quiet NaN, that of `x + y`; of two equal values the second is returned), for which the
-  compiler swapped the arguments of 17 of the 30 calls of the source (nested calls
-  counted one by one; listed in `lbfgsb.rs`). The swap decides the sign of a zero. Cases:
-  `holtwinters/scipy/minimize_lbfgsb`, calls "zeros of both signs ...", and
-  `holtwinters/scipy/setulb_script`, which drives the C code with chosen answers into
-  the paths no fit reaches (NaN in `fmin`, a signalling NaN, tied breakpoints, the clip
-  of the subspace step, each projection of `subsm` at a bound that is a zero, a line
-  search started with wrong input). The last one is reachable without NaN: a subspace
-  step that ends a rounding error outside a bound starts the line search with wrong
-  input, and `dcsrch` goes on with the state of the line search before. scipy's driver
-  never gets there (its finite-difference gradient raises at that point first, see
-  below); a caller of `setulb` that answers there does (call "line search reset, finite
-  answers").
-- **scipy clips the start with arrays of bounds**, numpy's loop `MIN(MAX(x, lo), hi)`
-  that returns the bound for an equal value: a start of `-0.0` with a lower bound of 0
-  becomes `+0.0`, while `np.clip` with scalar bounds keeps `-0.0`. **NaN bounds are no
-  bounds** (`new_bounds_to_old` keeps only a bound that compares beyond the infinity),
-  one pair of bounds holds for every variable, and the checks run in scipy's order
-  (`maxls` and the kinds of bounds after the first evaluations, crossed bounds and
-  their number before). Cases: `holtwinters/scipy/minimize_lbfgsb`,
-  `holtwinters/scipy/minimize_evaluations` (the evaluations before each error).
-- **`minimize` takes variables fixed by equal bounds out of the problem** before
-  L-BFGS-B sees it (`lb == ub`, so `-0.0` and `0.0` or two equal infinities too). If all
-  are fixed (also: bounds and no variables), it evaluates once at the lower bounds and
-  returns a result without `jac`, `nit` and `status`, before any check of
-  `_minimize_lbfgsb`. Otherwise the free variables are minimized, the function and the
-  callback get the fixed values at their places, `jac` is NaN there. Case:
-  `holtwinters/scipy/minimize_lbfgsb`, calls "all fixed, ..." and "some fixed, ...".
-- **The horizon follows statsmodels' index rule.** For `steps` hours, `end = nobs +
-  steps - 1`: below `-nobs` it is a `KeyError` (the end matches no location), below
-  `nobs` a `ValueError` ("Prediction must have `end` after `start`."). The ints are
-  Python's: no overflow, numpy's "Maximum allowed dimension exceeded" above `2**63 - 1`
-  elements, "array is too big" above `2**63 - 1` bytes, then a `MemoryError` with
-  numpy's size text. Case: `holtwinters/priceabc/predict_ets`.
-- **Out of memory, the port fails where the reference fails.** Every array of
-  `_predict` whose size depends on the history or the horizon is allocated fallibly, in
-  the reference's order and kept as long as there, also those the port does not need
-  (the trend `b`, `phi_h` of `int64`), and the memory of the list of numpy scalars the
-  reference builds is reserved (Python's `MemoryError` without a message). An infallible
-  `Vec` aborts the process instead. Test: `tests/memory_limit.rs` (limits of the address
-  space in a child process, the outcomes measured with Python). Two things are not
-  modelled, because memory is no input of the port: a second forecast on one fitted
-  result finds the arrays of the first still alive in the reference (EOS forecasts once
-  per fit), and the buffers of the fit itself are allocated infallibly (their sizes
-  follow the history, which is in memory already). The general rule is in "Sizes and
-  memory" above.
-- **`minimize::OptimizeResult` holds a part of scipy's result**: `x`, `fun`, `jac`,
-  `nfev`, `nit`, `status`, `message`, `success`. scipy's result also has `njev`,
-  `hess_inv` and, with every variable fixed, `nhev`; the port does not count or build
-  them, and the recorded cases compare the fields above.
-- **More than 10 corrections (`maxcor`) are not ported**: the triangular solve of
-  OpenBLAS is ported for that many rows, and the fit uses 10. The port returns
-  `NotPorted::Maxcor` after the first evaluations; scipy minimizes there, or raises
-  "Maximum allowed dimension exceeded" when numpy cannot create the work array.
-- **scipy hands `f` to the L-BFGS-B code by value.** After a failed line search the C
-  code restores `x`, `f` and the gradient, but `f` does not come back: `result.fun` is
-  the value of the last trial point, not of `result.x`. Cases: the calls that end
-  "ABNORMAL" in `holtwinters/scipy/minimize_lbfgsb` and `holtwinters/priceabc/fit_trace`.
-- **scipy's L-BFGS-B can raise in the middle of a run with bounds**: a subspace step can
-  end a rounding error outside a bound, and the finite-difference gradient then raises
-  ``ValueError("`x0` violates bound constraints.")``. Case:
-  `holtwinters/scipy/minimize_lbfgsb`, call "step that ends outside a bound".
-- **The finite-difference gradient divides by the step that was taken**,
-  `(x + h) - x`, not by `h`, and turns the step around at a bound. Case:
-  `holtwinters/scipy/gradient`.
-- **`Series.rolling(n).mean()` of pandas is not the mean of each window.** It keeps one
-  sum, adds and removes values with Kahan compensation, turns infinity into NaN, and
-  repairs the result where all values of a window are equal or have one sign. Use
-  `eos_holtwinters::rolling::rolling_mean`. Case: `holtwinters/pandas/rolling_mean`.
-- **`np.nanmean(a.T, axis=1)` of a transposed array adds in order**, element after
-  element, not in pairs (the pairwise sum is for contiguous data). Case:
-  `holtwinters/initialization/initialization_heuristic`.
-- **A result of `np.linalg.pinv` or another LAPACK driver that only depends on
-  constants is recorded and kept as a constant** (`initialization::TREND_DESIGN_PINV`),
-  instead of porting the SVD. Case: `holtwinters/openblas/trend_design_pinv`.
-
-## pvlib
-
-Rules found while porting pvlib 0.16.1 and its call sites (`eos-pvlib`). The golden
-cases named are in `parity/golden/pvlib/`.
-
-- **Powers.** `x ** y` of a numpy array or a pandas Series with one exponent for every
-  element has own loops for five exponents: 2 is the product `x * x`, 0.5 is `sqrt`,
-  -1 is `1 / x`, 1 is `x` and 0 is 1 (`npmath::power_array`). Every other exponent
-  (3, 4, -2, 1.5, ...) is `pow` of the C library, and so is an exponent array that is
-  not one broadcast value. `x ** y` of a Python float or a numpy scalar is `pow` for
-  every exponent, 2, 0.5 and -1 included (`npmath::power_scalar`); for a Python float
-  only where the result is a real number and Python raises nothing (`0.0 ** -1` raises
-  `ZeroDivisionError`, `1e300 ** 2` `OverflowError`, `(-1.0) ** 0.5` is complex, where
-  `power_scalar` gives infinity, infinity and NaN as a numpy scalar does). The own
-  loops and `pow` differ in the last bit for about 1 value in 1200 (2) and 1 in 1000
-  (0.5, -1), so a sweep of a few hundred values does not notice the wrong form. Look
-  at each `**` in the path the reference takes and decide from the type of the
-  operand, not from the function: with a scalar latitude or tilt, terms of an array
-  function are scalars. The ported formulas use the exponents 0.5 and -1 of arrays
-  nowhere today. Proved by `pvlib/npmath/numpy_power`, `numpy_power_scalars` and
-  `python_power_floats` (calls with values where the forms differ, the values of the
-  review and edges) and by the large sweeps `pvlib/sweep/*`.
-- **`npmath` and `eos_numeric`.** `npmath::power_array` states the rule of
-  `eos_numeric::np::power` and `npmath::power_scalar` that of `eos_numeric::py::pow`;
-  both were written before `eos_numeric` had them and are proved by the pvlib cases
-  above. `npmath::fmax_at`, `fmin_at`, `fmax_scalar` and `fmin_scalar` (`np.fmax`,
-  `np.fmin`) have no counterpart there: `np::max` and `np::min` are reductions, and
-  `np::maximum` and `np::minimum` return NaN for a NaN and `b` of zeros of different
-  sign, which the cases `pvlib/npmath/numpy_broadcast_zero_ties` and
-  `numpy_scalars_zero_ties` also show. `np.fmax` and `np.fmin` give `a` there, except
-  at the positions of an array that `npmath::Element` selects (complete groups of four,
-  and the third element of a remainder of three), where they give `b`.
-- **Large sweeps as digests.** Where an error shows for one input in a thousand, record
-  a sweep of tens of thousands of rows as SHA-256 of the result arrays, with inputs both
-  sides generate (`_stream` of `parity/targets/pvlibmodel.py`, `stream` of the tests of
-  `eos-pvlib`): the file stays small. Keep the small sweeps with full arrays next to
-  it, they say where a difference is.
-- **numpy math functions.** `sin`, `cos`, `tan`, `arcsin`, `arccos`, `arctan`,
-  `arctan2`, `exp`, `log`, `log1p`, `expm1`, `sqrt` and `power` (outside its own loops)
-  of numpy 2.4.6 return the bits of glibc on the reference machine, for arrays and for
-  scalars, on the ranges the PV model uses: `pvlib/npmath/numpy_unary`,
-  `numpy_unary_scalars`, `numpy_binary`. This is a property of the platform (see "Math
-  functions and the platform"), not of numpy.
-- `np.radians(x)` is `x * (pi / 180)` and `np.degrees(x)` is `x * (180 / pi)`, each with
-  the constant computed first; use `npmath::radians` and `npmath::degrees`
-  (`pvlib/npmath/numpy_unary`).
-- `np.sign(-0.0)` is `0.0`, `np.sign(nan)` is NaN (`pvlib/npmath/numpy_unary`, call `sign 0`).
-- `np.fmax` and `np.fmin` return the other operand for a NaN, `np.maximum` and
-  `np.minimum` return NaN (`pvlib/npmath/numpy_binary`).
-- `%` of numpy floats is `np.remainder`: the result has the sign of the divisor, and a
-  zero result too (`-0.0 % 360` is `0.0`, `x % -360` can be `-0.0`):
-  `pvlib/npmath/numpy_binary`, calls `remainder 360` and `remainder edges`.
-- **Masks are factors.** numpy code often multiplies by a boolean array instead of
-  branching (`refraction * switch`): where the masked-out term is NaN or infinite the
-  product is NaN, not 0. Port the multiplication, not an `if`
-  (`pvlib/solarposition/get_solarposition`, call `Berlin, temperature with NaN`).
-  `np.where(condition, a, b)` on the other hand selects, and NaN in the branch not
-  taken does not reach the result.
-- `Series.clip(lower=0)` and `np.maximum(x, 0)` keep NaN; `Series.fillna(0)` comes
-  first where the reference wants zeros (`pvlib/eos/plane_power_and_poa`, calls
-  `weather with NaN, ...`).
-- `np.around` rounds halves to the even neighbour: `f64::round_ties_even`
-  (`pvlib/tools/degrees_to_index_each`).
-- **Times.** pandas holds a time stamp as a whole number of ticks since 1970 in the unit
-  of the index: `us` for an index that pandas 3 builds from strings or `datetime` objects
-  (the weather frames of the reference), `ns` for one built from nanoseconds. Shifts
-  (`index - pd.Timedelta(minutes=7.5)`, `- interval / 2`) are integer additions, and the
-  day of the year, the month and the leap year come from the integer time stamp converted
-  to UTC (`_pandas_to_doy`, `_interpolate_turbidity` and the monthly look-up call
-  `tz_convert("UTC")`). Only the solar position turns the index into float seconds:
-  `_datetime_to_unixtime` divides `(index - epoch) / pd.Timedelta("1s")`, both in the
-  finer of `us` and the unit of the index, as floats: `ns as f64 / 1e9` for an index of
-  nanoseconds, `us as f64 / 1e6` for one of seconds, milliseconds or microseconds; the
-  two differ for about one time stamp in four with a fraction of a second. So the port
-  takes a `times::DatetimeIndex` (nanoseconds and unit), shifts the integers and converts
-  where pvlib does. Shifting or flooring the float seconds instead moves a time stamp by
-  an ulp near 2^30 s and across midnight in its last nanosecond (`pvlib/tools/
-  calendar_of_time_stamps`, `pvlib/eos/forecast_geometry_of_time_stamps`,
-  `physical_geometry_of_time_stamps`, `solar_basis_angles_of_time_stamps`). A shift of
-  an index of nanoseconds whose sum does not fit int64 or lands on `NaT` raises the
-  `OverflowError` "Overflow in int64 addition" of pandas (`TimeError::Overflow`, the
-  edge calls of the three `*_of_time_stamps` cases). The port holds every unit in
-  nanoseconds, so a time stamp of a coarser unit beyond the nanoseconds of 64 bits, the
-  ticks `-(2**63 - 1)` to `2**63 - 1` ns since 1970 UTC (1677-09-21T00:12:43.145224193Z
-  to 2262-04-11T23:47:16.854775807Z), which pandas holds in its own ticks, is
-  `TimeError::OutOfRange`: a documented limit. So is a duration of more than 153722867
-  minutes either way (`Timedelta::minutes`), which pandas holds in microseconds.
-- **A scalar is not an array of one value.** `ModelChain` passes the air temperature as
-  a Series into the solar position, so refraction is computed per time step; a call
-  without weather uses 12 °C (`pvlib/modelchain/run_model` against
-  `pvlib/location/location_get_solarposition`).
-- **`read_csv` is a port of the C parser of pandas, not a CSV reader.** Its tokenizer
-  counts lines its own way (a quoted line break does not count, so "line 7" of an error
-  is not the 7th line), skips lines of blanks, treats a lone `\r` as a line end, removes
-  a byte order mark at the start of each 256 KiB block while no line has ended, and loses
-  the blanks of a line of blanks that a block boundary cuts. Types come per column and
-  per chunk of `buffer_lines` rows: int64 (blanks and a sign allowed), on overflow uint64
-  or Python ints, else float64 (correctly rounded, except for a plus sign with blanks,
-  which takes a fallback that is not), else bool (`true` and `false` in any case), else
-  text; a missing value makes int64 float64 and bool object. The transpose then gives all
-  products of a file one dtype (int64 and float64 make float64, any other mix object), so
-  a rating can be the int `27500` or the float `250.0`, and `reindex` in
-  `_update_cec_database` changes it again (`sam::Dtype`). A file without columns besides
-  the names gives products of dtype float64. Numbers of any length are correctly rounded
-  (`decimal::correctly_rounded`; `fast_float` stops counting an exponent at
-  `0x10000000`). The index is converted a second time (`_agg_index` calls
-  `_infer_types`): names that the parser left as text after an int overflow become ints
-  or floats, and pvlib's `.str` raises its `AttributeError` for them as for every index
-  of numbers or truth values. Where an unsigned int meets a missing value or a negative
-  int (the uint64 conflict), the texts stay as they are and are names, `NA` as the text
-  `NA`: `NA`, `9223372036854775808` and `-1` give the products `NA`,
-  `9223372036854775808` and `_1`. An int of that index from `2**1024 - 2**970` on in
-  magnitude, which `float()` rounds to an infinity, raises `OverflowError` "int too
-  large to convert to float" in the second conversion; an index that the header does not
-  name is not converted again. pvlib turns `ADRCoefficients` into lists of floats and
-  raises for a value that is not text (`AttributeError`), a word that `float()` refuses
-  (`ValueError`) and for lists in a frame of dtype str (`ValueError` "assignment
-  destination is read-only" where `ADRCoefficients` is the only parameter and the first
-  list is empty or holds only NaN, `TypeError` otherwise). Files that the port does not
-  hold are refused with `SamError::Unsupported` and are meant to give no other table:
-  NaN product names, ints beyond signed 64 bits that stay ints, chunks of different
-  types, a parameter name twice, the lists of `ADRCoefficients` in a frame of dtype
-  object, NUL. The exceptions of pandas and pvlib come before these refusals, except for
-  chunks of different types and NUL: they stop the port while it reads the file, before
-  pvlib's steps, so they are also returned for files where pandas or pvlib raise later
-  (`pvlib/pvsystem/parse_raw_sam_df*`, `pvlib/pvsystem/retrieve_sam`,
-  `pvlib/eos/cec_database`). The second review found texts that gave another table; the
-  recorded texts and the random ones below show none now, which is not a proof for every
-  text. Random texts check this beyond the recorded ones: `parse_raw_sam_df_more_texts`
-  of `golden_sam.rs` (12031 texts each of the salts 743, 9917 and 34057 without a
-  difference).
-- **Arithmetic keeps the Python type.** `_get_model_power` multiplies numpy scalars or
-  Python objects depending on the dtype of the product: int64 wraps, bool is `and`, an
-  int times a text repeats it, a text times a float is a `TypeError`;
-  `_find_closest_model` subtracts and compares Python ints exactly
-  (`pvlib/eos/get_model_power`, `pvlib/eos/find_closest_model`).
-- **Strings.** The message of a `KeyError` is the `repr` of the key: `pystr::repr`,
-  `repr(str)` of Python 3.13 in full (the quotes it chooses, `\\`, `\n`, `\r`, `\t`,
-  `\xNN`, `\uNNNN`, `\UNNNNNNNN` for every character `str.isprintable()` refuses: a zero
-  width space in a name is `\u200b`, a no-break space `\xa0`). `float(str)` reads Unicode
-  decimal digits of every script and strips Unicode white space at both ends:
-  `pystr::float` (`float("４１０")` is 410.0). Both read tables that
-  `parity/unicodetables.py` generates from the reference interpreter, not the Unicode
-  version of a Rust crate (`pvlib/python/*`, `pvlib/eos/get_model`, call `unknown
-  inverter` of `pvlib/eos/calculate_pvlib_power`).
-- `%g` in a message of pvlib needs C formatting: `tools::format_g`
-  (`pvlib/tools/degrees_to_index_errors`).
-- **Vectorized solvers run per element.** `scipy.optimize.elementwise.find_minimum`
-  iterates all elements together but each stops with its own status and iteration
-  count; port the loop for one element (`chandrupatla::find_minimum`). Its tolerances
-  are `sqrt(eps)` for the relative tolerance of `x` (`xrtol`) and the smallest normal
-  float for the other three (`xatol`, `fatol`, `frtol`), and the bracket
-  pvlib passes for a module without light is `(-1, 0, 0)`, which the solver accepts
-  (`pvlib/scipy/find_minimum_of`, `pvlib/singlediode/find_maximum_power`).
-- **Data files of a library are inputs.** pvlib reads altitude and turbidity from HDF5
-  tables. The port takes the bytes of the grid cell as arguments and decodes them
-  (`location::lookup_altitude`, `clearsky::lookup_linke_turbidity`); the golden cases
-  carry the bytes (`pvlib/location/lookup_altitude`, `pvlib/clearsky/lookup_linke_turbidity`).
+- **Values near each other subtract without rounding.** `a - b` is exact when `b` is
+  between `a / 2` and `2 * a`, so `a - b - c` and `a - (b + c)` agree on states of
+  charge, temperatures near their band and energies of one slot. A sum over the slots
+  can hide one unit in the last place too. The grouping shows with slots of 0.3 h,
+  devices that lose more than half of the energy, and values that cross a power of two
+  (scenario `uneven`; `models/thermal/comfort_hours` "rooms just below 16 degrees, bands
+  just above, a heavy second tier"; `kernel/simulate/simulate` "uneven: batteries only
+  export, PV is not stored").
+- **A tolerance is behavior on both sides.** `x <= limit * (1.0 + 1e-9)` needs a value
+  within the window and one just outside, or any other tolerance passes. Rounding alone
+  stays some 1e-14 from the limit; craft the inputs (`kernel/core/discharge_to_ac`
+  "... a request 4e-13 above what is delivered" and "4e-12"; `kernel/core/shave_peak`
+  "an excess 4e-13 ..." and "4e-12"; scenario `flat`, whose nearly flat efficiency curves
+  put the solved energy on both sides of that window).
+- **The operand order of `min` and `max` shows only with NaN and `-0.0`.** Scenario
+  `hollow` has them in forecasts and plans. A NaN spoils every later slot, so replay it
+  with a reference state per slot (`kernel/simulate/simulate` "hollow: plan 0 with
+  reference states").
+- **Name problems and plans, do not repeat them.** A problem is recorded once
+  (`kernel/problem/scenarios`), its random plans once (`kernel/simulate/plans`); every
+  other case names the scenario and the position of the plan, and the Rust test builds
+  both from those two cases (`rust/crates/eos-kernel/tests/support/mod.rs`).

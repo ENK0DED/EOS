@@ -1,0 +1,301 @@
+{
+ "format": "eos-golden/1",
+ "case": "kernel/simulate/state_at",
+ "function": "parity.targets.kernelsimulate:state_at",
+ "description": "ThermalResult.state_at on a result of two devices (two and three temperatures) over the slots 4 to 8: every slot from 4 to 9, and the slots outside of it.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [6, 2], "b64": "vqoWbSXPMEAFTYQj2w84QCxYBvDPnDBAxuqjiaq4OEDXK08Yh2EwQGi5zrZ+/zhAIKeYduaYL0D44t6uGIY1QKa6zXf7HDRAgdqwsH53MUDJsetaHCUwQGI/l8MBXS5A"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [6, 3], "b64": "FeWlkvgWNECMMrt38JUyQOpeJnW9zzBANGxmMtFtMUDAMT6XQY40QBwGAPD/mzFAjR0cpZYsNkBAp6tIfoo2QEQBksfKVDBAEULhp/x/MED+9rY7ZTU3QP55fBRMqzFALMhZPq0QLkB1WaxDqwU2QD1B8OiACS9A7rJh3SLmOEA2/SbYa2M3QHHpsLHeujJA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [2, 5], "b64": "4w5QhieM5D9gLXMoUpaXPx3YxO50sOY/xLXCj8XBxD/aUiaBnkvsPyBw2Jau1dw/scplNkVH4T8VZpIxo4jnP2A/MjQEIJc/nesSL52t7D8="}}
+ },
+ "calls": [
+  {
+   "label": "slot 4",
+   "args": {
+    "start_slot": 4,
+    "temperature_c": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "share": {"$shared": "s2"},
+    "initial_share": [
+     {"$f64": "3fb1cdeebd46ef90", "repr": "0.06954853173277642"},
+     {"$f64": "3fb0862afef58ca8", "repr": "0.06454724049176497"}
+    ],
+    "slot": 4
+   },
+   "result": {
+    "temperature_c": [
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "vqoWbSXPMEAFTYQj2w84QA=="}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "FeWlkvgWNECMMrt38JUyQOpeJnW9zzBA"}}
+    ],
+    "share": [
+     {"$f64": "3fb1cdeebd46ef90", "repr": "0.06954853173277642"},
+     {"$f64": "3fb0862afef58ca8", "repr": "0.06454724049176497"}
+    ]
+   }
+  },
+  {
+   "label": "slot 5",
+   "args": {
+    "start_slot": 4,
+    "temperature_c": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "share": {"$shared": "s2"},
+    "initial_share": [
+     {"$f64": "3fb1cdeebd46ef90", "repr": "0.06954853173277642"},
+     {"$f64": "3fb0862afef58ca8", "repr": "0.06454724049176497"}
+    ],
+    "slot": 5
+   },
+   "result": {
+    "temperature_c": [
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "LFgG8M+cMEDG6qOJqrg4QA=="}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "NGxmMtFtMUDAMT6XQY40QBwGAPD/mzFA"}}
+    ],
+    "share": [
+     {"$f64": "3fe48c2786500ee3", "repr": "0.6421086905761196"},
+     {"$f64": "3fdcd5ae96d87020", "repr": "0.4505421135997967"}
+    ]
+   }
+  },
+  {
+   "label": "slot 6",
+   "args": {
+    "start_slot": 4,
+    "temperature_c": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "share": {"$shared": "s2"},
+    "initial_share": [
+     {"$f64": "3fb1cdeebd46ef90", "repr": "0.06954853173277642"},
+     {"$f64": "3fb0862afef58ca8", "repr": "0.06454724049176497"}
+    ],
+    "slot": 6
+   },
+   "result": {
+    "temperature_c": [
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "1ytPGIdhMEBouc62fv84QA=="}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "jR0cpZYsNkBAp6tIfoo2QEQBksfKVDBA"}}
+    ],
+    "share": [
+     {"$f64": "3f97965228732d60", "repr": "0.023034366339556356"},
+     {"$f64": "3fe147453665cab1", "repr": "0.5399499952748866"}
+    ]
+   }
+  },
+  {
+   "label": "slot 8",
+   "args": {
+    "start_slot": 4,
+    "temperature_c": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "share": {"$shared": "s2"},
+    "initial_share": [
+     {"$f64": "3fb1cdeebd46ef90", "repr": "0.06954853173277642"},
+     {"$f64": "3fb0862afef58ca8", "repr": "0.06454724049176497"}
+    ],
+    "slot": 8
+   },
+   "result": {
+    "temperature_c": [
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "prrNd/scNECB2rCwfncxQA=="}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "LMhZPq0QLkB1WaxDqwU2QD1B8OiACS9A"}}
+    ],
+    "share": [
+     {"$f64": "3fc4c1c58fc2b5c4", "repr": "0.16216344375190606"},
+     {"$f64": "3f97200434323f60", "repr": "0.022583070455368115"}
+    ]
+   }
+  },
+  {
+   "label": "slot 9",
+   "args": {
+    "start_slot": 4,
+    "temperature_c": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "share": {"$shared": "s2"},
+    "initial_share": [
+     {"$f64": "3fb1cdeebd46ef90", "repr": "0.06954853173277642"},
+     {"$f64": "3fb0862afef58ca8", "repr": "0.06454724049176497"}
+    ],
+    "slot": 9
+   },
+   "result": {
+    "temperature_c": [
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ybHrWhwlMEBiP5fDAV0uQA=="}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "7rJh3SLmOEA2/SbYa2M3QHHpsLHeujJA"}}
+    ],
+    "share": [
+     {"$f64": "3fec4b9e812652da", "repr": "0.8842308542685615"},
+     {"$f64": "3fecad9d2f12eb9d", "repr": "0.8961931151783237"}
+    ]
+   }
+  },
+  {
+   "label": "slot 10",
+   "args": {
+    "start_slot": 4,
+    "temperature_c": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "share": {"$shared": "s2"},
+    "initial_share": [
+     {"$f64": "3fb1cdeebd46ef90", "repr": "0.06954853173277642"},
+     {"$f64": "3fb0862afef58ca8", "repr": "0.06454724049176497"}
+    ],
+    "slot": 10
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Slot 10 is outside of the simulated thermal range."
+   }
+  },
+  {
+   "label": "slot 3",
+   "args": {
+    "start_slot": 4,
+    "temperature_c": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "share": {"$shared": "s2"},
+    "initial_share": [
+     {"$f64": "3fb1cdeebd46ef90", "repr": "0.06954853173277642"},
+     {"$f64": "3fb0862afef58ca8", "repr": "0.06454724049176497"}
+    ],
+    "slot": 3
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Slot 3 is outside of the simulated thermal range."
+   }
+  },
+  {
+   "label": "slot 0",
+   "args": {
+    "start_slot": 4,
+    "temperature_c": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "share": {"$shared": "s2"},
+    "initial_share": [
+     {"$f64": "3fb1cdeebd46ef90", "repr": "0.06954853173277642"},
+     {"$f64": "3fb0862afef58ca8", "repr": "0.06454724049176497"}
+    ],
+    "slot": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Slot 0 is outside of the simulated thermal range."
+   }
+  },
+  {
+   "label": "slot 1000",
+   "args": {
+    "start_slot": 4,
+    "temperature_c": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "share": {"$shared": "s2"},
+    "initial_share": [
+     {"$f64": "3fb1cdeebd46ef90", "repr": "0.06954853173277642"},
+     {"$f64": "3fb0862afef58ca8", "repr": "0.06454724049176497"}
+    ],
+    "slot": 1000
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Slot 1000 is outside of the simulated thermal range."
+   }
+  },
+  {
+   "label": "no device",
+   "args": {
+    "start_slot": 2,
+    "temperature_c": [],
+    "share": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "initial_share": [],
+    "slot": 4
+   },
+   "result": {
+    "temperature_c": [],
+    "share": []
+   }
+  },
+  {
+   "label": "no slot: the start",
+   "args": {
+    "start_slot": 7,
+    "temperature_c": [
+     {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "RHc3uVliMECrovaQmT8wQA=="}}
+    ],
+    "share": {"$nd": {"dtype": "<f8", "shape": [1, 0], "b64": ""}},
+    "initial_share": [
+     {"$f64": "3fd0000000000000", "repr": "0.25"}
+    ],
+    "slot": 7
+   },
+   "result": {
+    "temperature_c": [
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "RHc3uVliMECrovaQmT8wQA=="}}
+    ],
+    "share": [
+     {"$f64": "3fd0000000000000", "repr": "0.25"}
+    ]
+   }
+  },
+  {
+   "label": "no slot: the slot behind",
+   "args": {
+    "start_slot": 7,
+    "temperature_c": [
+     {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "HswCYpWgNkBExfPq0ckvQA=="}}
+    ],
+    "share": {"$nd": {"dtype": "<f8", "shape": [1, 0], "b64": ""}},
+    "initial_share": [
+     {"$f64": "3fd0000000000000", "repr": "0.25"}
+    ],
+    "slot": 8
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Slot 8 is outside of the simulated thermal range."
+   }
+  }
+ ]
+}

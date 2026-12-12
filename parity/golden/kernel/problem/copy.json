@@ -1,0 +1,128 @@
+{
+ "format": "eos-golden/1",
+ "case": "kernel/problem/copy",
+ "function": "parity.targets.kernelproblem:copy",
+ "description": "The copy of a random plan of the problems many and rough, and of a plan without thermal heat (the default of the dataclass is left out). Seed 20261223.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYICAxCjtHU27PthDuQz/djY9vV79wr5Vr/N8ce4H+11F+Q4Wju/sVYoiqy62bNvPgB00oAtIdJidZZh0DF19Q0aQ2m99rXf29VFrf388fNUel3nbCu69d1Z5ao/LfBjI2hK8LmnfI/sLtZrROcwb9h/Q43B7s6Yebm7ry9Tqu4c/2e9R9/8ifXgThvtfGXjMcT//3L7ql+/iS1Fn4Pap5Z0ojdI6CFffKewu3G96DcO93LpfZDT3XrHfZlkTv1fxpX3BvavyfDsmYvj7Tc4xTYngA/YsUrVtnTN2218RMtC9LX/eXmbvtLp96g/h5tZwORe4hD+Hu4PrkpN13eTz9n0SBuwtrx/ZR1+Tfhtjfs/+8UIHn7DEi/bv/v99tqvsCbq7Gj6b5RuZ9t+1f1XF8vHDt0dweYPJnI9E953AFY9wwGTBzMUn9xquL2ZRB3tazDv7zD03uDRXXMIIh8rUhcddxL/YH+rd6fMh7oW9ytoMiQk6DzDU1T9OVvmmdM2egTTQ4JX0csMMtc/2h+RLNG1dX9g/0Jr+5kJe6/4NsjqRuz9v3v987i2dwC5EOraOaNb/r37bXqOYc2WRwDOEfQvPrbgmvIBgukIHbI81mb7nvbafp7LC4PKct/Z7r7Cmnue6b28zV2LJgaUv7OdavVu9/fptnP5i9nc7Js120144uiToaeoVexOzs2tSZb4QHQ5CN+MOHnR9Yv+MyX5C9eJn9sd9+ybEfQXmn3D7n7MPrLI/EJLyn7Fxk/0M8b19Mqzw+G44IrJ9+e0Ze+D8pLD553fPemq/kCNDbrHlJ/tl6hM/73/xBsMdN04wszybgnDf4xdSjy8q3ILzBSKmKv14hgjvkwI7c1SS7tknGJxamxr4Di5+wPDuyysd0zHSGwDvGSqI"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3, 48], "b64": "4CvXgFZU4z8sFJlhaM7RP97axDBJcfA/gUl2GziH3D8oxkPHLAjpP1mp/2dvStY/BFoyBTw14T9MBNeCKw3uP11QEm0jD9Y/9hNGKmgF7j+i+LxdWOToPzapQWjPgeU/jG7QWxumyL8XRBSfuCbaP7KPxMw4Auw/SxqwljBH0D8yEi4WldDkP7iYQ9zriu0/DCEefOxszT+E+A/GEpXtP5Rj9Usd1Ok/kl5vAVXl8T+iugIxbkLpP/f//qODTvI/7a7AA76f8T/TONjMuPDxP2gT65vae+w/NBSS/Kul8j/9gCsjUnvZP8SGcqQ2u+U/Hu2JVeur5j+42u+XxrGkP7UPU0p9MdY/J8Dw9axI2z+UIbZutdLvP3zD0hUXoLI/GlTD5nVj5z/lxqVl6H3TP3CUXG+oQ+4/OmhRBs/m5z94qK6gpnDyP66XyCuXHbe/VvSEBKEr6T8jGB9Rks3XP9uZlRq6VPI/3E+a20w3vT8CZ23go0rsPwCpt8rxGGY/zCXTJc9J5j9uQVAxKbvhP5xnXu9sps0/2oAGpoIJsb+4ozGPoH+Zv1hgwehR+uA/jnP8pnXQw7+zh5ajbYLwP90lt4+e7dc/6DvIV4tUnj+tIFkem/HePyryJkGdNO4/y13Fz+rs1T/U4a/IZNbgP+Oby5DjadU/cKHGTCwPtT8QwcV7FBOQP1I4fKGNo+w//JJ3W7dHuD+PM5xFHmzZPwDdAQd6I/E/ff3+OUIj1z+99Ezt0FfbP/z6edwEduc/HNcSQg756D/CxGYv7tnoP86dywLWVuw/HganYaEX4T+1caa3dqDePwK+FAHqmPE/xlaYEfT45j/+oTM5bIHqP6ygbfQ8i+g/mcPqJtyuu79rNEarYHfdP0g5WuOHU76/9fMJeRdg8D8AQdWz02ejv4PTrVLkdto/UwZX/SbI3z+Aa+KRPy7vP7FArDArYt0/nBYwqEF56D8O5s1Rrn7pP+yrxLLOles/9IOuXDS1uL8wxcLOB9/wP6pZl7H1huM/tO5niZMT8T/O7lHZN1rtP0jCyybgaO4/jpaDVgn04D/nQv4dvjbwPxz8FK55Bbw/GTgRTDqj3T8WYUDqO7nrP+uodNW7INA/lLEpFXc54T8Bs5Ji9ZbYP76IM97snOw/egpNJMI/wL+e2M87adLsP/cCWNVHEtg/2gJo+Uod8T/uDAGIEIfIv5noiMhiBPA/MFwiUR+8rz9QPTLxJ+agvzBOPoq38+k/RiijPI6X7z82+jco4F/hP2o/Wh6UDes/l7NzNfBH2j+aUcAyhN/GP4ZXLzKzFbm/BoZOzLOn5j/QrM7tOgjAP4Q2EUX/vOw/vyMIsqYG3D+Qd7ysS3qyv69y2Uawy9I/cD3TBld4xL9WyBh5liTtP+ghjnWefbY/BFqQVzF8uT8cr2oW5UHvPyByn+UFp4o/5+kNmbP42z/AeR7b/i3tP39n1xDLotA/+nW3VfsbwT+qqR6jOd3tP3VEED/uGfM/XNcpiBpQ7j9MzZKyCGvIP1IQ1l/G2+s/"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNqVk8ERACEIA+3M0mnFEijh5h48Ltwa5eOIZCAJjvHGmuNzVmT836suBad4rSt8u0sfDa1zcyGO3mnu2Odbv0OeqgvppXmai3gt0x99n3s/3Dy3vrd6hzv0i/C0v7RnhCeetH9OR/IDdTe62f9B/A0/OskH4pHxAOpTmAI="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYMAPKpbZPPHqPmkP43/NPLPqLP8newLaGpIt2tN2zf1qnyD09tST2C/2/48VKGbu/Ga/Zf28m9JeD+1PXJVm/pV2ez9Mw0KBz+8kxD/DzG3YI8z87+Had/ZxMSLc01re23e8EZOR9L1jr9P9uOZwyL396Pbhcge79fwTftrf7JfmuFl0sn+0bwjO8H8RumY/AX0MGYlcarHTz9lP6Mw5cC513/6clu1+H09cgfu7qqzgwXzRBwTDAcbYUX/0b/D2i/Y6ve3xU3Xe2xefDYoSmvTBvkDb4sl2tT24/NNg8JjniqLyDbg9GhF3ONeGHbAnYB/O8Jij0yt/Tu+Gfc3RWE5h67v7/eMCZRKK4OHOELyL3d1X8wucP+/EdP7Dld/g/AVbhCvmPFpoT8jeR3sktDhnvoWre9B69ZLCs+sY7v7QlyZ7afud/Q9KlRzOr3yPsGf/jetqc48QjCd0edYZs2/fWPEdbs6XzLL0Gz4X9q86vLtPLe2xfYRGPOfB9df3c2T6BmRGPEK4h0ekRC1sJzz9fdOr389+94F9w//iu7fLWuHqWAS2HAosv2iPbu8c4fsn5Tnf2WvUH23v4X9v3/XvwWXrJW/g+lboT55Q8eDg/hNHFNIN/L7Yi7EymCpNfYsRHgvK/CSmzl6N4e9GM2PjYz++2p/cpd027cAH+xV5k4I/Kx6CpxuZuaeWuendwDDPw9VIUXn7Ebj486Kwxv9PEOGzbd7Bds7kV/YJs0R2732yYf/JOf3LGYQ+IuJt8rLHjy48seeN/bT+FMcXjHh/l+W6SnUJojx4sUVudd7bgxju77FaFNetetOeYdbOSssJNXB5AGzCHdw="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [2, 48], "b64": "tHyzUej9vb8Ns/btAmLzP2Y28cEqmMm/Aq3NeDU24j8A1PI72sS/v/f1DUkZPtU/qE9t/o2l5z9gtAs1KgOjv9yV+5S1s7m/vSaNNgSO3D9g2rIKwM7wP0ld9cFfsfQ/9JoQwkX95z+rC8s/YaDcP0GKM4iiHvM/LzmgBLEq2T/XNu7DFvPTPwDATnOs2Eu/2VhjDhP68D+GslCvBJjPPyRRPfhSkrE/j9KEftkJ1z9TBL1+ss/wP0g8wFg1rKC/xKOj6QND5T/g7ciwyEePv+6obIcClO8/eGkCQIrq4z/sgtNdNdTmP+6RQOvlNOc/7bo+MqDM8j9KNGros0f0P7r/c5EPOe0/kyMGqcDJ2D/+uSzWhjDoPyivxPl7J8Y/0zokF8oZ1T/0MU/TVOzyP5swBezTcNo/Fg9X5tvk4j98qte9rai/P6BLReGuy50/GZ7wRaI58j+qL157l7DFv2Jn5Nwf5Os/JZvaQuGm8j/EXeowZzPtP4igR9ponOs/yNsydCInuT9XGSFWrP7bPy6DwHgRyOY/yvpWYHM14D8rgkKaAg3xPx/2dVfg/dg/wTyxVKfq1z/IzI240rGzv+GEDjxV8d8/JYgyGDUE8z+4Eeh0TW62Pxsuo/1Ggd0/NH2r7nyCwz/vcbG4rbnyP+yVeGqq8s8/N+9gtGBQ2T+8hMe3jGrEv3jOQ7GT8+g/wG4tYoNC9D/KG9vKhUDsP+A6QJNMMI6/nBQXDP1cuL8UuUzr+XflPyBWd4S9keA/I6gqvpTZ8j+Maj5jqzvFPxsDN4/hZ/M/6dsYrniI8T8APJbtykBVP7ZPge7Ygsc/ulfzD2zQ6j8wISMQyvPxP51D5ZEv7fA/OHRllboA0j9+5iy8WG3tP4C2xprXpLo/wqqHLgQZ0D/gl4E57I6PP6eAWj76ivE/qoiFiPts7z/SBsk/tyDoP2VdMaX3qNw/Xo5iXW7b7T+/EeyWnaHfPxWV34RvHtQ/QDWbwbr60D/kWH6RK1PjP0p16J2adsY/"}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [2, 2], "b64": "IgAAAAAAAAAwAAAAAAAAAB8AAAAAAAAAAwAAAAAAAAA="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNqb4/ye63THY/vEKO0dTbs+2Bt2eX1Kkfpi/29n09Pr1S/sW/U6zxfnfrDfVZTvYOH4zp4BAho0Ls/8zr7/IYzPYPG7M/HRtt37884xdIlO/GQ/RfZxz+zWDXD1M3Qb2A4rvoHzM4LUfutrvbOvj1r7++Phq/Yn/p24v+b2c/uIHhHFT8HP4eoYUAE6n0HoatShz8Vw9XB1B/Q43N6sqbfnln/dzmdzzx6XObqVhyRWzP+ILo+hboNgSd7ztfPtTzXvUdE+885+QpW+tq3AY/tXjQZbru1/j0s/BngbJhsXI/LJftMXy46Eh8/tjRjfCqkFfiKo/9hZUcWtJe/scySUY+Y2PLc/su9brssyhL223yZ+PW72kWh3mM0WTv/16Y291coVu36bv7UX+HNpZcDvNfYFux2N0/4u2l9zIb3Q+MVFDPPeyVu/iTT5aJ/w9djGy2KT9h8sC2/lOga3t0FaI3rDPZe79reE99esq35ov1ai7f/2dx/g5qRds1p5du0r+0/HpFY8O/oaLj7lgNDuYxe27T/Je4iVxw8zPM6wyR1iat65Xydnb6+g0lv7CJfnKp47lsPV7XpcIrtxIyI9Mvk6+b1VhJvf8E755P6uGyf2Jxg7LGq7NH8/TJ3DQ9n7c7ZP2r9ZPf+O9KfrGPb2p4bdOH3xtr3ej7lNHXsR4ZshXSJxW2m5vcb6kyE8YR8w9BlHfRRpvnnfHgDUYv0C"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [3, 36], "b64": "CNZtnDDY4T/cU6Q0fju5PxDltd9jQ6u/RbJ/gu9Ww7+MPaNP3lPpP9BKbJXLM7G/87/Yy5oWx78OnSxdc8jtPxDZ7bCwO+4/5+KiSOWo2T8e8WAvgK3QP8pSK/akq+I/CjQKE7Yc0D8w6J+hZqnpPzxVn8nBs7U/lxdBxquW8D/8jlJYZZrtP9Om7Jucjr+/mAZK3X7NtT+lSs4X/GvDv76YU/ye+eM/2pW1t5SM4D9EbkeKz8PQP70vx7eEIdM/4CvXgFZU4z8sFJlhaM7RP97axDBJcfA/gUl2GziH3D8oxkPHLAjpP1mp/2dvStY/BFoyBTw14T9MBNeCKw3uP11QEm0jD9Y/9hNGKmgF7j+i+LxdWOToPzapQWjPgeU/KCE3VWM74T/PINkCOFnbPyRXXciFvM4/pIEqN0Gs4j8hlbC4Wc/TP0iZJm1h3ZC/szZrIUa82j9c44VADUbhP87PAukDgeQ/wLWbQ7jMyL9CeI00senuP92CNmpzafI/8sOWSDa38j+cMbTVoxi4Pz76yEYG4ug/spfNZ8fo5z+kf0URA+nrP8s7VtpLj9A/TAEfUZNw7T9wZoLy0rzOPxgoglDFifI/nJ/qYshR5j8TvrXsmFbdP+AqeQxsweI/vIlLTL1l8D9XcS3ytc7TP/wDR3X+YeE/FgbM85YF6j8pWM1/jbnWP/uAhpIpzNo/gJwcWU7B8D+0VEFLZji9v1JYxbIkqfE/esGY28s55j947g98xKeXv1NS6JoHCba/2K9KoFZorb9M8MCOj+zyPxYkMal61Oc/GaHENK2J8T+Alo9lWd+qP3k3VM+43fA/A4SGZjH28j8ihglgKzzGP+jVx4ZE9py/XG+D/Rph4j+RCqSAHOy7v+wvNrhJpOE/GVvRvjqH3T/m1NYCCG7pP4avHobmiOU/EMqcpuV16T9ARnv78chwP+B+k9J2+PI/sZPX1Kuf3j+YyTfXpF/qP+qykQAhI+4/GjB8b25N8j8j4zKHX0nyP93em77kxfA/ulAdxuBk5z8al/8aTVvlP3h10FxOXJO/TD7LyMPqxz+fitDp/HzYP2AnmGZkreY/VHmTlun2wr/qnOrmtIrtP0QtHxIQo7u/6QWsC9yj8T9MsF/nSfe3P/4jfWwLl+o/"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNqNkskNwDAIBOmM0mllS6CEKI88WGWM+SAbxDFsxGvKGNY5/RfvusvzfM9rqKfbeE2P88G7l/l8j7XeUod40VzEAfvVfz/nRnu40Z207Kc834V0Qff3f216I77A0eOo3zpzJE7KBwbycos="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYEABDRotull9fy/an1ly1MrB+aY9TOKBYSrrffs9+2F8D4t/blrOZ+wfKzjtDTb4BFd3wTJ9jtCrbzB+AwMaOH1bLl/vEEKeSdVvwczjH3Cqh4GCG03S03+esUcXf2+2rqfn7Vd08QaG5Tz/H9+dvH/il5/tiSwf4ebnLf8nvIDjhX1qReOxJ78Q+gJNn2zZxf6JkDsaVm21v+el/sneJekXd17YFfssizdb6t+9gJtTIJj9uY/rEZzvYFenNXHB0f1meq0LjM8+sH9y2PTprOjbsHBseHTw0fPpa98g1H9TuNh6ZuH+G18rfrp9uWJfYNE3p7DwIFz+TP7rlJnCD+wTuv+xTpTbABef3bjg89Our/abs7/FHfvw0Z4BP4D7L8Hp/Z1bZUf345KH8TdI+Qdd6Tq4P0aMxejor0f2LQwOVRbMt+wDmOVNgx7c3U/APoY5bN8uPu6+DQ9fj9Na2bOz3tmH+U879WbRY4xw/63M4nRc4rv9BJ7s7hqZtxj+ucESktyZ+pKQPwmChJ2n9hxOX73/WGrKjIQnD+23XDysder1Z3sGvwXV3yJe2y8IiekynfAYlz0NHAEfOu60H9wf8vemW2T/A/uGwvJErod34PELADiO2e4="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [2, 36], "b64": "8oatUyji8T+qz6tdGBHrPwq85iXZReY/qiawYWnl5D87bfHiqfbaP2CDMZAqkMk/1AviSQZLs785Mus8eAPUP6hq/HpFSr4/bEYJe6JIvz+8kT3cZkjsP9Td3chWFcs/Otb1qOwE6D8u5/xEsWvgPyw0O1cQs8o/mHR0HnNuob/eJGCt8xvkP5+IbFz/bPA/wDzZG7pCrL9Mt6iyN9jvPyganzUcWbS/EIp/jAdm8T+sIh7r2w69vxiDxIMIVus/WKzreGp30T/QjxJoKIy1P38N18ohyfE/OGGfwohdwD++QB551jrpP4L76fXY7uY/RbrglliG8j+cYnEC+ufvP3MZA737hPA/fN+4URGf4j9Xy4ERvZnxP+TIOigM18A/qPfrZp1V4D98uCc5NSnuP3l6wk6zMdI/AiH9nXTp4j9rzqvTp0LbP4qHPqwpHe8/gABGE4opv7/6k4oQeFbvP4V/ESqAtNo/ABlzs8GQ8j90J3Z0dHPIv7szzezIY/E/eBDW3G+otD9QmYGIa5WVvxZb3PZLQ+w/qjQkJCIn8T9mk9UNnBLjP2aUjJVKce0/n3PB/o8S3T/6BlnB4VXKP7B+ig0qOLe/fLvtz/666D/YsXr3gAHDP94KLIiGP+8/N8fy8S7x3j8oao/+8SOwv6dSZRFwDdU/kqTpIIkaxL9AcMb2g67vP0g6LiYbwbs/iL95YW/2vj+cqvNhPvnwP/BUNu4a6Jw/0a3mxDzi3j/EicxfmLjvP86PPsUMvdI/"}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "GwAAAAAAAAAHAAAAAAAAACUAAAAAAAAAHgAAAAAAAAAhAAAAAAAAACYAAAAAAAAA"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYEAFZ0SLHvtZznBAE2Zguxn06UzdYoeAWzLl7W7rHOrLg/MsvRc4POhoePln7mK4+qV55ywmLGlxiNvx4z+vynQMcwiBv483u3rbOzpIP/SdNNF7LdH6VS9fmCNzshZD/Zd1ecbXlzU58H4pdby2strB4E+h2Z75i+Dq5shlmh7ZMdGh+ROH/kLnYrj49dlXOK1XdiLUSSpn/2Jtc3jAtEKl6lo6XNzJK/lTfuBygu5k1Z6V8sBumcMeG9Zu/huVDmqZTnMW7+9zKDdJmPzg5lSHe/EPOS9MXeyg/1QsY+nPRIetrq4ivCLdcHN/1BhE/OZYgmHPv/Iz8T5KZQ5FbPtaC+VWOGxouOOg9DwRp3uOJ5VpW05HyP8Ij7Td9mWiQ1WIsV1C6GSHP7uiV++rSoDLu3zkfav/frqD6u0y98TjE+HiFZZ/bmRdmOsAAIOCi/I="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "mpmZmZmZ6T8AAAAAAADgPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/"}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAAAA"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAADgPwAAAAAAAOA/"}}
+ },
+ "calls": [
+  {
+   "label": "many",
+   "args": {
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s2"},
+     "battery_export": {"$shared": "s3"},
+     "vehicle_charge": {"$shared": "s4"},
+     "appliance_starts": {"$shared": "s5"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "result": {
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s2"},
+     "battery_export": {"$shared": "s3"},
+     "vehicle_charge": {"$shared": "s4"},
+     "appliance_starts": {"$shared": "s5"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "same_array": false
+   }
+  },
+  {
+   "label": "rough",
+   "args": {
+    "plan": {
+     "battery_grid_charge": {"$shared": "s6"},
+     "battery_discharge_limit": {"$shared": "s7"},
+     "battery_pv_charge": {"$shared": "s8"},
+     "battery_export": {"$shared": "s9"},
+     "vehicle_charge": {"$shared": "s10"},
+     "appliance_starts": {"$shared": "s11"},
+     "thermal_heat_w": {"$shared": "s12"}
+    }
+   },
+   "result": {
+    "plan": {
+     "battery_grid_charge": {"$shared": "s6"},
+     "battery_discharge_limit": {"$shared": "s7"},
+     "battery_pv_charge": {"$shared": "s8"},
+     "battery_export": {"$shared": "s9"},
+     "vehicle_charge": {"$shared": "s10"},
+     "appliance_starts": {"$shared": "s11"},
+     "thermal_heat_w": {"$shared": "s12"}
+    },
+    "same_array": false
+   }
+  },
+  {
+   "label": "no thermal heat",
+   "args": {
+    "plan": {
+     "battery_grid_charge": {"$shared": "s13"},
+     "battery_discharge_limit": {"$shared": "s14"},
+     "battery_pv_charge": {"$shared": "s15"},
+     "battery_export": {"$shared": "s16"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}}
+    }
+   },
+   "result": {
+    "plan": {
+     "battery_grid_charge": {"$shared": "s13"},
+     "battery_discharge_limit": {"$shared": "s14"},
+     "battery_pv_charge": {"$shared": "s15"},
+     "battery_export": {"$shared": "s16"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}}
+    },
+    "same_array": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "format": "eos-golden/1",
+ "case": "kernel/simulate/started",
+ "function": "parity.targets.kernelsimulate:started",
+ "description": "ThermalResult.started for random run shares with zeros and values around the run tolerance of 1e-5, with every initial share; no devices; no slots.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "four devices",
+   "args": {
+    "initial_share": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+     {"$f64": "3ee4f8b588e368f2", "repr": "1.0000000000000003e-05"}
+    ],
+    "share": {"$nd": {"dtype": "<f8", "shape": [4, 30], "zlib": "eNpjYEAFHzMed2z98cQOxneIvJXD/+SyPcu8HIPur8/tP0HlYwvaP07MfGFvNXHWrLLHF+wTxMSOxCefsl/xIHWpqPp9e4dLxh7fLk6zh5nX4ar6I/jcQ7j+E2vYA59c2m2vVn9GvV36qf0HqPgaNulju5sOwdXB3GHw9J/wFYW19o2yDtLM65/YL1jYWPr98FP7aR4vzsd7X4Wrn7DG4XyNw077jlxVxgjFHfYyaVuXJx47b4/mTYaSXXL8Xu5PMcQZdkiWH0wqxRCPkd2pw2j+zn76JT79QwJvofIP9js8bv5wa/4CuHqYP2D+VlhcobsucC5cHubOqMPWq53vPbQ/EXjOJHzGabj7c0/wl7wOfWnvZGY3VaTzBTxcHgeE8X1//wxuzgoPj918sw5juLMtSrPnZ+E7uL5FPYwX74c/gqvznHHtNufLF3D3o+uXSGXiu961G8PcFM1Pwlvun7W/tdM8i+PgQ/tjGltyX619DFfnsL6T+Yc4pnsM73ixCnsh1IUJ/l2U9uidfYSikfzxhmcY4Qbj73zBImTp/wieftj/BnZEb35sj64OHTR0m806zVxu36O3o2ZG9QF7BrzgR33DzsztRfN34FD3YL9PxUupB7PvEjAHN7B4/PtLlfMtey5LnsB9Fx/ah7hfZzAQeWCPyz0w1utSjskxzQ/h6lrSj/muZTxrLzq/0bK7DCEOAMwbLSA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 30], "zlib": "eNpjYCAGfLBnoAog1hxc6qjlDnLtIddd6PLk+oNYcwipI9W91NZHbjqgdvxTO91SWz9h/wMAf90exw=="}}
+  },
+  {
+   "label": "an initial share that is NaN",
+   "args": {
+    "initial_share": [
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "share": {"$nd": {"dtype": "<f8", "shape": [1, 30], "b64": "AAAAAAAAAAAAAAAAAAAAAPFo44i1+OQ+AAAAAAAAAABAWdpsD+TTPwSebDCL9ec/8mjjiLX45D5dcIfxkWnoPzqRmpp249A/YBYWxF9jyj+o4GWlFSffP0DSM0j20ZY/8WjjiLX45D6IRSX4U87hP/Jo44i1+OQ+yKwHUeTSuz8mf8wnhxvlP/Bo44i1+OQ+rAYbxruCwj/yaOOItfjkPgAAAAAAAAAAMOX+E9QgrT+BHUAbA6/kP6ChgXX3w+U/lkjoz19L1T/yaOOItfjkPpCsQM98QLk/iG0lAVghuD8cZrWnYcbPPwAAAAAAAAAA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 30], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+  },
+  {
+   "label": "one slot",
+   "args": {
+    "initial_share": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3fd3333333333333", "repr": "0.3"}
+    ],
+    "share": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA4D8AAAAAAADgPw=="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8D8AAAAAAAAAAA=="}}
+  },
+  {
+   "label": "no device",
+   "args": {
+    "initial_share": [],
+    "share": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+  },
+  {
+   "label": "no slot",
+   "args": {
+    "initial_share": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "share": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+  }
+ ]
+}

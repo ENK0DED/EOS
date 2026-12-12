@@ -1,0 +1,455 @@
+{
+ "format": "eos-golden/1",
+ "case": "kernel/selfconsumption/expected_direct_power_w",
+ "function": "akkudoktoreos.optimization.kernel.selfconsumption:expected_direct_power_w",
+ "description": "Every branch on tables made by hand: no load or no PV (0, negative, -0.0), a NaN, loads below, on, between and above the values of the axis, PV below and above all load levels, negative table values (they count as 0), a table without positive values, load levels that are not positive, and axes that are not valid: one value, a value twice (a division by zero), two values, descending values.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAWUAAAAAAAEBvQAAAAAAAQH9AAAAAAABAj0A="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAABJQAAAAAAAAGlAAAAAAAAAiUAAAAAAAHCnQAAAAAAAlMFA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [4, 6], "b64": "mpmZmZmZuT+amZmZmZnZPzMzMzMzM9M/MzMzMzMzwz+amZmZmZmpPwAAAAAAAAAAmpmZmZmZqT8AAAAAAADQP5qZmZmZmdk/mpmZmZmZyT97FK5H4Xq0P3sUrkfhepQ/mpmZmZmZub+amZmZmZm5PzMzMzMzM9M/MzMzMzMz0z+amZmZmZnJP5qZmZmZmbk/AAAAAAAAAACamZmZmZmpPzMzMzMzM8M/MzMzMzMz0z8zMzMzMzPTP5qZmZmZmck/"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAWUAAAAAAAMByQAAAAAAAwHJAAAAAAADAckA="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAABAj0AAAAAAAEB/QAAAAAAAQG9AAAAAAAAAWUA="}}
+ },
+ "calls": [
+  {
+   "label": "no load",
+   "args": {
+    "mean_load_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "negative load",
+   "args": {
+    "mean_load_w": {"$f64": "c069000000000000", "repr": "-200.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "load -0.0",
+   "args": {
+    "mean_load_w": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "no PV",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "negative PV",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "PV -0.0",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "load NaN",
+   "args": {
+    "mean_load_w": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "PV NaN",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "4072c00000000000", "repr": "300.0"}
+  },
+  {
+   "label": "both NaN",
+   "args": {
+    "mean_load_w": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "pv_power_w": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "load inf",
+   "args": {
+    "mean_load_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "fff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "PV inf",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "4072c00000000000", "repr": "300.0"}
+  },
+  {
+   "label": "load below the axis",
+   "args": {
+    "mean_load_w": {"$f64": "4044000000000000", "repr": "40.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "4044000000000000", "repr": "40.0"}
+  },
+  {
+   "label": "load at the start of the axis",
+   "args": {
+    "mean_load_w": {"$f64": "4059000000000000", "repr": "100.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "4054892492492492", "repr": "82.14285714285714"}
+  },
+  {
+   "label": "load in the first interval",
+   "args": {
+    "mean_load_w": {"$f64": "4061300000000000", "repr": "137.5"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "4058d34c2b19a31c", "repr": "99.30152394775035"}
+  },
+  {
+   "label": "load on a value of the axis",
+   "args": {
+    "mean_load_w": {"$f64": "406f400000000000", "repr": "250.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "4061fbb7ac40b6b9", "repr": "143.86617100371748"}
+  },
+  {
+   "label": "load in an interval with a negative table value",
+   "args": {
+    "mean_load_w": {"$f64": "4074d4cccccccccd", "repr": "333.3"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "40657d0c276663b3", "repr": "171.90773363111438"}
+  },
+  {
+   "label": "load on the next value",
+   "args": {
+    "mean_load_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "pv_power_w": {"$f64": "405e000000000000", "repr": "120.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "4056805ac5242a8d", "repr": "90.005540166205"}
+  },
+  {
+   "label": "load in the last interval",
+   "args": {
+    "mean_load_w": {"$f64": "4089000000000000", "repr": "800.0"},
+    "pv_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "408721b139109a7e", "repr": "740.2115346238277"}
+  },
+  {
+   "label": "load at the end of the axis",
+   "args": {
+    "mean_load_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "pv_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "408bf397ca9a9725", "repr": "894.4491169049621"}
+  },
+  {
+   "label": "load above the axis",
+   "args": {
+    "mean_load_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+    "pv_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "409942c75fcfc570", "repr": "1616.694701429773"}
+  },
+  {
+   "label": "PV below every level but 0",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "4034000000000000", "repr": "20.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "4032c5d54f226bd4", "repr": "18.77278608885156"}
+  },
+  {
+   "label": "PV above every level",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "4072c00000000000", "repr": "300.0"}
+  },
+  {
+   "label": "small numbers",
+   "args": {
+    "mean_load_w": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "pv_power_w": {"$f64": "3d719799812dea11", "repr": "1e-12"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "3d6faa7ab552a552", "repr": "9e-13"}
+  },
+  {
+   "label": "large numbers",
+   "args": {
+    "mean_load_w": {"$f64": "426d1a94a2000000", "repr": "1000000000000.0"},
+    "pv_power_w": {"$f64": "430c6bf526340000", "repr": "1000000000000000.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "426d1a94a2000000", "repr": "1000000000000.0"}
+  },
+  {
+   "label": "no positive table value",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$nd": {"dtype": "<f8", "shape": [4, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmpmZmZmZub8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "a table of zeros",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$nd": {"dtype": "<f8", "shape": [4, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "levels of 0",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "negative levels",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAIAAAAAAAABJwAAAAAAAAGnAAAAAAAAAicAAAAAAAHCnwAAAAAAAlMHA"}},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "a table that is NaN",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$shared": "s1"},
+    "values": {"$nd": {"dtype": "<f8", "shape": [4, 6], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}}
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "an axis of one value",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAWUA="}},
+    "levels": {"$shared": "s1"},
+    "values": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "mpmZmZmZuT+amZmZmZnZPzMzMzMzM9M/MzMzMzMzwz+amZmZmZmpPwAAAAAAAAAA"}}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "an axis of two values",
+   "args": {
+    "mean_load_w": {"$f64": "4066800000000000", "repr": "180.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAWUAAAAAAAEBvQA=="}},
+    "levels": {"$shared": "s1"},
+    "values": {"$nd": {"dtype": "<f8", "shape": [2, 6], "b64": "mpmZmZmZuT+amZmZmZnZPzMzMzMzM9M/MzMzMzMzwz+amZmZmZmpPwAAAAAAAAAAmpmZmZmZqT8AAAAAAADQP5qZmZmZmdk/mpmZmZmZyT97FK5H4Xq0P3sUrkfhepQ/"}}
+   },
+   "result": {"$f64": "405d3d0eb66fd0ea", "repr": "116.95402298850573"}
+  },
+  {
+   "label": "an axis value twice: below it",
+   "args": {
+    "mean_load_w": {"$f64": "4069000000000000", "repr": "200.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s3"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "405f808c3493b765", "repr": "126.00855745721272"}
+  },
+  {
+   "label": "an axis value twice: on it",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s3"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "an axis value twice: above it",
+   "args": {
+    "mean_load_w": {"$f64": "408c200000000000", "repr": "900.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s3"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "a descending axis: between",
+   "args": {
+    "mean_load_w": {"$f64": "4079000000000000", "repr": "400.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s4"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "40701c796ee21284", "repr": "257.77964676198485"}
+  },
+  {
+   "label": "a descending axis: above",
+   "args": {
+    "mean_load_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s4"},
+    "levels": {"$shared": "s1"},
+    "values": {"$shared": "s2"}
+   },
+   "result": {"$f64": "407a5ddfb43641e2", "repr": "421.86711522287635"}
+  },
+  {
+   "label": "no levels",
+   "args": {
+    "mean_load_w": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "pv_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+    "axis": {"$shared": "s0"},
+    "levels": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [4, 0], "b64": ""}}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  }
+ ]
+}

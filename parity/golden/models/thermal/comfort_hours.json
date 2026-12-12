@@ -1,0 +1,672 @@
+{
+ "format": "eos-golden/1",
+ "case": "models/thermal/comfort_hours",
+ "function": "akkudoktoreos.devices.models.thermal:comfort_hours",
+ "description": "Violations of the bands along the temperatures of run_thermal and along temperatures moved below, into and above the bands, from slot 0 and from later slots; at the edges of the tiers, at the bounds, with temperatures of many magnitudes, and with rooms and bands on both sides of 16 degrees (the order in which the tiers are taken off the shortfall shows there).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAACAMkAAAAAAAIAyQAAAAAAAgDRAAAAAAACANEAAAAAAAIA0QAAAAAAAgDRAAAAAAACANEAAAAAAAIA0QAAAAAAAgDRAAAAAAACANEAAAAAAAIAyQAAAAAAAgDJA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAOEAAAAAAAAA4QAAAAAAAADdAAAAAAAAAN0AAAAAAAAA3QAAAAAAAADdAAAAAAAAAN0AAAAAAAAA3QAAAAAAAADdAAAAAAAAAN0AAAAAAAAA4QAAAAAAAADhA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAALEAAAAAAAAAsQAAAAAAAACxAAAAAAAAALEAAAAAAAAAsQAAAAAAAACxAAAAAAAAALEAAAAAAAAAsQAAAAAAAACxAAAAAAAAALEAAAAAAAAAsQAAAAAAAACxA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [12, 3], "zlib": "eNpjYACBD/YMozRWGgCcJSqd"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "mpmZmZmZuT8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [12, 3], "b64": "h2EF5SsiA0AQeXD0MQUCQG2HSxSJEAdAsKTC2nMB4T/GENKtmnj9P6609mKRjQZAsthuUL8t9D+QX3jumyvlP/YMCDLc6+4/qgY69R29B0CN7FszTwgHQNU6sJVOxgdALpgbr/KM/j/dTDzHIpnzPxFKB7zsTP4/dqyj7eqs+T+Mgq3+li7SP1xkKNmKXABAtgQf6w8K6D/+O8NK+hnjP8SxIwt+W/U/tS9qC80uzz++I9YDwxnhP9wDGWwJpvg/2lTwpz196D/DC58SZScFQDcQtGq8gfM/Qa6onkG2/j+2VpLsg/TpPwTZLT2wVPg/+1F+LWxp9D8IG86GzP0GQKaJcTMuZNQ/d9o0vm1K9j9PTso+wKnZP9oj6p0af9U/"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "JvCkscI5M0Ah/A0/38YxQDrobKIDvTJA9QJWpatbM0AzhXP8xAkzQF7Rww+nyDFARvm12KEgMkAJAzs5bx8zQJDCxqGrNzFA7jPSPci1MUDOdkxwCmczQHG31bBtMTNA"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "u0F0nN8qNUAjrXRwIkU0QAbeXh0AmzZAGBAXLJfrNUBJ5TqCdaE0QNzrdremoTNAE0msFJAINkCYzcE108s0QNAyDsh7aDJAxDtDZnhKNUDXmyXB1OM0QDTwvcVeGTZA"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "tfmB8FqQKkAfQ+Yqhn4vQIGc4q2VIS1AwiQQk7WnMEAmyQeUQvwuQFkoSJa+xytA7FEZTyw8K0AAAAAAAADw/6s7o1ZF+i1A+y+Xk2OTMED8A2vK+ocuQBeH8lkilixA"}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "lFbhS/f91z8LgekmlH/aP0ee0tefsto/fNWZ4KWt4j9IYqjIpyrdP8yeL6BzW+I/5LQC8Bd65D+ZwgVpWOnuP0XNAHpeiOk/sXxJPXyt4T+PJeuT2w/eP7UOCrdTVLE/"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [12, 3], "b64": "/G5HCeTmAUDeALrpkqIBQJfpcYomeQZAkKRdo1em4z+glnK3ROLXP2b5kOz/6gBAUsNgM2Ul9z9wxSmbj4r4P6SI8+jQ/QVAivzhxtsT/j9hZUziaRMFQLrT6BkKQ+E/Y66rhsKT+D+g8jusOcjWP41pBfc1pPM/nXBi20suxT9+D9Zt32r1PywgUV3xXu0/9jwPrg6vB0AWMd0jVjj/P0fSTChdo/8/UMOXnn830j9aYOvQ+yLZP8Jtvl8bbQNA0445NfH8BEDr9fR9UKbwP2Ax4spiC/U/PGgGuLbj/T+7IPGXJiT8PxhCg/p1APs/PEV4bNtTBkCj+b7chP4EQJtyKICyU/I/2m1ktJ2v9z9G6TLmvZXyP1+oU3jEMQJA"}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "0pE1eE3KMkAtEb2EThMxQOYJCCnXMjRABOf1PZHZMUBC0kw9lokyQA2Q4RW5HjFA7Q0ngprjMkDo99fm+qYxQF0h1MxqJzJAGgsBZVSkMUD3MtxUpe4zQMT2oiE0AjNA"}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "3kj3oa82NkAo+P0i9Z80QKvTAZ6aBjZAbdjhKJV1NUBAygUMFFs0QLRkZ7s/zTRAyCtaB/SlM0CNp9/Qp4M0QFTbLMj84DNAHouV5O9yNEA1OQBhOu81QBy6UUO6XzRA"}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "kSQrpft+MEAaaCOMDi4nQAAAAAAAAPD/kfEqtb7mKUAmHVSvK9cwQHsU4A35ly1AlCFH+sntLUClkHh8zQgoQAAAAAAAAPD/DZ/N8CQiLUC8qmBT1iMtQCooQcd8/y5A"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "yvAd4m+R1D8N5z+2PXHqP3+RKz5dfuc/WJrIbStk4D9iiK3VBSrsP0pTdU4gLOc/2NcZ3K/R0D+0gFKIVQrCP5ZlWlzCdu4/mVJAsiGT7T+CWh3RWRXMP5KIHK83v98/"}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [12, 3], "b64": "qFTnSacS9j8zzH9RdTMAQJ0QsC0J7wFA6Fsizhv5BUC2/psL9+v/P6Nf4UzasQZAibZLx0vx6j8a7k28UAQCQOdWxfm/TOs/1h7Lr0AK6j/xu0+SPcYEQM/hscdvkwZAs7SeHpVpA0DiJ+f51Jv7P4ujZK/b6P0/1S2nJYaI9j+Uc1P3PA0DQIZbcD5YD9k/xOFcQaEMA0AWU2e/Ksv/P1sm8RR/IvQ/xAkRpcNLvz9zYc6WKr/0P2kUgs/zMu0/FiJtAUL36j8IcHK53BH1PxDerc0fHeg/pf8G061J9T/TYh0GsTP2Pxr8a6Jo8L4/Plgr6cHEB0DAyBbJrhX6P9jHJAJ8NAZABNibXsxF9D+YbpN1b30DQFNZg3/UqABA"}}
+ },
+ "calls": [
+  {
+   "label": "direct: plan 0 from slot 0, off before, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "nHVlIAq4N0BXOx+SYV0zQGHRPVXE/zRA0tKF1YXAM0AbFUJcyRgyQA0zT1XusTNAwXxmr7zGMECZVdpTmF4zQKKsiBZSDDBAwe1nTAP0MkDxponDg1MwQIddfD/CkjJAe0HoH1M8N0AIo7FqD88yQB6IA1o9lTNAqZ631OMhM0BOBm6KmUQzQA7jQnR4KzNAZihLovLZMkAbiM88gyYzQC7dMXftRjFAWlYlbgz8MkAJ07erXU8wQKh0b47/qzJAU8WGTd71MEAS9IzxhGUyQA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s3"},
+    "under_weight": {"$shared": "s4"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "Ne4XI7GAN0CAvSD0jynOPwAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "direct: plan 0 from slot 0, off before, colder",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "KPJAZQwrNEB7t7SUKEgwQHKEJzZ5hTJA+KzR+uK3MEArVPN0sKEuQEtQDJ4/zjBAxJvW3v+4K0ArHndYll0wQDrBTyyopypAq2CtpCatL0AAASfUM4ArQB6uKfxWFC9AZDlEF0SGNEDFIRzPC30uQM7fz2ekUzBAOgeki4/aL0BgbtIGkNEwQE67Ozr0hzBAK7JZqlHcLkBGx289XiEwQO4iWlvp2ytA5T0Nqj3yL0AylfPuYvgpQK+lDw536i9AGio0eUinK0AMkbzW+C0vQA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s3"},
+    "under_weight": {"$shared": "s4"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "RscnGMm2SkAAAAAAAAAAACD/wnQ9jgJA"}}
+   }
+  },
+  {
+   "label": "direct: plan 0 from slot 0, off before, much colder",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "UJKL9T5hLEDz+FN/uWclQGCvFPnQGShACtPLPV/4JUDk5CFBZLwiQK5QxQZUwiVAUlva4hyMHUDHNWqmjNMjQM249wJ9Xh5AVOaxpmIxJEALaUPZftUbQJhO5RFewCNAR60MQmdvLUAOa9MbStwjQJrrwxpQxiRAkbXsHUqhJECSO6x0K1QlQIWIHzlgUSNAVS55Z1euJEAvAxqs9iYlQF9bdLDQniBAwVblSHtqI0BGj7Z2drgeQDNDRBqSICNAMrd7jmKEHkApc1Igo/EhQA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s3"},
+    "under_weight": {"$shared": "s4"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "eWVH34g6X0AAAAAAAAAAAEL2EY/r0EtA"}}
+   }
+  },
+  {
+   "label": "direct: plan 0 from slot 0, off before, warmer",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "lM/MHHE1O0ANAxdInNw3QBW4S6ImMzlAyNKDdEQqOEAZ4jxzY+Q1QAP2NK3uLDhAV7FkNw8gNUBC0rYQHtM2QPVV42lfYjRAWPg0gIRYN0Bjg2UKxyQ0QOKTjnHDczZAF1EZfZLUOkD9FGJxclw2QHppqXnQCzhAsGmz6hntNkBNuT/NCOg2QF/oS7rhMzdAVI2zfO+UNkCk1EDPcEc3QIPlXnkv6zRASRWaFOnFNkC554Hxbt8zQJcakUpcFjdA7GZvfKh5NEBKuwhNwvA1QA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s3"},
+    "under_weight": {"$shared": "s4"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AKrJ7WI23j+YyjlkJk4YQAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "direct: plan 1 from slot 0, running before, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "ZCdwuaKZN0B9WaApXFE2QEhosbyKBTZAWwxvVdFeNkDMiFkzuDU6QO6BT/pBpzZAEsqlwg6wN0BAycIYJ/I2QFrdlam10DtAhZa8zfxfN0AQGL6uP3I3QASs9TLLpDdAAvn0xUPrPEC6TkfomAw4QMK70rt1KDpAES0aIyuBOEAfdatJcQc5QKAA8xjfpDhAVvQRoZjCNkAsFsO7koQ4QFFHDT3xbTVAjEuD42ErOEBYo2Tay6E7QFJjEkHqRzhAQ+HMpgKPOEDVjKkdYIA4QA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s3"},
+    "under_weight": {"$shared": "s4"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAADG9veatXQ4QAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "direct: plan 2 from slot 5, half running before, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [8, 2], "b64": "IsNCO7idM0Bxs1X+yGk1QLy4TpPyrTJAYLWaOS0XNUBOrFApSlc4QHZpOMlnNDVAhhBBF5+YNUBJ+x/e6Gs1QKjfTXCMtTNAJpHdeuRLNUAlXZWQO5MyQDTs5Qe4/DRAEKkVkbtWM0BtxRpAwbY0QKZMo24yxTFAcR4Z+0xmNEA="}},
+    "start_slot": 5,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s3"},
+    "under_weight": {"$shared": "s4"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "sNcAbnS6CkDgxAqVonT1PwAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "direct: plan 3 from the last slot, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "kSHIx/ncNkAmEyljFyg3QE7NwAZaHjZASWAn5p8ON0A="}},
+    "start_slot": 11,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s3"},
+    "under_weight": {"$shared": "s4"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null
+  },
+  {
+   "label": "direct: no heat, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "LteABZl4M0C9DWxTiew0QN9GxIvM4DFAyCxE59SYNEAPL9j4yNQwQB6PCG5YIzRAdjx325xNMEBynYJPiqMzQA42LMFK0y9A0YBeBYAlM0BSFDmp/kgvQM1ULA+BrTJAg5oNxjwXL0ABb7YkC0AyQBtAmf+S0S5AZhUEQn/dMUBKtRiKBZYuQJ3ORDkqhDFA1cYPgWzSLUBRODdGsS0xQIAd0Zka7ixAcVFi9VvUMEBe9VnNTAIsQLHEaaFLdzBAsLilcnOqKkDyZxDyhRIwQA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s3"},
+    "under_weight": {"$shared": "s4"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "pMu0Sk08SkAAAAAAAAAAAAB1pNXIWOU/"}}
+   }
+  },
+  {
+   "label": "frost: plan 0 from slot 0, off before, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "XxyUHLyjMUBMQ3onlHA2QBDupzfu+DFAYPL/gyLDMUCKpGEKfF42QEjGSxfPwTNAY1mBZ3byMUASb982OjQ2QFJMBBaDNjJAFDbiaRkAMkDPxtySbQw2QE4l54Q3BjJAd0SowqAEMkD8HkN7ZOY1QHqClTwIBDJAqXtqERcUMkCIkRSDIcI1QGlK8RRrDTJAKiIX7IJJMkAk0ycyUqA1QNW4QDPMjzNAp77vF2IWM0BQSX++JYQ1QJ7HsafSJTlAHCCj31lzM0AEoLHcuW81QLfqjuPHVzRAVxhknaeoM0AfwKxvzV01QFvv+A1WWTZANapz1AjhM0Adp5nqxk41QBI51Cs9tDZAgIFO2M/CM0D9P6rXC0E1QI3oC3A+TjRAlNjJgqByM0Ajdng5fzE1QD0wTT3mrjNA"}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s6"},
+    "under_weight": {"$shared": "s7"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "zzb/RkaKFkAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "frost: plan 0 from slot 0, off before, colder",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "IGa1F3tcLEDGEO1yLvEyQJdEzUNWYi5ANE9+HwlmLECV0QZy/+szQJQ4baOr1TBA8zyq2ks1LkCBJLN338UzQH+G3TqJiC1AAX7AKq5zLUCgMaMW6I8yQFdnoBBkpi1AEd+BxXN7LUBbEzLsvsUyQJ2ItO0rGC1AqddiEgmVLkAhAF6CEEcyQB0FmogysC5App5sdSGALUCnX3rMX+syQAfvqEoIhjBA2vTeeh9/MEBsw76UM6cyQFS8EYBUFTZArEjyPA7tMECu4qXDbWYyQCAnKNuRcDFACi0FYeyIMEBgF+zMpq4yQCqGDmrm8zJATXcvcEluMUCQaeAXO0UyQOLay81pIzNAVIlWKa8aMUBPOsEoYJcyQOW88IRjFTFAIy8Pig7/MEDPFEYqVJkxQMNiuKEsGjFA"}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s6"},
+    "under_weight": {"$shared": "s7"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "9e4TcNjsMUAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "frost: plan 0 from slot 0, off before, much colder",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "/9ddgCW2IECaFXdpkT0qQLfvYQF7nyFALwtUI9dRIkBNEdH/lXEqQMppP+xNICVAseDHMQ+TIUC7k7mensMqQNqQcw2SriJAPQnUYf9cIkCCnsiz020pQER4vszt7iFA0W6uEGDwIkDBCLlByIopQOXu9DPPZSFAXyVxGqePIUAzSxxeh2YqQBgdFhxvQCNATqy7wH3zIkDnrD41cOwoQAPUovu4RCVAvHWsoaw0JUBai0RMgK4pQCTLCsg6DTBAbMGWZD5nJECUttLYAR8pQGK6pF1/BSdAx/VXx3n0JEBsgrirlPcnQLwMeBmzjitAjCpqfvsLJkD5qZg7D4UnQJjBv8+vACxAGA6sFn+JJEBabiqFE2UoQIbg0Ea1NyZAGaOH7r86JUDuZo0lT0spQJkr+YAU9SRA"}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s6"},
+    "under_weight": {"$shared": "s7"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "DCxdtjCMREAAAAAAAAAAABvysS7EhidA"}}
+   }
+  },
+  {
+   "label": "frost: plan 0 from slot 0, off before, warmer",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "IeT2sFwLNUC8y4DpIs06QJBzYn8PcjZANlb2YSALNkBjccClBl86QOdb1UvbODhA9chvDPD1NUBmf05U3uU5QIyur8UL6zVAQwuPF9ToNUDZhTcVnPE5QPVLI3yscjVAmBARsk34NUDRC/qBp3w5QMBFtw5mozVAxjhQfQ70NUDdKthlviY6QEj9kprHZzZACwtEXqJgNkDxhH28t9I5QNf+Uj1U0zdA0cOM4Pi3NkAdCEYxsRY5QNSH2/93jz1Ajcks8oH9N0DreQiIvJM5QPRRfNeAhThAM9hkrup7N0DAb7+J36o5QPkY3oZTZzpAy9S8+pPON0Cob89u9TY5QE0sS+zhTDtAaPnHr5iKN0CSrW9FKr44QGP5dRslojhAXkkL/O76NkCw/uhzxeY4QM7m4HDvDDhA"}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s6"},
+    "under_weight": {"$shared": "s7"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAHBoJypbXPwAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "frost: plan 1 from slot 0, running before, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "yqPyCXpdNkDq8s9b4EExQF9n2rw/PzJAUnH1cx+YNUAoT/nXylMxQA5xX5n7IDRA0mOYILefNEDyZZONnnYxQHmGhC5O5jdAzMjzhDksNEA2E22VIZIxQFrgytef2TdAqOqcm7SJM0B0arfW5qcxQM42+SHudTRA8A5qUjm4M0Af9c9ek7kxQNaDcXM/wjtAC3BjF8HnM0CQV0fTvs0xQAv6d2JDUThAQ+66sGtnNEDJBFoXZOMxQAbwiQ4dOD1AJRSnid9KNEC4AQswfvsxQNeUZOLk3zVA/RCCH7+cNECtXtEM2xEyQHCzO6D1bj1AduNT97fCNEDg2BLmFSsyQCCpo4pFUzlAuZcqUvI5NEB44rXUW0EyQLjrbW8nQjVAPivkn+vQM0CNEt26mVEyQFrkXRu9RjdA"}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s6"},
+    "under_weight": {"$shared": "s7"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "TWbEULLn7z8AAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "frost: plan 2 from slot 5, half running before, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [8, 3], "b64": "QJu/YfN4NUD5UlDJfhIzQI2I7ExNWjJA2c0LSP3GNECjAmuf6yQzQDHbA7eQpDdAXOsLeK38NECigPv01DQzQCl8UPwpljtAD6Z2onElNUAzHmGNq0YzQJsfRXO/iDlAlfAl9Rp5NUB9bf3sglkzQL7bUhKspDxAgfPMmUE2NUA19SEsAG0zQGedhgk3kzZAek4XYGWLNEAs7uXvrHozQKqOXcFkFDVA6/b4fN/hM0BzzChKf4EzQAaOX2l5RTRA"}},
+    "start_slot": 5,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s6"},
+    "under_weight": {"$shared": "s7"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null
+  },
+  {
+   "label": "frost: plan 3 from the last slot, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "7R1odi+kMkARGiIxCKQ3QDzBQPI+BTNAlM1tuCfmMkDS3SF6IXY3QMxe0WfT1zNA"}},
+    "start_slot": 11,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s6"},
+    "under_weight": {"$shared": "s7"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null
+  },
+  {
+   "label": "frost: no heat, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "dRUEbOJ+MUASjlO1rU8zQCYOM4AwGTFAMo3elh9YMUAshpifdUgzQJ2VZaXqQTFAgaciBlUNMUBxBU1wvzQzQF00l5seKzFArBYRpUnZMEBEP+98eB8zQN7XL+P09TBA88I3quisMEAKguB/NQkzQM1SwZr2xTBANR1nST+VMEBci4UciPIyQGuMxJ5opDBAtJCoWT+GMEA63BMl+9syQKqaqN/PjzBARwPXPnCBMEBmkTcA58UyQC5z1Uh3hTBAMcGBScx9MEAGAmOrerAyQBgAHVpVgDBAubYNN3p3MEDHyGNrqJsyQGJMeFDyejBAvvpYL3RhMEBapclNEYcyQCKBJbgbbDBATdbRejFAMEADl//8NXIyQGs+yIkgUTBA6378o+4VMEB6HpgYulwyQEOhTqP9KzBA"}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s0"},
+    "comfort_max": {"$shared": "s1"},
+    "protection_min": {"$shared": "s2"},
+    "hours": {"$shared": "s6"},
+    "under_weight": {"$shared": "s7"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "SYq2xQ4KK0AAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "rough2: plan 0 from slot 0, off before, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "sctZKd2DMkBbMGAsAjY3QJr7scvHLjFAimgrSYF+MUAGxaEiH7swQIbzAsp5aTBAroztApYJLkA1hOk27yguQPTlM14bkixAesXPEU/4LECD3hqgLCMsQKiXa9IZCSxAd5lVeNzSLUDX/vwuCHkqQDjllc6ohSlAYgpu96J4KkBa1C08UUwpQMK6njQ15ChAzhHXt07pJECcv/qgs00lQEDlaY8NUiNAMAlkbqxLI0AaD+2G6IcgQCJfklmlnBxAa8s/SbFQGUCe7TIaCjcXQA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s8"},
+    "comfort_max": {"$shared": "s9"},
+    "protection_min": {"$shared": "s10"},
+    "hours": {"$shared": "s11"},
+    "under_weight": {"$shared": "s12"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "PPyReLg+TEAAAAAAAAAAAB0oMNLT/i1A"}}
+   }
+  },
+  {
+   "label": "rough2: plan 0 from slot 0, off before, colder",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "Lkl9Jc+xL0BocJA0Wsk0QOEXU4EUWyxANs9u7InKLEDRn9YRc/QrQCeNkAgEoCtAPbbQQFs0KUD5mZjBXPMoQLLRIdgcYidAEOlnuFmFJkCCRjotficmQA8xaUouEiVAs/woBnuMJ0AEfvrKDTwkQDASNp5rjiNADnFAR6sNJEAA7W4oJB8kQEB0I7TZECJAbb+Wf73SHEBPoRnL2wkgQNsrIa/65RhAbtSnsoMAHECmtnM9UsoTQOVPNc9QchFAgt6Jhwi1CED7FMQFiHIKQA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s8"},
+    "comfort_max": {"$shared": "s9"},
+    "protection_min": {"$shared": "s10"},
+    "hours": {"$shared": "s11"},
+    "under_weight": {"$shared": "s12"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "OJkXZTjJVUAAAAAAAAAAADPlCye3dT1A"}}
+   }
+  },
+  {
+   "label": "rough2: plan 0 from slot 0, off before, much colder",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "REzPQxNaIkCGDkHlOyAsQILceKOwNiFAO/vmO9gQIUDC8j727dccQFnvzVnToh5Ahhkk5NrzFUA2GjP1h6gWQIh0SAD5lxZAV5EjgNL4E0BenuQ2X7MVQEKaZN+VehJAF/HGduLmFUCSToceXTcOQIIfSydXvxBAeYtG7Td+EkBYl1qO4pIIQA0Raov7FA9AiKoOYtVv9D/Uz1EBqBD2Pyb9FWXybvM/lMYX/GtB8j9bMYyFiCb0v7hQ6uor6/S/kGh3mRfoCMCx3t0KWKEGwA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s8"},
+    "comfort_max": {"$shared": "s9"},
+    "protection_min": {"$shared": "s10"},
+    "hours": {"$shared": "s11"},
+    "under_weight": {"$shared": "s12"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "7zWwp0vgYkAAAAAAAAAAAKOXQOebJ1BA"}}
+   }
+  },
+  {
+   "label": "rough2: plan 0 from slot 0, off before, warmer",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "RIrlOaKHNkDtfze1SKU7QOKpMJw3tjRAXW6ap0KGNUB9mF7Ajy00QESqJ6sQCjRAomgBm3+HMkBjDtrdoMkyQPlckeq0NDJAVTjReZ5zMkAoa2NQUL8xQEy4hOrZnDJAWhf1GBloM0C2eago3yAxQBMmip2DUjBAz3faHGLWMECdKeSl0u0wQH/YLpw7nTBAf3fSAHMLLUCExZt9GO8tQIjdoZZg0ypAujMOAymCK0CNSLujAJsoQJaHVw//rCZA06PgIebRJUCFTzXqhF4kQA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s8"},
+    "comfort_max": {"$shared": "s9"},
+    "protection_min": {"$shared": "s10"},
+    "hours": {"$shared": "s11"},
+    "under_weight": {"$shared": "s12"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "1HAmJtmsNUD52xwuLDLFP74Pwn1mmw5A"}}
+   }
+  },
+  {
+   "label": "rough2: plan 1 from slot 0, running before, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "rWqH1+5xN0CZKCLUg4YzQAgKdzM09jJA7pRte6GpM0AaC2PBqxszQKof/XNjRjJAUTBZDNj4MEAxxupZas8wQAsRvzDpfzFAw666WmonMEDob0wdLf8wQBTGP26UuTBACvnQB93mMUC50lViOoQvQAaRXev3hi5A7+eYL7/DL0Be6UAxJ2suQIkJpMgv7y1A3FkWaaA+KUB1EIaVU6cpQGBH95oJRydAGhjsOu9AJ0C0XO+Zs+8jQIBXCN4BtiFArVM/xWywIUD3xnLhqEwhQA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s8"},
+    "comfort_max": {"$shared": "s9"},
+    "protection_min": {"$shared": "s10"},
+    "hours": {"$shared": "s11"},
+    "under_weight": {"$shared": "s12"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "6pSbEzTZQEAAAAAAAAAAAGYRN3jIOx5A"}}
+   }
+  },
+  {
+   "label": "rough2: plan 2 from slot 5, half running before, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [8, 2], "b64": "nKfGjzfHMkDc1OPp8HExQNw9WdEZnTFAVMYrADB4MEDaAVGG9uEuQIIFk8QugS9AvfF+vmQZL0DoL2l/x9cuQDlXXhzW+SlAQsO1JOJVKkDDCK/ARO0nQDw1U3Va5idA+5EjHxp+JEDYrHdSukQiQG7mK72AKiJAJ4aJyujGIUA="}},
+    "start_slot": 5,
+    "comfort_min": {"$shared": "s8"},
+    "comfort_max": {"$shared": "s9"},
+    "protection_min": {"$shared": "s10"},
+    "hours": {"$shared": "s11"},
+    "under_weight": {"$shared": "s12"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "sOEUuObZPUAAAAAAAAAAANCc4vERwxtA"}}
+   }
+  },
+  {
+   "label": "rough2: plan 3 from the last slot, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "pWLz7wxwM0DdkZ4CKcMyQHBlRMOg5y9A+IjmWNRSL0A="}},
+    "start_slot": 11,
+    "comfort_min": {"$shared": "s8"},
+    "comfort_max": {"$shared": "s9"},
+    "protection_min": {"$shared": "s10"},
+    "hours": {"$shared": "s11"},
+    "under_weight": {"$shared": "s12"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "QBtgXtxj2T8AAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "rough2: no heat, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "G/FFdT/zM0AEOaCz9vQ2QIDLYydmcTFAy2uZf4x+MUAgl95lwNMwQB7eA/OFmzBA6CnxyxtJLkAqcspDgn4uQLMy7wcP3CxAdXgI7n1GLUBlw5J4xncrQANQc9uw/ytAzp4t8CkdKkA9jpM4qEEqQFRICroXsidAPZZKlq6RJ0Amb5ZK19gmQGx6Zs3TuiZA6ix9PGUAI0AUxYASuVQjQK0SVEyZjiFArh8KJzCHIUBb8QBfWwUeQF8tmL//khlAKlpYPp21FkA1aMSnZZwUQA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s8"},
+    "comfort_max": {"$shared": "s9"},
+    "protection_min": {"$shared": "s10"},
+    "hours": {"$shared": "s11"},
+    "under_weight": {"$shared": "s12"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "iutUJCQLUEAAAAAAAAAAAABfYSSlFjJA"}}
+   }
+  },
+  {
+   "label": "rough3: plan 0 from slot 0, off before, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "HIiGv3pdMkAFhNqKZQEyQNsHSxIphDNAeRHK7QObMEDuapGsJE4xQPr/oOgGyjBA3QQ9j50TMUBnRHU8VQkxQJo3HOwHzTBA8jIvfobBMEAEhuVwrJUwQFeHLvrHsTBASFmeEFeDLUCdPLAK7tksQEaLOdMpDS1AcuD4Dh7VKUCFhhqHFcopQBgv73ZdpylAYDOo+4d/KEAIUCp6nk8oQLyP0YAofShA66cpFjIOKUDdantCH90oQJlLKn4H7ChALDIZC858JkB6xgSitYEmQJui8vUQgCdA3P9IaTKvJ0BEwr5jf9MmQM39QRuEbydAsLCLFa6AKECaGKQnlDsoQFcPRz4ZEidAs4JcxbW2I0DeI6F8sgIkQFqWlCP3RSRA9pWOMUA0IkDGO+4At4oiQPzXOxGUESRA"}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s13"},
+    "comfort_max": {"$shared": "s14"},
+    "protection_min": {"$shared": "s15"},
+    "hours": {"$shared": "s16"},
+    "under_weight": {"$shared": "s17"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ueP9tR6QTEAAAAAAAAAAAOHZcVtcrCtA"}}
+   }
+  },
+  {
+   "label": "rough3: plan 0 from slot 0, off before, colder",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "Vtr8v5zOL0BYA2h0Fa4uQLxPtQ/0HjBA0GyH/E1HK0Dgb9ZZTJ0rQHzADxN/QCtAfWAwQBkPK0DxSZ4LpV8sQCD6CwNI6ytAjczZENmhLED26h13hJYrQLdbtWpo7StAfpSrvURCKEB3K0Cn/XgnQBA7JEvQ3SZAzACdj+VjJEBEI7zTkQkjQKFb8JXVwSNAPMhXZ/gSI0CN01HUn/khQEMy1p+RlyJA++5IvIL/IUAYon7NBB0jQPCthM+Y8SNAyU8KWairIUCc5Fn5lR4fQAPyUCWhVCJAWf0rJkVVIUDdY6+5/zUhQLQbXhmEnyFAZYfUxbxmI0DOebNrfa0hQMHw/piUWyFAYbhfg/yIGkACW1N17c8ZQF8UxRQWIx5AY/MCvygcGEDr8n/vn08ZQD4Vr7E0qxxA"}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s13"},
+    "comfort_max": {"$shared": "s14"},
+    "protection_min": {"$shared": "s15"},
+    "hours": {"$shared": "s16"},
+    "under_weight": {"$shared": "s17"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "puZSAmJoVUAAAAAAAAAAAO4vYCt38jtA"}}
+   }
+  },
+  {
+   "label": "rough3: plan 0 from slot 0, off before, much colder",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "5E35wKKfI0C/QV6Bk2YiQFjkjSzDPyVABU7gAkYaIEDe4KUJmUYfQAskarxrvyBAU9Ihc4EoHkDQheLkH98gQEOaX1hSPx9AGhgrzD/sHkAUIS60dmgfQFDEvd/TcCBAZO140rz3GECJTvmxCzcUQHsNAhwvoxRAqNtUkGIQEEDHNn1VtY4KQO++YXte8A1AlW0OF+hcCEDI4glFRDEFQKv+b/TuhglAjVgq96MKC0BGPrW9Kw4MQFdDl5gC+ghAoDub4jgp/z8UeNFLT0j9P0VJSY+SnApAqxo1KM3iB0DW9ld+SBEDQEKvYUrQ2AFAQiwHOKj5BkBzj1KH6sYEQPf58Npc7QNA7FUGMgRW7j+iCe5cIYDpP2uFnuNdIOc/zGdJ6b190r9tV8UMkMzqPwJ5BlyoWt0/"}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s13"},
+    "comfort_max": {"$shared": "s14"},
+    "protection_min": {"$shared": "s15"},
+    "hours": {"$shared": "s16"},
+    "under_weight": {"$shared": "s17"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "kFRWvrX0YkAAAAAAAAAAAIpF9tD+0k9A"}}
+   }
+  },
+  {
+   "label": "rough3: plan 0 from slot 0, off before, warmer",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "tira84jeNkCd9KHSBX42QDwYgEBtzzdAmMo9oBe0NEDuEdpqg1o1QNx6jXdR4DRAQjWduVQiNUAILmQdmJE0QO0Uc+yGYDVArV4x6DSQNEBYLGvr2kA0QHoQZu/u3TRA3ZM4D+ouMkA+vhVLKE0yQO8XZMLmTzJAMu/uPoufMEB1uEKislMxQDlpgFYG/zBAn6YplVpvL0A12erxAfovQPL07EgmCjBAbSmtm+e0MEDJF/SD+nswQOjRhwnMDDFAQ7crHmkZLkAFV+aEkF8vQBFrxfbGNy9AeYaD4UonMEAhPVnyjQ4uQLDkj9R/ci9AiVlVJuJMMEBXDmg9KKIwQBIV1hbxWi9A83fOacGVKkCfNrhG1MQsQLbUpf/RWixA+js37gsmKkAcxzQcYQYrQIhT7iSTKCtA"}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s13"},
+    "comfort_max": {"$shared": "s14"},
+    "protection_min": {"$shared": "s15"},
+    "hours": {"$shared": "s16"},
+    "under_weight": {"$shared": "s17"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "7Iwa8050OECHMKvqIeKZP2mvlN9p/fo/"}}
+   }
+  },
+  {
+   "label": "rough3: plan 1 from slot 0, running before, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "VAyKDdAWM0B9YFpdX6MyQIR2C4xUGzFAhKR/LTcHMUCBDPVBfzYwQMaBOM7m2jBAMcoXH/bVMEDm0Q5sR98wQIHJUm8WIzBAzqAquA25MEANiLOafX8wQDp9GUg3wzBAaRZRsgB8LUAuh0dI5c8sQOgPqXnxBy1AeDTSX+nNKUADnq/cTsMpQAS1oNbEoSlA8tskzoB5KEDu+V4/TkkoQEktpLbJdihANAj5i3OFKUBkxMGlmOQoQJRAMK0EESlA+D69sbLLJkCaGhbtFa8mQJr3ZSswtydAdS/VGP3wJ0DJdHBsygQnQI9TWK02oydAFqWZOXRgJ0BU2kGcAEwoQIisjwOthSZAWu9m9HNtI0CXaW1ANn0jQH3B0NNH/SNAB5iFQH9JIkDuCqbRyX4iQD51OKi35CNA"}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s13"},
+    "comfort_max": {"$shared": "s14"},
+    "protection_min": {"$shared": "s15"},
+    "hours": {"$shared": "s16"},
+    "under_weight": {"$shared": "s17"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "EIMGBIMyTUAAAAAAAAAAAMK73ZsbjCxA"}}
+   }
+  },
+  {
+   "label": "rough3: plan 2 from slot 5, half running before, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [8, 3], "b64": "IvWOOw+NMkCqt6alyeQxQJRUZM307zZANimAzAslM0Bbzi93enUyQFVyNquCyzJA377xLDlyM0A8ST5MBwYzQD7eMzPOGjNA+Aj37lq4MUCmfVySVKMxQHmGCl48KTJAsZajaMw0MkChAb6JY7sxQBxznz0OCzJAIq2Y8Gs3MkBFXb1MQRcyQAP+vaK5gjFAlFF3bcINLkAGPJrkXlguQJSXoJKvnC5AQFc75r6NK0DHyMJ9heQrQPbVr5VQay1A"}},
+    "start_slot": 5,
+    "comfort_min": {"$shared": "s13"},
+    "comfort_max": {"$shared": "s14"},
+    "protection_min": {"$shared": "s15"},
+    "hours": {"$shared": "s16"},
+    "under_weight": {"$shared": "s17"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "cjT1UdJWJUAAAAAAAAAAAP5mtwq4pu4/"}}
+   }
+  },
+  {
+   "label": "rough3: plan 3 from the last slot, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "9gIdAnSANEAx1kOgA/g2QDwhqshvvTFACxW3qob6NEAa5FMRJe0zQAgdW5oycDNA"}},
+    "start_slot": 11,
+    "comfort_min": {"$shared": "s13"},
+    "comfort_max": {"$shared": "s14"},
+    "protection_min": {"$shared": "s15"},
+    "hours": {"$shared": "s16"},
+    "under_weight": {"$shared": "s17"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAu1DeyYDLTPwAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "rough3: no heat, as simulated",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "OizByJr7MUDV0rltD8oyQK0EVELGXzFArfZ7/XflMEBaDQxLUU0wQN9sgPzPtzBA0c+iFKXLMECqcgO6VM8wQMdzY8YFJzBA224AO6JwMECi2NewyDcwQLQRE97tWzBAFHqKFKvqLEAOulEvfEAsQNST4rDheSxALVEti7lRKUBRfHFN3kYpQNinW+JkJilA/eu+AWYDKEACFcfPG9MnQGTUHoyqAChAs6XkZBMvKECkbX43m1YoQLgRcDAaTihAiqKgJtHDJUAGLe7ASuMlQCm9mTXs2SZAYZ9Y4xYCJ0AHtfAheDMmQPup99+UzSZAhqITZjWTJkDSBCSdr3gnQLvGQXHSsSVARv4boc22IkBzB1ODUMgiQHYNtM4MRyNAHFKCzf0yIUAh5mnlHJchQD0msjzrHiNA"}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s13"},
+    "comfort_max": {"$shared": "s14"},
+    "protection_min": {"$shared": "s15"},
+    "hours": {"$shared": "s16"},
+    "under_weight": {"$shared": "s17"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "+jAfAkrVTkAAAAAAAAAAAIMNiSK57C9A"}}
+   }
+  },
+  {
+   "label": "one row of temperatures: nothing counts",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAAScAAAAAAAABJwA=="}},
+    "start_slot": 3,
+    "comfort_min": {"$shared": "s8"},
+    "comfort_max": {"$shared": "s9"},
+    "protection_min": {"$shared": "s10"},
+    "hours": {"$shared": "s11"},
+    "under_weight": {"$shared": "s12"},
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAHEAAAAAAAAAcQAAAAAAAABxA"}}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "at the edges of the tiers",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "AAAAAAAANEAAAAAAAAA0QCbwpLHCOTNAAAAAAAAANEAh/A0/34YxQAAAAAAAADRAOuhsogM9MkAAAAAAAAA0QPUCVqWrmzJAAAAAAAAANEAzhXP8xIkxQAAAAAAAADRAXtHDD6cIMEAAAAAAAAA0QEb5tdihIDJAAAAAAAAANEAJAzs5b98yQAAAAAAAADRAkMLGoau3MEAAAAAAAAA0QO4z0j3I9TBAAAAAAAAANEDOdkxwCucxQAAAAAAAADRAcbfVsG1xMUAAAAAAAAA0QA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s8"},
+    "comfort_max": {"$shared": "s9"},
+    "protection_min": {"$shared": "s10"},
+    "hours": {"$shared": "s11"},
+    "under_weight": {"$shared": "s12"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "CNOes2eSJEBjPHvT57ncPwAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "at the bounds, a NaN at the end",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "AAAAAAAANEAAAAAAAAA0QCbwpLHCOTNAAAAAAAAANEAjrXRwIkU0QAAAAAAAADRAOuhsogO9MkAAAAAAAAA0QBgQFyyX6zVAAAAAAAAANEAzhXP8xAkzQAAAAAAAADRA3Ot2t6ahM0AAAAAAAAA0QEb5tdihIDJAAAAAAAAANECYzcE108s0QAAAAAAAADRAkMLGoas3MUAAAAAAAAA0QMQ7Q2Z4SjVAAAAAAAAANEDOdkxwCmczQAAAAAAAADRAAAAAAAAA+H8AAAAAAAA0QA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s8"},
+    "comfort_max": {"$shared": "s9"},
+    "protection_min": {"$shared": "s10"},
+    "hours": {"$shared": "s11"},
+    "under_weight": {"$shared": "s12"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "QC+Nl5eT9z+ER69hjT8KQAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "temperatures of many magnitudes",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "TPOhS/Nucj/lS2NqSCm4v83P3u0hF0RAY8b4GFeNQT8/8fxgC740v0RqDTS2qWHADQ96Vsg+dz/8+77OSOYeQOAFyk8Aw65AUCDJW3yop78keykXUkqgQNNvvl7Ti3E/cMfPTggRcD8D5ULxrwGaP5dcgi5GquC/Ue9aFl4eO0CUl1yux39qwOTfKo3264U/RSohM4+hYj+NQW++ZM3Lv9xRU3yuWJ0/I/ruYfU5skDTi+f/eZpiQJJthUOycAZAXgFK7youa0A7Qow7r/5Svw=="}},
+    "start_slot": 0,
+    "comfort_min": {"$shared": "s8"},
+    "comfort_max": {"$shared": "s9"},
+    "protection_min": {"$shared": "s10"},
+    "hours": {"$shared": "s11"},
+    "under_weight": {"$shared": "s12"},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "rQHXQz5IeUAhnwHgmdepQIfLoUECW3BA"}}
+   }
+  },
+  {
+   "label": "rooms just below 16 degrees, bands just above, a heavy second tier",
+   "args": {
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 2], "b64": "AAAAAAAANEAAAAAAAAA0QAMq59ZEYy9AAAAAAAAANEAXHS//ms4vQAAAAAAAADRA3fvZ6zMnL0AAAAAAAAA0QHFPAlhpNy9AAAAAAAAANEDgI0G5ZvQvQAAAAAAAADRAjV8NbPsTL0AAAAAAAAA0QEmfV7Zygy9AAAAAAAAANEDTCFY9ZVsvQAAAAAAAADRADNxQcpdsL0AAAAAAAAA0QJjz40+oWC9AAAAAAAAANEAvPMyDXXwvQAAAAAAAADRAPyIQgfXaL0AAAAAAAAA0QA=="}},
+    "start_slot": 0,
+    "comfort_min": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "C6IIuAtvMUBmQxMScAcwQM+7GM7jJjFAw0cIzyqoMEBbEaVvSlEwQBhxfiN6GzFAjVFlvYpDMEDlZQQmT1kwQFKCeeJAmzBAhjyuiOQZMEDU0/4YKncwQL9yGDV4BTFA"}},
+    "comfort_max": {"$shared": "s9"},
+    "protection_min": {"$shared": "s10"},
+    "hours": {"$shared": "s11"},
+    "under_weight": {"$nd": {"dtype": "<f8", "shape": [12, 3], "b64": "/G5HCeTmAUDeALrpkqJhQJfpcYomeaY/kKRdo1em4z+glnK3ROI3QGb5kOz/6qA/UsNgM2Ul9z9wxSmbj4pYQKSI8+jQ/aU/ivzhxtsT/j9hZUziaRNlQLrT6BkKQ4E/Y66rhsKT+D+g8jusOcg2QI1pBfc1pJM/nXBi20suxT9+D9Zt32pVQCwgUV3xXo0/9jwPrg6vB0AWMd0jVjhfQEfSTChdo58/UMOXnn830j9aYOvQ+yI5QMJtvl8bbaM/0445NfH8BEDr9fR9UKZQQGAx4spiC5U/PGgGuLbj/T+7IPGXJiRcQBhCg/p1AJs/PEV4bNtTBkCj+b7chP5kQJtyKICyU5I/2m1ktJ2v9z9G6TLmvZVSQF+oU3jEMaI/"}},
+    "out": {"$shared": "s5"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "xIirpJfHaUAAAAAAAAAAAKGsL74ni/I/"}}
+   }
+  }
+ ]
+}

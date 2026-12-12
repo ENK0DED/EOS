@@ -1,0 +1,88 @@
+{
+ "format": "eos-golden/1",
+ "case": "pyfmt/shape_text",
+ "function": "parity.targets.pyfmt:shape_text",
+ "description": "The text of numpy shapes: no dimension, one (with its comma), two, three, empty.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "()",
+   "args": {
+    "shape": []
+   },
+   "result": "()"
+  },
+  {
+   "label": "(3,)",
+   "args": {
+    "shape": [3]
+   },
+   "result": "(3,)"
+  },
+  {
+   "label": "(0,)",
+   "args": {
+    "shape": [0]
+   },
+   "result": "(0,)"
+  },
+  {
+   "label": "(2, 48)",
+   "args": {
+    "shape": [2, 48]
+   },
+   "result": "(2, 48)"
+  },
+  {
+   "label": "(0, 0)",
+   "args": {
+    "shape": [0, 0]
+   },
+   "result": "(0, 0)"
+  },
+  {
+   "label": "(3, 48, 1)",
+   "args": {
+    "shape": [3, 48, 1]
+   },
+   "result": "(3, 48, 1)"
+  },
+  {
+   "label": "(1, 2, 3, 4)",
+   "args": {
+    "shape": [1, 2, 3, 4]
+   },
+   "result": "(1, 2, 3, 4)"
+  },
+  {
+   "label": "(1234567,)",
+   "args": {
+    "shape": [1234567]
+   },
+   "result": "(1234567,)"
+  }
+ ]
+}

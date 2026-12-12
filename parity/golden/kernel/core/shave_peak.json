@@ -1,0 +1,574 @@
+{
+ "format": "eos-golden/1",
+ "case": "kernel/core/shave_peak",
+ "function": "akkudoktoreos.optimization.kernel.core:shave_peak",
+ "description": "The held batteries of the problem many that shave peaks (batteries 1 and 2): no limit (NaN), an import below, at and above the limit, an excess the first battery covers (the import is the limit itself), one that needs both, one above both, batteries that are not held, an inverter without capacity left, a reserve; and an excess 4e-13 and 4e-12 above what a nearly empty battery delivers (a delivery within 1e-12 of the excess counts as the whole of it).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [5, 20], "zlib": "eNpjYAACh/0Oh79qxPQfemsv3/o6cIfcW3sGsPh6BxSawRNKq0DoA+EOO+RAGuZB1BMBZs0EgU57CD0TTmO3j4Hh7BkgkDnhAKbPvLGvFlnn/rDqDUR9x2aIuoLlEFohCKpPBEInRDjA7MPvqg/2MPqzM0PfoWkNUHum2AuCwULs9sH1bYGGwzv7NDB4B1W/2AGFZghzQLU30oGQe7DLT4G6bwmcxm4fVL/PW3j4aQJj+asGNPxqjqLa3+CC5p4QB+zuwg38pV9safSLtp8n9ETTcV4Tqnp0+2Dg51OHQluu64sL3qK678UeVPUOwQTCD1e4Ifj398yqCDNJsr+w66DIzzXdqOrQ7QMCALNymRU="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [5, 4, 101], "zlib": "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"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAgvEDsUbgehbPFQAAAAAAAALJAAAAAAABe6kAAAAAAgMbjQA=="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [4, 8], "zlib": "eNpjYACCjs0ODGDwwR6FLliOJi4B5Qugiv/Y6LBDrvV14I539mlg8A4iHrEaqo4AANrDdX1xgS3Xe1T7GX7U49f4YT+YUlgDd4/IOveHVSLvcOlHd48DAP6/JFw="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [4, 2, 6], "zlib": "eNpjYICAWTNBYKU9hN5pDxG9AKUfQOkP9tUi69wfVk1BU4eQZxhmAObPs2dA4A3V/QcAlVAhfg=="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [4, 2, 6], "zlib": "eNqbNRMEXtqfPQMCb+xtua4vLrB9Z/+wSmSd+8N39mAu13v7HXKtrwN3vLM3BoPX9oe/asT0H3oLF08Dg3f2DMMMwMIF6Fmgj99T3X8AJBs0EA=="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAABAr0AAAAAAAECvQAAAAAAAQK9AAAAAAABAr0A="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAgvEDYo3A9Cq+/QAAAAAAAeKBAAAAAAABe6kAAAAAAgMbjQA=="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAHCnQAAAAAAAiKNAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAALqlQAAAAAAAjqJAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAADygkv2yg6lQIumVb4YrqFAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "HPpoE2pilEAAAAAAAECvQAAAAAAAQK9A6rJUg84jm0A="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAL16NwPeqIQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAICELkEAAAAAgIQuQQAAAACAhC5BAAAAAICELkE="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAL16NwPUqDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAD//////39mQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAUrkfheqRjQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "kNxntnODLkEAAAAAgIQuQQAAAACAhC5BAAAAAICELkE="}}
+ },
+ "calls": [
+  {
+   "label": "no limit",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "spare": {"$shared": "s8"},
+    "slot": 0,
+    "import_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "import_cap": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "40b3880000000000", "repr": "5000.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "an import below the limit",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "spare": {"$shared": "s8"},
+    "slot": 0,
+    "import_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "import_cap": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "409f400000000000", "repr": "2000.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "an import at the limit",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "spare": {"$shared": "s8"},
+    "slot": 0,
+    "import_wh": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "import_cap": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "40a7700000000000", "repr": "3000.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "a small excess",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "spare": {"$shared": "s8"},
+    "slot": 1,
+    "import_wh": {"$f64": "40a7700000000897", "repr": "3000.000000001"},
+    "import_cap": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "40a7700000000000", "repr": "3000.0"},
+    {"$f64": "3e02dc890a77cbe6", "repr": "5.489409109007189e-10"}
+   ],
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAgvECYTrgehbPFQAAAAAAAALJAAAAAAABe6kAAAAAAgMbjQA=="}},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAADz5TuFRJwaPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_dc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAx9P//f3kVPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAC4RPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "spare": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "aff///8/r0AAAAAAAECvQAAAAAAAQK9AAAAAAABAr0A="}}
+   }
+  },
+  {
+   "label": "an excess the first battery covers",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "spare": {"$shared": "s8"},
+    "slot": 1,
+    "import_wh": {"$f64": "40aa900000000000", "repr": "3400.0"},
+    "import_cap": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "40a7700000000000", "repr": "3000.0"},
+    {"$f64": "4050bf68954d9b0c", "repr": "66.99075825289418"}
+   ],
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAgvEC2to1NBsrEQAAAAAAAALJAAAAAAABe6kAAAAAAgMbjQA=="}},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAADDZlMl2i99QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_dc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAACSzmzK/fd6QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAB5QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "spare": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAgrEAAAAAAAECvQAAAAAAAQK9AAAAAAABAr0A="}}
+   }
+  },
+  {
+   "label": "an excess that needs both",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "spare": {"$shared": "s8"},
+    "slot": 2,
+    "import_wh": {"$f64": "40bb580000000000", "repr": "7000.0"},
+    "import_cap": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "40a7700000000000", "repr": "3000.0"},
+    {"$f64": "407e2a083528a5f0", "repr": "482.6270038211651"}
+   ],
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAgvEDYo3A9Cq+/QELrWvm+aqhAAAAAAABe6kAAAAAAgMbjQA=="}},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAHCnQHwpSg2CKpdAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_dc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAALqlQM8NoIz7AZZAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAADygkv2yg6lQBz6aBNqYpRAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "spare": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "HPpoE2pilEAAAAAAAECvQAAAAAAAQK9A8oJL9soOpUA="}}
+   }
+  },
+  {
+   "label": "an excess above both",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "spare": {"$shared": "s8"},
+    "slot": 3,
+    "import_wh": {"$f64": "40c7700000000000", "repr": "12000.0"},
+    "import_cap": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "40bb818e25af6b42", "repr": "7041.555262530981"},
+    {"$f64": "4080ec712d7b5a0c", "repr": "541.5552625309806"}
+   ],
+   "after": {
+    "soc": {"$shared": "s9"},
+    "discharged_raw": {"$shared": "s10"},
+    "discharged_dc": {"$shared": "s11"},
+    "discharged_ac": {"$shared": "s12"},
+    "spare": {"$shared": "s13"}
+   }
+  },
+  {
+   "label": "an excess above the capacity left",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "spare": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAADghUAAAAAAAOCFQAAAAAAA4IVAAAAAAADghUA="}},
+    "slot": 0,
+    "import_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "import_cap": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "40bdb00000000000", "repr": "7600.0"},
+    {"$f64": "40686f69b6e88fa4", "repr": "195.4816546003541"}
+   ],
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAgvEAN6pCB4irEQIMWL9mTq61AAAAAAABe6kAAAAAAgMbjQA=="}},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAD0fXbSKYqIQPWlQ5uwUYlAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_dc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAx+DxTqwSHQHWq5vmaDYhAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAOCFQAAAAAAA4IVAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "spare": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAOCFQAAAAAAA4IVAAAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "no capacity left",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "spare": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+    "slot": 0,
+    "import_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "import_cap": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "40c1940000000000", "repr": "9000.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "batteries that are not held",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+    "spare": {"$shared": "s8"},
+    "slot": 0,
+    "import_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "import_cap": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "40c1940000000000", "repr": "9000.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "the first battery is not held",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgPwAAAAAAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "spare": {"$shared": "s8"},
+    "slot": 0,
+    "import_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "import_cap": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "40ba50f3a0d52cba", "repr": "6736.951672862453"},
+    {"$f64": "406d9e741aa59750", "repr": "236.9516728624535"}
+   ],
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAgvEDsUbgehbPFQAAAAAAAeKBAAAAAAABe6kAAAAAAgMbjQA=="}},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAiKNAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_dc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAjqJAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAIumVb4YrqFAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "spare": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAABAr0AAAAAAAECvQAAAAAAAQK9A6rJUg84jm0A="}}
+   }
+  },
+  {
+   "label": "empty batteries",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s3"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "spare": {"$shared": "s8"},
+    "slot": 0,
+    "import_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "import_cap": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "40c1940000000000", "repr": "9000.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "a reserve",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "spare": {"$shared": "s8"},
+    "slot": 0,
+    "import_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "import_cap": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAACQukB7FK5H4X7EQAAAAAAAALFAAAAAAADn6EAAAAAAQK3iQA=="}}
+   },
+   "result": [
+    {"$f64": "40c01707e42eea18", "repr": "8238.061651100448"},
+    {"$f64": "405bd5dd9c93c480", "repr": "111.34165110044887"}
+   ],
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAgvEB7FK5H4X7EQAAAAAAAALFAAAAAAABe6kAAAAAAgMbjQA=="}},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAQ16NwPUqDQAAAAAAAAHBAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_dc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAADUMSB7ve+BQGZmZmZmZm5AAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAACpuqB/d/iAQFyPwvUoXGtAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "spare": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "VtEXIOIBq0AAAAAAAECvQAAAAAAAQK9ACtejcD2KrUA="}}
+   }
+  },
+  {
+   "label": "an infinite import",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "spare": {"$shared": "s8"},
+    "slot": 0,
+    "import_wh": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "import_cap": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "7ff0000000000000", "repr": "inf"},
+    {"$f64": "4080ec712d7b5a0c", "repr": "541.5552625309806"}
+   ],
+   "after": {
+    "soc": {"$shared": "s9"},
+    "discharged_raw": {"$shared": "s10"},
+    "discharged_dc": {"$shared": "s11"},
+    "discharged_ac": {"$shared": "s12"},
+    "spare": {"$shared": "s13"}
+   }
+  },
+  {
+   "label": "a negative limit",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s2"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "spare": {"$shared": "s8"},
+    "slot": 0,
+    "import_wh": {"$f64": "407f400000000000", "repr": "500.0"},
+    "import_cap": {"$f64": "c059000000000000", "repr": "-100.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "c059000000000000", "repr": "-100.0"},
+    {"$f64": "405396e75db63d60", "repr": "78.3578714637456"}
+   ],
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAgvEBx5fxPV2DEQAAAAAAAALJAAAAAAABe6kAAAAAAgMbjQA=="}},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAACsx7br3DKFQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_dc": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAph5l1EsmDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAMCCQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "spare": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAACQqkAAAAAAAECvQAAAAAAAQK9AAAAAAABAr0A="}}
+   }
+  },
+  {
+   "label": "an excess 4e-13 above what the battery delivers",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s14"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s15"},
+    "spare": {"$shared": "s16"},
+    "slot": 0,
+    "import_wh": {"$f64": "4060c4998237094c", "repr": "134.1437388491562"},
+    "import_cap": {"$f64": "0000000000000000", "repr": "0.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "4046ed99f723f848", "repr": "45.85626115089741"}
+   ],
+   "after": {
+    "soc": {"$shared": "s17"},
+    "discharged_raw": {"$shared": "s18"},
+    "discharged_dc": {"$shared": "s19"},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAADtATeCmcRgQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "spare": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "an excess 4e-12 above what the battery delivers",
+   "args": {
+    "s_fields": {"$shared": "s0"},
+    "s_tables": {"$shared": "s1"},
+    "soc": {"$shared": "s14"},
+    "discharged_raw": {"$shared": "s3"},
+    "discharged_dc": {"$shared": "s3"},
+    "discharged_ac": {"$shared": "s3"},
+    "i_fields": {"$shared": "s4"},
+    "curve_x": {"$shared": "s5"},
+    "curve_y": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s15"},
+    "spare": {"$shared": "s16"},
+    "slot": 0,
+    "import_wh": {"$f64": "4060c49982374b2d", "repr": "134.14373884963553"},
+    "import_cap": {"$f64": "0000000000000000", "repr": "0.0"},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s3"}
+   },
+   "result": [
+    {"$f64": "3e026fc000000000", "repr": "5.365734523365973e-10"},
+    {"$f64": "4046ed99f723fa44", "repr": "45.85626115090102"}
+   ],
+   "after": {
+    "soc": {"$shared": "s17"},
+    "discharged_raw": {"$shared": "s18"},
+    "discharged_dc": {"$shared": "s19"},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAABuATeCmcRgQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "spare": {"$shared": "s20"}
+   }
+  }
+ ]
+}

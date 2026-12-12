@@ -1,0 +1,150 @@
+{
+ "format": "eos-golden/1",
+ "case": "kernel/simulate/initial_state",
+ "function": "parity.targets.kernelsimulate:initial_state",
+ "description": "The state of charge at slot 0 of every problem of kernelscenarios (moment: an initial state above the maximum), and the two whose arrays cannot be built.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "house",
+   "args": {
+    "scenario": "house"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAArEA="}}
+  },
+  {
+   "label": "many",
+   "args": {
+    "scenario": "many"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAABAr0DhehSuR3vBQJqZmZmZmbFAAAAAAAAG2EAAAAAAQOvgQA=="}}
+  },
+  {
+   "label": "quarter",
+   "args": {
+    "scenario": "quarter"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAA4uEAAAAAAAOCVQAAAAAAA/tBA"}}
+  },
+  {
+   "label": "heated",
+   "args": {
+    "scenario": "heated"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABWs0A="}}
+  },
+  {
+   "label": "pvonly",
+   "args": {
+    "scenario": "pvonly"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAr0A="}}
+  },
+  {
+   "label": "derated",
+   "args": {
+    "scenario": "derated"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABwp0A="}}
+  },
+  {
+   "label": "moment",
+   "args": {
+    "scenario": "moment"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABEtkA="}}
+  },
+  {
+   "label": "rough",
+   "args": {
+    "scenario": "rough"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "W5T1oSDQokAU2+x0VISuQI3SY85V8L5AB/Nu9QH+q0ADsPjJSTGxQA=="}}
+  },
+  {
+   "label": "uneven",
+   "args": {
+    "scenario": "uneven"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAACCxEABAAAAAKK3QAAAAAAAcLdA"}}
+  },
+  {
+   "label": "hollow",
+   "args": {
+    "scenario": "hollow"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAADatkAAAAAAAMCiQAAAAAAATL1A"}}
+  },
+  {
+   "label": "flat",
+   "args": {
+    "scenario": "flat"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAABwt0AAAAAAAHC3QA=="}}
+  },
+  {
+   "label": "small",
+   "args": {
+    "scenario": "small"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAskA="}}
+  },
+  {
+   "label": "nothing",
+   "args": {
+    "scenario": "nothing"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAskA="}}
+  },
+  {
+   "label": "stalled",
+   "args": {
+    "scenario": "stalled"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAskA="}}
+  },
+  {
+   "label": "tables",
+   "args": {
+    "scenario": "tables"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,) into shape (101,)"
+   }
+  },
+  {
+   "label": "stepless",
+   "args": {
+    "scenario": "stepless"
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float division by zero"
+   }
+  }
+ ]
+}

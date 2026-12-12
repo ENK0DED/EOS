@@ -1,0 +1,421 @@
+{
+ "format": "eos-golden/1",
+ "case": "models/thermal/electric_within_limit",
+ "function": "akkudoktoreos.devices.models.thermal:electric_within_limit",
+ "description": "The power limit: no heat is not checked, energies below, at and above the limit times the hours of the slot, at the tolerance and next to it, NaN.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [12, 3, 3], "zlib": "eNp78bDuTEnQG/ukZ6JGk2atsT9WFPgtoWqFfTKY32MvGzjpcnvne/svfcUqzy9Y2Zeef2r8c8Y9+0jLE2UTDk2wr4lxsqwUemAfH577P/ziC/sTjhpFD9IO2Kd/EtR49W0jlL/A/nV2M+P9Z+/sN0XyuL5XjrX/nye2aUnJM3vBHerdpWab7H3qfymrWZ4eNWfUnGFlDgClG6gE"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [12, 3], "zlib": "eNprCFghPOMhp72V6nnFo0sm2jkHeizwMAq1L97RvJ4lScfemVUs+aTcKbs3Mj+tPj5NHHHiANXufYM="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [12, 3], "zlib": "eNqrUlxlx8Dfbr/qt5TkjQox+6Z/lSIrv2bZB9ucfhB8aJa9q776vX/NDvYnu+oeHpnQO+LEAaNpkxs="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "EJlSK8MxCsCPO/ui/OAIwBmN+dyeovm/5n29ZbHL87/lvftt+s70Pyg0LxbaswRAJp5MNwsGEUDiiHY84jMTQIK0irLl9xJAzS6PLrkaBUCEtfbGcp/oP6bSc3M8JvC/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "mpmZmZmZuT8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [12, 16], "zlib": "eNpjYACCgukODGB6uUNiVss+X9FVdKMZ0OxfbzBpehjDSrrR6PbHe/VV+0xbTTca3X7d6m8/eVJW0o1Gt//5zg+/vGXX0Y1Gt1+ex3CV3tV1dKPR7X/Txhb3bvd6utHo9s9ifcodnrOBbjS6/SozrD8czd9ANxrd/qi5lkYccevoRqPbv+wiZ9u3PWvpRqPb/zTqR9ChyavoRgMA/legPw=="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [12, 16], "zlib": "eNr7ZjztafGWRodPH0KSVIwnOTCAAMtUutFlf/Vm7tFrcbAwV5HqjZlMd/ub9y80iVrQ4JCif+pgwYMJdLdfqSqzQyWj1cHx1PpvnRL09/99+77g++x1ULqP7vYb/nnucXx1rQOXlfrdSPteutu/YnVkidOMWgef2xtfZuf20N3+55vXL9ZmrHZ48fWgX+ODLrrbv7FWXevZ2SooTX/7T5XbP3GLrXdQj0idISRE//S37qi2ckh7HZSmv/08k2WUmyKaHYz0PlyL/zqR7vYDAAuP51I="}},
+  "s7": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AwAAAAAAAAADAAAAAAAAAAMAAAAAAAAAAwAAAAAAAAADAAAAAAAAAAMAAAAAAAAAAwAAAAAAAAADAAAAAAAAAAMAAAAAAAAAAwAAAAAAAAADAAAAAAAAAAMAAAAAAAAA"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAACAQUAAAAAAAIBBQAAAAAAAgEFAAAAAAACAQUAAAAAAAIBBQAAAAAAAgEFAAAAAAACAQUAAAAAAAIBBQAAAAAAAgEFAAAAAAACAQUAAAAAAAIBBQAAAAAAAgEFA"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAANEAAAAAAAAA+QAAAAAAAAF5AAAAAAADglUA="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [12, 3, 3], "b64": "5PjyWd8lzD8IF1rPLVfkP0ZBOKGJeq0/TIQy814Atz+eeOUy22HRP39MEchUp+E/XZTUcxYTzj/w4AzDjRfgP0FNoX/rb8Y/gBac00jM2j8aBxTlswrZP7mE+zvqqMI/Nj7+IWvH1D8cAMnnJPXSP6Wh5szhbtU/FYCWThFArj/+pcEBr6nkP/fDV6kRENA/xTfGrtgF1z/Y60tZu4bdPzO9mlGzxsU/ORuN0BG81z9rlMYZWTTVP5PSi8aCf9I/4fAAhJvp4T8He86ji+HOP9/F7K3hV8g/9/ID4kz8tD/e7wb6wpPaP//XuMW65dY/CM+0nA0osj8XkuxfzTfdP8D+JjHA9tQ/4Ex/dK/I1D+bhTdh52nNP+y0JdPtOtM/JGidDM4ozz+Z3Kv5LPfcP7hG4Jc/icU/Gg4B7bZ+2D+ZNHEEylTTP6bi8LRl+cY/iY/j193Tuz/uhJ27/7fGP9eGETyef+I/sRogIx6PvD+nBpc2mgXcP+n1vA7O0Nk/VSdHTIak1z9lYnAMp/zUP4N5ZHUCWdA/gid8s/kk4j+/OsIbLEe7P4klM2Bx3tE/S4X0tT5C4T+cClEn/9W3P+3Ya7q6Idc/+8XV48CR0T/bFu0/hdnEP19qLjaazuE/MUzDhj4l1D8aAfvame3OP2tZ6Hus/9s/nWvHLsUG4j8HdXO+biy3P8G148CfGNM/3V+KSBP20z+quPRWSs/gPy1kbl53cr0/xYEgeddy2D9Y2Royj/7YPz8eqEW+/8Y/vTdbXFR24j8CSews3yfPP7p3j0PpbsU/Vw0C/BMbsz/mvraeUcHmP2udDGlJ3ck/iQZTsy6LsT81ptXYlcTcPwDoSWurEN4/1D/p0NPDyD/c2vi0CsvKP2BYeZXTQeE/C5/5ksFq3T9blAP1SRzXP8gqmpcrEL8/lOhUCEmc3j9pO6OlmSDWP2Rorv/OOL4/2vVaiRnlsj+oN+7HXiXYPzE8Beg3hNo/KCNGYKtX1j/7ovG2VyzQPyxrEvvZ3tA/lvn79QP0wD+Av0mpferbPwN1Am5d/tI/lSwEW4jz2D9VVvqW6FHcP5nNu3RcdLI/dat+jzwN4z/hiOH0AM7KP9xr/dY5hLk/shVybhsS1j/SGXB7hk/JP7RTA2OpKNc/"}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [12, 3], "b64": "od6Xn3p1Rj8tygt4P5M9PzEvjHGpUz4/v69n+pqpQT88JIVlQ/lJPxEpAdDGtDw/2MVyeJYtRD9R/xy9ULxEP/ixvhZ6t04/Yy8qK3pAST8p5hIk7BlHP3vdcO42fEs/PNHm2+iWST8R+59DbtdKP0c+6YTZZks/6BOfAASeET9e9tczPcxLP5urxdLUnEk/2MSAOA6dQz+u81CUPCURP2ldCobvBis/BBzkTk1cLj8ygdtdjDNFPyF1fbq4ekQ/9LalJg4lSD/FqNWkeNtMPzDRW0WGO0E/muufkxReMD8pPKWVxEH9PsPTYPgo0yI/o8Ljt+OeTD/8oembg1wWP8FSZQ9YDAY/i4Qdb6CzSj+WmcQ0Q00/P0biF5TD+i4/"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [12, 3], "b64": "qDCCfq+psz8tFE9eC4GzPydBvcvhxq4/bwoXV9yKtD8bwufYL1q0P71Skfwam6M/dJ2f88Fehz96St/6vaubP/pKUzms5JI/p8YtQzdmtj8/hB54+uegP2hpcZ/eAaY/8YZmoVFSsD9MakwWbkCqP8Jl11xbq6g/mjmEnb1XdT8wY8iGm6urPzSnQP5bn48/31lOcAcJpT+c3cF0/I+vP73l/TgTWK4/xM6G+ARSrz8qdc8hxnWtP3QN6m5su4g/rzaUISBqtz9dwDLyaoKcP0IQ3YCxpqo/h8oK/Y9/qD/8o9vdwfG1P639pBdzyYo/+ghznsD3tj8MTri+ypm1P0dzB4YhcKY/QKyvuzc9fT/NwyM7QnSVP+Jq3Vst3LE/"}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "ALRIbK1pl780wyDNs40mQFLyn40NaiLAMJQbP4vpF0AAKpvC0wgWQPRuluJT4gHA6NHn29KAEEBVeu7S7nklwIBM/tOpXBxAqN4AFumjKEBiAo+Vgb4RwJYrLQPaVyxA"}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "yvAd4m+R1D8N5z+2PXHqP3+RKz5dfuc/WJrIbStk4D9iiK3VBSrsP0pTdU4gLOc/2NcZ3K/R0D+0gFKIVQrCP5ZlWlzCdu4/mVJAsiGT7T+CWh3RWRXMP5KIHK83v98/"}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [12, 5], "zlib": "eNpbujDCaVpHlsO1Gw8PagRX4aQZoMBbUypu+YNCB1x0y9n787ey1Tv8WZYRdU+wDSfdKn70zpyeFgcbq4dGER9nOUzo0Z4kWbrcIc9H9MXeI6vgtMqkirk+RoUOzXc9+va1znAwMv65rTNtmYPA5JQZjXNXOBxx9Phz89Rah0edG89VqXc5nE5Tcb26eaLDPhvpm/pnJ2PQEvfW53390EaQTllk456rH+fAcTt9XdfaSQ4nzFOcm/lnOhjtnBtiMX0pnHY5sPzUk7IGh1VSr49mdrY6NMdO++n7Y4KDoMCahbWuCxzEZ2juuCe60uGrifGccwKTHPYaCyXN3rEEJ93WZup2VW2SA7MLW7ZH+WKHi+8XaWibrsagk8ylp28zL3JQ6drNPXnZbAfbGbOCP3kscmCb9Yh/vf0qOA0A0LziWg=="}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [12, 5], "zlib": "eNpjqQlZczs7wKH+7t8yK74EB+ZEHaUDzNEOlxwV2FwcwhwOsTXOz1qb5MAABeqrLNU39kU4xLsUV2zoD8eg2y8ctbkak+TAIVD2x6ElxUHyfsoithdFDp8bkqYsXJoMp9UW+M56xZruYPGqutzIvszhiMsR4afz+xx8lv2MikiZ6bCOX4izYHebwwUpgwntVX4OS78zrQ/6Wulwb4nc5nNLpjrYRrCwrQ6a6CDrP+FJpuIsB2bD/7E//XIcYpaZLn++q8yhP/miXblQtYNW8Ve/J+aFcLokVuyu/5YUgrSeZJncgt+eDv8bp7z7vKTG4aSdSnW1YIWDmEPq2UDrLocpazUtWme3OthdsuJe/Cjdwbg8iqH+U4ZDW9I80U1hpQ6B/4vc81ybHBbuk+Voet3hcORb7n+B5TUOVk3T1ujub8RJ37QS+n+ws87hxOm8+SsN6x2exq28fTppMgb9rmhKzpkVfg6rF3DpfT5X7zCbWZXZUa/boWr205tfPiFoAFhX2HA="}},
+  "s17": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "BQAAAAAAAAADAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAQAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAADAAAAAAAAAAQAAAAAAAAA"}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "BHc/lYhRREC2sdOjEE9DQDf0sfdHTwtAPFKwPTGUOkCs58eu0UUuQGJppoglpEZAPB6RhJRU4D9IsHiO8nJNQPycoaNjzEZA83jD7B8kNkD9dPLGiNgIQGVNJ0hNB0xA"}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Y0ZhUSVKSEASvsLonHMpQBCc7YuAMm1AAAAAAAAgjEA="}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [12, 2, 2], "zlib": "eNp7MjeQVa/ggf02wUk8zJNu2u8A0zvtG2ZuEOyc+sb+yag8TeUBwhmk3Q=="}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [12, 2], "b64": "GUdcuw1TVT84IzDBdvsaPxlHXLsNU1U/OCMwwXb7Gj8ZR1y7DVNVPzgjMMF2+xo/GUdcuw1TVT84IzDBdvsaPxlHXLsNU1U/OCMwwXb7Gj8ZR1y7DVNVPzgjMMF2+xo/GUdcuw1TVT84IzDBdvsaPxlHXLsNU1U/OCMwwXb7Gj8ZR1y7DVNVPzgjMMF2+xo/GUdcuw1TVT84IzDBdvsaPxlHXLsNU1U/OCMwwXb7Gj8ZR1y7DVNVPzgjMMF2+xo/"}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [12, 2], "b64": "D8oqo4M2tj+vJJJeRht8Pw/KKqODNrY/rySSXkYbfD8Pyiqjgza2P68kkl5GG3w/D8oqo4M2tj+vJJJeRht8Pw/KKqODNrY/rySSXkYbfD8Pyiqjgza2P68kkl5GG3w/D8oqo4M2tj+vJJJeRht8Pw/KKqODNrY/rySSXkYbfD8Pyiqjgza2P68kkl5GG3w/D8oqo4M2tj+vJJJeRht8Pw/KKqODNrY/rySSXkYbfD8Pyiqjgza2P68kkl5GG3w/"}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "hX1FUFFPFsDZELK20NMawMd7ibpx7BHAikuL775zDMAcm+IPo7kAwALyNHVef+E/3AiHycZd+D9KzlrxXhUGQLKoRqKu5eQ/eMVADKlq5b/lLOKg9677v+6S0yk6RxTA"}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [12, 16], "zlib": "eNpjYACCA5McChap7Chi20J3mgFqf1de5VG+RZvpTsPs55jPXvY6fQvdaZj9n+ZpJIrt2kJ3Gmb/+9liqsk2W+lOw+xPfzFrymW1bXSnYfYfuPjWeHrtNrrTMPuF359Q4v6yje40zP4ry3/LuhpsozsNs3//t7tuu3dtpTsNs3/qPZ2bOTFb6U7D7GfzveAxw3gL3WkAbH/bHQ=="}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [12, 16], "zlib": "eNr7mFnjbbi62mHXy5UbXvfMpTs9/31aRvaMGgeOaw0puh/n0p3+bb6MV+FylUN2xw6n2YZz6U77HxW3+K5W5fBN/KztzRdz6E6XCoue+6VW6SAyf9u/lTVz6E6fyLbNb+sod3Culv7aeHY23WmJb8fORv4pc1jYfynXZdJsutNvz3toRLKUOZzbL1r58PMsutNCDJ3MnyrKHdgTfsS/OTab7vSFKA3dUw4VDhJTghYlSs+hO+2jt9aa6XWFQ4jKsi2ByXPoTq+X/vG4yLXaYf+5o79fJ86lOw0AOCcjpA=="}},
+  "s27": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAA"}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAFEAAAAAAAAAUQAAAAAAAABRAAAAAAAAAFEAAAAAAAAAUQAAAAAAAABRAAAAAAAAAFEAAAAAAAAAUQAAAAAAAABRAAAAAAAAAFEAAAAAAAAAUQAAAAAAAABRA"}},
+  "s29": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAANEAAAAAAAAA+QAAAAAAAAF5AAAAAAAAA8H8="}}
+ },
+ "calls": [
+  {
+   "label": "frost: no heat, above the limit",
+   "args": {
+    "data": [
+     {"$shared": "s0"},
+     {"$shared": "s1"},
+     {"$shared": "s2"},
+     {"$shared": "s3"},
+     {"$shared": "s4"},
+     {"$shared": "s5"},
+     {"$shared": "s6"},
+     {"$shared": "s7"},
+     {"$shared": "s8"},
+     {"$shared": "s9"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "energy_wh": {"$f64": "4085e00000431bdf", "repr": "700.0000005"}
+   },
+   "result": true
+  },
+  {
+   "label": "frost: below the limit",
+   "args": {
+    "data": [
+     {"$shared": "s0"},
+     {"$shared": "s1"},
+     {"$shared": "s2"},
+     {"$shared": "s3"},
+     {"$shared": "s4"},
+     {"$shared": "s5"},
+     {"$shared": "s6"},
+     {"$shared": "s7"},
+     {"$shared": "s8"},
+     {"$shared": "s9"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "energy_wh": {"$f64": "4065e00000431bdf", "repr": "175.000000125"}
+   },
+   "result": true
+  },
+  {
+   "label": "frost: at the limit",
+   "args": {
+    "data": [
+     {"$shared": "s0"},
+     {"$shared": "s1"},
+     {"$shared": "s2"},
+     {"$shared": "s3"},
+     {"$shared": "s4"},
+     {"$shared": "s5"},
+     {"$shared": "s6"},
+     {"$shared": "s7"},
+     {"$shared": "s8"},
+     {"$shared": "s9"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "energy_wh": {"$f64": "4075e00000000000", "repr": "350.0"}
+   },
+   "result": true
+  },
+  {
+   "label": "frost: at the tolerance",
+   "args": {
+    "data": [
+     {"$shared": "s0"},
+     {"$shared": "s1"},
+     {"$shared": "s2"},
+     {"$shared": "s3"},
+     {"$shared": "s4"},
+     {"$shared": "s5"},
+     {"$shared": "s6"},
+     {"$shared": "s7"},
+     {"$shared": "s8"},
+     {"$shared": "s9"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "energy_wh": {"$f64": "4075e00000431bdf", "repr": "350.00000025"}
+   },
+   "result": true
+  },
+  {
+   "label": "frost: above the tolerance",
+   "args": {
+    "data": [
+     {"$shared": "s0"},
+     {"$shared": "s1"},
+     {"$shared": "s2"},
+     {"$shared": "s3"},
+     {"$shared": "s4"},
+     {"$shared": "s5"},
+     {"$shared": "s6"},
+     {"$shared": "s7"},
+     {"$shared": "s8"},
+     {"$shared": "s9"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "energy_wh": {"$f64": "4075e00000431be0", "repr": "350.0000002500001"}
+   },
+   "result": false
+  },
+  {
+   "label": "frost: NaN energy",
+   "args": {
+    "data": [
+     {"$shared": "s0"},
+     {"$shared": "s1"},
+     {"$shared": "s2"},
+     {"$shared": "s3"},
+     {"$shared": "s4"},
+     {"$shared": "s5"},
+     {"$shared": "s6"},
+     {"$shared": "s7"},
+     {"$shared": "s8"},
+     {"$shared": "s9"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "energy_wh": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": false
+  },
+  {
+   "label": "frost: NaN heat",
+   "args": {
+    "data": [
+     {"$shared": "s0"},
+     {"$shared": "s1"},
+     {"$shared": "s2"},
+     {"$shared": "s3"},
+     {"$shared": "s4"},
+     {"$shared": "s5"},
+     {"$shared": "s6"},
+     {"$shared": "s7"},
+     {"$shared": "s8"},
+     {"$shared": "s9"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "energy_wh": {"$f64": "4065e00000431bdf", "repr": "175.000000125"}
+   },
+   "result": true
+  },
+  {
+   "label": "rough3: no heat, above the limit",
+   "args": {
+    "data": [
+     {"$shared": "s10"},
+     {"$shared": "s11"},
+     {"$shared": "s12"},
+     {"$shared": "s13"},
+     {"$shared": "s14"},
+     {"$shared": "s15"},
+     {"$shared": "s16"},
+     {"$shared": "s17"},
+     {"$shared": "s18"},
+     {"$shared": "s19"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "energy_wh": {"$f64": "40973d873d9d1254", "repr": "1487.3820709745823"}
+   },
+   "result": true
+  },
+  {
+   "label": "rough3: below the limit",
+   "args": {
+    "data": [
+     {"$shared": "s10"},
+     {"$shared": "s11"},
+     {"$shared": "s12"},
+     {"$shared": "s13"},
+     {"$shared": "s14"},
+     {"$shared": "s15"},
+     {"$shared": "s16"},
+     {"$shared": "s17"},
+     {"$shared": "s18"},
+     {"$shared": "s19"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "energy_wh": {"$f64": "40773d873d9d1254", "repr": "371.8455177436456"}
+   },
+   "result": true
+  },
+  {
+   "label": "rough3: at the limit",
+   "args": {
+    "data": [
+     {"$shared": "s10"},
+     {"$shared": "s11"},
+     {"$shared": "s12"},
+     {"$shared": "s13"},
+     {"$shared": "s14"},
+     {"$shared": "s15"},
+     {"$shared": "s16"},
+     {"$shared": "s17"},
+     {"$shared": "s18"},
+     {"$shared": "s19"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "energy_wh": {"$f64": "40873d873d2e2a12", "repr": "743.6910346609677"}
+   },
+   "result": true
+  },
+  {
+   "label": "rough3: at the tolerance",
+   "args": {
+    "data": [
+     {"$shared": "s10"},
+     {"$shared": "s11"},
+     {"$shared": "s12"},
+     {"$shared": "s13"},
+     {"$shared": "s14"},
+     {"$shared": "s15"},
+     {"$shared": "s16"},
+     {"$shared": "s17"},
+     {"$shared": "s18"},
+     {"$shared": "s19"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "energy_wh": {"$f64": "40873d873d9d1254", "repr": "743.6910354872912"}
+   },
+   "result": true
+  },
+  {
+   "label": "rough3: above the tolerance",
+   "args": {
+    "data": [
+     {"$shared": "s10"},
+     {"$shared": "s11"},
+     {"$shared": "s12"},
+     {"$shared": "s13"},
+     {"$shared": "s14"},
+     {"$shared": "s15"},
+     {"$shared": "s16"},
+     {"$shared": "s17"},
+     {"$shared": "s18"},
+     {"$shared": "s19"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "energy_wh": {"$f64": "40873d873d9d1255", "repr": "743.6910354872913"}
+   },
+   "result": true
+  },
+  {
+   "label": "rough3: NaN energy",
+   "args": {
+    "data": [
+     {"$shared": "s10"},
+     {"$shared": "s11"},
+     {"$shared": "s12"},
+     {"$shared": "s13"},
+     {"$shared": "s14"},
+     {"$shared": "s15"},
+     {"$shared": "s16"},
+     {"$shared": "s17"},
+     {"$shared": "s18"},
+     {"$shared": "s19"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "energy_wh": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": true
+  },
+  {
+   "label": "rough3: NaN heat",
+   "args": {
+    "data": [
+     {"$shared": "s10"},
+     {"$shared": "s11"},
+     {"$shared": "s12"},
+     {"$shared": "s13"},
+     {"$shared": "s14"},
+     {"$shared": "s15"},
+     {"$shared": "s16"},
+     {"$shared": "s17"},
+     {"$shared": "s18"},
+     {"$shared": "s19"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "energy_wh": {"$f64": "40773d873d9d1254", "repr": "371.8455177436456"}
+   },
+   "result": true
+  },
+  {
+   "label": "no limit",
+   "args": {
+    "data": [
+     {"$shared": "s20"},
+     {"$shared": "s21"},
+     {"$shared": "s22"},
+     {"$shared": "s23"},
+     {"$shared": "s24"},
+     {"$shared": "s25"},
+     {"$shared": "s26"},
+     {"$shared": "s27"},
+     {"$shared": "s28"},
+     {"$shared": "s29"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "energy_wh": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+   },
+   "result": true
+  },
+  {
+   "label": "no limit, infinite energy",
+   "args": {
+    "data": [
+     {"$shared": "s20"},
+     {"$shared": "s21"},
+     {"$shared": "s22"},
+     {"$shared": "s23"},
+     {"$shared": "s24"},
+     {"$shared": "s25"},
+     {"$shared": "s26"},
+     {"$shared": "s27"},
+     {"$shared": "s28"},
+     {"$shared": "s29"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "energy_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": true
+  },
+  {
+   "label": "no limit, NaN",
+   "args": {
+    "data": [
+     {"$shared": "s20"},
+     {"$shared": "s21"},
+     {"$shared": "s22"},
+     {"$shared": "s23"},
+     {"$shared": "s24"},
+     {"$shared": "s25"},
+     {"$shared": "s26"},
+     {"$shared": "s27"},
+     {"$shared": "s28"},
+     {"$shared": "s29"}
+    ],
+    "slot": 1,
+    "heat_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "energy_wh": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": false
+  }
+ ]
+}

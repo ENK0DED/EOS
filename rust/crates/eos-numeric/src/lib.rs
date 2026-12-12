@@ -14,6 +14,8 @@
 //!   `minimum`, `max`, `min`, `power`, `round`, `searchsorted`, a stable `argsort`).
 //! - [`math`]: the functions of Python's `math` module with their exceptions.
 //! - [`NdArray`]: the dense array the ported code works on.
+//! - [`View2`]: a two-dimensional window into an array, numpy's `a[i]`.
+//! - [`pyfmt`]: the text of floats and shapes in messages (`repr`, `:.1f`).
 //!
 //! `rust/PORTING.md` lists the rules for porting and when to use what.
 
@@ -22,15 +24,8 @@ pub mod math;
 pub mod njit;
 pub mod np;
 pub mod py;
+pub mod pyfmt;
+mod view;
 
 pub use array::{NdArray, ShapeError};
-
-/// An error that stands for an exception of the Python reference.
-///
-/// The exceptions of the reference are part of its behavior: a golden case records the
-/// class and the message, and `eos_parity` compares both. `Display` is the message
-/// (`str(exception)` in Python).
-pub trait PyException: std::fmt::Display {
-    /// Returns the name of the Python exception class, e.g. `ZeroDivisionError`.
-    fn class_name(&self) -> &'static str;
-}
+pub use view::View2;

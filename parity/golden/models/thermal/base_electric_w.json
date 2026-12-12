@@ -1,0 +1,411 @@
+{
+ "format": "eos-golden/1",
+ "case": "models/thermal/base_electric_w",
+ "function": "akkudoktoreos.devices.models.thermal:base_electric_w",
+ "description": "Every branch on a table made by hand: no heat, no points, above the table, the chord below the first point, the points, between points, points of the same heat, a first point of 0 W, a last point that is NaN (the loop ends without a hit), a heat that is NaN, and a count of -1 (compiled code counts the index from the end).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [5, 4], "b64": "AAAAAABAj0AAAAAAAECfQAAAAAAAQJ9AAAAAAABYq0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiUAAAAAAAACJQAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAADAkkAAAAAAAMCiQAAAAAAAcKdAAAAAAAAA+H8AAAAAAOCFQAAAAAAAIIxAAAAAAAAwkUAAAAAAAFCUQA=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [5, 4], "b64": "AAAAAABgc0AAAAAAAHyEQAAAAAAA4oVAMzMzMzPVlEAAAAAAAAAmQAAAAAAAADZAMzMzMzMrckAAAAAAANByQAAAAAAAwGJAAAAAAADgYkAAAAAAAABjQAAAAAAAIGNAmpmZmZkBeUCamZmZmQGJQGZmZmZmQo9AmpmZmZnhlUAAAAAAAABpQAAAAAAA4HBAAAAAAACQdUAAAAAAAJB6QA=="}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "BAAAAAAAAAADAAAAAAAAAAAAAAAAAAAABAAAAAAAAAD//////////w=="}}
+ },
+ "calls": [
+  {
+   "label": "no heat",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "negative heat",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "c014000000000000", "repr": "-5.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "-inf",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "fff0000000000000", "repr": "-inf"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "at the tolerance",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "above the tolerance: chord",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "3ee4f8b588e368f2", "repr": "1.0000000000000003e-05"}
+   },
+   "result": {"$f64": "3eca013305e6c9d0", "repr": "3.100000000000001e-06"}
+  },
+  {
+   "label": "chord",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "4074d4cccccccccd", "repr": "333.3"}
+   },
+   "result": {"$f64": "4059d4ac083126e9", "repr": "103.323"}
+  },
+  {
+   "label": "below the first point",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "408f3fffffffffff", "repr": "999.9999999999999"}
+   },
+   "result": {"$f64": "40735fffffffffff", "repr": "309.99999999999994"}
+  },
+  {
+   "label": "the first point",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "4073600000000000", "repr": "310.0"}
+  },
+  {
+   "label": "between the first points",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "40934a0000000000", "repr": "1234.5"}
+   },
+   "result": {"$f64": "40787050e5604189", "repr": "391.01975"}
+  },
+  {
+   "label": "the point of the same heat",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "40847c0000000000", "repr": "655.5"}
+  },
+  {
+   "label": "behind the points of the same heat",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "409f420000000000", "repr": "2000.5"}
+   },
+   "result": {"$f64": "4085e3b0298191f4", "repr": "700.4610166666666"}
+  },
+  {
+   "label": "between the last points",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "40a88b2e147ae148", "repr": "3141.59"}
+   },
+   "result": {"$f64": "40927827f84449dc", "repr": "1182.039033"}
+  },
+  {
+   "label": "below the last point",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "40ab57ffffffffff", "repr": "3499.9999999999995"}
+   },
+   "result": {"$f64": "4094d53333333332", "repr": "1333.2999999999997"}
+  },
+  {
+   "label": "the last point",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "40ab580000000000", "repr": "3500.0"}
+   },
+   "result": {"$f64": "4094d53333333333", "repr": "1333.3"}
+  },
+  {
+   "label": "above the last point, within the tolerance",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "40ab580000a7c5ac", "repr": "3500.000005"}
+   },
+   "result": {"$f64": "4094d53333333333", "repr": "1333.3"}
+  },
+  {
+   "label": "at the tolerance above the last point",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "40ab5800014f8b59", "repr": "3500.00001"}
+   },
+   "result": {"$f64": "4094d53333333333", "repr": "1333.3"}
+  },
+  {
+   "label": "above the tolerance above the last point",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "40ab580003eea20a", "repr": "3500.00003"}
+   },
+   "result": {"$f64": "bff0000000000000", "repr": "-1.0"}
+  },
+  {
+   "label": "inf",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "bff0000000000000", "repr": "-1.0"}
+  },
+  {
+   "label": "NaN",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 0,
+    "heat_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$f64": "4094d53333333333", "repr": "1333.3"}
+  },
+  {
+   "label": "first point 0: small heat",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 1,
+    "heat_w": {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+   },
+   "result": {"$f64": "40360016030c23fb", "repr": "22.000335875"}
+  },
+  {
+   "label": "first point 0: between",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 1,
+    "heat_w": {"$f64": "4074100000000000", "repr": "321.0"}
+   },
+   "result": {"$f64": "40603a1ba5e353f8", "repr": "129.815875"}
+  },
+  {
+   "label": "first point 0: the last point",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 1,
+    "heat_w": {"$f64": "4089000000000000", "repr": "800.0"}
+   },
+   "result": {"$f64": "40722b3333333333", "repr": "290.7"}
+  },
+  {
+   "label": "first point 0: above",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 1,
+    "heat_w": {"$f64": "408900cccccccccd", "repr": "800.1"}
+   },
+   "result": {"$f64": "bff0000000000000", "repr": "-1.0"}
+  },
+  {
+   "label": "no points: heat",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 2,
+    "heat_w": {"$f64": "4059000000000000", "repr": "100.0"}
+   },
+   "result": {"$f64": "bff0000000000000", "repr": "-1.0"}
+  },
+  {
+   "label": "no points: no heat",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 2,
+    "heat_w": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "last point NaN: chord",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 3,
+    "heat_w": {"$f64": "4082c00000000000", "repr": "600.0"}
+   },
+   "result": {"$f64": "406901999999999a", "repr": "200.05"}
+  },
+  {
+   "label": "last point NaN: between",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 3,
+    "heat_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "4084d6aaaaaaaaab", "repr": "666.8333333333334"}
+  },
+  {
+   "label": "last point NaN: above the others",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 3,
+    "heat_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+   },
+   "result": {"$f64": "4095e1999999999a", "repr": "1400.4"}
+  },
+  {
+   "label": "last point NaN: NaN",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 3,
+    "heat_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$f64": "4095e1999999999a", "repr": "1400.4"}
+  },
+  {
+   "label": "count -1: below the point before the last",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 4,
+    "heat_w": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "4075900000000000", "repr": "345.0"}
+  },
+  {
+   "label": "count -1: at it",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 4,
+    "heat_w": {"$f64": "4091300000000000", "repr": "1100.0"}
+   },
+   "result": {"$f64": "4075900000000000", "repr": "345.0"}
+  },
+  {
+   "label": "count -1: within the tolerance above it",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 4,
+    "heat_w": {"$f64": "40913000014f8b59", "repr": "1100.000005"}
+   },
+   "result": {"$f64": "4075900000000000", "repr": "345.0"}
+  },
+  {
+   "label": "count -1: above it",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 4,
+    "heat_w": {"$f64": "4092c00000000000", "repr": "1200.0"}
+   },
+   "result": {"$f64": "bff0000000000000", "repr": "-1.0"}
+  },
+  {
+   "label": "count -1: chord",
+   "args": {
+    "op_heat": {"$shared": "s0"},
+    "op_electric": {"$shared": "s1"},
+    "op_count": {"$shared": "s2"},
+    "slot": 4,
+    "heat_w": {"$f64": "4075e00000000000", "repr": "350.0"}
+   },
+   "result": {"$f64": "4059000000000000", "repr": "100.0"}
+  }
+ ]
+}

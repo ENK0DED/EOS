@@ -1,0 +1,180 @@
+{
+ "format": "eos-golden/1",
+ "case": "kernel/simulate/initial_thermal_state",
+ "function": "parity.targets.kernelsimulate:initial_thermal_state",
+ "description": "The thermal state at slot 0 of every valid problem of kernelscenarios.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "house",
+   "args": {
+    "scenario": "house"
+   },
+   "result": {
+    "temperature_c": [],
+    "share": []
+   }
+  },
+  {
+   "label": "many",
+   "args": {
+    "scenario": "many"
+   },
+   "result": {
+    "temperature_c": [],
+    "share": []
+   }
+  },
+  {
+   "label": "quarter",
+   "args": {
+    "scenario": "quarter"
+   },
+   "result": {
+    "temperature_c": [
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "LbbBZ224NEAPQjEwrwY1QA=="}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ED/umhvkNED7yf3c/+c1QJ+rd4X7ZTZA"}}
+    ],
+    "share": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
+   }
+  },
+  {
+   "label": "heated",
+   "args": {
+    "scenario": "heated"
+   },
+   "result": {
+    "temperature_c": [
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "QNTMubx1NUBCCYSlAyk1QA=="}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "dm5BioaYNUBlhs5C3n82QJLJsRTm6DVA"}}
+    ],
+    "share": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
+   }
+  },
+  {
+   "label": "pvonly",
+   "args": {
+    "scenario": "pvonly"
+   },
+   "result": {
+    "temperature_c": [],
+    "share": []
+   }
+  },
+  {
+   "label": "derated",
+   "args": {
+    "scenario": "derated"
+   },
+   "result": {
+    "temperature_c": [],
+    "share": []
+   }
+  },
+  {
+   "label": "moment",
+   "args": {
+    "scenario": "moment"
+   },
+   "result": {
+    "temperature_c": [],
+    "share": []
+   }
+  },
+  {
+   "label": "rough",
+   "args": {
+    "scenario": "rough"
+   },
+   "result": {
+    "temperature_c": [
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "t+kx6mxnNkCCdC1izgA2QA=="}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "DGgiOv0iNECOXdXdcRc2QKaBBvKnGjRA"}}
+    ],
+    "share": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
+   }
+  },
+  {
+   "label": "uneven",
+   "args": {
+    "scenario": "uneven"
+   },
+   "result": {
+    "temperature_c": [],
+    "share": []
+   }
+  },
+  {
+   "label": "hollow",
+   "args": {
+    "scenario": "hollow"
+   },
+   "result": {
+    "temperature_c": [],
+    "share": []
+   }
+  },
+  {
+   "label": "flat",
+   "args": {
+    "scenario": "flat"
+   },
+   "result": {
+    "temperature_c": [],
+    "share": []
+   }
+  },
+  {
+   "label": "small",
+   "args": {
+    "scenario": "small"
+   },
+   "result": {
+    "temperature_c": [],
+    "share": []
+   }
+  },
+  {
+   "label": "nothing",
+   "args": {
+    "scenario": "nothing"
+   },
+   "result": {
+    "temperature_c": [],
+    "share": []
+   }
+  }
+ ]
+}

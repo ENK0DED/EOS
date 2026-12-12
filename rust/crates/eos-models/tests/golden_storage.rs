@@ -1,0 +1,463 @@
+//! Replays the golden cases of `akkudoktoreos.devices.models.storage`.
+
+mod common;
+
+use common::{compare_division, compare_outcome, pair, points, storage_params, storages};
+use eos_models::Error as ModelError;
+use eos_models::storage::{self, StorageParams};
+use eos_numeric::NdArray;
+use eos_parity::{Array, Call, Case, Error, Report, Value};
+
+/// Returns the float argument of a call.
+fn float(call: &Call, name: &str) -> Result<f64, Error> {
+    call.arg(name)?.as_f64()
+}
+
+/// Returns the array argument of a call.
+fn array(call: &Call, name: &str) -> Result<NdArray<f64>, Error> {
+    call.arg(name)?.to_ndarray_f64()
+}
+
+/// Returns a list of floats as the recorded tuple of floats.
+fn tuple(values: Vec<f64>) -> Value {
+    Value::list(values)
+}
+
+/// Returns rows of five floats as the recorded array.
+fn rows(values: &[[f64; 5]]) -> Value {
+    let flat: Vec<f64> = values.iter().flatten().copied().collect();
+    Value::from(Array::from_f64(&[values.len(), 5], &flat))
+}
+
+#[test]
+fn the_defaults_are_those_of_the_python_dataclass() -> Result<(), Error> {
+    // The storage of this call sets only the capacity and one limit table.
+    let case = Case::load("models/storage/pack_storages")?;
+    let call = case
+        .calls
+        .iter()
+        .find(|call| call.label == "a charge limit table of two values")
+        .expect("the call");
+    let recorded = storage_params(&call.arg("storages")?.as_list()?[0])?;
+    let mut expected = StorageParams::new(1000.0);
+    expected.charge_power_limit_w_by_soc = Some(vec![1.0, 2.0]);
+    assert_eq!(recorded, expected);
+    assert_eq!(recorded.available, expected.available);
+    assert_eq!(recorded.discharge_floor_pct, expected.discharge_floor_pct);
+    Ok(())
+}
+
+#[test]
+fn storages_compare_like_the_python_dataclass() {
+    let storage = StorageParams::new(5000.0);
+    let mut other = storage.clone();
+    other.available = Some(vec![true, false]);
+    other.discharge_floor_pct = Some(vec![10.0]);
+    assert_eq!(storage, other, "the two fields do not count");
+    other.full_charge_hold_slots = 1;
+    assert_ne!(storage, other);
+}
+
+#[test]
+fn pack_storages() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/pack_storages")?.calls {
+        let actual = storage::pack_storages(
+            &storages(call.arg("storages")?)?,
+            float(call, "slot_duration_h")?,
+            call.arg("slots")?.as_usize()?,
+        )
+        .map(|packed| {
+            Value::list([
+                &packed.fields,
+                &packed.tables,
+                &packed.rates,
+                &packed.available,
+            ])
+        });
+        report.add(compare_outcome(call, actual));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn levels_with_steps() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/levels_with_steps")?.calls {
+        let actual = storage::levels_with_steps(&storage_params(call.arg("storage")?)?).map(tuple);
+        report.add(compare_outcome(call, actual));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn levels_that_python_does_not_define_are_errors() {
+    let mut storage = StorageParams::new(5000.0);
+    storage.charge_rates = vec![0.0, f64::NAN, 1.0];
+    let undefined = |result: Result<_, ModelError>| matches!(result, Err(ModelError::Undefined(_)));
+    assert!(undefined(storage::levels_with_steps(&storage)));
+    assert!(undefined(
+        storage::pack_storages(std::slice::from_ref(&storage), 1.0, 2).map(|_| Vec::new())
+    ));
+    storage.charge_rates = vec![0.0, 1.0];
+    // An infinite step gives the level 0 * inf, a NaN, in Python.
+    storage.charge_power_step_w = Some(f64::INFINITY);
+    assert!(undefined(storage::levels_with_steps(&storage)));
+    // 2500 ... 5000 W in steps of 1e-9 W: more levels than fit any memory.
+    storage.charge_rates = vec![0.0, 0.5, 1.0];
+    storage.charge_power_step_w = Some(1e-9);
+    assert!(undefined(storage::levels_with_steps(&storage)));
+}
+
+#[test]
+fn dense_curve() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/dense_curve")?.calls {
+        let actual = storage::dense_curve(&points(call.arg("curve")?)?)
+            .map(|values| Value::from(Array::from_f64(&[values.len()], &values)));
+        report.add(compare_outcome(call, actual));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn pack_discharge_floors() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/pack_discharge_floors")?.calls {
+        let actual = storage::pack_discharge_floors(
+            &storages(call.arg("storages")?)?,
+            call.arg("slots")?.as_usize()?,
+        );
+        report.add(call.compare_result(&actual));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn table_entry_each() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/table_entry_each")?.calls {
+        let tables = array(call, "tables")?;
+        let actual: Vec<f64> = call
+            .arg("index")?
+            .to_i64s()?
+            .into_iter()
+            .map(|index| {
+                storage::table_entry(
+                    &tables,
+                    call.arg("storage")?.as_usize()?,
+                    call.arg("table")?.as_usize()?,
+                    index,
+                )
+                .pipe(Ok)
+            })
+            .collect::<Result<_, Error>>()?;
+        report.add(call.compare_result(Value::from(Array::from_f64(&[actual.len()], &actual))));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// `value.pipe(f)` is `f(value)`: keeps a chain readable.
+trait Pipe: Sized {
+    fn pipe<R>(self, function: impl FnOnce(Self) -> R) -> R {
+        function(self)
+    }
+}
+
+impl<T> Pipe for T {}
+
+/// Returns the floats as the recorded one-dimensional array.
+fn vector(values: &[f64]) -> Value {
+    Value::from(Array::from_f64(&[values.len()], values))
+}
+
+#[test]
+fn discharge_slot_cap_wh() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/discharge_slot_cap_wh")?.calls {
+        let actual = storage::discharge_slot_cap_wh(
+            &array(call, "fields")?,
+            &array(call, "tables")?,
+            float(call, "soc_wh")?,
+            call.arg("storage")?.as_usize()?,
+            float(call, "slot_duration_h")?,
+            float(call, "scale")?,
+        );
+        report.add(call.compare_result(actual));
+    }
+    for call in &Case::load("models/storage/discharge_slot_cap_wh_each")?.calls {
+        let fields = array(call, "fields")?;
+        let tables = array(call, "tables")?;
+        let actual: Vec<f64> = call
+            .arg("soc_wh")?
+            .to_f64s()?
+            .into_iter()
+            .map(|soc_wh| {
+                Ok(storage::discharge_slot_cap_wh(
+                    &fields,
+                    &tables,
+                    soc_wh,
+                    call.arg("storage")?.as_usize()?,
+                    float(call, "slot_duration_h")?,
+                    float(call, "scale")?,
+                ))
+            })
+            .collect::<Result<_, Error>>()?;
+        report.add(call.compare_result(vector(&actual)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn discharging_efficiency_at() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/discharging_efficiency_at")?.calls {
+        let actual = storage::discharging_efficiency_at(
+            &array(call, "fields")?,
+            &array(call, "tables")?,
+            call.arg("storage")?.as_usize()?,
+            float(call, "slot_raw_wh")?,
+            float(call, "scale")?,
+        );
+        report.add(compare_division(call, actual));
+    }
+    for call in &Case::load("models/storage/discharging_efficiency_at_each")?.calls {
+        let fields = array(call, "fields")?;
+        let tables = array(call, "tables")?;
+        let storage = call.arg("storage")?.as_usize()?;
+        let scale = float(call, "scale")?;
+        let actual: Result<Vec<f64>, _> = call
+            .arg("slot_raw_wh")?
+            .to_f64s()?
+            .into_iter()
+            .map(|raw| storage::discharging_efficiency_at(&fields, &tables, storage, raw, scale))
+            .collect();
+        report.add(compare_division(call, actual.map(|values| vector(&values))));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn rated_discharge_energy_dc_wh() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/rated_discharge_energy_dc_wh")?.calls {
+        let actual = storage::rated_discharge_energy_dc_wh(
+            &array(call, "fields")?,
+            &array(call, "tables")?,
+            call.arg("storage")?.as_usize()?,
+            float(call, "scale")?,
+        );
+        report.add(compare_division(call, actual));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn remaining_discharge_energy_dc_wh() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/remaining_discharge_energy_dc_wh")?.calls {
+        let actual = storage::remaining_discharge_energy_dc_wh(
+            &array(call, "fields")?,
+            &array(call, "tables")?,
+            float(call, "soc_wh")?,
+            float(call, "discharged_raw_wh")?,
+            call.arg("storage")?.as_usize()?,
+            float(call, "slot_duration_h")?,
+            float(call, "scale")?,
+            float(call, "floor_wh")?,
+        );
+        report.add(compare_division(call, actual));
+    }
+    for call in &Case::load("models/storage/remaining_discharge_energy_dc_wh_each")?.calls {
+        let fields = array(call, "fields")?;
+        let tables = array(call, "tables")?;
+        let soc = call.arg("soc_wh")?.to_f64s()?;
+        let raw = call.arg("discharged_raw_wh")?.to_f64s()?;
+        let floor = call.arg("floor_wh")?.to_f64s()?;
+        let mut actual = Vec::new();
+        for ((soc_wh, raw_wh), floor_wh) in soc.into_iter().zip(raw).zip(floor) {
+            actual.push(
+                storage::remaining_discharge_energy_dc_wh(
+                    &fields,
+                    &tables,
+                    soc_wh,
+                    raw_wh,
+                    call.arg("storage")?.as_usize()?,
+                    float(call, "slot_duration_h")?,
+                    float(call, "scale")?,
+                    floor_wh,
+                )
+                .expect("no division by zero in this case"),
+            );
+        }
+        report.add(call.compare_result(vector(&actual)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn discharge() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/discharge")?.calls {
+        // The function updates three arrays: start from their content before the call.
+        let mut soc = call.arg("soc")?.to_f64s()?;
+        let mut discharged_raw = call.arg("discharged_raw")?.to_f64s()?;
+        let mut discharged_dc = call.arg("discharged_dc")?.to_f64s()?;
+        let actual = storage::discharge(
+            &array(call, "fields")?,
+            &array(call, "tables")?,
+            &mut soc,
+            &mut discharged_raw,
+            &mut discharged_dc,
+            call.arg("storage")?.as_usize()?,
+            float(call, "request_dc_wh")?,
+            float(call, "slot_duration_h")?,
+            float(call, "scale")?,
+            float(call, "limit_factor")?,
+            float(call, "floor_wh")?,
+        );
+        report.add(compare_division(call, actual.map(pair)));
+        report.add(call.compare_after("soc", vector(&soc)));
+        report.add(call.compare_after("discharged_raw", vector(&discharged_raw)));
+        report.add(call.compare_after("discharged_dc", vector(&discharged_dc)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn discharge_each() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/discharge_each")?.calls {
+        let fields = array(call, "fields")?;
+        let tables = array(call, "tables")?;
+        let storage = call.arg("storage")?.as_usize()?;
+        let count = fields.shape()[0];
+        let mut soc = vec![0.0; count];
+        soc[storage] = float(call, "soc_wh")?;
+        let mut discharged_raw = vec![0.0; count];
+        let mut discharged_dc = vec![0.0; count];
+        let requests = call.arg("request_dc_wh")?.to_f64s()?;
+        let factors = call.arg("limit_factor")?.to_f64s()?;
+        let floors = call.arg("floor_wh")?.to_f64s()?;
+        let mut actual = Vec::new();
+        for ((request, factor), floor) in requests.into_iter().zip(factors).zip(floors) {
+            let (delivered, losses) = storage::discharge(
+                &fields,
+                &tables,
+                &mut soc,
+                &mut discharged_raw,
+                &mut discharged_dc,
+                storage,
+                request,
+                float(call, "slot_duration_h")?,
+                float(call, "scale")?,
+                factor,
+                floor,
+            )
+            .expect("no division by zero in this case");
+            actual.push([
+                delivered,
+                losses,
+                soc[storage],
+                discharged_raw[storage],
+                discharged_dc[storage],
+            ]);
+        }
+        report.add(call.compare_result(rows(&actual)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn charge() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/charge")?.calls {
+        // The function updates three arrays: start from their content before the call.
+        let mut soc = call.arg("soc")?.to_f64s()?;
+        let mut charged_raw = call.arg("charged_raw")?.to_f64s()?;
+        let mut charged_stored = call.arg("charged_stored")?.to_f64s()?;
+        let charge_cap_raw = call.arg("charge_cap_raw")?.to_f64s()?;
+        let actual = storage::charge(
+            &array(call, "fields")?,
+            &array(call, "tables")?,
+            &array(call, "rates")?,
+            &mut soc,
+            &mut charged_raw,
+            &mut charged_stored,
+            &charge_cap_raw,
+            call.arg("storage")?.as_usize()?,
+            float(call, "request_wh")?,
+            float(call, "factor")?,
+            call.arg("by_factor")?.as_bool()?,
+            float(call, "slot_duration_h")?,
+            float(call, "scale")?,
+        );
+        report.add(compare_division(call, actual.map(pair)));
+        report.add(call.compare_after("soc", vector(&soc)));
+        report.add(call.compare_after("charged_raw", vector(&charged_raw)));
+        report.add(call.compare_after("charged_stored", vector(&charged_stored)));
+        report.add(call.compare_after("charge_cap_raw", vector(&charge_cap_raw)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn charge_each() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/charge_each")?.calls {
+        let fields = array(call, "fields")?;
+        let tables = array(call, "tables")?;
+        let rates = array(call, "rates")?;
+        let storage = call.arg("storage")?.as_usize()?;
+        let count = fields.shape()[0];
+        let mut soc = vec![0.0; count];
+        soc[storage] = float(call, "soc_wh")?;
+        let mut charged_raw = vec![0.0; count];
+        let mut charged_stored = vec![0.0; count];
+        let cap = vec![float(call, "charge_cap_raw_wh")?; count];
+        let requests = call.arg("request_wh")?.to_f64s()?;
+        let factors = call.arg("factor")?.to_f64s()?;
+        let levelled = call.arg("by_factor")?.as_array()?.to_bool()?;
+        let mut actual = Vec::new();
+        for ((request, factor), by_factor) in requests.into_iter().zip(factors).zip(levelled) {
+            let (stored, losses) = storage::charge(
+                &fields,
+                &tables,
+                &rates,
+                &mut soc,
+                &mut charged_raw,
+                &mut charged_stored,
+                &cap,
+                storage,
+                request,
+                factor,
+                by_factor,
+                float(call, "slot_duration_h")?,
+                float(call, "scale")?,
+            )
+            .expect("no division by zero in this case");
+            actual.push([
+                stored,
+                losses,
+                soc[storage],
+                charged_raw[storage],
+                charged_stored[storage],
+            ]);
+        }
+        report.add(call.compare_result(rows(&actual)));
+    }
+    report.finish();
+    Ok(())
+}

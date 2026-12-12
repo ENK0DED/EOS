@@ -1,0 +1,148 @@
+{
+ "format": "eos-golden/1",
+ "case": "models/thermal/clip_heat_plan",
+ "function": "akkudoktoreos.devices.models.thermal:clip_heat_plan",
+ "description": "Two heat plans cut back to a device with a tight limit.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "lFXuCFi3NkDyPSVCJqQ0QA=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [12, 2, 2], "b64": "0dXknDVF2j8CQDHmjxrhP8Pyuzv9Y9A/ibHFFiwL5j/dy4mHOGHmP3QNYlpalM4/V5N/1COl0z+OheIzvTPkP2HJtxkc7uU/iC8IB66txz+HIo1F9dHfPwKIZvEZ4dc/yk+0rwcz2z+jJES94+vbP5FTHlMRLuA/Sc27xsjC1j8S3BJhOX7TP/hT93PjsOE//eSSXiZ3zD/BCNyMNlLkP71UNA6Mdd8/GoQM80YM2z80hGHoleHcP6VU3xg9oN0/TUgoBaFn1j8lL3kEguDjPxElgkpSluI/dFwWeQD82D9rRIwalxPbP4viyeNAgNs/oJoMy1gp1T8rxqSZP7XgP+doiKXJ4sw/kPAGjDz85T80JujdXbm8PwIGrDnDnek/0BdJeeDWxT9J3UQYj0jpPx8D2wG+S+Y/OUB4aRLl0D84XyfUMAPkPzHf8obF8M8/q9qxQcWfyz9aoHflcBflP7WdHx/cbds/iWKbBycj4D+7Wm+JNePaPwSEc1J6aOA/"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [12, 2], "b64": "lP8jHWRYQz8z63EycKJPP5+bWpPSLUs/tLrJBmJPRj+kMbBwJwxHPw5XVsQdwTo/U0QPVu4+QT/hEuw+MekSP8cVKINiNDM/VAehLseORT/C16CDIkNQP2iKVPKZt0I/4fNAvDhcRD/fQXdUY8k3P4ObVaT1SjA/pjLwaGWfNT/4agFWp6gwP8MSGhhPvTc/FeTWopkGPj/InrkCPQpDP+sp1M8kF08/gUWFQIezQz93jxMUexZCPx+khadD5U4/"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [12, 2], "b64": "IM8GY3Rpoz8qiYo9MICZP9hSir+4lKA/V7eB6vcyrz/Amk0XHkqvPzCr1VnzU5w/J9BuRY0qlz+XiqtXjVGuP1wFX6w9a6g/AHzeVt+lmz/EdTmNSfi4P5fWnjGEFqk/EWE5C085tj/Ajhn0EFSBP/LL6w4fQLY/AOi3lnoHez+lVLiKYu+rP4jzp0/6NLQ/p4T7878YmT8SjErBTeKoP1/C836w77Q/PUDQlHENsz+fMKmatFq1P3ovK2lhxp0/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "4P7FYSEE3z82z35zFGcjQKbxAcv2DyhAlMZfFIvwDcCIpNiIBLEqQMrD6oFLDyVAsL1LLgCt8z9glNLYYgnWP+4gqpTTIyZAoN2wa9E9B0Bw0DSzUokJwLaFeeBS7y1A"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "/qoHqkrY0j+0iaBIsZHtP7sX/sBTdtE/uqcOQa4mzj+ZTZ8zcpHBP36kI7GlCsM/BeOPzodC5z9GWgPMpSvpPxAfsOvkeMw/5z0RXksM5j/yeCysNx3vP3N4Yk60/+U/"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "vxaPLvATMUDVJEbhRa00QM6TCqHCTTFAI30W2whtMkBxYAr5QEUxQMzu4iK0SjJAkaeRyIeGMkASxygIOFcxQDFoiNn03TRAAs+kGpMpMkDzC2EFAA4xQCW8yzyt4jJA"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "at0lYwNWNECv8T0Ioa42QEnj2QnPRDNAwhfzM7BHNkDb3UXFGR81QHLCl9ZoVDNAnfAx32qwM0CsJmuP+xw0QMbh3cxvBjdAIH639zLMNUClvTKeJhYzQCnmMfAthzRA"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [12, 5], "zlib": "eNpjYIAAT7O9Fxm3THMItX/kK3livkN6SAFf2MylDs//BrXtPbPMIS2+SKNCqYwg/TvLdO0GlskOF2teLJ/ZscShi1eqOPb9SofYlCM/A0+tdjidEL76E9s6h8Of9q5M7KsiSE9IPjz7T12zQ9IF69Qz0yc4HIi44BsstBiD9t7DNPvri1iHuubLb7fumAanz3g03n+2bKHDRK8763KdVzjo9f6LkdjY5eBiE9t889sChzqXawbdq1dj0LvazeuWnJjmsKZuqiC//hIHpl2CSZNEVzmsFC16/WLfagfGsCdH9vFucJByCnI/OrXToeVr6KY3SbNx0tBgZpjS93/noZheh6/hvdFWglMdBLmVglWMZjpw8C9+GVm3DK7u//7nU2ZsnOKATk/RPP2L5+xchxWhGQ47+hscUnfc1HJcNBsnDQBX7eNV"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [12, 5], "zlib": "eNpjYIAAO3+RPy27ixz+HTN69p+hxmHSU7N3f040OZQ84c2bbDPBYX35UeEFqokE6ffZ2utFBOsdHs2TOy25qclhzr6myDr2SQ6RbLf2ZEpNd3jdpPFa4s5Uh6kNOuVOAhkEafnLN48Lf853qLa9YJOp2+DQ1FhTZTezCYN282f2LT1s6aAffp79vX+Fg/P8K+/S1xQ7bPJpPPx8Zr1DyAetf+L1kx0sxDR7bnnlOOxlaK6M02lx+KfyQXru9S5M+uanzpAJdQ7b2C+qyU1ucPi3W4jT06TVoWH1pdVXyiY6pEn2qNq5zXXIVmxZfulWgQPntzq3Fw2VOGloMDMIHlvonVxX4vD1/gxNhSv1DjIOs0NPHC9z+PLZc8qTQ01wdQ841pT52jc4MB7z8/ihVeSQ0KxY6j2xzKFY+UXor0mdDsxZzc1G/ckO026vYvIqqnSQU9y88LdjBQYNAKQtzm4="}},
+  "s10": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "BQAAAAAAAAABAAAAAAAAAAUAAAAAAAAAAQAAAAAAAAADAAAAAAAAAAUAAAAAAAAAAwAAAAAAAAAFAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAA"}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "HotTJxefikDzjX5rwtGcQA=="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "lGPohNtzM0De0KnVZgg2QA=="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "DDS6rjt1KEDFhIy2VG0wQBijKld2FSlAs1P7jGvnLUCy6U/RQYorQM6kxRa1wi5A1CCJ3ep4LEA3nTd9fzotQPOFvYGdCDBAHlBOFnkXKUCMYzgd7zQtQObIqifa6C1A"}},
+  "s14": {"$nd": {"dtype": "|b1", "shape": [12], "b64": "AAAAAAEAAAABAQEA"}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "z8WTiLGvNkAV0v02ZiFFQKN25qA+dCFA9Ih/ClHxTUBg+ekJzaxEQKTznC7b7yxAAEc30hso8T/n0YleNpcsQAv9UnrU4URAcOCMh/83MECoNf3ZF7pHQGrHW7ZxsjZA"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [12, 3], "b64": "IwxZhyUxA0ATiNJeSc38PxpEbBrW6OU/rjzqEVSszz+riqdCE9H8Py0V/4fO7fA/WW0CVk0rB0Ba2YxJrgjbP2W2XeeL5uc/AFXtCMR44j8C26duIRveP8tm/fMBfP4/AgcIKQ3E3z/HiOXlTmPDPy3u9qsg9wRAAUVjO3nkA0B9+kuHre7xP1fsoz7GnPA/MrM3Iujg6D/W2QqiwXgHQIeCACj/6+M/GceEUlj/+D/0pks0nUYBQJSAXzb/WPo/QdkEtnxLvT8ykCSC4U73PzHVHh8CsgNAhu1EtibF0z9xJ60tN0vpP15Ylb9jh/M/Q6k2PQHA/j+9EDUtIMsDQL9Zfev/0vg/HVz81efyAECEWVP5UNb3P9mAPlOvmec/"}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "6HfkGnmqOEDvbpq+FWhDQNbb3FaGRmBAAAAAAABAb0A="}}
+ },
+ "calls": [
+  {
+   "label": "a plan a planner could choose",
+   "args": {
+    "unit": {
+     "initial_temperature_c": {"$shared": "s0"},
+     "dynamics_a": {"$shared": "s1"},
+     "dynamics_b": {"$shared": "s2"},
+     "dynamics_e": {"$shared": "s3"},
+     "outdoor_c": {"$shared": "s4"},
+     "slot_hours": {"$shared": "s5"},
+     "comfort_min_c": {"$shared": "s6"},
+     "comfort_max_c": {"$shared": "s7"},
+     "operating_heat_w": {"$shared": "s8"},
+     "operating_electric_w": {"$shared": "s9"},
+     "operating_count": {"$shared": "s10"},
+     "capacity_wh_per_k": {"$shared": "s11"},
+     "reference_temperature_c": {"$shared": "s12"},
+     "protection_min_c": {"$shared": "s13"},
+     "blocked": {"$shared": "s14"},
+     "fixed_power_w": {"$shared": "s15"},
+     "initial_running": true,
+     "running_auxiliary_power_w": {"$f64": "4038aa791ae477e8", "repr": "24.665910416391768"},
+     "startup_energy_wh": {"$f64": "40436815be9a6eef", "repr": "38.813163590819265"},
+     "startup_warmup_s": {"$f64": "4060468656dcdbd6", "repr": "130.20389884125206"},
+     "max_electric_power_w": {"$f64": "406f400000000000", "repr": "250.0"},
+     "reference_heat_w": {"$f64": "408e9bc842bff37d", "repr": "979.4727835651571"},
+     "under_weight": {"$shared": "s16"},
+     "name": "rough20261276",
+     "defrost_rate_per_hour": null,
+     "defrost_electric_w": null,
+     "defrost_flags": [],
+     "_arrays": [
+      {"$shared": "s1"},
+      {"$shared": "s2"},
+      {"$shared": "s3"},
+      {"$shared": "s4"},
+      {"$shared": "s5"},
+      {"$shared": "s8"},
+      {"$shared": "s9"},
+      {"$shared": "s10"},
+      {"$shared": "s15"},
+      {"$shared": "s17"}
+     ]
+    },
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAABmX3IoeCJ2QCY3z37HzolAAAAAAAAAAAAAAAAAAAAAAGY4d1Y0ZqZApO1llQBcpkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhsM59WVzxA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAI8lclf/p1QNMPZGQAl4FAAAAAAAAAAAAAAAAAAAAAAARXDPVhLlZA9IK/6nIaiUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhsM59WVzxA"}}
+  },
+  {
+   "label": "from below 0 to above the table, a NaN and an inf",
+   "args": {
+    "unit": {
+     "initial_temperature_c": {"$shared": "s0"},
+     "dynamics_a": {"$shared": "s1"},
+     "dynamics_b": {"$shared": "s2"},
+     "dynamics_e": {"$shared": "s3"},
+     "outdoor_c": {"$shared": "s4"},
+     "slot_hours": {"$shared": "s5"},
+     "comfort_min_c": {"$shared": "s6"},
+     "comfort_max_c": {"$shared": "s7"},
+     "operating_heat_w": {"$shared": "s8"},
+     "operating_electric_w": {"$shared": "s9"},
+     "operating_count": {"$shared": "s10"},
+     "capacity_wh_per_k": {"$shared": "s11"},
+     "reference_temperature_c": {"$shared": "s12"},
+     "protection_min_c": {"$shared": "s13"},
+     "blocked": {"$shared": "s14"},
+     "fixed_power_w": {"$shared": "s15"},
+     "initial_running": true,
+     "running_auxiliary_power_w": {"$f64": "4038aa791ae477e8", "repr": "24.665910416391768"},
+     "startup_energy_wh": {"$f64": "40436815be9a6eef", "repr": "38.813163590819265"},
+     "startup_warmup_s": {"$f64": "4060468656dcdbd6", "repr": "130.20389884125206"},
+     "max_electric_power_w": {"$f64": "406f400000000000", "repr": "250.0"},
+     "reference_heat_w": {"$f64": "408e9bc842bff37d", "repr": "979.4727835651571"},
+     "under_weight": {"$shared": "s16"},
+     "name": "rough20261276",
+     "defrost_rate_per_hour": null,
+     "defrost_electric_w": null,
+     "defrost_flags": [],
+     "_arrays": [
+      {"$shared": "s1"},
+      {"$shared": "s2"},
+      {"$shared": "s3"},
+      {"$shared": "s4"},
+      {"$shared": "s5"},
+      {"$shared": "s8"},
+      {"$shared": "s9"},
+      {"$shared": "s10"},
+      {"$shared": "s15"},
+      {"$shared": "s17"}
+     ]
+    },
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA+H/0iOKMMx9wQDMeI06Psp1AhtKA6+CQUUCoDqpmEjMWQHPOXHNaAbBAf6EKCt+9pkC+lzHaAcKSwKItOwEPuEfAEBrZQLjSLMD78O6MfG1GwAAAAAAAAPB/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA+H8AAAAAAAAAALTSGMu3JXlAhtKA6+CQUUAAAAAAAAAAAARXDPVhLlZA9IK/6nIaiUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACaaFwVWoH5A"}}
+  }
+ ]
+}

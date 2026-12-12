@@ -1,0 +1,1099 @@
+//! Simulation of a plan: one pass over the slots of the horizon.
+//!
+//! Port of `akkudoktoreos/optimization/kernel/core.py`, which is compiled code in the
+//! reference.
+//!
+//! The order within a slot is fixed:
+//!
+//! 1. Fixed loads: base load, appliances, vehicle charging (a vehicle's charge energy
+//!    including its losses is load).
+//! 2. Direct consumption from PV (probability table).
+//! 3. Batteries cover the remaining load in their configured order, each up to its
+//!    discharge ceiling, its inverter and its state of charge. With a grid import limit,
+//!    the held ones that shave peaks then cover only the load above it.
+//! 4. PV surplus charges the batteries that may charge from PV, in order.
+//! 5. What is left is fed in up to the inverter capacity; the rest is curtailed (a loss).
+//! 6. Direct marketing: batteries with an export level discharge into the grid.
+//! 7. Grid charging of the batteries; its AC energy is load and grid import. The batteries
+//!    that shave peaks come last and charge only with what is left of the grid import
+//!    limit.
+//! 8. Direct marketing and a negative tariff: nothing is fed in, the energy is a loss.
+//! 9. A feed-in limit curtails the feed-in (a loss); a grid import limit only reports its
+//!    excess.
+//!
+//! Several inverters pool their capacity: direct consumption is bounded by the sum of the
+//! inverter limits and the capacity left afterwards is shared by the inverters in
+//! proportion to their limits. Each battery discharges and exports through its own
+//! inverter.
+//!
+//! The 20 arguments of `run_plan` and `run_batch` that describe the problem (the tuple of
+//! `simulate.py:_kernel_arguments`) are the fields of [`KernelInputs`], the 6 plan arrays
+//! those of [`PlanArrays`] and [`BatchPlanArrays`], with the names of the Python
+//! parameters.
+//!
+//! A function that fails has already written what the reference wrote before it raised.
+
+use eos_models::appliance::appliance_load_wh;
+use eos_models::{inverter as inv, storage as sto};
+use eos_numeric::py::{self, ZeroDivisionError};
+use eos_numeric::{NdArray, View2};
+
+use crate::selfconsumption::expected_direct_power_w;
+
+/// Entry of the `constants` array: slot duration \[h\].
+pub const C_SLOT_H: usize = 0;
+/// Entry of the `constants` array: part of slot 0 still ahead.
+pub const C_FIRST_SLOT_FRACTION: usize = 1;
+/// Entry of the `constants` array: 1.0 with direct marketing, else 0.0.
+pub const C_DIRECT_MARKETING: usize = 2;
+/// Entry of the `constants` array: grid import limit \[W\], NaN for none.
+pub const C_IMPORT_LIMIT_W: usize = 3;
+/// Entry of the `constants` array: feed-in limit \[W\], NaN for none.
+pub const C_EXPORT_LIMIT_W: usize = 4;
+
+/// Row of the `series` result array: total load \[Wh\].
+pub const SR_LOAD: usize = 0;
+/// Row of the `series` result array: feed-in \[Wh\].
+pub const SR_FEED_IN: usize = 1;
+/// Row of the `series` result array: grid import \[Wh\].
+pub const SR_IMPORT: usize = 2;
+/// Row of the `series` result array: cost \[EUR\].
+pub const SR_COST: usize = 3;
+/// Row of the `series` result array: revenue \[EUR\].
+pub const SR_REVENUE: usize = 4;
+/// Row of the `series` result array: losses \[Wh\].
+pub const SR_LOSSES: usize = 5;
+/// Row of the `series` result array: appliance load \[Wh\].
+pub const SR_APPLIANCE: usize = 6;
+/// Row of the `series` result array: import above the limit \[Wh\].
+pub const SR_IMPORT_EXCESS: usize = 7;
+/// Row of the `series` result array: feed-in curtailed by the feed-in limit \[Wh\].
+pub const SR_EXPORT_CURTAILED: usize = 8;
+/// Row of the `series` result array: sources minus sinks \[Wh\].
+pub const SR_BALANCE_RESIDUAL: usize = 9;
+/// Row of the `series` result array: charging losses of the vehicles \[Wh\].
+pub const SR_VEHICLE_LOSS: usize = 10;
+/// Number of rows of the `series` result array (one value per simulated slot).
+pub const N_SERIES: usize = 11;
+
+/// Row of the `device` result array: state of charge at the start of the slot \[%\].
+pub const DV_SOC_PCT: usize = 0;
+/// Row of the `device` result array: state of charge at the start of the slot \[Wh\].
+pub const DV_SOC_WH: usize = 1;
+/// Row of the `device` result array: energy taken into the storage, before the charging
+/// efficiency.
+pub const DV_CHARGE_RAW: usize = 2;
+/// Row of the `device` result array: energy stored.
+pub const DV_CHARGE_STORED: usize = 3;
+/// Row of the `device` result array: energy taken out of the storage.
+pub const DV_DISCHARGE_RAW: usize = 4;
+/// Row of the `device` result array: energy delivered at the DC side.
+pub const DV_DISCHARGE_DC: usize = 5;
+/// Row of the `device` result array: energy delivered at the AC side (batteries).
+pub const DV_DISCHARGE_AC: usize = 6;
+/// Row of the `device` result array: raw charge energy from PV surplus.
+pub const DV_PV_CHARGE_RAW: usize = 7;
+/// Row of the `device` result array: AC energy drawn from the grid for charging.
+pub const DV_GRID_CHARGE_AC: usize = 8;
+/// Number of rows of the `device` result array (per storage and slot).
+pub const N_DEVICE: usize = 9;
+
+/// Entry of the `totals` result array: cost \[EUR\].
+pub const TO_COST: usize = 0;
+/// Entry of the `totals` result array: revenue \[EUR\].
+pub const TO_REVENUE: usize = 1;
+/// Entry of the `totals` result array: cost minus revenue \[EUR\].
+pub const TO_BALANCE: usize = 2;
+/// Entry of the `totals` result array: losses \[Wh\].
+pub const TO_LOSSES: usize = 3;
+/// Entry of the `totals` result array: import above the limit \[Wh\].
+pub const TO_IMPORT_EXCESS: usize = 4;
+/// Entry of the `totals` result array: feed-in curtailed by the feed-in limit \[Wh\].
+pub const TO_EXPORT_CURTAILED: usize = 5;
+/// Number of entries of the `totals` result array.
+pub const N_TOTALS: usize = 6;
+
+/// What is given to [`run_plan`] and [`run_batch`]: the arguments of the Python functions
+/// from `constants` to `pinned`, in their order.
+#[derive(Debug, Clone, Copy)]
+pub struct KernelInputs<'a> {
+    /// Slot duration, first slot fraction, direct marketing flag, grid limits (`C_*`).
+    pub constants: &'a [f64],
+    /// PV energy per slot \[Wh\].
+    pub pv: &'a [f64],
+    /// Base load per slot \[Wh\].
+    pub load: &'a [f64],
+    /// Import price per slot \[EUR/Wh\].
+    pub price: &'a [f64],
+    /// Feed-in tariff per slot \[EUR/Wh\].
+    pub tariff: &'a [f64],
+    /// Mean load axis of the direct consumption table.
+    pub load_axis: &'a [f64],
+    /// Minute load levels of the table.
+    pub load_levels: &'a [f64],
+    /// Probabilities of the table.
+    pub load_values: &'a NdArray<f64>,
+    /// Storage scalars (batteries first, then vehicles).
+    pub s_fields: &'a NdArray<f64>,
+    /// Storage curves.
+    pub s_tables: &'a NdArray<f64>,
+    /// Charge levels per storage.
+    pub s_rates: &'a NdArray<f64>,
+    /// Per storage and slot 1.0 where charging is possible.
+    pub s_available: &'a NdArray<f64>,
+    /// Per storage and slot the stored energy every discharge stops at \[Wh\] where it is
+    /// above the minimum state of charge (a reserve); 0 for none.
+    pub s_floor: &'a NdArray<f64>,
+    /// Number of batteries; the other storages are vehicles.
+    pub batteries: usize,
+    /// Inverter scalars.
+    pub i_fields: &'a NdArray<f64>,
+    /// Inverter curve fractions.
+    pub curve_x: &'a NdArray<f64>,
+    /// Inverter curve efficiencies.
+    pub curve_y: &'a NdArray<f64>,
+    /// Appliance cycle energy per slot.
+    pub run_energy: &'a NdArray<f64>,
+    /// Appliance cycle length.
+    pub run_slots: &'a NdArray<i64>,
+    /// Appliance fixed load.
+    pub pinned: &'a NdArray<f64>,
+}
+
+/// The decisions of one plan as [`run_plan`] takes them: the arguments of the Python
+/// function from `plan_grid_charge` to `plan_starts`.
+#[derive(Debug, Clone, Copy)]
+pub struct PlanArrays<'a> {
+    /// Battery grid charge levels, `(batteries, slots)`.
+    pub plan_grid_charge: View2<'a, f64>,
+    /// Battery discharge ceilings, `(batteries, slots)`.
+    pub plan_discharge_limit: View2<'a, f64>,
+    /// Battery PV charge permissions, `(batteries, slots)`.
+    pub plan_pv_charge: View2<'a, f64>,
+    /// Battery grid export levels, `(batteries, slots)`.
+    pub plan_export: View2<'a, f64>,
+    /// Vehicle charge levels, `(vehicles, slots)`.
+    pub plan_vehicle_charge: View2<'a, f64>,
+    /// Appliance start slots, `(appliances, cycles)`.
+    pub plan_starts: View2<'a, i64>,
+}
+
+/// The decisions of many plans as [`run_batch`] takes them: the arguments of the Python
+/// function from `plans_grid_charge` to `plans_starts`, each with the plans as first axis.
+#[derive(Debug, Clone, Copy)]
+pub struct BatchPlanArrays<'a> {
+    /// Battery grid charge levels, `(plans, batteries, slots)`.
+    pub plans_grid_charge: &'a NdArray<f64>,
+    /// Battery discharge ceilings, `(plans, batteries, slots)`.
+    pub plans_discharge_limit: &'a NdArray<f64>,
+    /// Battery PV charge permissions, `(plans, batteries, slots)`.
+    pub plans_pv_charge: &'a NdArray<f64>,
+    /// Battery grid export levels, `(plans, batteries, slots)`.
+    pub plans_export: &'a NdArray<f64>,
+    /// Vehicle charge levels, `(plans, vehicles, slots)`.
+    pub plans_vehicle_charge: &'a NdArray<f64>,
+    /// Appliance start slots, `(plans, appliances, cycles)`.
+    pub plans_starts: &'a NdArray<i64>,
+}
+
+impl<'a> BatchPlanArrays<'a> {
+    /// Returns the arrays of one plan.
+    ///
+    /// # Panics
+    ///
+    /// If an array does not have three dimensions or `plan` is outside its first one.
+    #[must_use]
+    pub fn plan(&self, plan: usize) -> PlanArrays<'a> {
+        PlanArrays {
+            plan_grid_charge: View2::plane(self.plans_grid_charge, plan),
+            plan_discharge_limit: View2::plane(self.plans_discharge_limit, plan),
+            plan_pv_charge: View2::plane(self.plans_pv_charge, plan),
+            plan_export: View2::plane(self.plans_export, plan),
+            plan_vehicle_charge: View2::plane(self.plans_vehicle_charge, plan),
+            plan_starts: View2::plane(self.plans_starts, plan),
+        }
+    }
+}
+
+/// Returns the battery of an inverter as the field holds it: negative for none.
+fn battery_of(i_fields: &NdArray<f64>, inverter: usize) -> i64 {
+    py::njit_int(i_fields[[inverter, inv::F_BATTERY]])
+}
+
+/// Returns a battery number that was checked not to be negative as an index.
+fn storage_index(battery: i64) -> usize {
+    usize::try_from(battery).expect("checked not to be negative")
+}
+
+/// Returns the AC export bound of a battery's rated discharge at the selected level.
+///
+/// # Errors
+///
+/// `ZeroDivisionError` if the discharging efficiency of the battery is 0.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the parameters of the Python function"
+)]
+pub fn rated_export_energy_ac_wh(
+    s_fields: &NdArray<f64>,
+    s_tables: &NdArray<f64>,
+    i_fields: &NdArray<f64>,
+    curve_x: &NdArray<f64>,
+    curve_y: &NdArray<f64>,
+    inverter: usize,
+    battery: usize,
+    export_factor: f64,
+    slot_h: f64,
+    scale: f64,
+) -> Result<f64, ZeroDivisionError> {
+    let rated_dc =
+        sto::rated_discharge_energy_dc_wh(s_fields, s_tables, battery, scale)? * export_factor;
+    Ok(rated_dc
+        * inv::dc_to_ac_efficiency_at(
+            i_fields, curve_x, curve_y, inverter, rated_dc, slot_h, scale,
+        ))
+}
+
+/// Discharges a battery through its inverter to deliver `requested_ac_wh` at the AC side.
+///
+/// `floor_wh` is the discharge floor of the battery in this slot (see
+/// [`eos_models::storage::discharge`]); the Python default is 0.
+///
+/// Returns `(delivered_ac_wh, losses_wh)` including the discharge and the inverter losses.
+///
+/// # Errors
+///
+/// `ZeroDivisionError` if an efficiency of the inverter or of the battery is 0.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the parameters of the Python function"
+)]
+pub fn discharge_to_ac(
+    s_fields: &NdArray<f64>,
+    s_tables: &NdArray<f64>,
+    soc: &mut [f64],
+    discharged_raw: &mut [f64],
+    discharged_dc: &mut [f64],
+    i_fields: &NdArray<f64>,
+    curve_x: &NdArray<f64>,
+    curve_y: &NdArray<f64>,
+    inverter: usize,
+    battery: usize,
+    requested_ac_wh: f64,
+    limit_factor: f64,
+    slot_h: f64,
+    scale: f64,
+    floor_wh: f64,
+) -> Result<(f64, f64), ZeroDivisionError> {
+    if requested_ac_wh <= 0.0 || limit_factor <= 0.0 {
+        return Ok((0.0, 0.0));
+    }
+    let points = py::njit_int(i_fields[[inverter, inv::F_DC_TO_AC_POINTS]]);
+    let efficiency = if points == 0 {
+        i_fields[[inverter, inv::F_DC_TO_AC_EFFICIENCY]]
+    } else {
+        inv::dc_to_ac_efficiency_at(
+            i_fields,
+            curve_x,
+            curve_y,
+            inverter,
+            requested_ac_wh,
+            slot_h,
+            scale,
+        )
+    };
+    let dc_request = py::true_div(requested_ac_wh, efficiency)?;
+    let (delivered_dc, discharge_losses) = sto::discharge(
+        s_fields,
+        s_tables,
+        soc,
+        discharged_raw,
+        discharged_dc,
+        battery,
+        dc_request,
+        slot_h,
+        scale,
+        limit_factor,
+        floor_wh,
+    )?;
+    // A limited discharge is converted with the efficiency at the AC energy actually
+    // delivered.
+    let delivered_ac = if points > 0 && delivered_dc < dc_request * (1.0 - 1e-12) {
+        inv::solve_ac_for_dc_energy(
+            curve_x,
+            curve_y,
+            inverter,
+            usize::try_from(points).expect("checked to be positive"),
+            delivered_dc,
+            i_fields[[inverter, inv::F_MAX_POWER_W]] * slot_h * scale,
+            requested_ac_wh,
+        )?
+    } else {
+        delivered_dc * efficiency
+    };
+    Ok((
+        delivered_ac,
+        discharge_losses + (delivered_dc - delivered_ac),
+    ))
+}
+
+/// Discharges the held batteries that shave peaks to cover the import above the limit.
+///
+/// Without a limit `import_cap` is NaN, and every comparison with it is false. `floor_wh`
+/// is the discharge floor per storage in this slot.
+///
+/// Returns `(import_wh, losses_wh)`: the import that is left and the losses.
+///
+/// # Errors
+///
+/// `ZeroDivisionError` if an efficiency of an inverter or of a battery is 0.
+#[expect(
+    clippy::too_many_arguments,
+    clippy::needless_range_loop,
+    reason = "the parameters and the loop of the Python function"
+)]
+pub fn shave_peak(
+    s_fields: &NdArray<f64>,
+    s_tables: &NdArray<f64>,
+    soc: &mut [f64],
+    discharged_raw: &mut [f64],
+    discharged_dc: &mut [f64],
+    discharged_ac: &mut [f64],
+    i_fields: &NdArray<f64>,
+    curve_x: &NdArray<f64>,
+    curve_y: &NdArray<f64>,
+    plan_discharge_limit: View2<'_, f64>,
+    spare: &mut [f64],
+    slot: usize,
+    import_wh: f64,
+    import_cap: f64,
+    slot_h: f64,
+    scale: f64,
+    floor_wh: &[f64],
+) -> Result<(f64, f64), ZeroDivisionError> {
+    let mut import_wh = import_wh;
+    let mut losses_wh = 0.0;
+    for inverter in 0..i_fields.shape()[0] {
+        let battery = battery_of(i_fields, inverter);
+        if battery < 0 {
+            continue;
+        }
+        let battery = storage_index(battery);
+        let above = import_wh > import_cap;
+        if s_fields[[battery, sto::F_PEAK_SHAVING]] == 0.0
+            || plan_discharge_limit[[battery, slot]] > 0.0
+            || spare[inverter] <= 0.0
+            || !above
+        {
+            continue;
+        }
+        let excess = import_wh - import_cap;
+        let (delivered, losses) = discharge_to_ac(
+            s_fields,
+            s_tables,
+            soc,
+            discharged_raw,
+            discharged_dc,
+            i_fields,
+            curve_x,
+            curve_y,
+            inverter,
+            battery,
+            if spare[inverter] < excess {
+                spare[inverter]
+            } else {
+                excess
+            },
+            1.0,
+            slot_h,
+            scale,
+            floor_wh[battery],
+        )?;
+        discharged_ac[battery] += delivered;
+        if delivered >= excess * (1.0 - 1e-12) {
+            import_wh = import_cap; // no rounding residue above the limit
+        } else {
+            import_wh -= delivered;
+        }
+        spare[inverter] = py::max(spare[inverter] - delivered, 0.0);
+        losses_wh += losses;
+    }
+    Ok((import_wh, losses_wh))
+}
+
+/// Simulates the slots `start_slot ... slots - 1` of a plan.
+///
+/// - `start_slot`: first simulated slot.
+/// - `soc`: state of charge per storage at the start of `start_slot` \[Wh\]; updated to
+///   the state after the last slot.
+/// - `inputs`: what is given, see [`KernelInputs`].
+/// - `plan`: what is decided, see [`PlanArrays`].
+/// - `series`: result `(N_SERIES, slots - start_slot)`.
+/// - `device`: result `(storages, N_DEVICE, slots - start_slot)`.
+/// - `totals`: result `(N_TOTALS,)`.
+/// - `slot_soc_wh`: optional reference state per storage at the start of every simulated
+///   slot; the Python default is `None`.
+/// - `rated_export_limit_wh`: AC export ceiling of the battery/inverter pair \[Wh\]. The
+///   lookahead supplies it when simulating several physical pairs as one pooled device;
+///   the Python default is `inf`.
+///
+/// # Errors
+///
+/// `ZeroDivisionError` where the reference divides by zero: an efficiency of 0, a slot of
+/// no duration with PV and load, a direct consumption table whose axis has two equal
+/// values. The results hold what was written before: the slots before the failing one, and
+/// the state of charge as far as the failing slot got.
+///
+/// # Panics
+///
+/// If an index is outside its array: a result array or a plan that is too small, a battery
+/// number of an inverter without storage. The compiled reference does not check that and
+/// reads or writes other memory.
+#[expect(
+    clippy::too_many_arguments,
+    clippy::needless_range_loop,
+    reason = "the parameters and the loops of the Python function"
+)]
+pub fn run_plan(
+    start_slot: usize,
+    soc: &mut [f64],
+    inputs: &KernelInputs<'_>,
+    plan: &PlanArrays<'_>,
+    series: &mut NdArray<f64>,
+    device: &mut NdArray<f64>,
+    totals: &mut [f64],
+    slot_soc_wh: Option<&NdArray<f64>>,
+    rated_export_limit_wh: f64,
+) -> Result<(), ZeroDivisionError> {
+    let KernelInputs {
+        constants,
+        pv,
+        load,
+        price,
+        tariff,
+        load_axis,
+        load_levels,
+        load_values,
+        s_fields,
+        s_tables,
+        s_rates,
+        s_available,
+        s_floor,
+        batteries,
+        i_fields,
+        curve_x,
+        curve_y,
+        run_energy,
+        run_slots,
+        pinned,
+    } = *inputs;
+    let PlanArrays {
+        plan_grid_charge,
+        plan_discharge_limit,
+        plan_pv_charge,
+        plan_export,
+        plan_vehicle_charge,
+        plan_starts,
+    } = *plan;
+    let slots = pv.len();
+    let storages = s_fields.shape()[0];
+    let inverters = i_fields.shape()[0];
+    let slot_h = constants[C_SLOT_H];
+    let first_slot_fraction = constants[C_FIRST_SLOT_FRACTION];
+    let direct_marketing = constants[C_DIRECT_MARKETING] != 0.0;
+    let import_limit_w = constants[C_IMPORT_LIMIT_W];
+    let export_limit_w = constants[C_EXPORT_LIMIT_W];
+
+    // Appliance load per slot, summed over the appliances in order.
+    let appliances = run_slots.shape()[0];
+    let mut appliance_total = vec![0.0; slots];
+    let mut appliance_curve = vec![0.0; slots];
+    for appliance in 0..appliances {
+        appliance_load_wh(
+            run_energy,
+            run_slots,
+            pinned,
+            plan_starts.row(appliance),
+            appliance,
+            slots,
+            &mut appliance_curve,
+        );
+        for slot in 0..slots {
+            appliance_total[slot] += appliance_curve[slot];
+        }
+    }
+
+    let mut discharged_raw = vec![0.0; storages];
+    let mut discharged_dc = vec![0.0; storages];
+    let mut charged_raw = vec![0.0; storages];
+    let mut charged_stored = vec![0.0; storages];
+    let mut charge_cap = vec![0.0; storages];
+    let mut pv_charged_raw = vec![0.0; storages];
+    let mut grid_charged_ac = vec![0.0; storages];
+    let mut grid_factor = vec![0.0; inverters];
+    let mut spare = vec![0.0; inverters];
+    let mut discharged_ac = vec![0.0; storages];
+    let mut soc_before = vec![0.0; storages];
+    let mut floor_wh = vec![0.0; storages];
+
+    let mut total_cost = 0.0;
+    let mut total_revenue = 0.0;
+    let mut total_losses = 0.0;
+    let mut total_import_excess = 0.0;
+    let mut total_export_curtailed = 0.0;
+
+    for slot in start_slot..slots {
+        let index = slot - start_slot;
+        let scale = if slot == 0 { first_slot_fraction } else { 1.0 };
+        for storage in 0..storages {
+            if let Some(reference) = slot_soc_wh {
+                soc[storage] = reference[[storage, index]];
+            }
+            discharged_raw[storage] = 0.0;
+            discharged_dc[storage] = 0.0;
+            charged_raw[storage] = 0.0;
+            charged_stored[storage] = 0.0;
+            charge_cap[storage] = f64::INFINITY;
+            pv_charged_raw[storage] = 0.0;
+            grid_charged_ac[storage] = 0.0;
+            discharged_ac[storage] = 0.0;
+            soc_before[storage] = soc[storage];
+            floor_wh[storage] = s_floor[[storage, slot]];
+            let capacity = s_fields[[storage, sto::F_CAPACITY_WH]];
+            device[[storage, DV_SOC_WH, index]] = soc[storage];
+            device[[storage, DV_SOC_PCT, index]] = if capacity > 0.0 {
+                soc[storage] / capacity * 100.0
+            } else {
+                0.0
+            };
+        }
+
+        let mut consumption = load[slot];
+        let mut slot_losses = 0.0;
+        let mut vehicle_loss = 0.0;
+        let mut vehicle_input = 0.0;
+        if appliances > 0 {
+            consumption += appliance_total[slot];
+        }
+        let base_and_appliance = consumption;
+        for vehicle in 0..storages.saturating_sub(batteries) {
+            let storage = batteries + vehicle;
+            let mut factor = plan_vehicle_charge[[vehicle, slot]];
+            if s_available[[storage, slot]] == 0.0 {
+                factor = 0.0;
+            }
+            if factor > 0.0 {
+                let (stored, losses) = sto::charge(
+                    s_fields,
+                    s_tables,
+                    s_rates,
+                    soc,
+                    &mut charged_raw,
+                    &mut charged_stored,
+                    &charge_cap,
+                    storage,
+                    0.0,
+                    factor,
+                    true,
+                    slot_h,
+                    scale,
+                )?;
+                // The charger takes the raw input, not only the energy stored.
+                consumption += stored + losses;
+                vehicle_input += stored + losses;
+                slot_losses += losses;
+                vehicle_loss += losses;
+            }
+        }
+
+        // AC charge level of each inverter's battery, capped by its AC charge limit.
+        for inverter in 0..inverters {
+            grid_factor[inverter] = 0.0;
+            let battery = battery_of(i_fields, inverter);
+            if battery < 0 {
+                continue;
+            }
+            let battery = storage_index(battery);
+            let mut factor = plan_grid_charge[[battery, slot]];
+            if factor != 0.0 {
+                factor = inv::ac_charge_factor(
+                    i_fields,
+                    s_fields[[battery, sto::F_MAX_CHARGE_W]],
+                    inverter,
+                    factor,
+                );
+            }
+            grid_factor[inverter] = factor;
+            if factor > 0.0 && i_fields[[inverter, inv::F_AC_LIMITS_TOTAL_CHARGE]] != 0.0 {
+                // The setpoint caps the total charge power, PV included.
+                let cap = s_fields[[battery, sto::F_MAX_CHARGE_W]] * slot_h * scale * factor;
+                let cap = py::max(cap, 0.0);
+                if cap < charge_cap[battery] {
+                    charge_cap[battery] = cap;
+                }
+            }
+        }
+
+        // --- Inverter: direct consumption, discharge, PV charging, feed-in ---
+        let generation = py::max(pv[slot], 0.0);
+        let demand = py::max(consumption, 0.0);
+        let mut capacity_total = 0.0;
+        for inverter in 0..inverters {
+            capacity_total += i_fields[[inverter, inv::F_MAX_POWER_W]] * slot_h * scale;
+        }
+        let slot_hours = slot_h * scale;
+        let mut direct_pv = 0.0;
+        if generation > 0.0 && demand > 0.0 {
+            let expected_w = expected_direct_power_w(
+                py::true_div(demand, slot_hours)?,
+                py::true_div(generation, slot_hours)?,
+                load_axis,
+                load_levels,
+                load_values,
+            )?;
+            direct_pv = expected_w * slot_hours;
+        }
+        direct_pv = py::max(direct_pv, 0.0);
+        direct_pv = py::min(direct_pv, generation);
+        direct_pv = py::min(direct_pv, demand);
+        direct_pv = py::min(direct_pv, capacity_total);
+        let mut remaining_load = py::max(demand - direct_pv, 0.0);
+        let pv_surplus = py::max(generation - direct_pv, 0.0);
+        let capacity_left = py::max(capacity_total - direct_pv, 0.0);
+        for inverter in 0..inverters {
+            if inverters == 1 {
+                spare[inverter] = capacity_left;
+            } else if capacity_total == 0.0 {
+                // every inverter is derated to zero power
+                spare[inverter] = 0.0;
+            } else {
+                let share =
+                    i_fields[[inverter, inv::F_MAX_POWER_W]] * slot_h * scale / capacity_total;
+                spare[inverter] = capacity_left * share;
+            }
+        }
+
+        let mut losses_inverter = 0.0;
+        let mut feed_in = 0.0;
+        // A feed-in limit is physical (NaN: none, every comparison with it is false).
+        let export_cap = export_limit_w * slot_h * scale;
+        // Batteries cover the remaining load.
+        for inverter in 0..inverters {
+            let battery = battery_of(i_fields, inverter);
+            if battery < 0 || remaining_load <= 0.0 || spare[inverter] <= 0.0 {
+                continue;
+            }
+            let battery = storage_index(battery);
+            let requested = if spare[inverter] < remaining_load {
+                spare[inverter]
+            } else {
+                remaining_load
+            };
+            let (delivered, losses) = discharge_to_ac(
+                s_fields,
+                s_tables,
+                soc,
+                &mut discharged_raw,
+                &mut discharged_dc,
+                i_fields,
+                curve_x,
+                curve_y,
+                inverter,
+                battery,
+                requested,
+                plan_discharge_limit[[battery, slot]],
+                slot_h,
+                scale,
+                floor_wh[battery],
+            )?;
+            discharged_ac[battery] += delivered;
+            remaining_load = py::max(remaining_load - delivered, 0.0);
+            spare[inverter] = py::max(spare[inverter] - delivered, 0.0);
+            losses_inverter += losses;
+        }
+        // Held batteries that shave peaks cover only the load above the import limit (NaN:
+        // none), before PV is charged and fed in. They do not cover the grid charging of
+        // other batteries: it stays an excess with its penalty.
+        let import_cap = import_limit_w * slot_h * scale;
+        let (shaved_load, losses) = shave_peak(
+            s_fields,
+            s_tables,
+            soc,
+            &mut discharged_raw,
+            &mut discharged_dc,
+            &mut discharged_ac,
+            i_fields,
+            curve_x,
+            curve_y,
+            plan_discharge_limit,
+            &mut spare,
+            slot,
+            remaining_load,
+            import_cap,
+            slot_h,
+            scale,
+            &floor_wh,
+        )?;
+        losses_inverter += losses;
+        let mut grid_import = shaved_load;
+
+        if pv_surplus != 0.0 {
+            let mut remaining_surplus = pv_surplus;
+            for inverter in 0..inverters {
+                let battery = battery_of(i_fields, inverter);
+                if battery < 0 || remaining_surplus <= 0.0 {
+                    continue;
+                }
+                let battery = storage_index(battery);
+                if plan_pv_charge[[battery, slot]] == 0.0 {
+                    continue;
+                }
+                let (stored, losses) = sto::charge(
+                    s_fields,
+                    s_tables,
+                    s_rates,
+                    soc,
+                    &mut charged_raw,
+                    &mut charged_stored,
+                    &charge_cap,
+                    battery,
+                    remaining_surplus,
+                    0.0,
+                    false,
+                    slot_h,
+                    scale,
+                )?;
+                remaining_surplus = remaining_surplus - stored - losses;
+                if remaining_surplus < 0.0 {
+                    remaining_surplus = 0.0;
+                }
+                losses_inverter += losses;
+                pv_charged_raw[battery] += stored + losses;
+            }
+            let mut spare_total = 0.0;
+            for &left in &spare {
+                spare_total += left;
+            }
+            let pv_feed_in = if spare_total < remaining_surplus {
+                spare_total
+            } else {
+                remaining_surplus
+            };
+            feed_in += pv_feed_in;
+            for left in &mut spare {
+                if inverters == 1 {
+                    *left = py::max(*left - pv_feed_in, 0.0);
+                } else if spare_total > 0.0 {
+                    *left = py::max(*left - pv_feed_in * *left / spare_total, 0.0);
+                }
+            }
+            // PV that neither charges nor passes the inverter is curtailed (a loss).
+            let curtailed = py::max(remaining_surplus - pv_feed_in, 0.0);
+            losses_inverter += curtailed;
+        }
+
+        // Batteries export to the grid (direct marketing, positive tariff).
+        for inverter in 0..inverters {
+            let battery = battery_of(i_fields, inverter);
+            if battery < 0 || !direct_marketing || tariff[slot] <= 0.0 {
+                continue;
+            }
+            let battery = storage_index(battery);
+            let export_factor = plan_export[[battery, slot]];
+            if export_factor <= 0.0 || spare[inverter] <= 0.0 {
+                continue;
+            }
+            let export_factor = py::min(export_factor, 1.0);
+            let remaining_dc = sto::remaining_discharge_energy_dc_wh(
+                s_fields,
+                s_tables,
+                soc[battery],
+                discharged_raw[battery],
+                battery,
+                slot_h,
+                scale,
+                floor_wh[battery],
+            )?;
+            let remaining_ac = remaining_dc
+                * inv::dc_to_ac_efficiency_at(
+                    i_fields,
+                    curve_x,
+                    curve_y,
+                    inverter,
+                    remaining_dc,
+                    slot_h,
+                    scale,
+                );
+            let rated_ac = rated_export_energy_ac_wh(
+                s_fields,
+                s_tables,
+                i_fields,
+                curve_x,
+                curve_y,
+                inverter,
+                battery,
+                export_factor,
+                slot_h,
+                scale,
+            )?;
+            // min() of four values: each next one replaces the result if it is less.
+            let mut export_capacity = py::min(
+                py::min(py::min(spare[inverter], remaining_ac), rated_ac),
+                rated_export_limit_wh,
+            );
+            // The inverter does not draw battery energy for what the limit would curtail.
+            if export_cap - feed_in < export_capacity {
+                export_capacity = export_cap - feed_in;
+            }
+            let (delivered, losses) = discharge_to_ac(
+                s_fields,
+                s_tables,
+                soc,
+                &mut discharged_raw,
+                &mut discharged_dc,
+                i_fields,
+                curve_x,
+                curve_y,
+                inverter,
+                battery,
+                export_capacity,
+                1.0,
+                slot_h,
+                scale,
+                floor_wh[battery],
+            )?;
+            discharged_ac[battery] += delivered;
+            spare[inverter] = py::max(spare[inverter] - delivered, 0.0);
+            feed_in += delivered;
+            losses_inverter += losses;
+        }
+
+        // Grid charging: its AC energy is load and import. The batteries that shave peaks
+        // come last, as only they are cut to what is left of the limit.
+        for last in [false, true] {
+            for inverter in 0..inverters {
+                let mut factor = grid_factor[inverter];
+                if factor <= 0.0 {
+                    continue;
+                }
+                // A positive level was only set for an inverter with a battery.
+                let battery = storage_index(battery_of(i_fields, inverter));
+                let cut = s_fields[[battery, sto::F_PEAK_SHAVING]] != 0.0 && !import_cap.is_nan();
+                if cut != last {
+                    continue;
+                }
+                let points = py::njit_int(i_fields[[inverter, inv::F_AC_TO_DC_POINTS]]);
+                let mut headroom = f64::INFINITY;
+                if cut {
+                    // Cut the level before charging, so a lower one still counts as
+                    // requested.
+                    headroom = py::max(import_cap - grid_import, 0.0);
+                    let rated_wh = i_fields[[inverter, inv::F_MAX_POWER_W]] * slot_h * scale;
+                    let dc_headroom = if points > 0 {
+                        // Without a rated power the charging below counts with the last
+                        // point of the curve (solve_ac_for_charge_dc_energy); so does the
+                        // cut.
+                        let headroom_load = if rated_wh > 0.0 {
+                            headroom / rated_wh
+                        } else {
+                            f64::INFINITY
+                        };
+                        headroom
+                            * inv::interpolate_curve_points(
+                                curve_x,
+                                curve_y,
+                                inverter,
+                                inv::AC_TO_DC,
+                                usize::try_from(points).expect("checked to be positive"),
+                                headroom_load,
+                            )
+                    } else {
+                        headroom * i_fields[[inverter, inv::F_AC_TO_DC_EFFICIENCY]]
+                    };
+                    let mut level_wh = s_fields[[battery, sto::F_MAX_CHARGE_W]] * slot_h * scale;
+                    if i_fields[[inverter, inv::F_AC_LIMITS_TOTAL_CHARGE]] == 0.0 {
+                        // The level counts for what PV charging left of the slot.
+                        level_wh = py::min(level_wh, charge_cap[battery]) - charged_raw[battery];
+                    }
+                    if level_wh * factor > dc_headroom {
+                        factor = py::true_div(dc_headroom, level_wh)?;
+                    }
+                    if factor <= 0.0 {
+                        continue;
+                    }
+                }
+                let (stored, battery_losses) =
+                    if i_fields[[inverter, inv::F_AC_LIMITS_TOTAL_CHARGE]] != 0.0 {
+                        sto::charge(
+                            s_fields,
+                            s_tables,
+                            s_rates,
+                            soc,
+                            &mut charged_raw,
+                            &mut charged_stored,
+                            &charge_cap,
+                            battery,
+                            s_fields[[battery, sto::F_MAX_CHARGE_W]] * slot_h * scale * factor,
+                            0.0,
+                            false,
+                            slot_h,
+                            scale,
+                        )?
+                    } else {
+                        sto::charge(
+                            s_fields,
+                            s_tables,
+                            s_rates,
+                            soc,
+                            &mut charged_raw,
+                            &mut charged_stored,
+                            &charge_cap,
+                            battery,
+                            0.0,
+                            factor,
+                            true,
+                            slot_h,
+                            scale,
+                        )?
+                    };
+                let dc_energy = stored + battery_losses;
+                let mut ac_energy = if points > 0 {
+                    inv::solve_ac_for_charge_dc_energy(
+                        curve_x,
+                        curve_y,
+                        inverter,
+                        usize::try_from(points).expect("checked to be positive"),
+                        dc_energy,
+                        i_fields[[inverter, inv::F_MAX_POWER_W]] * slot_h * scale,
+                    )?
+                } else {
+                    py::true_div(dc_energy, i_fields[[inverter, inv::F_AC_TO_DC_EFFICIENCY]])?
+                };
+                if headroom < ac_energy && ac_energy <= headroom * (1.0 + 1e-9) {
+                    ac_energy = headroom; // no rounding residue above the limit
+                }
+                consumption += ac_energy;
+                grid_import += ac_energy;
+                slot_losses += battery_losses + (ac_energy - dc_energy);
+                grid_charged_ac[battery] += ac_energy;
+            }
+        }
+
+        // Direct marketing: a negative tariff feeds nothing in.
+        if direct_marketing && tariff[slot] < 0.0 && feed_in > 0.0 {
+            slot_losses += feed_in;
+            feed_in = 0.0;
+        }
+
+        // The inverter curtails PV that exceeds the feed-in limit (a loss).
+        let mut export_curtailed = 0.0;
+        if feed_in > export_cap {
+            export_curtailed = feed_in - export_cap;
+            feed_in = export_cap;
+            slot_losses += export_curtailed;
+        }
+
+        let slot_total_losses = slot_losses + losses_inverter;
+        let grid_cost = grid_import * price[slot];
+        let mut lcos_cost = 0.0;
+        for battery in 0..batteries {
+            lcos_cost += discharged_dc[battery] * s_fields[[battery, sto::F_LCOS_PER_KWH]] / 1000.0;
+        }
+        let cost = grid_cost + lcos_cost;
+        let revenue = feed_in * tariff[slot];
+
+        // Energy balance of the slot: sources minus sinks, zero up to rounding.
+        let mut sources = generation + grid_import;
+        let sinks =
+            base_and_appliance + vehicle_input + feed_in + (slot_total_losses - vehicle_loss);
+        for battery in 0..batteries {
+            sources += soc_before[battery] - soc[battery];
+        }
+
+        series[[SR_LOAD, index]] = consumption;
+        series[[SR_FEED_IN, index]] = feed_in;
+        series[[SR_IMPORT, index]] = grid_import;
+        series[[SR_COST, index]] = cost;
+        series[[SR_REVENUE, index]] = revenue;
+        series[[SR_LOSSES, index]] = slot_total_losses;
+        series[[SR_APPLIANCE, index]] = if appliances > 0 {
+            appliance_total[slot]
+        } else {
+            0.0
+        };
+        let mut import_excess = 0.0;
+        if !import_limit_w.is_nan() {
+            import_excess = py::max(grid_import - import_limit_w * slot_h * scale, 0.0);
+        }
+        series[[SR_IMPORT_EXCESS, index]] = import_excess;
+        series[[SR_EXPORT_CURTAILED, index]] = export_curtailed;
+        series[[SR_BALANCE_RESIDUAL, index]] = sources - sinks;
+        series[[SR_VEHICLE_LOSS, index]] = vehicle_loss;
+        for storage in 0..storages {
+            device[[storage, DV_CHARGE_RAW, index]] = charged_raw[storage];
+            device[[storage, DV_CHARGE_STORED, index]] = charged_stored[storage];
+            device[[storage, DV_DISCHARGE_RAW, index]] = discharged_raw[storage];
+            device[[storage, DV_DISCHARGE_DC, index]] = discharged_dc[storage];
+            device[[storage, DV_DISCHARGE_AC, index]] = discharged_ac[storage];
+            device[[storage, DV_PV_CHARGE_RAW, index]] = pv_charged_raw[storage];
+            device[[storage, DV_GRID_CHARGE_AC, index]] = grid_charged_ac[storage];
+        }
+
+        total_cost += cost;
+        total_revenue += revenue;
+        total_losses += slot_total_losses;
+        total_import_excess += import_excess;
+        total_export_curtailed += export_curtailed;
+    }
+
+    totals[TO_COST] = total_cost;
+    totals[TO_REVENUE] = total_revenue;
+    totals[TO_BALANCE] = total_cost - total_revenue;
+    totals[TO_LOSSES] = total_losses;
+    totals[TO_IMPORT_EXCESS] = total_import_excess;
+    totals[TO_EXPORT_CURTAILED] = total_export_curtailed;
+    Ok(())
+}
+
+/// Simulates many plans from slot 0 and writes only their totals `(plans, N_TOTALS)`.
+///
+/// - `soc_start`: state of charge per storage at slot 0 \[Wh\]; every plan starts from it.
+/// - `inputs`: what is given, see [`KernelInputs`].
+/// - `plans`: what is decided, see [`BatchPlanArrays`].
+/// - `totals`: result `(plans, N_TOTALS)`.
+///
+/// # Errors
+///
+/// `ZeroDivisionError` like [`run_plan`]; the totals of the plans before are written.
+///
+/// # Panics
+///
+/// Like [`run_plan`].
+pub fn run_batch(
+    soc_start: &[f64],
+    inputs: &KernelInputs<'_>,
+    plans: &BatchPlanArrays<'_>,
+    totals: &mut NdArray<f64>,
+) -> Result<(), ZeroDivisionError> {
+    let count = plans.plans_grid_charge.shape()[0];
+    let slots = inputs.pv.len();
+    let storages = inputs.s_fields.shape()[0];
+    let mut series = NdArray::filled(&[N_SERIES, slots], 0.0);
+    let mut device = NdArray::filled(&[storages, N_DEVICE, slots], 0.0);
+    let mut soc = vec![0.0; storages];
+    for plan in 0..count {
+        soc[..storages].copy_from_slice(&soc_start[..storages]);
+        run_plan(
+            0,
+            &mut soc,
+            inputs,
+            &plans.plan(plan),
+            &mut series,
+            &mut device,
+            &mut totals.as_mut_slice()[plan * N_TOTALS..(plan + 1) * N_TOTALS],
+            None,
+            f64::INFINITY,
+        )?;
+    }
+    Ok(())
+}
