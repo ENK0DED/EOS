@@ -2218,6 +2218,99 @@
    }
   },
   {
+   "label": "DateField UTC python object timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["duration", "timedelta", 0, 0, 0, 0, 0]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=datetime.timedelta(0), input_type=timedelta]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"PT0S\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DateField UTC python object pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["duration", "pendulum", 0, 0, 0, 0, 0]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=Duration(), input_type=Duration]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"PT0S\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DateField UTC python object pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["duration", "pendulum", 0, 1, 1, 0, 0]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=Duration(seconds=1, microseconds=1), input_type=Duration]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"PT1.000001S\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "DateField UTC python object pendulum duration",
    "args": {
     "ctx": {
@@ -4570,6 +4663,102 @@
      ],
      "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=datetime.timedelta(days=-1, seconds=86399), input_type=timedelta]",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"-PT1S\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DateField Berlin python object timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["duration", "timedelta", 0, 0, 0, 0, 0]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=datetime.timedelta(0), input_type=timedelta]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"PT0S\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DateField Berlin python object pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["duration", "pendulum", 0, 0, 0, 0, 0]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=Duration(), input_type=Duration]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"PT0S\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DateField Berlin python object pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["duration", "pendulum", 0, 1, 1, 0, 0]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=Duration(seconds=1, microseconds=1), input_type=Duration]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"PT1.000001S\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -7532,6 +7721,99 @@
      ],
      "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=datetime.timedelta(days=-1, seconds=86399), input_type=timedelta]",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"-PT1S\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DateField UTC strict object timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["duration", "timedelta", 0, 0, 0, 0, 0]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=datetime.timedelta(0), input_type=timedelta]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"PT0S\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DateField UTC strict object pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["duration", "pendulum", 0, 0, 0, 0, 0]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=Duration(), input_type=Duration]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"PT0S\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DateField UTC strict object pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["duration", "pendulum", 0, 1, 1, 0, 0]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=Duration(seconds=1, microseconds=1), input_type=Duration]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"PT1.000001S\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },

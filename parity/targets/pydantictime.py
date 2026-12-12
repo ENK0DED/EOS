@@ -240,6 +240,10 @@ def _objects() -> list[tuple[str, Any]]:
         ),
         ("timedelta", datetime.timedelta(days=1, seconds=3661, microseconds=500)),
         ("timedelta negative", datetime.timedelta(seconds=-1)),
+        ("timedelta zero", datetime.timedelta(0)),
+        ("pendulum zero", pendulum.Duration()),
+        # total_seconds() * 1e6 of the fraction is 0.99999999991...: rounded, not cut.
+        ("pendulum 1.000001 s", pendulum.Duration(seconds=1, microseconds=1)),
         ("pendulum duration", pendulum.Duration(years=1, months=2, days=10, minutes=5)),
         ("pendulum negative", pendulum.Duration(days=-3, hours=-4)),
         ("pydantic duration", pendulum_dt.Duration(weeks=2, seconds=1, microseconds=7)),

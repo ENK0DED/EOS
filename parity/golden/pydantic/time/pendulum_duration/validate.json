@@ -2760,6 +2760,123 @@
    }
   },
   {
+   "label": "DurationField UTC python object timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "P0D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"P0D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "P0D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"P0D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(seconds=1, microseconds=1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 0, 1, 1, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 0, 1, 1, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "PT1.000001S",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"PT1.000001S\",\"y\":null}"
+    }
+   }
+  },
+  {
    "label": "DurationField UTC python object pendulum duration",
    "args": {
     "ctx": {
@@ -5702,6 +5819,126 @@
       "y": null
      },
      "dump_json": "{\"x\":\"-PT1S\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "P0D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"P0D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "P0D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"P0D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(seconds=1, microseconds=1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 0, 1, 1, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 0, 1, 1, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "PT1.000001S",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"PT1.000001S\",\"y\":null}"
     }
    }
   },
@@ -8979,6 +9216,123 @@
       "y": null
      },
      "dump_json": "{\"x\":\"-PT1S\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "P0D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"P0D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "P0D",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"P0D\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DurationField(x=Duration(seconds=1, microseconds=1), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DurationField",
+      {
+       "x": ["duration", "pydantic", 0, 1, 1, 0, 0],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": ["duration", "pydantic", 0, 1, 1, 0, 0],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "PT1.000001S",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"PT1.000001S\",\"y\":null}"
     }
    }
   },

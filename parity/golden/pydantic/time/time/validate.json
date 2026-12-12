@@ -2454,6 +2454,111 @@
    }
   },
   {
+   "label": "TimeField UTC python object timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 0:00:00",
+       "input": ["duration", "timedelta", 0, 0, 0, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 0:00:00"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 0:00:00 [type=value_error, input_value=datetime.timedelta(0), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 0:00:00\",\"input\":\"PT0S\",\"ctx\":{\"error\":\"Invalid time value: 0:00:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 0 microseconds",
+       "input": ["duration", "pendulum", 0, 0, 0, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 0 microseconds"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 0 microseconds [type=value_error, input_value=Duration(), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 0 microseconds\",\"input\":\"PT0S\",\"ctx\":{\"error\":\"Invalid time value: 0 microseconds\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 1 second",
+       "input": ["duration", "pendulum", 0, 1, 1, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 1 second"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 1 second [type=value_error, input_value=Duration(seconds=1, microseconds=1), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 1 second\",\"input\":\"PT1.000001S\",\"ctx\":{\"error\":\"Invalid time value: 1 second\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "TimeField UTC python object pendulum duration",
    "args": {
     "ctx": {
@@ -5058,6 +5163,114 @@
      ],
      "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: -1 day, 23:59:59 [type=value_error, input_value=datetime.timedelta(days=-1, seconds=86399), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: -1 day, 23:59:59\",\"input\":\"-PT1S\",\"ctx\":{\"error\":\"Invalid time value: -1 day, 23:59:59\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 0:00:00",
+       "input": ["duration", "timedelta", 0, 0, 0, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 0:00:00"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 0:00:00 [type=value_error, input_value=datetime.timedelta(0), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 0:00:00\",\"input\":\"PT0S\",\"ctx\":{\"error\":\"Invalid time value: 0:00:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 0 microseconds",
+       "input": ["duration", "pendulum", 0, 0, 0, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 0 microseconds"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 0 microseconds [type=value_error, input_value=Duration(), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 0 microseconds\",\"input\":\"PT0S\",\"ctx\":{\"error\":\"Invalid time value: 0 microseconds\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 1 second",
+       "input": ["duration", "pendulum", 0, 1, 1, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 1 second"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 1 second [type=value_error, input_value=Duration(seconds=1, microseconds=1), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 1 second\",\"input\":\"PT1.000001S\",\"ctx\":{\"error\":\"Invalid time value: 1 second\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -8360,6 +8573,111 @@
      ],
      "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: -1 day, 23:59:59 [type=value_error, input_value=datetime.timedelta(days=-1, seconds=86399), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: -1 day, 23:59:59\",\"input\":\"-PT1S\",\"ctx\":{\"error\":\"Invalid time value: -1 day, 23:59:59\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 0:00:00",
+       "input": ["duration", "timedelta", 0, 0, 0, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 0:00:00"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 0:00:00 [type=value_error, input_value=datetime.timedelta(0), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 0:00:00\",\"input\":\"PT0S\",\"ctx\":{\"error\":\"Invalid time value: 0:00:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 0 microseconds",
+       "input": ["duration", "pendulum", 0, 0, 0, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 0 microseconds"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 0 microseconds [type=value_error, input_value=Duration(), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 0 microseconds\",\"input\":\"PT0S\",\"ctx\":{\"error\":\"Invalid time value: 0 microseconds\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: 1 second",
+       "input": ["duration", "pendulum", 0, 1, 1, 0, 0],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: 1 second"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 1 second [type=value_error, input_value=Duration(seconds=1, microseconds=1), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 1 second\",\"input\":\"PT1.000001S\",\"ctx\":{\"error\":\"Invalid time value: 1 second\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },

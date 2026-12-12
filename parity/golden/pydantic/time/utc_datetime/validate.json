@@ -4807,6 +4807,102 @@
    }
   },
   {
+   "label": "UTCField UTC python object timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "UTCField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "UTCField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "timedelta", 0, 0, 0, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for UTCField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=datetime.timedelta(0), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"PT0S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "UTCField UTC python object pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "UTCField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "UTCField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "pendulum", 0, 0, 0, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for UTCField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"PT0S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "UTCField UTC python object pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "UTCField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "UTCField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "pendulum", 0, 1, 1, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for UTCField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(seconds=1, microseconds=1), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"PT1.000001S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
    "label": "UTCField UTC python object pendulum duration",
    "args": {
     "ctx": {
@@ -9824,6 +9920,105 @@
    }
   },
   {
+   "label": "UTCField Berlin python object timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "UTCField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "UTCField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "timedelta", 0, 0, 0, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for UTCField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=datetime.timedelta(0), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"PT0S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "UTCField Berlin python object pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "UTCField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "UTCField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "pendulum", 0, 0, 0, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for UTCField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"PT0S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "UTCField Berlin python object pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "UTCField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "UTCField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "pendulum", 0, 1, 1, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for UTCField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(seconds=1, microseconds=1), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"PT1.000001S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
    "label": "UTCField Berlin python object pendulum duration",
    "args": {
     "ctx": {
@@ -13959,6 +14154,102 @@
      ],
      "str": "1 validation error for UTCField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=datetime.timedelta(days=-1, seconds=86399), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
      "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"-PT1S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "UTCField UTC strict object timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "UTCField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "UTCField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "timedelta", 0, 0, 0, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for UTCField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=datetime.timedelta(0), input_type=timedelta]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"PT0S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "UTCField UTC strict object pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "UTCField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "UTCField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "pendulum", 0, 0, 0, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for UTCField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"PT0S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "UTCField UTC strict object pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "UTCField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "UTCField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "pendulum", 0, 1, 1, 0, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for UTCField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(seconds=1, microseconds=1), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"PT1.000001S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
     }
    }
   },
