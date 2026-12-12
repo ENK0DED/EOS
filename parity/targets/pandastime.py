@@ -640,6 +640,30 @@ AS_UNITS = [
 ]
 
 
+# Years outside 1..9999 with zones that call `Timestamp.toordinal` (ZoneInfo and
+# pendulum's Timezone) and zones of a fixed offset, which do not.
+ORDINAL_ZONES: list[Any] = [
+    "Europe/Berlin",
+    "UTC",
+    "+01:00",
+    {"kind": "zone", "tz": _zi("UTC")},
+    {"kind": "zone", "tz": _zi("Europe/Berlin")},
+    {"kind": "zone", "tz": {"type": "Timezone", "key": "Europe/Berlin"}},
+    {"kind": "zone", "tz": {"type": "Timezone", "key": "UTC"}},
+    {"kind": "zone", "tz": {"type": "FixedTimezone", "offset": 3600}},
+    {"kind": "zone", "tz": _fixed(-5400)},
+]
+ORDINAL_STAMPS = [
+    _ts("0000-01-01"),
+    _ts("0000-12-31T23:30:00"),
+    _ts("-0001-06-15T12:00:00"),
+    _ts(253402300800, unit="s"),
+    _ts(253402297200, unit="s"),
+    _ts("0001-01-01T00:30:00"),
+    _ts("9999-12-31T23:30:00"),
+]
+
+
 def _method_case() -> Case:
     case = dtu_target._case(
         "pandastime/timestamp_method",
@@ -745,8 +769,29 @@ def _method_case() -> Case:
     for i in (0, 3, 6, 13, 14, 15, 16, 17):
         for unit in AS_UNITS:
             for round_ok in (True, False):
-                args = [unit, round_ok]
-                case.call(f"{i} unit {args}", CTX, BASE_TIMESTAMPS[i], "as_unit", args)
+                unit_args = [unit, round_ok]
+                case.call(f"{i} unit {unit_args}", CTX, BASE_TIMESTAMPS[i], "as_unit", unit_args)
+    for i, naive in enumerate(ORDINAL_STAMPS):
+        for j, zone in enumerate(ORDINAL_ZONES):
+            case.call(f"ordinal {i} localize {j}", CTX, naive, "tz_localize", [zone])
+            aware = dict(naive, kwargs=dict(naive["kwargs"], tz=zone))
+            ordinal_methods: list[tuple[str, list[Any]]] = [
+                ("utcoffset", []),
+                ("dst", []),
+                ("tzname", []),
+                ("isoformat", []),
+                ("strftime", ["%Y"]),
+                ("round", ["h"]),
+                ("floor", ["D"]),
+                ("normalize", []),
+                ("tz_convert", ["Asia/Tokyo"]),
+                ("tz_convert", ["+02:00"]),
+                ("tz_localize", [None]),
+                ("as_unit", ["s"]),
+                ("as_unit", ["ns"]),
+            ]
+            for method, args in ordinal_methods:
+                case.call(f"ordinal {i} {j} {method} {args}", CTX, aware, method, args)
     berlin = _ts("2024-10-27T02:30:00")
     for method in ("floor", "ceil", "round"):
         dst_options: tuple[dict[str, Any], ...] = (
@@ -1024,8 +1069,8 @@ def _timedelta_method_case() -> Case:
         if i in (0, 2, 6, 9, 11, 13):
             for unit in AS_UNITS:
                 for round_ok in (True, False):
-                    args = [unit, round_ok]
-                    case.call(f"{i} unit {args}", CTX, td, "as_unit", args)
+                    unit_args = [unit, round_ok]
+                    case.call(f"{i} unit {unit_args}", CTX, td, "as_unit", unit_args)
         for freq in ["1h", "15min", "s", "D", "ms", "ns", "7min", "-3ns", "-3s", "-2h", "-7min"]:
             for method in ("floor", "ceil", "round"):
                 case.call(f"{i} {method} {freq}", CTX, td, method, [freq])
@@ -1180,6 +1225,14 @@ def _binary_case() -> Case:
         case.call(f"td{i} truediv NaT", CTX, a, "truediv", NAT)
         case.call(f"td{i} eq NaT", CTX, a, "eq", NAT)
         case.call(f"td{i} ne NaT", CTX, a, "ne", NAT)
+    for i, naive in enumerate(ORDINAL_STAMPS):
+        for j, zone in enumerate(ORDINAL_ZONES):
+            aware = dict(naive, kwargs=dict(naive["kwargs"], tz=zone))
+            for td in [_td(1, "s"), _td(1, "ns"), _td(days=-1), _td(days=1)]:
+                case.call(f"ordinal {i} {j} add {td}", CTX, aware, "add", td)
+                case.call(f"ordinal {i} {j} sub {td}", CTX, aware, "sub", td)
+            case.call(f"ordinal {i} {j} sub ts", CTX, aware, "sub", _ts("2000-01-01", tz="UTC"))
+            case.call(f"ordinal {i} {j} eq ts", CTX, aware, "eq", _ts("2000-01-01", tz="UTC"))
     near = [
         _ts("2262-04-11T23:47:16.854775807"),
         _ts("1677-09-21T00:12:43.145224193"),

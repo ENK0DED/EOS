@@ -64,6 +64,11 @@ pub fn decode_tz(desc: &Value) -> Result<Option<Tz>, Error> {
     Ok(Some(match desc.get("type")?.as_str()? {
         "Timezone" => tz::zone(desc.get("key")?.as_str()?, ZoneClass::Pendulum).map_err(py)?,
         "ZoneInfo" => tz::zone(desc.get("key")?.as_str()?, ZoneClass::Stdlib).map_err(py)?,
+        "FixedTimezone" => {
+            let map = desc.as_map()?;
+            let name = opt(map, "name").map(Value::as_str).transpose()?;
+            tz::fixed(desc.get("offset")?.as_i64()?, name)
+        }
         "timezone" => {
             let map = desc.as_map()?;
             let offset = TimeDelta::from_microseconds(i128::from(desc.get("offset_us")?.as_i64()?))

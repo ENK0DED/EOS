@@ -3,9 +3,12 @@
 //! A timestamp is an `int64` count of its unit since 1970-01-01 UTC (`_value`, `_creso`),
 //! a zone, the wall-clock fields in that zone (`npy_datetimestruct`) and the fold. The
 //! `datetime` it subclasses holds the same fields, but with the year 1970 or 1972 (by leap
-//! year) outside 1..9999: what pandas asks of the `datetime` side (`utcoffset` in
-//! `isoformat`, `fold`) sees that year, see [`Timestamp::pass_year`]. `NaT` is `None` in
-//! the results of this module.
+//! year) outside 1..9999 ([`Timestamp::pass_year`]). Code that reads the `datetime`
+//! fields sees that year: the `utcoffset` of a zone of a fixed offset, and `normalize`
+//! (`pydatetime_to_dtstruct`). A `ZoneInfo` (and pendulum's `Timezone`) first calls
+//! `toordinal`, which builds `datetime(self._year, ...)` and raises `NotImplementedError`
+//! outside 1..9999, so `utcoffset`, `dst`, `tzname`, `str` and `isoformat` raise there.
+//! `NaT` is `None` in the results of this module.
 
 use eos_time::pyint::{floor_div, modulo};
 use std::cmp::Ordering;
@@ -1128,15 +1131,35 @@ impl Timestamp {
         }
     }
 
+    /// `toordinal()` as a `ZoneInfo` (and pendulum's `Timezone`) calls it on a subclass of
+    /// `datetime` before it looks up the offset: it builds `datetime(self._year, ...)`,
+    /// which fails outside 1..9999. Zones of a fixed offset do not call it.
+    fn zone_ordinal_check(&self) -> PdResult<()> {
+        if self.tz.as_ref().is_some_and(Zone::is_zoneinfo) {
+            self.std_datetime().map_err(|err| {
+                outside_stdlib(
+                    err,
+                    "toordinal not yet supported on Timestamps which are outside the range \
+                     of Python's standard library. ",
+                )
+            })?;
+        }
+        Ok(())
+    }
+
     /// `utcoffset()` (of the `datetime` fields).
     ///
     /// # Errors
     ///
-    /// The errors of the zone.
+    /// The errors of the zone, and `NotImplementedError` of `toordinal` for a `ZoneInfo`
+    /// outside the years 1..9999.
     pub fn utcoffset(&self) -> PdResult<Option<TimeDelta>> {
         match &self.tz {
             None => Ok(None),
-            Some(zone) => Ok(Some(zone.utcoffset(&self.pass_naive(), self.fold)?)),
+            Some(zone) => {
+                self.zone_ordinal_check()?;
+                Ok(Some(zone.utcoffset(&self.pass_naive(), self.fold)?))
+            }
         }
     }
 
@@ -1144,19 +1167,30 @@ impl Timestamp {
     ///
     /// # Errors
     ///
-    /// The errors of the zone.
+    /// See [`utcoffset`](Self::utcoffset).
     pub fn dst(&self) -> PdResult<Option<TimeDelta>> {
         match &self.tz {
             None => Ok(None),
-            Some(zone) => zone.dst(&self.pass_naive(), self.fold),
+            Some(zone) => {
+                self.zone_ordinal_check()?;
+                zone.dst(&self.pass_naive(), self.fold)
+            }
         }
     }
 
     /// `tzname()` (of the `datetime` fields).
-    pub fn tzname(&self) -> Option<String> {
-        self.tz
-            .as_ref()
-            .and_then(|zone| zone.tzname(&self.pass_naive(), self.fold))
+    ///
+    /// # Errors
+    ///
+    /// See [`utcoffset`](Self::utcoffset).
+    pub fn tzname(&self) -> PdResult<Option<String>> {
+        match &self.tz {
+            None => Ok(None),
+            Some(zone) => {
+                self.zone_ordinal_check()?;
+                Ok(zone.tzname(&self.pass_naive(), self.fold))
+            }
+        }
     }
 
     /// The `datetime(self._year, ..., self.tzinfo, fold=self.fold)` that `strftime`,
@@ -1457,11 +1491,13 @@ impl Timestamp {
         Timestamp::from_value_and_reso(self.value, self.reso, zone.as_ref())
     }
 
-    /// `_maybe_convert_value_to_local()`.
+    /// `_maybe_convert_value_to_local()`: `pydatetime_to_dtstruct(self)` reads the
+    /// `datetime` fields, so the year is [`pass_year`](Self::pass_year).
     fn local_value(&self) -> PdResult<i64> {
         match &self.tz {
             Some(zone) if !zone.is_utc() => {
                 let mut dts = self.dts;
+                dts.year = self.pass_year();
                 dts.ps = 0;
                 Ok(dts
                     .to_value(self.reso)?
@@ -1674,6 +1710,17 @@ impl Timestamp {
                 Ok(HashKey::Aware(local_us - offset.total_microseconds()))
             }
         }
+    }
+}
+
+/// `except ValueError as err: raise NotImplementedError(message) from err` of the methods
+/// that build `datetime(self._year, ...)`; other errors (the `OverflowError` of a year
+/// beyond a C `int`) pass.
+fn outside_stdlib(err: PdError, message: &str) -> PdError {
+    if err.is_value_error() {
+        PdError::not_implemented(message).from_cause(err)
+    } else {
+        err
     }
 }
 

@@ -104,7 +104,7 @@ fn timestamp_method_call(
             .as_ref()
             .map_or(Value::Null, encode_duration),
         "dst" => ts.dst()?.as_ref().map_or(Value::Null, encode_duration),
-        "tzname" => ts.tzname().map_or(Value::Null, s),
+        "tzname" => ts.tzname()?.map_or(Value::Null, s),
         other => return Err(PdError::not_implemented(format!("method {other}"))),
     })
 }
