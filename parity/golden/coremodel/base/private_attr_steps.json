@@ -141,6 +141,24 @@
    "result": [null, null, 1, null, 2, null, "gone"]
   },
   {
+   "label": "empty uuid",
+   "args": {
+    "model": "Item",
+    "steps": [
+     ["uuid", "first", ""],
+     ["get", "first", "k", "none"],
+     ["set", "first", "k", 1],
+     ["get", "first", "k"],
+     ["get", "second", "k", "other uuid"],
+     ["uuid", "second", ""],
+     ["get", "second", "k", "none"],
+     ["assign", "second", "value", 3],
+     ["get", "second", "k", "unequal"]
+    ]
+   },
+   "result": [null, "none", null, 1, "other uuid", null, 1, null, "unequal"]
+  },
+  {
    "label": "plain mixin",
    "args": {
     "model": "PlainMixin",

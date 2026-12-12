@@ -145,8 +145,9 @@ def private_attr_steps(model: str, steps: list[list[Any]]) -> list[Any]:
     Two instances of ``model`` (``first`` and ``second``, both from ``{}``) take the steps
     ``[op, instance, key, value]``: ``set`` with a value, ``get`` with a default (or none),
     ``del``; and ``[copy, instance]`` (the instance becomes ``first.model_copy()``, with the
-    ``_uuid`` of ``first``) and ``[assign, instance, field, value]`` (``setattr``, with
-    validation). The result is the value of each step (``None`` for the others).
+    ``_uuid`` of ``first``), ``[assign, instance, field, value]`` (``setattr``, with
+    validation) and ``[uuid, instance, value]`` (``instance._uuid = value``). The result is
+    the value of each step (``None`` for the others).
     """
     instances = {"first": build(model, {}), "second": build(model, {})}
     results: list[Any] = []
@@ -157,7 +158,10 @@ def private_attr_steps(model: str, steps: list[list[Any]]) -> list[Any]:
             continue
         op, which, key = step[:3]
         instance = instances[which]
-        if op == "assign":
+        if op == "uuid":
+            instance._uuid = key
+            results.append(None)
+        elif op == "assign":
             setattr(instance, key, _decode(step[3]))
             results.append(None)
         elif op == "set":
@@ -603,6 +607,21 @@ def _private_case() -> Case:
             ["get", "first", "a"],
             ["del", "first", "a"],
             ["get", "first", "a", "gone"],
+        ],
+    )
+    case.call(
+        "empty uuid",
+        "Item",
+        [
+            ["uuid", "first", ""],
+            ["get", "first", "k", "none"],
+            ["set", "first", "k", 1],
+            ["get", "first", "k"],
+            ["get", "second", "k", "other uuid"],
+            ["uuid", "second", ""],
+            ["get", "second", "k", "none"],
+            ["assign", "second", "value", 3],
+            ["get", "second", "k", "unequal"],
         ],
     )
     case.call("plain mixin", "PlainMixin", [["set", "first", "k", 1]])
