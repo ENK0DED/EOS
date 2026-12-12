@@ -16,3 +16,4 @@ eos-numeric.workspace = true
 
 [dev-dependencies]
 eos-parity.workspace = true
+sha2.workspace = true

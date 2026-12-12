@@ -21,6 +21,7 @@ pub mod modelchain;
 pub mod npmath;
 pub mod prediction;
 pub mod pvsystem;
+pub mod pystr;
 pub mod sam;
 pub mod singlediode;
 pub mod solarposition;

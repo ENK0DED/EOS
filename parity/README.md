@@ -446,6 +446,22 @@ What a set of cases needs to prove a port:
 
 Wrappers and helper functions of a target are part of the proof: keep them trivial.
 
+## Generated data files
+
+Some answers of the reference are tables rather than functions: the Unicode properties
+that Python's `float(str)` and `repr(str)` use (decimal digits, white space, printable
+characters) belong to the Unicode database of the Python version, not to the one of a
+Rust crate. A script in this folder asks the reference interpreter and writes them as a
+Rust file; it has a `--check` mode like the recorder, which `test_unicodetables.py` runs:
+
+```bash
+uv run --frozen --no-sync python -m parity.unicodetables          # writes rust/crates/eos-pvlib/src/pystr/tables.rs
+uv run --frozen --no-sync python -m parity.unicodetables --check  # compares, writes nothing
+```
+
+A golden case still proves the Rust functions that read the table
+(`pvlib/python/float_digest`, `pvlib/python/repr_digest`).
+
 ## Replaying in Rust
 
 ```rust

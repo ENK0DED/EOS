@@ -18,6 +18,7 @@ arrays; the description of a case says how. Times are whole seconds since 1970 U
 
 import atexit
 import functools
+import hashlib
 import importlib.metadata
 import io
 import math
@@ -2057,6 +2058,161 @@ def _location_cases() -> list[Case]:
     return [index, outside, altitude, middles, turbidity, sky, position, air, clear]
 
 
+# ------------------------------------------------------------------------ Python strings
+
+
+def float_each(texts: list[str]) -> dict[str, Any]:
+    """Return ``float(text)`` of Python for each text.
+
+    ``values`` holds the value (NaN where ``float`` raises), ``errors`` the message of the
+    ValueError ("" where it does not raise).
+    """
+    values = []
+    errors = []
+    for text in texts:
+        try:
+            values.append(float(text))
+            errors.append("")
+        except ValueError as error:
+            values.append(math.nan)
+            errors.append(str(error))
+    return {"values": np.array(values, dtype=np.float64), "errors": errors}
+
+
+def _outcome(text: str) -> bytes:
+    """Return ``float(text)`` as bytes: ``v`` and the hex of the float, or ``e``."""
+    try:
+        return b"v" + struct.pack("<d", float(text)).hex().encode() + b"\n"
+    except ValueError:
+        return b"e\n"
+
+
+def _code_points(first: int, last: int) -> Iterator[str]:
+    """Return the characters of the code points from ``first`` to ``last``.
+
+    Surrogates are left out: a Rust string cannot hold them.
+    """
+    for code in range(first, last + 1):
+        if not 0xD800 <= code <= 0xDFFF:
+            yield chr(code)
+
+
+def float_digest(first: int, last: int) -> str:
+    """Return the SHA-256 of the outcomes of ``float`` for each code point in a range.
+
+    For a character ``c``: ``float(c)``, ``float(c + "1" + c)`` and ``float("1" + c +
+    "2")``, each as ``_outcome`` writes it: whether ``float`` reads ``c`` as a digit, as
+    white space or as neither, which covers its tables of Unicode decimals and spaces.
+    """
+    digest = hashlib.sha256()
+    for character in _code_points(first, last):
+        for text in (character, character + "1" + character, "1" + character + "2"):
+            digest.update(_outcome(text))
+    return digest.hexdigest()
+
+
+def repr_each(texts: list[str]) -> list[str]:
+    """Return ``repr(text)`` of Python for each text."""
+    return [repr(text) for text in texts]
+
+
+def repr_digest(first: int, last: int, size: int) -> str:
+    """Return the SHA-256 of ``repr`` of the code points in a range, ``size`` to a string.
+
+    The reprs are UTF-8, each followed by a line feed.
+    """
+    characters = list(_code_points(first, last))
+    digest = hashlib.sha256()
+    for start in range(0, len(characters), size):
+        digest.update(repr("".join(characters[start : start + size])).encode() + b"\n")
+    return digest.hexdigest()
+
+
+# Pieces of texts for float(): digits, signs, points, exponents, underscores, the words
+# of infinity and NaN, hexadecimal, ASCII and Unicode white space, Unicode digits (Arabic
+# Indic, Devanagari, full width, mathematical bold), characters that look like digits but
+# are not decimal (superscript two, Roman numeral twelve), NUL, DEL and numbers at the
+# limits of a double.
+_FLOAT_PIECES = (
+    "", "0", "1", "7", "9", "00", "+", "-", ".", "e", "E", "_", "inf", "INF", "iNfInItY",
+    "infinit", "nan", "NaN", "nan(1)", "x", "0x", "0b1", " ", "\t", "\n", "\x0b", "\x0c",
+    "\r", "\x1c", "\x1f", "\x00", "\x7f", "\x85", "\xa0", "\u2003", "\u3000", "\u200b",
+    "\u0663", "\u0966", "\uff15", "\U0001d7d3", "\xb2", "\u216b", "\xe9", "1e400", "1e-400",
+    "12345678901234567890", "0.1", "5e-324", "2.2250738585072011e-308", "9007199254740993",
+    "1.7976931348623157e308", "1.7976931348623159e308", "4.9406564584124654e-324",
+)  # fmt: skip
+
+# The texts of review finding H3 and the cases of the grammar that it names.
+_FLOAT_TEXTS = (
+    "\uff14\uff11\uff10", "1_", "1e_2", "1_e2", "_1", "1__0", "1_0", "1_0.5_5", "1.5_e3",
+    "1e1_0", "\u2003410\u2003", "4\xa010", "\xa0410", "\x85 1 \x85", "\x1c1", " 1 ", "1.",
+    ".5", ".", "e5", "1e", "1e+", "1e+5", "1E-5", "+1", "-0", "+-1", "--1", "-inf", "+INF",
+    "-nan", "+nan", "infinity", "-Infinity", "infinityx", "0x10", "0X10", "1e99999999999",
+    "1e-99999999999", "0e99999999999", "1\x00", "\x00", "", " ", "1 2", "١٢٣.٤٥",
+)  # fmt: skip
+
+# Texts for repr: the quotes Python chooses, escapes of ASCII, and the characters of
+# review finding H4.
+_REPR_TEXTS = (
+    "", "plain", "it's", 'say "hi"', "both ' and \"", "back\\slash", "tab\tnew\nline\rreturn",
+    "\x00\x01\x1f", " ", "~\x7f", "\x80\x9f\xa0\xad\xff", "A\u200bB", "A\xa0B", "\u2028\u2029",
+    "\ufeff", "\ufffd\uffff", "\U0001f600", "\U000e0001", "\U0010ffff", "\u0378", "caf\xe9",
+    "AXITEC AC-410MH/144S", "Sungrow: SH25T",
+)  # fmt: skip
+
+
+def _python_string_cases() -> list[Case]:
+    rng = _rng(19)
+    random_texts = [
+        "".join(rng.choice(_FLOAT_PIECES, size=int(rng.integers(1, 6))).tolist())
+        for _ in range(3000)
+    ]
+    floats = Case(
+        "pvlib/python/float",
+        float_each,
+        "float(text) of Python 3.13 for strings, the grammar prediction/pvforecastpvlib.py:"
+        "_get_model relies on for a power rating written as text: the texts of review "
+        "finding H3, each piece alone and 3000 random concatenations of pieces (digits, "
+        "signs, points, exponents, underscores, inf and nan in any case, hexadecimal, "
+        "ASCII and Unicode white space and digits, NUL, DEL, limits of a double). values "
+        "is NaN and errors the message where float raises a ValueError.",
+    )
+    floats.call("review and grammar", list(_FLOAT_TEXTS))
+    floats.call("pieces", list(_FLOAT_PIECES))
+    floats.call("random", random_texts)
+
+    planes = ((0, 0x7F), (0x80, 0xFFFF), (0x10000, 0x10FFFF))
+    float_codes = Case(
+        "pvlib/python/float_digest",
+        float_digest,
+        "The SHA-256 of float(c), float(c + '1' + c) and float('1' + c + '2') of Python "
+        "3.13 for every code point c (surrogates left out), see float_digest of the "
+        "target: which characters float reads as decimal digits and as white space.",
+    )
+    for first, last in planes:
+        float_codes.call(f"U+{first:04X} to U+{last:04X}", first, last)
+
+    reprs = Case(
+        "pvlib/python/repr",
+        repr_each,
+        "repr(text) of Python 3.13 for strings: the quotes it chooses, the escapes of "
+        "ASCII, and the characters str.isprintable() refuses (review finding H4: a zero "
+        "width space and a no-break space in a name).",
+    )
+    reprs.call("examples", list(_REPR_TEXTS))
+
+    repr_codes = Case(
+        "pvlib/python/repr_digest",
+        repr_digest,
+        "The SHA-256 of repr of every code point (surrogates left out), 64 to a string, "
+        "see repr_digest of the target: every class of code point repr escapes or "
+        "copies.",
+    )
+    for first, last in planes:
+        repr_codes.call(f"U+{first:04X} to U+{last:04X}", first, last, 64)
+    return [floats, float_codes, reprs, repr_codes]
+
+
 # ------------------------------------------------------------------- the SAM databases
 
 
@@ -3556,6 +3712,7 @@ def _cases() -> list[Case]:
         *_tracking_cases(),
         *_diode_cases(),
         *_location_cases(),
+        *_python_string_cases(),
         *_database_cases(),
         *_chain_cases(),
         *_sweep_cases(),

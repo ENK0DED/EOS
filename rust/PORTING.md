@@ -872,9 +872,16 @@ cases named are in `parity/golden/pvlib/`.
   power rating can be the int `27500` or the float `250.0` (`pvlib/pvsystem/retrieve_sam`,
   `pvlib/eos/cec_database`, `pvlib/eos/_get_model_power`). A quote character opens a
   quoted field only at the start of a field (`pvlib/pvsystem/_parse_raw_sam_df`).
-- The message of a `KeyError` is the `repr` of the key, with the quotes Python chooses
-  (`pvlib/eos/_get_model`, `pvlib/eos/_calculate_pvlib_power`, call `unknown inverter`).
-  `%g` in a message of pvlib needs C formatting: `tools::format_g`
+- **Strings.** The message of a `KeyError` is the `repr` of the key: `pystr::repr`,
+  `repr(str)` of Python 3.13 in full (the quotes it chooses, `\\`, `\n`, `\r`, `\t`,
+  `\xNN`, `\uNNNN`, `\UNNNNNNNN` for every character `str.isprintable()` refuses: a zero
+  width space in a name is `\u200b`, a no-break space `\xa0`). `float(str)` reads Unicode
+  decimal digits of every script and strips Unicode white space at both ends:
+  `pystr::float` (`float("４１０")` is 410.0). Both read tables that
+  `parity/unicodetables.py` generates from the reference interpreter, not the Unicode
+  version of a Rust crate (`pvlib/python/*`, `pvlib/eos/_get_model`, call `unknown
+  inverter` of `pvlib/eos/_calculate_pvlib_power`).
+- `%g` in a message of pvlib needs C formatting: `tools::format_g`
   (`pvlib/tools/_degrees_to_index_errors`).
 - **Vectorized solvers run per element.** `scipy.optimize.elementwise.find_minimum`
   iterates all elements together but each stops with its own status and iteration

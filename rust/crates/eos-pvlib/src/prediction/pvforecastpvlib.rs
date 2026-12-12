@@ -6,8 +6,8 @@ use crate::Numeric;
 use crate::inverter::SandiaInverter;
 use crate::location::{self, Location};
 use crate::modelchain::{self, ModelChainResults, PvSystem, Weather};
-use crate::prediction::py_repr;
 use crate::pvsystem::CecModule;
+use crate::pystr;
 use crate::sam::{SamDatabase, SamError, SamModel};
 use crate::solarposition;
 use crate::temperature;
@@ -98,35 +98,13 @@ pub enum ModelSpec {
     Power(f64),
 }
 
-/// Returns `float(text)` of Python for the texts a power rating is written as: blanks
-/// around, underscores between digits, `inf` and `nan`.
-fn py_float(text: &str) -> Option<f64> {
-    let trimmed = text.trim();
-    let characters: Vec<char> = trimmed.chars().collect();
-    let mut plain = String::with_capacity(trimmed.len());
-    for (position, &character) in characters.iter().enumerate() {
-        if character == '_' {
-            let digit_before = position > 0 && characters[position - 1].is_ascii_digit();
-            let digit_after = characters
-                .get(position + 1)
-                .is_some_and(char::is_ascii_digit);
-            if !(digit_before && digit_after) {
-                return None;
-            }
-        } else {
-            plain.push(character);
-        }
-    }
-    plain.parse().ok()
-}
-
 /// The `KeyError` of `database[model_spec]` for a name the database does not hold.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnknownModel(pub String);
 
 impl std::fmt::Display for UnknownModel {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(&py_repr(&self.0))
+        formatter.write_str(&pystr::repr(&self.0))
     }
 }
 
@@ -150,10 +128,10 @@ pub fn get_model<'a>(
                 return Ok(Some(model));
             }
             // If not found by name, check if it is a number string (e.g., "300")
-            match py_float(name) {
-                Some(target_power) => Ok(find_closest_model(target_power, database, device_type)),
+            match pystr::float(name) {
+                Ok(target_power) => Ok(find_closest_model(target_power, database, device_type)),
                 // Not a number, fallback to original behavior (raises KeyError)
-                None => Err(UnknownModel(name.clone())),
+                Err(_) => Err(UnknownModel(name.clone())),
             }
         }
         // If it's a number (int or float), find closest by power
@@ -234,7 +212,7 @@ impl std::fmt::Display for PvlibPowerError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::NanWeather(columns) => {
-                let names: Vec<String> = columns.iter().map(|name| py_repr(name)).collect();
+                let names: Vec<String> = columns.iter().map(|name| pystr::repr(name)).collect();
                 write!(
                     formatter,
                     "PV weather contains NaN values: [{}]",
