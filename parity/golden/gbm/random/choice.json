@@ -291,6 +291,54 @@
     "drawn": {"$nd": {"dtype": "<i8", "shape": [40], "b64": "WDUB7GvKkQOWybmoDCXuRfmuxF1HWdRe6jIlJmZdDwKKdocznNpKTz2a1DjQhCV1bd/FUeidWwMZ9DZdmhZ7Ufa7/InXAQkKINpxrusppDgEgfKI9491Toq8Wz/N/51XADZh94qe9AlUnMMm1vGAASW+DTiFuFMsZchkS3gmxDXohmdYKRi8bkMiyP3ngM5fRHUBOs+GnkCtLNT5zRNdQ/i0nxx7Ddle+/5JLBE/MByAV6rM9tPSTAlDg+ufbJN5G8DIiLuURSzaoLoY9ZPxQfZ+HB4rp34zATHcQ/InMShHUe23fA+YLr96nytouHJSLYiZ+4qnNWMeqNwG715WFUHm9QKT0x4/S+JN6jks9g9ROSvizVhCOw3r2BRlORU+T3VesrgrbWh/kqKwqUbLfQ2qwPsVRb9zPYiSp0PhmzA="}},
     "next_draw": 1510224202
    }
+  },
+  {
+   "label": "seed 0, 1152921504606846976 of 2",
+   "args": {
+    "seed": 0,
+    "population": 2,
+    "size": 1152921504606846976
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+   }
+  },
+  {
+   "label": "seed 0, 1152921504606846976 of 1",
+   "args": {
+    "seed": 0,
+    "population": 1,
+    "size": 1152921504606846976
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+   }
+  },
+  {
+   "label": "seed 0, 9223372036854775807 of 2",
+   "args": {
+    "seed": 0,
+    "population": 2,
+    "size": 9223372036854775807
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+   }
+  },
+  {
+   "label": "seed 0, 1152921504606846976 of 0",
+   "args": {
+    "seed": 0,
+    "population": 0,
+    "size": 1152921504606846976
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "a must be greater than 0 unless no samples are taken"
+   }
   }
  ]
 }

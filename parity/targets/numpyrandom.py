@@ -2,7 +2,8 @@
 
 The planning code draws random numbers in one place: ``vehicle_rule_plan``
 (``optimization/search/warmstart.py:126``) makes ``np.random.default_rng(seed)`` with a
-Python int seed and calls ``standard_normal(n)`` on it, once per vehicle. These cases
+Python int seed and, with noise, calls ``standard_normal(n)`` on it once per vehicle that
+has a target. These cases
 record that generator: the seeding (``SeedSequence``, ``PCG64``), the raw 64-bit stream,
 ``standard_normal`` over long streams and in sequences of calls, the C library functions
 the normal distribution calls (``log1p`` and ``exp``), and the calls ``vehicle_rule_plan``
@@ -303,10 +304,13 @@ def _standard_normal_from_state_case() -> Case:
         standard_normal_from_state,
         "standard_normal(8) of a PCG64 set to a state of the stream of default_rng(0) right "
         "before a draw on a boundary of the ziggurat, which no short stream of a seed "
-        "reaches: a wedge whose test `(f[i-1] - f[i]) * u + f[i] < exp(-x*x/2)` holds only "
-        "with all 53 bits of u, and a mantissa equal to the bound k[0] of box 0, which goes "
-        "to the tail (`rabs < k[i]`, not `<=`). The states are those after "
-        "bit_generator.advance(n).",
+        "reaches: a wedge whose test `(f[i-1] - f[i]) * u + f[i] < exp(-x*x/2)` holds with u "
+        "as a double and fails with u rounded to a float of 32 bits, and a mantissa equal to "
+        "the bound k[0] of box 0, which goes to the tail (`rabs < k[i]`, not `<=`). The "
+        "states are those after bit_generator.advance(n). One more state is not of a seed: "
+        "its increment is even (a seed gives an odd one, the state setter keeps any), and "
+        "its first draw is a wedge of box 1 that is refused only with all 53 bits of u "
+        "(with 52 or 32 bits it is accepted).",
     )
     for what, advance in _BOUNDARY_ADVANCES:
         # PCG64(0) is the bit generator of default_rng(0).
@@ -316,6 +320,14 @@ def _standard_normal_from_state_case() -> Case:
         case.call(f"{what} (advance {advance})", f"{state['state']:x}", f"{state['inc']:x}", 8)
     state = np.random.default_rng(1).bit_generator.state["state"]
     case.call("the first draws of default_rng(1)", f"{state['state']:x}", f"{state['inc']:x}", 8)
+    # Found by solving the generator backwards for a wedge draw of box 1 with a uniform
+    # just on the refusing side (review of the port, 2026-12-12).
+    case.call(
+        "even increment; wedge of box 1 refused by the last bit of the uniform double",
+        "9a28fc3804f6f25967ba333ca6c2b401",
+        "b5ded48d9878572a274be81e9c5aafbc",
+        8,
+    )
     return case
 
 

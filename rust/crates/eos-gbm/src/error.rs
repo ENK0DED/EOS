@@ -72,6 +72,12 @@ pub enum ValueError {
     /// The largest index of a draw does not fit an `int64`
     /// (`numpy/random/_bounded_integers.pyx.in:_rand_int64`).
     HighOutOfBounds,
+    /// The bytes of the drawn rows (8 each) do not fit numpy's signed size, from `2^60`
+    /// rows (`numpy/_core/src/multiarray/ctors.c:PyArray_NewFromDescr_int`).
+    ArrayTooBig,
+    /// The number of drawn rows does not fit numpy's signed size, from `2^63` rows
+    /// (`numpy/_core/src/multiarray/conversion_utils.c:PyArray_IntpFromPyIntConverter`).
+    DimensionExceeded,
 }
 
 impl ValueError {
@@ -139,6 +145,11 @@ impl fmt::Display for ValueError {
                 formatter.write_str("a must be greater than 0 unless no samples are taken")
             }
             Self::HighOutOfBounds => formatter.write_str("high is out of bounds for int64"),
+            Self::ArrayTooBig => formatter.write_str(
+                "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum \
+                 possible size.",
+            ),
+            Self::DimensionExceeded => formatter.write_str("Maximum allowed dimension exceeded"),
         }
     }
 }
@@ -288,6 +299,27 @@ impl From<ValueError> for FitError {
     }
 }
 
+/// Returns the digits of `_Py_dg_dtoa` in mode 0 as `d.ddde<exponent>`: the shortest that
+/// read back as the same float, and of those the nearest to it, with the even last digit
+/// if two are equally near.
+fn shortest_digits(value: f64) -> String {
+    // Rust's `{:e}` writes shortest round-trip digits, but not the even ones of a tie.
+    let shortest = format!("{value:e}");
+    let (mantissa, _) = shortest.split_once('e').expect("`{:e}` writes an exponent");
+    let decimals = mantissa
+        .split_once('.')
+        .map_or(0, |(_, decimals)| decimals.len());
+    // With a precision Rust rounds the exact value, halves to even. That is the nearest
+    // string of this length; it reads back as the float unless only the other string of a
+    // tie does (the float is a power of two, whose neighbours are not equally far).
+    let nearest = format!("{value:.decimals$e}");
+    if nearest.parse::<f64>().map(f64::to_bits) == Ok(value.to_bits()) {
+        nearest
+    } else {
+        shortest
+    }
+}
+
 /// Returns Python's `repr` of a float.
 ///
 /// Port of `Objects/floatobject.c:float_repr` (`PyOS_double_to_string` with mode `'r'`):
@@ -296,6 +328,10 @@ impl From<ValueError> for FitError {
 /// it (`0.0001`, `1e-05`, `9999999999999998.0`, `1e+16`), else in scientific notation with
 /// a signed exponent of at least two digits. A whole number in positional notation ends in
 /// `.0`. NaN of either sign is `nan`.
+///
+/// Where two strings of the shortest length read back as the float and are equally near
+/// it, Python takes the one with the even last digit (`1000000000000000.25` is
+/// `1000000000000000.2`); Rust's shortest digits take the larger one.
 fn float_repr(value: f64) -> String {
     if value.is_nan() {
         return "nan".to_owned();
@@ -303,8 +339,7 @@ fn float_repr(value: f64) -> String {
     if value.is_infinite() {
         return if value > 0.0 { "inf" } else { "-inf" }.to_owned();
     }
-    // Rust's `{:e}` writes the shortest round-trip digits as `d.ddde<exponent>`.
-    let scientific = format!("{value:e}");
+    let scientific = shortest_digits(value);
     let (mantissa, exponent) = scientific
         .split_once('e')
         .expect("`{:e}` writes an exponent");

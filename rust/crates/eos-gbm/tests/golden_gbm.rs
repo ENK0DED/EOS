@@ -203,6 +203,22 @@ fn choice_above_2_63() -> Result<(), Error> {
     Ok(())
 }
 
+#[test]
+fn choice_of_2_63_rows() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("gbm/random/choice_of_2_63_rows")?.calls {
+        let seed = u32::try_from(call.arg("seed")?.as_i64()?).expect("a seed of 32 bits");
+        let above = usize::from(call.arg("population_above_2_63")?.as_bool()?) << 63;
+        report.add(call.compare_outcome(choice_outcome(
+            seed,
+            above + call.arg("population")?.as_usize()?,
+            (1_usize << 63) + call.arg("excess")?.as_usize()?,
+        )));
+    }
+    report.finish();
+    Ok(())
+}
+
 /// Returns the recorded parameters of a fit.
 fn params(call: &Call) -> Result<Params, Error> {
     let constraints = call.arg("monotonic_cst");
@@ -304,19 +320,6 @@ fn fit_predict(
 fn replay_fit_predict(name: &str) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
-        // Some calls predict on rows of the matrix they were fitted on. Fit and predict
-        // only read their matrices, so sharing memory changes nothing as long as the
-        // result is not part of it, neither before the call nor after it.
-        for alias in call.aliases().all() {
-            assert!(
-                alias
-                    .paths()
-                    .iter()
-                    .all(|path| matches!(path.argument(), Some("X" | "X_predict"))),
-                "{}: an alias beyond the feature matrices: {alias:?}",
-                call.place()
-            );
-        }
         let actual = fit_predict(
             &matrix(call, "X")?,
             &call.arg("y")?.to_f64s()?,

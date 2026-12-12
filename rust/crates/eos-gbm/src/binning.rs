@@ -104,6 +104,12 @@ fn percentile_averaged_inverted_cdf(sorted: &[f64], percentiles: &[f64]) -> Vec<
 ///
 /// [`ValueError::EmptyFeature`] if every value is missing: numpy's `sliding_window_view`
 /// raises for the empty array of distinct values.
+///
+/// # Panics
+///
+/// For `max_bins` of 0 and a feature with two or more distinct values, where the reference
+/// fails an `assert` of its own (`AssertionError` without a message). The regressor passes
+/// 255.
 pub fn find_binning_thresholds(col_data: &[f64], max_bins: usize) -> Result<Vec<f64>, ValueError> {
     let mut sorted: Vec<f64> = col_data
         .iter()
@@ -128,6 +134,8 @@ pub fn find_binning_thresholds(col_data: &[f64], max_bins: usize) -> Result<Vec<
             .map(|pair| (pair[0] + pair[1]) / 2.0)
             .collect()
     } else {
+        // `assert bin_thresholds.shape[0] == max_bins - 1` of the reference fails for 0.
+        assert!(max_bins > 0, "no bins for a feature with distinct values");
         let percentiles = np::linspace(0.0, 100.0, max_bins + 1);
         percentile_averaged_inverted_cdf(&sorted, &percentiles[1..max_bins])
     };

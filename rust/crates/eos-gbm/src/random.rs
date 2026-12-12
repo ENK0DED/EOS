@@ -127,8 +127,16 @@ impl RandomState {
     ///
     /// # Errors
     ///
-    /// [`ValueError::EmptyPopulation`] for draws from a population of 0 and
-    /// [`ValueError::HighOutOfBounds`] for a population above `2^63`.
+    /// In numpy's order: [`ValueError::EmptyPopulation`] for draws from a population of 0,
+    /// [`ValueError::HighOutOfBounds`] for a population above `2^63`,
+    /// [`ValueError::DimensionExceeded`] for `2^63` draws or more and
+    /// [`ValueError::ArrayTooBig`] for `2^60` draws or more.
+    ///
+    /// # Panics
+    ///
+    /// Not for a size: below `2^60` draws numpy raises `MemoryError` where the machine
+    /// cannot hold the rows, and this function ends the process there, like every
+    /// allocation of Rust that fails. The reference draws 200 000 rows.
     pub fn choice(&mut self, population: usize, size: usize) -> Result<Vec<usize>, ValueError> {
         if population == 0 && size != 0 {
             return Err(ValueError::EmptyPopulation);
@@ -141,6 +149,15 @@ impl RandomState {
         let high = u64::try_from(population).expect("usize fits 64 bits") - 1;
         if high > i64::MAX.unsigned_abs() {
             return Err(ValueError::HighOutOfBounds);
+        }
+        // `np.empty(size, dtype=np.int64)`: the size and the bytes fit a signed 64 bit int.
+        let size_bound = i64::MAX.unsigned_abs();
+        let draws = u64::try_from(size).expect("usize fits 64 bits");
+        if draws > size_bound {
+            return Err(ValueError::DimensionExceeded);
+        }
+        if draws > size_bound / 8 {
+            return Err(ValueError::ArrayTooBig);
         }
         Ok((0..size)
             .map(|_| usize::try_from(self.bounded(high)).expect("an index below the population"))

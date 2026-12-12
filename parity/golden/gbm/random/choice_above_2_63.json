@@ -87,6 +87,18 @@
     "drawn": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
     "next_draw": 2793336106
    }
+  },
+  {
+   "label": "seed 19, 1152921504606846976 of 2^63 + 1",
+   "args": {
+    "seed": 19,
+    "excess": 1,
+    "size": 1152921504606846976
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "high is out of bounds for int64"
+   }
   }
  ]
 }

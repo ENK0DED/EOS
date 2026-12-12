@@ -135,8 +135,10 @@ fn standard_normal_tail() -> Result<(), Error> {
 #[test]
 fn standard_normal_from_state() -> Result<(), Error> {
     // Draws that start on a boundary of the ziggurat. The first is a wedge that accepts
-    // only with all 53 bits of the uniform double, the second a mantissa equal to the bound
-    // of box 0, which must go to the tail.
+    // with the uniform as a double and not as a float of 32 bits, the second a mantissa
+    // equal to the bound of box 0, which must go to the tail. The last state has an even
+    // increment, and its first draw is a wedge that is refused only with all 53 bits of
+    // the uniform double.
     let mut report = Report::new();
     let mut tail_first = 0;
     for call in &Case::load("random/standard_normal_from_state")?.calls {

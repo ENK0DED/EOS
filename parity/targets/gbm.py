@@ -100,6 +100,19 @@ def choice_above_2_63(seed: int, excess: int, size: int) -> dict[str, Any]:
     return choice(seed, 2**63 + excess, size)
 
 
+def choice_of_2_63_rows(
+    seed: int, population: int, excess: int, population_above_2_63: bool
+) -> dict[str, Any]:
+    """Return ``choice(seed, population, 2**63 + excess)``.
+
+    A golden case holds integers of 64 bits with sign only, so the size is passed as its
+    distance from 2^63, and so is the population with ``population_above_2_63``.
+    """
+    if population_above_2_63:
+        population += 2**63
+    return choice(seed, population, 2**63 + excess)
+
+
 def bin_mapper_transform(X: np.ndarray, X_transform: np.ndarray, random_seed: int) -> np.ndarray:
     """Fit the bin mapper of the regressor on ``X`` and bin ``X_transform`` with it."""
     mapper = _BinMapper(n_bins=MAX_BINS + 1, random_state=random_seed).fit(X)
@@ -412,6 +425,11 @@ def _random_cases() -> list[Case]:
         (12, 3 * 2**40 + 7, 40),
         (13, 2**62 + 1, 40),
         (14, 2**63 - 1, 40),
+        # Sizes numpy refuses before it allocates: 8 bytes per row above 2^63 - 1 bytes.
+        (0, 2, 2**60),
+        (0, 1, 2**60),
+        (0, 2, 2**63 - 1),
+        (0, 0, 2**60),
     ):
         draws.call(f"seed {seed}, {size} of {population}", seed, population, size)
     above = Case(
@@ -420,9 +438,26 @@ def _random_cases() -> list[Case]:
         "numpy's legacy RandomState.choice with replacement from 2^63 + excess rows: 2^63 "
         "is the largest population of int64 draws, above it numpy raises ValueError.",
     )
-    for seed, excess, size in ((15, 0, 40), (16, 1, 3), (17, 2**62, 1), (18, 1, 0)):
+    for seed, excess, size in (
+        (15, 0, 40),
+        (16, 1, 3),
+        (17, 2**62, 1),
+        (18, 1, 0),
+        # The population is refused before the size.
+        (19, 1, 2**60),
+    ):
         above.call(f"seed {seed}, {size} of 2^63 + {excess}", seed, excess, size)
-    return [seeds, draws, above]
+    sizes = Case(
+        "gbm/random/choice_of_2_63_rows",
+        choice_of_2_63_rows,
+        "numpy's legacy RandomState.choice with replacement of 2^63 + excess rows: more "
+        "than the largest size of an array, a ValueError unless the population is refused "
+        "first.",
+    )
+    for population, excess in ((2, 0), (2, 2**63 - 1), (1, 0), (0, 0)):
+        sizes.call(f"2^63 + {excess} of {population}", 0, population, excess, False)
+    sizes.call("2^63 of 2^63 + 1", 0, 1, 0, True)
+    return [seeds, draws, above, sizes]
 
 
 # --------------------------------------------------------------------------------------
@@ -519,9 +554,17 @@ def _branch_case() -> Case:
     ties = np.column_stack([ties, ties[:, 0], 3.0 - ties[:, 1], ties[:, 0] + ties[:, 1]])
     ties_y = ties[:, 0] + 2.0 * ties[:, 1]
     case.call(
-        "ties of gains between features and nodes", ties, ties_y, ties[:50], 8, 0.5, 6, 5, 0.0
+        "ties of gains between features and nodes",
+        ties,
+        ties_y,
+        ties[:50].copy(),
+        8,
+        0.5,
+        6,
+        5,
+        0.0,
     )
-    case.call("ties of gains, 31 leaves", ties, ties_y, ties[:50], 8, 0.5, 31, 5, 0.0)
+    case.call("ties of gains, 31 leaves", ties, ties_y, ties[:50].copy(), 8, 0.5, 31, 5, 0.0)
     doubled = np.concatenate([X[:150], X[:150], X[:150]])
     case.call(
         "every row three times",
@@ -576,7 +619,7 @@ def _branch_case() -> Case:
             f"gradient sums round: targets of six scales, {rows} rows",
             mixed,
             scaled,
-            mixed[:40],
+            mixed[:40].copy(),
             12,
             1.0,
             31,
@@ -616,7 +659,7 @@ def _branch_case() -> Case:
             f"nodes of equal gain at the limit of {leaves} leaves",
             signs,
             mirrored,
-            signs[:32],
+            signs[:32].copy(),
             2,
             1.0,
             leaves,
@@ -677,13 +720,16 @@ def _invalid_parameter_calls(
         case.call(label, X_fit, y_fit, X_to_predict, *settings.values(), constraints)
 
     inf, nan = float("inf"), float("nan")
-    for value in (-1.0, nan, inf, -inf, -1e-05, -5e-324):
+    # Floats whose exact value lies in the middle of two shortest strings: ``repr`` takes
+    # the even last digit (...0.2, ...312, ...312), in positional and scientific notation.
+    ties = (-1000000000000000.25, -65537 * 2.0**-17, -129 * 2.0**-21)
+    for value in (-1.0, nan, inf, -inf, -1e-05, -5e-324, *ties):
         invalid(f"l2_regularization {value!r}", l2_regularization=value)
     invalid("l2_regularization -0.0 is valid", l2_regularization=-0.0)
     for value in (
         0.0, -0.0, -1.0, nan, inf, -inf, -0.0001, -1e-05, -1.5e-05, -0.1, -123.456,
         -9999999999999998.0, -1e16, -1.2345e16, -1e22, -5e-324, -2.2250738585072014e-308,
-        -1.7976931348623157e308,
+        -1.7976931348623157e308, *ties,
     ):  # fmt: skip
         invalid(f"learning_rate {value!r}", learning_rate=value)
     invalid("learning_rate 5e-324 is valid", learning_rate=5e-324)
@@ -732,19 +778,19 @@ def _record_missed_changes(case: Case) -> None:
     rows = np.array([[0.0], [1.0], [2.0]])
     case.call(
         "sign of zero: 0.0 + baseline in predict",
-        rows, np.array([-1.0, 1.0, -5e-324]), rows, 1, 0.1, 3, 1, 0.0,
+        rows, np.array([-1.0, 1.0, -5e-324]), rows.copy(), 1, 0.1, 3, 1, 0.0,
     )  # fmt: skip
     corners = np.array([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0]])
     case.call(
         "monotonic bounds: midpoint of tiny values",
-        corners, np.array([-1.0, 0.0005, 0.9995]), corners, 1, 1.0, 3, 1, 1e308, [1, 0],
+        corners, np.array([-1.0, 0.0005, 0.9995]), corners.copy(), 1, 1.0, 3, 1, 1e308, [1, 0],
     )  # fmt: skip
     for label, values in (
         ("midpoint of two values: large negative", [-1.7e308, -1e308]),
         ("midpoint of two values: subnormal", [5e-324, 1e-323]),
     ):
         pair = np.array(values)[:, None]
-        case.call(label, pair, np.array([0.0, 1.0]), pair, *single_tree)
+        case.call(label, pair, np.array([0.0, 1.0]), pair.copy(), *single_tree)
     halves = np.r_[np.linspace(-1.5e308, -1e308, 127), np.linspace(1e308, 1.5e308, 129)][:, None]
     case.call(
         "binary search over a NaN threshold",
@@ -753,7 +799,7 @@ def _record_missed_changes(case: Case) -> None:
     with_missing = np.array([[0.0, np.nan], [0.0, 1.0], [0.0, 0.0]])
     case.call(
         "gain of the scan from the right: rounded gradient sums",
-        with_missing, np.array([2.0**51, -(2.0**51), 4.0]), with_missing, *single_tree,
+        with_missing, np.array([2.0**51, -(2.0**51), 4.0]), with_missing.copy(), *single_tree,
     )  # fmt: skip
     negative_zeros = np.r_[np.arange(-130.0, 0.0), np.full(250, -0.0), np.arange(1.0, 131.0)]
     case.call(

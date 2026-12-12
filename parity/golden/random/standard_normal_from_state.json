@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "random/standard_normal_from_state",
  "function": "parity.targets.numpyrandom:standard_normal_from_state",
- "description": "standard_normal(8) of a PCG64 set to a state of the stream of default_rng(0) right before a draw on a boundary of the ziggurat, which no short stream of a seed reaches: a wedge whose test `(f[i-1] - f[i]) * u + f[i] < exp(-x*x/2)` holds only with all 53 bits of u, and a mantissa equal to the bound k[0] of box 0, which goes to the tail (`rabs < k[i]`, not `<=`). The states are those after bit_generator.advance(n).",
+ "description": "standard_normal(8) of a PCG64 set to a state of the stream of default_rng(0) right before a draw on a boundary of the ziggurat, which no short stream of a seed reaches: a wedge whose test `(f[i-1] - f[i]) * u + f[i] < exp(-x*x/2)` holds with u as a double and fails with u rounded to a float of 32 bits, and a mantissa equal to the bound k[0] of box 0, which goes to the tail (`rabs < k[i]`, not `<=`). The states are those after bit_generator.advance(n). One more state is not of a seed: its increment is even (a seed gives an odd one, the state setter keeps any), and its first draw is a wedge of box 1 that is refused only with all 53 bits of u (with 52 or 32 bits it is accepted).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -66,6 +66,15 @@
     "size": 8
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "obO7KA0e1j8faAQiskrqPwr85YzhJdU/B5a0ZbvZ9L/zSdPdrPjsP0dxhKdmkdw/dVIrjbgu4b8iYZT+hJjiPw=="}}
+  },
+  {
+   "label": "even increment; wedge of box 1 refused by the last bit of the uniform double",
+   "args": {
+    "state_hex": "9a28fc3804f6f25967ba333ca6c2b401",
+    "inc_hex": "b5ded48d9878572a274be81e9c5aafbc",
+    "size": 8
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "USodO6m80b8zij5HYmrpvwNI3FJkq/U/AOBjVHh64D8Gt7u9ZOHEv4QPKUnjwsG/3PWmWLhm6D8li6xTdYffvw=="}}
   }
  ]
 }

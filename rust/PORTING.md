@@ -487,7 +487,14 @@ recorded NaN thresholds, of fits with infinite feature values
   float ranges reject NaN and infinity. The message ends with Python's `repr` of the value
   (`-1e-05`, `-0.0001`, `-9999999999999998.0`, `-1e+16`): Rust's `{}` and `{:e}` do not
   write it (`gbm/regressor/fit_predict/branches`, "learning_rate …", "all five invalid: …",
-  "max_iter 0 and no rows").
+  "max_iter 0 and no rows"). Their digits differ too, for about one float in 4 000: where
+  two shortest strings are equally near the float, Python takes the even last digit
+  (`repr(1000000000000000.25)` is `1000000000000000.2`) and Rust the larger one. Take the
+  number of digits from `{:e}`, write the float again with that precision (Rust rounds the
+  exact value, halves to even) and keep the result if it reads back as the same float
+  ("learning_rate -1000000000000000.2", "learning_rate -0.5000076293945312",
+  "learning_rate -6.151199340820312e-05"). This holds for every port that writes a float
+  as Python does.
 
 - **Float32 gradients, float64 sums.** The gradient of a sample is `(raw - y) as f32`; the
   histograms add these in float64, in the order of the samples of the node (a split keeps
