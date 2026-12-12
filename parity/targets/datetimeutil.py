@@ -2488,6 +2488,9 @@ def _time_cases(tests: types.ModuleType) -> list[Case]:
                 ("hash", [values["tokyo"]]),
                 ("hash", [eos((16, 30, 15, 0), _tz("Europe/Berlin"))]),
                 ("hash", [eos((20, 15, 15, 0), _tz("Asia/Kathmandu"))]),
+                # Otherwise equal to "utc": only the second, only the microsecond.
+                ("hash", [eos((14, 30, 16, 0), utc)]),
+                ("hash", [eos((14, 30, 15, 1), utc)]),
             ):
                 method.call(f"{name} {m} {args!r} local {local}", _ctx(local), value, m, args)
     # in_timezone arguments outside the annotation: pendulum._safe_timezone, then replace.
