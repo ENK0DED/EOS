@@ -4165,6 +4165,132 @@
    }
   },
   {
+   "label": "water at 2**53 \u00b0C below an int minimum 2**53 + 1",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s5"},
+     "values": {"$shared": "s6"},
+     "present": {"$shared": "s7"},
+     "status": {"$shared": "s8"},
+     "zone": ["timezone", 0, null]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s5"},
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAQEMAAAAAAABAQwAAAAAAAEBDAAAAAAAAQEMAAAAAAABAQwAAAAAAAEBDAAAAAAAAQEMAAAAAAABAQwAAAAAAAEBDAAAAAAAAQEMAAAAAAABAQwAAAAAAAEBDAAAAAAAAQEM="}},
+     "present": {"$shared": "s7"},
+     "status": {"$shared": "s8"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 3, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "water_conductance_w_per_k": 1,
+     "room_conductance_w_per_k": 0,
+     "minimum_temperature_c": 9007199254740993,
+     "maximum_temperature_c": 9007199254750992,
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Observed emitter state lies outside its calibrated temperature bounds"
+   }
+  },
+  {
+   "label": "water at -2**53 \u00b0C below an int minimum -2**53 + 1",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s5"},
+     "values": {"$shared": "s6"},
+     "present": {"$shared": "s7"},
+     "status": {"$shared": "s8"},
+     "zone": ["timezone", 0, null]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s5"},
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAQMMAAAAAAABAwwAAAAAAAEDDAAAAAAAAQMMAAAAAAABAwwAAAAAAAEDDAAAAAAAAQMMAAAAAAABAwwAAAAAAAEDDAAAAAAAAQMMAAAAAAABAwwAAAAAAAEDDAAAAAAAAQMM="}},
+     "present": {"$shared": "s7"},
+     "status": {"$shared": "s8"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 3, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "water_conductance_w_per_k": 1,
+     "room_conductance_w_per_k": 0,
+     "minimum_temperature_c": -9007199254740991,
+     "maximum_temperature_c": -9007199254730992,
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Observed emitter state lies outside its calibrated temperature bounds"
+   }
+  },
+  {
+   "label": "water at 2**63 \u00b0C below an int minimum 2**63 + 1",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s5"},
+     "values": {"$shared": "s6"},
+     "present": {"$shared": "s7"},
+     "status": {"$shared": "s8"},
+     "zone": ["timezone", 0, null]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s5"},
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAA4EMAAAAAAADgQwAAAAAAAOBDAAAAAAAA4EMAAAAAAADgQwAAAAAAAOBDAAAAAAAA4EMAAAAAAADgQwAAAAAAAOBDAAAAAAAA4EMAAAAAAADgQwAAAAAAAOBDAAAAAAAA4EM="}},
+     "present": {"$shared": "s7"},
+     "status": {"$shared": "s8"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 3, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "water_conductance_w_per_k": 1,
+     "room_conductance_w_per_k": 0,
+     "minimum_temperature_c": "9223372036854775809",
+     "maximum_temperature_c": "9223372036854785808",
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Observed emitter state lies outside its calibrated temperature bounds"
+   }
+  },
+  {
    "label": "messy",
    "args": {
     "room": {

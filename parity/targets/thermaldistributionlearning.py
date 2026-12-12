@@ -34,6 +34,11 @@ def estimate_emitter_temperature(
     return instance_outcome(estimate)
 
 
+def _digits(value: int) -> int | str:
+    """An int as the case passes it: its decimal digits beyond 64 bits."""
+    return value if -(2**63) <= value < 2**63 else str(value)
+
+
 def _histories(seed: int, hours: float, step: int, zone: Any) -> dict[str, dict[str, Any]]:
     rng = np.random.default_rng(seed)
     n = int(hours * 3600 // step) + 1
@@ -159,6 +164,15 @@ def _case() -> Case:
                              ("10**30", str(10**30)), ("10**305", str(10**305)),
                              ("10**400", str(10**400))):  # fmt: skip
             call(f"int {name} {label}", three, now=at, **{name: value})
+    # The final bounds check compares the float temperature with int bounds exactly: water
+    # held at 2**53 °C lies below a minimum of 2**53 + 1, whose float is 2**53.
+    for label, value in (("2**53", 2**53), ("-2**53", -(2**53)), ("2**63", 2**63)):
+        constant = _histories(51, 3, 900, utc)
+        constant["water"]["values"][:] = float(value)
+        call(f"water at {label} °C below an int minimum {label} + 1", constant, now=at,
+             minimum_temperature_c=_digits(value + 1),
+             maximum_temperature_c=_digits(value + 10000), room_conductance_w_per_k=0,
+             water_conductance_w_per_k=1, capacity_j_per_k=0.1)  # fmt: skip
     messy = {
         "room": _perturb(52, h["room"], gaps=((20, 3),), duplicates=5, shuffle=True),
         "water": _perturb(53, h["water"], duplicates=4, shuffle=True),
