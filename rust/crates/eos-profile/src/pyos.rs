@@ -623,7 +623,12 @@ mod tests {
             ("a/../b", "a/../b"),
             ("a.json/", "a.json"),
         ] {
-            assert_eq!(pure_path(Path::new(path)), PathBuf::from(pure), "{path:?}");
+            // `PathBuf` equality ignores repeated slashes: compare the text.
+            assert_eq!(
+                pure_path(Path::new(path)).as_os_str(),
+                std::ffi::OsStr::new(pure),
+                "{path:?}"
+            );
         }
     }
 
@@ -641,7 +646,11 @@ mod tests {
             ("../../a", "../../a"),
             ("a/./", "a"),
         ] {
-            assert_eq!(normpath(Path::new(path)), PathBuf::from(normal), "{path:?}");
+            assert_eq!(
+                normpath(Path::new(path)).as_os_str(),
+                std::ffi::OsStr::new(normal),
+                "{path:?}"
+            );
         }
     }
 }

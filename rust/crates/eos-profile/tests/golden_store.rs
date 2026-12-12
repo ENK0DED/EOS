@@ -14,6 +14,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use common::encode;
 use common::forms::{battery_form, inverter_form};
+use eos_numeric::PyException as _;
 use eos_parity::{Call, Case, Error as CaseError, Report, Value as Golden};
 use eos_profile::Error;
 use eos_profile::batteryprofileruntime::Interpolation;
@@ -132,7 +133,7 @@ fn kinds_and_the_registry() {
                 Err(error) => Golden::map([(
                     "raises",
                     Golden::map([
-                        ("type", Golden::Str("ValueError".into())),
+                        ("type", Golden::Str(error.class_name().to_owned())),
                         ("message", Golden::Str(error.to_string())),
                     ]),
                 )]),
@@ -749,19 +750,16 @@ fn scenario(call: &Call, index: usize) -> Result<Golden, CaseError> {
                 "ok",
                 Golden::map([("result", result), ("log", strings(log))]),
             )]),
-            Err(error) => {
-                use eos_numeric::PyException as _;
-                Golden::map([(
-                    "raises",
-                    Golden::map([
-                        ("type", Golden::Str(error.class_name().to_owned())),
-                        (
-                            "message",
-                            Golden::Str(scenario.text.text(&error.to_string())),
-                        ),
-                    ]),
-                )])
-            }
+            Err(error) => Golden::map([(
+                "raises",
+                Golden::map([
+                    ("type", Golden::Str(error.class_name().to_owned())),
+                    (
+                        "message",
+                        Golden::Str(scenario.text.text(&error.to_string())),
+                    ),
+                ]),
+            )]),
         };
         outcomes.push(outcome);
     }

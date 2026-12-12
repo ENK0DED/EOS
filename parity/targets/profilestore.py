@@ -185,7 +185,7 @@ def register_subclass_sequence(classes: list[list[Any]]) -> dict[str, Any]:
             try:
                 _define(module, qualname, kind, own_kind)
             except ValueError as error:
-                outcomes.append({"raises": {"type": "ValueError", "message": str(error)}})
+                outcomes.append({"raises": {"type": type(error).__name__, "message": str(error)}})
             else:
                 outcomes.append({"ok": None})
         return {"outcomes": outcomes, **_registry()}
