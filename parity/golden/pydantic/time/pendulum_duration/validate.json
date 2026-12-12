@@ -443,14 +443,14 @@
       "model",
       "DurationField",
       {
-       "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+       "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
        "y": null
       },
       ["x"],
       null
      ],
      "dump": {
-      "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+      "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
       "y": null
      },
      "dump_python_json": {
@@ -2741,14 +2741,14 @@
       "model",
       "DurationField",
       {
-       "x": ["duration", "pydantic", -1, -1, 0, 0, 0],
+       "x": ["duration", "pydantic", -1, 86399, 0, 0, 0],
        "y": null
       },
       ["x"],
       null
      ],
      "dump": {
-      "x": ["duration", "pydantic", -1, -1, 0, 0, 0],
+      "x": ["duration", "pydantic", -1, 86399, 0, 0, 0],
       "y": null
      },
      "dump_python_json": {
@@ -2924,33 +2924,33 @@
     },
     "model": "DurationField",
     "data": {
-     "x": ["duration", "pendulum", -4, -14400, 0, 0, 0]
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
     },
     "kind": "python"
    },
    "result": {
     "ok": {
-     "repr": "DurationField(x=Duration(days=-4, hours=-4), y=None)",
+     "repr": "DurationField(x=Duration(days=-3, hours=-4), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
       "DurationField",
       {
-       "x": ["duration", "pydantic", -5, -14400, 0, 0, 0],
+       "x": ["duration", "pydantic", -4, 72000, 0, 0, 0],
        "y": null
       },
       ["x"],
       null
      ],
      "dump": {
-      "x": ["duration", "pydantic", -5, -14400, 0, 0, 0],
+      "x": ["duration", "pydantic", -4, 72000, 0, 0, 0],
       "y": null
      },
      "dump_python_json": {
-      "x": "-P4DT4H",
+      "x": "-P3DT4H",
       "y": null
      },
-     "dump_json": "{\"x\":\"-P4DT4H\",\"y\":null}"
+     "dump_json": "{\"x\":\"-P3DT4H\",\"y\":null}"
     }
    }
   },
@@ -3448,14 +3448,14 @@
       "model",
       "DurationField",
       {
-       "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+       "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
        "y": null
       },
       ["x"],
       null
      ],
      "dump": {
-      "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+      "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
       "y": null
      },
      "dump_python_json": {
@@ -5804,14 +5804,14 @@
       "model",
       "DurationField",
       {
-       "x": ["duration", "pydantic", -1, -1, 0, 0, 0],
+       "x": ["duration", "pydantic", -1, 86399, 0, 0, 0],
        "y": null
       },
       ["x"],
       null
      ],
      "dump": {
-      "x": ["duration", "pydantic", -1, -1, 0, 0, 0],
+      "x": ["duration", "pydantic", -1, 86399, 0, 0, 0],
       "y": null
      },
      "dump_python_json": {
@@ -5992,33 +5992,33 @@
     },
     "model": "DurationField",
     "data": {
-     "x": ["duration", "pendulum", -4, -14400, 0, 0, 0]
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
     },
     "kind": "python"
    },
    "result": {
     "ok": {
-     "repr": "DurationField(x=Duration(days=-4, hours=-4), y=None)",
+     "repr": "DurationField(x=Duration(days=-3, hours=-4), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
       "DurationField",
       {
-       "x": ["duration", "pydantic", -5, -14400, 0, 0, 0],
+       "x": ["duration", "pydantic", -4, 72000, 0, 0, 0],
        "y": null
       },
       ["x"],
       null
      ],
      "dump": {
-      "x": ["duration", "pydantic", -5, -14400, 0, 0, 0],
+      "x": ["duration", "pydantic", -4, 72000, 0, 0, 0],
       "y": null
      },
      "dump_python_json": {
-      "x": "-P4DT4H",
+      "x": "-P3DT4H",
       "y": null
      },
-     "dump_json": "{\"x\":\"-P4DT4H\",\"y\":null}"
+     "dump_json": "{\"x\":\"-P3DT4H\",\"y\":null}"
     }
    }
   },
@@ -9201,14 +9201,14 @@
       "model",
       "DurationField",
       {
-       "x": ["duration", "pydantic", -1, -1, 0, 0, 0],
+       "x": ["duration", "pydantic", -1, 86399, 0, 0, 0],
        "y": null
       },
       ["x"],
       null
      ],
      "dump": {
-      "x": ["duration", "pydantic", -1, -1, 0, 0, 0],
+      "x": ["duration", "pydantic", -1, 86399, 0, 0, 0],
       "y": null
      },
      "dump_python_json": {
@@ -9384,33 +9384,33 @@
     },
     "model": "DurationField",
     "data": {
-     "x": ["duration", "pendulum", -4, -14400, 0, 0, 0]
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
     },
     "kind": "strict"
    },
    "result": {
     "ok": {
-     "repr": "DurationField(x=Duration(days=-4, hours=-4), y=None)",
+     "repr": "DurationField(x=Duration(days=-3, hours=-4), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
       "DurationField",
       {
-       "x": ["duration", "pydantic", -5, -14400, 0, 0, 0],
+       "x": ["duration", "pydantic", -4, 72000, 0, 0, 0],
        "y": null
       },
       ["x"],
       null
      ],
      "dump": {
-      "x": ["duration", "pydantic", -5, -14400, 0, 0, 0],
+      "x": ["duration", "pydantic", -4, 72000, 0, 0, 0],
       "y": null
      },
      "dump_python_json": {
-      "x": "-P4DT4H",
+      "x": "-P3DT4H",
       "y": null
      },
-     "dump_json": "{\"x\":\"-P4DT4H\",\"y\":null}"
+     "dump_json": "{\"x\":\"-P3DT4H\",\"y\":null}"
     }
    }
   },
@@ -10190,14 +10190,14 @@
       "model",
       "DurationField",
       {
-       "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+       "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
        "y": null
       },
       ["x"],
       null
      ],
      "dump": {
-      "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+      "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
       "y": null
      },
      "dump_python_json": {

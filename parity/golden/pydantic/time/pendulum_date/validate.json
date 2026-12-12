@@ -2350,7 +2350,7 @@
     },
     "model": "DateField",
     "data": {
-     "x": ["duration", "pendulum", -4, -14400, 0, 0, 0]
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
     },
     "kind": "python"
    },
@@ -2364,11 +2364,11 @@
        "type": "value_error",
        "loc": ["tuple", "x"],
        "msg": "value is not a valid date",
-       "input": ["duration", "pendulum", -5, -14400, 0, 0, 0]
+       "input": ["duration", "pendulum", -4, 72000, 0, 0, 0]
       }
      ],
-     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=Duration(days=-4, hours=-4), input_type=Duration]",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"-P4DT4H\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=Duration(days=-3, hours=-4), input_type=Duration]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"-P3DT4H\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -4804,7 +4804,7 @@
     },
     "model": "DateField",
     "data": {
-     "x": ["duration", "pendulum", -4, -14400, 0, 0, 0]
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
     },
     "kind": "python"
    },
@@ -4818,11 +4818,11 @@
        "type": "value_error",
        "loc": ["tuple", "x"],
        "msg": "value is not a valid date",
-       "input": ["duration", "pendulum", -5, -14400, 0, 0, 0]
+       "input": ["duration", "pendulum", -4, 72000, 0, 0, 0]
       }
      ],
-     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=Duration(days=-4, hours=-4), input_type=Duration]",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"-P4DT4H\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=Duration(days=-3, hours=-4), input_type=Duration]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"-P3DT4H\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -7857,7 +7857,7 @@
     },
     "model": "DateField",
     "data": {
-     "x": ["duration", "pendulum", -4, -14400, 0, 0, 0]
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
     },
     "kind": "strict"
    },
@@ -7871,11 +7871,11 @@
        "type": "value_error",
        "loc": ["tuple", "x"],
        "msg": "value is not a valid date",
-       "input": ["duration", "pendulum", -5, -14400, 0, 0, 0]
+       "input": ["duration", "pendulum", -4, 72000, 0, 0, 0]
       }
      ],
-     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=Duration(days=-4, hours=-4), input_type=Duration]",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"-P4DT4H\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=Duration(days=-3, hours=-4), input_type=Duration]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"-P3DT4H\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },

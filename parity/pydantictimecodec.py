@@ -12,9 +12,15 @@ is a tagged list, the other values are those of ``pydanticcodec``:
   the class ``stdlib``, ``pendulum`` or ``eos`` (``utils/datetimeutil.py:Time``).
 - ``datetime.timedelta`` and pendulum's ``Duration``:
   ``["duration", "<class>", days, seconds, microseconds, years, months]`` with the class
-  ``timedelta``, ``pendulum`` or ``pydantic``; ``days`` is that of the ``timedelta`` (it
-  includes ``365 * years + 30 * months``). pendulum's ``Interval`` has no form: no field of
+  ``timedelta``, ``pendulum`` or ``pydantic``; ``days``, ``seconds`` and ``microseconds`` are
+  the fields of the ``timedelta`` itself, read with the descriptors of ``datetime.timedelta``
+  (pendulum's ``seconds`` and ``microseconds`` are its own signed remainders), so ``days``
+  includes ``365 * years + 30 * months``. pendulum's ``Interval`` has no form: no field of
   EOS receives one.
+
+Every date object is decoded again right after it is encoded and compared with the
+original (class, value, fold, zone and pendulum's own fields), so that an input of a case
+is the object the target was given.
 - a zone (``zone`` above, also alone as ``["zone", zone]``): ``None``, ``["Timezone", key]``,
   ``["ZoneInfo", key]``, ``["FixedTimezone", offset, name]``, ``["timezone", offset in
   microseconds, name or None]`` (``None`` for the default name) and ``["TzInfo", seconds]``
@@ -24,8 +30,9 @@ Any other value raises ``TypeError``, as in ``pydanticcodec``.
 """
 
 import datetime
+import enum
 import zoneinfo
-from typing import Any
+from typing import Any, Optional
 
 import pendulum
 from pendulum.tz.timezone import FixedTimezone, Timezone
@@ -144,9 +151,9 @@ def _date_object(value: Any) -> Any:
         return [
             "duration",
             _class_name(value, _DURATION_CLASSES),
-            value.days,
-            value.seconds,
-            value.microseconds,
+            datetime.timedelta.days.__get__(value),
+            datetime.timedelta.seconds.__get__(value),
+            datetime.timedelta.microseconds.__get__(value),
             years,
             months,
         ]
@@ -155,10 +162,59 @@ def _date_object(value: Any) -> Any:
     return NotImplemented
 
 
+# pendulum's own fields of a ``Duration``, which its constructor derives.
+_DURATION_FIELDS = (
+    "_years",
+    "_months",
+    "_weeks",
+    "_days",
+    "_remaining_days",
+    "_seconds",
+    "_microseconds",
+    "_total",
+)
+
+
+def _same(original: Any, decoded: Any) -> bool:
+    """Whether ``decoded`` is ``original`` as far as a golden form can tell."""
+    if type(original) is not type(decoded):
+        return False
+    if isinstance(original, datetime.timedelta):
+        base = datetime.timedelta
+        if any(
+            field.__get__(original) != field.__get__(decoded)
+            for field in (base.days, base.seconds, base.microseconds)
+        ):
+            return False
+        return all(
+            getattr(original, name, None) == getattr(decoded, name, None)
+            for name in _DURATION_FIELDS
+        )
+    if isinstance(original, (datetime.datetime, datetime.time)):
+        fields = ("hour", "minute", "second", "microsecond", "fold")
+        if isinstance(original, datetime.datetime):
+            fields = ("year", "month", "day", *fields)
+        return all(getattr(original, f) == getattr(decoded, f) for f in fields) and encode_zone(
+            original.tzinfo
+        ) == encode_zone(decoded.tzinfo)
+    if isinstance(original, datetime.date):
+        return (original.year, original.month, original.day) == (
+            decoded.year,
+            decoded.month,
+            decoded.day,
+        )
+    return encode_zone(original) == encode_zone(decoded)
+
+
 def encode(value: Any) -> Any:
-    """Return ``value`` in the tagged form of ``pydanticcodec`` with the date objects above."""
+    """Return ``value`` in the tagged form of ``pydanticcodec`` with the date objects above.
+
+    Raises ``TypeError`` for a date object that its golden form does not give back.
+    """
     date = _date_object(value)
     if date is not NotImplemented:
+        if not _same(value, decode(date, {})):
+            raise TypeError(f"the golden form {date!r} does not give back {value!r}")
         return date
     kind = type(value)
     if kind is list:
@@ -181,10 +237,15 @@ def encode(value: Any) -> Any:
     return pydanticcodec.encode(value)
 
 
-def decode(value: Any, models: dict[str, type[BaseModel]]) -> Any:
-    """Return the Python value of an encoded input."""
+def decode(
+    value: Any,
+    models: dict[str, type[BaseModel]],
+    enums: Optional[dict[str, type[enum.Enum]]] = None,
+) -> Any:
+    """Return the Python value of an encoded input; ``enums`` are the enum classes it names."""
+    enums = enums or {}
     if isinstance(value, dict):
-        return {key: decode(item, models) for key, item in value.items()}
+        return {key: decode(item, models, enums) for key, item in value.items()}
     if not isinstance(value, list):
         return value
     tag, *items = value
@@ -215,12 +276,12 @@ def decode(value: Any, models: dict[str, type[BaseModel]]) -> Any:
     if tag == "zone":
         return decode_zone(items[0])
     if tag == "list":
-        return [decode(item, models) for item in items]
+        return [decode(item, models, enums) for item in items]
     if tag == "tuple":
-        return tuple(decode(item, models) for item in items)
+        return tuple(decode(item, models, enums) for item in items)
     if tag == "dict":
-        return {decode(key, models): decode(item, models) for key, item in items}
-    return pydanticcodec.decode(value, {}, models)
+        return {decode(key, models, enums): decode(item, models, enums) for key, item in items}
+    return pydanticcodec.decode(value, enums, models)
 
 
 def error_outcome(error: ValidationError) -> dict[str, Any]:

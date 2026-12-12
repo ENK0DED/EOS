@@ -614,7 +614,7 @@
         0,
         ["Timezone", "UTC"]
        ],
-       "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+       "ttl_duration": ["duration", "pydantic", -2, 79200, 0, 0, 0]
       },
       ["cache_file", "ttl_duration", "until_datetime"],
       null
@@ -628,7 +628,7 @@
        0,
        ["Timezone", "UTC"]
       ],
-      "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+      "ttl_duration": ["duration", "pydantic", -2, 79200, 0, 0, 0]
      },
      "dump_python_json": {
       "cache_file": 1,
@@ -671,7 +671,7 @@
         0,
         ["Timezone", "UTC"]
        ],
-       "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+       "ttl_duration": ["duration", "pydantic", -2, 79200, 0, 0, 0]
       },
       ["cache_file", "ttl_duration", "until_datetime"],
       null
@@ -685,7 +685,7 @@
        0,
        ["Timezone", "UTC"]
       ],
-      "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+      "ttl_duration": ["duration", "pydantic", -2, 79200, 0, 0, 0]
      },
      "dump_python_json": {
       "cache_file": 1,
@@ -727,7 +727,7 @@
         1,
         ["Timezone", "UTC"]
        ],
-       "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+       "ttl_duration": ["duration", "pydantic", -2, 79200, 0, 0, 0]
       },
       ["cache_file", "ttl_duration", "until_datetime"],
       null
@@ -741,7 +741,7 @@
        1,
        ["Timezone", "UTC"]
       ],
-      "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+      "ttl_duration": ["duration", "pydantic", -2, 79200, 0, 0, 0]
      },
      "dump_python_json": {
       "cache_file": 1,
@@ -779,7 +779,7 @@
         0,
         ["Timezone", "UTC"]
        ],
-       "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+       "ttl_duration": ["duration", "pydantic", -2, 79200, 0, 0, 0]
       },
       ["cache_file", "ttl_duration", "until_datetime"],
       null
@@ -793,7 +793,7 @@
        0,
        ["Timezone", "UTC"]
       ],
-      "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+      "ttl_duration": ["duration", "pydantic", -2, 79200, 0, 0, 0]
      },
      "dump_python_json": {
       "cache_file": 1,
@@ -831,7 +831,7 @@
         1,
         ["Timezone", "UTC"]
        ],
-       "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+       "ttl_duration": ["duration", "pydantic", -2, 79200, 0, 0, 0]
       },
       ["cache_file", "ttl_duration", "until_datetime"],
       null
@@ -845,7 +845,7 @@
        1,
        ["Timezone", "UTC"]
       ],
-      "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+      "ttl_duration": ["duration", "pydantic", -2, 79200, 0, 0, 0]
      },
      "dump_python_json": {
       "cache_file": 1,

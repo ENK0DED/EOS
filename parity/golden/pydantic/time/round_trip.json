@@ -829,15 +829,15 @@
        "model",
        "DurationField",
        {
-        "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
-        "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+        "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
+        "y": ["duration", "pydantic", -1, 81000, 0, 0, 0]
        },
        ["x", "y"],
        null
       ],
       "dump": {
-       "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
-       "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+       "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
+       "y": ["duration", "pydantic", -1, 81000, 0, 0, 0]
       },
       "dump_python_json": {
        "x": "-PT1H30M",
@@ -855,15 +855,15 @@
        "model",
        "DurationField",
        {
-        "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
-        "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+        "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
+        "y": ["duration", "pydantic", -1, 81000, 0, 0, 0]
        },
        ["x", "y"],
        null
       ],
       "dump": {
-       "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
-       "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+       "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
+       "y": ["duration", "pydantic", -1, 81000, 0, 0, 0]
       },
       "dump_python_json": {
        "x": "-PT1H30M",
@@ -1103,15 +1103,15 @@
        "model",
        "DurationField",
        {
-        "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
-        "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+        "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
+        "y": ["duration", "pydantic", -1, 81000, 0, 0, 0]
        },
        ["x", "y"],
        null
       ],
       "dump": {
-       "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
-       "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+       "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
+       "y": ["duration", "pydantic", -1, 81000, 0, 0, 0]
       },
       "dump_python_json": {
        "x": "-PT1H30M",
@@ -1129,15 +1129,15 @@
        "model",
        "DurationField",
        {
-        "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
-        "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+        "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
+        "y": ["duration", "pydantic", -1, 81000, 0, 0, 0]
        },
        ["x", "y"],
        null
       ],
       "dump": {
-       "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
-       "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+       "x": ["duration", "pydantic", -1, 81000, 0, 0, 0],
+       "y": ["duration", "pydantic", -1, 81000, 0, 0, 0]
       },
       "dump_python_json": {
        "x": "-PT1H30M",

@@ -2602,7 +2602,7 @@
     },
     "model": "TimeField",
     "data": {
-     "x": ["duration", "pendulum", -4, -14400, 0, 0, 0]
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
     },
     "kind": "python"
    },
@@ -2615,16 +2615,16 @@
       {
        "type": "value_error",
        "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: -4 days -4 hours",
-       "input": ["duration", "pendulum", -5, -14400, 0, 0, 0],
+       "msg": "Value error, Invalid time value: -3 days -4 hours",
+       "input": ["duration", "pendulum", -4, 72000, 0, 0, 0],
        "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: -4 days -4 hours"]
+        "error": ["exception", "ValueError", "Invalid time value: -3 days -4 hours"]
        },
        "url": "https://errors.pydantic.dev/2.14/v/value_error"
       }
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: -4 days -4 hours [type=value_error, input_value=Duration(days=-4, hours=-4), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: -4 days -4 hours\",\"input\":\"-P4DT4H\",\"ctx\":{\"error\":\"Invalid time value: -4 days -4 hours\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: -3 days -4 hours [type=value_error, input_value=Duration(days=-3, hours=-4), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: -3 days -4 hours\",\"input\":\"-P3DT4H\",\"ctx\":{\"error\":\"Invalid time value: -3 days -4 hours\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -5320,7 +5320,7 @@
     },
     "model": "TimeField",
     "data": {
-     "x": ["duration", "pendulum", -4, -14400, 0, 0, 0]
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
     },
     "kind": "python"
    },
@@ -5333,16 +5333,16 @@
       {
        "type": "value_error",
        "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: -4 days -4 hours",
-       "input": ["duration", "pendulum", -5, -14400, 0, 0, 0],
+       "msg": "Value error, Invalid time value: -3 days -4 hours",
+       "input": ["duration", "pendulum", -4, 72000, 0, 0, 0],
        "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: -4 days -4 hours"]
+        "error": ["exception", "ValueError", "Invalid time value: -3 days -4 hours"]
        },
        "url": "https://errors.pydantic.dev/2.14/v/value_error"
       }
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: -4 days -4 hours [type=value_error, input_value=Duration(days=-4, hours=-4), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: -4 days -4 hours\",\"input\":\"-P4DT4H\",\"ctx\":{\"error\":\"Invalid time value: -4 days -4 hours\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: -3 days -4 hours [type=value_error, input_value=Duration(days=-3, hours=-4), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: -3 days -4 hours\",\"input\":\"-P3DT4H\",\"ctx\":{\"error\":\"Invalid time value: -3 days -4 hours\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -8725,7 +8725,7 @@
     },
     "model": "TimeField",
     "data": {
-     "x": ["duration", "pendulum", -4, -14400, 0, 0, 0]
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
     },
     "kind": "strict"
    },
@@ -8738,16 +8738,16 @@
       {
        "type": "value_error",
        "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: -4 days -4 hours",
-       "input": ["duration", "pendulum", -5, -14400, 0, 0, 0],
+       "msg": "Value error, Invalid time value: -3 days -4 hours",
+       "input": ["duration", "pendulum", -4, 72000, 0, 0, 0],
        "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: -4 days -4 hours"]
+        "error": ["exception", "ValueError", "Invalid time value: -3 days -4 hours"]
        },
        "url": "https://errors.pydantic.dev/2.14/v/value_error"
       }
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: -4 days -4 hours [type=value_error, input_value=Duration(days=-4, hours=-4), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: -4 days -4 hours\",\"input\":\"-P4DT4H\",\"ctx\":{\"error\":\"Invalid time value: -4 days -4 hours\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: -3 days -4 hours [type=value_error, input_value=Duration(days=-3, hours=-4), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: -3 days -4 hours\",\"input\":\"-P3DT4H\",\"ctx\":{\"error\":\"Invalid time value: -3 days -4 hours\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },

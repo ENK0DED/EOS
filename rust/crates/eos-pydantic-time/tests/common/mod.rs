@@ -216,8 +216,15 @@ fn decode_date_object(tag: &str, items: &[Golden]) -> Option<Value> {
                     )
                     .expect("a timedelta"),
                 ),
+                // `days` holds `365 * years + 30 * months`; the difference is the `days`
+                // argument (Python ints: computed wide, it fits when the duration does).
                 class => Duration::new(
-                    Num::Int(days - 365 * years - 30 * months),
+                    Num::Int(
+                        i64::try_from(
+                            i128::from(days) - 365 * i128::from(years) - 30 * i128::from(months),
+                        )
+                        .expect("a days argument of 64 bits"),
+                    ),
                     Num::Int(seconds),
                     Num::Int(microseconds),
                     Num::ZERO,
@@ -451,9 +458,10 @@ fn encode_ext(value: &eos_pydantic::value::ExtValue) -> Golden {
             "duration",
             [
                 s(class),
-                Golden::Int(d.days()),
-                Golden::Int(d.seconds()),
-                Golden::Int(d.microseconds()),
+                // The fields of the `timedelta` itself, not pendulum's signed remainders.
+                Golden::Int(d.td.days()),
+                Golden::Int(d.td.seconds()),
+                Golden::Int(d.td.microseconds()),
                 Golden::Int(years),
                 Golden::Int(months),
             ],

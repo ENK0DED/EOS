@@ -5293,7 +5293,7 @@
     },
     "model": "DatetimeField",
     "data": {
-     "x": ["duration", "pendulum", -4, -14400, 0, 0, 0]
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
     },
     "kind": "python"
    },
@@ -5307,12 +5307,12 @@
        "type": "datetime_type",
        "loc": ["tuple", "x"],
        "msg": "Input should be a valid datetime",
-       "input": ["duration", "pendulum", -5, -14400, 0, 0, 0],
+       "input": ["duration", "pendulum", -4, 72000, 0, 0, 0],
        "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
       }
      ],
-     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(days=-4, hours=-4), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
-     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"-P4DT4H\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(days=-3, hours=-4), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"-P3DT4H\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
     }
    }
   },
@@ -10761,7 +10761,7 @@
     },
     "model": "DatetimeField",
     "data": {
-     "x": ["duration", "pendulum", -4, -14400, 0, 0, 0]
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
     },
     "kind": "python"
    },
@@ -10775,12 +10775,12 @@
        "type": "datetime_type",
        "loc": ["tuple", "x"],
        "msg": "Input should be a valid datetime",
-       "input": ["duration", "pendulum", -5, -14400, 0, 0, 0],
+       "input": ["duration", "pendulum", -4, 72000, 0, 0, 0],
        "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
       }
      ],
-     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(days=-4, hours=-4), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
-     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"-P4DT4H\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(days=-3, hours=-4), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"-P3DT4H\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
     }
    }
   },
@@ -15046,7 +15046,7 @@
     },
     "model": "DatetimeField",
     "data": {
-     "x": ["duration", "pendulum", -4, -14400, 0, 0, 0]
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
     },
     "kind": "strict"
    },
@@ -15060,12 +15060,12 @@
        "type": "datetime_type",
        "loc": ["tuple", "x"],
        "msg": "Input should be a valid datetime",
-       "input": ["duration", "pendulum", -5, -14400, 0, 0, 0],
+       "input": ["duration", "pendulum", -4, 72000, 0, 0, 0],
        "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
       }
      ],
-     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(days=-4, hours=-4), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
-     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"-P4DT4H\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(days=-3, hours=-4), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"-P3DT4H\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
     }
    }
   },
