@@ -679,9 +679,13 @@ for the root in each spelling a server sends: as is, and escaped as in a JSON st
 and without `\u` escapes (a root with `"`, `\`, control or non-ASCII characters). The
 replay compares answers and files in placeholder space: it puts the placeholder for every
 spelling of its own root into what the server sent; an answer recorded as JSON must still
-parse as JSON, so a root spelled unescaped inside JSON shows. The
+parse as JSON. In addition every string (and key) of a JSON answer or file that was
+recorded with the placeholder is compared decoded, with the actual root put in: a root
+spelled with escapes JSON does not read as that root (a raw `\n` of `/srv/back\new`) fails
+even where the bytes would parse. A placeholder in what a server sends (body, header
+value, watched file) is always a difference: it names no folder. The
 folder of the installed package is written as `@EOS_PARITY_PACKAGE@` and never replaced:
-the one answer that names it excludes it. The placeholders are also used in header values.
+the one answer that names it excludes it, on the recorded side only. The placeholders are also used in header values.
 A recorded `content-length` is the length of the body as stored, with the placeholders:
 the real length depends on the length of the root, so on where the recording runs. The
 recorder checks the real header against the real body, the replay the same of the server

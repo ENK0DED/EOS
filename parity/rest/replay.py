@@ -154,7 +154,12 @@ def _files_difference(
             wanted = fmt.decode_bytes(stored, fmt.ROOT_TOKEN)
             if actual is None:
                 problems.append(f"file {path}: missing")
-            elif fmt.placeholders(actual, root) != wanted:
+                continue
+            problems += [f"file {path}: {item}" for item in _token_problems(actual, "it")]
+            problems += [
+                f"file {path}: {item}" for item in _decoded_root_problems(wanted, actual, root, [])
+            ]
+            if fmt.placeholders(actual, root) != wanted:
                 problems.append(
                     f"file {path}: " + _body_difference(wanted, fmt.placeholders(actual, root))
                 )
@@ -189,6 +194,62 @@ def _is_json(data: bytes) -> bool:
     except ValueError:
         return False
     return True
+
+
+_TOKENS = (fmt.ROOT_TOKEN, fmt.PACKAGE_TOKEN)
+
+
+def _token_problems(data: bytes, where: str) -> list[str]:
+    """An unexpanded placeholder in what the server sent: it names no folder of its own."""
+    return [
+        f"{where} holds the placeholder {token} unexpanded"
+        for token in _TOKENS
+        if token.encode("ascii") in data
+    ]
+
+
+def _rooted_strings(expected: Any, actual: Any, root: str, path: str = "") -> list[str]:
+    """The strings of the recorded JSON that name the root, against the answered ones.
+
+    Compared decoded: a root spelled with other escapes than JSON allows (a raw backslash
+    that JSON reads as an escape) or not at all shows, whatever the bytes look like.
+    """
+    token = fmt.ROOT_TOKEN
+    if isinstance(expected, str):
+        wanted = expected.replace(token, root)
+        if token in expected and actual != wanted:
+            return [f"{path or '/'}: {actual!r}, the root gives {wanted!r}"]
+        return []
+    if isinstance(expected, dict) and isinstance(actual, dict):
+        problems = []
+        for key, value in expected.items():
+            answered = key.replace(token, root)
+            if answered not in actual:
+                if token in key:
+                    problems.append(f"{path}/{key}: no key {answered!r}")
+                continue
+            problems += _rooted_strings(value, actual[answered], root, f"{path}/{key}")
+        return problems
+    if isinstance(expected, list) and isinstance(actual, list):
+        problems = []
+        for index, (value, answered) in enumerate(zip(expected, actual)):
+            problems += _rooted_strings(value, answered, root, f"{path}/{index}")
+        return problems
+    return []
+
+
+def _decoded_root_problems(
+    stored: bytes, actual: bytes, root: str, exclusions: list[dict[str, Any]]
+) -> list[str]:
+    """For JSON recorded with the root: its strings decoded against the actual root."""
+    if fmt.ROOT_TOKEN.encode("ascii") not in stored:
+        return []
+    try:
+        expected = json.loads(_apply(stored, exclusions))
+        answered = json.loads(_apply(actual, exclusions))
+    except ValueError:
+        return []
+    return [f"root in JSON at {item}" for item in _rooted_strings(expected, answered, root)]
 
 
 def _excluded_values(
@@ -237,6 +298,12 @@ def _compare_response(
     )
     if _is_json(expected_body) and not _is_json(body):
         problems.append("body is not JSON, the recorded body is")
+    problems += _token_problems(body, "body")
+    problems += _decoded_root_problems(
+        fmt.decode_bytes(recorded["body"], fmt.ROOT_TOKEN), body, root, exclusions
+    )
+    for name, value in headers:
+        problems += _token_problems(value.encode("utf-8"), f"header {name.lower()}")
     head = exchange["request"]["method"] == "HEAD"
     # Headers are compared as multisets: a header sent twice must be recorded twice. The
     # ``content-length`` of a body is checked against the body below: the recorded value is

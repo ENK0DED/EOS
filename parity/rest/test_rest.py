@@ -459,6 +459,51 @@ class TestExclusions:
             assert self._compare(exchange, body.replace(folder, wrong)) != [], wrong
 
 
+class TestRootInJson:
+    """The root in an answer is compared decoded, and a placeholder is never accepted."""
+
+    def _compare(self, exchange: dict[str, Any], data: bytes, root: str) -> list[str]:
+        status = exchange["response"]["status"]
+        return replay._compare_response(exchange, status, _answer(exchange, data), data, root)
+
+    def test_a_root_must_be_escaped_as_json_escapes_it(self) -> None:
+        exchange = _exchange("a/config", "config")
+        stored = fmt.decode_bytes(exchange["response"]["body"], fmt.ROOT_TOKEN)
+        token = fmt.ROOT_TOKEN.encode()
+        for root in ("/srv/new-root", '/srv/quote"dir', "/srv/back\\new", "/srv/grüße"):
+            right = stored.replace(token, json.dumps(root)[1:-1].encode())
+            assert self._compare(exchange, right, root) == [], root
+        # Raw inside JSON: "\\n" reads as a newline, the client sees another folder.
+        root = "/srv/back\\new"
+        raw = stored.replace(token, root.encode())
+        assert json.loads(raw)["general"]["data_folder_path"] == "/srv/back\new"
+        problems = self._compare(exchange, raw, root)
+        assert any(problem.startswith("root in JSON at /general/") for problem in problems)
+
+    def test_an_unexpanded_placeholder_is_refused(self) -> None:
+        exchange = _exchange("a/config", "config")
+        stored = fmt.decode_bytes(exchange["response"]["body"], fmt.ROOT_TOKEN)
+        problems = self._compare(exchange, stored, "/srv/new-root")
+        assert "body holds the placeholder @EOS_PARITY_ROOT@ unexpanded" in problems
+        body = stored.replace(fmt.ROOT_TOKEN.encode(), b"/srv/new-root")
+        headers = _answer(exchange, body) + [("x-folder", fmt.ROOT_TOKEN)]
+        status = exchange["response"]["status"]
+        problems = replay._compare_response(exchange, status, headers, body, "/srv/new-root")
+        assert "header x-folder holds the placeholder @EOS_PARITY_ROOT@ unexpanded" in problems
+
+    def test_a_watched_file_is_checked_as_an_answer(self) -> None:
+        root = "/srv/back\\new"
+        stored: dict[str, Optional[dict[str, Any]]] = {
+            "f.json": {"text": '{"folder": "@EOS_PARITY_ROOT@/output"}'}
+        }
+        right = json.dumps({"folder": root + "/output"}).encode()
+        assert replay._files_difference(stored, {}, {"f.json": right}, root) == []
+        unexpanded = b'{"folder": "@EOS_PARITY_ROOT@/output"}'
+        raw = b'{"folder": "/srv/back\\new/output"}'
+        for wrong in (unexpanded, raw):
+            assert replay._files_difference(stored, {}, {"f.json": wrong}, root) != [], wrong
+
+
 class TestHeaders:
     """Headers are compared as multisets; the stored content-length is that of the body."""
 
