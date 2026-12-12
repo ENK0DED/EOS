@@ -7,8 +7,7 @@
 //! windows are set and `num_cycles` otherwise.
 
 mod dates;
-
-use std::collections::BTreeSet;
+mod ints;
 
 use dates::{
     context, datetime, duration, encode_date, encode_datetime, encode_opt_datetime, int, map,
@@ -20,10 +19,12 @@ use eos_appliance::appliancescheduling::{
     STALE_RUN_FACTOR, START_GRACE_SECONDS, ScheduleMode, daily_run_has_no_room,
     estimate_daily_load, plan_appliance, resample_power_to_slot_energy, windows_allow_run,
 };
+use eos_appliance::pynum::Int;
 use eos_parity::{Call, Case, Mismatch, Report, Value};
 use eos_time::context::with_context;
 use eos_time::datetime::{Date, DateClass, DateTime};
 use eos_timewindow::configabc::{CycleTimeWindowSequence, TimeWindow, ValueTimeWindow};
+use ints::{int_of, int_value, mask_value, masks_value};
 
 type Replayed = Result<Value, Error>;
 
@@ -53,14 +54,14 @@ struct TestSettings {
     earliest_start_datetime: Option<DateTime>,
     deadline_datetime: Option<DateTime>,
     deadline_policy: DeadlinePolicy,
-    num_cycles: i64,
-    min_cycle_gap_h: i64,
+    num_cycles: Int,
+    min_cycle_gap_h: Int,
     time_windows: Option<Vec<TimeWindow>>,
     cycle_time_windows: Option<CycleTimeWindowSequence>,
     load_profile_power_w: Option<Vec<f64>>,
-    load_profile_interval_seconds: Option<i64>,
+    load_profile_interval_seconds: Option<Int>,
     duration_h: Option<i64>,
-    consumption_wh: Option<i64>,
+    consumption_wh: Option<Int>,
 }
 
 impl ApplianceSettings for TestSettings {
@@ -79,14 +80,14 @@ impl ApplianceSettings for TestSettings {
     fn deadline_policy(&self) -> DeadlinePolicy {
         self.deadline_policy
     }
-    fn effective_num_cycles(&self) -> Result<i64, eos_timewindow::Error> {
+    fn effective_num_cycles(&self) -> Result<Int, eos_timewindow::Error> {
         match &self.cycle_time_windows {
-            Some(cycles) => Ok(i64::try_from(cycles.num_cycles()?).unwrap_or(i64::MAX)),
-            None => Ok(self.num_cycles),
+            Some(cycles) => Ok(Int::from(cycles.num_cycles()?)),
+            None => Ok(self.num_cycles.clone()),
         }
     }
-    fn min_cycle_gap_h(&self) -> i64 {
-        self.min_cycle_gap_h
+    fn min_cycle_gap_h(&self) -> Int {
+        self.min_cycle_gap_h.clone()
     }
     fn time_windows(&self) -> Option<&[TimeWindow]> {
         self.time_windows.as_deref()
@@ -99,14 +100,14 @@ impl ApplianceSettings for TestSettings {
     fn load_profile_power_w(&self) -> Option<&[f64]> {
         self.load_profile_power_w.as_deref()
     }
-    fn load_profile_interval_seconds(&self) -> Option<i64> {
-        self.load_profile_interval_seconds
+    fn load_profile_interval_seconds(&self) -> Option<Int> {
+        self.load_profile_interval_seconds.clone()
     }
     fn duration_h(&self) -> Option<i64> {
         self.duration_h
     }
-    fn consumption_wh(&self) -> Option<i64> {
-        self.consumption_wh
+    fn consumption_wh(&self) -> Option<Int> {
+        self.consumption_wh.clone()
     }
 }
 
@@ -142,8 +143,8 @@ fn settings(desc: &Value) -> Result<TestSettings, eos_parity::Error> {
         earliest_start_datetime: optional(desc.get("earliest_start_datetime")?, datetime)?,
         deadline_datetime: optional(desc.get("deadline_datetime")?, datetime)?,
         deadline_policy,
-        num_cycles: desc.get("num_cycles")?.as_i64()?,
-        min_cycle_gap_h: desc.get("min_cycle_gap_h")?.as_i64()?,
+        num_cycles: int_of(desc.get("num_cycles")?)?,
+        min_cycle_gap_h: int_of(desc.get("min_cycle_gap_h")?)?,
         time_windows: optional(desc.get("time_windows")?, |v| {
             v.as_list()?.iter().map(plain_window).collect()
         })?,
@@ -155,10 +156,10 @@ fn settings(desc: &Value) -> Result<TestSettings, eos_parity::Error> {
         load_profile_power_w: optional(desc.get("load_profile_power_w")?, f64_list)?,
         load_profile_interval_seconds: optional(
             desc.get("load_profile_interval_seconds")?,
-            Value::as_i64,
+            int_of,
         )?,
         duration_h: optional(desc.get("duration_h")?, Value::as_i64)?,
-        consumption_wh: optional(desc.get("consumption_wh")?, Value::as_i64)?,
+        consumption_wh: optional(desc.get("consumption_wh")?, int_of)?,
     })
 }
 
@@ -170,18 +171,6 @@ fn ints(values: &[i64]) -> Value {
 
 fn floats(values: &[f64]) -> Value {
     Value::list(values.iter().copied())
-}
-
-fn mask(value: u64) -> Result<Value, Error> {
-    i64::try_from(value)
-        .map(int)
-        .map_err(|_| Error::DoesNotFit(format!("mask {value} does not fit 64 bits")))
-}
-
-fn masks(set: &BTreeSet<u64>) -> Result<Value, Error> {
-    Ok(Value::List(
-        set.iter().map(|&m| mask(m)).collect::<Result<_, _>>()?,
-    ))
 }
 
 fn opt_date(date: Option<&Date>) -> Value {
@@ -201,9 +190,9 @@ fn orders(orders: Option<&OpenOrders>) -> Result<Value, Error> {
     Ok(match orders {
         None => Value::Null,
         Some(o) => map(vec![
-            ("num_orders", int(o.num_orders)),
-            ("left", int(o.left)),
-            ("touched", mask(o.touched)?),
+            ("num_orders", int_value(&o.num_orders)),
+            ("left", int_value(&o.left)),
+            ("touched", mask_value(&o.touched)),
             (
                 "safe",
                 o.safe
@@ -219,8 +208,8 @@ fn plan_entries<S: ApplianceSettings + ?Sized>(
 ) -> Result<Vec<(&'static str, Value)>, Error> {
     Ok(vec![
         ("runs", Value::List(planned.runs.iter().map(run).collect())),
-        ("min_gap_slots", int(planned.min_gap_slots)),
-        ("missing_runs", int(planned.missing_runs)),
+        ("min_gap_slots", int_value(&planned.min_gap_slots)),
+        ("missing_runs", int_value(&planned.missing_runs)),
         ("strict_rule", Value::Bool(planned.strict_rule)),
         ("open_orders", orders(planned.open_orders.as_ref())?),
     ])
@@ -231,7 +220,7 @@ fn pinned_entries<S: ApplianceSettings + ?Sized>(
 ) -> Result<Vec<(&'static str, Value)>, Error> {
     Ok(vec![
         ("pinned_load", floats(&times.pinned_load)),
-        ("pinned_end_slot", int(times.pinned_end_slot)),
+        ("pinned_end_slot", int_value(&times.pinned_end_slot)),
         (
             "pinned_start_datetime",
             encode_opt_datetime(times.pinned_start_datetime.as_ref())?,
@@ -252,8 +241,8 @@ fn fields<S: ApplianceSettings + ?Sized>(times: &ApplianceTimes<'_, S>) -> Resul
     Ok(map(vec![
         ("device_id", Value::Str(times.device_id.clone())),
         ("slot_seconds", Value::Float(times.slot_seconds)),
-        ("num_cycles", int(times.num_cycles)),
-        ("min_cycle_gap_h", int(times.min_cycle_gap_h)),
+        ("num_cycles", int_value(&times.num_cycles)),
+        ("min_cycle_gap_h", int_value(&times.min_cycle_gap_h)),
         ("run_energy_wh", floats(&times.run_energy_wh)),
         ("run_slots", int(times.run_slots)),
         ("run_power_w", floats(&times.run_power_w)),
@@ -273,10 +262,10 @@ fn fields<S: ApplianceSettings + ?Sized>(times: &ApplianceTimes<'_, S>) -> Resul
             "deadline_datetime",
             encode_opt_datetime(times.deadline_datetime.as_ref())?,
         ),
-        ("separation_slots", int(times.separation_slots()?)),
+        ("separation_slots", int_value(&times.separation_slots()?)),
         (
             "next_cycle_earliest_slot",
-            int(times.next_cycle_earliest_slot()?),
+            int_value(&times.next_cycle_earliest_slot()?),
         ),
     ]))
 }
@@ -345,8 +334,8 @@ enum Step {
     OrderMask(DateTime, bool),
     OrderMasks(DateTime),
     OpenOrders(DateTime),
-    Allowed(DateTime, i64, i64, Option<i64>),
-    OpenStart(DateTime, i64, i64, i64),
+    Allowed(DateTime, Int, i64, Option<i64>),
+    OpenStart(DateTime, Int, i64, i64),
     RunEnd(i64, DateTime),
     DeadlineMissed(Vec<i64>, DateTime),
     CompletedCyclesOn(Date),
@@ -373,13 +362,13 @@ fn step(value: &Value) -> Result<Step, eos_parity::Error> {
         "open_orders" => Step::OpenOrders(datetime(a(1)?)?),
         "allowed" => Step::Allowed(
             datetime(a(1)?)?,
-            a(2)?.as_i64()?,
+            int_of(a(2)?)?,
             a(3)?.as_i64()?,
             opt_int(a(4)?)?,
         ),
         "open_start" => Step::OpenStart(
             datetime(a(1)?)?,
-            a(2)?.as_i64()?,
+            int_of(a(2)?)?,
             a(3)?.as_i64()?,
             a(4)?.as_i64()?,
         ),
@@ -441,29 +430,29 @@ fn run_steps(settings: &TestSettings, args: TimesArgs, steps: Vec<Step>) -> Repl
                 times.pin_run_in_progress(&slot0, &observation)?;
                 map(pinned_entries(&times)?)
             }
-            Step::OrderMask(start, whole_run) => mask(times.order_mask(&start, whole_run)?)?,
-            Step::OrderMasks(start) => masks(&times.order_masks(&start)?)?,
+            Step::OrderMask(start, whole_run) => mask_value(&times.order_mask(&start, whole_run)?),
+            Step::OrderMasks(start) => masks_value(&times.order_masks(&start)?),
             Step::OpenOrders(now) => {
                 let (known, unknown, possible, left) = times.open_orders(&now)?;
                 Value::List(vec![
-                    Value::List(known.iter().map(masks).collect::<Result<_, _>>()?),
-                    int(unknown),
-                    masks(&possible)?,
-                    int(left),
+                    Value::List(known.iter().map(masks_value).collect()),
+                    int_value(&unknown),
+                    masks_value(&possible),
+                    int_value(&left),
                 ])
             }
             Step::Allowed(slot0, earliest, end, cycle) => {
-                let slots = times.allowed_start_slots(&slot0, earliest, end, cycle)?;
+                let slots = times.allowed_start_slots(&slot0, &earliest, end, cycle)?;
                 Value::List(vec![ints(&slots), Value::Bool(times.deadline_relaxed)])
             }
             Step::OpenStart(slot0, earliest, end, cycle) => {
-                ints(&times.open_start_slots(&slot0, earliest, end, cycle)?)
+                ints(&times.open_start_slots(&slot0, &earliest, end, cycle)?)
             }
             Step::RunEnd(slot, slot0) => encode_datetime(&times.run_end_datetime(slot, &slot0)?)?,
             Step::DeadlineMissed(starts, slot0) => {
                 Value::Bool(times.deadline_missed(&starts, &slot0)?)
             }
-            Step::CompletedCyclesOn(day) => int(times.completed_cycles_on(&day)),
+            Step::CompletedCyclesOn(day) => int_value(&times.completed_cycles_on(&day)),
             Step::Plan(slot0, start_slot, allow_missing, strict) => {
                 // The plan takes the appliance; it is the last step.
                 let planned = plan_appliance(times, &slot0, start_slot, allow_missing, strict)?;
@@ -662,8 +651,28 @@ fn appliance_times_match_python() -> Result<(), eos_parity::Error> {
 }
 
 #[test]
+fn appliance_times_wide_match_python() -> Result<(), eos_parity::Error> {
+    replay("appliance/scheduling/appliance_times_wide", |call| {
+        let settings = settings(call.arg("settings")?)?;
+        let args = times_args(call)?;
+        let steps = call
+            .arg("steps")?
+            .as_list()?
+            .iter()
+            .map(step)
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(run_steps(&settings, args, steps))
+    })
+}
+
+#[test]
 fn households_match_python() -> Result<(), eos_parity::Error> {
     replay_household("appliance/scheduling/household")
+}
+
+#[test]
+fn household_wide_matches_python() -> Result<(), eos_parity::Error> {
+    replay_household("appliance/scheduling/household_wide")
 }
 
 #[test]

@@ -10,7 +10,9 @@ the scheduling reads, as the model holds them: ``device_id``, ``schedule_mode``,
 None), ``load_profile_power_w``, ``load_profile_interval_seconds``, ``duration_h`` and
 ``consumption_wh``. The wrappers build the model with ``model_construct``, so its
 attributes are exactly these values; at recording time ``_checked`` validates the same
-fields and refuses a descriptor whose validated attributes differ.
+fields and refuses a descriptor whose validated attributes differ. An int beyond 64 bits
+(a setting, a mask, a count of slots) is passed and recorded as ``{"kind": "bigint",
+"text": ...}`` (``appliancehistory.py_int``).
 
 ``appliance_times`` builds one ``ApplianceTimes`` and runs a list of steps on it in their
 order; ``household`` plans several appliances as the request layer does (reported runs,
@@ -29,6 +31,7 @@ from akkudoktoreos.devices.devicesabc import ConsumerDeadlinePolicy, ConsumerSch
 from akkudoktoreos.devices.settings.homeappliancesettings import HomeApplianceCommonSettings
 from parity.case import Case
 from parity.targets import datetimeutil as dtu_target
+from parity.targets.appliancehistory import int_of, py_int
 from parity.targets import timewindow as tw_target
 from parity.targets.datetimeutil import _ctx, _dt, _tz, decode, encode
 from parity.targets.timewindow import _date, _dur, _time
@@ -67,7 +70,7 @@ def constants() -> dict[str, Any]:
 
 def _settings_kwargs(desc: dict[str, Any]) -> dict[str, Any]:
     kwargs = {
-        key: decode(desc[key])
+        key: decode(int_of(desc[key]))
         for key in SETTINGS_FIELDS
         if key not in ("time_windows", "cycle_time_windows")
     }
@@ -118,7 +121,7 @@ def _checked(desc: dict[str, Any], ctx: dict[str, Any]) -> None:
                     else [tw_target._encode_window(w) for w in theirs.windows]
                 )
             else:
-                mine, theirs = encode(mine), encode(theirs)
+                mine, theirs = encode(py_int(mine)), encode(py_int(theirs))
             if mine != theirs:
                 raise ValueError(
                     f"settings {desc['device_id']}: {key} validates to {theirs}, not {mine}"
@@ -136,9 +139,9 @@ def _orders(orders: Any) -> Any:
     if orders is None:
         return None
     return {
-        "num_orders": orders.num_orders,
-        "left": orders.left,
-        "touched": orders.touched,
+        "num_orders": py_int(orders.num_orders),
+        "left": py_int(orders.left),
+        "touched": py_int(orders.touched),
         "safe": None if orders.safe is None else list(orders.safe),
     }
 
@@ -146,8 +149,8 @@ def _orders(orders: Any) -> Any:
 def _plan(planned: sch.AppliancePlanInput) -> dict[str, Any]:
     return {
         "runs": [_run(run) for run in planned.runs],
-        "min_gap_slots": planned.min_gap_slots,
-        "missing_runs": planned.missing_runs,
+        "min_gap_slots": py_int(planned.min_gap_slots),
+        "missing_runs": py_int(planned.missing_runs),
         "strict_rule": planned.strict_rule,
         "open_orders": _orders(planned.open_orders),
     }
@@ -156,7 +159,7 @@ def _plan(planned: sch.AppliancePlanInput) -> dict[str, Any]:
 def _pinned(times: sch.ApplianceTimes) -> dict[str, Any]:
     return {
         "pinned_load": [float(v) for v in times.pinned_load],
-        "pinned_end_slot": times.pinned_end_slot,
+        "pinned_end_slot": py_int(times.pinned_end_slot),
         "pinned_start_datetime": encode(times.pinned_start_datetime),
         "pinned_end_datetime": encode(times.pinned_end_datetime),
         "pinned_run_date": encode(times.pinned_run_date),
@@ -168,8 +171,8 @@ def _fields(times: sch.ApplianceTimes) -> dict[str, Any]:
     return {
         "device_id": times.device_id,
         "slot_seconds": times.slot_seconds,
-        "num_cycles": times.num_cycles,
-        "min_cycle_gap_h": times.min_cycle_gap_h,
+        "num_cycles": py_int(times.num_cycles),
+        "min_cycle_gap_h": py_int(times.min_cycle_gap_h),
         "run_energy_wh": [float(v) for v in times.run_energy_wh],
         "run_slots": times.run_slots,
         "run_power_w": list(times.run_power_w),
@@ -177,8 +180,8 @@ def _fields(times: sch.ApplianceTimes) -> dict[str, Any]:
         "run_duration_seconds": times.run_duration_seconds,
         "earliest_start_datetime": encode(times.earliest_start_datetime),
         "deadline_datetime": encode(times.deadline_datetime),
-        "separation_slots": times.separation_slots,
-        "next_cycle_earliest_slot": times.next_cycle_earliest_slot(),
+        "separation_slots": py_int(times.separation_slots),
+        "next_cycle_earliest_slot": py_int(times.next_cycle_earliest_slot()),
     }
 
 
@@ -225,6 +228,10 @@ def _times(
     )
 
 
+def _ints(values: Any) -> list[Any]:
+    return [py_int(value) for value in sorted(values)]
+
+
 def _step(times: sch.ApplianceTimes, step: list[Any]) -> Any:
     name, *args = step
     if name == "fields":
@@ -238,16 +245,16 @@ def _step(times: sch.ApplianceTimes, step: list[Any]) -> Any:
         times.pin_run_in_progress(decode(args[0]), decode(args[1]))
         return _pinned(times)
     if name == "order_mask":
-        return times.order_mask(decode(args[0]), whole_run=args[1])
+        return py_int(times.order_mask(decode(args[0]), whole_run=args[1]))
     if name == "order_masks":
-        return sorted(times.order_masks(decode(args[0])))
+        return _ints(times.order_masks(decode(args[0])))
     if name == "open_orders":
         known, unknown, possible, left = times.open_orders(decode(args[0]))
-        return [[sorted(masks) for masks in known], unknown, sorted(possible), left]
+        return [[_ints(masks) for masks in known], py_int(unknown), _ints(possible), py_int(left)]
     if name == "allowed":
         slots = times.allowed_start_slots(
             slot0=decode(args[0]),
-            earliest_slot=args[1],
+            earliest_slot=int_of(args[1]),
             horizon_end_slot=args[2],
             cycle_index=args[3],
         )
@@ -255,7 +262,7 @@ def _step(times: sch.ApplianceTimes, step: list[Any]) -> Any:
     if name == "open_start":
         return times.open_start_slots(
             slot0=decode(args[0]),
-            earliest_slot=args[1],
+            earliest_slot=int_of(args[1]),
             horizon_end_slot=args[2],
             cycle_index=args[3],
         )
@@ -264,7 +271,7 @@ def _step(times: sch.ApplianceTimes, step: list[Any]) -> Any:
     if name == "deadline_missed":
         return times.deadline_missed(args[0], decode(args[1]))
     if name == "completed_cycles_on":
-        return times.completed_cycles_on(decode(args[0]))
+        return py_int(times.completed_cycles_on(decode(args[0])))
     if name == "plan":
         slot0 = decode(args[0])
         planned = sch.plan_appliance(times, slot0, args[1], allow_missing=args[2], strict=args[3])
@@ -1280,6 +1287,195 @@ def _times_cases() -> list[Case]:
     return [case]
 
 
+def _wide_case() -> Case:
+    """Settings that validate with values beyond 64 bits or beyond 63 cycles."""
+    case = dtu_target._case(
+        "appliance/scheduling/appliance_times_wide",
+        appliance_times,
+        "Validated settings without an upper bound: 64, 65 and 200 cycles (masks beyond 64 "
+        "bits), a cycle window value of 1e20, gaps of 2**61 and 2**63 hours, a profile "
+        "interval of 921600 s with a gap near 2**61, a consumption of 2**63 Wh, and a "
+        "horizon end of -2**63.",
+    )
+    ctx = _ctx("UTC")
+    zero = _at(UTC, (2024, 1, 1, 0, 0, 0))
+    daily = {"schedule_mode": "DAILY", "duration_h": 1, "consumption_wh": 1000}
+    for cycles in (64, 65, 200):
+        _call(
+            case,
+            f"{cycles} cycles",
+            ctx,
+            _appliance_settings("many", num_cycles=cycles, **daily),
+            1.0,
+            8,
+            0,
+            None,
+            False,
+            False,
+            [
+                ["fields"],
+                ["order_mask", zero, True],
+                ["order_masks", zero],
+                ["open_orders", zero],
+                ["allowed", zero, 0, 8, cycles - 1],
+                ["completed_cycles_on", zero],
+                ["plan", zero, 0, True, False],
+            ],
+        )
+    _call(
+        case,
+        "64 cycles, 3 completed",
+        ctx,
+        _appliance_settings("many", num_cycles=64, **daily),
+        1.0,
+        8,
+        3,
+        None,
+        False,
+        False,
+        [["open_orders", zero], ["plan", zero, 0, True, False]],
+    )
+    _call(
+        case,
+        "cycle value 1e20",
+        ctx,
+        _appliance_settings(
+            "large value", cycle_time_windows=[_window((6, 0), 1, value=1e20)], **daily
+        ),
+        1.0,
+        8,
+        0,
+        None,
+        False,
+        False,
+        [
+            ["fields"],
+            ["allowed", zero, 0, 8, 0],
+            ["open_start", zero, 0, 8, 0],
+            ["plan", zero, 0, True, False],
+        ],
+    )
+    for label, gap, slot_h, total in (
+        ("gap 2**63 h", 2**63, 1.0, 8),
+        ("gap 2**61 h, 15 min", 2**61, 0.25, 96),
+        ("gap 2**64 + 1 h", 2**64 + 1, 1.0, 8),
+    ):
+        _call(
+            case,
+            label,
+            ctx,
+            _appliance_settings("gap", num_cycles=2, min_cycle_gap_h=py_int(gap), **daily),
+            slot_h,
+            total,
+            0,
+            None,
+            False,
+            False,
+            [
+                ["fields"],
+                ["allowed", zero, 0, total, 0],
+                ["plan", zero, 0, True, False],
+            ],
+        )
+    _call(
+        case,
+        "profile 921600 s, gap 2**61 - 256 h",
+        ctx,
+        _appliance_settings(
+            "wide",
+            load_profile_power_w=[1.0],
+            load_profile_interval_seconds=921600,
+            min_cycle_gap_h=py_int(2**61 - 256),
+        ),
+        0.25,
+        96,
+        0,
+        None,
+        False,
+        False,
+        [["fields"], ["plan", zero, 0, True, False]],
+    )
+    _call(
+        case,
+        "consumption 2**63 Wh",
+        ctx,
+        _appliance_settings("big", consumption_wh=py_int(2**63)),
+        1.0,
+        8,
+        0,
+        None,
+        False,
+        False,
+        [["fields"], ["plan", zero, 0, True, False]],
+    )
+    _call(
+        case,
+        "consumption 10**400 Wh",
+        ctx,
+        _appliance_settings("huge", consumption_wh=py_int(10**400)),
+        1.0,
+        8,
+        0,
+        None,
+        False,
+        False,
+        [["fields"]],
+    )
+    for run_h in (1, 3):
+        _call(
+            case,
+            f"horizon end -2**63, {run_h} h run",
+            ctx,
+            _appliance_settings("short", num_cycles=2, duration_h=run_h, consumption_wh=1000),
+            1.0,
+            8,
+            0,
+            None,
+            False,
+            False,
+            [
+                ["allowed", zero, 0, -(2**63), 0],
+                ["open_start", zero, 0, -(2**63), 0],
+                ["allowed", zero, -(2**63), 8, 0],
+                ["allowed", zero, py_int(2**63), 8, 0],
+                ["allowed", zero, py_int(2**200), 8, None],
+            ],
+        )
+    return case
+
+
+def _wide_household_case() -> Case:
+    """Households planned with values beyond 64 bits."""
+    case = dtu_target._case(
+        "appliance/scheduling/household_wide",
+        household,
+        "Households with 64 daily cycles, a gap of 2**63 hours, a profile interval of "
+        "921600 s with a gap near 2**61 and a consumption of 2**63 Wh, planned and estimated "
+        "beyond the horizon.",
+    )
+    ctx = _ctx("UTC")
+    zero = _at(UTC, (2024, 1, 1, 0, 0, 0))
+    daily = {"schedule_mode": "DAILY", "duration_h": 1, "consumption_wh": 1000}
+    appliances = [
+        _appliance(_appliance_settings("many", num_cycles=64, **daily), completed_cycles=2),
+        _appliance(
+            _appliance_settings("gap", num_cycles=2, min_cycle_gap_h=py_int(2**63), **daily)
+        ),
+        _appliance(
+            _appliance_settings(
+                "wide",
+                load_profile_power_w=[1.0],
+                load_profile_interval_seconds=921600,
+                min_cycle_gap_h=py_int(2**61 - 256),
+            )
+        ),
+        _appliance(_appliance_settings("big", consumption_wh=py_int(2**63))),
+    ]
+    for strict in (False, True):
+        _call(case, f"strict {strict}", ctx, appliances, zero, zero, 0.25, 96, 0, 96, strict)
+    return case
+
+
 def _small_cases() -> list[Case]:
     known = Case("appliance/scheduling/constants", constants, "The module constants.")
     known.call("constants")
@@ -1446,4 +1642,11 @@ def record() -> list[Case]:
     dtu_target._check_versions()
     rng = np.random.default_rng(SEED)
     with dtu_target._bundled_zone_data(), dtu_target._frozen_clock(), tw_target._quiet():
-        return [*_small_cases(), *_times_cases(), *_household_cases(), _sweep_case(rng)]
+        return [
+            *_small_cases(),
+            *_times_cases(),
+            _wide_case(),
+            *_household_cases(),
+            _wide_household_case(),
+            _sweep_case(rng),
+        ]

@@ -105,6 +105,84 @@
     "possible": [1099511627777]
    },
    "result": 4611687117939015681
+  },
+  {
+   "label": "masks beyond 64 bits",
+   "args": {
+    "known": [
+     [
+      {
+       "kind": "bigint",
+       "text": "18446744073709551616"
+      },
+      {
+       "kind": "bigint",
+       "text": "1180591620717411303425"
+      }
+     ]
+    ],
+    "unknown": 0,
+    "possible": [
+     {
+      "kind": "bigint",
+      "text": "36893488147419103232"
+     }
+    ]
+   },
+   "result": {
+    "kind": "bigint",
+    "text": "1199038364791120855041"
+   }
+  },
+  {
+   "label": "masks beyond 64 bits, unknown",
+   "args": {
+    "known": [
+     [
+      {
+       "kind": "bigint",
+       "text": "18446744073709551616"
+      }
+     ]
+    ],
+    "unknown": 1,
+    "possible": [
+     {
+      "kind": "bigint",
+      "text": "36893488147419103232"
+     },
+     {
+      "kind": "bigint",
+      "text": "1606938044258990275541962092341162602522202993782792835301379"
+     }
+    ]
+   },
+   "result": {
+    "kind": "bigint",
+    "text": "1606938044258990275541962092341162602522258334015013963956227"
+   }
+  },
+  {
+   "label": "unknown beyond 64 bits",
+   "args": {
+    "known": [
+     [1]
+    ],
+    "unknown": {
+     "kind": "bigint",
+     "text": "18446744073709551616"
+    },
+    "possible": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ]
+   },
+   "result": {
+    "kind": "bigint",
+    "text": "9223372036854775809"
+   }
   }
  ]
 }

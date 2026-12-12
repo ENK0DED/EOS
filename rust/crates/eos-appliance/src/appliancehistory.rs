@@ -6,16 +6,18 @@
 //! past runs. An order may be planned only if, in every possible history, all past runs can
 //! be matched to the other orders.
 //!
-//! A set of orders (a mask, a choice) is a bit set, here a `u64`; the masks come from
-//! [`crate::appliancemasks`], which holds at most 63 cycles.
+//! A set of orders (a mask, a choice) is a Python int used as a bit set, here a [`Mask`]
+//! of any size; the counts of orders and runs are Python ints ([`Int`]).
 
 use std::collections::BTreeSet;
 
 use eos_numeric::MEMORY_BOUND;
 use eos_numeric::py;
 use eos_time::error::{Kind, PyError};
-use eos_time::pyint::{BigInt, cmp_i64_f64};
+use eos_time::pyint::BigInt;
 use eos_time::pystr;
+
+use crate::pynum::{Int, Mask};
 
 /// `MAX_EXACT_CYCLES`: above this many cycles of an appliance per day the strict rule
 /// applies.
@@ -30,11 +32,11 @@ pub const MAX_EXACT_APPLIANCES: i64 = 10;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OpenOrders {
     /// `num_orders`: number of orders of the day.
-    pub num_orders: i64,
+    pub num_orders: Int,
     /// `left`: how many runs are left for the day.
-    pub left: i64,
+    pub left: Int,
     /// `touched`: orders a past run may have served; only for the strict rule.
-    pub touched: u64,
+    pub touched: Mask,
     /// `safe`: the result of [`safe_choices`], `None` for the strict rule.
     pub safe: Option<Vec<bool>>,
 }
@@ -42,11 +44,11 @@ pub struct OpenOrders {
 impl OpenOrders {
     /// `OpenOrders(num_orders, left)` with the defaults `touched=0` and `safe=None`.
     #[must_use]
-    pub fn new(num_orders: i64, left: i64) -> Self {
+    pub fn new(num_orders: Int, left: Int) -> Self {
         Self {
             num_orders,
             left,
-            touched: 0,
+            touched: Mask::zero(),
             safe: None,
         }
     }
@@ -55,40 +57,46 @@ impl OpenOrders {
     ///
     /// # Errors
     ///
-    /// `IndexError` for a choice beyond `safe`.
-    pub fn allows(&self, choice: u64) -> Result<bool, PyError> {
-        if i64::from(choice.count_ones()) > self.left {
+    /// The `IndexError` of `safe[choice]` for a choice beyond `safe`.
+    pub fn allows(&self, choice: &Mask) -> Result<bool, PyError> {
+        if Int::from(choice.count_ones()) > self.left {
             return Ok(false);
         }
         match &self.safe {
-            None => Ok(choice & self.touched == 0),
-            Some(safe) => usize::try_from(choice)
-                .ok()
-                .and_then(|index| safe.get(index).copied())
-                .ok_or_else(|| PyError::new(Kind::IndexError, "list index out of range")),
+            None => Ok(!choice.intersects(&self.touched)),
+            Some(safe) => {
+                let index = choice
+                    .to_u64()
+                    .filter(|&c| i64::try_from(c).is_ok())
+                    .ok_or_else(|| {
+                        PyError::new(
+                            Kind::IndexError,
+                            "cannot fit 'int' into an index-sized integer",
+                        )
+                    })?;
+                usize::try_from(index)
+                    .ok()
+                    .and_then(|index| safe.get(index).copied())
+                    .ok_or_else(|| PyError::new(Kind::IndexError, "list index out of range"))
+            }
         }
     }
 
     /// `most()`: how many orders may be run at most.
     #[must_use]
-    pub fn most(&self) -> i64 {
+    pub fn most(&self) -> Int {
         match &self.safe {
-            None => 0.max(
-                self.left
-                    .min(self.num_orders - i64::from(self.touched.count_ones())),
-            ),
+            None => {
+                let free = self.num_orders.sub(&Int::from(self.touched.count_ones()));
+                Int::zero().max(self.left.clone().min(free))
+            }
             Some(safe) => (0..safe.len() as u64)
-                .filter(|&choice| self.allows(choice).unwrap_or(false))
-                .map(|choice| i64::from(choice.count_ones()))
+                .filter(|&choice| self.allows(&Mask::from_u64(choice)).unwrap_or(false))
+                .map(|choice| Int::from(u64::from(choice.count_ones())))
                 .max()
-                .unwrap_or(0),
+                .unwrap_or_else(Int::zero),
         }
     }
-}
-
-/// `1 << n` of a negative `n`.
-fn negative_shift() -> PyError {
-    PyError::value("negative shift count")
 }
 
 /// `exact_rule_applies(num_orders)`: whether the exact rule is evaluated for an appliance
@@ -97,14 +105,16 @@ fn negative_shift() -> PyError {
 /// # Errors
 ///
 /// `ValueError("negative shift count")` for a negative number of orders.
-pub fn exact_rule_applies(num_orders: i64) -> Result<bool, PyError> {
-    if num_orders > MAX_EXACT_CYCLES {
+pub fn exact_rule_applies(num_orders: &Int) -> Result<bool, PyError> {
+    if *num_orders > Int::from(MAX_EXACT_CYCLES) {
         return Ok(false);
     }
-    if num_orders < 0 {
-        return Err(negative_shift());
-    }
-    Ok(1 << num_orders <= MAX_ORDER_SETS)
+    Ok(Mask::shift_one(num_orders)? <= Mask::from_u64(MAX_ORDER_SETS.unsigned_abs()))
+}
+
+/// `1 << n` of a negative `n`.
+fn negative_shift() -> PyError {
+    PyError::value("negative shift count")
 }
 
 /// `safe_choices(num_orders, known, unknown, possible)`: for each choice of orders (bit
@@ -126,9 +136,9 @@ pub fn exact_rule_applies(num_orders: i64) -> Result<bool, PyError> {
 /// machine.
 pub fn safe_choices(
     num_orders: i64,
-    known: &[BTreeSet<u64>],
-    unknown: i64,
-    possible: &BTreeSet<u64>,
+    known: &[BTreeSet<Mask>],
+    unknown: &Int,
+    possible: &BTreeSet<Mask>,
 ) -> Result<Vec<bool>, PyError> {
     if num_orders < 0 {
         return Err(negative_shift());
@@ -151,7 +161,13 @@ pub fn safe_choices(
             ),
         ));
     }
-    let unknown = unknown.min(num_orders);
+    // `min(unknown, num_orders)` runs, none for a count below 1.
+    let unknown = unknown
+        .clone()
+        .min(Int::from(num_orders))
+        .to_i64()
+        .unwrap_or(0)
+        .max(0);
     #[allow(clippy::cast_possible_truncation)]
     let mut spare = vec![0_i64; size as usize];
     for orders in 0..size {
@@ -160,7 +176,7 @@ pub fn safe_choices(
             .map(|masks| union_within(masks, orders))
             .collect();
         let further = union_within(possible, orders);
-        for _ in 0..unknown.max(0) {
+        for _ in 0..unknown {
             options.push(further);
         }
         #[allow(clippy::cast_possible_truncation)]
@@ -186,20 +202,27 @@ pub fn safe_choices(
 /// `touched_orders(known, unknown, possible)`: all orders that a past run may have
 /// served; the strict rule leaves them out.
 #[must_use]
-pub fn touched_orders(known: &[BTreeSet<u64>], unknown: i64, possible: &BTreeSet<u64>) -> u64 {
-    let further = if unknown == 0 { None } else { Some(possible) };
+pub fn touched_orders(known: &[BTreeSet<Mask>], unknown: &Int, possible: &BTreeSet<Mask>) -> Mask {
+    let further = if unknown.is_zero() {
+        None
+    } else {
+        Some(possible)
+    };
     known
         .iter()
         .chain(further)
         .flatten()
-        .fold(0, |touched, mask| touched | mask)
+        .fold(Mask::zero(), |touched, mask| touched.or(mask))
 }
 
 /// `_union_within(masks, orders)`: the union of the masks that lie entirely in `orders`.
-fn union_within(masks: &BTreeSet<u64>, orders: u64) -> u64 {
+///
+/// A mask beyond 64 bits has a bit that `orders` (below `2**32`) does not have.
+fn union_within(masks: &BTreeSet<Mask>, orders: u64) -> u64 {
     masks
         .iter()
-        .filter(|&&mask| mask & !orders == 0)
+        .filter_map(Mask::to_u64)
+        .filter(|&mask| mask & !orders == 0)
         .fold(0, |union, mask| union | mask)
 }
 
@@ -365,8 +388,8 @@ pub enum CountValue {
 /// the `except (TypeError, ValueError)` of the reference does not catch.
 pub fn count_of_day(
     values: &[CountValue],
-    num_cycles: i64,
-) -> Result<(Option<i64>, Option<&'static str>), PyError> {
+    num_cycles: &Int,
+) -> Result<(Option<Int>, Option<&'static str>), PyError> {
     let mut reason = None;
     for value in values.iter().rev() {
         let count = match value {
@@ -377,20 +400,18 @@ pub fn count_of_day(
         };
         // `int(count) == count`: a finite float is an int exactly if it has no fraction.
         if count.is_finite() && count >= 0.0 && count.fract() == 0.0 {
-            if cmp_i64_f64(num_cycles, count) == Some(std::cmp::Ordering::Less) {
+            if num_cycles.cmp_f64(count) == Some(std::cmp::Ordering::Less) {
                 return Ok((
-                    Some(num_cycles),
+                    Some(num_cycles.clone()),
                     Some(reason.unwrap_or("above the configured cycles")),
                 ));
             }
-            // At most `num_cycles`, so it fits.
-            #[allow(clippy::cast_possible_truncation)]
-            return Ok((Some(count as i64), reason));
+            return Ok((Some(Int::trunc_f64(count)?), reason));
         }
         reason = Some("invalid");
     }
     Ok(if values.is_empty() {
-        (Some(0), None)
+        (Some(Int::zero()), None)
     } else {
         (None, reason)
     })
@@ -409,7 +430,8 @@ mod tests {
     #[test]
     fn choices_above_the_memory_bound_are_refused_before_any_list() {
         // 2**40 choices would take 8 TiB; the check comes before the list.
-        let error = safe_choices(40, &[], 0, &BTreeSet::from([0])).unwrap_err();
+        let error =
+            safe_choices(40, &[], &Int::zero(), &BTreeSet::from([Mask::zero()])).unwrap_err();
         assert_eq!(error.kind, Kind::MemoryError);
         // 2**32 items of 8 bytes are exactly the bound: allowed by the check, so only the
         // size is checked here, without the list.

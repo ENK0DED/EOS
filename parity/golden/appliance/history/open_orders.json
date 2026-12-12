@@ -55,6 +55,193 @@
    }
   },
   {
+   "label": "strict, 70 orders",
+   "args": {
+    "num_orders": 70,
+    "left": 70,
+    "touched": {
+     "kind": "bigint",
+     "text": "590295810358705651713"
+    },
+    "safe": null,
+    "choices": [
+     0,
+     {
+      "kind": "bigint",
+      "text": "590295810358705651712"
+     },
+     {
+      "kind": "bigint",
+      "text": "18446744073709551616"
+     },
+     {
+      "kind": "bigint",
+      "text": "9223372036854775810"
+     },
+     {
+      "kind": "bigint",
+      "text": "1180591620717411303422"
+     }
+    ]
+   },
+   "result": {
+    "allows": [true, false, true, true, false],
+    "most": 68
+   }
+  },
+  {
+   "label": "strict, 70 orders, two left",
+   "args": {
+    "num_orders": 70,
+    "left": 2,
+    "touched": {
+     "kind": "bigint",
+     "text": "18446744073709551616"
+    },
+    "safe": null,
+    "choices": [
+     {
+      "kind": "bigint",
+      "text": "110680464442257309696"
+     },
+     7,
+     {
+      "kind": "bigint",
+      "text": "18446744073709551617"
+     }
+    ]
+   },
+   "result": {
+    "allows": [true, false, false],
+    "most": 2
+   }
+  },
+  {
+   "label": "strict, orders -2**63",
+   "args": {
+    "num_orders": -9223372036854775808,
+    "left": 1,
+    "touched": 1,
+    "safe": null,
+    "choices": [0, 2]
+   },
+   "result": {
+    "allows": [true, true],
+    "most": 0
+   }
+  },
+  {
+   "label": "strict, orders -2**64",
+   "args": {
+    "num_orders": {
+     "kind": "bigint",
+     "text": "-18446744073709551616"
+    },
+    "left": {
+     "kind": "bigint",
+     "text": "18446744073709551616"
+    },
+    "touched": {
+     "kind": "bigint",
+     "text": "18446744073709551615"
+    },
+    "safe": null,
+    "choices": [0]
+   },
+   "result": {
+    "allows": [true],
+    "most": 0
+   }
+  },
+  {
+   "label": "strict, left 2**64",
+   "args": {
+    "num_orders": 2,
+    "left": {
+     "kind": "bigint",
+     "text": "18446744073709551616"
+    },
+    "touched": 0,
+    "safe": null,
+    "choices": [3]
+   },
+   "result": {
+    "allows": [true],
+    "most": 2
+   }
+  },
+  {
+   "label": "exact, choice 2**63 - 1",
+   "args": {
+    "num_orders": 70,
+    "left": 70,
+    "touched": 0,
+    "safe": [true],
+    "choices": [9223372036854775807]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "list index out of range"
+   }
+  },
+  {
+   "label": "exact, choice 2**63",
+   "args": {
+    "num_orders": 70,
+    "left": 70,
+    "touched": 0,
+    "safe": [true],
+    "choices": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "exact, choice 2**65",
+   "args": {
+    "num_orders": 70,
+    "left": 70,
+    "touched": 0,
+    "safe": [true],
+    "choices": [
+     {
+      "kind": "bigint",
+      "text": "36893488147419103232"
+     }
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "exact, choice 2**63 + 1, one left",
+   "args": {
+    "num_orders": 70,
+    "left": 1,
+    "touched": 0,
+    "safe": [true],
+    "choices": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775809"
+     }
+    ]
+   },
+   "result": {
+    "allows": [false],
+    "most": 0
+   }
+  },
+  {
    "label": "strict, touched",
    "args": {
     "num_orders": 3,

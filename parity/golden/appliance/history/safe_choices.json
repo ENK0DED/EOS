@@ -242,6 +242,46 @@
    }
   },
   {
+   "label": "three orders, masks beyond 64 bits",
+   "args": {
+    "num_orders": 3,
+    "known": [
+     [
+      {
+       "kind": "bigint",
+       "text": "18446744073709551617"
+      },
+      {
+       "kind": "bigint",
+       "text": "1180591620717411303430"
+      }
+     ]
+    ],
+    "unknown": 1,
+    "possible": [
+     {
+      "kind": "bigint",
+      "text": "1180591620717411303424"
+     },
+     2
+    ]
+   },
+   "result": [true, true, false, false, true, true, false, false]
+  },
+  {
+   "label": "two orders, unknown beyond 64 bits",
+   "args": {
+    "num_orders": 2,
+    "known": [],
+    "unknown": {
+     "kind": "bigint",
+     "text": "18446744073709551616"
+    },
+    "possible": [1, 2]
+   },
+   "result": [true, false, false, false]
+  },
+  {
    "label": "random 0",
    "args": {
     "num_orders": 1,

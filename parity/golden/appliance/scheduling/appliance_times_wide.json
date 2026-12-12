@@ -1,0 +1,3014 @@
+{
+ "format": "eos-golden/3",
+ "case": "appliance/scheduling/appliance_times_wide",
+ "function": "parity.targets.appliancescheduling:appliance_times",
+ "description": "Validated settings without an upper bound: 64, 65 and 200 cycles (masks beyond 64 bits), a cycle window value of 1e20, gaps of 2**61 and 2**63 hours, a profile interval of 921600 s with a gap near 2**61, a consumption of 2**63 Wh, and a horizon end of -2**63.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "64 cycles",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "many",
+     "schedule_mode": "DAILY",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 64,
+     "min_cycle_gap_h": 0,
+     "time_windows": null,
+     "cycle_time_windows": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "duration_h": 1,
+     "consumption_wh": 1000
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "total_slots": 8,
+    "completed_cycles": 0,
+    "run_started": null,
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     ["fields"],
+     [
+      "order_mask",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      true
+     ],
+     [
+      "order_masks",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     ],
+     [
+      "open_orders",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     ],
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      8,
+      63
+     ],
+     [
+      "completed_cycles_on",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     ],
+     [
+      "plan",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      true,
+      false
+     ]
+    ]
+   },
+   "result": [
+    {
+     "device_id": "many",
+     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "num_cycles": 64,
+     "min_cycle_gap_h": 0,
+     "run_energy_wh": [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     "run_slots": 1,
+     "run_power_w": [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     "run_power_interval_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "separation_slots": 1,
+     "next_cycle_earliest_slot": 0
+    },
+    {
+     "kind": "bigint",
+     "text": "18446744073709551615"
+    },
+    [
+     {
+      "kind": "bigint",
+      "text": "18446744073709551615"
+     }
+    ],
+    [
+     [],
+     0,
+     [0],
+     64
+    ],
+    [
+     [0, 1, 2, 3, 4, 5, 6, 7],
+     false
+    ],
+    0,
+    {
+     "runs": [
+      [
+       0,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       1,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       2,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       3,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       4,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       5,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       6,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       7,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ]
+     ],
+     "min_gap_slots": 1,
+     "missing_runs": 56,
+     "strict_rule": true,
+     "open_orders": {
+      "num_orders": 64,
+      "left": 64,
+      "touched": 0,
+      "safe": null
+     },
+     "no_room": false
+    }
+   ]
+  },
+  {
+   "label": "65 cycles",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "many",
+     "schedule_mode": "DAILY",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 65,
+     "min_cycle_gap_h": 0,
+     "time_windows": null,
+     "cycle_time_windows": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "duration_h": 1,
+     "consumption_wh": 1000
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "total_slots": 8,
+    "completed_cycles": 0,
+    "run_started": null,
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     ["fields"],
+     [
+      "order_mask",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      true
+     ],
+     [
+      "order_masks",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     ],
+     [
+      "open_orders",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     ],
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      8,
+      64
+     ],
+     [
+      "completed_cycles_on",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     ],
+     [
+      "plan",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      true,
+      false
+     ]
+    ]
+   },
+   "result": [
+    {
+     "device_id": "many",
+     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "num_cycles": 65,
+     "min_cycle_gap_h": 0,
+     "run_energy_wh": [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     "run_slots": 1,
+     "run_power_w": [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     "run_power_interval_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "separation_slots": 1,
+     "next_cycle_earliest_slot": 0
+    },
+    {
+     "kind": "bigint",
+     "text": "36893488147419103231"
+    },
+    [
+     {
+      "kind": "bigint",
+      "text": "36893488147419103231"
+     }
+    ],
+    [
+     [],
+     0,
+     [0],
+     65
+    ],
+    [
+     [0, 1, 2, 3, 4, 5, 6, 7],
+     false
+    ],
+    0,
+    {
+     "runs": [
+      [
+       0,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       1,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       2,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       3,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       4,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       5,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       6,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       7,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ]
+     ],
+     "min_gap_slots": 1,
+     "missing_runs": 57,
+     "strict_rule": true,
+     "open_orders": {
+      "num_orders": 65,
+      "left": 65,
+      "touched": 0,
+      "safe": null
+     },
+     "no_room": false
+    }
+   ]
+  },
+  {
+   "label": "200 cycles",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "many",
+     "schedule_mode": "DAILY",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 200,
+     "min_cycle_gap_h": 0,
+     "time_windows": null,
+     "cycle_time_windows": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "duration_h": 1,
+     "consumption_wh": 1000
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "total_slots": 8,
+    "completed_cycles": 0,
+    "run_started": null,
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     ["fields"],
+     [
+      "order_mask",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      true
+     ],
+     [
+      "order_masks",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     ],
+     [
+      "open_orders",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     ],
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      8,
+      199
+     ],
+     [
+      "completed_cycles_on",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     ],
+     [
+      "plan",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      true,
+      false
+     ]
+    ]
+   },
+   "result": [
+    {
+     "device_id": "many",
+     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "num_cycles": 200,
+     "min_cycle_gap_h": 0,
+     "run_energy_wh": [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     "run_slots": 1,
+     "run_power_w": [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     "run_power_interval_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "separation_slots": 1,
+     "next_cycle_earliest_slot": 0
+    },
+    {
+     "kind": "bigint",
+     "text": "1606938044258990275541962092341162602522202993782792835301375"
+    },
+    [
+     {
+      "kind": "bigint",
+      "text": "1606938044258990275541962092341162602522202993782792835301375"
+     }
+    ],
+    [
+     [],
+     0,
+     [0],
+     200
+    ],
+    [
+     [0, 1, 2, 3, 4, 5, 6, 7],
+     false
+    ],
+    0,
+    {
+     "runs": [
+      [
+       0,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       1,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       2,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       3,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       4,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       5,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       6,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       7,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ]
+     ],
+     "min_gap_slots": 1,
+     "missing_runs": 192,
+     "strict_rule": true,
+     "open_orders": {
+      "num_orders": 200,
+      "left": 200,
+      "touched": 0,
+      "safe": null
+     },
+     "no_room": false
+    }
+   ]
+  },
+  {
+   "label": "64 cycles, 3 completed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "many",
+     "schedule_mode": "DAILY",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 64,
+     "min_cycle_gap_h": 0,
+     "time_windows": null,
+     "cycle_time_windows": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "duration_h": 1,
+     "consumption_wh": 1000
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "total_slots": 8,
+    "completed_cycles": 3,
+    "run_started": null,
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     [
+      "open_orders",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     ],
+     [
+      "plan",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      true,
+      false
+     ]
+    ]
+   },
+   "result": [
+    [
+     [],
+     3,
+     [0],
+     61
+    ],
+    {
+     "runs": [
+      [
+       0,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       1,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       2,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       3,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       4,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       5,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       6,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ],
+      [
+       7,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ]
+     ],
+     "min_gap_slots": 1,
+     "missing_runs": 53,
+     "strict_rule": true,
+     "open_orders": {
+      "num_orders": 64,
+      "left": 61,
+      "touched": 0,
+      "safe": null
+     },
+     "no_room": false
+    }
+   ]
+  },
+  {
+   "label": "cycle value 1e20",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "large value",
+     "schedule_mode": "DAILY",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "time_windows": null,
+     "cycle_time_windows": [
+      {
+       "start_time": {
+        "kind": "time",
+        "class": "eos",
+        "fields": [6, 0],
+        "tz": null
+       },
+       "duration": {
+        "kind": "duration",
+        "class": "pendulum",
+        "minutes": 60
+       },
+       "value": {"$f64": "4415af1d78b58c40", "repr": "1e+20"}
+      }
+     ],
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "duration_h": 1,
+     "consumption_wh": 1000
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "total_slots": 8,
+    "completed_cycles": 0,
+    "run_started": null,
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     ["fields"],
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      8,
+      0
+     ],
+     [
+      "open_start",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      8,
+      0
+     ],
+     [
+      "plan",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      true,
+      false
+     ]
+    ]
+   },
+   "result": [
+    {
+     "device_id": "large value",
+     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "run_energy_wh": [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     "run_slots": 1,
+     "run_power_w": [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     "run_power_interval_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "separation_slots": 1,
+     "next_cycle_earliest_slot": 0
+    },
+    [
+     [0, 1, 2, 3, 4, 5, 6, 7],
+     false
+    ],
+    [0, 1, 2, 3, 4, 5, 6, 7],
+    {
+     "runs": [
+      [
+       0,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ]
+     ],
+     "min_gap_slots": 1,
+     "missing_runs": 0,
+     "strict_rule": false,
+     "open_orders": {
+      "num_orders": 1,
+      "left": 1,
+      "touched": 0,
+      "safe": [true, true]
+     },
+     "no_room": false
+    }
+   ]
+  },
+  {
+   "label": "gap 2**63 h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "gap",
+     "schedule_mode": "DAILY",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 2,
+     "min_cycle_gap_h": {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     "time_windows": null,
+     "cycle_time_windows": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "duration_h": 1,
+     "consumption_wh": 1000
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "total_slots": 8,
+    "completed_cycles": 0,
+    "run_started": null,
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     ["fields"],
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      8,
+      0
+     ],
+     [
+      "plan",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      true,
+      false
+     ]
+    ]
+   },
+   "result": [
+    {
+     "device_id": "gap",
+     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "num_cycles": 2,
+     "min_cycle_gap_h": {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     "run_energy_wh": [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     "run_slots": 1,
+     "run_power_w": [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     "run_power_interval_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "separation_slots": {
+      "kind": "bigint",
+      "text": "9223372036854775809"
+     },
+     "next_cycle_earliest_slot": 0
+    },
+    [
+     [0, 1, 2, 3, 4, 5, 6, 7],
+     false
+    ],
+    {
+     "runs": [
+      [
+       0,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ]
+     ],
+     "min_gap_slots": {
+      "kind": "bigint",
+      "text": "9223372036854775809"
+     },
+     "missing_runs": 1,
+     "strict_rule": false,
+     "open_orders": {
+      "num_orders": 2,
+      "left": 2,
+      "touched": 0,
+      "safe": [true, true, true, true]
+     },
+     "no_room": false
+    }
+   ]
+  },
+  {
+   "label": "gap 2**61 h, 15 min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "gap",
+     "schedule_mode": "DAILY",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 2,
+     "min_cycle_gap_h": 2305843009213693952,
+     "time_windows": null,
+     "cycle_time_windows": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "duration_h": 1,
+     "consumption_wh": 1000
+    },
+    "slot_duration_h": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "total_slots": 96,
+    "completed_cycles": 0,
+    "run_started": null,
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     ["fields"],
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      96,
+      0
+     ],
+     [
+      "plan",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      true,
+      false
+     ]
+    ]
+   },
+   "result": [
+    {
+     "device_id": "gap",
+     "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+     "num_cycles": 2,
+     "min_cycle_gap_h": 2305843009213693952,
+     "run_energy_wh": [
+      {"$f64": "406f400000000000", "repr": "250.0"},
+      {"$f64": "406f400000000000", "repr": "250.0"},
+      {"$f64": "406f400000000000", "repr": "250.0"},
+      {"$f64": "406f400000000000", "repr": "250.0"}
+     ],
+     "run_slots": 4,
+     "run_power_w": [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     "run_power_interval_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "separation_slots": {
+      "kind": "bigint",
+      "text": "9223372036854775812"
+     },
+     "next_cycle_earliest_slot": 0
+    },
+    [
+     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92],
+     false
+    ],
+    {
+     "runs": [
+      [
+       0,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92],
+       false
+      ]
+     ],
+     "min_gap_slots": {
+      "kind": "bigint",
+      "text": "9223372036854775812"
+     },
+     "missing_runs": 1,
+     "strict_rule": false,
+     "open_orders": {
+      "num_orders": 2,
+      "left": 2,
+      "touched": 0,
+      "safe": [true, true, true, true]
+     },
+     "no_room": false
+    }
+   ]
+  },
+  {
+   "label": "gap 2**64 + 1 h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "gap",
+     "schedule_mode": "DAILY",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 2,
+     "min_cycle_gap_h": {
+      "kind": "bigint",
+      "text": "18446744073709551617"
+     },
+     "time_windows": null,
+     "cycle_time_windows": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "duration_h": 1,
+     "consumption_wh": 1000
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "total_slots": 8,
+    "completed_cycles": 0,
+    "run_started": null,
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     ["fields"],
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      8,
+      0
+     ],
+     [
+      "plan",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      true,
+      false
+     ]
+    ]
+   },
+   "result": [
+    {
+     "device_id": "gap",
+     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "num_cycles": 2,
+     "min_cycle_gap_h": {
+      "kind": "bigint",
+      "text": "18446744073709551617"
+     },
+     "run_energy_wh": [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     "run_slots": 1,
+     "run_power_w": [
+      {"$f64": "408f400000000000", "repr": "1000.0"}
+     ],
+     "run_power_interval_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "separation_slots": {
+      "kind": "bigint",
+      "text": "18446744073709551617"
+     },
+     "next_cycle_earliest_slot": 0
+    },
+    [
+     [0, 1, 2, 3, 4, 5, 6, 7],
+     false
+    ],
+    {
+     "runs": [
+      [
+       0,
+       {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 1, 1]
+       },
+       [0, 1, 2, 3, 4, 5, 6, 7],
+       false
+      ]
+     ],
+     "min_gap_slots": {
+      "kind": "bigint",
+      "text": "18446744073709551617"
+     },
+     "missing_runs": 1,
+     "strict_rule": false,
+     "open_orders": {
+      "num_orders": 2,
+      "left": 2,
+      "touched": 0,
+      "safe": [true, true, true, true]
+     },
+     "no_room": false
+    }
+   ]
+  },
+  {
+   "label": "profile 921600 s, gap 2**61 - 256 h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "wide",
+     "schedule_mode": "ONCE",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 1,
+     "min_cycle_gap_h": 2305843009213693696,
+     "time_windows": null,
+     "cycle_time_windows": null,
+     "load_profile_power_w": [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "load_profile_interval_seconds": 921600,
+     "duration_h": null,
+     "consumption_wh": null
+    },
+    "slot_duration_h": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "total_slots": 96,
+    "completed_cycles": 0,
+    "run_started": null,
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     ["fields"],
+     [
+      "plan",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      true,
+      false
+     ]
+    ]
+   },
+   "result": [
+    {
+     "device_id": "wide",
+     "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+     "num_cycles": 1,
+     "min_cycle_gap_h": 2305843009213693696,
+     "run_energy_wh": [
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"}
+     ],
+     "run_slots": 1024,
+     "run_power_w": [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "run_power_interval_seconds": {"$f64": "412c200000000000", "repr": "921600.0"},
+     "run_duration_seconds": {"$f64": "412c200000000000", "repr": "921600.0"},
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "separation_slots": {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     "next_cycle_earliest_slot": 0
+    },
+    {
+     "runs": [],
+     "min_gap_slots": {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     "missing_runs": 1,
+     "strict_rule": false,
+     "open_orders": {
+      "num_orders": 1,
+      "left": 1,
+      "touched": 0,
+      "safe": [true, true]
+     },
+     "no_room": false
+    }
+   ]
+  },
+  {
+   "label": "consumption 2**63 Wh",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "big",
+     "schedule_mode": "ONCE",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "time_windows": null,
+     "cycle_time_windows": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "duration_h": 3,
+     "consumption_wh": {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "total_slots": 8,
+    "completed_cycles": 0,
+    "run_started": null,
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     ["fields"],
+     [
+      "plan",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      true,
+      false
+     ]
+    ]
+   },
+   "result": [
+    {
+     "device_id": "big",
+     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "run_energy_wh": [
+      {"$f64": "43c5555555555555", "repr": "3.0744573456182584e+18"},
+      {"$f64": "43c5555555555555", "repr": "3.0744573456182584e+18"},
+      {"$f64": "43c5555555555555", "repr": "3.0744573456182584e+18"}
+     ],
+     "run_slots": 3,
+     "run_power_w": [
+      {"$f64": "43c5555555555555", "repr": "3.0744573456182584e+18"}
+     ],
+     "run_power_interval_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
+     "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "separation_slots": 3,
+     "next_cycle_earliest_slot": 0
+    },
+    {
+     "runs": [
+      [
+       0,
+       null,
+       [0, 1, 2, 3, 4, 5],
+       false
+      ]
+     ],
+     "min_gap_slots": 3,
+     "missing_runs": 0,
+     "strict_rule": false,
+     "open_orders": {
+      "num_orders": 1,
+      "left": 1,
+      "touched": 0,
+      "safe": [true, true]
+     },
+     "no_room": false
+    }
+   ]
+  },
+  {
+   "label": "consumption 10**400 Wh",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "huge",
+     "schedule_mode": "ONCE",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "time_windows": null,
+     "cycle_time_windows": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "duration_h": 3,
+     "consumption_wh": {
+      "kind": "bigint",
+      "text": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "total_slots": 8,
+    "completed_cycles": 0,
+    "run_started": null,
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     ["fields"]
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "integer division result too large for a float"
+   }
+  },
+  {
+   "label": "horizon end -2**63, 1 h run",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "short",
+     "schedule_mode": "ONCE",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 2,
+     "min_cycle_gap_h": 0,
+     "time_windows": null,
+     "cycle_time_windows": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "duration_h": 1,
+     "consumption_wh": 1000
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "total_slots": 8,
+    "completed_cycles": 0,
+    "run_started": null,
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      -9223372036854775808,
+      0
+     ],
+     [
+      "open_start",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      -9223372036854775808,
+      0
+     ],
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      -9223372036854775808,
+      8,
+      0
+     ],
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      {
+       "kind": "bigint",
+       "text": "9223372036854775808"
+      },
+      8,
+      0
+     ],
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      {
+       "kind": "bigint",
+       "text": "1606938044258990275541962092341162602522202993782792835301376"
+      },
+      8,
+      null
+     ]
+    ]
+   },
+   "result": [
+    [
+     [],
+     false
+    ],
+    [],
+    [
+     [0, 1, 2, 3, 4, 5, 6, 7],
+     false
+    ],
+    [
+     [],
+     false
+    ],
+    [
+     [],
+     false
+    ]
+   ]
+  },
+  {
+   "label": "horizon end -2**63, 3 h run",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "short",
+     "schedule_mode": "ONCE",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 2,
+     "min_cycle_gap_h": 0,
+     "time_windows": null,
+     "cycle_time_windows": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "duration_h": 3,
+     "consumption_wh": 1000
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "total_slots": 8,
+    "completed_cycles": 0,
+    "run_started": null,
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      -9223372036854775808,
+      0
+     ],
+     [
+      "open_start",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      0,
+      -9223372036854775808,
+      0
+     ],
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      -9223372036854775808,
+      8,
+      0
+     ],
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      {
+       "kind": "bigint",
+       "text": "9223372036854775808"
+      },
+      8,
+      0
+     ],
+     [
+      "allowed",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      {
+       "kind": "bigint",
+       "text": "1606938044258990275541962092341162602522202993782792835301376"
+      },
+      8,
+      null
+     ]
+    ]
+   },
+   "result": [
+    [
+     [],
+     false
+    ],
+    [],
+    [
+     [0, 1, 2, 3, 4, 5],
+     false
+    ],
+    [
+     [],
+     false
+    ],
+    [
+     [],
+     false
+    ]
+   ]
+  }
+ ]
+}

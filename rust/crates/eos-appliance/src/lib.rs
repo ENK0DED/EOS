@@ -24,6 +24,7 @@
 pub mod appliancehistory;
 pub mod appliancemasks;
 pub mod appliancescheduling;
+pub mod pynum;
 
 /// A result of the functions on date-times and time windows.
 pub type Result<T> = std::result::Result<T, eos_timewindow::Error>;

@@ -115,6 +115,29 @@
     "type": "ValueError",
     "message": "negative shift count"
    }
+  },
+  {
+   "label": "18446744073709551616",
+   "args": {
+    "num_orders": {
+     "kind": "bigint",
+     "text": "18446744073709551616"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "-18446744073709551616",
+   "args": {
+    "num_orders": {
+     "kind": "bigint",
+     "text": "-18446744073709551616"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "negative shift count"
+   }
   }
  ]
 }

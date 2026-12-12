@@ -8,7 +8,9 @@ of ``datetimeutil`` (frozen clock, bundled zone data, pendulum's local zone of t
 ``order_masks`` builds one and runs a list of calls on it in their order: ``["of_run",
 start]``, ``["of_samples", midnight, now, step]``, ``["of_past", midnight, now]``,
 ``["whole", start]``, ``["stretches", first, step, count, run]`` and ``["days"]`` (the
-moments of the midnights it keeps). A set of masks is recorded as its sorted list.
+moments of the midnights it keeps). A set of masks is recorded as its sorted list. An int
+beyond 64 bits (a mask of more than 63 cycles, a run, a count) is passed and recorded as
+``{"kind": "bigint", "text": ...}`` (``appliancehistory.py_int``).
 """
 
 from typing import Any, Optional
@@ -19,6 +21,7 @@ from akkudoktoreos.config import configabc
 from akkudoktoreos.devices import appliancemasks as am
 from parity.case import Case
 from parity.targets import datetimeutil as dtu_target
+from parity.targets.appliancehistory import int_of, py_int
 from parity.targets import timewindow as tw_target
 from parity.targets.datetimeutil import _ctx, _dt, _tz, decode, encode
 from parity.targets.timewindow import _date, _dur, _time
@@ -45,9 +48,14 @@ def us(ctx: dict[str, Any], moment: Any) -> Any:
     return dtu_target._call(ctx, lambda: am._us(decode(moment)))
 
 
-def allows(intervals: list[list[int]], start: int, run: int, merge: bool) -> bool:
+def allows(intervals: list[list[Any]], start: Any, run: Any, merge: bool) -> bool:
     """``_allows(intervals, start, run, merge)`` of the openings as tuples."""
-    return am._allows([(opening, closing) for opening, closing in intervals], start, run, merge)
+    return am._allows(
+        [(int_of(opening), int_of(closing)) for opening, closing in intervals],
+        int_of(start),
+        int_of(run),
+        merge,
+    )
 
 
 def openings(ctx: dict[str, Any], windows: list[dict[str, Any]], day: Any) -> Any:
@@ -58,21 +66,26 @@ def openings(ctx: dict[str, Any], windows: list[dict[str, Any]], day: Any) -> An
     )
 
 
+def _ints(values: Any) -> list[Any]:
+    return [py_int(value) for value in sorted(values)]
+
+
 def _run(masks: am.OrderMasks, call: list[Any]) -> Any:
     name, *args = call
     if name == "of_run":
-        return sorted(masks.of_run(decode(args[0])))
+        return _ints(masks.of_run(decode(args[0])))
     if name == "of_samples":
-        return sorted(masks.of_samples(decode(args[0]), decode(args[1]), args[2]))
+        return _ints(masks.of_samples(decode(args[0]), decode(args[1]), int_of(args[2])))
     if name == "of_past":
-        return sorted(masks.of_past(decode(args[0]), decode(args[1])))
+        return _ints(masks.of_past(decode(args[0]), decode(args[1])))
     if name == "whole":
-        return masks._whole(decode(args[0]))
+        return py_int(masks._whole(decode(args[0])))
     if name == "stretches":
-        starts, points = masks._stretches(decode(args[0]), args[1], args[2], args[3])
-        return [starts, points]
+        step, count, run = (int_of(arg) for arg in args[1:])
+        starts, points = masks._stretches(decode(args[0]), step, count, run)
+        return [[py_int(start) for start in starts], [py_int(point) for point in points]]
     if name == "days":
-        return sorted(masks._days)
+        return _ints(masks._days)
     raise ValueError(f"unknown call {name}")
 
 
@@ -101,7 +114,11 @@ def order_masks_fields(ctx: dict[str, Any], run_seconds: float) -> Any:
 
     def run() -> Any:
         masks = am.OrderMasks(None, [], run_seconds)
-        return {"run": masks.run, "duration": encode(masks.duration), "samples": masks.samples}
+        return {
+            "run": py_int(masks.run),
+            "duration": encode(masks.duration),
+            "samples": py_int(masks.samples),
+        }
 
     return dtu_target._call(ctx, run)
 
@@ -442,6 +459,62 @@ def _edge_case() -> Case:
             ]
         ],
     )
+    seventy = [[_window((hour % 24, 0), 2)] for hour in range(70)]
+    case.call(
+        "70 cycles",
+        ctx,
+        None,
+        seventy,
+        5400.0,
+        [
+            ["of_run", _at(BERLIN, (2024, 6, 15, 6, 30, 0))],
+            ["whole", _at(BERLIN, (2024, 6, 15, 23, 30, 0))],
+            ["of_samples", june, noon, 15],
+            ["of_past", june, noon],
+            ["stretches", _at(BERLIN, (2024, 6, 15, 5, 59, 0)), am.MINUTE, 300, am.SECOND],
+        ],
+    )
+    case.call(
+        "70 cycles, one window for all",
+        ctx,
+        [_window((0, 0), 24)],
+        [[_window((0, 0), 24)] for _ in range(70)],
+        3600.0,
+        [["of_run", noon], ["whole", noon]],
+    )
+    for label, step, count, run in (
+        ("step 2**64", 2**64, 1, am.SECOND),
+        ("step -2**62, count 2", -(2**62), 2, am.SECOND),
+        ("step -2**62, count 2**70", -(2**62), 2**70, am.SECOND),
+        ("step -2**64, count 3", -(2**64), 3, am.SECOND),
+        ("run 2**70", am.MINUTE, 30, 2**70),
+        ("run -2**70", am.MINUTE, 30, -(2**70)),
+    ):
+        case.call(
+            f"stretches, {label}",
+            ctx,
+            shared,
+            cycles,
+            3600.0,
+            [
+                [
+                    "stretches",
+                    _at(BERLIN, (2024, 6, 15, 5, 59, 0)),
+                    py_int(step),
+                    py_int(count),
+                    py_int(run),
+                ]
+            ],
+        )
+    for step in (2**62, -(2**62), 2**64, -(2**64)):
+        case.call(
+            f"of_samples, step {step}",
+            ctx,
+            shared,
+            cycles,
+            3600.0,
+            [["of_samples", june, noon, py_int(step)]],
+        )
     case.call(
         "shared windows that meet",
         ctx,
@@ -553,6 +626,22 @@ def _part_cases() -> list[Case]:
             allowsc.call(f"{start}+{run}, merge {merge}", intervals, start, run, merge)
     allowsc.call("empty", [], 0, 0, True)
     allowsc.call("gap", [[0, 10], [11, 20]], 0, 20, True)
+    for label, intervals, start, run in (
+        ("start 2**127 - 1", [[0, 1]], 2**127 - 1, 1),
+        ("start 2**127 - 1, wide opening", [[0, 2**128]], 2**127 - 1, 1),
+        ("run 2**64", [[-(2**200), 2**200]], 2**127, 2**64),
+        ("start -2**127", [[-(2**127), 0]], -(2**127), 2**126),
+        ("merged beyond 64 bits", [[0, 2**64], [2**64, 2**65]], 1, 2**65 - 1),
+        ("merged, a gap beyond 64 bits", [[0, 2**64], [2**64 + 1, 2**65]], 1, 2**65 - 1),
+    ):
+        for merge in (False, True):
+            allowsc.call(
+                f"{label}, merge {merge}",
+                [[py_int(opening), py_int(closing)] for opening, closing in intervals],
+                py_int(start),
+                py_int(run),
+                merge,
+            )
     openingsc = dtu_target._case(
         "appliance/masks/openings",
         openings,

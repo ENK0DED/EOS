@@ -1,8 +1,9 @@
 """Golden cases of ``akkudoktoreos.devices.appliancehistory``.
 
 A set of masks is passed and recorded as a sorted list, a dict as the list of its items in
-their order. A value of ``count_of_day`` is a plain value of the codec, a list (no number)
-or ``{"kind": "bigint", "text": ...}`` for an int beyond 64 bits.
+their order. An int beyond 64 bits (a mask of more than 63 orders, a count) is passed and
+recorded as ``{"kind": "bigint", "text": ...}`` (``py_int`` and ``int_of``). A value of
+``count_of_day`` is a plain value of the codec, a list (no number) or such an int.
 """
 
 import itertools
@@ -27,32 +28,62 @@ def constants() -> dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------- ints
+
+
+def _bigint(value: int) -> dict[str, Any]:
+    return {"kind": "bigint", "text": str(value)}
+
+
+def py_int(value: Any) -> Any:
+    """An int as the codec holds it: itself within 64 bits, else ``_bigint``."""
+    if type(value) is int and not -(2**63) <= value < 2**63:
+        return _bigint(value)
+    return value
+
+
+def int_of(desc: Any) -> Any:
+    """The int of ``py_int``; other values as they are."""
+    if isinstance(desc, dict) and desc.get("kind") == "bigint":
+        return int(desc["text"])
+    return desc
+
+
+def _masks(masks: list[Any]) -> set[int]:
+    return {int_of(mask) for mask in masks}
+
+
 # ---------------------------------------------------------------- wrappers
 
 
-def exact_rule_applies(num_orders: int) -> bool:
+def exact_rule_applies(num_orders: Any) -> bool:
     """``exact_rule_applies(num_orders)``."""
-    return ah.exact_rule_applies(num_orders)
+    return ah.exact_rule_applies(int_of(num_orders))
 
 
-def safe_choices(
-    num_orders: int, known: list[list[int]], unknown: int, possible: list[int]
-) -> list[bool]:
+def safe_choices(num_orders: Any, known: list[list[Any]], unknown: Any, possible: list[Any]) -> Any:
     """``safe_choices`` of the masks as sets."""
-    return ah.safe_choices(num_orders, [set(masks) for masks in known], unknown, set(possible))
+    return ah.safe_choices(
+        int_of(num_orders), [_masks(masks) for masks in known], int_of(unknown), _masks(possible)
+    )
 
 
-def touched_orders(known: list[list[int]], unknown: int, possible: list[int]) -> int:
+def touched_orders(known: list[list[Any]], unknown: Any, possible: list[Any]) -> Any:
     """``touched_orders`` of the masks as sets."""
-    return ah.touched_orders([set(masks) for masks in known], unknown, set(possible))
+    return py_int(
+        ah.touched_orders([_masks(masks) for masks in known], int_of(unknown), _masks(possible))
+    )
 
 
 def open_orders(
-    num_orders: int, left: int, touched: int, safe: Optional[list[bool]], choices: list[int]
+    num_orders: Any, left: Any, touched: Any, safe: Optional[list[bool]], choices: list[Any]
 ) -> dict[str, Any]:
     """``OpenOrders(...)``: ``allows`` of each choice and ``most()``."""
-    orders = ah.OpenOrders(num_orders, left, touched=touched, safe=safe)
-    return {"allows": [orders.allows(choice) for choice in choices], "most": orders.most()}
+    orders = ah.OpenOrders(int_of(num_orders), int_of(left), touched=int_of(touched), safe=safe)
+    return {
+        "allows": [orders.allows(int_of(choice)) for choice in choices],
+        "most": py_int(orders.most()),
+    }
 
 
 def open_orders_of_history(
@@ -87,22 +118,13 @@ def run_ends(
     return [[start, end] for start, end in ends.items()]
 
 
-def _count_value(value: Any) -> Any:
-    if isinstance(value, dict) and value.get("kind") == "bigint":
-        return int(value["text"])
-    return value
-
-
-def count_of_day(values: list[Any], num_cycles: int) -> Any:
+def count_of_day(values: list[Any], num_cycles: Any) -> Any:
     """``count_of_day`` of the decoded values; the result as a list."""
-    return list(ah.count_of_day([_count_value(value) for value in values], num_cycles))
+    count, reason = ah.count_of_day([int_of(value) for value in values], int_of(num_cycles))
+    return [py_int(count), reason]
 
 
 # ---------------------------------------------------------------- cases
-
-
-def _bigint(value: int) -> dict[str, Any]:
-    return {"kind": "bigint", "text": str(value)}
 
 
 def _rule_cases(rng: np.random.Generator) -> list[Case]:
@@ -114,8 +136,8 @@ def _rule_cases(rng: np.random.Generator) -> list[Case]:
         "exact_rule_applies around MAX_EXACT_CYCLES and MAX_ORDER_SETS; a negative count "
         "shifts by a negative amount.",
     )
-    for num_orders in (0, 1, 7, 8, 9, 63, 64, 10**6, -1, -9):
-        exact.call(str(num_orders), num_orders)
+    for num_orders in (0, 1, 7, 8, 9, 63, 64, 10**6, -1, -9, 2**64, -(2**64)):
+        exact.call(str(num_orders), py_int(num_orders))
     safe = Case(
         "appliance/history/safe_choices",
         safe_choices,
@@ -140,6 +162,14 @@ def _rule_cases(rng: np.random.Generator) -> list[Case]:
     safe.call("negative orders", -1, [], 0, [0])
     safe.call("63 orders", 63, [], 0, [0])
     safe.call("100 orders", 100, [], 0, [0])
+    safe.call(
+        "three orders, masks beyond 64 bits",
+        3,
+        [[py_int(2**64 + 1), py_int(2**70 + 6)]],
+        1,
+        [py_int(2**70), 2],
+    )
+    safe.call("two orders, unknown beyond 64 bits", 2, [], py_int(2**64), [1, 2])
     for index in range(60):
         num_orders = int(rng.integers(1, 7))
         size = 1 << num_orders
@@ -162,9 +192,17 @@ def _rule_cases(rng: np.random.Generator) -> list[Case]:
         ("negative unknown", [[1]], -1, [8]),
         ("empty sets", [[], []], 1, []),
         ("big masks", [[2**62]], 1, [2**40 + 1]),
+        ("masks beyond 64 bits", [[2**64, 2**70 + 1]], 0, [2**65]),
+        ("masks beyond 64 bits, unknown", [[2**64]], 1, [2**65, 2**200 + 3]),
+        ("unknown beyond 64 bits", [[1]], 2**64, [2**63]),
     ]
     for label, known, unknown, possible in touched_inputs:
-        touched.call(label, known, unknown, possible)
+        touched.call(
+            label,
+            [[py_int(mask) for mask in masks] for masks in known],
+            py_int(unknown),
+            [py_int(mask) for mask in possible],
+        )
     orders = Case(
         "appliance/history/open_orders",
         open_orders,
@@ -172,6 +210,25 @@ def _rule_cases(rng: np.random.Generator) -> list[Case]:
         "(safe); a choice beyond safe raises.",
     )
     orders.call("strict, nothing touched", 3, 2, 0, None, [0, 1, 3, 7])
+    for label, num_orders, left, touched_mask, safe_list, choices in (
+        ("strict, 70 orders", 70, 70, 2**69 + 1, None, [0, 2**69, 2**64, 2**63 + 2, 2**70 - 2]),
+        ("strict, 70 orders, two left", 70, 2, 2**64, None, [2**65 + 2**66, 7, 2**64 + 1]),
+        ("strict, orders -2**63", -(2**63), 1, 1, None, [0, 2]),
+        ("strict, orders -2**64", -(2**64), 2**64, 2**64 - 1, None, [0]),
+        ("strict, left 2**64", 2, 2**64, 0, None, [3]),
+        ("exact, choice 2**63 - 1", 70, 70, 0, [True], [2**63 - 1]),
+        ("exact, choice 2**63", 70, 70, 0, [True], [2**63]),
+        ("exact, choice 2**65", 70, 70, 0, [True], [2**65]),
+        ("exact, choice 2**63 + 1, one left", 70, 1, 0, [True], [2**63 + 1]),
+    ):
+        orders.call(
+            label,
+            py_int(num_orders),
+            py_int(left),
+            py_int(touched_mask),
+            safe_list,
+            [py_int(choice) for choice in choices],
+        )
     orders.call("strict, touched", 3, 3, 5, None, [0, 1, 2, 3, 6, 7])
     orders.call("strict, nothing left", 2, 0, 0, None, [0, 1, 3])
     orders.call("strict, negative left", 2, -1, 0, None, [0, 1])
@@ -357,6 +414,9 @@ def _count_cases() -> list[Case]:
         ("negative int beyond the floats", [1, _bigint(-(2**1100))], 3),
         ("zero cycles", [1], 0),
         ("negative cycles", [0], -1),
+        ("cycles beyond 64 bits", [5, _bigint(2**63 + 1)], _bigint(2**70)),
+        ("an int beyond 64 bits within the cycles", [_bigint(2**64 + 1)], _bigint(2**70)),
+        ("an int beyond 64 bits above the cycles", [_bigint(2**64 + 1)], _bigint(2**64)),
         ("a float just above the cycles beyond 2**53", [float(2**53 + 4)], 2**53 + 3),
     ):
         count.call(label, values, num_cycles)

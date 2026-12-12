@@ -6,10 +6,10 @@
 //! earlier, or a local day begins) the answer does not change, so one sample per stretch is
 //! enough.
 //!
-//! A moment is an int of microseconds (`_us`), here an `i128`: the moments of date-times fit
-//! 64 bits, a run of `timedelta`'s range does not. A mask is a bit set of the cycles of a day
-//! (`u64`); Python's masks are ints without a limit, so more than 63 cycles are refused with
-//! a `NotImplementedError`.
+//! A moment is a Python int of microseconds (`_us`), here an [`Int`]: the moments of
+//! date-times fit 64 bits, but a run, a count of samples and the moments computed from
+//! them are ints without a limit (a run of 10^300 seconds is a valid setting). A mask is a
+//! set of the cycles of a day as a Python int ([`Mask`]), of any number of cycles.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -19,22 +19,20 @@ use eos_time::datetime::{DateTime, DtClass, Units};
 use eos_time::datetimeutil::{Formatted, Input, start_of_day, to_duration};
 use eos_time::duration::Duration;
 use eos_time::error::{Kind, PyError};
-use eos_time::pyint::floor_div_128;
 use eos_time::timedelta::Num;
 use eos_timewindow::configabc::{AsWindow, DayOfWeek, TimeWindow};
 
 use crate::Result;
+use crate::pynum::{Int, Mask};
 
 /// `SECOND`: microseconds of a second.
-pub const SECOND: i128 = 1_000_000;
+pub const SECOND: i64 = 1_000_000;
 /// `MINUTE`: microseconds of a minute.
-pub const MINUTE: i128 = 60 * SECOND;
-/// The most cycles whose masks the port holds (a mask is a `u64` below `2**63`).
-pub const MAX_CYCLES: usize = 63;
+pub const MINUTE: i64 = 60 * SECOND;
 
 /// The openings of the windows from one start of a window to its exclusive end, in
 /// microseconds.
-pub type Openings = Vec<(i128, i128)>;
+pub type Openings = Vec<(Int, Int)>;
 
 /// The openings that count for runs starting on one local day: those of the shared windows
 /// (`None` without them) and those of each cycle.
@@ -70,42 +68,12 @@ pub(crate) fn shift(
     }
 }
 
-/// An int of Python as the argument of `add(minutes=...)`: beyond 64 bits `timedelta`
-/// refuses it.
-fn c_long(value: i128) -> std::result::Result<i64, PyError> {
-    i64::try_from(value).map_err(|_| PyError::overflow("Python int too large to convert to C int"))
-}
-
-/// `round(x)` of a float as an int, `None` beyond the range of `i128`.
-///
-/// # Errors
-///
-/// `ValueError` for NaN and `OverflowError` for an infinity, as `round` raises them.
-pub(crate) fn round_int(x: f64) -> std::result::Result<Option<i128>, PyError> {
-    float_int(x, x.round_ties_even())
-}
-
-/// `math.ceil(x)` as an int, `None` beyond the range of `i128`.
-pub(crate) fn ceil_int(x: f64) -> std::result::Result<Option<i128>, PyError> {
-    float_int(x, x.ceil())
-}
-
-fn float_int(x: f64, whole: f64) -> std::result::Result<Option<i128>, PyError> {
-    if x.is_nan() {
-        return Err(PyError::value("cannot convert float NaN to integer"));
-    }
-    if x.is_infinite() {
-        return Err(PyError::overflow(
-            "cannot convert float infinity to integer",
-        ));
-    }
-    // 2**127 is exact as a float; every float below it in magnitude is an exact i128.
-    const LIMIT: f64 = 170_141_183_460_469_231_731_687_303_715_884_105_728.0;
-    if whole.abs() >= LIMIT {
-        return Ok(None);
-    }
-    #[allow(clippy::cast_possible_truncation)]
-    Ok(Some(whole as i128))
+/// An int of Python as the argument of `add(minutes=...)` or `subtract(days=...)`: beyond
+/// 64 bits `timedelta` refuses it.
+fn c_long(value: &Int) -> std::result::Result<i64, PyError> {
+    value
+        .to_i64()
+        .ok_or_else(|| PyError::overflow("Python int too large to convert to C int"))
 }
 
 /// `_us(moment)`: the moment in whole microseconds, `round(moment.timestamp() * SECOND)`.
@@ -113,14 +81,8 @@ fn float_int(x: f64, whole: f64) -> std::result::Result<Option<i128>, PyError> {
 /// # Errors
 ///
 /// The errors of `timestamp()`.
-pub fn us(moment: &DateTime) -> std::result::Result<i128, PyError> {
-    let product = moment.timestamp()? * 1e6;
-    round_int(product)?.ok_or_else(|| {
-        PyError::new(
-            Kind::NotImplementedError,
-            "a timestamp beyond 2**127 microseconds is not ported",
-        )
-    })
+pub fn us(moment: &DateTime) -> std::result::Result<Int, PyError> {
+    Int::round_f64(moment.timestamp()? * 1e6)
 }
 
 /// `_allows(intervals, start, run, merge)`: whether the openings cover the run, with the
@@ -129,29 +91,30 @@ pub fn us(moment: &DateTime) -> std::result::Result<i128, PyError> {
 /// One opening must cover the run; with `merge` several openings that meet or overlap
 /// may too.
 #[must_use]
-pub fn allows(intervals: &[(i128, i128)], start: i128, run: i128, merge: bool) -> bool {
-    let end = start + run;
+pub fn allows(intervals: &[(Int, Int)], start: &Int, run: &Int, merge: bool) -> bool {
+    let end = start.add(run);
     if intervals
         .iter()
-        .any(|&(opening, closing)| opening <= start && end <= closing)
+        .any(|(opening, closing)| opening <= start && &end <= closing)
     {
         return true;
     }
     if !merge {
         return false;
     }
-    let mut covered = start;
-    let mut touching: Vec<(i128, i128)> = intervals
+    let mut covered = start.clone();
+    let mut touching: Vec<&(Int, Int)> = intervals
         .iter()
-        .copied()
-        .filter(|&(opening, closing)| opening < end && closing > start)
+        .filter(|(opening, closing)| opening < &end && closing > start)
         .collect();
     touching.sort_unstable();
     for (opening, closing) in touching {
-        if opening > covered {
+        if opening > &covered {
             return false;
         }
-        covered = covered.max(closing);
+        if closing > &covered {
+            covered = closing.clone();
+        }
         if covered >= end {
             return true;
         }
@@ -187,20 +150,16 @@ pub(crate) fn opens_on(window: &TimeWindow, anchor: &DateTime) -> bool {
 ///
 /// The openings of each local day are kept from one call to the next, by the moment of its
 /// midnight (`_days`): a day evaluated in one zone is used for any later date-time whose
-/// day begins at the same moment, as in the reference.
+/// day begins at the same moment, as in the reference. The fields are read-only: the
+/// kept openings belong to the windows the masks were made with.
 #[derive(Clone, Debug)]
 pub struct OrderMasks {
-    /// `shared`: the windows of all cycles, `None` without a restriction.
-    pub shared: Option<Vec<TimeWindow>>,
-    /// `cycles`: the windows of each cycle, empty without a restriction.
-    pub cycles: Vec<Vec<TimeWindow>>,
-    /// `run`: the duration of a run [microseconds].
-    pub run: i128,
-    /// `duration`: `to_duration(f"{run_seconds} seconds")`.
-    pub duration: Duration,
-    /// `samples`: `math.ceil(run_seconds / 60)`.
-    pub samples: i128,
-    days: BTreeMap<i128, Rc<DayOpenings>>,
+    shared: Option<Vec<TimeWindow>>,
+    cycles: Vec<Vec<TimeWindow>>,
+    run: Int,
+    duration: Duration,
+    samples: Int,
+    days: BTreeMap<Int, Rc<DayOpenings>>,
 }
 
 impl OrderMasks {
@@ -209,14 +168,13 @@ impl OrderMasks {
     /// # Errors
     ///
     /// `ValueError` for a NaN and `OverflowError` for an infinite `run_seconds` (`round`);
-    /// the errors of `to_duration`; `NotImplementedError` for more than [`MAX_CYCLES`]
-    /// cycles.
+    /// the errors of `to_duration`.
     pub fn new<S: AsWindow, C: AsWindow>(
         shared: Option<&[S]>,
         cycles: &[Vec<C>],
         run_seconds: f64,
     ) -> Result<Self> {
-        let run = round_int(run_seconds * 1e6)?;
+        let run = Int::round_f64(run_seconds * 1e6)?;
         let text = format!("{} seconds", float_repr(run_seconds));
         let duration = match to_duration(&Input::Str(text), &Input::None)? {
             Formatted::Value(duration) => duration,
@@ -228,24 +186,7 @@ impl OrderMasks {
                 .into());
             }
         };
-        let too_long = || {
-            PyError::new(
-                Kind::NotImplementedError,
-                "a run beyond 2**127 microseconds that to_duration accepts is not ported",
-            )
-        };
-        let run = run.ok_or_else(too_long)?;
-        let samples = ceil_int(run_seconds / 60.0)?.ok_or_else(too_long)?;
-        if cycles.len() > MAX_CYCLES {
-            return Err(PyError::new(
-                Kind::NotImplementedError,
-                format!(
-                    "masks of {} cycles are not ported (at most {MAX_CYCLES})",
-                    cycles.len()
-                ),
-            )
-            .into());
-        }
+        let samples = Int::ceil_f64(run_seconds / 60.0)?;
         Ok(Self {
             shared: shared.map(|windows| windows.iter().map(|w| w.window().clone()).collect()),
             cycles: cycles
@@ -259,9 +200,39 @@ impl OrderMasks {
         })
     }
 
+    /// `shared`: the windows of all cycles, `None` without a restriction.
+    #[must_use]
+    pub fn shared(&self) -> Option<&[TimeWindow]> {
+        self.shared.as_deref()
+    }
+
+    /// `cycles`: the windows of each cycle, empty without a restriction.
+    #[must_use]
+    pub fn cycles(&self) -> &[Vec<TimeWindow>] {
+        &self.cycles
+    }
+
+    /// `run`: the duration of a run [microseconds].
+    #[must_use]
+    pub fn run(&self) -> &Int {
+        &self.run
+    }
+
+    /// `duration`: `to_duration(f"{run_seconds} seconds")`.
+    #[must_use]
+    pub fn duration(&self) -> &Duration {
+        &self.duration
+    }
+
+    /// `samples`: `math.ceil(run_seconds / 60)`.
+    #[must_use]
+    pub fn samples(&self) -> &Int {
+        &self.samples
+    }
+
     /// The moments of the midnights whose openings are kept, in order (`sorted(_days)`).
-    pub fn midnights(&self) -> impl Iterator<Item = i128> + '_ {
-        self.days.keys().copied()
+    pub fn midnights(&self) -> impl Iterator<Item = &Int> + '_ {
+        self.days.keys()
     }
 
     /// `_openings(windows, day)`: the openings of the windows that count for a run starting
@@ -272,21 +243,20 @@ impl OrderMasks {
     /// `AttributeError` for a `datetime.datetime`; the errors of the date-time arithmetic.
     pub fn openings(windows: &[TimeWindow], day: &DateTime) -> Result<Openings> {
         let mut result = Vec::new();
+        let one = Int::from(1_i64);
         for window in windows {
-            let days_back = ceil_int(window.duration.total_seconds() / 86400.0)?
-                .ok_or_else(|| PyError::new(Kind::NotImplementedError, "duration out of range"))?
-                + 1;
-            let mut offset: i128 = 0;
-            while offset < days_back + 1 {
+            let days_back = Int::ceil_f64(window.duration.total_seconds() / 86400.0)?.add(&one);
+            let mut offset = Int::zero();
+            while offset < days_back.add(&one) {
                 let anchor = shift(
                     day,
                     &Units {
-                        days: Num::Int(c_long(offset)?),
+                        days: Num::Int(c_long(&offset)?),
                         ..Units::default()
                     },
                     false,
                 )?;
-                offset += 1;
+                offset = offset.add(&one);
                 if !opens_on(window, &anchor) {
                     continue;
                 }
@@ -299,8 +269,8 @@ impl OrderMasks {
 
     /// `_day(midnight, day)`: the openings of the day that begins at `midnight`, computed
     /// with `day` the first time.
-    fn day(&mut self, midnight: i128, day: &DateTime) -> Result<Rc<DayOpenings>> {
-        if let Some(found) = self.days.get(&midnight) {
+    fn day(&mut self, midnight: &Int, day: &DateTime) -> Result<Rc<DayOpenings>> {
+        if let Some(found) = self.days.get(midnight) {
             return Ok(Rc::clone(found));
         }
         let shared = match &self.shared {
@@ -312,22 +282,22 @@ impl OrderMasks {
             cycles.push(Self::openings(windows, day)?);
         }
         let openings = Rc::new(DayOpenings { shared, cycles });
-        self.days.insert(midnight, Rc::clone(&openings));
+        self.days.insert(midnight.clone(), Rc::clone(&openings));
         Ok(openings)
     }
 
     /// `_mask(openings, start, run)`: the cycles whose windows let the run start.
-    fn mask(&self, openings: &DayOpenings, start: i128, run: i128) -> u64 {
+    fn mask(&self, openings: &DayOpenings, start: &Int, run: &Int) -> Mask {
         if let Some(shared) = &openings.shared
             && !allows(shared, start, run, false)
         {
-            return 0;
+            return Mask::zero();
         }
-        let mut mask = 0;
-        for (cycle, intervals) in openings.cycles.iter().enumerate() {
-            let free = self.cycles.get(cycle).is_none_or(Vec::is_empty);
-            if free || allows(intervals, start, run, true) {
-                mask |= 1 << cycle;
+        let mut mask = Mask::zero();
+        for (cycle, (intervals, windows)) in (0_u64..).zip(openings.cycles.iter().zip(&self.cycles))
+        {
+            if windows.is_empty() || allows(intervals, start, run, true) {
+                mask.set(cycle);
             }
         }
         mask
@@ -347,19 +317,20 @@ impl OrderMasks {
     pub fn stretches(
         &mut self,
         first: &DateTime,
-        step: i128,
-        count: i128,
-        run: i128,
-    ) -> Result<(Vec<i128>, Vec<u64>)> {
+        step: &Int,
+        count: &Int,
+        run: &Int,
+    ) -> Result<(Vec<Int>, Vec<Mask>)> {
         let origin = us(first)?;
-        let last = origin + (count - 1) * step;
+        let one = Int::from(1_i64);
+        let last = origin.add(&count.sub(&one).mul(step));
         let mut day = start_of_day(first)?;
-        let mut midnights: Vec<i128> = Vec::new();
+        let mut midnights: Vec<Int> = Vec::new();
         let mut days: Vec<Rc<DayOpenings>> = Vec::new();
         while midnights.is_empty() || us(&day)? <= last {
             let midnight = us(&day)?;
+            days.push(self.day(&midnight, &day)?);
             midnights.push(midnight);
-            days.push(self.day(midnight, &day)?);
             let next = shift(
                 &day,
                 &Units {
@@ -370,45 +341,39 @@ impl OrderMasks {
             )?;
             day = start_of_day(&next)?;
         }
-        let mut thresholds: BTreeSet<i128> = midnights.iter().skip(1).copied().collect();
+        let mut thresholds: BTreeSet<Int> = midnights.iter().skip(1).cloned().collect();
         for openings in &days {
             for intervals in openings.shared.iter().chain(openings.cycles.iter()) {
-                for &(opening, closing) in intervals {
+                for (opening, closing) in intervals {
                     for moment in [opening, closing] {
-                        thresholds.insert(moment);
-                        thresholds.insert(moment - run);
+                        thresholds.insert(moment.clone());
+                        thresholds.insert(moment.sub(run));
                     }
                 }
             }
         }
-        let mut indexes = BTreeSet::from([0]);
+        let mut indexes = BTreeSet::from([Int::zero()]);
         for threshold in thresholds {
-            if step == 0 {
-                return Err(PyError::new(
-                    Kind::ZeroDivisionError,
-                    "integer division or modulo by zero",
-                )
-                .into());
-            }
-            let index = floor_div_128(threshold - origin, step);
-            for i in [index, index + 1] {
-                if 0 <= i && i < count {
+            let index = threshold.sub(&origin).floor_div(step)?;
+            let next = index.add(&one);
+            for i in [index, next] {
+                if !i.is_negative() && &i < count {
                     indexes.insert(i);
                 }
             }
         }
-        let starts: Vec<i128> = indexes.into_iter().collect();
+        let starts: Vec<Int> = indexes.into_iter().collect();
         let mut masks = Vec::with_capacity(starts.len());
-        for &index in &starts {
-            let moment = origin + index * step;
+        for index in &starts {
+            let moment = origin.add(&index.mul(step));
             // `days[bisect_right(midnights, moment) - 1]`: before the first midnight the
             // index -1 is the last day.
-            let position = midnights.partition_point(|&m| m <= moment);
+            let position = midnights.partition_point(|m| m <= &moment);
             let openings = match position.checked_sub(1) {
                 Some(i) => &days[i],
                 None => &days[days.len() - 1],
             };
-            masks.push(self.mask(openings, moment, run));
+            masks.push(self.mask(openings, &moment, run));
         }
         Ok((starts, masks))
     }
@@ -418,11 +383,18 @@ impl OrderMasks {
     /// # Errors
     ///
     /// The errors of [`OrderMasks::stretches`] and of [`OrderMasks::whole`].
-    pub fn of_run(&mut self, start: &DateTime) -> Result<BTreeSet<u64>> {
-        let masks = self.stretches(start, MINUTE, self.samples, SECOND)?.1;
-        let touched = masks.iter().fold(0, |touched, mask| touched | mask);
+    pub fn of_run(&mut self, start: &DateTime) -> Result<BTreeSet<Mask>> {
+        let samples = self.samples.clone();
+        let masks = self
+            .stretches(start, &Int::from(MINUTE), &samples, &Int::from(SECOND))?
+            .1;
+        let touched = masks
+            .iter()
+            .fold(Mask::zero(), |touched, mask| touched.or(mask));
         let whole = self.whole(start)?;
-        Ok(BTreeSet::from([whole, masks[0], touched]))
+        // Index 0 is always a stretch: `masks[0]` exists.
+        let begin = masks.into_iter().next().unwrap_or_default();
+        Ok(BTreeSet::from([whole, begin, touched]))
     }
 
     /// `_whole(start)`: the mask of the whole run, which ends as in `_windows_allow_run`
@@ -431,7 +403,7 @@ impl OrderMasks {
     /// # Errors
     ///
     /// The errors of the date-time arithmetic.
-    pub fn whole(&mut self, start: &DateTime) -> Result<u64> {
+    pub fn whole(&mut self, start: &DateTime) -> Result<Mask> {
         let end = if start.class == DtClass::Stdlib {
             start.add_td(&self.duration.td)?
         } else {
@@ -439,15 +411,10 @@ impl OrderMasks {
         };
         let seconds = end.minus_datetime(start)?.total_seconds();
         let day = start_of_day(start)?;
-        let openings = self.day(us(&day)?, &day)?;
+        let openings = self.day(&us(&day)?, &day)?;
         let begin = us(start)?;
-        let run = round_int(seconds * 1e6)?.ok_or_else(|| {
-            PyError::new(
-                Kind::NotImplementedError,
-                "a run beyond 2**127 microseconds",
-            )
-        })?;
-        Ok(self.mask(&openings, begin, run))
+        let run = Int::round_f64(seconds * 1e6)?;
+        Ok(self.mask(&openings, &begin, &run))
     }
 
     /// `of_samples(midnight, now, step)`: the masks of the runs that started at `midnight`
@@ -461,28 +428,26 @@ impl OrderMasks {
         &mut self,
         midnight: &DateTime,
         now: &DateTime,
-        step: i128,
-    ) -> Result<BTreeSet<u64>> {
-        let span = us(now)? - us(midnight)?;
-        if step == 0 {
-            return Err(PyError::new(
-                Kind::ZeroDivisionError,
-                "integer division or modulo by zero",
-            )
-            .into());
-        }
-        let count = floor_div_128(span, step * MINUTE) + 1;
-        if count <= 0 {
+        step: &Int,
+    ) -> Result<BTreeSet<Mask>> {
+        let one = Int::from(1_i64);
+        let span = us(now)?.sub(&us(midnight)?);
+        let count = span.floor_div(&step.mul(&Int::from(MINUTE)))?.add(&one);
+        if count <= Int::zero() {
             return Ok(BTreeSet::new());
         }
-        let total = (count - 1) * step + self.samples;
-        let (starts, points) = self.stretches(midnight, MINUTE, total, SECOND)?;
+        let total = count.sub(&one).mul(step).add(&self.samples);
+        let (starts, points) =
+            self.stretches(midnight, &Int::from(MINUTE), &total, &Int::from(SECOND))?;
         let mut masks = BTreeSet::new();
         // `range(0, count * step, step)`: `count` values of either sign of `step`.
-        for k in 0..count {
-            let minute = k * step;
-            let first = starts.partition_point(|&s| s <= minute);
-            let last = starts.partition_point(|&s| s < minute + self.samples);
+        let mut k = Int::zero();
+        while k < count {
+            let minute = k.mul(step);
+            k = k.add(&one);
+            let first = starts.partition_point(|s| s <= &minute);
+            let end = minute.add(&self.samples);
+            let last = starts.partition_point(|s| s < &end);
             // `first - 1` is -1 before the first start: `points[-1]` and the slice
             // `points[-1:last]` (from the last point).
             let first = first.checked_sub(1).unwrap_or(points.len() - 1);
@@ -490,17 +455,17 @@ impl OrderMasks {
                 .get(first..last)
                 .unwrap_or(&[])
                 .iter()
-                .fold(0, |touched, mask| touched | mask);
+                .fold(Mask::zero(), |touched, mask| touched.or(mask));
             let start = shift(
                 midnight,
                 &Units {
-                    minutes: Num::Int(c_long(minute)?),
+                    minutes: Num::Int(c_long(&minute)?),
                     ..Units::default()
                 },
                 true,
             )?;
             masks.insert(self.whole(&start)?);
-            masks.insert(points[first]);
+            masks.insert(points[first].clone());
             masks.insert(touched);
         }
         Ok(masks)
@@ -512,43 +477,22 @@ impl OrderMasks {
     /// # Errors
     ///
     /// The errors of [`OrderMasks::stretches`].
-    pub fn of_past(&mut self, midnight: &DateTime, now: &DateTime) -> Result<BTreeSet<u64>> {
-        let count = us(now)? - us(midnight)?;
-        if count <= 0 {
+    pub fn of_past(&mut self, midnight: &DateTime, now: &DateTime) -> Result<BTreeSet<Mask>> {
+        let count = us(now)?.sub(&us(midnight)?);
+        if count <= Int::zero() {
             return Ok(BTreeSet::new());
         }
-        let run = self.run;
-        let mut masks: BTreeSet<u64> = self
-            .stretches(midnight, 1, count, run)?
+        let run = self.run.clone();
+        let one = Int::from(1_i64);
+        let mut masks: BTreeSet<Mask> = self
+            .stretches(midnight, &one, &count, &run)?
             .1
             .into_iter()
             .collect();
-        masks.extend(self.stretches(midnight, 1, count, SECOND)?.1);
-        Ok(masks)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn more_than_63_cycles_are_not_ported() {
-        let cycles: Vec<Vec<TimeWindow>> = vec![Vec::new(); MAX_CYCLES + 1];
-        let none: Option<&[TimeWindow]> = None;
-        let error = OrderMasks::new(none, &cycles, 60.0).unwrap_err();
-        assert_eq!(
-            error.to_string(),
-            "masks of 64 cycles are not ported (at most 63)"
+        masks.extend(
+            self.stretches(midnight, &one, &count, &Int::from(SECOND))?
+                .1,
         );
-        assert!(OrderMasks::new(none, &cycles[..MAX_CYCLES], 60.0).is_ok());
-    }
-
-    #[test]
-    fn rounding_is_half_to_even() {
-        assert_eq!(round_int(2.5).unwrap(), Some(2));
-        assert_eq!(round_int(-2.5).unwrap(), Some(-2));
-        assert_eq!(round_int(1e39).unwrap(), None);
-        assert_eq!(ceil_int(-0.5).unwrap(), Some(0));
+        Ok(masks)
     }
 }

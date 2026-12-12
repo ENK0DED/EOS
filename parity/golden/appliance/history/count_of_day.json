@@ -365,6 +365,73 @@
    "result": [-1, "above the configured cycles"]
   },
   {
+   "label": "cycles beyond 64 bits",
+   "args": {
+    "values": [
+     5,
+     {
+      "kind": "bigint",
+      "text": "9223372036854775809"
+     }
+    ],
+    "num_cycles": {
+     "kind": "bigint",
+     "text": "1180591620717411303424"
+    }
+   },
+   "result": [
+    {
+     "kind": "bigint",
+     "text": "9223372036854775808"
+    },
+    null
+   ]
+  },
+  {
+   "label": "an int beyond 64 bits within the cycles",
+   "args": {
+    "values": [
+     {
+      "kind": "bigint",
+      "text": "18446744073709551617"
+     }
+    ],
+    "num_cycles": {
+     "kind": "bigint",
+     "text": "1180591620717411303424"
+    }
+   },
+   "result": [
+    {
+     "kind": "bigint",
+     "text": "18446744073709551616"
+    },
+    null
+   ]
+  },
+  {
+   "label": "an int beyond 64 bits above the cycles",
+   "args": {
+    "values": [
+     {
+      "kind": "bigint",
+      "text": "18446744073709551617"
+     }
+    ],
+    "num_cycles": {
+     "kind": "bigint",
+     "text": "18446744073709551616"
+    }
+   },
+   "result": [
+    {
+     "kind": "bigint",
+     "text": "18446744073709551616"
+    },
+    null
+   ]
+  },
+  {
    "label": "a float just above the cycles beyond 2**53",
    "args": {
     "values": [
