@@ -272,6 +272,48 @@
    "result": {
     "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '<root>/tmp/EOS.config.json'"]
    }
+  },
+  {
+   "label": "config dir not searchable",
+   "args": {
+    "environ": [
+     ["EOS_CONFIG_DIR", "closed"]
+    ],
+    "folders": ["closed", "tmp"],
+    "files": {},
+    "links": {},
+    "modes": {
+     "closed": 0
+    },
+    "user_config_dir": "u",
+    "version": "1.2.3",
+    "mkdtemp": "<root>/tmp"
+   },
+   "result": {
+    "error": ["PermissionError", "[Errno 13] Permission denied: '<root>/closed/EOS.config.json'"]
+   }
+  },
+  {
+   "label": "read-only and a file as temporary folder",
+   "args": {
+    "environ": [
+     ["EOS_CONFIG_DIR", "ro"]
+    ],
+    "folders": ["ro"],
+    "files": {
+     "f": "x"
+    },
+    "links": {},
+    "modes": {
+     "ro": 320
+    },
+    "user_config_dir": "u",
+    "version": "1.2.3",
+    "mkdtemp": "<root>/f"
+   },
+   "result": {
+    "error": ["NotADirectoryError", "[Errno 20] Not a directory: '<root>/f/EOS.config.json'"]
+   }
   }
  ]
 }

@@ -135,9 +135,17 @@ pub fn get_absolute_path(
 
 /// `os.path.realpath(path)` of Python 3.13 (not strict), `Path.resolve()`: symbolic links
 /// on the file system resolved, `..` taken lexically after them, a relative path counted
-/// from `cwd`.
-#[must_use]
-pub fn realpath(path: &str, cwd: &Path) -> String {
+/// from `cwd`. Every `OSError` of `os.lstat` and `os.readlink` counts as "no link".
+///
+/// # Errors
+///
+/// `ValueError: lstat: embedded null character in path` for a NUL in `path`: `os.lstat`
+/// raises it for the part that holds it, and every part that is not empty, `.` or `..`
+/// reaches `os.lstat`.
+pub fn realpath(path: &str, cwd: &Path) -> Result<String, Error> {
+    if path.contains('\0') {
+        return Err(PyError::new("ValueError", "lstat: embedded null character in path").into());
+    }
     let mut rest: Vec<Option<String>> = path.split('/').rev().map(|p| Some(p.to_owned())).collect();
     let mut part_count = rest.len();
     let mut resolved = if path.starts_with('/') {
@@ -207,13 +215,16 @@ pub fn realpath(path: &str, cwd: &Path) -> String {
         part_count += parts.len();
         rest.extend(parts);
     }
-    resolved
+    Ok(resolved)
 }
 
 /// `Path(text).resolve()`.
-#[must_use]
-pub fn resolve(path: &PathObject, cwd: &Path) -> PathObject {
-    PathObject::new(&realpath(&path.text, cwd), true)
+///
+/// # Errors
+///
+/// As [`realpath`].
+pub fn resolve(path: &PathObject, cwd: &Path) -> Result<PathObject, Error> {
+    Ok(PathObject::new(&realpath(&path.text, cwd)?, true))
 }
 
 fn on_disk(path: &PathObject, cwd: &Path) -> PathBuf {
@@ -228,52 +239,78 @@ fn mkdir_parents(path: &PathObject, cwd: &Path) -> bool {
 /// `config.py:default_data_folder_path()`: `/data` for the Home Assistant add-on, else
 /// the first of `EOS_DATA_DIR`, `EOS_DIR` and the platform's `user_data_dir` that can be
 /// created, else the working directory.
-#[must_use]
+///
+/// # Errors
+///
+/// `UnboundLocalError` where `Path(env_dir).resolve()` raises (a NUL in the variable)
+/// before `data_dir` was ever bound: the `except` clause names `data_dir` in its warning.
+/// `os.environ` cannot hold a NUL, so Python never gets there.
 pub fn default_data_folder_path(
     environ: &[(String, String)],
     user_data_dir: &str,
     cwd: &Path,
-) -> PathObject {
+) -> Result<PathObject, Error> {
     if is_home_assistant_addon(environ) {
-        return PathObject::new("/data", true);
+        return Ok(PathObject::new("/data", true));
     }
+    let mut bound = false;
     for name in [EOS_DATA_DIR, EOS_DIR] {
         if let Some(dir) = getenv(environ, name).filter(|d| !d.is_empty()) {
-            let data_dir = resolve(&PathObject::new(dir, true), cwd);
-            if mkdir_parents(&data_dir, cwd) {
-                return data_dir;
+            match resolve(&PathObject::new(dir, true), cwd) {
+                Ok(data_dir) => {
+                    bound = true;
+                    if mkdir_parents(&data_dir, cwd) {
+                        return Ok(data_dir);
+                    }
+                }
+                Err(_) if bound => {}
+                Err(_) => {
+                    return Err(PyError::new(
+                        "UnboundLocalError",
+                        "cannot access local variable 'data_dir' where it is not associated \
+                         with a value",
+                    )
+                    .into());
+                }
             }
         }
     }
     let data_dir = PathObject::new(user_data_dir, true);
     if mkdir_parents(&data_dir, cwd) {
-        return data_dir;
+        return Ok(data_dir);
     }
-    PathObject::new(&cwd.to_string_lossy(), true)
+    Ok(PathObject::new(&cwd.to_string_lossy(), true))
 }
 
 /// `ConfigEOS._get_config_file_path()`: the first configuration file found, or the
 /// path of a new one in the first directory, and whether it exists.
 ///
+/// `Path.exists()` raises every error but "not there" (`pathlib` 3.13), in the order
+/// Python checks: the folders, then the files in them.
+///
 /// # Errors
 ///
-/// `IndexError` if not even the working directory exists.
+/// The `ValueError` of `Path.resolve()` for a NUL in a folder name, the `OSError` of
+/// `Path.exists()` (`PermissionError` of a folder that cannot be searched, `[Errno 36]
+/// File name too long`), `IndexError` if not even the working directory exists.
 pub fn get_config_file_path(
     environ: &[(String, String)],
     user_config_dir: &str,
     cwd: &Path,
 ) -> Result<(PathObject, bool), Error> {
-    let exists = |path: &PathObject| on_disk(path, cwd).exists();
+    let exists = |path: &PathObject| {
+        crate::fs::exists(&on_disk(path, cwd), std::ffi::OsStr::new(&path.text))
+    };
     if is_home_assistant_addon(environ) {
         let file = PathObject::new(&format!("/data/config/{CONFIG_FILE_NAME}"), true);
-        let found = exists(&file);
+        let found = exists(&file)?;
         return Ok((file, found));
     }
     let mut dirs: Vec<PathObject> = Vec::new();
     let config_dir = getenv(environ, EOS_CONFIG_DIR).filter(|d| !d.is_empty());
     if let Some(dir) = config_dir {
-        let dir = resolve(&PathObject::new(dir, true), cwd);
-        if exists(&dir) {
+        let dir = resolve(&PathObject::new(dir, true), cwd)?;
+        if exists(&dir)? {
             dirs.push(dir);
         }
     }
@@ -284,28 +321,28 @@ pub fn get_config_file_path(
             Some(&PathArg::Str(config_dir.to_owned())),
         )
     {
-        let dir = resolve(&dir, cwd);
-        if exists(&dir) {
+        let dir = resolve(&dir, cwd)?;
+        if exists(&dir)? {
             dirs.push(dir);
         }
     }
     if let Some(dir) = eos_dir {
-        let dir = resolve(&PathObject::new(dir, true), cwd);
-        if exists(&dir) {
+        let dir = resolve(&PathObject::new(dir, true), cwd)?;
+        if exists(&dir)? {
             dirs.push(dir);
         }
     }
-    let user = resolve(&PathObject::new(user_config_dir, true), cwd);
-    if exists(&user) {
+    let user = resolve(&PathObject::new(user_config_dir, true), cwd)?;
+    if exists(&user)? {
         dirs.push(user);
     }
     let here = PathObject::new(&cwd.to_string_lossy(), true);
-    if exists(&here) {
+    if exists(&here)? {
         dirs.push(here);
     }
     for dir in &dirs {
         let file = join(dir, &PathObject::new(CONFIG_FILE_NAME, true));
-        if exists(&file) {
+        if exists(&file)? {
             return Ok((file, true));
         }
     }
@@ -332,8 +369,9 @@ pub fn config_minimum_content(version: &str) -> String {
 ///
 /// # Errors
 ///
-/// `RuntimeError` for a new file below the package root, `IndexError` of the lookup, and
-/// what writing into the temporary folder raises.
+/// `RuntimeError` for a new file below the package root, the errors of the lookup
+/// ([`get_config_file_path`]), and the `OSError` of writing into the temporary folder
+/// with its errno (`NotADirectoryError` where `mkdtemp` named a file).
 pub fn setup_config_file(
     environ: &[(String, String)],
     user_config_dir: &str,
@@ -393,20 +431,23 @@ fn is_relative_to(path: &str, root: &str) -> bool {
 }
 
 /// `lazy_data_folder_path_settings()`.
-#[must_use]
+///
+/// # Errors
+///
+/// As [`default_data_folder_path`].
 pub fn data_folder_path_settings(
     environ: &[(String, String)],
     user_data_dir: &str,
     cwd: &Path,
-) -> Dict {
-    let path = default_data_folder_path(environ, user_data_dir, cwd);
-    Dict::from_str_pairs(vec![(
+) -> Result<Dict, Error> {
+    let path = default_data_folder_path(environ, user_data_dir, cwd)?;
+    Ok(Dict::from_str_pairs(vec![(
         "general".into(),
         Value::Dict(Dict::from_str_pairs(vec![(
             "data_folder_path".into(),
             path.value(),
         )])),
-    )])
+    )]))
 }
 
 /// `former_section()` of `ConfigEOS.settings_customise_sources`: the former section of the

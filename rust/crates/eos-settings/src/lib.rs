@@ -24,6 +24,7 @@ pub mod deep;
 pub mod env;
 pub mod eosconfig;
 pub mod exceptions;
+pub mod fs;
 pub mod json;
 pub mod pyjson;
 pub mod pyset;

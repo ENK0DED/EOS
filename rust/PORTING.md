@@ -5562,6 +5562,17 @@ that was made to the port, and the first call that then failed.
   keys (`[[1, 2]]` is `{1: 2}`, `["ab"]` is `{"a": "b"}`). A file that cannot be read raises
   the `OSError` with `[Errno n]`. Case `json/build` (`dict.update` message: call 18 "FromJson
   file str"; a lone CR kept: call 12 "cr before an error").
+- **Checks of files and folders** (module `fs`). `Path.exists()`, `is_file()` and `is_dir()`
+  are those of pathlib 3.13 (`pathlib/_abc.py:31-40`): only `ENOENT`, `ENOTDIR`, `EBADF` and
+  `ELOOP` (and the `ValueError` of a NUL in the name) count as "not there"; any other error
+  of `os.stat` is raised as `OSError(errno, strerror, name)` with the subclass of its errno,
+  as a failed `open`, `mkdir` or `write` is. `_existing_files` checks every JSON file before
+  the first is read, so a later name that cannot be checked wins over a broken earlier
+  file. Cases `json/build` "JsonLongName long name after a broken file", "JsonClosed folder
+  not searchable", "JsonNotThere names that are not there"; `get_config_file_path` "config
+  dir not searchable", "parent not searchable, file below", "name too long", "link loop",
+  "file in the way"; `setup_config_file` "read-only and a file as temporary folder"
+  (`NotADirectoryError`).
 - **`json.loads`** (`pyjson`) is the C scanner of CPython 3.13: its messages and positions
   in code points, `NaN` and `Infinity`, duplicate keys (first place, last value), the
   limit of 4300 digits of an int. Case `settings/sources/pyjson/loads` (trailing comma
@@ -5576,7 +5587,11 @@ that was made to the port, and the first call that then failed.
   `EOS_DATA_DIR`, `EOS_DIR` (both `resolve()`d) and the platform folder (not resolved) in
   that order, the first that `mkdir(parents=True, exist_ok=True)` creates, else the working
   folder. `Path.resolve()` is `os.path.realpath` of Python 3.13, not strict, ported with its
-  link cache and loop handling (`eosconfig::realpath`). Case
+  link cache and loop handling (`eosconfig::realpath`); every `OSError` of `lstat` counts as
+  "no link", a NUL raises `ValueError: lstat: embedded null character in path` (case
+  `get_config_file_path` "platform folder with NUL"). Where `resolve()` of `EOS_DATA_DIR` or
+  `EOS_DIR` raises before `data_dir` was bound, the warning of the `except` clause raises
+  `UnboundLocalError`; `os.environ` holds no NUL, so this is not recorded. Case
   `settings/eos/default_data_folder_path` (`..` kept: call 6 "data dir relative"; order
   swapped: call 9 "data dir before eos dir"; absolute link target appended: call 16 "link
   absolute"). `lazy_data_folder_path_settings` (`config.py:863-876`): case

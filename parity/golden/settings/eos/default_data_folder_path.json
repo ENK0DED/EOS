@@ -451,6 +451,40 @@
     "path": ["path", "PosixPath", "<root>/d/e"],
     "is_dir": true
    }
+  },
+  {
+   "label": "not searchable",
+   "args": {
+    "environ": [
+     ["EOS_DATA_DIR", "closed/x"]
+    ],
+    "folders": ["closed"],
+    "files": {},
+    "links": {},
+    "modes": {
+     "closed": 0
+    },
+    "user_data_dir": "u"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "u"],
+    "is_dir": null
+   }
+  },
+  {
+   "label": "platform folder with NUL",
+   "args": {
+    "environ": [],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_data_dir": "u\u0000x"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>"],
+    "is_dir": true
+   }
   }
  ]
 }

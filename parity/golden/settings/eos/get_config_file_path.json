@@ -361,6 +361,131 @@
     ["path", "PosixPath", "<root>/real/EOS.config.json"],
     false
    ]
+  },
+  {
+   "label": "config dir not searchable",
+   "args": {
+    "environ": [
+     ["EOS_CONFIG_DIR", "closed"]
+    ],
+    "folders": ["closed"],
+    "files": {},
+    "links": {},
+    "modes": {
+     "closed": 0
+    },
+    "user_config_dir": "u"
+   },
+   "result": {
+    "error": ["PermissionError", "[Errno 13] Permission denied: '<root>/closed/EOS.config.json'"]
+   }
+  },
+  {
+   "label": "parent not searchable",
+   "args": {
+    "environ": [
+     ["EOS_CONFIG_DIR", "a/b"]
+    ],
+    "folders": ["a/b"],
+    "files": {},
+    "links": {},
+    "modes": {
+     "a": 0
+    },
+    "user_config_dir": "u"
+   },
+   "result": {
+    "error": ["PermissionError", "[Errno 13] Permission denied: '<root>/a/b'"]
+   }
+  },
+  {
+   "label": "parent not searchable, file below",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "a/b"]
+    ],
+    "folders": ["a/b"],
+    "files": {
+     "u/EOS.config.json": "{}"
+    },
+    "links": {},
+    "modes": {
+     "a": 0
+    },
+    "user_config_dir": "u"
+   },
+   "result": {
+    "error": ["PermissionError", "[Errno 13] Permission denied: '<root>/a/b'"]
+   }
+  },
+  {
+   "label": "name too long",
+   "args": {
+    "environ": [
+     ["EOS_CONFIG_DIR", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_config_dir": "u"
+   },
+   "result": {
+    "error": ["OSError", "[Errno 36] File name too long: '<root>/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"]
+   }
+  },
+  {
+   "label": "link loop",
+   "args": {
+    "environ": [
+     ["EOS_CONFIG_DIR", "l1"]
+    ],
+    "folders": [],
+    "files": {},
+    "links": {
+     "l1": "l2",
+     "l2": "l1"
+    },
+    "modes": {},
+    "user_config_dir": "u"
+   },
+   "result": [
+    ["path", "PosixPath", "<root>/EOS.config.json"],
+    false
+   ]
+  },
+  {
+   "label": "file in the way",
+   "args": {
+    "environ": [
+     ["EOS_CONFIG_DIR", "f/c"]
+    ],
+    "folders": [],
+    "files": {
+     "f": "x"
+    },
+    "links": {},
+    "modes": {},
+    "user_config_dir": "u"
+   },
+   "result": [
+    ["path", "PosixPath", "<root>/EOS.config.json"],
+    false
+   ]
+  },
+  {
+   "label": "platform folder with NUL",
+   "args": {
+    "environ": [],
+    "folders": [],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_config_dir": "u\u0000x"
+   },
+   "result": {
+    "error": ["ValueError", "lstat: embedded null character in path"]
+   }
   }
  ]
 }

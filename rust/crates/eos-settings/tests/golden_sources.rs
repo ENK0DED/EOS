@@ -412,6 +412,35 @@ fn classes() -> &'static Classes {
             },
             Some(json_customise("json")),
         );
+        for (name, files) in [
+            (
+                "JsonLongName",
+                vec!["config.json".to_owned(), "x".repeat(300)],
+            ),
+            ("JsonClosed", vec!["closed/c.json".to_owned()]),
+            (
+                "JsonNotThere",
+                vec![
+                    "f/x.json".to_owned(),
+                    "a\0b.json".to_owned(),
+                    "config.json".to_owned(),
+                ],
+            ),
+        ] {
+            add(
+                settings_model(
+                    name,
+                    false,
+                    false,
+                    vec![("number", Type::Int, Field::default(1))],
+                ),
+                SettingsConfig {
+                    json_file: Some(files),
+                    ..SettingsConfig::default()
+                },
+                Some(json_customise("json")),
+            );
+        }
         add(
             settings_model(
                 "JsonFirst",
@@ -633,7 +662,7 @@ impl World {
 impl Drop for World {
     fn drop(&mut self) {
         for path in &self.unreadable {
-            let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+            let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700));
         }
         let _ = std::fs::remove_dir_all(&self.root);
     }

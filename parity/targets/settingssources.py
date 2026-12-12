@@ -274,6 +274,24 @@ class JsonHome(BaseSettings):
         return (JsonConfigSettingsSource(settings_cls),)
 
 
+class JsonLongName(JsonHome):
+    """A JSON file, then a name too long for the file system."""
+
+    model_config = SettingsConfigDict(json_file=["config.json", "x" * 300])
+
+
+class JsonClosed(JsonHome):
+    """A JSON file in a folder that may not be searchable."""
+
+    model_config = SettingsConfigDict(json_file=["closed/c.json"])
+
+
+class JsonNotThere(JsonHome):
+    """Names that ``Path.is_file`` takes as missing (``ENOTDIR``, a NUL), then a file."""
+
+    model_config = SettingsConfigDict(json_file=["f/x.json", "a\0b.json", "config.json"])
+
+
 class JsonFirst(BaseSettings):
     """The JSON file above init and the environment."""
 
@@ -387,6 +405,9 @@ SETTINGS: dict[str, type[BaseSettings]] = {
         FromJson,
         FromJsonList,
         JsonHome,
+        JsonLongName,
+        JsonClosed,
+        JsonNotThere,
         JsonFirst,
         Unions,
         Raising,
@@ -445,7 +466,7 @@ def world(
             os.environ.clear()
             os.environ.update(saved_environ)
             for name in unreadable:
-                (root / name).chmod(0o600)
+                (root / name).chmod(0o700)
 
 
 def build(
@@ -1078,6 +1099,25 @@ def _json_files(case: Case) -> None:
             ("other home", _env("HOME=<root>"), {}),
         ],
         files={"home/home.json": b'{"number": 3}'},
+    )
+    _calls(
+        case,
+        "JsonLongName",
+        [("long name after a broken file", [], {})],
+        files={"config.json": b"{"},
+    )
+    _calls(
+        case,
+        "JsonClosed",
+        [("folder not searchable", [], {})],
+        files={"closed/c.json": b"{}"},
+        unreadable=["closed"],
+    )
+    _calls(
+        case,
+        "JsonNotThere",
+        [("names that are not there", [], {})],
+        files={"f": b"x", "config.json": b'{"number": 2}'},
     )
     _calls(
         case,

@@ -160,10 +160,14 @@ def default_data_folder_path(
     """``default_data_folder_path()``: the path and whether it is a folder afterwards.
 
     ``is_dir`` only below the temporary folder (``None`` for ``/data`` of the add-on, which
-    is a folder of the machine).
+    is a folder of the machine). An exception is returned as ``{"error": [class,
+    message]}``, its message with ``<root>``.
     """
     with world(environ, folders, files, links, modes) as root, _platform(root, user_data_dir, ""):
-        path = config.default_data_folder_path()
+        try:
+            path = config.default_data_folder_path()
+        except Exception as error:
+            return {"error": [type(error).__name__, _rooted(str(error), root)]}
         is_dir = path.is_dir() if str(path).startswith(root) else None
         return {"path": _rooted(path, root), "is_dir": is_dir}
 
@@ -175,10 +179,17 @@ def get_config_file_path(
     links: dict[str, str],
     modes: dict[str, int],
     user_config_dir: str,
-) -> list[Any]:
-    """``ConfigEOS._get_config_file_path()``: the path and whether the file exists."""
+) -> Any:
+    """``ConfigEOS._get_config_file_path()``: the path and whether the file exists.
+
+    An exception is returned as ``{"error": [class, message]}``, its message with
+    ``<root>``.
+    """
     with world(environ, folders, files, links, modes) as root, _platform(root, "", user_config_dir):
-        path, exists = config.ConfigEOS._get_config_file_path()
+        try:
+            path, exists = config.ConfigEOS._get_config_file_path()
+        except Exception as error:
+            return {"error": [type(error).__name__, _rooted(str(error), root)]}
         return [_rooted(path, root), exists]
 
 
@@ -398,6 +409,8 @@ DATA_FOLDER_CALLS: list[tuple[str, list[list[str]], tuple[Any, ...], str]] = [
     ("dangling link", _env("EOS_DATA_DIR=l/y"), _place(links={"l": "missing/z"}), "u"),
     ("trailing slash", _env("EOS_DATA_DIR=d/"), _place(), "u"),
     ("double slash", _env("EOS_DATA_DIR=<root>//d//e"), _place(), "u"),
+    ("not searchable", _env("EOS_DATA_DIR=closed/x"), _place(["closed"], modes={"closed": 0}), "u"),
+    ("platform folder with NUL", [], _place(), "u\0x"),
 ]
 
 CONFIG_FILE_CALLS: list[tuple[str, list[list[str]], tuple[Any, ...], str]] = [
@@ -439,6 +452,23 @@ CONFIG_FILE_CALLS: list[tuple[str, list[list[str]], tuple[Any, ...], str]] = [
         "u",
     ),
     ("link", _env("EOS_CONFIG_DIR=l"), _place(["real"], links={"l": "real"}), "u"),
+    (
+        "config dir not searchable",
+        _env("EOS_CONFIG_DIR=closed"),
+        _place(["closed"], modes={"closed": 0}),
+        "u",
+    ),
+    ("parent not searchable", _env("EOS_CONFIG_DIR=a/b"), _place(["a/b"], modes={"a": 0}), "u"),
+    (
+        "parent not searchable, file below",
+        _env("EOS_DIR=a/b"),
+        _place(["a/b"], files={f"u/{CONFIG_FILE}": "{}"}, modes={"a": 0}),
+        "u",
+    ),
+    ("name too long", _env("EOS_CONFIG_DIR=" + "x" * 300), _place(), "u"),
+    ("link loop", _env("EOS_CONFIG_DIR=l1"), _place(links={"l1": "l2", "l2": "l1"}), "u"),
+    ("file in the way", _env("EOS_CONFIG_DIR=f/c"), _place(files={"f": "x"}), "u"),
+    ("platform folder with NUL", [], _place(), "u\0x"),
 ]
 
 
@@ -514,8 +544,17 @@ def record() -> list[Case]:
         *CONFIG_FILE_CALLS[5:10],
         ("read-only folder", _env("EOS_CONFIG_DIR=ro"), _place(["ro", "tmp"], modes={"ro": 0o500}), "u"),
         ("read-only and no temporary folder", _env("EOS_CONFIG_DIR=ro"), _place(["ro"], modes={"ro": 0o500}), "u"),
+        ("config dir not searchable", _env("EOS_CONFIG_DIR=closed"), _place(["closed", "tmp"], modes={"closed": 0}), "u"),
     ]:  # fmt: skip
         setup.call(label, environ, *place, user_dir, "1.2.3", "<root>/tmp")
+    setup.call(
+        "read-only and a file as temporary folder",
+        _env("EOS_CONFIG_DIR=ro"),
+        *_place(["ro"], files={"f": "x"}, modes={"ro": 0o500}),
+        "u",
+        "1.2.3",
+        "<root>/f",
+    )
     lazy_file = Case(
         "settings/eos/lazy_config_file_settings",
         lazy_config_file_settings,

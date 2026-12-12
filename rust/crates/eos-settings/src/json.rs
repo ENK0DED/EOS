@@ -1,11 +1,13 @@
 //! `pydantic_settings/sources/providers/json.py:JsonConfigSettingsSource` with the file
-//! handling of `sources/base.py:ConfigFileSourceMixin`: the files that exist are read as
-//! UTF-8 text (universal newlines), decoded with `json.loads` and merged with
-//! `dict.update`; the result is the init values of an `InitSettingsSource`.
+//! handling of `sources/base.py:ConfigFileSourceMixin`: all files are checked with
+//! `Path.is_file()` first, then those that exist are read as UTF-8 text (universal
+//! newlines), decoded with `json.loads` and merged with `dict.update`; the result is the
+//! init values of an `InitSettingsSource`.
 //!
 //! The files are paths the caller names; a relative path counts from `cwd`, a leading `~`
 //! takes `HOME` of the given environment.
 
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -43,8 +45,10 @@ impl JsonConfigSettingsSource {
     ///
     /// # Errors
     ///
-    /// What reading a file raises: `UnicodeDecodeError`, `PermissionError`,
-    /// `JSONDecodeError`, `RecursionError`; the errors of `dict.update` for a file whose
+    /// The `OSError` of `Path.is_file()` other than "not there" (`PermissionError`,
+    /// `[Errno 36] File name too long`), before any file is read; what reading a file
+    /// raises: `UnicodeDecodeError`, `PermissionError`, `JSONDecodeError`,
+    /// `RecursionError`; the errors of `dict.update` for a file whose
     /// JSON is no object; `AttributeError` of a key that is no `str` in a case-insensitive
     /// class; a not ported encoding or home directory.
     pub fn new(
@@ -66,14 +70,19 @@ impl JsonConfigSettingsSource {
         {
             return Err(Error::NotPorted("json_file_encoding other than utf-8"));
         }
-        let mut vars = Dict::new();
+        // `_existing_files`: every name is expanded and checked before the first read.
+        let mut existing: Vec<(PathBuf, String)> = Vec::new();
         for file in &files {
             let path = expanduser(&PathObject::new(file, true).text, environ)?;
             let on_disk = cwd.join(&path);
-            if on_disk.is_file() {
-                let data = read_file(&on_disk, &path)?;
-                dict_update(&mut vars, data)?;
+            if crate::fs::is_file(&on_disk, OsStr::new(&path))? {
+                existing.push((on_disk, path));
             }
+        }
+        let mut vars = Dict::new();
+        for (on_disk, path) in existing {
+            let data = read_file(&on_disk, &path)?;
+            dict_update(&mut vars, data)?;
         }
         let init = InitSettingsSource::new(
             class,
@@ -148,20 +157,12 @@ pub fn read_file(on_disk: &Path, shown: &str) -> Result<Value, Error> {
     Ok(pyjson::loads(&content)?)
 }
 
-/// The `OSError` subclass and message of a failed `open` (`[Errno 13] Permission denied:
-/// 'path'`).
+/// The `OSError` subclass and message of a failed `open` or `write` (`[Errno 13]
+/// Permission denied: 'path'`), with the errno of the system call
+/// ([`crate::fs::os_error`]).
 #[must_use]
 pub fn os_error(error: &std::io::Error, path: &str) -> Error {
-    let quoted = eos_pvlib::pystr::repr(path);
-    let (class, text) = match error.kind() {
-        std::io::ErrorKind::PermissionDenied => ("PermissionError", "[Errno 13] Permission denied"),
-        std::io::ErrorKind::NotFound => {
-            ("FileNotFoundError", "[Errno 2] No such file or directory")
-        }
-        std::io::ErrorKind::IsADirectory => ("IsADirectoryError", "[Errno 21] Is a directory"),
-        _ => ("OSError", "[Errno 5] Input/output error"),
-    };
-    Error::Py(PyError::new(class, format!("{text}: {quoted}")))
+    crate::fs::os_error(error, OsStr::new(path))
 }
 
 /// `bytes.decode('utf-8')` with the message of CPython's `UnicodeDecodeError`.

@@ -2714,6 +2714,90 @@
    }
   },
   {
+   "label": "JsonLongName long name after a broken file",
+   "args": {
+    "settings": "JsonLongName",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "ew=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "[Errno 36] File name too long: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"
+   }
+  },
+  {
+   "label": "JsonClosed folder not searchable",
+   "args": {
+    "settings": "JsonClosed",
+    "environ": [],
+    "files": {
+     "closed/c.json": {"$bytes": "e30="}
+    },
+    "unreadable": ["closed"],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "PermissionError",
+    "message": "[Errno 13] Permission denied: 'closed/c.json'"
+   }
+  },
+  {
+   "label": "JsonNotThere names that are not there",
+   "args": {
+    "settings": "JsonNotThere",
+    "environ": [],
+    "files": {
+     "f": {"$bytes": "eA=="},
+     "config.json": {"$bytes": "eyJudW1iZXIiOiAyfQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 2
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": 2
+    },
+    "outcome": {
+     "ok": {
+      "repr": "JsonNotThere(number=2)",
+      "fields_set": ["number"],
+      "value": [
+       "model",
+       "JsonNotThere",
+       {
+        "number": 2
+       },
+       ["number"],
+       null
+      ],
+      "dump": {
+       "number": 2
+      },
+      "dump_json": "{\"number\":2}"
+     }
+    }
+   }
+  },
+  {
    "label": "JsonFirst json above init",
    "args": {
     "settings": "JsonFirst",

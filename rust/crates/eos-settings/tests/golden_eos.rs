@@ -113,6 +113,17 @@ impl World {
         ])
     }
 
+    /// `{"error": [class, message]}` of the recorder, the message with `<root>`.
+    fn error(&self, error: &eos_settings::exceptions::Error) -> Golden {
+        Golden::map([(
+            "error",
+            Golden::List(vec![
+                Golden::Str(error.class_name().to_owned()),
+                Golden::Str(self.rooted_out(&error.to_string())),
+            ]),
+        )])
+    }
+
     fn cwd(&self) -> &Path {
         &self.root
     }
@@ -198,7 +209,13 @@ fn default_data_folder_path() -> Result<(), Error> {
     for call in &Case::load("settings/eos/default_data_folder_path")?.calls {
         let world = World::new(call)?;
         let user = world.rooted_in(str_arg(call, "user_data_dir")?);
-        let path = eosconfig::default_data_folder_path(&world.environ, &user, world.cwd());
+        let path = match eosconfig::default_data_folder_path(&world.environ, &user, world.cwd()) {
+            Ok(path) => path,
+            Err(error) => {
+                report.add(call.compare_result(world.error(&error)));
+                continue;
+            }
+        };
         let is_dir = if path.text.starts_with(&world.text) {
             Golden::Bool(world.cwd().join(&path.text).is_dir())
         } else {
@@ -219,7 +236,8 @@ fn lazy_data_folder_path_settings() -> Result<(), Error> {
     for call in &Case::load("settings/eos/lazy_data_folder_path_settings")?.calls {
         let world = World::new(call)?;
         let user = world.rooted_in(str_arg(call, "user_data_dir")?);
-        let settings = eosconfig::data_folder_path_settings(&world.environ, &user, world.cwd());
+        let settings = eosconfig::data_folder_path_settings(&world.environ, &user, world.cwd())
+            .map_err(|e| Error::Value(e.to_string()))?;
         let path = match settings
             .get_str("general")
             .and_then(|general| match general {
@@ -252,7 +270,7 @@ fn get_config_file_path() -> Result<(), Error> {
                 Ok((path, exists)) => {
                     call.compare_result(Golden::List(vec![world.path(&path), Golden::Bool(exists)]))
                 }
-                Err(error) => call.compare_raised(&error),
+                Err(error) => call.compare_result(world.error(&error)),
             },
         );
     }
@@ -277,15 +295,7 @@ fn setup(call: &Call, package_root: Option<&str>) -> Result<Golden, Error> {
     );
     let path = match result {
         Ok(path) => path,
-        Err(error) => {
-            return Ok(Golden::map([(
-                "error",
-                Golden::List(vec![
-                    Golden::Str(error.class_name().to_owned()),
-                    Golden::Str(world.rooted_out(&error.to_string())),
-                ]),
-            )]));
-        }
+        Err(error) => return Ok(world.error(&error)),
     };
     let text = if path.text.starts_with(&world.text) {
         match std::fs::read_to_string(&path.text) {
