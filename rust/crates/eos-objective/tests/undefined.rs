@@ -1,8 +1,9 @@
-//! Inputs for which the reference has no result of its own. Its compiled code reads
-//! outside an array, and what it finds there is whatever the process has in that place;
-//! or a result depends on whether two NaN floats are the same Python object (items of
-//! tuples that `==` compares). The port names the cause instead
-//! (`Undefined`), and never panics.
+//! Inputs for which the reference has no result of its own. Its compiled code reads or
+//! writes outside an array, and what it finds or overwrites there is whatever the process
+//! has in that place; a result depends on whether two NaN floats are the same Python
+//! object (items of tuples that `==` compares); or an array takes more than the memory
+//! bound of the port, where Python raises `MemoryError` or not by its machine. The port
+//! names the cause instead (`Undefined`), and never panics.
 //!
 //! These calls are not recorded: Python returns another value from run to run. Their
 //! neighbours that stay inside the arrays are (`objective/terminalvalue/interpolate` "one
@@ -120,7 +121,7 @@ fn curves_with_a_nan_point_are_undefined() -> Result<(), eos_parity::Error> {
 }
 
 /// A grid of 2^40 states: 8 TiB, more than the bound of the port, where numpy raises
-/// `MemoryError` or allocates as its machine allows. Refused before anything is allocated.
+/// `MemoryError` or allocates as its machine allows. Refused before the grid is allocated.
 #[test]
 fn a_grid_beyond_the_memory_bound_is_undefined() -> Result<(), eos_parity::Error> {
     let mut setups = Setups::load()?;

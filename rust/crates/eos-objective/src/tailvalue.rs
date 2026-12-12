@@ -754,7 +754,7 @@ pub fn build_tail_value_curve(args: &TailCurveArgs<'_>) -> Result<ValueCurve, Er
 }
 
 /// Returns the number of values of `np.linspace(start, stop, num)` of floats, with numpy's
-/// errors, before anything is allocated (measured on numpy 2):
+/// errors, before the grid is allocated (measured on numpy 2):
 ///
 /// - a negative `num`: `ValueError("Number of samples, -1, must be non-negative.")`;
 /// - `np.arange(0, num)` takes its length from the float of `num`. Of 2^63 (from
