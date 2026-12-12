@@ -132,7 +132,10 @@ pub(crate) fn interpolate_with(
     if xp[low] == x {
         return Ok(fp.get(low)?);
     }
-    let slope = njit::true_div(fp.get(low + 1)? - fp.get(low)?, xp[low + 1] - xp[low])?;
+    // `xp[low + 1]` lies behind a single point, which a NaN `x` reaches (no comparison
+    // holds): compiled code reads it unchecked.
+    let next = Unchecked::slice("xp", xp).get(low + 1);
+    let slope = njit::true_div(fp.get(low + 1)? - fp.get(low)?, next? - xp[low])?;
     Ok(slope * (x - xp[low]) + fp.get(low)?)
 }
 

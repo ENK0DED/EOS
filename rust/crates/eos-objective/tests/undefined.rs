@@ -44,13 +44,18 @@ fn assert_undefined<T: std::fmt::Debug>(result: Result<T, Error>, access: &str) 
 #[test]
 fn interpolate_of_one_point_at_nan_reads_behind_the_points() {
     assert_undefined(interpolate(&[5.0], &[2.0], f64::NAN, false), "fp[1]");
+    // A second value of `fp` exists; `xp[1]` does not (`terminalvalue.py:82`).
+    assert_undefined(interpolate(&[5.0], &[2.0, 3.0], f64::NAN, false), "xp[1]");
 }
 
 /// A negative count of current values: the history is written behind the values
 /// (`objective.py:514-519`), and without values `values[count - 1]` is `values[-1]`.
 #[test]
 fn held_full_charge_soc_writes_behind_its_values() {
-    assert_undefined(held_full_charge_soc(&[], &[], -1, 50.0, 0), "values[-1]");
+    assert_undefined(
+        held_full_charge_soc(&[], &[], -1, 50.0, 0),
+        "values[-1]",
+    );
     assert_undefined(
         held_full_charge_soc(&[1.0, 2.0], &[], -1, f64::NAN, 0),
         "values[1]",
