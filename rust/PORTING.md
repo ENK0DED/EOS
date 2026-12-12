@@ -4997,3 +4997,122 @@ that was made to the port, and the first call that then failed.
   validators.
 - Dict keys of JSON input with types other than str, int, float, bool, enums and
   literals.
+
+## Device profiles (`eos-profile`)
+
+`src/akkudoktoreos/devices/profile/`: `profilecurve.py`, `batteryprofileruntime.py`,
+`batteryprofile.py`, `inverterprofile.py` and `profilestore.py`, one Rust module each. The
+golden cases are `profile/runtime/*` (28 functions), `profile/models/*` (validation,
+assignment, dumps and field descriptions of the ten models) and `profile/store/*` (the
+registry functions and seven scenarios of the store on disk). Targets:
+`parity/targets/profileruntime.py`, `profilemodels.py`, `profilestore.py`.
+
+### Documents and models
+
+- The ten models are declared on `eos-pydantic` line by line; `ProfileBaseModel` is the
+  configuration of `PydanticBaseModel` (`arbitrary_types_allowed`, `use_enum_values`,
+  `validate_assignment`, the private `_uuid`) with `extra="forbid"`. `SettingsBaseModel`
+  and `ProfileDocument[X]` add no field and no configuration. `ProfileEntry` is a plain
+  `BaseModel`. Proved by `profile/models/describe`.
+- `_uuid` is random in the reference; every instance here holds
+  `00000000-0000-4000-8000-000000000000`. No case records it.
+- The algorithms read a validated document through a typed view (`BatteryDocument`,
+  `EfficiencyCurveDocument`, the inverter readers). With `use_enum_values` a validated
+  enum field holds a str, a default holds the member: the views accept both.
+- Validators run in declaration order, a field validator of two fields
+  (`strictly_increasing`) before the one of one (`soc_in_range`). `profile/models/validate`
+  (breaking `soc_in_range` fails 8 of its calls).
+
+### Curves and the battery runtime
+
+- `min(range(n), key=...)` is the first strict minimum: equal distances take the lower
+  breakpoint, a NaN distance never wins (`reference_curve_lookup_each`,
+  `lookup_efficiency_each`, 12 calls fail with `<=`).
+- `PrecomputedCurve.lookup` with nearest interpolation is `bisect_left` of the midpoints;
+  `bisect_right` fails 14 calls (`lookup`, `battery_profile_each`). A NaN query of a
+  **linear** curve reads `slopes[len(slopes)]` and raises `IndexError: tuple index out of
+  range` (`lookup`); `bisect` and Python's negative indexes are ported as such.
+- `round()` of the limit map raises `ValueError` for NaN and `OverflowError` for infinity,
+  a zero step `ZeroDivisionError`; the grid index is checked on axis 0 before axis 1 with
+  numpy's message (`lookup_limit`). `lookup_many` checks every temperature index before
+  any SOC index (`lookup_many` "grid smaller than counts"); `rint().astype(int64)` gives
+  `i64::MIN` for NaN, infinity and values beyond 64 bits; `np.clip(i, 0, n - 1)` takes the
+  maximum first, so `n = 0` gives `-1`.
+- A NaN cell of the grid gives `fill` (`battery_profile_each`, 9 calls).
+- `min(temps[0], charge_below, discharge_below)` is folded from the left with
+  `py::min` in the order of the source: with a NaN the order decides
+  (`precompute_limit_maps` "NaN first temperature True", "NaN cutoffs True").
+- `np.arange` of floats is ported in `batteryprofileruntime.rs` (it is not in
+  `eos-numeric`): length `ceil((stop - start) / step)`, `arange: cannot compute length`
+  for NaN, `Maximum allowed size exceeded` beyond `npy_intp`, one element for a quotient
+  that underflows to `+0.0` from a nonzero span; elements `start + i * delta` with
+  `delta = (start + step) - start`, not `step` (`battery_profile_each`, 18 calls fail
+  with `step`).
+- Validation accepts NaN axes and cutoffs and infinite cutoffs; the reference then fails
+  in `np.arange` (`precompute_limit_maps`), and so does the port.
+
+### The text and the files of the store
+
+- `save` writes `PydanticBaseModel.model_dump_json(indent=2)`: `json.dumps` of
+  `model_dump()`, not pydantic's serializer. `pyjson.rs` ports `json.dumps` with
+  `ensure_ascii` (lowercase `ä`, surrogate pairs), `NaN`/`Infinity`, float `repr`,
+  the separators of an indent and no newline at the end. `scenario` "bytes of saved
+  documents" (uppercase hex fails it).
+- The file is a `mkstemp` file `.{name}.json.XXXXXXXX.tmp` of mode 0o600, written, synced
+  and moved with `os.replace` (`read` records mode 384). Its error names the temporary
+  file ("a read-only kind folder").
+- `read_text` decodes strictly: the spans of `UnicodeDecodeError` follow CPython's
+  decoder (a start byte, the valid bytes before an invalid continuation byte, the rest
+  of the data at a cut-off sequence); a byte order mark stays U+FEFF and fails the JSON;
+  `\r\n` and `\r` become `\n`, which shows in the position and the text of a syntax
+  error ("files of other origin": `crsyntax`, `crlfsyntax`, `truncated`, `badstart`,
+  `twobytes`, `bom`, `latin`). At the end of the data the valid bytes are the rest, so
+  either count gives the same span there.
+- `OSError` messages are `[Errno N] strerror: 'path'`, the class by `errno`; `strerror`
+  is the C library's, as Rust's `io::Error` shows it without ` (os error N)`.
+  `Path.mkdir(parents=True, exist_ok=True)` raises unless the path is a directory
+  afterwards ("directories that cannot be written", "a kind folder that is a file").
+  `Path.exists` and `is_file` are false on every error, so deleting `a.json` below a
+  file raises `NotADirectoryError` from `unlink`.
+- Profile names: `[A-Za-z0-9][A-Za-z0-9._-]{0,99}` with `fullmatch` (`a\n` is invalid,
+  100 characters valid, 101 not), `schema` reserved, `Schema` valid ("names"). Kinds:
+  `^[a-z][a-z0-9]*$` with `match`, whose `$` accepts one final `\n`, so `battery\n` is a
+  valid kind (`validated_kind`). A `KeyError`'s `str()` is the `repr` of its message
+  (`profile_type`).
+- The cache keys a compiled profile by type, file and the options with the defaults of
+  `compile_profile` filled in and sorted (`options_key`); a cached profile is reused while
+  the file keeps `st_mtime_ns` **and** `st_size`. A rewrite of the same size and time is
+  not noticed ("cache": `same_as` after "other two"); dropping the size fails "cache".
+  `get(self=...)` is Python's own `TypeError` of the call, an unknown option is the
+  `TypeError` of `compile_profile` after the file was found.
+
+### Not ported, or ported differently
+
+- Logging: the reference logs `Saved ...`/`Deleted ...` with loguru; `save` and `delete`
+  return the message with the path (`Logged`). The scenarios compare it.
+- The store is not a singleton and reads no configuration: `ProfileStore::new` takes the
+  data folder and the package root; the delegates of `BatteryProfileSettings` that call
+  `get_profile_store()` are methods of the store (`save_profile`, `load_profile`,
+  `from_profile_name`, `from_json_file`).
+- The `TTLCache` of recent checks (`cachebox`, 256 entries, 1 s) is a list with
+  `Instant`s that drops the oldest entry when full. Whether `cachebox` evicts the same
+  entry is not recorded; no case depends on the time, because every scenario that
+  changes a file clears the cache before the next `get`.
+- Windows: the retries of sharing violations (`_retry_sharing_violation`) are not ported;
+  on Linux a `PermissionError` is final there too.
+- `lookup_many` is ported for one-dimensional arrays of equal length
+  (`Error::Undefined` otherwise); numpy would broadcast other shapes.
+- Compile options are floats (`(String, f64)`); the reference accepts any hashable value.
+- Arrays above `MEMORY_BOUND` (2^35 bytes) are `Error::Undefined`, where Python raises
+  `MemoryError` or not by its machine.
+- `PydanticBaseModel.model_dump_json` is composed here from `eos-pydantic`'s
+  `model_dump` and `pyjson::dumps` (the mixin belongs to `eos-coremodel`, which this
+  crate does not have).
+
+### Found in `eos-pydantic`
+
+- `model_dump(mode="json")` turns infinite and NaN floats into `None`
+  (`serialize.rs`, `JsonOut::Float`); pydantic 2.14.4 keeps them as floats. The
+  `json_mode` entry of the two dumps of the document with an infinite voltage and a NaN
+  cutoff (`profile/models/dump` "BatteryProfileSettings infinite") is skipped with this
+  reason. The store does not use the JSON mode.
