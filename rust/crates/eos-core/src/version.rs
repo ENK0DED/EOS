@@ -266,7 +266,7 @@ pub fn format_version_date_file(version_date: &DateTime) -> PyResult<String> {
 /// The `OverflowError` of [`version_date_utc`]: the reference catches only the
 /// `ValueError` of `fromisoformat`.
 pub fn parse_version_date_file(content: &str) -> PyResult<Option<DateTime>> {
-    let pattern = pyre::compile(r#"(?m)^VERSION_DATE\s*=\s*"(?P<date>[^"]+)""#, false, false);
+    let pattern = pyre::compile(r#"(?m)^VERSION_DATE\s*=\s*"(?P<date>[^"]+)""#, false, false)?;
     let Some(caps) = pattern.captures(content) else {
         return Ok(None);
     };
@@ -797,7 +797,7 @@ pub fn module_version(
     calculate: impl FnOnce() -> PyResult<Option<String>>,
 ) -> PyResult<Option<String>> {
     let build = build_version.unwrap_or("");
-    if build_version_accepted(build) {
+    if build_version_accepted(build)? {
         Ok(Some(build.to_owned()))
     } else {
         calculate()
@@ -805,8 +805,12 @@ pub fn module_version(
 }
 
 /// `re.fullmatch(r"\d+\.\d+\.\d+(?:rc[1-9]\d*)?(?:\.dev\d+)?", value)` (Python's `\d`).
-pub fn build_version_accepted(value: &str) -> bool {
-    pyre::full(r"\d+\.\d+\.\d+(?:rc[1-9]\d*)?(?:\.dev\d+)?", false, false).is_match(value)
+///
+/// # Errors
+///
+/// None for this constant pattern; the type is that of [`pyre::full`].
+pub fn build_version_accepted(value: &str) -> PyResult<bool> {
+    Ok(pyre::full(r"\d+\.\d+\.\d+(?:rc[1-9]\d*)?(?:\.dev\d+)?", false, false)?.is_match(value))
 }
 
 /// `version()`: the parts of the version string, in the order of the dict of the
@@ -825,7 +829,7 @@ pub fn version(version_string: Option<&str>) -> PyResult<Vec<(&'static str, Opti
         r"(?P<base>\d+\.\d+\.\d+)(?P<rc>rc[1-9]\d*)?(?:\.dev(?P<date>\d{8})(?P<hash>[a-f0-9]+)?)?$",
         false,
         false,
-    );
+    )?;
     let Some(caps) = pattern.captures(text) else {
         return Err(PyError::value(format!("Invalid version format: {text}")));
     };

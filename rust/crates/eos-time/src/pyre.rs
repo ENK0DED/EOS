@@ -19,12 +19,18 @@
 //!   affected (no character lowers into or out of them). The patterns are constants of
 //!   the port and hold only BMP characters, where `sre` uses this rule; its rule for
 //!   non-BMP class members is not ported (`translate` refuses them).
+//!
+//! Nothing here panics: a pattern that the translation or the `regex` crate refuses (an
+//! unclosed class with `ignore_case`, a non-BMP member of such a class, a construct the
+//! `regex` crate does not have) is a typed `NotImplementedError` ([`not_ported`]).
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use regex::Regex;
 
+use crate::error::{Kind, PyError, PyResult};
+use crate::pystr;
 use crate::unicode_tables::{DECIMAL_ZEROS, SPACE, SRE_EXTRA, SRE_LOWER};
 
 /// `_sre.unicode_tolower(c)`.
@@ -96,12 +102,11 @@ struct Class {
     categories: String,
 }
 
-#[allow(clippy::expect_used)]
 fn parse_class(
     chars: &mut std::iter::Peekable<std::str::Chars<'_>>,
     digits: &str,
     spaces: &str,
-) -> Class {
+) -> Result<Class, &'static str> {
     let mut class = Class {
         negate: false,
         members: Vec::new(),
@@ -115,10 +120,10 @@ fn parse_class(
     let mut prev: Option<u32> = None;
     let mut range_pending = false;
     loop {
-        let c = chars.next().expect("a class of the port is closed");
+        let c = chars.next().ok_or("an unclosed class")?;
         let item = match c {
             ']' if !first => break,
-            '\\' => match chars.next().expect("an escape of the port is complete") {
+            '\\' => match chars.next().ok_or("an incomplete escape")? {
                 'd' => {
                     class.categories.push_str(digits);
                     None
@@ -150,11 +155,10 @@ fn parse_class(
             (None, _, _) => prev = None,
         }
     }
-    assert!(
-        class.members.iter().all(|&m| m <= 0xFFFF),
-        "case-insensitive classes of the port are BMP"
-    );
-    class
+    if class.members.iter().any(|&m| m > 0xFFFF) {
+        return Err("a non-BMP member of a case-insensitive class");
+    }
+    Ok(class)
 }
 
 fn push_range(out: &mut String, lo: u32, hi: u32) {
@@ -190,12 +194,25 @@ fn space_ranges(ascii: bool) -> String {
     out
 }
 
+/// The typed error of a pattern the port does not run.
+pub fn not_ported(pattern: &str, why: &str) -> PyError {
+    PyError::new(
+        Kind::NotImplementedError,
+        format!("re pattern {} is not ported: {why}", pystr::repr(pattern)),
+    )
+}
+
 /// Translate a Python pattern (see the module documentation).
-pub fn translate(pattern: &str, ascii: bool, ignore_case: bool) -> String {
+///
+/// # Errors
+///
+/// [`not_ported`] for a class with `ignore_case` that is not closed or holds a member
+/// beyond the BMP.
+pub fn translate(pattern: &str, ascii: bool, ignore_case: bool) -> PyResult<String> {
     translate_with(pattern, ascii, ignore_case, "(?:\\n?\\z)")
 }
 
-fn translate_with(pattern: &str, ascii: bool, ignore_case: bool, dollar: &str) -> String {
+fn translate_with(pattern: &str, ascii: bool, ignore_case: bool, dollar: &str) -> PyResult<String> {
     let digits = digit_ranges(ascii);
     let spaces = space_ranges(ascii);
     let mut out = String::new();
@@ -238,7 +255,8 @@ fn translate_with(pattern: &str, ascii: bool, ignore_case: bool, dollar: &str) -
                 }
             }
             '[' if ignore_case && !in_class => {
-                let class = parse_class(&mut chars, &digits, &spaces);
+                let class = parse_class(&mut chars, &digits, &spaces)
+                    .map_err(|why| not_ported(pattern, why))?;
                 out.push('[');
                 if class.negate {
                     out.push('^');
@@ -269,34 +287,62 @@ fn translate_with(pattern: &str, ascii: bool, ignore_case: bool, dollar: &str) -
             _ => out.push(c),
         }
     }
-    out
+    Ok(out)
 }
 
-/// Compile a translated Python pattern.
+/// Compile a translated Python pattern (`re.compile(pattern).search`).
 ///
-/// # Panics
+/// # Errors
 ///
-/// If the pattern does not compile: the patterns are constants of the port.
-#[allow(clippy::expect_used)]
-pub fn compile(pattern: &str, ascii: bool, ignore_case: bool) -> Regex {
-    Regex::new(&translate(pattern, ascii, ignore_case)).expect("pattern of the port compiles")
+/// [`not_ported`] when the translation or the `regex` crate refuses the pattern.
+pub fn compile(pattern: &str, ascii: bool, ignore_case: bool) -> PyResult<Regex> {
+    build(pattern, &translate(pattern, ascii, ignore_case)?)
+}
+
+fn build(pattern: &str, translated: &str) -> PyResult<Regex> {
+    Regex::new(translated).map_err(|e| not_ported(pattern, &e.to_string()))
 }
 
 /// `re.match`: a match anchored at the start.
-pub fn match_start(pattern: &str, ascii: bool, ignore_case: bool) -> Regex {
+///
+/// # Errors
+///
+/// As [`compile`].
+pub fn match_start(pattern: &str, ascii: bool, ignore_case: bool) -> PyResult<Regex> {
     compile(&format!("\\A(?:{pattern})"), ascii, ignore_case)
 }
 
 /// `re.fullmatch`: a match of the whole string.
-#[allow(clippy::expect_used)]
-pub fn full(pattern: &str, ascii: bool, ignore_case: bool) -> Regex {
-    let translated = translate_with(&format!("\\A(?:{pattern})\\z"), ascii, ignore_case, "\\z");
-    Regex::new(&translated).expect("pattern of the port compiles")
+///
+/// # Errors
+///
+/// As [`compile`].
+pub fn full(pattern: &str, ascii: bool, ignore_case: bool) -> PyResult<Regex> {
+    let translated = translate_with(&format!("\\A(?:{pattern})\\z"), ascii, ignore_case, "\\z")?;
+    build(pattern, &translated)
+}
+
+/// The compiled pattern of a constant (a `LazyLock` of [`compile`], [`match_start`] or
+/// [`full`]).
+///
+/// # Errors
+///
+/// The error the compilation returned.
+pub fn constant(compiled: &PyResult<Regex>) -> PyResult<&Regex> {
+    compiled.as_ref().map_err(Clone::clone)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn full(pattern: &str, ascii: bool, ignore_case: bool) -> Regex {
+        super::full(pattern, ascii, ignore_case).unwrap_or_else(|e| panic!("{e}"))
+    }
+
+    fn match_start(pattern: &str, ascii: bool, ignore_case: bool) -> Regex {
+        super::match_start(pattern, ascii, ignore_case).unwrap_or_else(|e| panic!("{e}"))
+    }
 
     #[test]
     fn python_classes() {
@@ -324,5 +370,23 @@ mod tests {
         );
         assert!(!full(r"ab$", false, false).is_match("ab\n"));
         assert!(full(r"[A-Za-z0-9-+]+", false, false).is_match("a-+"));
+    }
+
+    #[test]
+    fn refused_patterns_are_typed_errors() {
+        for (pattern, ignore_case) in [
+            ("(?<=a)b", false),
+            ("[a", true),
+            ("[\u{1F600}]", true),
+            ("(a", false),
+        ] {
+            let error = super::compile(pattern, false, ignore_case).err();
+            assert_eq!(
+                error.map(|e| e.kind),
+                Some(Kind::NotImplementedError),
+                "{pattern}"
+            );
+        }
+        assert!(super::compile("a[", false, false).is_err());
     }
 }

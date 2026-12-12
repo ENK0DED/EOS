@@ -36,7 +36,7 @@ const TOKENS: &str = concat!(
     ")"
 );
 
-static FORMAT_RE: LazyLock<Regex> = LazyLock::new(|| pyre::compile(TOKENS, false, false));
+static FORMAT_RE: LazyLock<PyResult<Regex>> = LazyLock::new(|| pyre::compile(TOKENS, false, false));
 
 /// English month names, `translations.months.wide` / `.abbreviated` (index 1..=12).
 pub const MONTHS_WIDE: [&str; 13] = [
@@ -187,7 +187,7 @@ impl Target<'_> {
 pub fn format(target: Target<'_>, fmt: &str) -> PyResult<String> {
     let mut out = String::new();
     let mut last = 0;
-    for caps in FORMAT_RE.captures_iter(fmt) {
+    for caps in pyre::constant(&FORMAT_RE)?.captures_iter(fmt) {
         let Some(whole) = caps.get(0) else { continue };
         out.push_str(&fmt[last..whole.start()]);
         last = whole.end();
@@ -600,7 +600,7 @@ fn from_format_pattern(fmt: &str) -> PyResult<FromFormatPattern> {
                 groups += unnamed_groups(token);
                 rust.push_str(&format!(
                     "(?P<{token}>{})",
-                    pyre::translate(candidates, false, false)
+                    pyre::translate(candidates, false, false)?
                 ));
                 tokens.push(token.clone());
             }

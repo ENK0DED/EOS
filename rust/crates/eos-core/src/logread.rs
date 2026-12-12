@@ -205,8 +205,7 @@ pub fn compile_user_regex(pattern: &str) -> PyResult<Regex> {
     if depth != 0 {
         return Err(not_supported(pattern, "an unbalanced parenthesis"));
     }
-    Regex::new(&pyre::translate(pattern, false, false))
-        .map_err(|_| not_supported(pattern, "the regex crate refuses its translation"))
+    pyre::compile(pattern, false, false)
 }
 
 /// Check a class body from `start` (after `[`); returns the index after its `]`.

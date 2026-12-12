@@ -477,7 +477,7 @@ fn unix_timezone(environ: &context::Environ, root: &std::path::Path) -> PyResult
             return zone(&etctz.replace(' ', "_"), ZoneClass::Pendulum);
         }
     }
-    let zone_re = crate::pyre::compile(r#"\s*(TIME)?ZONE\s*=\s*"([^"]+)?""#, false, false);
+    let zone_re = crate::pyre::compile(r#"\s*(TIME)?ZONE\s*=\s*"([^"]+)?""#, false, false)?;
     for filename in ["etc/sysconfig/clock", "etc/conf.d/clock"] {
         let path = root.join(filename);
         if !path.is_file() {

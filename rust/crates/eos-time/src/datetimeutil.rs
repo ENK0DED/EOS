@@ -482,7 +482,7 @@ fn format_time(t: &Time, fmt: &str) -> PyResult<String> {
     formatter::format(Target::Time(t), fmt)
 }
 
-static OFFSET_PREFIX: LazyLock<Regex> =
+static OFFSET_PREFIX: LazyLock<PyResult<Regex>> =
     LazyLock::new(|| pyre::match_start(r"[+-]\d{2}:?\d{2}", false, false));
 
 /// `Time._serialize` (the pydantic serializer; also `Time.__str__`).
@@ -508,7 +508,7 @@ pub fn time_serialize(value: Option<&Time>) -> PyResult<String> {
     if tz_str == "UTC" || tz_str == "Etc/UTC" {
         return Ok(format!("{} UTC", format_time(t, "HH:mm:ss.SSSSSS")?));
     }
-    if OFFSET_PREFIX.is_match(&tz_str) {
+    if pyre::constant(&OFFSET_PREFIX)?.is_match(&tz_str) {
         return format_time(t, "HH:mm:ss.SSSSSSZZ");
     }
     Ok(format!("{} {tz_str}", format_time(t, "HH:mm:ss.SSSSSS")?))
@@ -789,26 +789,26 @@ pub fn eos_parse(time_string: &str) -> PyResult<Time> {
 
 // ---------------------------------------------------------------- _parse_time_string
 
-static TZ_PATTERN: LazyLock<Regex> = LazyLock::new(|| {
+static TZ_PATTERN: LazyLock<PyResult<Regex>> = LazyLock::new(|| {
     pyre::match_start(
         r"(.+?)\s*([+-]\d{2}:?\d{2}|UTC[+-]?\d{0,2}:?\d{0,2}|GMT[+-]?\d{0,2}:?\d{0,2}|[A-Z]{3,4}|[A-Za-z_]+/[A-Za-z_]+)$",
         false,
         true,
     )
 });
-static TZ_NAME: LazyLock<Regex> =
+static TZ_NAME: LazyLock<PyResult<Regex>> =
     LazyLock::new(|| pyre::match_start(r"[A-Za-z_]+/[A-Za-z_]+", false, false));
-static PATTERN1: LazyLock<Regex> = LazyLock::new(|| {
+static PATTERN1: LazyLock<PyResult<Regex>> = LazyLock::new(|| {
     pyre::match_start(r"^(\d{1,2}):(\d{2}):(\d{2})(?:\.(\d{1,6}))?$", false, false)
 });
-static PATTERN2: LazyLock<Regex> =
+static PATTERN2: LazyLock<PyResult<Regex>> =
     LazyLock::new(|| pyre::match_start(r"^(\d{1,2}):(\d{2})$", false, false));
-static PATTERN3: LazyLock<Regex> = LazyLock::new(|| {
+static PATTERN3: LazyLock<PyResult<Regex>> = LazyLock::new(|| {
     pyre::match_start(r"^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$", false, false)
 });
-static PATTERN4: LazyLock<Regex> =
+static PATTERN4: LazyLock<PyResult<Regex>> =
     LazyLock::new(|| pyre::match_start(r"^(\d{1,2})\s*(AM|PM)$", false, false));
-static PATTERN5: LazyLock<Regex> =
+static PATTERN5: LazyLock<PyResult<Regex>> =
     LazyLock::new(|| pyre::match_start(r"^(\d{1,2})H(\d{2})$", false, false));
 
 /// `int(text)` for a regex group of at most a few digits (always within `i64`; a larger
@@ -857,7 +857,7 @@ fn time_string_zone(timezone_str: &str) -> PyResult<Option<Tz>> {
         "PST" | "PDT" => return named("America/Los_Angeles"),
         _ => {}
     }
-    if TZ_NAME.is_match(timezone_str) {
+    if pyre::constant(&TZ_NAME)?.is_match(timezone_str) {
         return match tz::timezone(timezone_str) {
             Ok(z) => Ok(Some(z)),
             Err(e) => Err(PyError::value(format!(
@@ -866,7 +866,7 @@ fn time_string_zone(timezone_str: &str) -> PyResult<Option<Tz>> {
             ))),
         };
     }
-    if OFFSET_PREFIX.is_match(timezone_str) {
+    if pyre::constant(&OFFSET_PREFIX)?.is_match(timezone_str) {
         let clean: Vec<char> = timezone_str.chars().filter(|&c| c != ':').collect();
         if clean.len() == 5 {
             let hours = int_of(&clean[1..3].iter().collect::<String>())?;
@@ -896,7 +896,7 @@ pub fn parse_time_string(time_str: &str) -> PyResult<Time> {
     }
     let mut zone: Option<Tz> = None;
     let mut time_part = time_str.to_owned();
-    if let Some(caps) = TZ_PATTERN.captures(time_str) {
+    if let Some(caps) = pyre::constant(&TZ_PATTERN)?.captures(time_str) {
         time_part = pystr::strip(group(&caps, 1).unwrap_or("")).to_owned();
         let timezone_str = pystr::strip(group(&caps, 2).unwrap_or("")).to_owned();
         zone = time_string_zone(&timezone_str)?;
@@ -904,7 +904,7 @@ pub fn parse_time_string(time_str: &str) -> PyResult<Time> {
     let tz = zone.as_ref();
     let upper = pystr::upper(&time_part);
 
-    if let Some(c) = PATTERN1.captures(&upper) {
+    if let Some(c) = pyre::constant(&PATTERN1)?.captures(&upper) {
         let (hour, minute, second) = (
             int_of(group(&c, 1).unwrap_or(""))?,
             int_of(group(&c, 2).unwrap_or(""))?,
@@ -919,7 +919,7 @@ pub fn parse_time_string(time_str: &str) -> PyResult<Time> {
         }
         return pendulum_time(hour, minute, second, microsecond, tz);
     }
-    if let Some(c) = PATTERN2.captures(&upper) {
+    if let Some(c) = pyre::constant(&PATTERN2)?.captures(&upper) {
         let (hour, minute) = (
             int_of(group(&c, 1).unwrap_or(""))?,
             int_of(group(&c, 2).unwrap_or(""))?,
@@ -931,7 +931,7 @@ pub fn parse_time_string(time_str: &str) -> PyResult<Time> {
         }
         return pendulum_time(hour, minute, 0, 0, tz);
     }
-    if let Some(c) = PATTERN3.captures(&upper) {
+    if let Some(c) = pyre::constant(&PATTERN3)?.captures(&upper) {
         let (hour, minute) = (
             int_of(group(&c, 1).unwrap_or(""))?,
             int_of(group(&c, 2).unwrap_or(""))?,
@@ -946,7 +946,7 @@ pub fn parse_time_string(time_str: &str) -> PyResult<Time> {
         let hour = to_24_hour(hour, group(&c, 4).unwrap_or(""));
         return pendulum_time(hour, minute, second, 0, tz);
     }
-    if let Some(c) = PATTERN4.captures(&upper) {
+    if let Some(c) = pyre::constant(&PATTERN4)?.captures(&upper) {
         let hour = int_of(group(&c, 1).unwrap_or(""))?;
         if !(1..=12).contains(&hour) {
             return Err(PyError::value(format!("Invalid 12-hour time: {original}")));
@@ -954,7 +954,7 @@ pub fn parse_time_string(time_str: &str) -> PyResult<Time> {
         let hour = to_24_hour(hour, group(&c, 2).unwrap_or(""));
         return pendulum_time(hour, 0, 0, 0, tz);
     }
-    if let Some(c) = PATTERN5.captures(&upper) {
+    if let Some(c) = pyre::constant(&PATTERN5)?.captures(&upper) {
         let (hour, minute) = (
             int_of(group(&c, 1).unwrap_or(""))?,
             int_of(group(&c, 2).unwrap_or(""))?,
@@ -1272,14 +1272,14 @@ pub fn to_time(
 
 // ---------------------------------------------------------------- to_datetime
 
-static ISO_INSTANT_EXTENDED: LazyLock<Regex> = LazyLock::new(|| {
+static ISO_INSTANT_EXTENDED: LazyLock<PyResult<Regex>> = LazyLock::new(|| {
     pyre::full(
         r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,6}))?(Z|[+-]\d{2}:\d{2})",
         true,
         false,
     )
 });
-static ISO_INSTANT_BASIC: LazyLock<Regex> = LazyLock::new(|| {
+static ISO_INSTANT_BASIC: LazyLock<PyResult<Regex>> = LazyLock::new(|| {
     pyre::full(
         r"(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)",
         true,
@@ -1295,9 +1295,9 @@ static ISO_INSTANT_BASIC: LazyLock<Regex> = LazyLock::new(|| {
 /// None in practice (only `ValueError` can occur and it gives `None`); errors of the
 /// zone data propagate.
 pub fn parse_iso_instant(value: &str) -> PyResult<Option<DateTime>> {
-    let (caps, extended) = match ISO_INSTANT_EXTENDED.captures(value) {
+    let (caps, extended) = match pyre::constant(&ISO_INSTANT_EXTENDED)?.captures(value) {
         Some(c) => (c, true),
-        None => match ISO_INSTANT_BASIC.captures(value) {
+        None => match pyre::constant(&ISO_INSTANT_BASIC)?.captures(value) {
             Some(c) => (c, false),
             None => return Ok(None),
         },
@@ -1712,7 +1712,7 @@ fn num_of(value: &Input) -> PyResult<Num> {
     }
 }
 
-static DURATION_UNITS: LazyLock<Regex> = LazyLock::new(|| {
+static DURATION_UNITS: LazyLock<PyResult<Regex>> = LazyLock::new(|| {
     pyre::compile(
         r"(\d+(?:\.\d+)?)\s*(days?|hours?|minutes?|seconds?)",
         false,
@@ -1740,7 +1740,7 @@ fn duration_of_string(input: &str) -> PyResult<Duration> {
     }
     let mut total = 0.0_f64;
     let mut any = false;
-    for caps in DURATION_UNITS.captures_iter(input) {
+    for caps in pyre::constant(&DURATION_UNITS)?.captures_iter(input) {
         any = true;
         let value = pystr::float(group(&caps, 1).unwrap_or(""))?;
         let unit = pystr::lower(group(&caps, 2).unwrap_or(""));

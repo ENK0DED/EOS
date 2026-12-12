@@ -66,7 +66,7 @@ impl Value {
     }
 }
 
-static COMMON: LazyLock<Regex> = LazyLock::new(|| {
+static COMMON: LazyLock<PyResult<Regex>> = LazyLock::new(|| {
     pyre::full(
         concat!(
             "(?x)^",
@@ -124,7 +124,7 @@ fn parser_error(message: impl Into<String>) -> PyError {
 
 /// `_parse_common(text)` (day_first False).
 fn parse_common(text: &str) -> PyResult<Common> {
-    let Some(m) = COMMON.captures(text) else {
+    let Some(m) = pyre::constant(&COMMON)?.captures(text) else {
         return Err(parser_error("Invalid datetime string"));
     };
     let nonempty = |name: &str| m.name(name).map(|g| g.as_str()).filter(|s| !s.is_empty());

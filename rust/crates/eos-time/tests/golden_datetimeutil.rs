@@ -1356,10 +1356,11 @@ fn ignorecase(text: &str) -> Value {
     Value::Map(
         patterns
             .filter_map(|pattern| {
-                let found: String = pyre::compile(&pattern, false, true)
-                    .find_iter(text)
-                    .map(|m| m.as_str())
-                    .collect();
+                // A pattern the port refuses shows its error, which the comparison fails.
+                let found: String = match pyre::compile(&pattern, false, true) {
+                    Ok(regex) => regex.find_iter(text).map(|m| m.as_str()).collect(),
+                    Err(e) => e.message,
+                };
                 (found != pattern).then(|| (pattern, s(found)))
             })
             .collect(),
