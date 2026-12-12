@@ -17,12 +17,20 @@
 //! (`eos_time::duration`). The clock of `pendulum.today()` is that of the current
 //! `eos_time::context::Context`.
 //!
-//! The fields of `eos_time`'s dates, times and date-times are public and can hold values
-//! that no Python object holds (month 13, day 0, hour 24, fold 2). No function here
-//! indexes the calendar by them: the constructors, the methods of [`TimeWindow`] (for
-//! their argument and the window's own `start_time`, `end_time` and `date`), the grids of
-//! `to_array` and `cycles_to_matrix` return `NotImplementedError` for them before anything
-//! else, an input without a counterpart in the reference.
+//! The fields of `eos_time`'s dates, times, date-times, durations and zones are public and
+//! can hold values that no Python object holds: month 13, day 0, hour 24, fold 2, a
+//! `datetime.timezone` offset of 24 hours or more, and such a date or date-time as an end
+//! point of an `Interval`. Every public function here that reads a date, time, date-time,
+//! duration, `Input` or window returns `NotImplementedError` for them before anything
+//! else, an input without a counterpart in the reference: the constructors (each field,
+//! also inside the `Input` of `duration`), [`pydantic_duration`] and the validators of
+//! durations, the methods of [`TimeWindow`] (their arguments and the window's own
+//! `start_time`, `end_time`, `date` and `duration`), and the methods of the sequences
+//! (their arguments and every window of the sequence). Not checked: the list operations
+//! of the sequences (`len`, `iter`, `get`, `add_window`, `remove_window`,
+//! `clear_windows`), which read no field; `require_naive_time`, which returns no error and
+//! only copies the time; the zone data of a named zone, which is what `eos_time` loaded;
+//! and the numbers of a duration, which are ints of any size in Python too.
 
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
@@ -37,7 +45,7 @@ use eos_time::duration::{DurClass, Duration, IntervalEnd};
 use eos_time::error::{Kind, PyError};
 use eos_time::pystr;
 use eos_time::timedelta::{Num, TimeDelta};
-use eos_time::tz::TzArg;
+use eos_time::tz::{Tz, TzArg};
 
 use crate::babel;
 use crate::error::{Error, Result};
@@ -246,8 +254,9 @@ fn outside_python(what: &str, reason: &str) -> Error {
 }
 
 /// The fields of `dt` are those of a Python `datetime` (year 1 to 9999, a day of its
-/// month, a clock of 0..23, 0..59, 0..59, 0..999999 and a fold of 0 or 1); the public
-/// fields of `eos_time` can hold others, which its calendar indexes by.
+/// month, a clock of 0..23, 0..59, 0..59, 0..999999, a fold of 0 or 1 and a zone of
+/// [`check_zone`]); the public fields of `eos_time` can hold others, which its calendar
+/// indexes by.
 fn check_datetime(dt: &DateTime) -> Result<()> {
     let n = &dt.n;
     eos_time::calendar::check_date(n.year, i64::from(n.month), i64::from(n.day))
@@ -260,7 +269,73 @@ fn check_datetime(dt: &DateTime) -> Result<()> {
                 i64::from(dt.fold),
             )
         })
-        .map_err(|reason| outside_python("datetime", &reason))
+        .map_err(|reason| outside_python("datetime", &reason))?;
+    check_zone(dt.tz.as_ref())
+}
+
+/// Microseconds of a day: `datetime.timezone` takes offsets strictly within it.
+const DAY_MICROSECONDS: i128 = 86_400_000_000;
+
+/// A zone that a Python object can be: `datetime.timezone(offset)` refuses an offset of
+/// 24 hours or more ("offset must be a timedelta strictly between ..."). pendulum's
+/// `FixedTimezone` takes any offset (Python raises when it is used, as `eos_time` does),
+/// and the data of a named zone is what `eos_time` loaded.
+fn check_zone(tz: Option<&Tz>) -> Result<()> {
+    if let Some(Tz::Std(zone)) = tz {
+        let offset = zone.offset.total_microseconds();
+        if offset <= -DAY_MICROSECONDS || offset >= DAY_MICROSECONDS {
+            return Err(outside_python(
+                "timezone",
+                "offset must be a timedelta strictly between -timedelta(hours=24) and \
+                 timedelta(hours=24).",
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// [`check_datetime`] of an optional date-time.
+fn check_reference(dt: Option<&DateTime>) -> Result<()> {
+    dt.map_or(Ok(()), check_datetime)
+}
+
+/// The end points of an `Interval` are Python values ([`check_datetime`],
+/// [`check_date`]); the numbers of a duration are ints, which Python holds all of.
+fn check_duration(duration: &Duration) -> Result<()> {
+    if let Some(interval) = &duration.interval {
+        for end in [&interval.start, &interval.end] {
+            match end {
+                IntervalEnd::DateTime(dt) => check_datetime(dt)?,
+                IntervalEnd::Date(date) => check_date(date)?,
+            }
+        }
+    }
+    Ok(())
+}
+
+/// [`check_duration`] of an optional duration.
+fn check_opt_duration(duration: Option<&Duration>) -> Result<()> {
+    duration.map_or(Ok(()), check_duration)
+}
+
+/// The dates, times, date-times, durations and zones of `input`, also inside tuples,
+/// lists and dicts, are Python values.
+fn check_input(input: &Input) -> Result<()> {
+    match input {
+        Input::DateTime(dt) => check_datetime(dt),
+        Input::Date(date) => check_date(date),
+        Input::Time(time) => check_time(time),
+        Input::Duration(duration) => check_duration(duration),
+        Input::Zone(tz) => check_zone(Some(tz)),
+        Input::Tuple(items) | Input::List(items) => items.iter().try_for_each(check_input),
+        Input::Dict(entries) => entries.iter().try_for_each(|(_, v)| check_input(v)),
+        Input::None
+        | Input::Bool(_)
+        | Input::Int(_)
+        | Input::BigInt(_)
+        | Input::Float(_)
+        | Input::Str(_) => Ok(()),
+    }
 }
 
 /// The fields of `date` are those of a Python `date`.
@@ -278,7 +353,8 @@ fn check_time(time: &Time) -> Result<()> {
         i64::from(time.microsecond),
         i64::from(time.fold),
     )
-    .map_err(|reason| outside_python("time", &reason))
+    .map_err(|reason| outside_python("time", &reason))?;
+    check_zone(time.tz.as_ref())
 }
 
 /// `dt.replace(hour=t.hour, minute=t.minute, second=t.second, microsecond=t.microsecond,
@@ -508,6 +584,7 @@ impl Grid<'_> {
     ) -> Result<Vec<f64>> {
         check_datetime(self.start_datetime)?;
         check_datetime(self.end_datetime)?;
+        check_duration(self.interval)?;
         check_boundary(self.boundary)?;
         let interval_s = self.interval.total_seconds();
         let start = if self.align_to_interval && interval_s > 0.0 {
@@ -709,6 +786,7 @@ fn time_field(value: &Time) -> std::result::Result<Time, PyError> {
 ///
 /// The `OverflowError` of the `timedelta`.
 pub fn pydantic_duration(value: &Duration) -> Result<Duration> {
+    check_duration(value)?;
     let z = Num::ZERO;
     let int = Num::Int;
     if value.class == DurClass::Timedelta {
@@ -781,6 +859,9 @@ impl TimeWindow {
         if let Some(d) = &init.date {
             check_date(d).map_err(|e| InitError::raised(Some("date"), e))?;
         }
+        if let Some(value) = &init.duration {
+            check_input(value).map_err(|e| InitError::raised(Some("duration"), e))?;
+        }
         let mut collected = Collected::default();
         let start_time = collected
             .field(
@@ -844,6 +925,7 @@ impl TimeWindow {
     ///
     /// The errors of `to_duration`.
     pub fn transform_to_duration(value: &Input) -> Result<Duration> {
+        check_input(value)?;
         match datetimeutil::to_duration(value, &Input::None)? {
             Formatted::Value(d) => Ok(d),
             Formatted::Text(_) => Err(Error::new(
@@ -909,6 +991,7 @@ impl TimeWindow {
     ///
     /// The errors of `str()` of the ends of an `Interval`.
     pub fn serialize_duration(value: &Duration) -> Result<String> {
+        check_duration(value)?;
         if value.total_seconds() == 0.0 {
             return Ok("PT0S".to_owned());
         }
@@ -939,7 +1022,7 @@ impl TimeWindow {
         if let Some(d) = &self.date {
             check_date(d)?;
         }
-        Ok(())
+        check_duration(&self.duration)
     }
 
     /// `_window_start_end(reference_date)`: the start and the exclusive end of the window
@@ -1012,6 +1095,7 @@ impl TimeWindow {
     pub fn contains(&self, date_time: &DateTime, duration: Option<&Duration>) -> Result<bool> {
         self.check_fields()?;
         check_datetime(date_time)?;
+        check_opt_duration(duration)?;
         let current_day = start_of_day(date_time)?;
         let days = ceil(self.duration.total_seconds() / 86400.0)? + 1;
         let days_back = if days > 1 { days } else { 1 };
@@ -1047,6 +1131,9 @@ impl TimeWindow {
         duration: &Duration,
         reference_date: Option<&DateTime>,
     ) -> Result<Option<DateTime>> {
+        self.check_fields()?;
+        check_duration(duration)?;
+        check_reference(reference_date)?;
         let reference_date = match reference_date {
             Some(d) => d.clone(),
             None => today()?,
@@ -1071,6 +1158,9 @@ impl TimeWindow {
         duration: &Duration,
         reference_date: Option<&DateTime>,
     ) -> Result<Option<DateTime>> {
+        self.check_fields()?;
+        check_duration(duration)?;
+        check_reference(reference_date)?;
         let reference_date = match reference_date {
             Some(d) => d.clone(),
             None => today()?,
@@ -1099,6 +1189,9 @@ impl TimeWindow {
         duration: &Duration,
         reference_date: Option<&DateTime>,
     ) -> Result<bool> {
+        self.check_fields()?;
+        check_duration(duration)?;
+        check_reference(reference_date)?;
         Ok(self
             .earliest_start_time(duration, reference_date)?
             .is_some())
@@ -1114,6 +1207,8 @@ impl TimeWindow {
         &self,
         reference_date: Option<&DateTime>,
     ) -> Result<Option<Duration>> {
+        self.check_fields()?;
+        check_reference(reference_date)?;
         let reference_date = match reference_date {
             Some(d) => d.clone(),
             None => today()?,
@@ -1280,12 +1375,22 @@ impl<W: AsWindow> TimeWindowSequence<W> {
             .ok_or_else(|| Error::new(Kind::IndexError, "list index out of range"))
     }
 
+    /// The fields of every window are those of Python values (see [`check_datetime`]).
+    fn check_windows(&self) -> Result<()> {
+        self.windows
+            .iter()
+            .try_for_each(|window| window.window().check_fields())
+    }
+
     /// `contains(date_time, duration)`: any window contains it.
     ///
     /// # Errors
     ///
     /// Errors of the windows.
     pub fn contains(&self, date_time: &DateTime, duration: Option<&Duration>) -> Result<bool> {
+        self.check_windows()?;
+        check_datetime(date_time)?;
+        check_opt_duration(duration)?;
         for window in &self.windows {
             if window.window().contains(date_time, duration)? {
                 return Ok(true);
@@ -1304,6 +1409,9 @@ impl<W: AsWindow> TimeWindowSequence<W> {
         duration: &Duration,
         reference_date: Option<&DateTime>,
     ) -> Result<Option<DateTime>> {
+        self.check_windows()?;
+        check_duration(duration)?;
+        check_reference(reference_date)?;
         if self.windows.is_empty() {
             return Ok(None);
         }
@@ -1333,6 +1441,9 @@ impl<W: AsWindow> TimeWindowSequence<W> {
         duration: &Duration,
         reference_date: Option<&DateTime>,
     ) -> Result<Option<DateTime>> {
+        self.check_windows()?;
+        check_duration(duration)?;
+        check_reference(reference_date)?;
         if self.windows.is_empty() {
             return Ok(None);
         }
@@ -1363,6 +1474,9 @@ impl<W: AsWindow> TimeWindowSequence<W> {
         duration: &Duration,
         reference_date: Option<&DateTime>,
     ) -> Result<bool> {
+        self.check_windows()?;
+        check_duration(duration)?;
+        check_reference(reference_date)?;
         for window in &self.windows {
             if window.window().can_fit_duration(duration, reference_date)? {
                 return Ok(true);
@@ -1380,6 +1494,8 @@ impl<W: AsWindow> TimeWindowSequence<W> {
         &self,
         reference_date: Option<&DateTime>,
     ) -> Result<Option<Duration>> {
+        self.check_windows()?;
+        check_reference(reference_date)?;
         if self.windows.is_empty() {
             return Ok(None);
         }
@@ -1410,6 +1526,8 @@ impl<W: AsWindow> TimeWindowSequence<W> {
     ///
     /// Errors of the windows.
     pub fn get_applicable_windows(&self, reference_date: Option<&DateTime>) -> Result<Vec<&W>> {
+        self.check_windows()?;
+        check_reference(reference_date)?;
         let reference_date = match reference_date {
             Some(d) => d.clone(),
             None => today()?,
@@ -1437,6 +1555,9 @@ impl<W: AsWindow> TimeWindowSequence<W> {
         duration: &Duration,
         reference_date: Option<&DateTime>,
     ) -> Result<Vec<&W>> {
+        self.check_windows()?;
+        check_duration(duration)?;
+        check_reference(reference_date)?;
         let reference_date = match reference_date {
             Some(d) => d.clone(),
             None => today()?,
@@ -1464,6 +1585,9 @@ impl<W: AsWindow> TimeWindowSequence<W> {
         duration: &Duration,
         reference_date: Option<&DateTime>,
     ) -> Result<Vec<(DateTime, DateTime, &W)>> {
+        self.check_windows()?;
+        check_duration(duration)?;
+        check_reference(reference_date)?;
         let reference_date = match reference_date {
             Some(d) => d.clone(),
             None => today()?,
@@ -1517,6 +1641,7 @@ impl<W: AsWindow> TimeWindowSequence<W> {
     /// [`Self::to_array`] with at most `limit` values.
     fn to_array_within(&self, grid: &Grid<'_>, dropna: bool, limit: u64) -> Result<Vec<f64>> {
         let _ = dropna;
+        self.check_windows()?;
         grid.walk(limit, |current| {
             Ok(Some(if self.contains(current, None)? {
                 1.0
@@ -1562,6 +1687,8 @@ impl<W: AsWindow> TimeWindowSequence<W> {
     ///
     /// Errors of the windows and of the comparison of the keys.
     pub fn sort_windows_by_start_time(&mut self, reference_date: Option<&DateTime>) -> Result<()> {
+        self.check_windows()?;
+        check_reference(reference_date)?;
         if self.windows.is_empty() {
             return Ok(());
         }
@@ -1641,6 +1768,8 @@ impl ValueTimeWindowSequence {
     ///
     /// Errors of the windows.
     pub fn get_value_for_datetime(&self, dt: &DateTime) -> Result<f64> {
+        self.check_windows()?;
+        check_datetime(dt)?;
         for window in &self.windows {
             if window.contains(dt, None)? {
                 return Ok(match window.value {
@@ -1680,6 +1809,7 @@ impl ValueTimeWindowSequence {
 
     /// [`Self::to_array`] with at most `limit` values.
     fn to_array_within(&self, grid: &Grid<'_>, dropna: bool, limit: u64) -> Result<Vec<f64>> {
+        self.check_windows()?;
         grid.walk(limit, |current| {
             let mut matched = None;
             for window in &self.windows {
@@ -1804,6 +1934,7 @@ impl CycleTimeWindowSequence {
     ///
     /// The errors of `int()` (an infinite value).
     pub fn num_cycles(&self) -> Result<usize> {
+        self.check_windows()?;
         Ok(self.cycle_set()?.len())
     }
 
@@ -1826,6 +1957,10 @@ impl CycleTimeWindowSequence {
         boundary: &str,
         align_to_interval: bool,
     ) -> Result<Vec<f64>> {
+        self.check_windows()?;
+        check_datetime(start_datetime)?;
+        check_datetime(end_datetime)?;
+        check_duration(interval)?;
         let _ = (dropna, boundary);
         if interval.total_seconds() <= 0.0 {
             return Ok(Vec::new());
@@ -1864,8 +1999,10 @@ impl CycleTimeWindowSequence {
         end_datetime: &DateTime,
         interval: &Duration,
     ) -> Result<(Vec<Cycle>, NdArray<f64>)> {
+        self.check_windows()?;
         check_datetime(start_datetime)?;
         check_datetime(end_datetime)?;
+        check_duration(interval)?;
         let interval_s = interval.total_seconds();
         let start = if interval_s > 0.0 {
             floor_to_interval(start_datetime, interval_s)?
@@ -1917,6 +2054,8 @@ mod tests {
 
     use eos_time::datetime::{Date, DateClass};
     use eos_time::datetimeutil::Input;
+
+    use eos_time::duration::IntervalEnd;
 
     use super::{
         C_DAY_NAMES, Cycle, CycleTimeWindowSequence, DayOfWeek, Failure, Grid, TimeWindow,
@@ -2114,6 +2253,7 @@ mod tests {
         for window in [late_window, date_window] {
             not_implemented(window.contains(&naive(0), None));
             not_implemented(window.matches_start_date(&naive(0)));
+            not_implemented(window.window_start_end(&naive(0)));
             not_implemented(window.earliest_start_time(&hour, Some(&naive(0))));
             not_implemented(TimeWindowSequence::new(vec![window]).to_array(
                 &naive(0),
@@ -2123,6 +2263,179 @@ mod tests {
                 "context",
                 true,
             ));
+        }
+    }
+
+    fn berlin(hour: i64) -> DateTime {
+        let n = Naive::new(2024, 1, 1, hour, 0, 0, 0).expect("a valid date-time");
+        let zone = eos_time::tz::timezone("Europe/Berlin").expect("a zone");
+        DateTime::new(n, 0, Some(zone), DtClass::Pendulum)
+    }
+
+    /// Intervals of one hour in Europe/Berlin whose start or end point no Python value
+    /// holds (a date-time of month 13, a date of month 13).
+    fn malformed_intervals() -> Vec<Duration> {
+        let interval = berlin(1).minus_datetime(&berlin(0)).expect("an interval");
+        assert!(interval.total_seconds() != 0.0);
+        let mut out = Vec::new();
+        for at_start in [true, false] {
+            let mut d = interval.clone();
+            let data = d.interval.as_mut().expect("an interval");
+            let end = if at_start {
+                &mut data.start
+            } else {
+                &mut data.end
+            };
+            if let IntervalEnd::DateTime(dt) = end {
+                dt.n.month = 13;
+            }
+            out.push(d);
+        }
+        let mut d = interval.clone();
+        let date = Date {
+            month: 13,
+            ..Date::new(2024, 1, 1, DateClass::Pendulum).expect("a valid date")
+        };
+        d.interval.as_mut().expect("an interval").start = IntervalEnd::Date(date);
+        out.push(d);
+        out
+    }
+
+    fn whole_day() -> TimeWindowInit {
+        let midnight = Time::new(0, 0, 0, 0, None, TimeClass::Eos).expect("a valid time");
+        let mut init = TimeWindowInit::new(midnight.clone());
+        init.end_time = Some(midnight);
+        init
+    }
+
+    fn init_not_implemented(
+        built: std::result::Result<TimeWindow, super::InitError>,
+        loc: &'static str,
+    ) {
+        let error = built.expect_err("no Python value");
+        assert_eq!(error.loc, Some(loc));
+        assert!(
+            matches!(&error.failure, Failure::Raised(e) if kind(e) == Some(Kind::NotImplementedError)),
+            "{error:?}"
+        );
+    }
+
+    /// An `Interval` with such an end point is refused wherever a duration is read:
+    /// `serialize_duration` formatted the end point and indexed the zone data by month 13.
+    #[test]
+    fn interval_end_points_outside_python_are_not_implemented() {
+        let window = TimeWindow::new(whole_day(), &C_DAY_NAMES).expect("a window");
+        let value_window =
+            ValueTimeWindow::new(whole_day(), Some(1.0), &C_DAY_NAMES).expect("a window");
+        let windows = TimeWindowSequence::new(vec![window.clone()]);
+        let values = ValueTimeWindowSequence::new(vec![value_window.clone()]);
+        let cycles = CycleTimeWindowSequence::new(vec![value_window]);
+        let (start, end) = (berlin(0), berlin(3));
+        for d in malformed_intervals() {
+            not_implemented(TimeWindow::serialize_duration(&d));
+            not_implemented(super::pydantic_duration(&d));
+            not_implemented(TimeWindow::transform_to_duration(&Input::Duration(
+                d.clone(),
+            )));
+            not_implemented(TimeWindow::transform_to_duration(&Input::List(vec![
+                Input::Duration(d.clone()),
+            ])));
+            not_implemented(window.contains(&start, Some(&d)));
+            not_implemented(window.earliest_start_time(&d, Some(&start)));
+            not_implemented(window.latest_start_time(&d, Some(&start)));
+            not_implemented(window.can_fit_duration(&d, Some(&start)));
+            not_implemented(windows.find_windows_for_duration(&d, Some(&start)));
+            not_implemented(windows.to_array(&start, &end, &d, false, "context", true));
+            not_implemented(values.to_array(&start, &end, &d, false, "context", true));
+            not_implemented(cycles.cycle_to_array(
+                Cycle::Int(1),
+                &start,
+                &end,
+                &d,
+                false,
+                "context",
+                true,
+            ));
+            not_implemented(cycles.cycles_to_matrix(&start, &end, &d));
+            let literal = TimeWindow {
+                duration: d.clone(),
+                ..window.clone()
+            };
+            not_implemented(literal.contains(&start, None));
+            not_implemented(literal.window_start_end(&start));
+            let mut init = whole_day();
+            init.duration = Some(Input::Duration(d));
+            init_not_implemented(TimeWindow::new(init, &C_DAY_NAMES), "duration");
+        }
+    }
+
+    /// A `datetime.timezone` offset of 24 hours, which Python refuses to build, on a
+    /// date-time or on a time.
+    #[test]
+    fn zones_outside_python_are_not_implemented() {
+        let day = TimeDelta::from_microseconds(86_400_000_000).expect("a day");
+        let zone = eos_time::tz::std_timezone(day, None);
+        let window = TimeWindow::new(whole_day(), &C_DAY_NAMES).expect("a window");
+        for class in [DtClass::Pendulum, DtClass::Stdlib] {
+            let dt = DateTime::new(naive(0).n, 0, Some(zone.clone()), class);
+            not_implemented(window.contains(&dt, None));
+            not_implemented(TimeWindowSequence::new(vec![window.clone()]).to_array(
+                &dt,
+                &dt,
+                &Duration::timedelta(TimeDelta::from_microseconds(1).expect("1 µs")),
+                false,
+                "context",
+                true,
+            ));
+        }
+        let time = Time {
+            tz: Some(zone),
+            ..Time::new(0, 0, 0, 0, None, TimeClass::Eos).expect("a valid time")
+        };
+        init_not_implemented(
+            TimeWindow::new(TimeWindowInit::new(time.clone()), &C_DAY_NAMES),
+            "start_time",
+        );
+        let literal = TimeWindow {
+            start_time: time,
+            ..window
+        };
+        not_implemented(literal.contains(&naive(0), None));
+    }
+
+    /// A sequence checks every window and its arguments first, also where it would read
+    /// no window: an empty grid, an empty sequence.
+    #[test]
+    fn sequences_check_every_window_and_argument() {
+        let window = TimeWindow::new(whole_day(), &C_DAY_NAMES).expect("a window");
+        let late = Time {
+            hour: 24,
+            ..Time::new(0, 0, 0, 0, None, TimeClass::Eos).expect("a valid time")
+        };
+        let bad = TimeWindow {
+            end_time: Some(late),
+            ..window.clone()
+        };
+        let hour = Duration::timedelta(TimeDelta::from_microseconds(3_600_000_000).expect("1 h"));
+        let mut both = TimeWindowSequence::new(vec![window.clone(), bad.clone()]);
+        // An empty grid reads no window.
+        not_implemented(both.to_array(&naive(0), &naive(0), &hour, false, "context", true));
+        not_implemented(both.contains(&naive(0), None));
+        not_implemented(both.sort_windows_by_start_time(Some(&naive(0))));
+        let values = ValueTimeWindowSequence::new(vec![ValueTimeWindow {
+            window: bad,
+            value: Some(1.0),
+        }]);
+        not_implemented(values.get_value_for_datetime(&naive(0)));
+        not_implemented(values.to_array(&naive(0), &naive(0), &hour, false, "context", true));
+        let cycles = CycleTimeWindowSequence::new(values.sequence.windows.clone());
+        not_implemented(cycles.num_cycles());
+        let empty: TimeWindowSequence = TimeWindowSequence::new(Vec::new());
+        for dt in malformed() {
+            not_implemented(empty.contains(&dt, None));
+            not_implemented(empty.earliest_start_time(&hour, Some(&dt)));
+            not_implemented(empty.available_duration(Some(&dt)));
+            not_implemented(empty.get_applicable_windows(Some(&dt)));
         }
     }
 

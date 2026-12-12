@@ -1970,13 +1970,25 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
   `the_grid_limit_skips_steps_that_append_nothing` check this with a limit of 3, 4 and 0
   in place of 2^32 (`to_array_within`); 2^32 itself is not run. Neither has a golden
   case: the reference does not return or ends on its machine's memory.
-- The fields of `eos-time`'s `DateTime`, `Date` and `Time` are public and can hold
-  values that no Python object holds (month 13, day 0, hour 24, fold 2). The constructors,
-  the methods of `TimeWindow` (for the argument and the window's own `start_time`,
-  `end_time` and `date`) and the grids return `NotImplementedError` for them before
-  anything else, where the calendar would be indexed by them (unit tests
-  `date_fields_outside_python_are_not_implemented`,
-  `window_fields_outside_python_are_not_implemented`: month 13, month 0, day 0, day 32).
+- The fields of `eos-time`'s dates, times, date-times, durations and zones are public and
+  can hold values that no Python object holds (month 13, day 0, hour 24, fold 2, a
+  `datetime.timezone` offset of 24 hours or more, an `Interval` end point with such
+  fields). Every public function of the crate that reads a date, time, date-time,
+  duration, `Input` or window returns `NotImplementedError` for them before anything
+  else: the constructors (each field, also inside the `Input` of `duration`),
+  `pydantic_duration`, `transform_to_duration` and `serialize_duration` (which formatted
+  an end point and indexed the zone data by month 13), the methods of `TimeWindow` (the
+  arguments and the window's own times, date and duration) and the methods of the
+  sequences (the arguments and every window, also where none would be read). Not
+  checked: the list operations of the sequences, which read no field;
+  `require_naive_time`, which returns no error; the data of a named zone, as `eos-time`
+  loaded it; the numbers of a duration, ints of any size in Python too; and a pendulum
+  `FixedTimezone` of any offset, which Python builds and refuses only when it is used,
+  as `eos-time` does (unit tests `date_fields_outside_python_are_not_implemented`,
+  `window_fields_outside_python_are_not_implemented`,
+  `interval_end_points_outside_python_are_not_implemented`,
+  `zones_outside_python_are_not_implemented`,
+  `sequences_check_every_window_and_argument`).
 - Narrowed: the invalid-type branch of the weekday validator. In Python
   `TimeWindow.model_construct(start_time=..., day_of_week=1.5)` builds a window without
   validation, and calling its model validator `validate_day_of_week_with_locale()` then
