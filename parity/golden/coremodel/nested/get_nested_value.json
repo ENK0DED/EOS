@@ -3837,6 +3837,164 @@
    }
   },
   {
+   "label": "class-only signature",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "path": "__signature__"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'__signature__' attribute of 'Settings' is class-only"
+   }
+  },
+  {
+   "label": "class-only signature of nested",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "path": "address/__signature__"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'__signature__' attribute of 'Address' is class-only"
+   }
+  },
+  {
    "label": "instance dict",
    "args": {
     "model": "Settings",

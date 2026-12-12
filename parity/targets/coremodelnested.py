@@ -386,6 +386,8 @@ def _get_case() -> Case:
         ("union list", "Settings", SETTINGS, "union_list/0"),
         ("bare dict", "Settings", SETTINGS, "bare_dict/k/0"),
         ("missing dunder", "Settings", SETTINGS, "__nope__"),
+        ("class-only signature", "Settings", SETTINGS, "__signature__"),
+        ("class-only signature of nested", "Settings", SETTINGS, "address/__signature__"),
         ("instance dict", "Settings", SETTINGS, "__dict__/name"),
         ("instance dict of nested", "Settings", SETTINGS, "address/__dict__"),
         ("instance dict missing key", "Settings", SETTINGS, "__dict__/nothing"),
