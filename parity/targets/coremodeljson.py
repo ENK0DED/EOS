@@ -238,7 +238,7 @@ def _sort_order_calls() -> list[tuple[str, Any, dict[str, Any]]]:
     but raise ``TypeError`` for the same ``i``, naming the left operand's type first: the
     first such pair the algorithm compares, and its order, decide the message.
     """
-    rng = random.Random(20261212)
+    rng = random.Random(20261212)  # noqa: S311 (seeded test data)
     calls: list[tuple[str, Any, dict[str, Any]]] = []
     for count in (40, 300):
         values = rng.sample(range(100_000), count)
@@ -253,7 +253,7 @@ def _sort_order_calls() -> list[tuple[str, Any, dict[str, Any]]]:
     for seed in range(2):
         # Two ascending runs of 400 whose values interleave in streaks of 5 to 9, so that
         # merging them enters and leaves the galloping mode (`MIN_GALLOP` is 7).
-        rng = random.Random(100 + seed)
+        rng = random.Random(100 + seed)  # noqa: S311 (seeded test data)
         first: list[float] = []
         second: list[float] = []
         value = 0.0
@@ -268,7 +268,7 @@ def _sort_order_calls() -> list[tuple[str, Any, dict[str, Any]]]:
     for seed in range(4):
         calls.append((f"sort keys runs {seed}", _runs(seed), {"sort_keys": True, "skipkeys": True}))
     for seed in range(3):
-        rng = random.Random(seed)
+        rng = random.Random(seed)  # noqa: S311 (seeded test data)
         tuples: list[Any] = [["tuple", i, "s"] for i in range(150)]
         tuples += [["tuple", i, 0] for i in range(150)]
         rng.shuffle(tuples)
@@ -288,7 +288,7 @@ def _runs(seed: int) -> list[Any]:
     (``powerloop``, ``merge_force_collapse``) and which keys galloping skips (``MIN_GALLOP``)
     decide whether such a pair is compared, and which comes first in the message.
     """
-    rng = random.Random(1000 + seed)
+    rng = random.Random(1000 + seed)  # noqa: S311 (seeded test data)
     lengths = [rng.randint(40, 260) for _ in range(rng.randint(3, 6))]
     values = rng.sample(range(100_000), sum(lengths))
     runs: list[list[int]] = []
@@ -301,7 +301,9 @@ def _runs(seed: int) -> list[Any]:
             shared = rng.choice(runs[first])
             runs[second][rng.randrange(len(runs[second]))] = shared
             runs[second] = sorted(set(runs[second]))
-    keys = [["tuple", i, "s" if index % 2 == 0 else 0] for index, run in enumerate(runs) for i in run]
+    keys = [
+        ["tuple", i, "s" if index % 2 == 0 else 0] for index, run in enumerate(runs) for i in run
+    ]
     return ["dict", *([key, position] for position, key in enumerate(keys))]
 
 
@@ -346,7 +348,7 @@ def _sort_case() -> Case:
         "and MIN_GALLOP), and many runs of unequal length (powerloop, "
         "merge_force_collapse).",
     )
-    rng = random.Random(20261213)
+    rng = random.Random(20261213)  # noqa: S311 (seeded test data)
     for count in (0, 1, 2, 3, 5, 63, 64, 65, 200):
         case.call(f"random {count}", [rng.randrange(count + 1) for _ in range(count)])
     case.call("few values 600", [rng.randrange(8) for _ in range(600)])
