@@ -28900,6 +28900,634 @@
      "json": "[{\"type\":\"too_long\",\"loc\":[\"items\"],\"msg\":\"List should have at most 3 items after validation, not 4\",\"input\":[1,\"x\",2,3],\"ctx\":{\"field_type\":\"List\",\"max_length\":3,\"actual_length\":4},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
     }
    }
+  },
+  {
+   "label": "SetDictBounds python numbers=[]",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "numbers": ["list"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_short",
+       "loc": ["tuple", "numbers"],
+       "msg": "Set should have at least 1 item after validation, not 0",
+       "input": ["list"],
+       "ctx": {
+        "field_type": "Set",
+        "min_length": 1,
+        "actual_length": 0
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_short"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nnumbers\n  Set should have at least 1 item after validation, not 0 [type=too_short, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+     "json": "[{\"type\":\"too_short\",\"loc\":[\"numbers\"],\"msg\":\"Set should have at least 1 item after validation, not 0\",\"input\":[],\"ctx\":{\"field_type\":\"Set\",\"min_length\":1,\"actual_length\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds strict numbers=[]",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "numbers": ["list"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "numbers"],
+       "msg": "Input should be a valid set",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nnumbers\n  Input should be a valid set [type=set_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": "[{\"type\":\"set_type\",\"loc\":[\"numbers\"],\"msg\":\"Input should be a valid set\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds python numbers=[1, 1, 2]",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "numbers": ["list", 1, 1, 2]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "SetDictBounds(numbers={1, 2}, mapping={})",
+     "fields_set": ["numbers"],
+     "value": [
+      "model",
+      "SetDictBounds",
+      {
+       "numbers": ["set", 1, 2],
+       "mapping": {}
+      },
+      ["numbers"],
+      null
+     ],
+     "dump": {
+      "numbers": ["set", 1, 2],
+      "mapping": {}
+     },
+     "dump_json": "{\"numbers\":[1,2],\"mapping\":{}}"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds strict numbers=[1, 1, 2]",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "numbers": ["list", 1, 1, 2]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "numbers"],
+       "msg": "Input should be a valid set",
+       "input": ["list", 1, 1, 2],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nnumbers\n  Input should be a valid set [type=set_type, input_value=[1, 1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": "[{\"type\":\"set_type\",\"loc\":[\"numbers\"],\"msg\":\"Input should be a valid set\",\"input\":[1,1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds python numbers=[1, 2, 3]",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "numbers": ["list", 1, 2, 3]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "numbers"],
+       "msg": "Set should have at most 2 items after validation, not more",
+       "input": ["list", 1, 2, 3],
+       "ctx": {
+        "field_type": "Set",
+        "max_length": 2,
+        "actual_length": null
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nnumbers\n  Set should have at most 2 items after validation, not more [type=too_long, input_value=[1, 2, 3], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": "[{\"type\":\"too_long\",\"loc\":[\"numbers\"],\"msg\":\"Set should have at most 2 items after validation, not more\",\"input\":[1,2,3],\"ctx\":{\"field_type\":\"Set\",\"max_length\":2,\"actual_length\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds strict numbers=[1, 2, 3]",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "numbers": ["list", 1, 2, 3]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "numbers"],
+       "msg": "Input should be a valid set",
+       "input": ["list", 1, 2, 3],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nnumbers\n  Input should be a valid set [type=set_type, input_value=[1, 2, 3], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": "[{\"type\":\"set_type\",\"loc\":[\"numbers\"],\"msg\":\"Input should be a valid set\",\"input\":[1,2,3],\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds python numbers=[1, 'x', 2, 3]",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "numbers": ["list", 1, "x", 2, 3]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "numbers"],
+       "msg": "Set should have at most 2 items after validation, not more",
+       "input": ["list", 1, "x", 2, 3],
+       "ctx": {
+        "field_type": "Set",
+        "max_length": 2,
+        "actual_length": null
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nnumbers\n  Set should have at most 2 items after validation, not more [type=too_long, input_value=[1, 'x', 2, 3], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": "[{\"type\":\"too_long\",\"loc\":[\"numbers\"],\"msg\":\"Set should have at most 2 items after validation, not more\",\"input\":[1,\"x\",2,3],\"ctx\":{\"field_type\":\"Set\",\"max_length\":2,\"actual_length\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds strict numbers=[1, 'x', 2, 3]",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "numbers": ["list", 1, "x", 2, 3]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "numbers"],
+       "msg": "Input should be a valid set",
+       "input": ["list", 1, "x", 2, 3],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nnumbers\n  Input should be a valid set [type=set_type, input_value=[1, 'x', 2, 3], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": "[{\"type\":\"set_type\",\"loc\":[\"numbers\"],\"msg\":\"Input should be a valid set\",\"input\":[1,\"x\",2,3],\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds python numbers=[1, 2, 'x', 3]",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "numbers": ["list", 1, 2, "x", 3]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "numbers"],
+       "msg": "Set should have at most 2 items after validation, not more",
+       "input": ["list", 1, 2, "x", 3],
+       "ctx": {
+        "field_type": "Set",
+        "max_length": 2,
+        "actual_length": null
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nnumbers\n  Set should have at most 2 items after validation, not more [type=too_long, input_value=[1, 2, 'x', 3], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": "[{\"type\":\"too_long\",\"loc\":[\"numbers\"],\"msg\":\"Set should have at most 2 items after validation, not more\",\"input\":[1,2,\"x\",3],\"ctx\":{\"field_type\":\"Set\",\"max_length\":2,\"actual_length\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds strict numbers=[1, 2, 'x', 3]",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "numbers": ["list", 1, 2, "x", 3]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "numbers"],
+       "msg": "Input should be a valid set",
+       "input": ["list", 1, 2, "x", 3],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nnumbers\n  Input should be a valid set [type=set_type, input_value=[1, 2, 'x', 3], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": "[{\"type\":\"set_type\",\"loc\":[\"numbers\"],\"msg\":\"Input should be a valid set\",\"input\":[1,2,\"x\",3],\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds python mapping 2",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "mapping": {
+      "a": 1,
+      "b": 2
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "SetDictBounds(numbers={1}, mapping={'a': 1, 'b': 2})",
+     "fields_set": ["mapping"],
+     "value": [
+      "model",
+      "SetDictBounds",
+      {
+       "numbers": ["set", 1],
+       "mapping": {
+        "a": 1,
+        "b": 2
+       }
+      },
+      ["mapping"],
+      null
+     ],
+     "dump": {
+      "numbers": ["set", 1],
+      "mapping": {
+       "a": 1,
+       "b": 2
+      }
+     },
+     "dump_json": "{\"numbers\":[1],\"mapping\":{\"a\":1,\"b\":2}}"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds strict mapping 2",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "mapping": {
+      "a": 1,
+      "b": 2
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "SetDictBounds(numbers={1}, mapping={'a': 1, 'b': 2})",
+     "fields_set": ["mapping"],
+     "value": [
+      "model",
+      "SetDictBounds",
+      {
+       "numbers": ["set", 1],
+       "mapping": {
+        "a": 1,
+        "b": 2
+       }
+      },
+      ["mapping"],
+      null
+     ],
+     "dump": {
+      "numbers": ["set", 1],
+      "mapping": {
+       "a": 1,
+       "b": 2
+      }
+     },
+     "dump_json": "{\"numbers\":[1],\"mapping\":{\"a\":1,\"b\":2}}"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds python mapping 3",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "mapping": {
+      "a": 1,
+      "b": 2,
+      "c": 3
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "mapping"],
+       "msg": "Dictionary should have at most 2 items after validation, not more",
+       "input": {
+        "a": 1,
+        "b": 2,
+        "c": 3
+       },
+       "ctx": {
+        "field_type": "Dictionary",
+        "max_length": 2,
+        "actual_length": null
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nmapping\n  Dictionary should have at most 2 items after validation, not more [type=too_long, input_value={'a': 1, 'b': 2, 'c': 3}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": "[{\"type\":\"too_long\",\"loc\":[\"mapping\"],\"msg\":\"Dictionary should have at most 2 items after validation, not more\",\"input\":{\"a\":1,\"b\":2,\"c\":3},\"ctx\":{\"field_type\":\"Dictionary\",\"max_length\":2,\"actual_length\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds strict mapping 3",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "mapping": {
+      "a": 1,
+      "b": 2,
+      "c": 3
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "mapping"],
+       "msg": "Dictionary should have at most 2 items after validation, not more",
+       "input": {
+        "a": 1,
+        "b": 2,
+        "c": 3
+       },
+       "ctx": {
+        "field_type": "Dictionary",
+        "max_length": 2,
+        "actual_length": null
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nmapping\n  Dictionary should have at most 2 items after validation, not more [type=too_long, input_value={'a': 1, 'b': 2, 'c': 3}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": "[{\"type\":\"too_long\",\"loc\":[\"mapping\"],\"msg\":\"Dictionary should have at most 2 items after validation, not more\",\"input\":{\"a\":1,\"b\":2,\"c\":3},\"ctx\":{\"field_type\":\"Dictionary\",\"max_length\":2,\"actual_length\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds python mapping 3 bad",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "mapping": {
+      "a": "x",
+      "b": 2,
+      "c": 3
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "mapping", "a"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nmapping.a\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"mapping\",\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds strict mapping 3 bad",
+   "args": {
+    "model": "SetDictBounds",
+    "data": {
+     "mapping": {
+      "a": "x",
+      "b": 2,
+      "c": 3
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "mapping", "a"],
+       "msg": "Input should be a valid integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nmapping.a\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": "[{\"type\":\"int_type\",\"loc\":[\"mapping\",\"a\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds json mapping json duplicate",
+   "args": {
+    "model": "SetDictBounds",
+    "data": "{\"mapping\": {\"a\": 1, \"a\": 2, \"b\": 3}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "SetDictBounds(numbers={1}, mapping={'a': 2, 'b': 3})",
+     "fields_set": ["mapping"],
+     "value": [
+      "model",
+      "SetDictBounds",
+      {
+       "numbers": ["set", 1],
+       "mapping": {
+        "a": 2,
+        "b": 3
+       }
+      },
+      ["mapping"],
+      null
+     ],
+     "dump": {
+      "numbers": ["set", 1],
+      "mapping": {
+       "a": 2,
+       "b": 3
+      }
+     },
+     "dump_json": "{\"numbers\":[1],\"mapping\":{\"a\":2,\"b\":3}}"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds json mapping json 3",
+   "args": {
+    "model": "SetDictBounds",
+    "data": "{\"mapping\": {\"a\": 1, \"b\": 2, \"c\": 3}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "SetDictBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "mapping"],
+       "msg": "Dictionary should have at most 2 items after validation, not more",
+       "input": {
+        "a": 1,
+        "b": 2,
+        "c": 3
+       },
+       "ctx": {
+        "field_type": "Dictionary",
+        "max_length": 2,
+        "actual_length": null
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for SetDictBounds\nmapping\n  Dictionary should have at most 2 items after validation, not more [type=too_long, input_value={'a': 1, 'b': 2, 'c': 3}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": "[{\"type\":\"too_long\",\"loc\":[\"mapping\"],\"msg\":\"Dictionary should have at most 2 items after validation, not more\",\"input\":{\"a\":1,\"b\":2,\"c\":3},\"ctx\":{\"field_type\":\"Dictionary\",\"max_length\":2,\"actual_length\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "SetDictBounds json numbers json duplicate",
+   "args": {
+    "model": "SetDictBounds",
+    "data": "{\"numbers\": [1, 1, 2]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "SetDictBounds(numbers={1, 2}, mapping={})",
+     "fields_set": ["numbers"],
+     "value": [
+      "model",
+      "SetDictBounds",
+      {
+       "numbers": ["set", 1, 2],
+       "mapping": {}
+      },
+      ["numbers"],
+      null
+     ],
+     "dump": {
+      "numbers": ["set", 1, 2],
+      "mapping": {}
+     },
+     "dump_json": "{\"numbers\":[1,2],\"mapping\":{}}"
+    }
+   }
   }
  ]
 }

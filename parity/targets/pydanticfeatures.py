@@ -204,6 +204,13 @@ class ListBounds(BaseModel):
     items: list[int] = Field(default_factory=lambda: [1], min_length=1, max_length=3)
 
 
+class SetDictBounds(BaseModel):
+    """``set`` and ``dict`` with ``min_length`` and ``max_length``: counted after deduplication."""
+
+    numbers: set[int] = Field(default_factory=lambda: {1}, min_length=1, max_length=2)
+    mapping: dict[str, int] = Field(default_factory=dict, max_length=2)
+
+
 # --------------------------------------------------------------------------------------
 # Literal and Enum
 # --------------------------------------------------------------------------------------
@@ -673,7 +680,7 @@ MODELS: dict[str, type[BaseModel]] = {
     for model in (
         IntField, IntStrict, FloatField, FloatStrict, FloatFinite, BoolField, BoolStrict,
         StrField, StrStrict, BytesField, NoneField, AnyField, OptionalInt, UuidField,
-        PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, LiteralStr,
+        PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
         AliasesByName, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, Frozen, Assigned,
@@ -1087,6 +1094,27 @@ def record() -> list[Case]:
         ("python", "strict"),
     )
     _calls(constraints, "ListBounds", [("items json", '{"items": [1, "x", 2, 3]}')], ("json",))
+    bounded: list[tuple[str, Any]] = [
+        ("numbers=[]", {"numbers": []}),
+        ("numbers=[1, 1, 2]", {"numbers": [1, 1, 2]}),
+        ("numbers=[1, 2, 3]", {"numbers": [1, 2, 3]}),
+        ("numbers=[1, 'x', 2, 3]", {"numbers": [1, "x", 2, 3]}),
+        ("numbers=[1, 2, 'x', 3]", {"numbers": [1, 2, "x", 3]}),
+        ("mapping 2", {"mapping": {"a": 1, "b": 2}}),
+        ("mapping 3", {"mapping": {"a": 1, "b": 2, "c": 3}}),
+        ("mapping 3 bad", {"mapping": {"a": "x", "b": 2, "c": 3}}),
+    ]
+    _calls(constraints, "SetDictBounds", bounded, ("python", "strict"))
+    _calls(
+        constraints,
+        "SetDictBounds",
+        [
+            ("mapping json duplicate", '{"mapping": {"a": 1, "a": 2, "b": 3}}'),
+            ("mapping json 3", '{"mapping": {"a": 1, "b": 2, "c": 3}}'),
+            ("numbers json duplicate", '{"numbers": [1, 1, 2]}'),
+        ],
+        ("json",),
+    )
     cases.append(constraints)
 
     enums = Case(

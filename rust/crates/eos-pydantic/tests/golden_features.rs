@@ -168,6 +168,20 @@ fn registry() -> &'static Registry {
                     .max_length(3),
             )
             .build();
+        let set_dict_bounds = ModelBuilder::new("SetDictBounds")
+            .field(
+                "numbers",
+                Type::set(Type::Int),
+                Field::factory("<lambda>", || Value::Set(vec![Value::from(1)]))
+                    .min_length(1)
+                    .max_length(2),
+            )
+            .field(
+                "mapping",
+                Type::dict(Type::Str, Type::Int),
+                Field::factory("dict", || Value::Dict(Dict::new())).max_length(2),
+            )
+            .build();
 
         // Literals and enums.
         let literal_str = x(
@@ -837,6 +851,7 @@ fn registry() -> &'static Registry {
             &float_bounds,
             &str_constraints,
             &list_bounds,
+            &set_dict_bounds,
             &literal_str,
             &literal_mixed,
             &literal_int,
