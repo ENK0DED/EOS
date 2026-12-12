@@ -5312,3 +5312,98 @@ registry functions and the scenarios of the store on disk). Targets:
 - The UUID per instance (`declare::UUID_PLACEHOLDER`) waits for `eos-coremodel`, not
   for `eos-pydantic`.
 
+## Device settings (`eos-devsettings`)
+
+Rules found while porting `devices/settings/` (base settings and grid, batteries,
+inverters, heat sources, home appliances, former settings) and the configuration models
+of `devices/heatpump.py`. Cases are named with their folder under `parity/golden/`.
+The models are declared on `eos-pydantic`; the rules of that crate (see its section)
+apply.
+
+### What is an argument
+
+- **The profile store** (`devices/profile/profilestore.py:get_profile_store`, which reads
+  `get_config()`) is a `profile::BatteryProfileStore` or `profile::InverterProfileStore`
+  that the caller hands to `batteries_common_settings`, `inverter_common_settings`
+  (their computed fields read it) and to `BatteryDevice` / `InverterDevice` (their
+  methods). The compiled profiles and curves are traits (`profile::BatteryProfile`,
+  `profile::Curve`, `profile::CurveFactory`); `eos-profile` implements them. The tests
+  use stubs built from the cases `devsettings/battery/stub_profiles` and
+  `devsettings/inverter/stub_profiles`.
+- **The measurements** (`core/coreabc.py:get_measurement`) are a
+  `devicemeasurement::MeasurementSource`, read synchronously (Python awaits them).
+- **The heat pump preset catalog** (`devices/heatpump.py:get_heat_pump_preset`, which
+  reads the packaged JSON files) is a `heatpump::HeatPumpPresets`
+  (`devsettings/heatsource/catalog` holds the data of the stub).
+- **The current device settings** of `formersettings.py` (`DevicesCommonSettings` of
+  `devices/devices.py`) are a `formersettings::CurrentDevices`, and
+  `uses_direct_marketing` takes `current.direct_marketing_enabled`.
+- **Logs.** What Python logs with `logger.error` and `logger.warning` while resolving is
+  appended to `errors` and `warnings` vectors (`devsettings/inverter/resolve_operating_parameters_or_defaults`
+  "... report=True", the battery cases of the same name); the warning of
+  `HeatSourceSettings.drop_retired_fields` goes to a `WarningSink` given to the class
+  (`devsettings/heatsource/drop_retired_fields` "one", "all", "order"). Debug logs are
+  not ported.
+
+### Python semantics
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `uuid.uuid4()` as the private `_uuid` of `SettingsBaseModel` | a counter per instance (`common::instance_uuid`) | `BaseModel.__eq__` compares private attributes, so a factory-built model field never equals its default and `exclude_defaults` keeps it. A fixed `_uuid` drops it. | `devsettings/battery/dump` "BatteriesCommonSettings defaults {'exclude_defaults': True}", `devsettings/inverter/dump` "InverterCommonSettings defaults {...}" |
+| `device_default_id()` (random hex of `os.urandom`) | `device_default_id_from(random_byte)` | The shape is compared, not the drawn ids; `describe` records the factory's name. | `devsettings/base/device_default_id_shape` "200 ids" |
+| `f"{INVERTER_FALLBACK_NOMINAL_POWER_W:g}"` in messages | the constants `"10000"` and `"1"` | `:g` drops `.0`. | `devsettings/inverter/resolve_operating_parameters_or_defaults` "main broken doc #0 None report=True" |
+| `<= 0.0` of a derated power (`inverterresolution.py`) | the same comparison | `-0.0 <= 0.0` holds: a profile derated to `-0.0` is refused like 0. | `devsettings/inverter/load_inverter_profile` "negative-zero" |
+| `allow_zero` of `_effective_parameters` | the same flag | A profile derated to 0 at the reference temperature resolves only with it. | `devsettings/inverter/resolve_inverter_parameters` "overheated doc #0 {'temperature_degC': 55.5} allow=True" |
+| `len(set(coordinates)) != len(coordinates)` (`HeatPumpProfile`) | pairwise `==` of the floats | `-0.0` and `0.0` are one value, as in a set. | `devsettings/heatsource/validate` "HeatPumpProfile python duplicate cop" |
+| `sorted(points, key=...)` (`HeatPumpProfile`) | a stable sort with `partial_cmp` | Equal keys (`-0.0` and `0.0` too) keep their order. | `devsettings/heatsource/validate` (the profile cases) |
+| `validate_home_appliance_load_definition` | the checks in the order of the reference | The first failing check gives the message: NaN before a negative value and the other way round. | `devsettings/homeappliance/validate_home_appliance_load_definition` "nan before negative", "negative before nan" |
+| `str.strip()` of the identifiers (`heatsourcesettings.py`) | `common::is_blank`, Unicode white space as `str.isspace()` | | `devsettings/heatsource/assign` "HeatSourceSettings device_id='  '" |
+| `adjustment.setdefault(target, value) != value` (`convert_former_device`) | `!=` (`py_eq`) for a value that was present; for an inserted one, unequal only for a bare NaN | `setdefault` returns the value itself, and Python compares the items of a container by identity first: a list holding NaN equals itself, a bare NaN does not and contradicts itself. | `devsettings/former/convert_former_device` "battery nan", "inverter nan curve", "inverter nan curve present"; `devsettings/former/convert_former_source` "inverter curve nan", "inverter curve nested nan" |
+| `dict(x)` of a profile adjustment or a grid connection | `py_dict`, with the messages of CPython | A text gives "dictionary update sequence element #0 has length 1; 2 is required", an int "'int' object is not iterable", an item that is no sequence "cannot convert ...", an unhashable key "unhashable type: 'list'". A falsy value is `{}` (`or {}`). | `devsettings/former/convert_former_device` "adjustment text", "adjustment int", "adjustment item int", "adjustment item short", "adjustment unhashable", "adjustment zero"; `devsettings/former/move_former_import_limit` "grid pairs", "grid zero" |
+| `float(limit)` of a former import limit | `py_float`: `pystr::float` for a text, `OverflowError` for an int beyond a float | | `devsettings/former/move_former_import_limit` "limit text", "limit bad text", "limit list", "limit huge int" |
+| `min(limits)` | the first value that no later one undercuts | | `devsettings/former/move_former_import_limit` "limits equal", "limits tiny" |
+| `moved is not result`, `devices[group] is value` | a `changed` flag, `None` for the same object | Python returns the given object when nothing changed; the cases record `result is given`. | `devsettings/former/convert_client_devices` "nothing former", `devsettings/former/convert_client_value` "batteries unchanged" |
+| `FORMER_FIELDS.keys() & devices.keys()` | the order of `FORMER_FIELDS` | A set: the order depends on the hash seed and decides only which error comes first when several collections fail. The cases fail in one collection at most. | `devsettings/former/convert_former_source` "all groups" |
+| `json.loads` of a curve text from the environment | `eos_pydantic::json::parse` | The same value for valid JSON (NaN, infinities, `1e400`, big ints, duplicate keys). Invalid JSON gives jiter's message, not the one of `JSONDecodeError`: that call is skipped. | `devsettings/former/convert_former_source` "inverter curve numbers", "inverter curve object"; skipped: "inverter curve invalid" |
+
+### What the port does differently
+
+- **Computed fields never raise.** Where a computed field of Python would raise (an
+  exception of the store other than `OSError` and `ValueError`, an `OverflowError` of
+  `round()`), the port gives `None`; the methods still return the exception.
+- **No reference cache.** `BatteriesCommonSettings._reference_cache` keeps a result while
+  the settings are unchanged; it changes no result, the port has none.
+- **Ints beyond 64 bits.** `nominal_capacity_wh` of any size is valid in Python; the
+  resolution of such an int is a typed `OverflowError`, not ported
+  (`devsettings/battery/validate` "BatteryProfileAdjustment python capacity huge"
+  validates; no resolution case uses it).
+- **`charge_rates` is a list.** `validate_and_sort_charge_rates` returns a numpy array,
+  which pydantic converts in lax mode and refuses in strict mode; the port returns the
+  list, so strict mode accepts it. The cases of `charge_rates` run in lax modes only
+  (`devsettings/battery/validate` "BatteriesCommonSettings python rates sorted").
+- **`np.unique` of `0.0` and `-0.0`.** numpy's vectorized sort orders the two zeros by
+  its sorting network; where both occur, the sign of the zero that stays is not ported.
+  No case has both.
+- **Strict JSON enums (a gap of `eos-pydantic`).** `model_validate_json(strict=True)`
+  accepts the value of a member of a `StrEnum` in pydantic (`"DAILY"`); `eos-pydantic`
+  asks for an instance ("Input should be an instance of ConsumerScheduleMode"). Skipped:
+  `devsettings/homeappliance/validate` "HomeApplianceCommonSettings json_strict full",
+  "... json_strict mode unknown", "... json_strict mode lower", "... json_strict policy
+  unknown".
+- **Unreachable branches.** `convert_client_value` raises a `TypeError` of its own where
+  the converted device holds no dict as profile adjustment, and `AttributeError` where a
+  validated device has no `profile_adjustment`; neither happens for validated settings.
+
+### Not ported (waiting for other packages)
+
+- **Dates** (`eos-pydantic-time`): `BatteriesCommonSettings.capacity_estimate`,
+  `min_soc_deadline_datetime`, `charge_start_datetime` with the validator
+  `transform_deadline_to_datetime`; `HomeApplianceCommonSettings.earliest_start_datetime`,
+  `deadline_datetime` with `transform_to_datetime` and `validate_schedule_bounds`.
+- **Time windows** (`eos-timewindow`): `BatteriesCommonSettings.reserve_soc_time_windows`,
+  `HomeApplianceCommonSettings.cycle_time_windows` and `time_windows`, and the branch of
+  `effective_num_cycles` that counts cycle windows.
+- The outcomes of the cases leave these fields out (`parity/devsettingscodec.py`,
+  `waiting`), and the inputs never set them.
+- **`devices/heatpump.py` beyond its configuration models**: the evaluation functions,
+  the result models and the preset catalog.
