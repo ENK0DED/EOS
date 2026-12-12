@@ -37,6 +37,7 @@ eos-devsettings = { path = "crates/eos-devsettings" }
 eos-settings = { path = "crates/eos-settings" }
 eos-coremodel = { path = "crates/eos-coremodel" }
 eos-pydantic-schema = { path = "crates/eos-pydantic-schema" }
+eos-pydantic-time = { path = "crates/eos-pydantic-time" }
 
 base64 = "0.22"
 cc = "1"
