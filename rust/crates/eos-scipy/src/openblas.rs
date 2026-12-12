@@ -864,23 +864,90 @@ pub fn drot(x: f64, y: f64, c: f64, s: f64) -> (f64, f64) {
     (fma(c, x, s * y), fma(c, y, -(s * x)))
 }
 
+/// Adds `alpha * x` to `y`: `daxpy`.
+///
+/// `interface/axpy.c`, `kernel/x86_64/daxpy.c` and `daxpy_microk_haswell-2.c`: nothing
+/// happens for `alpha == 0` (also not for NaN or infinity in `x`); else the elements up to
+/// a multiple of 16 are fused, `fma(alpha, x, y)`, and the rest is not, `y + alpha * x`.
+/// In several threads OpenBLAS splits vectors of more than 10000 elements, which gives
+/// the same sums.
+///
+/// # Panics
+///
+/// If `y` is shorter than `x`.
+pub fn daxpy(alpha: f64, x: &[f64], y: &mut [f64]) {
+    if alpha == 0.0 {
+        return;
+    }
+    let fused = x.len() & !15;
+    for (index, (target, &value)) in y[..x.len()].iter_mut().zip(x).enumerate() {
+        *target = if index < fused {
+            fma(alpha, value, *target)
+        } else {
+            *target + alpha * value
+        };
+    }
+}
+
+/// Returns numpy's `x.dot(y)` of two vectors of one length, also `np.dot(x, y)`.
+///
+/// numpy (`cblas_matrixproduct`) takes a vector of one element for a scalar: two of them
+/// give the plain product, so `-0.0 * 1.0` stays `-0.0`. Longer vectors give [`ddot`],
+/// which starts its sum at `+0.0`.
+///
+/// # Panics
+///
+/// If the vectors differ in length.
+#[must_use]
+pub fn vector_dot_vector(x: &[f64], y: &[f64]) -> f64 {
+    match (x, y) {
+        ([x], [y]) => y * x,
+        _ => ddot(x, y),
+    }
+}
+
+/// Returns numpy's product of a matrix whose memory holds `long` vectors of `short`
+/// elements next to each other with a vector of `short` elements: the cases of
+/// `cblas_matrixproduct` that both [`matrix_dot_vector`] and [`transposed_dot_vector`]
+/// share. `None` for the matrices that go to `dgemv`.
+///
+/// A vector of one element is a scalar to numpy: the product with one element is plain,
+/// and the product with a longer column is [`daxpy`] into zeros (so `-0.0` becomes `+0.0`,
+/// and a multiplier of 0 gives zeros also for NaN and infinity). A matrix that is one
+/// vector gives [`ddot`]. Without elements the result is zeros.
+fn dot_without_gemv(a: &[f64], long: usize, short: usize, x: &[f64]) -> Option<Vec<f64>> {
+    if long == 0 {
+        return Some(Vec::new());
+    }
+    if short == 0 {
+        return Some(vec![0.0; long]);
+    }
+    if short == 1 {
+        if long == 1 {
+            return Some(vec![x[0] * a[0]]);
+        }
+        let mut product = vec![0.0; long];
+        daxpy(x[0], &a[..long], &mut product);
+        return Some(product);
+    }
+    (long == 1).then(|| vec![ddot(&a[..short], &x[..short])])
+}
+
 /// Returns numpy's `a.dot(x)` of a matrix `a` of `rows x columns` in C order and a vector.
 ///
 /// numpy (`cblas_matrixproduct`) calls `dgemv` on the memory of the array, which is the
 /// transposed matrix in column-major order, so this is [`dgemv_t`]. A matrix of one row is
-/// a vector to numpy and gives [`ddot`]; a matrix of one column is multiplied by the one
-/// value of `x`.
+/// a vector to numpy and gives [`ddot`]; a vector of one element is a scalar: it is
+/// multiplied with a matrix of one element, and added to zeros by [`daxpy`] for a matrix
+/// of one column.
 ///
 /// # Panics
 ///
 /// If a slice is too short.
 #[must_use]
 pub fn matrix_dot_vector(a: &[f64], rows: usize, columns: usize, x: &[f64]) -> Vec<f64> {
-    if rows == 1 {
-        return vec![ddot(&a[..columns], &x[..columns])];
-    }
-    if columns == 1 {
-        return a[..rows].iter().map(|value| value * x[0]).collect();
+    if let Some(product) = dot_without_gemv(a, rows, columns, x) {
+        return product;
     }
     let mut product = vec![0.0; rows];
     dgemv_t(columns, rows, 1.0, a, columns, x, &mut product);
@@ -892,18 +959,16 @@ pub fn matrix_dot_vector(a: &[f64], rows: usize, columns: usize, x: &[f64]) -> V
 ///
 /// The transposed array is in Fortran order, so numpy calls `dgemv("N")` on the same
 /// memory: [`dgemv_n`]. A matrix of one column is a vector to numpy and gives [`ddot`]; a
-/// matrix of one row is multiplied by the one value of `y`.
+/// vector of one element is a scalar: it is multiplied with a matrix of one element, and
+/// added to zeros by [`daxpy`] for a matrix of one row.
 ///
 /// # Panics
 ///
-/// If a slice is too short, or if the matrix has [`GEMV_BLOCK`] columns or more.
+/// If a slice is too short.
 #[must_use]
 pub fn transposed_dot_vector(a: &[f64], rows: usize, columns: usize, y: &[f64]) -> Vec<f64> {
-    if columns == 1 {
-        return vec![ddot(&a[..rows], &y[..rows])];
-    }
-    if rows == 1 {
-        return a[..columns].iter().map(|value| value * y[0]).collect();
+    if let Some(product) = dot_without_gemv(a, columns, rows, y) {
+        return product;
     }
     let mut product = vec![0.0; columns];
     dgemv_n(columns, rows, 1.0, a, columns, y, false, &mut product);

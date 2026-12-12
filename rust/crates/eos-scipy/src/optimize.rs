@@ -18,11 +18,16 @@
 //!
 //! Not ported, see [`least_squares`]: the other methods, losses and Jacobians, and the
 //! problem without any bound, for which scipy runs another function (`trf_no_bounds`).
+//!
+//! A residual function may return another number of residuals from call to call. numpy
+//! broadcasts one residual to many and raises for other numbers, and scipy goes on or
+//! raises accordingly; the port does the same, see [`approx_derivative`] and
+//! [`trf_bounds`].
 
 use eos_numeric::{NdArray, PyException, np, py};
 
 use crate::lapack;
-use crate::openblas::{ddot, matrix_dot_vector};
+use crate::openblas::{matrix_dot_vector, vector_dot_vector as dot};
 
 /// `EPS` of scipy: `np.finfo(float).eps`.
 const EPS: f64 = f64::EPSILON;
@@ -169,6 +174,46 @@ pub enum LeastSquaresError<E> {
     ZeroDirection,
     /// `intersect_trust_region` got a point outside of the trust region.
     OutsideTrustRegion,
+    /// `approx_derivative`: a point of a Jacobian is outside of the bounds. The start is,
+    /// if it was moved to the middle of two bounds whose sum overflows.
+    X0ViolatesBounds,
+    /// `OverflowError`: `f_scale ** 2` is beyond the largest float (Python raises for
+    /// `**` of its floats).
+    FScaleOverflow,
+    /// numpy cannot subtract the residuals of a point of a Jacobian from those of its
+    /// base point: they are `left` and `right` residuals, both more than one.
+    OperandsBroadcast {
+        /// The number of residuals at the point next to the base point.
+        left: usize,
+        /// The number of residuals at the base point.
+        right: usize,
+    },
+    /// numpy cannot store `from` residuals where `into` are expected, and `from` is not
+    /// one.
+    InputBroadcast {
+        /// The number of residuals that were returned.
+        from: usize,
+        /// The number of residuals of the array they are stored into.
+        into: usize,
+    },
+    /// numpy cannot scale one residual in place with the factors of `into` residuals (the
+    /// loss `soft_l1` after an accepted step with one residual).
+    OutputBroadcast {
+        /// The number of residuals of the first call.
+        into: usize,
+    },
+    /// Not an exception of scipy: the problem has no parameter. scipy computes there (with
+    /// `trf_no_bounds`).
+    NoParameters,
+    /// Not an exception of scipy: the problem has more than [`MAX_PARAMETERS`]
+    /// parameters. scipy computes there.
+    TooManyParameters {
+        /// The number of parameters.
+        parameters: usize,
+    },
+    /// Not an exception of scipy: no parameter has a finite bound. scipy computes there
+    /// (with `trf_no_bounds`).
+    NoBounds,
     /// The function of the residuals failed.
     Residual(E),
 }
@@ -190,6 +235,43 @@ impl<E: std::fmt::Display> std::fmt::Display for LeastSquaresError<E> {
             Self::SvdNotConverged => "SVD did not converge",
             Self::ZeroDirection => "`s` is zero.",
             Self::OutsideTrustRegion => "`x` is not within the trust region.",
+            Self::X0ViolatesBounds => "`x0` violates bound constraints.",
+            Self::FScaleOverflow => "(34, 'Numerical result out of range')",
+            Self::OperandsBroadcast { left, right } => {
+                return write!(
+                    f,
+                    "operands could not be broadcast together with shapes ({left},) ({right},) "
+                );
+            }
+            Self::InputBroadcast { from, into } => {
+                return write!(
+                    f,
+                    "could not broadcast input array from shape ({from},) into shape ({into},)"
+                );
+            }
+            Self::OutputBroadcast { into } => {
+                return write!(
+                    f,
+                    "non-broadcastable output operand with shape (1,) doesn't match the \
+                     broadcast shape ({into},)"
+                );
+            }
+            Self::NoParameters => {
+                "Not ported: least_squares without parameters (trf_no_bounds). scipy \
+                 computes there."
+            }
+            Self::TooManyParameters { parameters } => {
+                return write!(
+                    f,
+                    "Not ported: least_squares of {parameters} parameters, more than \
+                     {MAX_PARAMETERS} (the singular value decomposition by divide and \
+                     conquer). scipy computes there."
+                );
+            }
+            Self::NoBounds => {
+                "Not ported: least_squares without any finite bound (trf_no_bounds). scipy \
+                 computes there."
+            }
             Self::Residual(error) => return error.fmt(f),
         })
     }
@@ -201,6 +283,10 @@ impl<E: PyException> PyException for LeastSquaresError<E> {
     fn class_name(&self) -> &'static str {
         match self {
             Self::SvdNotConverged => "LinAlgError",
+            Self::FScaleOverflow => "OverflowError",
+            Self::NoParameters | Self::TooManyParameters { .. } | Self::NoBounds => {
+                "NotImplementedError"
+            }
             Self::Residual(error) => error.class_name(),
             _ => "ValueError",
         }
@@ -246,14 +332,15 @@ const TERMINATION_MESSAGES: [&str; 5] = [
 /// # Errors
 ///
 /// [`LeastSquaresError`]: the exceptions of scipy for invalid arguments in the order of
-/// scipy, for residuals that are not finite at `x0`, for a Jacobian that is not finite
-/// (from `scipy.linalg.svd`), and the error of `fun`.
+/// scipy, for a start that the bounds move outside of themselves, for residuals that are
+/// not finite at `x0`, for an `f_scale` whose square overflows, for a Jacobian that is
+/// not finite (from `scipy.linalg.svd`), for numbers of residuals that numpy cannot
+/// broadcast, and the error of `fun`.
 ///
-/// # Panics
-///
-/// For what is not ported: no parameter or more than [`MAX_PARAMETERS`], bounds that are
-/// all infinite (scipy runs `trf_no_bounds` then), and residuals whose number changes
-/// between two calls.
+/// Three errors are not exceptions of scipy, which computes a result there (their class
+/// name is `NotImplementedError`): [`LeastSquaresError::NoParameters`],
+/// [`LeastSquaresError::TooManyParameters`] and [`LeastSquaresError::NoBounds`]. They are
+/// returned after the checks of the arguments and before `fun` is called.
 pub fn least_squares<F, E>(
     mut fun: F,
     x0: &[f64],
@@ -263,10 +350,6 @@ where
     F: FnMut(&[f64]) -> Result<Vec<f64>, E>,
 {
     let n = x0.len();
-    assert!(
-        (1..=MAX_PARAMETERS).contains(&n),
-        "least_squares of {n} parameters is not ported"
-    );
     if options.max_nfev.is_some_and(|limit| limit <= 0) {
         return Err(LeastSquaresError::MaxNfev);
     }
@@ -299,11 +382,17 @@ where
     if ftol < EPS && xtol < EPS && gtol < EPS {
         return Err(LeastSquaresError::Tolerances);
     }
-    assert!(
-        !(lb.iter().all(|&lower| lower == f64::NEG_INFINITY)
-            && ub.iter().all(|&upper| upper == f64::INFINITY)),
-        "least_squares without any bound (trf_no_bounds) is not ported"
-    );
+    if n == 0 {
+        return Err(LeastSquaresError::NoParameters);
+    }
+    if n > MAX_PARAMETERS {
+        return Err(LeastSquaresError::TooManyParameters { parameters: n });
+    }
+    if lb.iter().all(|&lower| lower == f64::NEG_INFINITY)
+        && ub.iter().all(|&upper| upper == f64::INFINITY)
+    {
+        return Err(LeastSquaresError::NoBounds);
+    }
     let x0 = make_strictly_feasible(x0, &lb, &ub, 1e-10);
     let max_nfev = match options.max_nfev {
         Some(limit) => usize::try_from(limit).expect("a positive limit"),
@@ -311,12 +400,16 @@ where
     };
 
     // VectorFunction evaluates the residuals and the Jacobian before scipy looks at them.
-    let mut function =
-        VectorFunction::new(&mut fun, &x0, &lb, &ub).map_err(LeastSquaresError::Residual)?;
+    let mut function = VectorFunction::new(&mut fun, &x0, &lb, &ub)?;
     let f0 = function.f.clone();
     let jac0 = function.jac.clone();
     if !f0.iter().all(|value| value.is_finite()) {
         return Err(LeastSquaresError::ResidualsNotFinite);
+    }
+    // scipy computes the cost of the start here, only to print it: `f_scale ** 2` of a
+    // Python float raises where numpy would return infinity.
+    if options.loss == Loss::SoftL1 && py::pow_checked(options.f_scale, 2.0).is_err() {
+        return Err(LeastSquaresError::FScaleOverflow);
     }
     let problem = Problem {
         lb: &lb,
@@ -367,8 +460,13 @@ where
     F: FnMut(&[f64]) -> Result<Vec<f64>, E>,
 {
     /// `VectorFunction.__init__`: the residuals and the Jacobian at `x0`.
-    fn new(mut fun: F, x0: &[f64], lb: &'a [f64], ub: &'a [f64]) -> Result<Self, E> {
-        let f = fun(x0)?;
+    fn new(
+        mut fun: F,
+        x0: &[f64],
+        lb: &'a [f64],
+        ub: &'a [f64],
+    ) -> Result<Self, LeastSquaresError<E>> {
+        let f = fun(x0).map_err(LeastSquaresError::Residual)?;
         let jac = approx_derivative(&mut fun, x0, &f, lb, ub)?;
         Ok(Self {
             fun,
@@ -392,29 +490,25 @@ where
         }
     }
 
-    /// `_update_fun`.
-    fn update_fun(&mut self) -> Result<(), E> {
+    /// `_update_fun`: the residuals at the kept point, however many they are.
+    fn update_fun(&mut self) -> Result<(), LeastSquaresError<E>> {
         if !self.f_updated {
-            let f = (self.fun)(&self.x)?;
-            assert!(
-                f.len() == self.f.len(),
-                "residuals whose number changes are not ported"
-            );
-            self.f = f;
+            self.f = (self.fun)(&self.x).map_err(LeastSquaresError::Residual)?;
             self.f_updated = true;
         }
         Ok(())
     }
 
     /// `VectorFunction.fun`: a copy of the residuals at `x`.
-    fn fun(&mut self, x: &[f64]) -> Result<Vec<f64>, E> {
+    fn fun(&mut self, x: &[f64]) -> Result<Vec<f64>, LeastSquaresError<E>> {
         self.update_x(x);
         self.update_fun()?;
         Ok(self.f.clone())
     }
 
-    /// `VectorFunction.jac`: a copy of the Jacobian at `x`.
-    fn jac(&mut self, x: &[f64]) -> Result<Vec<f64>, E> {
+    /// `VectorFunction.jac`: a copy of the Jacobian at `x`, with one row for each of the
+    /// residuals at `x`.
+    fn jac(&mut self, x: &[f64]) -> Result<Vec<f64>, LeastSquaresError<E>> {
         self.update_x(x);
         if !self.jac_updated {
             self.update_fun()?;
@@ -426,27 +520,37 @@ where
 }
 
 /// `approx_derivative(fun, x0, method="2-point", f0=f0, bounds=(lb, ub))`: the Jacobian of
-/// forward differences, by columns.
+/// forward differences, by columns, with one row for each residual of `f0`.
+///
+/// A point outside of its bounds raises before anything is evaluated
+/// (`_numdiff.py`: `` `x0` violates bound constraints. ``); a NaN is not outside.
 ///
 /// The step of a parameter is `EPS**0.5 * max(1, |x|)` with the sign of `x`. Next to a
 /// bound `_adjust_scheme_to_bounds` turns it around, or shortens it to the larger of the
 /// two distances to the bounds. The quotient uses the step that the floats really make,
 /// `(x + h) - x`.
 ///
-/// scipy leaves the steps as they are if no parameter has a bound; [`least_squares`] does
-/// not get that far then.
+/// scipy evaluates the columns through `map`, one after the other, and subtracts `f0`
+/// from each as it comes, with the broadcasting of numpy: one residual is subtracted
+/// from, or subtracts, many, and two other numbers raise at once
+/// ([`LeastSquaresError::OperandsBroadcast`]). The differences are stored after all
+/// columns were evaluated, and one that is longer than `f0` raises only then
+/// ([`LeastSquaresError::InputBroadcast`]).
 fn approx_derivative<F, E>(
     fun: &mut F,
     x0: &[f64],
     f0: &[f64],
     lb: &[f64],
     ub: &[f64],
-) -> Result<Vec<f64>, E>
+) -> Result<Vec<f64>, LeastSquaresError<E>>
 where
     F: FnMut(&[f64]) -> Result<Vec<f64>, E>,
 {
     let n = x0.len();
     let m = f0.len();
+    if (0..n).any(|i| x0[i] < lb[i] || x0[i] > ub[i]) {
+        return Err(LeastSquaresError::X0ViolatesBounds);
+    }
     let mut h = vec![0.0; n];
     for i in 0..n {
         let sign_x0 = if x0[i] >= 0.0 { 1.0 } else { -1.0 };
@@ -468,22 +572,38 @@ where
             h[i] = -lower_dist;
         }
     }
-    let mut jac = vec![0.0; n * m];
-    let mut evaluations = Vec::with_capacity(n);
+    let mut differences = Vec::with_capacity(n);
     for i in 0..n {
         let mut x1 = x0.to_vec();
         x1[i] = x0[i] + h[i];
-        let f1 = fun(&x1)?;
-        assert!(
-            f1.len() == m,
-            "residuals whose number changes are not ported"
-        );
-        evaluations.push(f1);
+        let f1 = fun(&x1).map_err(LeastSquaresError::Residual)?;
+        // `f_eval - f0`
+        let difference: Vec<f64> = if f1.len() == m {
+            f1.iter().zip(f0).map(|(f1, f0)| f1 - f0).collect()
+        } else if f1.len() == 1 {
+            f0.iter().map(|f0| f1[0] - f0).collect()
+        } else if m == 1 {
+            f1.iter().map(|f1| f1 - f0[0]).collect()
+        } else {
+            return Err(LeastSquaresError::OperandsBroadcast {
+                left: f1.len(),
+                right: m,
+            });
+        };
+        differences.push(difference);
     }
-    for (i, f1) in evaluations.iter().enumerate() {
+    // `J_transposed[i] = df / dx`
+    let mut jac = vec![0.0; n * m];
+    for (i, difference) in differences.iter().enumerate() {
+        if difference.len() != m {
+            return Err(LeastSquaresError::InputBroadcast {
+                from: difference.len(),
+                into: m,
+            });
+        }
         let dx = (x0[i] + h[i]) - x0[i];
         for row in 0..m {
-            jac[i * m + row] = (f1[row] - f0[row]) / dx;
+            jac[i * m + row] = difference[row] / dx;
         }
     }
     Ok(jac)
@@ -491,7 +611,7 @@ where
 
 /// `norm(x)` of numpy for a vector: the root of `x.dot(x)`.
 fn norm(x: &[f64]) -> f64 {
-    ddot(x, x).sqrt()
+    dot(x, x).sqrt()
 }
 
 /// `in_bounds`: every value is within its bounds. `false` with a NaN.
@@ -606,12 +726,12 @@ fn step_size_to_bound(x: &[f64], s: &[f64], lb: &[f64], ub: &[f64]) -> (f64, Vec
 
 /// `intersect_trust_region`: the larger `t` with `|x + t s| = delta`.
 fn intersect_trust_region(x: &[f64], s: &[f64], delta: f64) -> Result<f64, TrustRegionError> {
-    let a = ddot(s, s);
+    let a = dot(s, s);
     if a == 0.0 {
         return Err(TrustRegionError::ZeroDirection);
     }
-    let b = ddot(x, s);
-    let c = ddot(x, x) - py::pow(delta, 2.0);
+    let b = dot(x, s);
+    let c = dot(x, x) - py::pow(delta, 2.0);
     if c > 0.0 {
         return Err(TrustRegionError::Outside);
     }
@@ -619,6 +739,7 @@ fn intersect_trust_region(x: &[f64], s: &[f64], delta: f64) -> Result<f64, Trust
     let q = -(b + d.copysign(b));
     let t1 = q / a;
     let t2 = c / q;
+    // `<=` would give the same: the roots are equal only as the same zero, or one is NaN.
     Ok(if t1 < t2 { t2 } else { t1 })
 }
 
@@ -635,9 +756,6 @@ struct Model<'a> {
 impl Model<'_> {
     /// `J_h.dot(s)`.
     fn j_dot(&self, s: &[f64]) -> Vec<f64> {
-        if self.m == 0 {
-            return Vec::new();
-        }
         matrix_dot_vector(self.j_h, self.m, self.n, s)
     }
 
@@ -648,15 +766,15 @@ impl Model<'_> {
             .zip(self.diag_h)
             .map(|(a, diag)| a * diag)
             .collect();
-        ddot(&scaled, b)
+        dot(&scaled, b)
     }
 
     /// `evaluate_quadratic(J_h, g_h, s, diag=diag_h)`: the value of the model at `s`.
     fn evaluate_quadratic(&self, s: &[f64]) -> f64 {
         let js = self.j_dot(s);
-        let mut q = ddot(&js, &js);
+        let mut q = dot(&js, &js);
         q += self.diag_dot(s, s);
-        let l = ddot(s, self.g_h);
+        let l = dot(s, self.g_h);
         0.5 * q + l
     }
 
@@ -664,16 +782,16 @@ impl Model<'_> {
     /// `s0 + t s` as `a t^2 + b t + c`.
     fn build_quadratic_1d(&self, s: &[f64], s0: Option<&[f64]>) -> (f64, f64, f64) {
         let v = self.j_dot(s);
-        let mut a = ddot(&v, &v);
+        let mut a = dot(&v, &v);
         a += self.diag_dot(s, s);
         a *= 0.5;
-        let mut b = ddot(self.g_h, s);
+        let mut b = dot(self.g_h, s);
         let Some(s0) = s0 else {
             return (a, b, 0.0);
         };
         let u = self.j_dot(s0);
-        b += ddot(&u, &v);
-        let mut c = 0.5 * ddot(&u, &u) + ddot(self.g_h, s0);
+        b += dot(&u, &v);
+        let mut c = 0.5 * dot(&u, &u) + dot(self.g_h, s0);
         b += self.diag_dot(s0, s);
         c += 0.5 * self.diag_dot(s0, s0);
         (a, b, c)
@@ -686,6 +804,8 @@ fn minimize_quadratic_1d(a: f64, b: f64, lb: f64, ub: f64, c: f64) -> (f64, f64)
     let mut t = vec![lb, ub];
     if a != 0.0 {
         let extremum = -0.5 * b / a;
+        // `<=` would give the same: an extremum on an end is that end a second time, and
+        // the first of equal values is taken.
         if lb < extremum && extremum < ub {
             t.push(extremum);
         }
@@ -881,6 +1001,8 @@ fn solve_lsq_trust_region(
             alpha = restart(alpha_lower, alpha_upper);
         }
         let (phi, phi_prime) = phi_and_derivative(alpha, &suf);
+        // `<=` would give the same: with `phi == 0` the loop ends below before
+        // `alpha_upper` is read again (for `delta == 0` every value is NaN from here on).
         if phi < 0.0 {
             alpha_upper = alpha;
         }
@@ -980,9 +1102,9 @@ fn soft_l1(f: &[f64], f_scale: f64) -> Rho {
     }
 }
 
-/// `loss_function(f, cost_only=True)` for `soft_l1`. The factor `f_scale**2` multiplies
-/// the sum here and each value in [`soft_l1`], so the two costs of one `f` can differ in
-/// the last bit.
+/// `loss_function(f, cost_only=True)` for `soft_l1` and as many residuals as the first
+/// call returned. The factor `f_scale**2` multiplies the sum here and each value in
+/// [`soft_l1`], so the two costs of one `f` can differ in the last bit.
 fn soft_l1_cost(f: &[f64], f_scale: f64) -> f64 {
     let values: Vec<f64> = f
         .iter()
@@ -998,6 +1120,7 @@ fn scale_for_robust_loss_function(jac: &mut [f64], f: &mut [f64], rho: &Rho) {
     let mut j_scale = vec![0.0; m];
     for row in 0..m {
         let scale = rho.first[row] + 2.0 * rho.second[row] * np::power(f[row], 2.0);
+        // `<=` would give the same: it replaces EPS by EPS.
         j_scale[row] = if scale < EPS { EPS } else { scale }.sqrt();
         f[row] *= rho.first[row] / j_scale[row];
     }
@@ -1011,10 +1134,12 @@ fn scale_for_robust_loss_function(jac: &mut [f64], f: &mut [f64], rho: &Rho) {
 }
 
 /// `compute_grad`: `J.T.dot(f)`. `J.T` is an array in C order, see [`VectorFunction`].
+///
+/// For one residual numpy does not call `dgemv`: the gradient of one parameter is the
+/// plain product, and the one of several parameters is `daxpy` into zeros, which gives
+/// `+0.0` for a product of `-0.0` and zeros for a residual of 0 whatever the Jacobian
+/// holds (also NaN).
 fn compute_grad(jac: &[f64], m: usize, n: usize, f: &[f64]) -> Vec<f64> {
-    if m == 0 {
-        return vec![0.0; n];
-    }
     matrix_dot_vector(jac, n, m, f)
 }
 
@@ -1041,11 +1166,20 @@ fn compute_jac_scale(jac: &[f64], m: usize, n: usize, old: Option<&[f64]>) -> (V
     (scale, scale_inv)
 }
 
-/// The cost of the residuals `f` for a tried step.
-fn cost_of(f: &[f64], problem: &Problem<'_>) -> f64 {
+/// The cost of the residuals `f` of a tried step, for a problem whose first call
+/// returned `m` residuals.
+///
+/// The linear loss takes any number of residuals. `soft_l1` stores `rho` into an array of
+/// `m` values: one residual fills it, and another number raises.
+fn cost_of<E>(f: &[f64], problem: &Problem<'_>, m: usize) -> Result<f64, LeastSquaresError<E>> {
     match problem.loss {
-        Loss::Linear => 0.5 * ddot(f, f),
-        Loss::SoftL1 => soft_l1_cost(f, problem.f_scale),
+        Loss::Linear => Ok(0.5 * dot(f, f)),
+        Loss::SoftL1 if f.len() == m => Ok(soft_l1_cost(f, problem.f_scale)),
+        Loss::SoftL1 if f.len() == 1 => Ok(soft_l1_cost(&vec![f[0]; m], problem.f_scale)),
+        Loss::SoftL1 => Err(LeastSquaresError::InputBroadcast {
+            from: f.len(),
+            into: m,
+        }),
     }
 }
 
@@ -1055,6 +1189,12 @@ fn cost_of(f: &[f64], problem: &Problem<'_>) -> f64 {
 /// to the bounds (Coleman and Li), decomposes the scaled Jacobian with a block for the
 /// bounds below it, and tries steps of a shrinking trust region until the cost gets
 /// smaller.
+///
+/// `m` is the number of residuals of the first call, for which scipy allocates its
+/// arrays. An accepted step with another number of residuals becomes the point of the
+/// next Jacobian, which then has that many rows. The run can end there with a result of
+/// the new number. Else the next iteration stores the residuals and the Jacobian into
+/// the arrays of `m` rows: one residual is repeated in every row, another number raises.
 fn trf_bounds<F, E>(
     function: &mut VectorFunction<'_, F>,
     x0: &[f64],
@@ -1077,7 +1217,7 @@ where
 
     let mut cost;
     match problem.loss {
-        Loss::Linear => cost = 0.5 * ddot(&f, &f),
+        Loss::Linear => cost = 0.5 * dot(&f, &f),
         Loss::SoftL1 => {
             let rho = soft_l1(&f, problem.f_scale);
             cost = 0.5 * np::sum(&rho.value);
@@ -1133,13 +1273,24 @@ where
         let diag_h: Vec<f64> = (0..n).map(|i| g[i] * dv[i] * scale[i]).collect();
         let g_h: Vec<f64> = (0..n).map(|i| d[i] * g[i]).collect();
 
-        f_augmented[..m].copy_from_slice(&f);
+        // `f_augmented[:m] = f` and `J_augmented[:m] = J * d`: one residual fills all rows.
+        let count = f.len();
+        if count != m && count != 1 {
+            return Err(LeastSquaresError::InputBroadcast {
+                from: count,
+                into: m,
+            });
+        }
+        let source = |row: usize| if count == m { row } else { 0 };
+        for row in 0..m {
+            f_augmented[row] = f[source(row)];
+        }
         // J_h by rows for the products of numpy, J_augmented by columns for LAPACK.
         let mut j_h = vec![0.0; m * n];
         let mut j_augmented = vec![0.0; rows * n];
         for column in 0..n {
             for row in 0..m {
-                let value = jac[column * m + row] * d[column];
+                let value = jac[column * count + source(row)] * d[column];
                 j_h[row * n + column] = value;
                 j_augmented[row + rows * column] = value;
             }
@@ -1172,7 +1323,7 @@ where
                 select_step(&x, &model, p, p_h, &d, delta, lb, ub, theta)?;
             let moved: Vec<f64> = (0..n).map(|i| x[i] + step[i]).collect();
             let x_new = make_strictly_feasible(&moved, lb, ub, 0.0);
-            let f_new = function.fun(&x_new).map_err(LeastSquaresError::Residual)?;
+            let f_new = function.fun(&x_new)?;
             nfev += 1;
 
             let step_h_norm = norm(&step_h);
@@ -1180,7 +1331,7 @@ where
                 delta = 0.25 * step_h_norm;
                 continue;
             }
-            let cost_new = cost_of(&f_new, problem);
+            let cost_new = cost_of(&f_new, problem, m)?;
             actual_reduction = cost - cost_new;
             let (delta_new, ratio) = update_tr_radius(
                 delta,
@@ -1213,24 +1364,33 @@ where
             f = f_new;
             f_true.clone_from(&f);
             cost = cost_new;
-            jac = function.jac(&x).map_err(LeastSquaresError::Residual)?;
+            jac = function.jac(&x)?;
             njev += 1;
+            let count = f.len();
             if problem.loss == Loss::SoftL1 {
+                // `rho` has `m` values. The cost of this step was computed, so another
+                // number of residuals is one residual: `f *= rho[1] / J_scale` cannot
+                // store `m` values in it.
+                if count != m {
+                    return Err(LeastSquaresError::OutputBroadcast { into: m });
+                }
                 let rho = soft_l1(&f, problem.f_scale);
                 scale_for_robust_loss_function(&mut jac, &mut f, &rho);
             }
-            g = compute_grad(&jac, m, n, &f);
+            g = compute_grad(&jac, count, n, &f);
             if problem.x_scale.is_none() {
-                (scale, scale_inv) = compute_jac_scale(&jac, m, n, Some(&scale_inv));
+                (scale, scale_inv) = compute_jac_scale(&jac, count, n, Some(&scale_inv));
             }
         }
     }
 
     let status = termination_status.unwrap_or(0);
-    let mut jac_by_rows = vec![0.0; m * n];
+    // The Jacobian has a row for each residual of the last accepted point.
+    let count = f.len();
+    let mut jac_by_rows = vec![0.0; count * n];
     for column in 0..n {
-        for row in 0..m {
-            jac_by_rows[row * n + column] = jac[column * m + row];
+        for row in 0..count {
+            jac_by_rows[row * n + column] = jac[column * count + row];
         }
     }
     Ok(LeastSquaresResult {
@@ -1238,7 +1398,7 @@ where
         x,
         cost,
         fun: f_true,
-        jac: NdArray::from_vec(&[m, n], jac_by_rows).expect("the shape of the Jacobian"),
+        jac: NdArray::from_vec(&[count, n], jac_by_rows).expect("the shape of the Jacobian"),
         grad: g,
         optimality: g_norm,
         nfev,
@@ -1248,3 +1408,9 @@ where
         success: status > 0,
     })
 }
+
+/// The replays of the golden cases of the private helpers (`scipy/optimize/select_step`
+/// and the others). The file is below `tests/`, where the case names of all crates are.
+#[cfg(test)]
+#[path = "../tests/private/optimize.rs"]
+mod golden;

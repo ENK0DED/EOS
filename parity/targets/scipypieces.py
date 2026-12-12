@@ -37,6 +37,8 @@ import scipy.optimize
 from scipy.interpolate import NearestNDInterpolator, RegularGridInterpolator
 from scipy.linalg import blas, lapack
 from scipy.linalg._matfuncs_expm import pick_pade_structure as _pick_pade_structure
+from scipy.optimize._lsq import common as _lsq_common
+from scipy.optimize._lsq import trf as _lsq_trf
 
 from akkudoktoreos.prediction import interpolator as selfconsumption
 from akkudoktoreos.thermal import thermaldistribution, thermallearning
@@ -803,10 +805,15 @@ class _Trace:
         self.residuals.append(np.array(value, dtype=np.float64).reshape(-1))
         return value
 
-    def arrays(self, parameters: int) -> tuple[np.ndarray, np.ndarray]:
-        """Return the points and the residuals, one row per call."""
+    def arrays(self, parameters: int) -> tuple[np.ndarray, Any]:
+        """Return the points and the residuals, one row per call.
+
+        The residuals are a list of arrays if their number changes between calls.
+        """
         points = np.array(self.points, dtype=np.float64).reshape(len(self.points), parameters)
         count = self.residuals[0].size if self.residuals else 0
+        if any(residuals.size != count for residuals in self.residuals):
+            return points, list(self.residuals)
         residuals = np.array(self.residuals, dtype=np.float64).reshape(len(self.residuals), count)
         return points, residuals
 
@@ -814,7 +821,7 @@ class _Trace:
 class _Replay:
     """The residual function of recorded evaluations, which must come in the recorded order."""
 
-    def __init__(self, points: np.ndarray, residuals: np.ndarray) -> None:
+    def __init__(self, points: np.ndarray, residuals: Any) -> None:
         """Take the points and the residuals of ``_Trace.arrays``."""
         self.points = points
         self.residuals = residuals
@@ -839,7 +846,7 @@ class _Replay:
 
 def least_squares(
     points: np.ndarray,
-    residuals: np.ndarray,
+    residuals: Any,
     x0: np.ndarray,
     lower: Any,
     upper: Any,
@@ -848,8 +855,9 @@ def least_squares(
     """Return ``scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options)``.
 
     The residual function is given by its evaluations: scipy must ask for ``points[k]`` in
-    its ``k``-th call, bit for bit, and gets ``residuals[k]``. A last point without
-    residuals stands for a call in which the function raises ``ValueError``. So a replay
+    its ``k``-th call, bit for bit, and gets ``residuals[k]`` (a matrix, or a list of arrays
+    if the number of residuals changes). A last point without residuals stands for a call
+    in which the function raises ``ValueError``. So a replay
     proves every point scipy evaluates, in order, with the calls for the finite-difference
     Jacobian, without the residual function itself.
 
@@ -909,7 +917,7 @@ class _Problem:
     # The termination status the call is recorded for; None for any, -1 for an exception.
     status: Optional[int] = None
 
-    def traced(self) -> tuple[np.ndarray, np.ndarray]:
+    def traced(self) -> tuple[np.ndarray, Any]:
         """Run scipy on the function and return its evaluations."""
         trace = _Trace(self.fun)
         with warnings.catch_warnings(), np.errstate(all="ignore"), suppress(Exception):
@@ -1136,8 +1144,8 @@ def _thermostat_room(
     outside = 3.0 + 6.0 * np.sin(np.arange(samples) * 2 * np.pi / 288 + phase)
     outside += rng.normal(0.0, 0.2, samples).cumsum() * 0.05
     state = np.array([20.0, 20.0])
-    room = np.empty(samples)
-    power = np.empty(samples)
+    room = np.zeros(samples)
+    power = np.zeros(samples)
     heating = False
     for index in range(samples):
         room[index] = state[0]
@@ -2019,8 +2027,1365 @@ def _random_case(rng: np.random.Generator) -> Case:
     return case
 
 
+# --------------------------------------------------------------------------------------
+# least_squares: one residual, tight bounds, f_scale, a changing number of residuals
+# --------------------------------------------------------------------------------------
+def _constant(*values: float) -> Residuals:
+    """Return a residual function that does not depend on the parameters."""
+
+    def fun(x: np.ndarray) -> np.ndarray:
+        return np.array(values, dtype=np.float64)
+
+    return fun
+
+
+def _away_from_start(value: float, at_start: float) -> Residuals:
+    """Return one residual: ``at_start`` while the first parameter is 0, else ``value``."""
+
+    def fun(x: np.ndarray) -> np.ndarray:
+        return np.array([value if x[0] != 0.0 else at_start])
+
+    return fun
+
+
+def _one_residual_case(rng: np.random.Generator) -> Case:
+    """Return the case of the products of numpy for one residual and for one parameter."""
+    case = Case(
+        "scipy/optimize/least_squares_one_residual",
+        least_squares,
+        "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with one "
+        "residual or one parameter, where numpy's dot does not call dgemv: a matrix of one "
+        "column times a vector of one element is daxpy into zeros (a product of -0.0 gives "
+        "+0.0, a multiplier of 0 leaves the zeros also for NaN and infinity, a product that "
+        "underflows keeps its sign in the first 16 elements only), and one element times one "
+        "element is a plain product (-0.0 stays). A residual of -0.0 with 1 to 5 parameters "
+        "of -0.0; a Jacobian with NaN or an infinity and a residual of 0 (status 1, the "
+        "gradient is 0) or of 1 (ValueError of svd), also for one parameter (always "
+        "ValueError); gradients that underflow for 2 to 25 parameters; fits of one residual "
+        "with 16 to 25 parameters and of one parameter with 2 to 40 residuals. The residual "
+        f"function is the recorded sequence of its evaluations. default_rng([{SEED}, 20]).",
+    )
+    nan, inf = np.nan, np.inf
+    problems = [
+        _Problem("-0.0 at a start of -0.0", _constant(-0.0), np.array([-0.0]), -2.0, 2.0, {}, 1),
+        _Problem(
+            "-0.0 at a start of -0.0, soft_l1",
+            _constant(-0.0),
+            np.array([-0.0]),
+            -2.0,
+            2.0,
+            {"loss": "soft_l1"},
+            1,
+        ),
+        _Problem("0.0 at a start of -0.0", _constant(0.0), np.array([-0.0]), -2.0, 2.0, {}, 1),
+        _Problem("-0.0 at a start of 1", _constant(-0.0), np.array([1.0]), -2.0, 2.0, {}, 1),
+    ]
+    for parameters in (2, 3, 4, 5):
+        for loss in ("linear", "soft_l1"):
+            problems.append(
+                _Problem(
+                    f"-0.0 with {parameters} parameters of -0.0, {loss}",
+                    _constant(-0.0),
+                    -np.zeros(parameters),
+                    -2.0,
+                    2.0,
+                    {"loss": loss},
+                    1,
+                )
+            )
+    for parameters in (1, 2, 3):
+        for value in (nan, inf, -inf):
+            for at_start in (0.0, -0.0, 1.0, -1.0):
+                problems.append(
+                    _Problem(
+                        f"{value} away from the start, {at_start} at it, {parameters} parameters",
+                        _away_from_start(value, at_start),
+                        np.zeros(parameters),
+                        -2.0,
+                        2.0,
+                    )
+                )
+    for parameters in (2, 15, 16, 17, 18, 25):
+        weights = rng.uniform(0.5, 2.0, parameters)
+
+        def tiny(x: np.ndarray, weights: np.ndarray = weights) -> np.ndarray:
+            return np.array([1e-170 * (1.0 - weights @ x)])
+
+        problems.append(
+            _Problem(
+                f"a gradient that underflows, {parameters} parameters",
+                tiny,
+                np.zeros(parameters),
+                -2.0,
+                2.0,
+                {},
+                1,
+            )
+        )
+        problems.append(
+            _Problem(
+                f"a gradient that underflows the other way, {parameters} parameters",
+                lambda x, tiny=tiny: -tiny(x),
+                np.zeros(parameters),
+                -2.0,
+                2.0,
+                {"loss": "soft_l1"},
+                1,
+            )
+        )
+    for parameters in (16, 17, 20, 25):
+        truth = rng.uniform(-1.0, 1.0, parameters)
+        problems.append(
+            _Problem(
+                f"one residual, {parameters} parameters",
+                _network(rng, parameters, 1, truth),
+                truth * 0.0 + 0.05,
+                -1.5,
+                1.5,
+                {"max_nfev": 8},
+            )
+        )
+    for count in (2, 3, 15, 16, 17, 20, 33, 40):
+        problems.append(
+            _Problem(
+                f"one parameter, {count} residuals",
+                _network(rng, 1, count, np.array([0.4]), 0.2),
+                np.array([float(rng.uniform(-1.5, 1.5))]),
+                -2.0,
+                float(rng.choice([2.0, 0.3])),
+                {"loss": str(rng.choice(["linear", "soft_l1"]))},
+            )
+        )
+    problems.append(
+        _Problem(
+            "one parameter, constant residuals",
+            _constant(1.0, -2.0, 0.5),
+            np.array([0.5]),
+            0.0,
+            3.0,
+            {},
+            1,
+        )
+    )
+    for problem in problems:
+        _call(case, problem)
+    return case
+
+
+def _tight_bounds_case() -> Case:
+    """Return the case of bounds whose middle is not a float between them."""
+    case = Case(
+        "scipy/optimize/least_squares_tight_bounds",
+        least_squares,
+        "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with a "
+        "start on a bound and bounds nearer than 1e-10 of their size: make_strictly_feasible "
+        "moves the start to 0.5 * (lower + upper). Where that sum overflows the start is "
+        "infinite, the residual function is called with it once, and approx_derivative "
+        "raises ValueError('`x0` violates bound constraints.') before it evaluates a column "
+        "(1e308 and its next float, the same below zero, the second of two parameters, a "
+        "start on the upper bound). Where the sum does not overflow the fit runs: bounds one "
+        "float apart, 1e-10 apart at 0 (the moved start lies exactly on the other bound and "
+        "stays there), and a start within 1e-10 of a bound that is not on it. The residual "
+        "function is the recorded sequence of its evaluations.",
+    )
+    huge = 1e308
+    above = float(np.nextafter(huge, np.inf))
+
+    def line(x: np.ndarray) -> np.ndarray:
+        return np.array([x[0] - 0.3, 2.0 * x[-1] + 0.1, 0.5])
+
+    problems = [
+        _Problem("1e308 and its next float", _constant(1.0), np.array([huge]), huge, above, {}, -1),
+        _Problem(
+            "1e308 and its next float, start on the upper bound",
+            _constant(1.0),
+            np.array([above]),
+            huge,
+            above,
+            {},
+            -1,
+        ),
+        _Problem(
+            "-1e308 and its next float", _constant(1.0), np.array([-huge]), -above, -huge, {}, -1
+        ),
+        _Problem(
+            "-1e308 and its next float, start on the lower bound",
+            _constant(1.0),
+            np.array([-above]),
+            -above,
+            -huge,
+            {},
+            -1,
+        ),
+        _Problem(
+            "the second of two parameters",
+            line,
+            np.array([0.5, huge]),
+            np.array([0.0, huge]),
+            np.array([1.0, above]),
+            {},
+            -1,
+        ),
+        _Problem(
+            "1e308 and 1e308 * (1 + 5e-11)",
+            _constant(1.0, 2.0),
+            np.array([huge]),
+            huge,
+            huge * (1.0 + 5e-11),
+            {"loss": "soft_l1"},
+            -1,
+        ),
+        _Problem(
+            "8e307 and its next float: the middle is finite",
+            line,
+            np.array([8e307]),
+            8e307,
+            float(np.nextafter(8e307, np.inf)),
+            {"max_nfev": 6},
+        ),
+        _Problem("1 and its next float", line, np.array([1.0]), 1.0, float(np.nextafter(1.0, 2.0))),
+        _Problem("a start of 0 in [0, 1e-10]", line, np.array([0.0]), 0.0, 1e-10),
+        _Problem("a start of 0 in [-1e-10, 0]", line, np.array([0.0]), -1e-10, 0.0),
+        _Problem("a start of 0 in [0, 2e-10]", line, np.array([0.0]), 0.0, 2e-10),
+        _Problem("a start of 5e-11 in [0, 1]", line, np.array([5e-11]), 0.0, 1.0),
+        _Problem("a start of 1e-10 in [0, 1]", line, np.array([1e-10]), 0.0, 1.0),
+        _Problem(
+            "a start of 0.25 in [0, 1] with xtol of 0.25",
+            _constant(1.0),
+            np.array([0.25]),
+            0.0,
+            1.0,
+            {"xtol": 0.25},
+        ),
+        _Problem(
+            "a start of 0.75 in [0, 1] with xtol of 0.25",
+            _constant(1.0),
+            np.array([0.75]),
+            0.0,
+            1.0,
+            {"xtol": 0.25},
+        ),
+    ]
+    for problem in problems:
+        _call(case, problem)
+    return case
+
+
+def _f_scale_case(rng: np.random.Generator) -> Case:
+    """Return the case of the values of ``f_scale`` whose square is no float."""
+    case = Case(
+        "scipy/optimize/least_squares_f_scale",
+        least_squares,
+        "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with "
+        "f_scale beyond the root of the largest float: f_scale ** 2 of a Python float raises "
+        "OverflowError(34, 'Numerical result out of range') where least_squares computes "
+        "the cost of the start, after the start and its Jacobian were evaluated (also "
+        "without any residual, and before a Jacobian of NaN is looked at; residuals that "
+        "are not finite at the start raise first). The linear loss does not use f_scale. "
+        "The largest f_scale whose square is a float, a square that underflows to 0, "
+        "f_scale of 0 (ValueError of svd), infinite (status 0, a cost of NaN) and NaN. The "
+        f"residual function is the recorded sequence of its evaluations. "
+        f"default_rng([{SEED}, 21]).",
+    )
+    decay = _decay(rng, 12, (2.5, 1.3, 0.5))
+    start = np.array([1.0, 1.0, 0.0])
+    low, high = np.array([0.0, 0.0, -5.0]), np.array([10.0, 10.0, 5.0])
+    largest = 1.3407807929942596e154  # the largest float whose square is finite
+    soft = {"loss": "soft_l1", "max_nfev": 12}
+
+    def identity(x: np.ndarray) -> np.ndarray:
+        return np.array(x, dtype=np.float64)
+
+    problems = [
+        _Problem("1e200", identity, np.array([1.0]), 0.0, 2.0, {**soft, "f_scale": 1e200}, -1),
+        _Problem("-1e200", identity, np.array([1.0]), 0.0, 2.0, {**soft, "f_scale": -1e200}, -1),
+        _Problem(
+            "1e200 with three parameters", decay, start, low, high, {**soft, "f_scale": 1e200}, -1
+        ),
+        _Problem(
+            "the next float after the largest",
+            decay,
+            start,
+            low,
+            high,
+            {**soft, "f_scale": float(np.nextafter(largest, np.inf))},
+            -1,
+        ),
+        _Problem("the largest", decay, start, low, high, {**soft, "f_scale": largest}),
+        _Problem("1e200 with the linear loss", decay, start, low, high, {"f_scale": 1e200}),
+        _Problem(
+            "1e200 without residuals",
+            lambda x: np.array([]),
+            np.array([0.5, 0.5]),
+            0.0,
+            3.0,
+            {**soft, "f_scale": 1e200},
+            -1,
+        ),
+        _Problem(
+            "1e200 and NaN at the start",
+            _faulty(decay, {0: np.nan}),
+            start,
+            low,
+            high,
+            {**soft, "f_scale": 1e200},
+            -1,
+        ),
+        _Problem(
+            "1e200 and NaN in the first Jacobian",
+            _faulty(decay, {2: np.nan}),
+            start,
+            low,
+            high,
+            {**soft, "f_scale": 1e200},
+            -1,
+        ),
+        _Problem("1e-200", identity, np.array([1.0]), 0.0, 2.0, {**soft, "f_scale": 1e-200}, -1),
+        _Problem("0", identity, np.array([1.0]), 0.0, 2.0, {**soft, "f_scale": 0.0}, -1),
+        _Problem("infinite", identity, np.array([1.0]), 0.0, 2.0, {**soft, "f_scale": np.inf}, 0),
+        _Problem("NaN", identity, np.array([1.0]), 0.0, 2.0, {**soft, "f_scale": np.nan}),
+        _Problem("1e150", decay, start, low, high, {**soft, "f_scale": 1e150}),
+    ]
+    for problem in problems:
+        _call(case, problem)
+    return case
+
+
+def _residual_counts_case(rng: np.random.Generator) -> Case:
+    """Return the case of a residual function whose number of residuals changes."""
+    case = Case(
+        "scipy/optimize/least_squares_residual_counts",
+        least_squares,
+        "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with a "
+        "residual function that returns another number of residuals in some calls (the "
+        "label gives the numbers by call; the last one holds for all later calls). numpy "
+        "broadcasts one residual to many and raises for the rest: a column of a Jacobian "
+        "with another count than its point raises 'operands could not be broadcast "
+        "together' at once, one residual at the point and several in a column raise 'could "
+        "not broadcast input array' after all columns; a tried step with another count is "
+        "compared by its cost (soft_l1 stores it into the array of the first count and "
+        "raises unless it has one residual), and when it is accepted the Jacobian is "
+        "evaluated with the new count and the next iteration raises, goes on with one "
+        "residual repeated, or the fit ends before it with a result of the new count. "
+        "residuals is a list of arrays here. The residual function is the recorded "
+        f"sequence of its evaluations. default_rng([{SEED}, 22]).",
+    )
+    matrix = rng.standard_normal((6, 3))
+    target = rng.standard_normal(6)
+
+    def counted(sizes: list[int], parameters: int) -> Residuals:
+        calls = 0
+
+        def fun(x: np.ndarray) -> np.ndarray:
+            nonlocal calls
+            size = sizes[min(calls, len(sizes) - 1)]
+            calls += 1
+            return np.array(matrix[:size, :parameters] @ x - target[:size], dtype=np.float64)
+
+        return fun
+
+    soft = {"loss": "soft_l1"}
+    for sizes, parameters, options in (
+        ([1, 2, 3], 2, {}),
+        ([2, 3, 2], 2, {}),
+        ([2, 2, 3], 2, {}),
+        ([2, 1, 2, 2], 2, {}),
+        ([2, 1, 1, 2], 2, {}),
+        ([3, 1, 3, 1, 3], 3, soft),
+        ([0, 1, 0], 2, {}),
+        ([0, 2, 0], 2, {}),
+        ([0, 1, 1, 0], 2, {"gtol": None, "max_nfev": 5}),
+        ([0, 1, 1, 1], 2, {"gtol": None, "max_nfev": 5}),
+        ([0, 0, 0, 2], 2, {"gtol": None, "max_nfev": 5}),
+        ([0, 0, 0, 1], 2, {"gtol": None, "max_nfev": 5, **soft}),
+        ([2, 0, 2], 2, {}),
+        ([1, 0, 1], 2, {}),
+        ([1, 1, 0], 2, {}),
+        ([1, 1, 2], 2, soft),
+        ([3, 3, 3, 4], 2, {"max_nfev": 6}),
+        ([3, 3, 3, 4, 3], 2, {"max_nfev": 8}),
+        ([3, 3, 3, 4, 4, 1], 2, {"max_nfev": 8}),
+        ([3, 3, 3, 2, 2], 2, {"max_nfev": 8}),
+        ([3, 3, 3, 2, 3, 3], 2, {"max_nfev": 8}),
+        ([3, 3, 3, 1, 1], 2, {"max_nfev": 8}),
+        ([3, 3, 3, 1, 1], 2, {"max_nfev": 8, "x_scale": "jac"}),
+        ([3, 3, 3, 1, 3], 2, {"max_nfev": 8}),
+        ([3, 3, 3, 1, 1, 1, 3], 2, {"max_nfev": 8}),
+        ([3, 3, 3, 1, 1, 1, 3], 2, {"max_nfev": 30}),
+        ([3, 3, 3, 1, 1, 1, 1, 2], 2, {"max_nfev": 9}),
+        ([3, 3, 3, 0], 2, {"max_nfev": 8}),
+        ([3, 3, 3, 0], 2, {"max_nfev": 8, "gtol": None}),
+        ([3, 3, 3, 0, 1, 0], 2, {"max_nfev": 8, "gtol": None}),
+        ([3, 3, 3, 4], 2, {"max_nfev": 8, **soft}),
+        ([3, 3, 3, 1], 2, {"max_nfev": 8, **soft}),
+        ([3, 3, 3, 1, 3], 2, {"max_nfev": 8, **soft}),
+        ([3, 3, 3, 0], 2, {"max_nfev": 8, **soft}),
+        ([1, 1, 1, 2], 2, {"max_nfev": 8}),
+        ([1, 1, 1, 2, 1], 2, {"max_nfev": 8}),
+        ([1, 1, 1, 2], 2, {"max_nfev": 8, **soft}),
+        ([1, 1, 1, 0], 2, {"max_nfev": 8}),
+        ([3, 3, 3, 4], 2, {"max_nfev": 2}),
+        ([3, 3, 3, 2], 2, {"ftol": 1e30, "max_nfev": 9}),
+        ([3, 3, 3, 1], 2, {"xtol": 1e30, "max_nfev": 9}),
+        ([3, 3, 3, 3, 5, 5, 5, 5, 5], 3, {"max_nfev": 9}),
+        ([4, 4, 4, 4, 6, 6, 6, 6, 1], 3, {"max_nfev": 12}),
+        ([6, 6, 6, 6, 3, 3, 3, 3, 3], 3, {"max_nfev": 3, **soft}),
+    ):
+        label = ", ".join(str(size) for size in sizes) + f" for {parameters} parameters"
+        if options:
+            label += ", " + ", ".join(f"{key}={value}" for key, value in options.items())
+        _call(
+            case,
+            _Problem(
+                label, counted(sizes, parameters), np.full(parameters, 0.5), -10.0, 10.0, options
+            ),
+        )
+    return case
+
+
+def _ties_case() -> Case:
+    """Return the case of fits whose comparisons are met exactly."""
+    case = Case(
+        "scipy/optimize/least_squares_ties",
+        least_squares,
+        "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) on fits "
+        "whose comparisons hold with equality: a step of 0.95 times the radius of the trust "
+        "region (x - 1.95 from 1 on [0, inf): the radius is not doubled) next to one of the "
+        "whole radius (x - 2: doubled), the same with a second step that the radius 1 cuts "
+        "and the radius 2 does not, and ratios of the actual to the predicted reduction "
+        "of exactly 0.25 (the radius is kept, ftol is not satisfied) and 0.75 (the radius is "
+        "not doubled). The residual function is the recorded sequence of its evaluations.",
+    )
+
+    def stepped(after: tuple[float, ...]) -> Residuals:
+        def fun(x: np.ndarray) -> np.ndarray:
+            if x[0] < 0.5:
+                return np.array([2.0 - x[0], 0.0, 0.0, 0.0])
+            return np.array(after)
+
+        return fun
+
+    problems = [
+        _Problem(
+            f"x - {offset}, max_nfev of {limit}",
+            lambda x, offset=offset: np.array([x[0] - offset]),
+            np.array([1.0]),
+            0.0,
+            np.inf,
+            {"max_nfev": limit},
+        )
+        for offset in (1.95, 2.0)
+        for limit in (2, 3, 4)
+    ]
+
+    def bent(start: float, offset: float) -> Residuals:
+        def fun(x: np.ndarray) -> np.ndarray:
+            if x[0] < start + 0.9:
+                return np.array([x[0] - offset])
+            return np.array([-0.15 + 0.1 * (x[0] - (start + 0.95))])
+
+        return fun
+
+    # After the first step the residual asks for a step of 1.5: the radius 1 cuts it, the
+    # doubled radius does not, so the next point shows whether the radius was doubled.
+    for start, offset, lower in ((0.0, 0.95, -1.0), (1.0, 1.95, 0.0), (0.0, 1.0, -1.0)):
+        problems.append(
+            _Problem(
+                f"x - {offset} from {start}, then a slope of 0.1",
+                bent(start, offset),
+                np.array([start]),
+                lower,
+                np.inf,
+                {"max_nfev": 4},
+            )
+        )
+    for label, after in (
+        ("a ratio of 0.25", (1.5, 1.0, 0.0, 0.0)),
+        ("a ratio of 0.75", (1.0, 0.5, 0.5, 0.5)),
+    ):
+        for limit in (3, 4, 6):
+            problems.append(
+                _Problem(
+                    f"{label}, max_nfev of {limit}",
+                    stepped(after),
+                    np.array([0.0]),
+                    -1.0,
+                    np.inf,
+                    {"ftol": 0.9, "max_nfev": limit},
+                )
+            )
+    for problem in problems:
+        _call(case, problem)
+    return case
+
+
+# --------------------------------------------------------------------------------------
+# least_squares: the helpers of scipy.optimize._lsq, as the port has them
+# --------------------------------------------------------------------------------------
+def minimize_quadratic_1d(
+    a: list[float], b: list[float], lb: list[float], ub: list[float], c: list[float]
+) -> dict[str, list[float]]:
+    """Return ``(t, y)`` of ``scipy.optimize._lsq.common.minimize_quadratic_1d`` for each."""
+    results = [
+        _lsq_common.minimize_quadratic_1d(*arguments)
+        for arguments in zip(a, b, lb, ub, c, strict=True)
+    ]
+    return {"t": [float(t) for t, _ in results], "y": [float(y) for _, y in results]}
+
+
+def update_tr_radius(
+    delta: list[float],
+    actual_reduction: list[float],
+    predicted_reduction: list[float],
+    step_norm: list[float],
+    bound_hit: list[bool],
+) -> dict[str, list[float]]:
+    """Return ``(Delta, ratio)`` of ``scipy.optimize._lsq.common.update_tr_radius`` for each."""
+    results = [
+        _lsq_common.update_tr_radius(*arguments)
+        for arguments in zip(
+            delta, actual_reduction, predicted_reduction, step_norm, bound_hit, strict=True
+        )
+    ]
+    return {
+        "delta": [float(radius) for radius, _ in results],
+        "ratio": [float(ratio) for _, ratio in results],
+    }
+
+
+def check_termination(
+    d_f: list[float],
+    f: list[float],
+    dx_norm: list[float],
+    x_norm: list[float],
+    ratio: list[float],
+    ftol: list[float],
+    xtol: list[float],
+) -> list[Optional[int]]:
+    """Return the status of ``scipy.optimize._lsq.common.check_termination`` for each."""
+    return [
+        _lsq_common.check_termination(*arguments)
+        for arguments in zip(d_f, f, dx_norm, x_norm, ratio, ftol, xtol, strict=True)
+    ]
+
+
+def solve_lsq_trust_region(
+    m: list[int],
+    uf: list[np.ndarray],
+    s: list[np.ndarray],
+    v: list[np.ndarray],
+    delta: list[float],
+    initial_alpha: list[float],
+) -> dict[str, list[Any]]:
+    """Return ``(p, alpha)`` of ``scipy.optimize._lsq.common.solve_lsq_trust_region`` for each.
+
+    ``n`` is the length of ``s``. ``Delta`` is passed as a numpy float, as ``trf_bounds``
+    has it.
+    """
+    steps = []
+    alphas = []
+    with np.errstate(all="ignore"):
+        for one_m, one_uf, one_s, one_v, one_delta, alpha in zip(
+            m, uf, s, v, delta, initial_alpha, strict=True
+        ):
+            step, alpha, _ = _lsq_common.solve_lsq_trust_region(
+                one_s.size,
+                one_m,
+                one_uf.copy(),
+                one_s.copy(),
+                one_v.copy(),
+                np.float64(one_delta),
+                initial_alpha=alpha,
+            )
+            steps.append(np.array(step, dtype=np.float64))
+            alphas.append(float(alpha))
+    return {"p": steps, "alpha": alphas}
+
+
+def intersect_trust_region(
+    x: list[np.ndarray], s: list[np.ndarray], delta: list[float]
+) -> list[float]:
+    """Return the larger root of ``scipy.optimize._lsq.common.intersect_trust_region`` for each.
+
+    ``Delta`` is passed as a numpy float, as ``trf_bounds`` has it.
+    """
+    with np.errstate(all="ignore"):
+        return [
+            float(_lsq_common.intersect_trust_region(one_x, one_s, np.float64(one_delta))[1])
+            for one_x, one_s, one_delta in zip(x, s, delta, strict=True)
+        ]
+
+
+def select_step(
+    x: list[np.ndarray],
+    j_h: list[np.ndarray],
+    diag_h: list[np.ndarray],
+    g_h: list[np.ndarray],
+    p_h: list[np.ndarray],
+    d: list[np.ndarray],
+    delta: list[float],
+    lb: list[np.ndarray],
+    ub: list[np.ndarray],
+    theta: list[float],
+) -> dict[str, list[Any]]:
+    """Return ``(step, step_h, predicted_reduction)`` of ``scipy.optimize._lsq.trf.select_step``.
+
+    One result per element. ``p`` is ``d * p_h`` as ``trf_bounds`` computes it, and ``Delta``
+    a numpy float.
+    """
+    steps = []
+    steps_h = []
+    reductions = []
+    with np.errstate(all="ignore"):
+        for arguments in zip(x, j_h, diag_h, g_h, p_h, d, delta, lb, ub, theta, strict=True):
+            one_x, one_j, one_diag, one_g, one_p_h, one_d, one_delta, low, high, one_theta = (
+                arguments
+            )
+            step, step_h, reduction = _lsq_trf.select_step(
+                one_x.copy(),
+                one_j.copy(),
+                one_diag.copy(),
+                one_g.copy(),
+                one_d * one_p_h,
+                one_p_h.copy(),
+                one_d.copy(),
+                np.float64(one_delta),
+                low,
+                high,
+                one_theta,
+            )
+            steps.append(np.array(step, dtype=np.float64))
+            steps_h.append(np.array(step_h, dtype=np.float64))
+            reductions.append(float(reduction))
+    return {"step": steps, "step_h": steps_h, "predicted_reduction": reductions}
+
+
+def scale_for_robust_loss_function(
+    jac: list[np.ndarray], f: list[np.ndarray], rho: list[np.ndarray]
+) -> dict[str, list[np.ndarray]]:
+    """Return ``(J, f)`` of ``scipy.optimize._lsq.common.scale_for_robust_loss_function``.
+
+    One result per element; scipy changes its arguments, so it gets copies.
+    """
+    scaled = [
+        _lsq_common.scale_for_robust_loss_function(one_jac.copy(), one_f.copy(), one_rho.copy())
+        for one_jac, one_f, one_rho in zip(jac, f, rho, strict=True)
+    ]
+    return {
+        "jac": [np.ascontiguousarray(one_jac) for one_jac, _ in scaled],
+        "f": [np.array(one_f) for _, one_f in scaled],
+    }
+
+
+def find_active_constraints(
+    x: list[np.ndarray], lb: list[np.ndarray], ub: list[np.ndarray], rtol: list[float]
+) -> list[list[int]]:
+    """Return ``scipy.optimize._lsq.common.find_active_constraints`` for each."""
+    return [
+        [int(side) for side in _lsq_common.find_active_constraints(*arguments)]
+        for arguments in zip(x, lb, ub, rtol, strict=True)
+    ]
+
+
+def make_strictly_feasible(
+    x: list[np.ndarray], lb: list[np.ndarray], ub: list[np.ndarray], rstep: list[float]
+) -> list[np.ndarray]:
+    """Return ``scipy.optimize._lsq.common.make_strictly_feasible`` for each."""
+    with np.errstate(all="ignore"):
+        return [
+            np.array(_lsq_common.make_strictly_feasible(*arguments))
+            for arguments in zip(x, lb, ub, rstep, strict=True)
+        ]
+
+
+def _vector(*values: float) -> np.ndarray:
+    """Return a vector of floats."""
+    return np.array(values, dtype=np.float64)
+
+
+def _helper_cases() -> list[Case]:
+    """Return the cases of the helpers of ``scipy.optimize._lsq``."""
+    rng = _rng(23)
+    eps = float(np.finfo(float).eps)
+    nan, inf = np.nan, np.inf
+
+    quadratic = Case(
+        "scipy/optimize/minimize_quadratic_1d",
+        minimize_quadratic_1d,
+        "scipy.optimize._lsq.common.minimize_quadratic_1d(a, b, lb, ub, c): the minimum of "
+        "a t**2 + b t + c on [lb, ub] as (t, y). Sweep 'ties': an extremum on an end of the "
+        "interval, equal values at both ends (the first one wins), a of 0, coefficients of "
+        "NaN and infinity. Sweep 'random': standard normal coefficients (a fifth with a of "
+        f"0) and intervals. default_rng([{SEED}, 23]).",
+    )
+    ties = [
+        (0.0, 1.0, 0.0, 2.0, 0.0),
+        (1.0, -2.0, 0.0, 1.0, 0.0),
+        (1.0, -1.0, 0.0, 1.0, 0.0),
+        (-1.0, 1.0, 0.0, 1.0, 0.0),
+        (1.0, 0.0, 0.0, 1.0, 0.0),
+        (1.0, 0.0, -1.0, 1.0, 0.5),
+        (-1.0, 0.0, -1.0, 1.0, 0.5),
+        (-1.0, 0.0, -1.0, 2.0, 0.5),
+        (2.0, -2.0, 0.0, 1.0, 0.25),
+        (0.0, 0.0, 0.0, 1.0, 1.0),
+        (0.0, -1.0, 0.0, 1.0, 1.0),
+        (nan, 1.0, 0.0, 1.0, 0.0),
+        (1.0, nan, 0.0, 1.0, 0.0),
+        (1.0, 1.0, 0.0, 1.0, nan),
+        (1.0, -1.0, 0.0, inf, 0.0),
+        (1.0, 1.0, -inf, 0.0, 0.0),
+        (-1.0, 0.0, -inf, inf, 0.0),
+        (0.0, 1.0, 0.0, inf, 0.0),
+        (1.0, -inf, 0.0, 1.0, 0.0),
+        (inf, 1.0, 0.0, 1.0, 0.0),
+    ]
+    names = ("a", "b", "lb", "ub", "c")
+    quadratic.sweep("ties", names, *[[row[k] for row in ties] for k in range(5)])
+    count = 400
+    lower = rng.standard_normal(count)
+    quadratic.sweep(
+        "random",
+        names,
+        [float(v) for v in rng.standard_normal(count) * (rng.random(count) > 0.2)],
+        [float(v) for v in rng.standard_normal(count)],
+        [float(v) for v in lower],
+        [float(v) for v in lower + rng.exponential(1.0, count)],
+        [float(v) for v in rng.standard_normal(count) * (rng.random(count) > 0.5)],
+    )
+
+    radius = Case(
+        "scipy/optimize/update_tr_radius",
+        update_tr_radius,
+        "scipy.optimize._lsq.common.update_tr_radius(Delta, actual_reduction, "
+        "predicted_reduction, step_norm, bound_hit) as (Delta, ratio). Sweep 'ties': ratios "
+        "of exactly 0.25 and 0.75 with and without a bound hit, a predicted reduction of 0 "
+        "(with an actual one of 0 the ratio is 1), negative and NaN reductions. Sweep "
+        f"'random'. default_rng([{SEED}, 23]).",
+    )
+    ties_radius = [
+        (1.0, ratio * predicted, predicted, 0.95, hit)
+        for ratio in (0.25, 0.75, 0.5, 0.125, 1.0, -1.0)
+        for predicted in (1.0, 4.0)
+        for hit in (True, False)
+    ] + [
+        (1.0, 0.0, 0.0, 0.5, True),
+        (1.0, -0.0, 0.0, 0.5, True),
+        (1.0, 0.0, -0.0, 0.5, False),
+        (2.0, 1.0, 0.0, 0.5, True),
+        (2.0, -1.0, 0.0, 0.5, True),
+        (2.0, 1.0, -1.0, 0.5, True),
+        (2.0, 0.0, -1.0, 0.5, True),
+        (2.0, nan, 1.0, 0.5, True),
+        (2.0, 1.0, nan, 0.5, True),
+        (2.0, inf, 1.0, 0.5, True),
+        (2.0, 1.0, inf, 0.5, True),
+        (2.0, inf, inf, 0.5, True),
+    ]
+    names = ("delta", "actual_reduction", "predicted_reduction", "step_norm", "bound_hit")
+    radius.sweep("ties", names, *[[row[k] for row in ties_radius] for k in range(5)])
+    predicted = rng.exponential(1.0, count) * (rng.random(count) > 0.1)
+    radius.sweep(
+        "random",
+        names,
+        [float(v) for v in rng.exponential(1.0, count)],
+        [float(v) for v in predicted * rng.uniform(-0.5, 1.5, count)],
+        [float(v) for v in predicted],
+        [float(v) for v in rng.exponential(1.0, count)],
+        [bool(v) for v in rng.random(count) > 0.5],
+    )
+
+    termination = Case(
+        "scipy/optimize/check_termination",
+        check_termination,
+        "scipy.optimize._lsq.common.check_termination(dF, F, dx_norm, x_norm, ratio, ftol, "
+        "xtol): 2 for ftol, 3 for xtol, 4 for both, None. Sweep 'ties': a ratio of exactly "
+        "0.25, dF equal to ftol * F, dx_norm equal to xtol * (xtol + x_norm), NaN. Sweep "
+        f"'random'. default_rng([{SEED}, 23]).",
+    )
+    ties_termination = [
+        (0.25, 1.0, 1.0, 1.0, 0.25, 0.5, 0.1),
+        (0.75, 1.0, 1.0, 1.0, 0.75, 0.5, 0.1),
+        (0.25, 1.0, 1.0, 1.0, 0.5, 0.5, 0.1),
+        (0.5, 1.0, 1.0, 1.0, 0.5, 0.5, 0.1),
+        (0.25, 1.0, 0.75, 1.0, 0.5, 0.5, 0.5),
+        (0.25, 1.0, 0.5, 1.0, 0.5, 0.5, 0.5),
+        (0.25, 1.0, 0.5, 1.0, 0.25, 0.5, 0.5),
+        (0.5, 1.0, 0.75, 1.0, 0.5, 0.5, 0.5),
+        (0.5, 1.0, 0.5, 1.0, 0.5, 0.5, 0.5),
+        (-1.0, 1.0, 1.0, 1.0, 0.5, 0.5, 0.1),
+        (0.0, 0.0, 0.0, 0.0, 1.0, 0.5, 0.5),
+        (nan, 1.0, 1.0, 1.0, 0.5, 0.5, 0.1),
+        (0.25, 1.0, nan, 1.0, 0.5, 0.5, 0.1),
+        (0.25, 1.0, 1.0, 1.0, nan, 0.5, 0.1),
+        (0.25, 1.0, 0.5, 1.0, 0.5, 0.0, 0.0),
+    ]
+    names = ("d_f", "f", "dx_norm", "x_norm", "ratio", "ftol", "xtol")
+    termination.sweep("ties", names, *[[row[k] for row in ties_termination] for k in range(7)])
+    termination.sweep(
+        "random",
+        names,
+        [float(v) for v in rng.standard_normal(count) * 0.1],
+        [float(v) for v in rng.exponential(1.0, count)],
+        [float(v) for v in rng.exponential(0.1, count)],
+        [float(v) for v in rng.exponential(1.0, count)],
+        [float(v) for v in rng.uniform(-0.5, 1.5, count)],
+        [float(v) for v in rng.choice([0.0, 0.1, 0.5], count)],
+        [float(v) for v in rng.choice([0.0, 0.1, 0.5], count)],
+    )
+
+    trust = Case(
+        "scipy/optimize/solve_lsq_trust_region",
+        solve_lsq_trust_region,
+        "scipy.optimize._lsq.common.solve_lsq_trust_region(n, m, uf, s, V, Delta, "
+        "initial_alpha) as (p, alpha), with n the length of s. Sweep 'ties': a Gauss-Newton "
+        "step of exactly the radius (taken, alpha 0) with several initial alpha, a smallest "
+        "singular value equal to the rank threshold EPS * m * s[0] (not of full rank), an "
+        "initial alpha equal to its lower or upper limit (kept), phi of exactly 0, |phi| "
+        "equal to 0.01 * Delta (the iteration goes on: [330, 40] over [3, 1] with a radius "
+        "of 100), a radius of 0, one parameter (V.dot is a plain product: a quotient of "
+        "-0.0), fewer residuals than parameters. Sweep 'random': 1 to 6 parameters, "
+        "singular values over six decades (a quarter with a last one below the threshold), "
+        "orthogonal V, radii from far inside to far outside of the Gauss-Newton step and "
+        f"equal to its norm. default_rng([{SEED}, 23]).",
+    )
+    identity = np.eye(2)
+    ties_trust: list[tuple[int, np.ndarray, np.ndarray, np.ndarray, float, float]] = [
+        (1, _vector(1.0), _vector(1.0), np.eye(1), 1.0, 0.0),
+        (1, _vector(1.0), _vector(1.0), np.eye(1), 1.0, 1.0),
+        (1, _vector(1.0), _vector(1.0), np.eye(1), 1.0, 2.0),
+        (1, _vector(1.0), _vector(1.0), np.eye(1), 1.0, 1.02),
+        (1, _vector(1.0), _vector(1.0), np.eye(1), 1.0, 0.01),
+        (1, _vector(2.0), _vector(1.0), np.eye(1), 1.0, 1.0),
+        (1, _vector(2.0), _vector(1.0), np.eye(1), 1.0, 0.5),
+        (1, _vector(2.0), _vector(1.0), np.eye(1), 1.0, 2.0),
+        (1, _vector(1.0), _vector(1.0), np.eye(1), 0.5, 0.5),
+        (1, _vector(1.0), _vector(1.0), np.eye(1), 0.5, 2.0),
+        (1, _vector(2.0), _vector(2.0), np.eye(1), 0.5, 2.0),
+        (1, _vector(1.0), _vector(0.5), np.eye(1), 1.0, 0.5),
+        (1, _vector(202.0), _vector(1.0), np.eye(1), 100.0, 1.0),
+        (1, _vector(198.0), _vector(1.0), np.eye(1), 100.0, 1.0),
+        (2, _vector(330.0, 40.0), _vector(3.0, 1.0), identity, 100.0, 1.0),
+        (2, _vector(40.0, 330.0), _vector(3.0, 1.0), identity[::-1].copy(), 100.0, 1.0),
+        (2, _vector(1.0, 1.0), _vector(1.0, 2.0 * eps), identity, 1.0, 0.0),
+        (4, _vector(-1.0, 2.0), _vector(0.5, 2.0 * eps), identity, 4503599627370496.0, 2.0),
+        (4, _vector(1.0, 0.5), _vector(1.0, 4.0 * eps), identity, 1.0, 2.0),
+        (2, _vector(3.0, 1.0), _vector(2.0 * eps, 2.0 * eps), identity, 0.5, 0.5),
+        (4, _vector(0.0, 3.0), _vector(2.0 * eps, 2.0 * eps), -identity, 1.0, 0.0),
+        (4, _vector(2.0, 3.0), _vector(2.0 * eps, 2.0 * eps), -identity, 0.5, 0.5),
+        (1, _vector(1.0), _vector(1.0), np.eye(1), 0.0, 0.0),
+        (1, _vector(1.0), _vector(1.0), np.eye(1), 0.0, 1.0),
+        (1, _vector(0.0), _vector(1.0), np.eye(1), 0.0, 1.0),
+        (1, _vector(-0.0), _vector(1.0), np.eye(1), 1.0, 0.0),
+        (1, _vector(0.0), _vector(1.0), -np.eye(1), 1.0, 0.0),
+        (1, _vector(0.0), _vector(0.0), np.eye(1), 1.0, 0.0),
+        (0, _vector(1.0), _vector(1.0), np.eye(1), 0.25, 0.0),
+        (1, _vector(1.0, 2.0), _vector(2.0, 1.0), identity, 0.25, 0.0),
+        (1, _vector(1.0, 2.0), _vector(2.0, 1.0), identity, 0.25, 1.0),
+    ]
+    names = ("m", "uf", "s", "v", "delta", "initial_alpha")
+    trust.sweep("ties", names, *[[row[k] for row in ties_trust] for k in range(6)])
+    random_trust = []
+    for index in range(300):
+        n = int(rng.integers(1, 7))
+        singular = np.sort(np.exp(rng.uniform(-7.0, 7.0, n)))[::-1].copy()
+        m = n + int(rng.integers(0, 4)) if index % 7 else max(0, n - 1)
+        if index % 4 == 0:
+            singular[-1] = singular[0] * eps * m * float(rng.choice([0.5, 1.0, 2.0]))
+        uf = rng.standard_normal(n)
+        v = np.ascontiguousarray(np.linalg.qr(rng.standard_normal((n, n)))[0])
+        newton = float(np.linalg.norm(v.dot(uf / singular)))
+        delta = newton * float(rng.choice([1.0, 1e-3, 0.3, 0.9, 1.1, 5.0, 1e-8]))
+        alpha = float(rng.choice([0.0, 0.0, float(np.exp(rng.uniform(-9.0, 3.0)))]))
+        random_trust.append((m, uf, singular, v, delta, alpha))
+    trust.sweep("random", names, *[[row[k] for row in random_trust] for k in range(6)])
+
+    intersect = Case(
+        "scipy/optimize/intersect_trust_region",
+        intersect_trust_region,
+        "scipy.optimize._lsq.common.intersect_trust_region(x, s, Delta): the larger t with "
+        "|x + t s| = Delta. Sweep 'ties': x on the boundary of the trust region (a root of "
+        "-0.0), a product x.s of 0 with either sign (one element times one element is a "
+        "plain product in numpy, so an underflow keeps its sign and the two roots change "
+        "places), roots of NaN and of infinity. Sweep 'random'. Two calls raise ValueError: "
+        f"s of zeros, and x outside of the trust region. default_rng([{SEED}, 23]).",
+    )
+    ties_intersect = [
+        (_vector(1.0), _vector(1.0), 1.0),
+        (_vector(-1.0), _vector(1.0), 1.0),
+        (_vector(0.0, 1.0), _vector(1.0, 0.0), 1.0),
+        (_vector(0.0), _vector(1.0), 1.0),
+        (_vector(-0.0), _vector(1.0), 1.0),
+        (_vector(0.0), _vector(-1.0), 0.0),
+        (_vector(1e-200), _vector(-1e-150), 1.0),
+        (_vector(1e-200), _vector(1e-150), 1.0),
+        (_vector(-1e-200), _vector(1e-150), 1.0),
+        (_vector(1e-200), _vector(-1e-150), 1e-100),
+        (_vector(1e-200), _vector(1e-150), 1e-100),
+        (_vector(1e-200, 0.0), _vector(-1e-150, 0.0), 1.0),
+        (_vector(1e-170), _vector(-1e-140), 3e-10),
+        (_vector(0.5), _vector(-0.25), 1.0),
+        (_vector(0.5), _vector(0.25), inf),
+        (_vector(0.5), _vector(inf), 1.0),
+        (_vector(0.5, 0.5), _vector(1.0, -1.0), 1.0),
+    ]
+    names = ("x", "s", "delta")
+    intersect.sweep("ties", names, *[[row[k] for row in ties_intersect] for k in range(3)])
+    random_intersect = []
+    for _ in range(300):
+        n = int(rng.integers(1, 6))
+        point = rng.standard_normal(n)
+        random_intersect.append(
+            (
+                point,
+                rng.standard_normal(n) * float(np.exp(rng.uniform(-5.0, 5.0))),
+                float(np.linalg.norm(point)) * float(rng.choice([1.0, 1.0 + 1e-15, 1.5, 30.0])),
+            )
+        )
+    random_intersect = [
+        row for row in random_intersect if float(np.dot(row[0], row[0])) - row[2] ** 2 <= 0.0
+    ]
+    intersect.sweep("random", names, *[[row[k] for row in random_intersect] for k in range(3)])
+    intersect.call("s of zeros", [_vector(1.0)], [_vector(0.0)], [1.0])
+    intersect.call("s of zeros and x outside", [_vector(2.0, 0.0)], [_vector(0.0, -0.0)], [1.0])
+    intersect.call("x outside of the trust region", [_vector(2.0)], [_vector(1.0)], [1.0])
+    intersect.call("s that underflows to zero", [_vector(0.5)], [_vector(1e-200)], [1.0])
+
+    step = Case(
+        "scipy/optimize/select_step",
+        select_step,
+        "scipy.optimize._lsq.trf.select_step(x, J_h, diag_h, g_h, p, p_h, d, Delta, lb, ub, "
+        "theta) with p = d * p_h, as (step, step_h, predicted_reduction): the best of the "
+        "step of the trust region shortened to the bounds, its reflection and the step "
+        "against the gradient. Sweep 'ties': inputs of halves and quarters with bounds of "
+        "-1 and 1 on which a comparison holds with equality and decides the result: the "
+        "lower and upper limit of the reflected stride coincide (the reflection is still "
+        "tried), the distance to the bound equals the one to the trust region (the latter "
+        "is taken, without theta), and two of the three candidates have the same value (the "
+        "step against the gradient wins a tie, the reflection never does). Sweep 'random': "
+        "1 to 5 parameters with steps that leave the bounds in one or several of them. "
+        f"default_rng([{SEED}, 23]).",
+    )
+    low1, high1 = _vector(-1.0), _vector(1.0)
+    low2, high2 = _vector(-1.0, -1.0), _vector(1.0, 1.0)
+    ties_step: list[tuple[Any, ...]] = [
+        # (x, J_h, diag_h, g_h, p_h, d, Delta, lb, ub, theta)
+        (
+            _vector(0.0),
+            np.zeros((1, 1)),
+            _vector(0.0),
+            _vector(1.0),
+            _vector(2.0),
+            _vector(1.0),
+            2.0,
+            low1,
+            high1,
+            0.5,
+        ),
+        (
+            _vector(0.0),
+            np.zeros((1, 1)),
+            _vector(0.0),
+            _vector(1.0),
+            _vector(2.0),
+            _vector(1.0),
+            1.0,
+            low1,
+            high1,
+            0.5,
+        ),
+        (
+            _vector(0.0),
+            np.zeros((1, 1)),
+            _vector(0.0),
+            _vector(1.0),
+            _vector(2.0),
+            _vector(1.0),
+            1.0,
+            low1,
+            high1,
+            1.0,
+        ),
+        (
+            _vector(0.0),
+            np.zeros((1, 1)),
+            _vector(0.0),
+            _vector(1.0),
+            _vector(2.0),
+            _vector(1.0),
+            1.5,
+            low1,
+            high1,
+            0.5,
+        ),
+        (
+            _vector(0.0),
+            np.zeros((1, 1)),
+            _vector(0.0),
+            _vector(-1.0),
+            _vector(4.0),
+            _vector(1.0),
+            1.0,
+            low1,
+            high1,
+            0.5,
+        ),
+        (
+            _vector(0.0),
+            np.zeros((1, 1)),
+            _vector(0.0),
+            _vector(-1.0),
+            _vector(2.0),
+            _vector(1.0),
+            1.0,
+            low1,
+            high1,
+            1.0,
+        ),
+        (
+            _vector(0.0),
+            np.zeros((1, 1)),
+            _vector(0.0),
+            _vector(-1.0),
+            _vector(-4.0),
+            _vector(1.0),
+            1.0,
+            low1,
+            high1,
+            0.5,
+        ),
+        (
+            _vector(0.0),
+            np.zeros((1, 1)),
+            _vector(0.0),
+            _vector(-1.0),
+            _vector(-4.0),
+            _vector(1.0),
+            1.0,
+            low1,
+            high1,
+            0.75,
+        ),
+        (
+            _vector(0.0),
+            np.zeros((1, 1)),
+            _vector(0.0),
+            _vector(-1.0),
+            _vector(-4.0),
+            _vector(0.5),
+            2.0,
+            low1,
+            high1,
+            0.5,
+        ),
+        (
+            _vector(0.0),
+            np.array([[0.5]]),
+            _vector(1.0),
+            _vector(-1.0),
+            _vector(3.0),
+            _vector(0.5),
+            2.0,
+            low1,
+            high1,
+            0.5,
+        ),
+        (
+            _vector(0.0),
+            np.array([[0.5]]),
+            _vector(1.0),
+            _vector(-1.0),
+            _vector(3.0),
+            _vector(0.5),
+            2.0,
+            low1,
+            high1,
+            1.0,
+        ),
+        (
+            _vector(0.0),
+            np.array([[0.5]]),
+            _vector(1.0),
+            _vector(-1.0),
+            _vector(3.0),
+            _vector(0.5),
+            2.0,
+            low1,
+            high1,
+            0.75,
+        ),
+        (
+            _vector(0.5, 0.0),
+            np.array([[0.0, 1.0], [0.5, -1.0]]),
+            _vector(0.0, 1.0),
+            _vector(0.5, 0.5),
+            _vector(-2.0, 4.0),
+            _vector(1.0, 1.0),
+            2.0,
+            low2,
+            high2,
+            0.5,
+        ),
+        (
+            _vector(0.5, -0.5),
+            np.array([[0.5, 0.0], [-1.0, 0.5]]),
+            _vector(0.0, 0.0),
+            _vector(0.5, -1.0),
+            _vector(4.0, 4.0),
+            _vector(0.5, 0.5),
+            4.0,
+            low2,
+            high2,
+            0.5,
+        ),
+        (
+            _vector(-0.5, -0.5),
+            np.array([[0.0, 0.0], [1.0, 0.0]]),
+            _vector(0.0, 0.0),
+            _vector(-2.0, 0.5),
+            _vector(2.0, -4.0),
+            _vector(1.0, 0.5),
+            2.0,
+            low2,
+            high2,
+            0.5,
+        ),
+        (
+            _vector(0.0, 0.0),
+            np.array([[0.0, 0.5]]),
+            _vector(0.0, 1.0),
+            _vector(0.5, 1.0),
+            _vector(-2.0, -2.0),
+            _vector(1.0, 1.0),
+            2.0,
+            low2,
+            high2,
+            0.75,
+        ),
+        (
+            _vector(0.0, 0.5),
+            np.array([[0.0, -1.0], [1.0, -1.0]]),
+            _vector(0.0, 1.0),
+            _vector(-1.0, -2.0),
+            _vector(2.0, 2.0),
+            _vector(1.0, 0.5),
+            4.0,
+            low2,
+            high2,
+            0.75,
+        ),
+        (
+            _vector(-0.5, 0.0),
+            np.array([[0.5, 1.0], [0.0, 0.0]]),
+            _vector(0.0, 0.0),
+            _vector(1.0, 0.5),
+            _vector(-2.0, 0.0),
+            _vector(0.5, 0.5),
+            1.0,
+            low2,
+            high2,
+            1.0,
+        ),
+        (
+            _vector(-0.5, 0.5),
+            np.array([[0.0, 1.0], [-1.0, 0.5]]),
+            _vector(1.0, 0.0),
+            _vector(0.5, -1.0),
+            _vector(-1.0, 1.0),
+            _vector(0.5, 1.0),
+            4.0,
+            low2,
+            high2,
+            0.5,
+        ),
+        (
+            _vector(-0.5, -0.5),
+            np.array([[-1.0, -1.0]]),
+            _vector(1.0, 0.0),
+            _vector(-1.0, 0.5),
+            _vector(2.0, -2.0),
+            _vector(0.5, 0.5),
+            4.0,
+            low2,
+            high2,
+            0.5,
+        ),
+        (
+            _vector(0.5, -0.5),
+            np.array([[-1.0, 1.0], [1.0, 0.0]]),
+            _vector(0.0, 0.0),
+            _vector(1.0, 0.5),
+            _vector(-4.0, -4.0),
+            _vector(0.5, 0.5),
+            2.0,
+            low2,
+            high2,
+            0.5,
+        ),
+    ]
+    names = ("x", "j_h", "diag_h", "g_h", "p_h", "d", "delta", "lb", "ub", "theta")
+    step.sweep("ties", names, *[[row[k] for row in ties_step] for k in range(10)])
+    random_step: list[tuple[Any, ...]] = []
+    while len(random_step) < 300:
+        n = int(rng.integers(1, 6))
+        m = int(rng.integers(1, 8))
+        low = -rng.exponential(1.0, n)
+        high = rng.exponential(1.0, n)
+        point = low + (high - low) * rng.uniform(0.02, 0.98, n)
+        scale = np.exp(rng.uniform(-1.0, 1.0, n))
+        jacobian = rng.standard_normal((m, n))
+        gradient = rng.standard_normal(n)
+        step_h = rng.standard_normal(n) * float(np.exp(rng.uniform(-2.0, 2.0)))
+        radius_h = float(np.linalg.norm(step_h)) * float(rng.choice([1.0, 1.0, 1.5]))
+        random_step.append(
+            (
+                point,
+                jacobian,
+                np.abs(gradient) * rng.choice([0.0, 1.0], n) * scale,
+                scale * gradient,
+                step_h,
+                scale,
+                radius_h,
+                low,
+                high,
+                float(rng.choice([0.995, 0.999, 1.0, 0.5])),
+            )
+        )
+    step.sweep("random", names, *[[row[k] for row in random_step] for k in range(10)])
+
+    robust = Case(
+        "scipy/optimize/scale_for_robust_loss_function",
+        scale_for_robust_loss_function,
+        "scipy.optimize._lsq.common.scale_for_robust_loss_function(J, f, rho) as (J, f): "
+        "the Jacobian and the residuals scaled for a loss. Sweep 'ties': a scale of exactly "
+        "EPS, below it, of 0 and negative (EPS is taken). Sweep 'random': rho of soft_l1 for "
+        f"random residuals and of random values. default_rng([{SEED}, 23]).",
+    )
+    ties_robust = []
+    for first, second, residual in (
+        (eps, 0.0, 0.0),
+        (eps, 0.0, 3.0),
+        (eps / 2.0, 0.0, 3.0),
+        (2.0 * eps, 0.0, 3.0),
+        (0.0, 0.0, 3.0),
+        (1.0, -0.5, 1.0),
+        (1.0, -1.0, 1.0),
+        (0.5, -0.25 * (1.0 - 2.0 * eps), 1.0),
+        (1.0, 0.0, -0.0),
+    ):
+        ties_robust.append(
+            (
+                np.array([[1.0, -2.0]]),
+                _vector(residual),
+                np.array([[0.0], [first], [second]]),
+            )
+        )
+    names = ("jac", "f", "rho")
+    robust.sweep("ties", names, *[[row[k] for row in ties_robust] for k in range(3)])
+    random_robust = []
+    for index in range(60):
+        m = int(rng.integers(1, 9))
+        n = int(rng.integers(1, 5))
+        residuals = rng.standard_normal(m) * float(np.exp(rng.uniform(-3.0, 6.0)))
+        if index % 2:
+            t = 1.0 + residuals**2
+            rho = np.array([2.0 * (t**0.5 - 1.0), t**-0.5, -0.5 * t**-1.5])
+        else:
+            rho = rng.standard_normal((3, m))
+        random_robust.append((rng.standard_normal((m, n)), residuals, rho))
+    robust.sweep("random", names, *[[row[k] for row in random_robust] for k in range(3)])
+
+    active = Case(
+        "scipy/optimize/find_active_constraints",
+        find_active_constraints,
+        "scipy.optimize._lsq.common.find_active_constraints(x, lb, ub, rtol): -1 on the "
+        "lower bound, 1 on the upper one, 0 else. Sweep 'ties': rtol of 0 (values on, below "
+        "and above the bounds, equal bounds: the upper one wins), a distance equal to the "
+        "threshold rtol * max(1, |bound|) and equal to the distance to the other bound "
+        "(both are on the bound then, and the upper one wins), infinite bounds, NaN. Sweep "
+        f"'random'. default_rng([{SEED}, 23]).",
+    )
+    ties_active = [
+        (_vector(0.0, 1.0, 0.5, -1.0, 2.0), np.zeros(5), np.ones(5), 0.0),
+        (_vector(1.0, 0.0, 2.0), np.ones(3), np.ones(3), 0.0),
+        (_vector(0.25, 0.75, 0.5, 0.125, 0.875), np.zeros(5), np.ones(5), 0.25),
+        (_vector(0.5, 0.5, 0.5), np.zeros(3), np.ones(3), 0.5),
+        (_vector(0.5, 0.25, 0.75), np.zeros(3), np.ones(3), 1.0),
+        (_vector(4.0, 8.0, 6.0, 5.0, 7.0), np.full(5, 4.0), np.full(5, 8.0), 0.25),
+        (_vector(-8.0, -4.0, -6.0, -7.0, -5.0), np.full(5, -8.0), np.full(5, -4.0), 0.125),
+        (
+            _vector(0.0, 0.0, 1e-10, -1e-10),
+            _vector(-inf, 0.0, 0.0, -1e-10),
+            _vector(0.0, inf, inf, 0.0),
+            1e-10,
+        ),
+        (_vector(0.0, 0.0), _vector(-inf, -inf), _vector(inf, inf), 1e-10),
+        (_vector(nan, nan), _vector(0.0, 0.0), _vector(1.0, 1.0), 1e-10),
+        (_vector(nan, 0.5), _vector(0.0, 0.0), _vector(1.0, 1.0), 0.0),
+        (_vector(0.0, 1e-10), _vector(0.0, 0.0), _vector(1e-10, 1e-10), 1e-10),
+        (_vector(0.0, -1e-10), _vector(-1e-10, -1e-10), _vector(0.0, 0.0), 1e-10),
+    ]
+    names = ("x", "lb", "ub", "rtol")
+    active.sweep("ties", names, *[[row[k] for row in ties_active] for k in range(4)])
+    random_bounds = []
+    for _ in range(120):
+        n = int(rng.integers(1, 8))
+        low = rng.standard_normal(n) * float(np.exp(rng.uniform(-2.0, 6.0)))
+        high = low + rng.exponential(1.0, n) * float(np.exp(rng.uniform(-12.0, 2.0)))
+        rtol = float(rng.choice([0.0, 1e-10, 1e-8, 1e-3, 0.3]))
+        where = rng.choice([0.0, 1.0, 0.5, 1e-11, 1.0 - 1e-11, 1e-4, 0.3, 0.7], n)
+        random_bounds.append((low + (high - low) * where, low, high, rtol))
+    active.sweep("random", names, *[[row[k] for row in random_bounds] for k in range(4)])
+
+    feasible = Case(
+        "scipy/optimize/make_strictly_feasible",
+        make_strictly_feasible,
+        "scipy.optimize._lsq.common.make_strictly_feasible(x, lb, ub, rstep): values on a "
+        "bound moved inside by rstep * max(1, |bound|), or to the next float for rstep of "
+        "0, and to the middle of bounds that are too near. Sweep 'ties': a moved value that "
+        "lies exactly on the other bound (kept), bounds one float apart, equal bounds of "
+        "1e308 (np.nextafter of equal numbers stays; a step beyond would give a middle of "
+        "infinity) with a value on them and below them, a middle that overflows. Sweep "
+        f"'random'. default_rng([{SEED}, 23]).",
+    )
+    huge = 1e308
+    above = float(np.nextafter(huge, inf))
+    ties_feasible = [
+        (_vector(0.0, 1e-10), _vector(0.0, 0.0), _vector(1e-10, 1e-10), 1e-10),
+        (_vector(0.0, -1e-10), _vector(-1e-10, -1e-10), _vector(0.0, 0.0), 1e-10),
+        (_vector(0.0, 5e-11), _vector(0.0, 0.0), _vector(5e-11, 5e-11), 1e-10),
+        (
+            _vector(1.0, above),
+            _vector(1.0, huge),
+            _vector(float(np.nextafter(1.0, 2.0)), above),
+            0.0,
+        ),
+        (_vector(huge, huge), _vector(huge, huge), _vector(above, above), 1e-10),
+        (_vector(huge), _vector(huge), _vector(huge), 0.0),
+        (_vector(-huge), _vector(-huge), _vector(-huge), 0.0),
+        (_vector(1e307), _vector(huge), _vector(huge), 0.0),
+        (_vector(-1e307), _vector(-huge), _vector(-huge), 0.0),
+        (_vector(0.0, 1.0, 0.5), np.zeros(3), np.ones(3), 0.0),
+        (_vector(0.0, 1.0, 0.5), np.zeros(3), np.ones(3), 0.25),
+        (_vector(0.0, 1.0, 0.5), np.zeros(3), np.ones(3), 1.0),
+        (_vector(0.0, 1.0, 0.5), np.zeros(3), np.ones(3), 2.0),
+        (_vector(nan, 0.0), _vector(0.0, -inf), _vector(1.0, inf), 1e-10),
+    ]
+    names = ("x", "lb", "ub", "rstep")
+    feasible.sweep("ties", names, *[[row[k] for row in ties_feasible] for k in range(4)])
+    feasible.sweep(
+        "random",
+        names,
+        [row[0] for row in random_bounds],
+        [row[1] for row in random_bounds],
+        [row[2] for row in random_bounds],
+        [float(rng.choice([0.0, 1e-10, 1e-3])) for _ in random_bounds],
+    )
+    return [quadratic, radius, termination, trust, intersect, step, robust, active, feasible]
+
+
 def _least_squares_cases() -> list[Case]:
-    """Return the cases of ``scipy.optimize.least_squares``."""
+    """Return the cases of ``scipy.optimize.least_squares`` and of its helpers."""
     return [
         _fit_room_model_case(),
         _termination_case(_rng(13)),
@@ -2030,6 +3395,12 @@ def _least_squares_cases() -> list[Case]:
         _nonfinite_case(_rng(17)),
         _errors_case(_rng(18)),
         _random_case(_rng(19)),
+        _one_residual_case(_rng(20)),
+        _tight_bounds_case(),
+        _f_scale_case(_rng(21)),
+        _residual_counts_case(_rng(22)),
+        _ties_case(),
+        *_helper_cases(),
     ]
 
 
@@ -3158,6 +4529,29 @@ def _printable_boundaries() -> list[str]:
     return [character for character in characters if not 0xD800 <= ord(character) <= 0xDFFF]
 
 
+def _settled(value: Any) -> Any:
+    """Return a value whose x87 long doubles have zeros in their six unused bytes.
+
+    A long double has 10 bytes in 16. numpy leaves the other six as the memory was, so the
+    bytes of such an array, and a pickle of it, would differ from run to run. Tuples are
+    settled element by element; everything else is returned as it is.
+    """
+    if isinstance(value, tuple):
+        return tuple(_settled(item) for item in value)
+    if not isinstance(value, np.ndarray) or value.dtype.kind not in "fc":
+        return value
+    if value.dtype.itemsize != 16 * (2 if value.dtype.kind == "c" else 1):
+        return value
+    column_major = value.flags.f_contiguous and not value.flags.c_contiguous
+    raw = np.frombuffer(value.tobytes(order="A"), dtype=np.uint8).copy().reshape(-1, 16)
+    if value.dtype.byteorder == ">":
+        raw[:, :6] = 0
+    else:
+        raw[:, 10:] = 0
+    settled = np.frombuffer(raw.tobytes(), dtype=value.dtype)
+    return settled.reshape(value.shape, order="F" if column_major else "C").copy(order="K")
+
+
 def _pickled_interpolator(protocol: int = 4, **changes: Any) -> bytes:
     """Return the pickle of a scipy interpolator on a small grid, with changed attributes.
 
@@ -3175,7 +4569,7 @@ def _pickled_interpolator(protocol: int = 4, **changes: Any) -> bytes:
         if value is ...:
             delattr(interpolator, name)
         else:
-            setattr(interpolator, name, value)
+            setattr(interpolator, name, _settled(value))
     return pickle.dumps(interpolator, protocol=protocol)
 
 
@@ -3320,7 +4714,7 @@ def _array(
             if dtype is None
             else dtype,
             _plain(False) if order is None else order,
-            _plain(values.tobytes()) if data is None else data,
+            _plain(_settled(values).tobytes()) if data is None else data,
         )
     return pickled + state + b"b"
 
@@ -3408,9 +4802,9 @@ def _pickled_table(values: np.ndarray, protocol: int, fill_value: Any = 0.0) -> 
         np.zeros((rows, columns)),
         method="linear",
         bounds_error=False,
-        fill_value=fill_value,
+        fill_value=_settled(fill_value),
     )
-    interpolator._values = values
+    interpolator._values = _settled(values)
     return pickle.dumps(interpolator, protocol=protocol)
 
 
@@ -3461,7 +4855,7 @@ def _dtype_cases() -> list[Case]:
                     values = np.arange(12.0).reshape(3, 4).astype(byte_order + code)
                     constructed = RegularGridInterpolator(
                         (np.arange(3.0), np.arange(4.0)),
-                        np.asarray(values, order=memory_order),
+                        _settled(np.asarray(values, order=memory_order)),
                         bounds_error=False,
                         fill_value=0.0,
                     )

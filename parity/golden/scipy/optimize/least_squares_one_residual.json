@@ -1,0 +1,1769 @@
+{
+ "format": "eos-golden/2",
+ "case": "scipy/optimize/least_squares_one_residual",
+ "function": "parity.targets.scipypieces:least_squares",
+ "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with one residual or one parameter, where numpy's dot does not call dgemv: a matrix of one column times a vector of one element is daxpy into zeros (a product of -0.0 gives +0.0, a multiplier of 0 leaves the zeros also for NaN and infinity, a product that underflows keeps its sign in the first 16 elements only), and one element times one element is a plain product (-0.0 stays). A residual of -0.0 with 1 to 5 parameters of -0.0; a Jacobian with NaN or an infinity and a residual of 0 (status 1, the gradient is 0) or of 1 (ValueError of svd), also for one parameter (always ValueError); gradients that underflow for 2 to 25 parameters; fits of one residual with 16 to 25 parameters and of one parameter with 2 to 40 residuals. The residual function is the recorded sequence of its evaluations. default_rng([20261218, 20]).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAAAIAAAAAAAABQPg=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAAAIAAAAAAAAAAgA=="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAAAAA="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAFA+AAAAAAAAAIAAAAAAAAAAgAAAAAAAAFA+"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACA"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAIAAAAAAAAAAgA=="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAUD4AAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAABQPgAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAFA+"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIA="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACA"}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [5, 4], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAABQPgAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAUD4AAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAFA+AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAABQPg=="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [5, 1], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgA=="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIA="}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [1, 4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [6, 5], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAFA+AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAFA+AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAFA+AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAFA+AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAFA+"}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [6, 1], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACA"}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgA=="}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [1, 5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAAAAAAAAAAAABQPg=="}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAFA+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAFA+"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA+H8AAAAAAAAAAA=="}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA8H8AAAAAAAAAAA=="}},
+  "s27": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA8P8AAAAAAAAAAA=="}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFA+"}},
+  "s29": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAA"}},
+  "s30": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "AAAAAAAA8H8AAAAAAAAAAAAAAAAAAAAA"}},
+  "s31": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "AAAAAAAA8P8AAAAAAAAAAAAAAAAAAAAA"}},
+  "s32": {"$nd": {"dtype": "<f8", "shape": [16, 15], "zlib": "eNpjYBhIEGDHMGr/qP2j9o/aP2r/qP0j0H4ANTUIUw=="}},
+  "s33": {"$nd": {"dtype": "<f8", "shape": [15], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s34": {"$nd": {"dtype": "<f8", "shape": [17, 16], "zlib": "eNpjYBgMIMCOYdQdo+4YdceoO0bdMeqOUXeMGHcAAHTtCOE="}},
+  "s35": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s36": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIA="}},
+  "s37": {"$nd": {"dtype": "<f8", "shape": [18, 17], "zlib": "eNpjYBhMIMCOYdQ9o+4Zdc+oe0bdM+qeUfeMumeEuQcAicQJbw=="}},
+  "s38": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s39": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAA=="}},
+  "s40": {"$nd": {"dtype": "<f8", "shape": [19, 18], "zlib": "eNrtzjEBAAAIA6AlM4P908wYHpCA5KOdeHl5eXl5eXl5ed2rgQoJ/Q=="}},
+  "s41": {"$nd": {"dtype": "<f8", "shape": [18], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s42": {"$nd": {"dtype": "<f8", "shape": [18], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s43": {"$nd": {"dtype": "<f8", "shape": [26, 25], "zlib": "eNrtz0ERAAAIA6AlM4P90yyFHw8akHyyEx8fHx8fHx8fHx8fHx8fHx8fH5+zTwFmZw3f"}},
+  "s44": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s45": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+ },
+ "calls": [
+  {
+   "label": "-0.0 at a start of -0.0",
+   "args": {
+    "points": {"$shared": "s0"},
+    "residuals": {"$shared": "s1"},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s2"},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 2
+   }
+  },
+  {
+   "label": "-0.0 at a start of -0.0, soft_l1",
+   "args": {
+    "points": {"$shared": "s0"},
+    "residuals": {"$shared": "s1"},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s2"},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 2
+   }
+  },
+  {
+   "label": "0.0 at a start of -0.0",
+   "args": {
+    "points": {"$shared": "s0"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "jac": {"$shared": "s2"},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 2
+   }
+  },
+  {
+   "label": "-0.0 at a start of 1",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8D8AAAAEAADwPw=="}},
+    "residuals": {"$shared": "s1"},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s2"},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 2
+   }
+  },
+  {
+   "label": "-0.0 with 2 parameters of -0.0, linear",
+   "args": {
+    "points": {"$shared": "s3"},
+    "residuals": {"$shared": "s4"},
+    "x0": {"$shared": "s5"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "linear"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s5"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s6"},
+    "grad": {"$shared": "s7"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 3
+   }
+  },
+  {
+   "label": "-0.0 with 2 parameters of -0.0, soft_l1",
+   "args": {
+    "points": {"$shared": "s3"},
+    "residuals": {"$shared": "s4"},
+    "x0": {"$shared": "s5"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s5"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s6"},
+    "grad": {"$shared": "s7"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 3
+   }
+  },
+  {
+   "label": "-0.0 with 3 parameters of -0.0, linear",
+   "args": {
+    "points": {"$shared": "s8"},
+    "residuals": {"$shared": "s9"},
+    "x0": {"$shared": "s10"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "linear"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s10"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s11"},
+    "grad": {"$shared": "s12"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 4
+   }
+  },
+  {
+   "label": "-0.0 with 3 parameters of -0.0, soft_l1",
+   "args": {
+    "points": {"$shared": "s8"},
+    "residuals": {"$shared": "s9"},
+    "x0": {"$shared": "s10"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s10"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s11"},
+    "grad": {"$shared": "s12"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 4
+   }
+  },
+  {
+   "label": "-0.0 with 4 parameters of -0.0, linear",
+   "args": {
+    "points": {"$shared": "s13"},
+    "residuals": {"$shared": "s14"},
+    "x0": {"$shared": "s15"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "linear"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s15"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s16"},
+    "grad": {"$shared": "s17"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 5
+   }
+  },
+  {
+   "label": "-0.0 with 4 parameters of -0.0, soft_l1",
+   "args": {
+    "points": {"$shared": "s13"},
+    "residuals": {"$shared": "s14"},
+    "x0": {"$shared": "s15"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s15"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s16"},
+    "grad": {"$shared": "s17"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 5
+   }
+  },
+  {
+   "label": "-0.0 with 5 parameters of -0.0, linear",
+   "args": {
+    "points": {"$shared": "s18"},
+    "residuals": {"$shared": "s19"},
+    "x0": {"$shared": "s20"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "linear"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s20"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s21"},
+    "grad": {"$shared": "s22"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 6
+   }
+  },
+  {
+   "label": "-0.0 with 5 parameters of -0.0, soft_l1",
+   "args": {
+    "points": {"$shared": "s18"},
+    "residuals": {"$shared": "s19"},
+    "x0": {"$shared": "s20"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s20"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s21"},
+    "grad": {"$shared": "s22"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 6
+   }
+  },
+  {
+   "label": "nan away from the start, 0.0 at it, 1 parameters",
+   "args": {
+    "points": {"$shared": "s23"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAAAAAAAAAAAAD4fw=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "nan away from the start, -0.0 at it, 1 parameters",
+   "args": {
+    "points": {"$shared": "s23"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAAAIAAAAAAAAD4fw=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "nan away from the start, 1.0 at it, 1 parameters",
+   "args": {
+    "points": {"$shared": "s23"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8D8AAAAAAAD4fw=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "nan away from the start, -1.0 at it, 1 parameters",
+   "args": {
+    "points": {"$shared": "s23"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8L8AAAAAAAD4fw=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "inf away from the start, 0.0 at it, 1 parameters",
+   "args": {
+    "points": {"$shared": "s23"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAAAAAAAAAAAADwfw=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "inf away from the start, -0.0 at it, 1 parameters",
+   "args": {
+    "points": {"$shared": "s23"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAAAIAAAAAAAADwfw=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "inf away from the start, 1.0 at it, 1 parameters",
+   "args": {
+    "points": {"$shared": "s23"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8D8AAAAAAADwfw=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "inf away from the start, -1.0 at it, 1 parameters",
+   "args": {
+    "points": {"$shared": "s23"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8L8AAAAAAADwfw=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "-inf away from the start, 0.0 at it, 1 parameters",
+   "args": {
+    "points": {"$shared": "s23"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAAAAAAAAAAAADw/w=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "-inf away from the start, -0.0 at it, 1 parameters",
+   "args": {
+    "points": {"$shared": "s23"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAAAIAAAAAAAADw/w=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "-inf away from the start, 1.0 at it, 1 parameters",
+   "args": {
+    "points": {"$shared": "s23"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8D8AAAAAAADw/w=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "-inf away from the start, -1.0 at it, 1 parameters",
+   "args": {
+    "points": {"$shared": "s23"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8L8AAAAAAADw/w=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "nan away from the start, 0.0 at it, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAAAAAAAAAAAAD4fwAAAAAAAAAA"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s7"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "jac": {"$shared": "s25"},
+    "grad": {"$shared": "s7"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 3
+   }
+  },
+  {
+   "label": "nan away from the start, -0.0 at it, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAAAIAAAAAAAAD4fwAAAAAAAACA"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s7"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s25"},
+    "grad": {"$shared": "s7"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 3
+   }
+  },
+  {
+   "label": "nan away from the start, 1.0 at it, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPA/"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "nan away from the start, -1.0 at it, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAA8L8AAAAAAAD4fwAAAAAAAPC/"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "inf away from the start, 0.0 at it, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAAAAAAAAAAAADwfwAAAAAAAAAA"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s7"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "jac": {"$shared": "s26"},
+    "grad": {"$shared": "s7"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 3
+   }
+  },
+  {
+   "label": "inf away from the start, -0.0 at it, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAAAIAAAAAAAADwfwAAAAAAAACA"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s7"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s26"},
+    "grad": {"$shared": "s7"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 3
+   }
+  },
+  {
+   "label": "inf away from the start, 1.0 at it, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAA8D8AAAAAAADwfwAAAAAAAPA/"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "inf away from the start, -1.0 at it, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAA8L8AAAAAAADwfwAAAAAAAPC/"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "-inf away from the start, 0.0 at it, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAAAAAAAAAAAADw/wAAAAAAAAAA"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s7"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "jac": {"$shared": "s27"},
+    "grad": {"$shared": "s7"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 3
+   }
+  },
+  {
+   "label": "-inf away from the start, -0.0 at it, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAAAIAAAAAAAADw/wAAAAAAAACA"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s7"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s27"},
+    "grad": {"$shared": "s7"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 3
+   }
+  },
+  {
+   "label": "-inf away from the start, 1.0 at it, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAA8D8AAAAAAADw/wAAAAAAAPA/"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "-inf away from the start, -1.0 at it, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAA8L8AAAAAAADw/wAAAAAAAPC/"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "nan away from the start, 0.0 at it, 3 parameters",
+   "args": {
+    "points": {"$shared": "s28"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAAAAAAAAAAAAD4fwAAAAAAAAAAAAAAAAAAAAA="}},
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s12"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "jac": {"$shared": "s29"},
+    "grad": {"$shared": "s12"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 4
+   }
+  },
+  {
+   "label": "nan away from the start, -0.0 at it, 3 parameters",
+   "args": {
+    "points": {"$shared": "s28"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAAAIAAAAAAAAD4fwAAAAAAAACAAAAAAAAAAIA="}},
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s12"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s29"},
+    "grad": {"$shared": "s12"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 4
+   }
+  },
+  {
+   "label": "nan away from the start, 1.0 at it, 3 parameters",
+   "args": {
+    "points": {"$shared": "s28"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPA/AAAAAAAA8D8="}},
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "nan away from the start, -1.0 at it, 3 parameters",
+   "args": {
+    "points": {"$shared": "s28"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAA8L8AAAAAAAD4fwAAAAAAAPC/AAAAAAAA8L8="}},
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "inf away from the start, 0.0 at it, 3 parameters",
+   "args": {
+    "points": {"$shared": "s28"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAAAAAAAAAAAADwfwAAAAAAAAAAAAAAAAAAAAA="}},
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s12"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "jac": {"$shared": "s30"},
+    "grad": {"$shared": "s12"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 4
+   }
+  },
+  {
+   "label": "inf away from the start, -0.0 at it, 3 parameters",
+   "args": {
+    "points": {"$shared": "s28"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAAAIAAAAAAAADwfwAAAAAAAACAAAAAAAAAAIA="}},
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s12"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s30"},
+    "grad": {"$shared": "s12"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 4
+   }
+  },
+  {
+   "label": "inf away from the start, 1.0 at it, 3 parameters",
+   "args": {
+    "points": {"$shared": "s28"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAA8D8AAAAAAADwfwAAAAAAAPA/AAAAAAAA8D8="}},
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "inf away from the start, -1.0 at it, 3 parameters",
+   "args": {
+    "points": {"$shared": "s28"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAA8L8AAAAAAADwfwAAAAAAAPC/AAAAAAAA8L8="}},
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "-inf away from the start, 0.0 at it, 3 parameters",
+   "args": {
+    "points": {"$shared": "s28"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAAAAAAAAAAAADw/wAAAAAAAAAAAAAAAAAAAAA="}},
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s12"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "jac": {"$shared": "s31"},
+    "grad": {"$shared": "s12"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 4
+   }
+  },
+  {
+   "label": "-inf away from the start, -0.0 at it, 3 parameters",
+   "args": {
+    "points": {"$shared": "s28"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAAAIAAAAAAAADw/wAAAAAAAACAAAAAAAAAAIA="}},
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s12"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "jac": {"$shared": "s31"},
+    "grad": {"$shared": "s12"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 4
+   }
+  },
+  {
+   "label": "-inf away from the start, 1.0 at it, 3 parameters",
+   "args": {
+    "points": {"$shared": "s28"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAA8D8AAAAAAADw/wAAAAAAAPA/AAAAAAAA8D8="}},
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "-inf away from the start, -1.0 at it, 3 parameters",
+   "args": {
+    "points": {"$shared": "s28"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAA8L8AAAAAAADw/wAAAAAAAPC/AAAAAAAA8L8="}},
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "a gradient that underflows, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "r57Rp5tSoxxPaqOfm1KjHC0fiaGbUqMc"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s7"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "r57Rp5tSoxw="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAwGhcsJwAAAAI/iGpnA=="}},
+    "grad": {"$shared": "s7"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 3
+   }
+  },
+  {
+   "label": "a gradient that underflows the other way, 2 parameters",
+   "args": {
+    "points": {"$shared": "s24"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "r57Rp5tSo5xPaqOfm1KjnC0fiaGbUqOc"}},
+    "x0": {"$shared": "s7"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s7"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "r57Rp5tSo5w="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAwGhcsBwAAAAI/iGpHA=="}},
+    "grad": {"$shared": "s7"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 3
+   }
+  },
+  {
+   "label": "a gradient that underflows, 15 parameters",
+   "args": {
+    "points": {"$shared": "s32"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [16, 1], "b64": "r57Rp5tSoxzEkLmkm1KjHOoTOJ+bUqMckJRMoptSoxx3ybOgm1KjHE5TPqGbUqMcfaevoJtSoxwutPCjm1KjHLHeTqSbUqMc9IvkoZtSoxxYj9qem1KjHNl33KCbUqMcO2CUoZtSoxyONpufm1KjHG13xaKbUqMcjyMYoZtSoxw="}},
+    "x0": {"$shared": "s33"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s33"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "r57Rp5tSoxw="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 15], "b64": "AAAAWG/AmJwAAACKFTOxnAAAAHwoFKacAAAA4FR3rJwAAACELU2qnAAAAMjch6ycAAAACFQHn5wAAADw/xWcnAAAAOxKtKecAAAArh7usZwAAABYm9SrnAAAAND59KicAAAAQtBssJwAAAAInTCknAAAAIDs5aqc"}},
+    "grad": {"$shared": "s33"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 16
+   }
+  },
+  {
+   "label": "a gradient that underflows the other way, 15 parameters",
+   "args": {
+    "points": {"$shared": "s32"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [16, 1], "b64": "r57Rp5tSo5zEkLmkm1KjnOoTOJ+bUqOckJRMoptSo5x3ybOgm1KjnE5TPqGbUqOcfaevoJtSo5wutPCjm1KjnLHeTqSbUqOc9IvkoZtSo5xYj9qem1KjnNl33KCbUqOcO2CUoZtSo5yONpufm1KjnG13xaKbUqOcjyMYoZtSo5w="}},
+    "x0": {"$shared": "s33"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s33"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "r57Rp5tSo5w="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 15], "b64": "AAAAWG/AmBwAAACKFTOxHAAAAHwoFKYcAAAA4FR3rBwAAACELU2qHAAAAMjch6wcAAAACFQHnxwAAADw/xWcHAAAAOxKtKccAAAArh7usRwAAABYm9SrHAAAAND59KgcAAAAQtBssBwAAAAInTCkHAAAAIDs5aoc"}},
+    "grad": {"$shared": "s33"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 16
+   }
+  },
+  {
+   "label": "a gradient that underflows, 16 parameters",
+   "args": {
+    "points": {"$shared": "s34"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [17, 1], "b64": "r57Rp5tSoxxWroKgm1KjHJPekaGbUqMcWqMNoptSoxxb/IKem1KjHIBRWZ+bUqMcFvNyn5tSoxzrToWfm1KjHB3DpaSbUqMcDhsqn5tSoxybYJ+km1KjHGkXdaGbUqMchK21oJtSoxxylFyem1KjHLchXaCbUqMcL8cmoJtSoxzFq4ejm1KjHA=="}},
+    "x0": {"$shared": "s35"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s35"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "r57Rp5tSoxw="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 16], "b64": "AAAAZME7rZwAAABwAP+onAAAAFTtD6ecAAAAqESdspwAAABemvCwnAAAADJXvbCcAAAAiJ+YsJwAAACQ3F6ZnAAAAEIHT7GcAAAAoPCRmZwAAAAYHXKpnAAAAKzEb6ycAAAAehTqspwAAADg89GtnAAAAABeq66cAAAAqMsnoZw="}},
+    "grad": {"$shared": "s36"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 17
+   }
+  },
+  {
+   "label": "a gradient that underflows the other way, 16 parameters",
+   "args": {
+    "points": {"$shared": "s34"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [17, 1], "b64": "r57Rp5tSo5xWroKgm1KjnJPekaGbUqOcWqMNoptSo5xb/IKem1KjnIBRWZ+bUqOcFvNyn5tSo5zrToWfm1KjnB3DpaSbUqOcDhsqn5tSo5ybYJ+km1KjnGkXdaGbUqOchK21oJtSo5xylFyem1KjnLchXaCbUqOcL8cmoJtSo5zFq4ejm1KjnA=="}},
+    "x0": {"$shared": "s35"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s35"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "r57Rp5tSo5w="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 16], "b64": "AAAAZME7rRwAAABwAP+oHAAAAFTtD6ccAAAAqESdshwAAABemvCwHAAAADJXvbAcAAAAiJ+YsBwAAACQ3F6ZHAAAAEIHT7EcAAAAoPCRmRwAAAAYHXKpHAAAAKzEb6wcAAAAehTqshwAAADg89GtHAAAAABeq64cAAAAqMsnoRw="}},
+    "grad": {"$shared": "s36"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 17
+   }
+  },
+  {
+   "label": "a gradient that underflows, 17 parameters",
+   "args": {
+    "points": {"$shared": "s37"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [18, 1], "b64": "r57Rp5tSoxz+zaKhm1KjHHeubJ+bUqMcVMyAnptSoxz+FwSim1KjHLhuLKKbUqMccaaMo5tSoxyLhf6hm1KjHPak4p+bUqMcPwDnn5tSoxwnzmSem1KjHJk2kp+bUqMcaDhOn5tSoxyZHZ6em1KjHPznWJ6bUqMcci0AoptSoxyXm/ijm1KjHJ4kkKObUqMc"}},
+    "x0": {"$shared": "s38"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s38"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "r57Rp5tSoxw="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 17], "b64": "AAAAxEK7qJwAAABw4MmwnAAAALakobKcAAAAxBo2p5wAAADcv5SmnAAAAPjgE6GcAAAAkGRMp5wAAADk5ruvnAAAAMB5qq+cAAAAEKHZspwAAAAs0H6wnAAAAI7MBrGcAAAALAJnspwAAABmbfGynAAAAPTERaecAAAAwBjInpwAAABE6AWhnA=="}},
+    "grad": {"$shared": "s39"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 18
+   }
+  },
+  {
+   "label": "a gradient that underflows the other way, 17 parameters",
+   "args": {
+    "points": {"$shared": "s37"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [18, 1], "b64": "r57Rp5tSo5z+zaKhm1KjnHeubJ+bUqOcVMyAnptSo5z+FwSim1KjnLhuLKKbUqOccaaMo5tSo5yLhf6hm1KjnPak4p+bUqOcPwDnn5tSo5wnzmSem1KjnJk2kp+bUqOcaDhOn5tSo5yZHZ6em1KjnPznWJ6bUqOcci0AoptSo5yXm/ijm1KjnJ4kkKObUqOc"}},
+    "x0": {"$shared": "s38"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s38"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "r57Rp5tSo5w="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 17], "b64": "AAAAxEK7qBwAAABw4MmwHAAAALakobIcAAAAxBo2pxwAAADcv5SmHAAAAPjgE6EcAAAAkGRMpxwAAADk5ruvHAAAAMB5qq8cAAAAEKHZshwAAAAs0H6wHAAAAI7MBrEcAAAALAJnshwAAABmbfGyHAAAAPTERaccAAAAwBjInhwAAABE6AWhHA=="}},
+    "grad": {"$shared": "s39"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 18
+   }
+  },
+  {
+   "label": "a gradient that underflows, 18 parameters",
+   "args": {
+    "points": {"$shared": "s40"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [19, 1], "b64": "r57Rp5tSoxyZUlilm1KjHN7nVKSbUqMca7pVoJtSoxwC+nykm1KjHCwA1aCbUqMciQEno5tSoxyX0lOem1KjHPdjL6WbUqMcD9+coZtSoxyK8bufm1KjHAdL2p+bUqMcSGR8nptSoxzNa62hm1KjHLpGTaKbUqMc8JWmn5tSoxyuukaim1KjHJRVbKCbUqMc/axpo5tSoxw="}},
+    "x0": {"$shared": "s41"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s41"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "r57Rp5tSoxw="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 18], "b64": "AAAAsGDKk5wAAACItuWbnAAAABCR762cAAAAaCWlmpwAAAAMevKrnAAAAJh0qqKcAAAAMJj7spwAAADA1RGVnAAAAID+0qicAAAASlorsJwAAACgTt2vnAAAAM50qrKcAAAAiMuQqJwAAADUXxGmnAAAAH4RVrCcAAAABJArppwAAABsJJWtnAAAAMjGn6Gc"}},
+    "grad": {"$shared": "s42"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 19
+   }
+  },
+  {
+   "label": "a gradient that underflows the other way, 18 parameters",
+   "args": {
+    "points": {"$shared": "s40"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [19, 1], "b64": "r57Rp5tSo5yZUlilm1KjnN7nVKSbUqOca7pVoJtSo5wC+nykm1KjnCwA1aCbUqOciQEno5tSo5yX0lOem1KjnPdjL6WbUqOcD9+coZtSo5yK8bufm1KjnAdL2p+bUqOcSGR8nptSo5zNa62hm1KjnLpGTaKbUqOc8JWmn5tSo5yuukaim1KjnJRVbKCbUqOc/axpo5tSo5w="}},
+    "x0": {"$shared": "s41"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s41"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "r57Rp5tSo5w="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 18], "b64": "AAAAsGDKkxwAAACItuWbHAAAABCR760cAAAAaCWlmhwAAAAMevKrHAAAAJh0qqIcAAAAMJj7shwAAADA1RGVHAAAAID+0qgcAAAASlorsBwAAACgTt2vHAAAAM50qrIcAAAAiMuQqBwAAADUXxGmHAAAAH4RVrAcAAAABJArphwAAABsJJWtHAAAAMjGn6Ec"}},
+    "grad": {"$shared": "s42"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 19
+   }
+  },
+  {
+   "label": "a gradient that underflows, 25 parameters",
+   "args": {
+    "points": {"$shared": "s43"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [26, 1], "b64": "r57Rp5tSoxxgCDSim1KjHAet8p6bUqMckvbWoptSoxx/xCWjm1KjHGvZ16KbUqMcWlAYo5tSoxzTPtukm1KjHIxQEqKbUqMcn26/oJtSoxwgMpygm1KjHNOYDKObUqMcurQdpZtSoxzTQm6em1KjHDsEUKCbUqMcFX+io5tSoxwP/y6im1KjHGbqqqSbUqMch7lgpJtSoxw0keShm1KjHBexr6SbUqMcb7uUo5tSoxwCP16im1KjHDZzdZ+bUqMcs3vvnptSoxy4//Kim1KjHA=="}},
+    "x0": {"$shared": "s44"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s44"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "r57Rp5tSoxw="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 25], "b64": "AAAAPFl2ppwAAABQ472xnAAAAHSg6qOcAAAAwGivopwAAAAQFeejnAAAAFQ55aKcAAAA4P6yl5wAAACMOP2mnAAAAEDASKycAAAAPLLVrJwAAABwFxSjnAAAAKhPn5WcAAAAuLfGspwAAADQaQaunAAAAGh+vKCcAAAAgH6KppwAAABIojWZnAAAAEAph5ucAAAA7DW0p5wAAADAbA+ZnAAAAACN86CcAAAAtH7NpZwAAADyVriwnAAAAPhFxLGcAAAA3Ht6o5w="}},
+    "grad": {"$shared": "s45"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 26
+   }
+  },
+  {
+   "label": "a gradient that underflows the other way, 25 parameters",
+   "args": {
+    "points": {"$shared": "s43"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [26, 1], "b64": "r57Rp5tSo5xgCDSim1KjnAet8p6bUqOckvbWoptSo5x/xCWjm1KjnGvZ16KbUqOcWlAYo5tSo5zTPtukm1KjnIxQEqKbUqOcn26/oJtSo5wgMpygm1KjnNOYDKObUqOcurQdpZtSo5zTQm6em1KjnDsEUKCbUqOcFX+io5tSo5wP/y6im1KjnGbqqqSbUqOch7lgpJtSo5w0keShm1KjnBexr6SbUqOcb7uUo5tSo5wCP16im1KjnDZzdZ+bUqOcs3vvnptSo5y4//Kim1KjnA=="}},
+    "x0": {"$shared": "s44"},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s44"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "r57Rp5tSo5w="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 25], "b64": "AAAAPFl2phwAAABQ472xHAAAAHSg6qMcAAAAwGivohwAAAAQFeejHAAAAFQ55aIcAAAA4P6ylxwAAACMOP2mHAAAAEDASKwcAAAAPLLVrBwAAABwFxSjHAAAAKhPn5UcAAAAuLfGshwAAADQaQauHAAAAGh+vKAcAAAAgH6KphwAAABIojWZHAAAAEAph5scAAAA7DW0pxwAAADAbA+ZHAAAAACN86AcAAAAtH7NpRwAAADyVriwHAAAAPhFxLEcAAAA3Ht6oxw="}},
+    "grad": {"$shared": "s45"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 26
+   }
+  },
+  {
+   "label": "one residual, 16 parameters",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [72, 16], "zlib": "eNrtz/9TE3Qcx3FQEFERAeW7HH4hROVL6dQ7wDenYC7npDK+6PHNTAjxlm0yzAgMhjCoQ+b4GtBYIBIwRmwCAz8wYoABp0tUho3yBiecJyYiIAKht8/+hD6/7PPL57f34/UsLHj7bkAhud+ukKyv36Hfod+h36Hfod+h3/E/7whqzZxZSBPAiU0781hFMige2Hh8fFEAIt6fTgcsxUBXu+zvFrSDOPf5B7HVN2ClmzLtrmc2RBm+8bRLLAPV0cah3uYGsG80XvXwt2rE1fTnLUZXoHoX6z3tTTXwMNk0Y2CXFCpDbxbM3ktE2x3e8z3DqIZK56ltxVLOWz9hkayP+x8Q9nH/PcI+7g8n7OP+cMI+7q8n7Ov6lYR9bb+IsI/7HfrI+rifS9jH/TYGMUR93C8l7OP+HsK+rn+esK/tbyXs6/pLl3w/29hT3ocuoHjhxB8XdiFoGJp1/8KkCK2IcL4ebtkIT4wOxfns7wBnZULQeUYleMVU7+DII1Az67K5fcoQDHAkvhrPJng1zCtNE4tRcHS6X7dfDRr3mBK/KigDyvrgr/nsZrC2cx2hr8lDR7e0dHxKXbozMrd62vwSmlg4Nbt7NQ8OTD7Zt+V6O/ysGJPaNPPhecivARaBEuAyvOPs3RQgmVV3LN6tgoUhUweWKQd9N7Jp6sgnBXA/3EptJ2yGZw2TOwISG5HZxEwcfaUErXU7rZHerQPZuumBzogWuJ1QsT11VIgM2D40tYkIzrifNmM2Zr/zKYR9bX8IYV/Xb0vY1/ZzCPu4P4uwj/sPGiiJ+rr+eMI+7qcR9rX9TvZkfdx/lrCP+6sJ+7h/602yPu7foCDr4/4qwj7u7yXs6/pZSz5brt6jWhSj74e9in2XyyH1mep8oHEh2NROLdubcAekRY9zLzMVcGeGTTmbUAWv70lsTqIs9LJEcOXEP8XwvhMlSCWXQVdWSa+DVROK0vS5W5ZL0Gual+XuhDqo5HZtNuK3QozXGqek5HIUX8H63evvWviwLjPKtfsaCpykfVzBSkLnfOw9Xn4uhypGqWV+txC8GbkTuXMyiE19WJHUpQDVG2al4MENcEwWRC9bm4O47XUZJhcrIDSQuaKnoQWOR0vPeaAm5Gpra/40SIr6g74N3cgVgdGY/7wy8xZ8tHcx2mfbdbSZ6p8291Mt3IrjG/6YmY80Q6HHx15kQ9CVx8dCVO0wHjZ97MhhHlRadfhe7ZNAmyKpihW65NOpPWUNIsijBzteFaajE6Pm/umaXKjt6f3sqYUM2gZXFNQ9bkS1X8pPRjIkqFQtS34hFMMMJ6XnWX8LCL6ZXM7u+AXtc277yru9BjjXHB9p0nLe+eOEfW0/g7Cv66cR9rX9iYR93H+bsI/7qUKyvq6fR9jH/RmEfW0/n7CP+wcJ+7i/iLCP+9sI+7jfdIKsj/tTCPu4/zlhX9c/suRvDej6d19GFIREdrZSbeWwzcyaRlm6S18/neMS2wz1ozXGh7MU8BeXOUVliiCz9VKMRd0PiJIf7LdBVQj184OZlNsyMKF4KyKoTciHGfmIq5KgHWqb4f5wMYSte8Uu4rXCqoudZjcHylGYk/I+v6wGSiI1hn07+eg/IOc5+w=="}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [72, 1], "zlib": "eNpreG328L0054GCgLmPQPSjFUq3QfSRDe1g/tzd8++D6Jlv7K+D6L9dxmD1P2rin4DokpRCsLq4w5r3QPRtuetvQDTDTJ3XIPole9kDEM0l1HMXRL9dcPIZiL4muRks3hfwFGxOQXzn1ddP3u+fsjLrNoiewde2H0RbME+4BaJTAhrOgWiOXuENIHrD4rtXwOp3Cz0G02bpN0H0ltVhJ0H0ksKFy0F0AiPbOhD9xufrJRC9oNr8BIhekznjAIiu+P/6Moh+wcvxBETH5ab9dtr8Yf+BOZc/HV+wcf+Dl8/UTgBphomqYSD+gvppIiD+gfSM/SD+gfCpD46B5O2/PwXLzyxpBNEMHDaiIHUP9rdNB/EdknQngtQ1WOqeA9EO1w3vgdXbzZ4DNue0aCKYXqH5BqzeanoHiBbwWuPlP/O4vcOe26+2de2wZyhbZOLYNmV/w7LN7E5AmuGp6VE7EN1RtgssPq0s3QHE/7Lnow2If2YGE0icYV1orj2IZvu8F6zOv/gEiN9QkLnRGiS+rWoZSD0D07xHYP2tx++C1a8Nfgcyv6EjXRJsjkNlN0jcYTrHzNBFK+0Bvu9PCA=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT8="}},
+    "lower": {"$f64": "bff8000000000000", "repr": "-1.5"},
+    "upper": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "5NtZVOnykD9Wh+JPWNrBP+pd909LSJM/qBPDPZHNtT/Axn+qdFnGP9pOScmitK8/l05XHJGjiL9a5g9EiOSWP67JzFXsEbs/wNkGmbDiuL+uacJbYG+1v5/eu4Dyo7E/+IWDye7OvD+hevMDd8OkvzggwHA7wa0/hZQc3OSGkr8="}},
+    "cost": {"$f64": "3f2a540988d1848e", "repr": "0.00020086876284878093"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AHaiNEGGlL8="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 16], "b64": "AAAAECZi6r8AAACIZHsDQAAAAECCuuC/AAAA8Hul6T8AAAAIlgsRQAAAAMDUBMk/AAAAgMx0/L8AAAAAEirhvwAAAGjywvY/AAAAFuQMFsAAAAAAnzgSwAAAAAAdgdQ/AAAAEK9t9T8AAABIdjICwAAAAIDtOrs/AAAAYJOS+r8="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "hcAljAjskD9CQFJ5tv2ovxYnkf+AdYU/PN1PrwZzkL8fO6cJgt21v28E2y38C3C/iqhl5GJAoj8NIyDKnASGPwZ4AHOsMp2/zKOg7iJJvD9r+JY1q1+3P76g2SJxTXq/iT47wuh8m78MSnihxFenP6xsBK8Sd2G/g3KSChgLoT8="}},
+    "optimality": {"$f64": "3fc3d6e685c56069", "repr": "0.15499574214732384"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 8,
+    "njev": 4,
+    "status": 0,
+    "message": "The maximum number of function evaluations is exceeded.",
+    "success": false,
+    "evaluations": 72
+   }
+  },
+  {
+   "label": "one residual, 17 parameters",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [59, 17], "zlib": "eNrt1vkz3GccwHFFaolxRpKVSsRZjUFiVYX6EEdoVJmkQSUNkq4GIdmKa+OISZAwmJJiq1Zsy9f3W1ZV7FSDhh1hpSrjrKulh6TUESE7caRPOvP8C+3zw+4vn3m+zzGvef+0grKXv1oQ/P+TLSDDofAoPAqPwqPwKDwKj8Lzn3r6shd/EbjeAnmce8GCjA9uuWZCC+1USAhwS38xycATvmrgYncn5EjHbEvLk0FnnhN06i0JjCfHpJQMNIOm3xN2rUZNe7f95lGNSj64NJxw6bmfAf1pscG7p69ATpwRW/eVeLDebjDuc7YSGqtUrW4qSWAsX4l7xV4C8Vv8wfTrV2Ew+1uzAw9F4DWflCirEoGf8J2D/YwIhLH8FH4oDdygi91neI1Q3uh/wb9IBCfbS+7JHcTwttrE5jOWGI762jhXZ30Bld/5BJXdFoGOUp+x7gMR3DMIas2mRaDHXbv2IFoEuYVOC9e8q0HPLm/IyEgM83tmVvvsxfBpXuyv7cMiEKzOH0/oYiDLXPDq0kEKHHxcLD48REHwOX9H0wgGTuWnZLjqMHDib6dYB7S/kylNu/gXDTsC8ro8H9FwJjHO00iLgogOl/xptO90YSlzyZ4C90vyGH/0jvfk9xTXloKh8KTDR+K/hhzrW9ruj2kw0Xsv+iR6h+flOZbEoV46Bghx4B5ZhDhwj2pCHLiHhBAH7qEEZDhwjwVCHLjHFiEO3MPbiwwH7iElxIF7aM2Q4cA9lJfJcOAe84Q4cI/XI8lw4B4thDhwjwJCHLjHHCEO3OODZOTQH13SrsitBZ6NmYf+nxRIecGXDdG0OBK+NvU+AxuNngO+pjS4n6ty0ETf2TGun6Vb0WDM87cqQrOq7vdW7T8ocFbuH9RF+5dU9p72RVP0Q8m0GZrhDUNJvWjfUpbBdqxvAo5lU30eupd82VzlOppcvm3LcXTO0JMfKixF/4eFg5/w3Cl4lsPSGEXz7sJwt3o4AwVTkfUqGzRYzkrbutwo6DWMe3PwZxom5kSOoyM0pEftyk41pqCL66fzEboH+tWP/DwoiM54ypeh9XO7qbXdQMGNkNucUpkYDPyNWO2jNCwvDbffRe+UbzPulXn86xgnxIF7rBDiwD1uEuLAPXw0yHDgHjaqZDhwD9f7ZDhwj2ZCHLiHhBAH7qGWRoYD9ygkxIF7fPwuGQ7cY50QB+6RwCbDgXs0EeLAPXIIceAe0EqGA/c41ovOx4g6OBHPG+BYSKY370UNRDLWpZpKFNQ3Byaqcxko/EZiXxTAQH2vScv5rRpo2XvVSrqLgTDvPo/OHQxUbFufapHVQIeecs9pdL/zwNS+w8oUxM22tS2jdRlfueTxeg1IN1NWttuJYcLj8/P7djIwG9Y/UoHeCRSyJ+XofOZ6VB39Wh2wYqPCck0oSKB+krBMKah4oy8x5SwD8YnFLG1TBkKDnSfu7KfgUHFuyMAaDXM+v8nCn9LgbDdS1SOvgcUkDVkKui8w5jzsN6NAS86zXkXrqY39UbX7KPhyhrWpkygGodqPaamrNOwpLP7qDnqngqO+Em1OwT8xA5z2"}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [59, 1], "zlib": "eNprYQ7bW2110F5m8q2dILpDOVKnBkivuHfSHETP8VPYBxIPqXm/AUSveW0uCxL/czI4HMQvibzxrwpI59yWOA3ix3xm0AbJuyzMaALRMVeZzED0jkXyrCA6o/3QLpC6ljtnTEB0wCzBUBCtslpoG0h+ejzTCTY3hgNGgR+m6n64s59hbabSvB95+xl014nMB9EnS3WaQPT6FYb1IPr5aXGwPLuU+UIQzTxXpw1ET+tbvR1EHyxeeBZE3+9ZMAtEz21pAuvvPP04B0QL3mFqANHHVz7uBtEmv3eDzRN3DDoAovXLgneA6InBy+KBNAdD178trBvtGR5u/lnHn2DPcCuaB0x7NnyYBaL7J96fC6JLrbnqQfQf2XfVIHrmpm/TQHSqWEEqiM5Z0OwPot2/VDaB6Pl508D6hb9bbgDTYcJgc6ZlG00E0emtIWB7vAwvxYDo4wHnUkB04vOSvUDaQfnivz2RM/cfOKsgoHi1ZT8AHUPRHw=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpPw=="}},
+    "lower": {"$f64": "bff8000000000000", "repr": "-1.5"},
+    "upper": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "GkR7W5+Yqz/yn9RzckGoP/eICArYQag/vO7WyAlhqz+P3meuA/yqPyfnxL7GQKg/yxpvNtTZqj/c66M32NeqP39qF4d9IKg/xmZMEGVBqD8/E6boTEOoP2uA9HvKQag/+jDe9hg/qD+JWaE0mMqvPxVOHQi/2Ko/8fDWv7zZqj+cBSDLykOoPw=="}},
+    "cost": {"$f64": "3ec01f0cf56b9f50", "repr": "1.9218077044087044e-06"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AOGz+X4PYD8="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 17], "b64": "AAAA4ACrvb8AAABozPYLQAAAAK7d5Q5AAAAAAJSHgD8AAAAor1zYvwAAALj+/AdAAAAAfJ2JCcAAAIC6CbsXwAAAADADAtw/AAAAvrqcC0AAAACZIaAYQAAAADKiGQ5AAAAAtbc4AkAAAABAz6W0vwAAgEvBExHAAAAAGmMrCsAAAADAmT0fQA=="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "7at7orzHLb9gYpaz4RF8P0SCOWLKA38/ekRlSJaX8D5dJE1iR3RIv8dUgUU6FHg/Cy7pKVmieb9JBuVmBdKHv/tL8FcjHUw/IkA+zni3ez+B6dgl+7eIP/l7rRnJNn4/Fuc/fF1Kcj+uokiOzrkkv99nzFZLJIG/azj+dLtEer82qcxs21uPPw=="}},
+    "optimality": {"$f64": "3f98431f2e98e305", "repr": "0.02369354936510872"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 8,
+    "njev": 3,
+    "status": 0,
+    "message": "The maximum number of function evaluations is exceeded.",
+    "success": false,
+    "evaluations": 59
+   }
+  },
+  {
+   "label": "one residual, 20 parameters",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [88, 20], "zlib": "eNrt0Ps31Hkcx/FaSsosOR3d1FJK16kT6zLJW+lCozpbNqQ6bU7S0ojWZqtVMYZqkFlR5JJLYzDGlAzD+Iz5jrYO7bIUGWmnm0K0bUebzLScM5/5Gz6nM+9fXj++H+eZeXX8BJBJ7s7OJNtncBqcBqfBaXAanAanwWlwGpwG5xfitLYpuPHn/XpgWw2Fs3KKIPiQ8PDW5hKw3rDDfI5fGRitiUrdr0bgm5xyqutTPdyU3ufme9bDCH1vSoyDHMKOdcfGfR8PNjM7UzPuREOU2j3kkaYWPNz+GY61P4Oeb9Kyc9anQbLv60Qv01swbStnp/YrMZS1id1SXiWg8Hc2xczOPEgOsIxbOFwLOzntNkpJFVTcbt6jyj807ntJuA/3GyLch/v1Eu7D/VII9+F+rYT7cL9awn24XzPhPtxPRLhP3y+ecB/ul0W4T9evmHCfvh+HcB/ul0u4T9fvLuE+3I9HuE/fL5Vwn67fEh+yfbgfRbgP9ztAuE/f79mY72ftFbVmwdgf0/3WZxJz4HzF4ihky4cLUWqNfHoZrNgSyLUslUPfrcBZn1zlcNzth8lDbQiy2u7t4g3JQf51Yel294NQMWWVYtR+HaqLbc3bw5HBaP0fkZzoJPRhPadjBlwAc4a6z26wEi5FeHmX9t4EevSa9RwuD7m6mBnPvyFEbbl5LuI0GTx/WMNpufQA0evLw1gmLBR0wCrp+BQKAvucBHc16XCHda++7ogIJvfsGbzpKQTVSKxXZDoF1YuCpmTNp8DX5LP/KFsBs5c/3VHeREGYn+SI8+BFpPKal36RfgXFHnk/WXSuAWZNcHANnZ2PPCb1/c3sPov4cWcZGWY1ENoTSfOwkoAmMqBXPlCIup9oFi1U8kCsbpY0ezeAidhi2F9bA6XbejeYZlwb9wkJ9+n73SPcp+vnLiPbh/uxbpHtw/1CCPfhfksI9+F+0YT7cL9wwn36fq6E+3A/LuE+Xb/FhPtwvxrCffp+2wj36fqdJNyH+20j3If7HW4g26fvZ0e4T9evg3Af7ucUQLZP32/qmK/fIW1jqFIJnSsL+bTeAjTaHmxn86oMZFE9nteY5WAJFo86NjdCzPzhXS4qJdQyrRKnSpXQsqw1iZ3SCFkn241YD5tQe0wr8rYuRG/DGPlvfqRAPXPwKfNoGYqoXPNx3Y0sJEupu9JqLAfhdhFP1lkHxrWjFVVeQhSttrBbEZYOVj4l1gFvKAig2Qe8a5LCwW8GVuZUFyHW6vP0GC0FZ6sSso852aGlQzYNj3OFEHzKR/HsgxBatPHdWo4SHOW9bQMzlGCp7UkVVVDAS3/HXtKohLmcEHfnJAEKzglRzonJQ0YJAWsruQrY7XbiU9lpPopIYazNK+KhknMnbkceqgPnvxwKNZoa+HVvjnJVtAAZKR52hXx3GarVj+OMCxQwYmYvKOFKwVz0sWtBWD7KNjvdz11KwXa+o6Yx/jLE2DqEyEaKYV9QyXSLCiFsFu/bwZBQsCgjTVIJFPyGvjVZV6wAGpc288EABRKV1MliNBmJjmcs9/a9ik79JCztKWgAU4+KkfjKfNTK61ezt8ShuGUXc7sCa8CywWcDPUgCt1kZTf1nitCE1eyJWXsvw9MuWnYBqwHMG1n/ukZI4eMWmmhOVfa4b1oS2T59vzuE+3T9XhHuw/1SCffhfuGE+3C/DsJ9uJ894T7cz5lwn76fJeE+3G8r4T5dvybCfbjfSQ7ZPn0/DuE+Xb8nhPtwv1jCfbgfc4Bsn77fNcJ9un4ywn24nwODbJ++39wxX2JbeWaLgALb5QsS2hPY4Cg+Qe+u5kMIZ+1RxqRyWMEU+Ac5KoHPiN9Il1OQ8Mbf328TBbELd79+wVJCtijeRyXIQ4qJ71dV92ejja0zeI/pCgh/4P3iKrsINfq9ZYg6k1B71X/HYqxr4fe53FDpy2pwSRx93vOEj5q6KxXXVemQ1tnxOdtWAb/UeAJLJoU0/rB23sTr6H/ygYRA"}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [88, 1], "zlib": "eNodzV1IU3EYBvATyjaTPi7WJ6wMshVqhWipZGdba+CWBYLDxHA5kRoEw0ZkLDmrVYJpkEouIpJMKoRqVyPSnWVYRrq7SIg1UGJlWytrc0bUnufqx/s87//9K/pmf6nO58v97dvi0HBH+g0DvmHmNxub6Rpf9zf4OKDinmbBQYvMeubjO9xL8IIjSVOP+hNwtMW5DB9OXU/DXGXPT/jKVb8II/u+sPc661JQe3GQ79Qjih/Qqq/NwGVLh+HTTDL4Qhkvg71tisPQfdKvh3WFjexXdmjZr+1MU7npViU8dby9HFpLoyaoVr09AocPqCvgXfVEFXPf5xr40j5QDV0xD/0YbOWevyJxCJqK3nDfXFbA/69m8o7BUce0OJFIBW1Wf/Jsjj9Y4NhSDKV1Q1pXVpt3zxxmYU6Rhvem5jdzb+ZMCZQtXzvp+GQl88JnIb63H7UwL7U2QN2lvG7mCxE3vfF9hPs19bc5G8PNMGpY8YfvBp0DnKuGMtwLndsKn3r/auaNUVGIbdi1flVY1MWM8YOa+0HpnamtOquuZdMJMavcJU0j180GlqDcKovo5dDz01DaKa1mv/jBw9n+uhez4HE94B37kzEo9Pi3M9+4N5deK2+iJVcMvGuMhHl3sjYH/wp9nv2827X7H/v8YjN6W1R8f1kpi/8BCiFgXw=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpPw=="}},
+    "lower": {"$f64": "bff8000000000000", "repr": "-1.5"},
+    "upper": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "nQx864wpwz9OpzT9xYWVP34hM2i9+qg/XWOqERCwrT9GsV1POrfDPyWXlLe0P8M/k781Bz2owj8NjA0X1ezDP7fbujYQ/I6/r3OXK0lUmb97dK2r3qPBPwlAsPqFtKK/0ZLr4YRHg7+DKouf2lu5PxLBTEIuY7c/tW6Xy+t/pb8AMIQBm1yVP+LaDZ2jbsE/D8Vu8zlxuj/5Rw2vGradvw=="}},
+    "cost": {"$f64": "3f46d5aae8973df6", "repr": "0.0006968578829233396"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "QOhE7T4do78="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAvOFvCEAAAACAHvXrvwAAAIBfxM8/AAAAAOLntr8AAAA4SNgKQAAAAGiiOAhAAAAA+JfY+z8AAABQv7YGQAAAADBhn+e/AAAAdAZ9BMAAAABQWPkCQAAAAGhLEvm/AAAACJoi/b8AAAAo7CHyPwAAAGj3V/U/AAAAOGrWAcAAAACA3gjGvwAAAKhquPY/AAAAAKDpwb8AAADIjTEKwA=="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "aPZR9IYxvb+utdo5F7OgPybTjyKh+YK/ninZvzpdaz/OUcqs8wjAv+0IgcSG77y/YkwXRw2isL8zGru+hyK7v9olDjFxOJw/2G2/2ep5uD9EWaZux6q2v6Op206N860/SLFoGyxnsT9xLOA7bamlv2EfTi15f6m/jfBl6jhPtT9SdWj0zlJ6P2tQW0SGJKu/67bt5CtmdT/0ue4yuUq/Pw=="}},
+    "optimality": {"$f64": "3fc703d3ba8592f2", "repr": "0.17980429275043935"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 8,
+    "njev": 4,
+    "status": 0,
+    "message": "The maximum number of function evaluations is exceeded.",
+    "success": false,
+    "evaluations": 88
+   }
+  },
+  {
+   "label": "one residual, 25 parameters",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [133, 25], "zlib": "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"}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [133, 1], "zlib": "eNodzn0sFHAYB/ALbRybq25i1GYStjYyE81yLZbL7Zxo+UOFFjJRamVeIy8lRJ04XXHuLCeXosaEO3OVvIvubliuea2OapO89fZ9/vrseX7P831+ap93Ao5sm+rV58tB8LGVPhT2vZAFQ5+FWnqvj3ejuqGs7jgM7POl/rfUUtozygoOgWL+Bg9eshTyYUJEBe2ptphS7mSkJhCuV1ZzodNQTBg05PbSvpnCgfKjRI201y0wof60xIXu8Z/tp35AJ5tqVo0L1WfL4ig/7W+AkVQ7owy3W1+p+W97iuM01K8smaIfobm9gbpC3L0VNatXzoJq/i/aK2nyXMc7Z7jwC9xzLX4Jjo1KVqFFkocx5uye2BpQ+6V6jMP++VsDcPLEYhessw+cgz5m7+luQ3kPE24yZ82hyc+JNco1fkT3GJFBdN/DzZLeDYNc2revl2U+tDbitPOPPeAd0PvO7B6vhex0aQucHO26D4VvuiQwXCsQweVgUR30S99Le2KjcCnN2eieQ55njBzmvByogbLBRNpjN641QBM1SwXTEhb64ObOTQ0M9Z5tpr1RWRXNO/bepb7TQbov22FBd2Y6RDJoUGRUwkKheym087/XBL2CjeWsTxplWDJXCFny37HwO1/QBFeHRFIYu+zeAHtGw3qh4EycDFaMVVZCFc82BXrNt6XBBc/8YsrbFdsIrztIMqAuet9p6Lx4xZvmGHPOcPgpOwkGfOxpoTuKuHaY/EfXQTkrDhWwtaOgiv5btET/5hz1onlrZlQqZBxxFWTZFPkymttrb8Bi4ambcGC7OhO6XijJhlUT1TRXnjqVA7kjiVSf1E3Se7b6bR7s7GvLhYqbYsqzE1nR3PrsKvUntIwCmMccKYKlr+1L4HlpcT60uniH8mJ4IXTfpvMQ5Uwt+JOtnAzqS4fcKZcRE031OZ0W96O5hz9c7TdX6ZUWZT+8vir/AWDAGEk="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT+amZmZmZmpP5qZmZmZmak/mpmZmZmZqT8="}},
+    "lower": {"$f64": "bff8000000000000", "repr": "-1.5"},
+    "upper": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "qopo8GiNuT8lyW11otmlv4t+QAf/K8Y/o2leVlNIpj8qadjQhIDJvylr/OQPXoe/7/tHAC3IiD+vbkyJO8G7P/xY3adwUZa/NNFnNh7DwD/6wkqNivi7P0Bh6igTaL4/sXvQSYB3oL+cyLIkn2vCP5Vf6GGl28Q/bkDFNkGQs7/8qAkBDC+dvxgfOkXwLYC/kGKPZok2ZT8K8CBV35WRv5mPJUhL37Y//CfD4l4lwr8mnmT/b0yvPwBtRzVYMDU/ZEaAFJs3o78="}},
+    "cost": {"$f64": "3f1a764eb56d828f", "repr": "0.00010094504737657494"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AEMvUIEZjT8="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 25], "b64": "AAAAgGus8j8AAAAslTUMwAAAAGDHwei/AAAAwN4D5D8AAAAAFyvEvwAAAKBievy/AAAAAAairz8AAABAkcroPwAAAPxU3gXAAAAA7HGqAUAAAABQy2LyPwAAAIATy7y/AAAA3NqiAsAAAAAwUWERQAAAAIa2ARlAAAAAnCyjHcAAAACY0PkIwAAAADAN9OO/AAAAwC3O778AAABg7ejuvwAAAMCZW+8/AAAAsOge7T8AAAAAoF+tvwAAADCEnO6/AAAAiKQeBsA="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "F/3XlSP7kD8RWBsLC6epv+O99x1Yg4a/dzLHxXUzgj8EOzYCIFdiv/GaxhKc5Zm/NPcb2QvETD+NkjISVouGP6yY1xXr4qO/gtM/yosQoD9hPqy7L7iQP07TCK78Llq/PNCQ4XDyoL+Wf5OtF5yvP1+zmc17vbY/HWpJrH/zur9xEV0iTbamv7JCoj8TJYK/y9mYEDPsjL9E4+MAuhuMv5Ie9Z0BhIw/ls3bsjh7ij/zcRdoErZKv/LhbsY91ou/5sq+bmYdpL8="}},
+    "optimality": {"$f64": "3fc53e40e8d00397", "repr": "0.1659623276500752"},
+    "active_mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "nfev": 8,
+    "njev": 5,
+    "status": 0,
+    "message": "The maximum number of function evaluations is exceeded.",
+    "success": false,
+    "evaluations": 133
+   }
+  },
+  {
+   "label": "one parameter, 2 residuals",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [10, 1], "b64": "iMkkxyGR1b+IySTXIZHVvwAAAAAAAAAAAAAAAAAAUD7kowtyn9rQP+SjC4Kf2tA/ploWmMgn0z+mWhaoyCfTP5VFcBoyM9M/lUVwKjIz0z8="}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [10, 2], "b64": "1iPuL8beuT9I2eP8k37SvwjZDjXG3rk/oP42/pN+0r8IiX4VKv2yP2hQqqh0t9C/6xhqECr9sj+UVlqndLfQv6IcFNAiU6s/OEpTLFOuzr9OvQPGIlOrPzWruSlTrs6/WMavDNLgqT8s/s/Upk7Ov7AZowLS4Kk/vFM30qZOzr94DIsXp9mpP1TDUsLMTM6/XnJ+DafZqT+wHbq/zEzOvw=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "iMkkxyGR1b8="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "lUVwGjIz0z8="}},
+    "cost": {"$f64": "3f9d9a847bf9cd80", "repr": "0.028909750048524696"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "eAyLF6fZqT9Uw1LCzEzOvw=="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "0OPVmGMPtL9tZpVdIvCzPw=="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "go4VlRQxl78="}},
+    "optimality": {"$f64": "3e396f573b68e6ed", "repr": "5.922029913809824e-09"},
+    "active_mask": [0],
+    "nfev": 5,
+    "njev": 5,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 10
+   }
+  },
+  {
+   "label": "one parameter, 3 residuals",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [12, 1], "b64": "RM2DbUM97L9EzYN1Qz3sv3ABIvt17rC/cAEiO3busL+8pRQljOnLP7ylFEWM6cs/4B3YFnLE0j/gHdgmcsTSPxCW20lMMtM/EJbbWUwy0z+UuTUvMzPTP5S5NR8zM9M/"}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [12, 3], "zlib": "eNq7WP80bNOHx/vjFi6eGe90wZ6F5f9iqx1n9z9frBAJErd9xz8HJH6GsW45SHyPT3626cYb+ycw7iiXX7nf/lnf3BNLNh7c/+aGdQFI/E5NSBNIPGRD+RmQuMNH92n/jC/vN07bXfmpbbN9jdjJuuSWXfvrb+dOBIkfL2LJB4m3tD0uA4mrsemX6O27uP/V9ZN6V3032P8Q9nm8R2nH/o8fg/JB4sI2giog8QcPom6DxGUYhVMuzLm4X+vgYn1Llg32W7bWfTB8s33/nuNm8SDxWdKvVUDiCQ09L0DiJw6ucegCimfarSifx7zBXuXoSZf9r7fvL/nd4QoSZ3+S0AQS7/iz2wckDgC2RJ/k"}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "RM2DbUM97L8="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "lLk1LzMz0z8="}},
+    "cost": {"$f64": "3fa6433f5fc2a260", "repr": "0.04348180812786917"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "yMGsQIqc0b9pPqh3ngOwPyTFyUS/67e/"}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "GIvzXcNn0j+y34EOPWHFv/GKilz8k78/"}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Np0Yk0dEur8="}},
+    "optimality": {"$f64": "3dfa33b302f98980", "repr": "3.81288558863909e-10"},
+    "active_mask": [1],
+    "nfev": 6,
+    "njev": 6,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 12
+   }
+  },
+  {
+   "label": "one parameter, 15 residuals",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "cFIeEc6g8z8="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "options": {
+     "loss": "linear"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Initial guess is outside of provided bounds"
+   }
+  },
+  {
+   "label": "one parameter, 16 residuals",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [16, 1], "b64": "RmUwl2WD8r+sPtGbZYPyv8ChhAHoO7u/wKGEQeg7u7/a3mxStNvBP9rebHK028E/GFVUhRggzz8YVVSlGCDPP2aOzWlxUdI/Zo7NeXFR0j9ZF+DK5h3TP1kX4NrmHdM/hGctc/gy0z+EZy2D+DLTPzZHajEzM9M/NkdqITMz0z8="}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [16, 16], "zlib": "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"}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "RmUwl2WD8r8="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "options": {
+     "loss": "linear"
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "NkdqMTMz0z8="}},
+    "cost": {"$f64": "3fdcc1dd98fa2361", "repr": "0.44933261813326025"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "Oyz8/EmvwT+uhoZgYbfHvx/66X0jv8Q/wYGnroTiwb9T+69qNODNv5WJkwDX/7Y/c6nxBSm/yL+U5vCjLKjHP53NBi5PYsi/Af+iw7ov4z+ZHQUgZJDOP6oswyMDi8Q/0XsZ7UYF178iL7ljboTNP0AYwCUpD5c/n9hYmhFTrz8="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [16, 1], "b64": "AAAAwFJsl78AAAA2D5HpPwAAAB8HlvC/AAAAmpD7778AAACPDQ0BQAAAANvIDvS/AAAAfZZh/D8AAAAprToBwAAAAOTNCvI/AAAAYEde6L8AAACmYin9vwAAAAPCbeY/AAAADmts4j8AAABWXGD3vwAAAMRmJ+W/AAAAMxwH6D8="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bKHnnTpNCMA="}},
+    "optimality": {"$f64": "3e35affba9333c9c", "repr": "5.049499168798593e-09"},
+    "active_mask": [1],
+    "nfev": 8,
+    "njev": 8,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 16
+   }
+  },
+  {
+   "label": "one parameter, 17 residuals",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [12, 1], "b64": "aOYsXXuR3r9o5ixte5HevwAAAAAAAAAAAAAAAAAAUD63d6xGub/WP7d3rFa5v9Y/GV2qlu3A2D8ZXaqm7cDYPwMJv9p40dg/Awm/6njR2D8StWnkg9HYPxK1afSD0dg/"}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [12, 17], "zlib": "eNodzo0/03kcAPClV06euhpXoWsKESecQzX7kiuuV2ycpCI7D5nHvHIkoV15bEgrKpa2ppTQXqWdE76zeZiHOg9piFpSLfRAcj2o7vfx/gve10hLc8UvPqAT1elaJfkTaLl8y/2tzH4s8QsP/+SUjZanP3LkVirRO0r9wn9yxtB2/8ifMrxfYqfcy3/NrHmP2IMfLGZTqhBNP+pbieIVYpMrBqyU49hYAxt+5NxFM/J7zS9nR9FF6rpz8cPvkOyBXynXdgJ9nyK2bT+rQvbl519dUZPiLmczLjzS4wyWwWNMyBqafzS5L4IHSV25CR4rV3I14aHJHLaHh2BvcwY8RNt7NsJjRQFHg0c88qisx/BIrfI0h4cBi9wBD+eEszx4uC3yuAIPO61djvAIbQ+ZhsenuqQC0y/PUZlUkXuG8xBF89uiqtwkuMDq+g3NOglKYpH9H0/1IZPNpk71wlaUrYi1jrLsxWX3Zlh0MxUiUUILOeH++AeOn6vdSB+adZ+ornQZwLq2WhG3vbho8tH4Z5VGNxr97UFykfsY+vDjnRL1uT4k0FDZqVYMoqvT2fqGghqcj4R/wUMjqj0VHrxp60B4+Fp61cIjuVTIgIftQf/l8Licc8Jo/nH1zb75B6OjMI94OPrttoTHBV9hKTyqjRve1hCPxPi5N/BoGl4RBw9qsiwbHj7j5abwYNU26MCDVEOO2xhbhyjjmoU5tndQ7yoLtWBzHoruMcnbQu9Ek9y99mSPZpRwJy2jm9aCK8dq6B59YpRkfGm2sKwfOZl5xcpXXcVfQ9ocxL/I8ED6WTpnexmWHtKOG5xuwuz8iQdLdI7igKGitDVdbWhH/g2fJZ5ifK+0o7nYpR4pS9apR3fwsORSrQ48GE0PA+GRnZHFgofN4w4uPFKqXM3hQWZ4CuDhMfIfBx482sQzeCjlzkfh4RP+cwA8GJaGoyeIR+K5uZT5hyCsZBnxGHP9cw88rGj2Z+BxIOjfQnjwFaaKKOLhIs4X7eNWooLJmM/lv9cg69WLhigxZchX5Syd+tKJEpdcrDTtkKLUBE3DiBtyTN2vs1G0rREFVBorPp3uQxoNAbeqaRVYnNaZo6Now0oTg4pBdQ5GnV1RankyLPnYkpDZewEPTH3rO+krQ2KJQrc+shF/tlss6IsSI6YbpSGptQjzdxRNBRIPZpBaCzxM9c20jYmH9qUjbfDwJb/kw+OQ7VoHeMhrxfHwqDv8tBUeIkp4Mzw0n2yrhgeld+qbgng88T6QBA9+icwki3iQnvWL4NHqN+IFD4fzUwfhQdE1yIWHJGg9acHd60hjW5LefsMadCCwiDPFL0Pdb3k79y7sQsElI/FajVJ07b2wOLJTjvn1gg3exxvRJvNyuu3xPkSiG4x4MirwwZPDTOlcG+YHjdHCvXKwwzFe8dJiGSatS5uJySrF0QN1k442MkRLiw9RVTbiasni29ZUMeLH0PXx6SJMoQa7kogH24L8KIx42MRVN8AjlKbYAw+XF+tZ8NhcK74Nj5Ri50h4HJuMRvCoPWX6Gh6RixkZ8GBbrC4MIx6DR6jl8OD3RwhjicfM+3Pt8EhMiRbC46vwYyY8mD5OY43Egx2yOyS16zoyX7Ay34V4OBmFGegJypCe1tDbfcRD5Dj1x0Li4X3zqXsq8fD/zqb0MPFQmfesMiMe5lkmF3cTjy3MXzMfEg9KoEWmq2cOHrV3YhjA47wN/znxuG/vKFpNPG72bs3Qq2rE1jvXvtaFh5vE8QLxcGGeKkshHkrVrV3w0LZI3QGPAD+9WXhIM2h+8HgSNxsMD5vhzgF4DLwp0oFHUscGETym7/9dAQ92ROgwIh49VgMB8GBTjegviEf3Lv08eCTLaS3wYDuTJfBQGl1Th8f/IAhD9w=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "aOYsXXuR3r8="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "4000000000000000", "repr": "2.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ErVp5IPR2D8="}},
+    "cost": {"$f64": "3fc4ff8782c936c0", "repr": "0.1640481365779376"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "gGNZY33Mqz8oARmOQBu0PzgcZRoUoaQ/FAva8F4DzD+wN/FhA77CP1Gy40d9y8i/WAcwnnmDvj/oKNEdJoPTPyiHJJ9ZUKq/QmBEhtv8x78gXSmGQU2Jv+I0OFAamsO/oJkwoOaHnr/UNDewHzDDP7LSRYUUrb6/LlUj7g48tj9gQ8A3nZOWvw=="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [17, 1], "b64": "7x4n5InL978ikXUTghLrvw9x2qo6BNk/wyquAJkwxD8Oc0tf2gbXvxOYyNDiVeq/bwwsDfb+7D8uTClHplzuv7O+aZ2jAsG/u/PLkn3C8b8spx+eh5vqP1cIquWG0Ni/V+s8vLnZ5b9nnQrimUbxv8aLzP5jpe+/WU48J+jm5r8yqWMOSYnIPw=="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAD04NmfaL4="}},
+    "optimality": {"$f64": "3e73d992a57ae350", "repr": "7.394661715843376e-08"},
+    "active_mask": [0],
+    "nfev": 6,
+    "njev": 6,
+    "status": 2,
+    "message": "`ftol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 12
+   }
+  },
+  {
+   "label": "one parameter, 20 residuals",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [20, 1], "b64": "BCeR9sOC4r8EJ5H+w4Liv0z/kDSGqb2/TP+QdIapvb/oVGKZLhW6P+hUYtkuFbo//MM+BeuVyj/8wz4l65XKP05L0B+6nNA/TkvQL7qc0D+J8H5AATfSP4nwflABN9I/dUIhqsjt0j91QiG6yO3SP+6piCBvKtM/7qmIMG8q0z8WLP5ABTPTPxYs/lAFM9M/PBMQLjMz0z88ExAeMzPTPw=="}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [20, 20], "zlib": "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"}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "BCeR9sOC4r8="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "options": {
+     "loss": "linear"
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PBMQLjMz0z8="}},
+    "cost": {"$f64": "3fc63546e3cfaf9a", "repr": "0.1735008823737843"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "yDWds6tpzD++SRJH3pXNv8AFV1dmLYY/Iu5PLB4Bz7+cc8Ssr2OzP4Bfn1kmvMS/sMrXW60MsL9ADoT4neK8vxDjfk0hkbu/uLkyhHY2u7+Ujq6JtgSkP7DlOhlh+Lc/yCPeZw65xT8Ofx4v+wbAP3xpHmBcPMw/ANPbJGQcgj9o8+VVY0qxP6CcjTSzlp6/wNVxJ9swcz9QXZCWvRWyvw=="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [20, 1], "b64": "AAAAMLkao78AAADAfIKVvwAAAEBtR8E/AAAAQC8unD8AAAAAoVS8vwAAAMAyebs/AAAAgO3Mv78AAADA1o/FvwAAACAU17s/AAAAgLLroD8AAAAQfzioPwAAAMAF7sE/AAAA4CUl0L8AAAAA/R5oPwAAADCUJcU/AAAAoJAOwz8AAAAQ6YjFPwAAAOAcZaw/AAAAAMgBqT8AAADgRMquPw=="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Tb1nhbEWfL8="}},
+    "optimality": {"$f64": "3dc2098277350a15", "repr": "3.280937925934276e-11"},
+    "active_mask": [1],
+    "nfev": 10,
+    "njev": 10,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 20
+   }
+  },
+  {
+   "label": "one parameter, 33 residuals",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [24, 1], "b64": "Efjs69Mw9r8MLXnx0zD2v7Yehav7G+O/th6Fs/sb47+KJObN8R/Hv4ok5u3xH8e/6JfDc7uqpz/ol8Pzu6qnPyecumrOWcU/J5y6is5ZxT8QG+sEAFjNPxAb6yQAWM0/dAtNFk6z0D90C00mTrPQP7xdSYPItNE/vF1Jk8i00T9w6xXJDC3SP3DrFdkMLdI/rPXVp+Ja0j+s9dW34lrSPxAGiJU3ZNI/EAaIpTdk0j9gukNko2TSP2C6Q3SjZNI/"}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [24, 33], "zlib": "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"}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Efjs69Mw9r8="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "options": {
+     "loss": "linear"
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "YLpDZKNk0j8="}},
+    "cost": {"$f64": "3fd0fbf05b2f719a", "repr": "0.26537712960068804"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [33], "b64": "WHzIsDDmmr+YIDgeyr21vywMz8Iyib8/zA28QyD1sT+xJa+9r3ulP1h/mT1xCaW/tt/UOBKm1D8/hZ/1f2nNv7hKuRGkW7q/itCfmD+yuL/YJGoRpSC6P4Ydgj8oy7i/xDja3ujdpL9KJeuCGWfFv0zPgSbJY8o/EECt2ot/yL8wnx+WeVKev6DFhPD6SKK/bWKcoLnZwD9AO0vELPOSPzQpWZjqusw/yMnED4d2oj9jaVjfFNC5P2xlZj88s8e//YJ9ulwQuz9gv39ItxeJv+AYBQp2HZk/bBq0AIZYwL+w5OtcLTjCvxBU5BvEYZK/nCDvKfEctb9AwdRmQ2+vP9TB4f3gdcG/"}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [33, 1], "zlib": "eNpjYGBYsE1tkz0DA8MBxaqjINqg7us5EC0w5d7U/UA6wMquB0Sv4DU4CKIv7NW8BZLf8T5xJ4g+cVRhF1i/WedUEH3hsfk1kLoHplc2g/gFYnFrQfSEquRjIFoiog8sfiN74l2QuhOya8+CaIEtt8D6OJw/7ADJMzi9uQLiF2yXuwSiDRzKD4PojL01YHsTmi+eB7szgX8WmB/2bg+IbliRcgFEP/j5BeyPjNhd10H0ioflp8HuuvnjPNgfJySvgsQX/PY6bw8AY5ZZ7w=="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AADwdc0ZeL4="}},
+    "optimality": {"$f64": "3e13724d39faccbe", "repr": "1.1319347472521731e-09"},
+    "active_mask": [0],
+    "nfev": 12,
+    "njev": 12,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 24
+   }
+  },
+  {
+   "label": "one parameter, 40 residuals",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [18, 1], "b64": "8FrjZrxcx7/wWuOGvFzHvwAAAAAAAAAAAAAAAAAAUD7+dm1G82DEP/52bWbzYMQ/0lK/0mg+zz/SUr/yaD7PP5sFMUbyNNI/mwUxVvI00j8v97aaGRTTPy/3tqoZFNM/LlsCJ54y0z8uWwI3njLTPyV+WSUzM9M/JX5ZFTMz0z8UMzMzMzPTPxQzMyMzM9M/"}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [18, 40], "zlib": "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"}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "8FrjZrxcx78="}},
+    "lower": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "upper": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "options": {
+     "loss": "linear"
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "FDMzMzMz0z8="}},
+    "cost": {"$f64": "3ff02388f324df23", "repr": "1.0086755273641266"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "qG3F/JL1z784s/B/xgvBPwDJ75vI0li/BFBW2riO0L8gNkjbx4OoP+CZKudgmZE/SKbZdXk9mL+ads487d/AP/Adry9a6qK/vH1+EWjDwj8oMsWDAJ/Cv66FoY0nJMm/XsKoTLKIsT9AYzsKvQSxvwQ/gO1gjqE/tCFgYmgj2r8sFCnVSt7CP5l4UDXe67c/yAZ3wF5nuD8foikR9bPOv5ydFKpDkcC/uK91pTfWx79QkS/2nwi9v5RYKA3mecM/pCeSKyhCwr9O5euEEW/VvwgJzCtGF7g/rImv0h9Q0z/s5NqPW4Davxjg4qebVtg/kHKc/XCKwr8w/eBMi06RP+ruGJZwsdA/IKuiKojJ27/+cg+NnM3bPxiPVhbvKsC/TvmT5v/4wD/gFO5Jh5eQPwYD1MMmreK/yFop50NBwL8="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [40, 1], "zlib": "eNpjYGAQ0I5kcWBgYAhyNPy4H0jrTKv4AqK/mc/iAIknTN340x5I913xeQkSvzFbcj+Ir/Fm/j0Qf8JluUcges+bfWBa6NqnjyD5O3G8V4H8hpcyjx+A+Hzp3Ywg8zS4/24G8Vdc2H4JRLOopDEeANJxv5MegfglynG/QXTG61VHQHTc5Odg+6f8/vgYRF9ZZH8KRN/gOvMWZB+Hw9k3ILo4WIYJZP6WQ1LvQPwe26c/QXT8zWywvQbVVp9B/JJ8DT4Qn4ElKRBkTsfbpPsg8UV//rCCxG/Ua/4D8R1+9h0G+28uE8T/J0Vfgf3Ntp4XpC7j+I+f9gDz+Glj"}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Dks3XmP2I8A="}},
+    "optimality": {"$f64": "3d1356b0434590b6", "repr": "1.7176151218286087e-14"},
+    "active_mask": [1],
+    "nfev": 9,
+    "njev": 9,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 18
+   }
+  },
+  {
+   "label": "one parameter, constant residuals",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA4D8AAAAIAADgPw=="}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "AAAAAAAA8D8AAAAAAAAAwAAAAAAAAOA/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAOA/"}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4D8="}},
+    "lower": {"$f64": "0000000000000000", "repr": "0.0"},
+    "upper": {"$f64": "4008000000000000", "repr": "3.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4D8="}},
+    "cost": {"$f64": "4005000000000000", "repr": "2.625"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAwAAAAAAAAOA/"}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 2
+   }
+  }
+ ]
+}

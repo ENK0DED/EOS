@@ -2,12 +2,26 @@
 //! `rust/PORTING.md` lists it. No golden case can hold these, because the reference
 //! returns a result there.
 
-use std::convert::Infallible;
-
-use eos_numeric::NdArray;
+use eos_numeric::{NdArray, PyException};
 use eos_scipy::linalg::{expm, svd};
 use eos_scipy::openblas::dgemv_n;
 use eos_scipy::optimize::{MAX_PARAMETERS, Options, PerParameter, least_squares};
+
+/// The error of a residual function that never fails.
+#[derive(Debug)]
+enum Never {}
+
+impl std::fmt::Display for Never {
+    fn fmt(&self, _: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match *self {}
+    }
+}
+
+impl PyException for Never {
+    fn class_name(&self) -> &'static str {
+        match *self {}
+    }
+}
 
 /// Returns a matrix without equal elements.
 fn matrix(rows: usize, columns: usize) -> NdArray<f64> {
@@ -75,43 +89,97 @@ fn dgemv_of_2048_rows_panics() {
 #[test]
 fn least_squares_of_25_parameters_is_the_largest() {
     let fit = least_squares(
-        |x: &[f64]| Ok::<_, Infallible>(x.iter().map(|value| value - 0.5).collect()),
+        |x: &[f64]| Ok::<_, Never>(x.iter().map(|value| value - 0.5).collect()),
         &[0.0; MAX_PARAMETERS],
         &bounded(),
     );
     assert!(fit.is_ok_and(|fit| fit.success));
 }
 
-#[test]
-#[should_panic(expected = "least_squares of 26 parameters is not ported")]
-fn least_squares_of_26_parameters_panics() {
-    let _ = least_squares(
-        |x: &[f64]| Ok::<_, Infallible>(x.to_vec()),
-        &[0.0; MAX_PARAMETERS + 1],
-        &bounded(),
-    );
-}
-
-#[test]
-#[should_panic(expected = "least_squares without any bound (trf_no_bounds) is not ported")]
-fn least_squares_without_bounds_panics() {
-    let _ = least_squares(
-        |x: &[f64]| Ok::<_, Infallible>(x.to_vec()),
-        &[1.0, 2.0],
-        &Options::default(),
-    );
-}
-
-#[test]
-#[should_panic(expected = "residuals whose number changes are not ported")]
-fn least_squares_with_a_changing_number_of_residuals_panics() {
+/// Returns the class name and the message of the error of a fit that must fail.
+fn refused(x0: &[f64], options: &Options) -> (&'static str, String) {
     let mut calls = 0;
-    let _ = least_squares(
+    let fit = least_squares(
         |x: &[f64]| {
             calls += 1;
-            Ok::<_, Infallible>(vec![x[0]; calls])
+            Ok::<_, Never>(x.to_vec())
+        },
+        x0,
+        options,
+    );
+    let error = fit.expect_err("the port refuses this problem");
+    assert_eq!(calls, 0, "refused before the residuals are evaluated");
+    (error.class_name(), error.to_string())
+}
+
+#[test]
+fn least_squares_of_26_parameters_is_refused() {
+    assert_eq!(
+        refused(&[0.0; MAX_PARAMETERS + 1], &bounded()),
+        (
+            "NotImplementedError",
+            "Not ported: least_squares of 26 parameters, more than 25 (the singular value \
+             decomposition by divide and conquer). scipy computes there."
+                .to_owned()
+        )
+    );
+}
+
+#[test]
+fn least_squares_without_parameters_is_refused() {
+    assert_eq!(
+        refused(&[], &bounded()),
+        (
+            "NotImplementedError",
+            "Not ported: least_squares without parameters (trf_no_bounds). scipy computes \
+             there."
+                .to_owned()
+        )
+    );
+}
+
+#[test]
+fn least_squares_without_bounds_is_refused() {
+    let message = "Not ported: least_squares without any finite bound (trf_no_bounds). scipy \
+                   computes there.";
+    assert_eq!(
+        refused(&[1.0, 2.0], &Options::default()),
+        ("NotImplementedError", message.to_owned())
+    );
+    // An argument that scipy rejects is rejected first, with the exception of scipy.
+    let invalid = Options {
+        ftol: Some(-1.0),
+        xtol: Some(-1.0),
+        gtol: Some(-1.0),
+        ..Options::default()
+    };
+    assert_eq!(refused(&[1.0, 2.0], &invalid).0, "ValueError");
+    assert_eq!(
+        refused(&[0.0; MAX_PARAMETERS + 1], &invalid).0,
+        "ValueError"
+    );
+    assert_eq!(refused(&[], &invalid).0, "ValueError");
+}
+
+/// scipy raises here, and so does the port (the golden case
+/// `scipy/optimize/least_squares_residual_counts` holds more patterns): one, two and
+/// three residuals for the start and the two columns of the first Jacobian.
+#[test]
+fn least_squares_with_a_growing_number_of_residuals_raises_like_scipy() {
+    let mut calls = 0;
+    let fit = least_squares(
+        |x: &[f64]| {
+            calls += 1;
+            Ok::<_, Never>(vec![x[0]; calls])
         },
         &[1.0, 2.0],
         &bounded(),
+    );
+    let error = fit.expect_err("numpy cannot store two residuals in one");
+    assert_eq!(calls, 3);
+    assert_eq!(error.class_name(), "ValueError");
+    assert_eq!(
+        error.to_string(),
+        "could not broadcast input array from shape (2,) into shape (1,)"
     );
 }

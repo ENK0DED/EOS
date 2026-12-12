@@ -1,0 +1,1388 @@
+{
+ "format": "eos-golden/2",
+ "case": "scipy/optimize/least_squares_residual_counts",
+ "function": "parity.targets.scipypieces:least_squares",
+ "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with a residual function that returns another number of residuals in some calls (the label gives the numbers by call; the last one holds for all later calls). numpy broadcasts one residual to many and raises for the rest: a column of a Jacobian with another count than its point raises 'operands could not be broadcast together' at once, one residual at the point and several in a column raise 'could not broadcast input array' after all columns; a tried step with another count is compared by its cost (soft_l1 stores it into the array of the first count and raises unless it has one residual), and when it is accepted the Jacobian is evaluated with the new count and the next iteration raises, goes on with one residual repeated, or the fit ends before it with a result of the new count. residuals is a list of arrays here. The residual function is the recorded sequence of its evaluations. default_rng([20261218, 22]).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "KwERR4cw8T/K4g00HhryPw=="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "2okCTIcw8T+x+2wuHhryP+XZdqS6Cem/"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8AAAAAAADgPw=="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "T6HdRYcw8T+sKbMvHhryPw=="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "KwERR4cw8T/K4g00HhryP/5uHpe6Cem/"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "2okCTIcw8T+x+2wuHhryPw=="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAABIlzT0AAACAo4/xPQ=="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ASj3bhFT6D8hjQ61deDhP9wt5iIXZq4/"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "FflAexFT6D8sMYKydeDhPzyieFUWZq4/"}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAMz2t70AAAAAQIiTPQAAAAAfZ5+9"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/"}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [7, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA+P8AAAAAAAD4/wAAAAAAAPj/AAAAAAAA+P8AAAAAAAD4/wAAAAAAAPj/AAAAAAAA+P8AAAAAAAD4/w=="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+P8AAAAAAAD4/w=="}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [6, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/6Mf3gWMItr+wtgNxpre6P+jH98FjCLa/sLYDcaa3uj/ox/eBYwi2v7C2A7Gmt7o/"}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "T6HdRYcw8T+sKbMvHhryPysBoJe6Cem/"}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "xYEn3RSb0j9qUXH/NtLjPzepReuhn8e/WwPEIKbm4r8="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "VQJa2BSb0j8t37v2NtLjP+rxS+2hn8e/6jyXEKbm4r8="}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "7iO79RSb0j909eT8NtLjPyEMoR6in8e/ePA4Iabm4r8="}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [5, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/6Mf3gWMItr+wtgNxpre6P+jH98FjCLa/sLYDcaa3uj8="}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "VQJa2BSb0j8t37v2NtLjP+rxS+2hn8e/"}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "xYEn3RSb0j9qUXH/NtLjPw=="}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "VQJa2BSb0j8t37v2NtLjPw=="}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "7iO79RSb0j909eT8NtLjPw=="}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAwP010z8AAAApopP4Pw=="}},
+  "s27": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AEv1JvfSWD/gfhauJAjgPzy/OoF6Ta4/"}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "+Lmg6hcUyj8hi3vVHQPkP6pfoXyU/ri/"}},
+  "s29": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "YHCDodI20T8hGLztet7jP1M41Jh+18S/"}},
+  "s30": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "LLk6TgRC0j/K+ZlvSNXjP2d36H2Y7ca/"}},
+  "s31": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "UEJsudCE0j8I10Bi+9LjP/GaD4cfc8e/"}},
+  "s32": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "tLE41IOV0j+Un48YaNLjP0q7rFGBlMe/"}},
+  "s33": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "6Mf3gWMItr+wtgNxpre6Pw=="}},
+  "s34": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "VmA6j/FWtj9GwkutTJTcPw=="}},
+  "s35": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AG24sqFrUz8AJlKZ319Tvw=="}},
+  "s36": {"$nd": {"dtype": "<f8", "shape": [6, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AG24sqFrUz8AJlKZ319TvwBtuLKxa1M/ACZSmd9fU78AbbiyoWtTPwAmUpnvX1O/"}},
+  "s37": {"$nd": {"dtype": "<f8", "shape": [6, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/MFMsG3tLtz8Qqr6IIqqzvzBTLFt7S7c/EKq+iCKqs78wUywbe0u3PxCqvsgiqrO/"}},
+  "s38": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "/bubxdDIsD/aaIjB+9XrPw=="}}
+ },
+ "calls": [
+  {
+   "label": "1, 2, 3 for 2 parameters",
+   "args": {
+    "points": {"$shared": "s0"},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "T6HdRYcw8T8="}},
+     {"$shared": "s1"},
+     {"$shared": "s2"}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,) into shape (1,)"
+   }
+  },
+  {
+   "label": "2, 3, 2 for 2 parameters",
+   "args": {
+    "points": {"$shared": "s4"},
+    "residuals": [
+     {"$shared": "s5"},
+     {"$shared": "s6"}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (3,) (2,) "
+   }
+  },
+  {
+   "label": "2, 2, 3 for 2 parameters",
+   "args": {
+    "points": {"$shared": "s0"},
+    "residuals": [
+     {"$shared": "s5"},
+     {"$shared": "s1"},
+     {"$shared": "s2"}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (3,) (2,) "
+   }
+  },
+  {
+   "label": "2, 1, 2, 2 for 2 parameters",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [18, 2], "zlib": "eNpjYACBB/YMCJoDjY8ivnJa1h4QLTKX+V2fxNH9QP4RND5Mnq8fyDeYyvPKw/z0/giDrNfJZ+aD+FyeqHy4fAqQ/1pLqjj0z5P9Gqvcju1mmmcP5Fej8eHye4B8xhMHut8ue7pfOXOPWIH9fBB/MhofLl8I5FuemvzPb/nT/RemC75gcgDz2fxR+XB5ZiAfAEHDfX8="}},
+    "residuals": [
+     {"$shared": "s5"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "KwERR4cw8T8="}},
+     {"$shared": "s7"},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Ln9aXtI4qz/P2YQLg331Pw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "sHrGhNI4qz/ukt8Pg331Pw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "5m29mdE4qz/KB8sMg331Pw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "YExyy1Llpj9kIBqz88rgPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "3lAGpVLlpj8ormSq88rgPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "FjvVBlLlpj9afKa188rgPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "gC1n/78Lcj/g97TF/KiXPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "YFEHzL4Lcj9AsAav+6iXPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "wLdPJMYLcj9AeSl0/KiXPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AACWzC005j4AwBxd0+IKPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AMDdDMcx5j4AgI0ApuAKPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AICqnXdA5j4AQB9GMOIKPw=="}},
+     {"$shared": "s8"},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAnrP7Mr4AAADspSRRvg=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAsjSiWD4AAABw5Ukzvg=="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "OcqT/k6n5b/QlxHoAkCfPw=="}},
+    "cost": {"$f64": "3be41a9fcda41500", "repr": "3.405750227568077e-20"},
+    "fun": {"$shared": "s8"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAwv010z8AAAApopP4PwAAAHrkavE/AAAAqN9i1L8="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "go8qC+M19D0AgBI9v44hPQ=="}},
+    "optimality": {"$f64": "3e278dbaca6a1d44", "repr": "2.7420035853994236e-09"},
+    "active_mask": [0, 0],
+    "nfev": 6,
+    "njev": 6,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 18
+   }
+  },
+  {
+   "label": "2, 1, 1, 2 for 2 parameters",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [9, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/X2RYXQMA4D/IgLqC+v/fP1/UHgMBAOA/438tN///3z+/HCAxAADgPx4ZIDEAAOA/AgdIDAAA4D91BkgMAADgP78BEgMAAOA/ngESAwAA4D9wgMQAAADgP2iAxAAAAOA/"}},
+    "residuals": [
+     {"$shared": "s5"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "KwERR4cw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "2okCTIcw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "cF6Aq4Uw8T8HiG90IBryPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "7FCjH4cw8T/BHLvMHhryPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "f9X3cocw8T+5W51CHhryPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "dy4kUYcw8T8Ptm00HhryPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "mkSvSIcw8T/EzOEwHhryPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "IgqSRocw8T9y0v4vHhryPw=="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s3"},
+    "cost": {"$f64": "3ff37950991c761a", "repr": "1.217117879953895"},
+    "fun": {"$shared": "s5"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAwP010z8AAAAsopP4PyAQRRTdMk3BQPoTdtwyTcE="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "byGZJXGEUMEObiJ3cIRQwQ=="}},
+    "optimality": {"$f64": "41839d465ca5d7b4", "repr": "41134283.58097783"},
+    "active_mask": [0, 0],
+    "nfev": 7,
+    "njev": 1,
+    "status": 3,
+    "message": "`xtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 9
+   }
+  },
+  {
+   "label": "3, 1, 3, 1, 3 for 3 parameters, loss=soft_l1",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [29, 3], "zlib": "eNpjYACBB/YMmDQHDnGS5Gfs2Rr5//99e48MHpFH2pf2b6u/4QQSD5nBGPgPKH5F9m8Ve+ll+021py9CxRNxiMPUd+EQh6m/CRJf5KD6+//Oy/ZXPZOLT4ldtU8Rvi6Q+xYszs2wC6s4TH0zDnGYegmQ+I09pZt1bNfvX/r2Qs9KhUv2JuVnds4Vvg0SN9bFLg5TPweHOEz9SZD4Js/HSWvzH++3uBf4aBfLQvsVafdbdN6uA4ln4RCHqU/ajV0cpp5FFygu9PV8fL3s4/3mMROvvFy9zH7VJjubwsBNIPF0HOIw9SGvsIvD1NeAxNnvbJwVAxT3eHfm8LK1y+wF7x4NzgkCiy/CIQ5T77wcuzhM/WSQOACvQEn5"}},
+    "residuals": [
+     {"$shared": "s9"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ueddcRFT6D8="}},
+     {"$shared": "s10"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "cinwaRFT6D8="}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "tl1wcKBq3L/vL6mlEd7pP1Jwjvp+FPU/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "bhzGovBh3T9nCxQA29/jPwMLWZcT7tc/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "3puTp/Bh3T+kfckI29/jP10vXJgT7tc/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "lr5Zu/Bh3T9yr4f92t/jP45Zq30T7tc/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "Uh+4mPBh3T8SKOr22t/jPw0nSbIT7tc/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ao5MOBsK2z/S0PyfXL7XPwLT8aJIqNc/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "2g0aPRsK2z9MtWexXL7XP1z39KNIqNc/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "lDDgUBsK2z/nGOSaXL7XP4whRIlIqNc/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "TJE+LhsK2z8oCqmNXL7XPwzv4b1IqNc/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "hrpvshyo0z+QmQoTbue6P9/QTHeSAc8/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "FDuirRyo0z+oB1/Nbee6Py2IRnWSAc8/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "rlwDyxyo0z/guaf+bee6P/dt8UOSAc8/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ab1hqByo0z/ofrvJbee6P/MILa2SAc8/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "oB5QtpqUir+Ak8we6wJ2P0gEyCjOxlu/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "oAwAUJuUir8AdRPE5gJ2P8hd7CvPxlu/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "cNnbo5eUir+AmJ7Y6QJ2Pwh5edbnxlu/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "MMIP+JuUir8A6dqJ5gJ2P3j6qzizxlu/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AOCYLc228L4AAOjDOdbLPgC4/PNk09S+"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAB1jQC48L4AAPT6Y7PLPgA4Vhho1NS+"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AKAORaiw8L4AABBUCMzLPgB4caUS7dS+"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ACDgrFC58L4AAJA2krHLPgDo8td0uNS+"}},
+     {"$shared": "s11"},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAjPRNM74AAAD2q2lRvgAAALesURC+"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAdqSNWD4AAACY/V00vgAAcOanr1m+"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAn/UnRL4AAAAmjlJSvgAA4Jcl7lo+"}}
+    ],
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "B9yxmlwd479I7szDpq2mPxHdxVNsUrI/"}},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$shared": "s11"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "AAAAwP010z8AAAApopP4PwAAADn6G+S/AAAAeuRq8T8AAACo32LUvwAAAKrGU/K/AAAAmEUysD8AAIB0sa35vwAA0Akc8Po/"}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "0PqVuZX+gr1SolOd/sO5vQZxZR0qA469"}},
+    "optimality": {"$f64": "3df0083c9169393f", "repr": "2.332988398050151e-10"},
+    "active_mask": [0, 0, 0],
+    "nfev": 8,
+    "njev": 7,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 29
+   }
+  },
+  {
+   "label": "0, 1, 0 for 2 parameters",
+   "args": {
+    "points": {"$shared": "s0"},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "KwERR4cw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$shared": "s3"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "grad": {"$shared": "s13"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 3
+   }
+  },
+  {
+   "label": "0, 2, 0 for 2 parameters",
+   "args": {
+    "points": {"$shared": "s4"},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$shared": "s1"}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,) (0,) "
+   }
+  },
+  {
+   "label": "0, 1, 1, 0 for 2 parameters, gtol=None, max_nfev=5",
+   "args": {
+    "points": {"$shared": "s14"},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "KwERR4cw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "2okCTIcw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "gtol": null,
+     "max_nfev": 5
+    }
+   },
+   "result": {
+    "x": {"$shared": "s3"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "grad": {"$shared": "s13"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 5,
+    "njev": 1,
+    "status": 0,
+    "message": "The maximum number of function evaluations is exceeded.",
+    "success": false,
+    "evaluations": 7
+   }
+  },
+  {
+   "label": "0, 1, 1, 1 for 2 parameters, gtol=None, max_nfev=5",
+   "args": {
+    "points": {"$shared": "s14"},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "KwERR4cw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "2okCTIcw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+P8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+P8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+P8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+P8="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "gtol": null,
+     "max_nfev": 5
+    }
+   },
+   "result": {
+    "x": {"$shared": "s3"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "grad": {"$shared": "s13"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 5,
+    "njev": 1,
+    "status": 0,
+    "message": "The maximum number of function evaluations is exceeded.",
+    "success": false,
+    "evaluations": 7
+   }
+  },
+  {
+   "label": "0, 0, 0, 2 for 2 parameters, gtol=None, max_nfev=5",
+   "args": {
+    "points": {"$shared": "s14"},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$shared": "s15"},
+     {"$shared": "s15"},
+     {"$shared": "s15"},
+     {"$shared": "s15"}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "gtol": null,
+     "max_nfev": 5
+    }
+   },
+   "result": {
+    "x": {"$shared": "s3"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "grad": {"$shared": "s13"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 5,
+    "njev": 1,
+    "status": 0,
+    "message": "The maximum number of function evaluations is exceeded.",
+    "success": false,
+    "evaluations": 7
+   }
+  },
+  {
+   "label": "0, 0, 0, 1 for 2 parameters, gtol=None, max_nfev=5, loss=soft_l1",
+   "args": {
+    "points": {"$shared": "s14"},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+P8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+P8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+P8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+P8="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "gtol": null,
+     "max_nfev": 5,
+     "loss": "soft_l1"
+    }
+   },
+   "result": {
+    "x": {"$shared": "s3"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "grad": {"$shared": "s13"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 5,
+    "njev": 1,
+    "status": 0,
+    "message": "The maximum number of function evaluations is exceeded.",
+    "success": false,
+    "evaluations": 7
+   }
+  },
+  {
+   "label": "2, 0, 2 for 2 parameters",
+   "args": {
+    "points": {"$shared": "s4"},
+    "residuals": [
+     {"$shared": "s5"},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (0,) (2,) "
+   }
+  },
+  {
+   "label": "1, 0, 1 for 2 parameters",
+   "args": {
+    "points": {"$shared": "s0"},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "T6HdRYcw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "2okCTIcw8T8="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (0,) into shape (1,)"
+   }
+  },
+  {
+   "label": "1, 1, 0 for 2 parameters",
+   "args": {
+    "points": {"$shared": "s0"},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "T6HdRYcw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "KwERR4cw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (0,) into shape (1,)"
+   }
+  },
+  {
+   "label": "1, 1, 2 for 2 parameters, loss=soft_l1",
+   "args": {
+    "points": {"$shared": "s0"},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "T6HdRYcw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "KwERR4cw8T8="}},
+     {"$shared": "s7"}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,) into shape (1,)"
+   }
+  },
+  {
+   "label": "3, 3, 3, 4 for 2 parameters, max_nfev=6",
+   "args": {
+    "points": {"$shared": "s16"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$shared": "s18"},
+     {"$shared": "s19"},
+     {"$shared": "s20"}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 6
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (4,) into shape (3,)"
+   }
+  },
+  {
+   "label": "3, 3, 3, 4, 3 for 2 parameters, max_nfev=8",
+   "args": {
+    "points": {"$shared": "s21"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$shared": "s18"},
+     {"$shared": "s22"}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (3,) (4,) "
+   }
+  },
+  {
+   "label": "3, 3, 3, 4, 4, 1 for 2 parameters, max_nfev=8",
+   "args": {
+    "points": {"$shared": "s16"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$shared": "s18"},
+     {"$shared": "s19"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "7iO79RSb0j8="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (4,) into shape (3,)"
+   }
+  },
+  {
+   "label": "3, 3, 3, 2, 2 for 2 parameters, max_nfev=8",
+   "args": {
+    "points": {"$shared": "s16"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$shared": "s23"},
+     {"$shared": "s24"},
+     {"$shared": "s25"}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,) into shape (3,)"
+   }
+  },
+  {
+   "label": "3, 3, 3, 2, 3, 3 for 2 parameters, max_nfev=8",
+   "args": {
+    "points": {"$shared": "s21"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$shared": "s23"},
+     {"$shared": "s22"}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (3,) (2,) "
+   }
+  },
+  {
+   "label": "3, 3, 3, 1, 1 for 2 parameters, max_nfev=8",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [15, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/6Mf3gWMItr+wtgNxpre6P+jH98FjCLa/sLYDcaa3uj/ox/eBYwi2v7C2A7Gmt7o/pdzch3rbzr+IbZxsGHSrv6Xc3Kd6286/iG2cbBh0q7+l3NyHetvOv4htnOwYdKu/YTyIsRb2zr/4KxN6lOCrv2E8iNEW9s6/+CsTepTgq79hPIixFvbOv/grE/qU4Ku/7oHn4Rb2zr8JtUc/leCrv+6B5wEX9s6/CbVHP5Xgq7/ugefhFvbOvwm1R7+V4Ku/"}},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "xYEn3RSb0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "VQJa2BSb0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "7iO79RSb0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "gEr1JvfSWD8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "gNp1WfLSWD8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "gCFTk97SWD8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AACAxeyPZj4="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AABADS0pZD4="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AACAYTeMVD4="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAmDw="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAvP01M74="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AACAJ6KTWL4="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "7oHn4Rb2zr8JtUc/leCrvw=="}},
+    "cost": {"$f64": "3932000000000000", "repr": "3.4666738998970245e-33"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAmDw="}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAwv010z8AAAApopP4Pw=="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAo/zQfDwAAMCeuW6iPA=="}},
+    "optimality": {"$f64": "3cd6ea4a731d6653", "repr": "1.2720490500811547e-15"},
+    "active_mask": [0, 0],
+    "nfev": 5,
+    "njev": 5,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 15
+   }
+  },
+  {
+   "label": "3, 3, 3, 1, 1 for 2 parameters, max_nfev=8, x_scale=jac",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [15, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/vNTMnpq7x7/KcXp42jzAP7zUzL6au8e/ynF6eNo8wD+81MyemrvHv8pxepjaPMA/EvHvsQTY1b+YUaGOdGihvxLx78EE2NW/mFGhjnRoob8S8e+xBNjVv5hRoQ51aKG/FwCnJJ3l1b8TduwJrtihvxcApzSd5dW/E3bsCa7Yob8XAKckneXVvxN27Imu2KG/bBArPp3l1b+6nIvcrtihv2wQK06d5dW/upyL3K7Yob9sECs+neXVv7qci1yv2KG/"}},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "GulH5Yvo0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "qWl64Ivo0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Qovb/Yvo0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "gCoGnSGhWT8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "gLqGzxyhWT8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "gAFkCQmhWT8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AADAHsAMaD4="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AACAZgCmZT4="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AACAFN6FVz4="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAgDw="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAvv01M74="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AACAKKKTWL4="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8,
+     "x_scale": "jac"
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "bBArPp3l1b+6nIvcrtihvw=="}},
+    "cost": {"$f64": "3900000000000000", "repr": "3.851859888774472e-34"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAgDw="}},
+    "jac": {"$shared": "s26"},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAwP01YzwAAAApopOIPA=="}},
+    "optimality": {"$f64": "3cbe9d21014efe99", "repr": "4.2485161039268544e-16"},
+    "active_mask": [0, 0],
+    "nfev": 5,
+    "njev": 5,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 15
+   }
+  },
+  {
+   "label": "3, 3, 3, 1, 3 for 2 parameters, max_nfev=8",
+   "args": {
+    "points": {"$shared": "s16"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "xYEn3RSb0j8="}},
+     {"$shared": "s22"},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "7iO79RSb0j909eT8NtLjPyEMoR6in8e/"}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (3,) into shape (1,)"
+   }
+  },
+  {
+   "label": "3, 3, 3, 1, 1, 1, 3 for 2 parameters, max_nfev=8",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [12, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/6Mf3gWMItr+wtgNxpre6P+jH98FjCLa/sLYDcaa3uj/ox/eBYwi2v7C2A7Gmt7o/pdzch3rbzr+IbZxsGHSrv+xNQDyTt7i/71VV0Ad+qT+R2mZj6LO2v3RQ8edvObc/Z3jmj0Eztr8SIlYwGNi5P1cyYtYaE7a/64ql18J/uj/qlC5UEQu2vxqZG4qtqbo/"}},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "xYEn3RSb0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "VQJa2BSb0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "7iO79RSb0j8="}},
+     {"$shared": "s27"},
+     {"$shared": "s28"},
+     {"$shared": "s29"},
+     {"$shared": "s30"},
+     {"$shared": "s31"},
+     {"$shared": "s32"}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "result": {
+    "x": {"$shared": "s33"},
+    "cost": {"$f64": "3fa5a2ce15f0f641", "repr": "0.04225772874677292"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "xYEn3RSb0j8="}},
+    "jac": {"$shared": "s26"},
+    "grad": {"$shared": "s34"},
+    "optimality": {"$f64": "40120c68f2626c1f", "repr": "4.512119090325569"},
+    "active_mask": [0, 0],
+    "nfev": 8,
+    "njev": 2,
+    "status": 0,
+    "message": "The maximum number of function evaluations is exceeded.",
+    "success": false,
+    "evaluations": 12
+   }
+  },
+  {
+   "label": "3, 3, 3, 1, 1, 1, 3 for 2 parameters, max_nfev=30",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [21, 2], "zlib": "eNpjYACBB/YMCJoDjY8i/uL498Zkjm37N2xjLly2fReIfxCND5PfCOIvvXOnver2uf0duXNyJEpW73/j62AzefuO/e9DQy+w1620n3grLfnF5m37SwI+Ps+33G6fXvGs39F4234hpTADiRs77cONkq5JCW/b/7pr6fVD9bvsX03RCxHk3rZfaqZ019qVu+zzisK/8XFu2x+2wcFcY8su+7OXeOL7gPYHp056dGzbLvuVd2ws84D82Mj03jygeyy5TuqnAfln5slUzADy/SRydFOA/HUfTn5aBOT/v31lDcj9+q6lE5cC+W951veA+AFSCpYg/2jOXNoC4s84z5UM4lvYLG4C8V/VtOaC+ACdT5zH"}},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "xYEn3RSb0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "VQJa2BSb0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "7iO79RSb0j8="}},
+     {"$shared": "s27"},
+     {"$shared": "s28"},
+     {"$shared": "s29"},
+     {"$shared": "s30"},
+     {"$shared": "s31"},
+     {"$shared": "s32"},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "wM3rmrCZ0j9BhL9FQ9LjP+7A1sTZnMe/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "xJSYzLua0j/2RwUROtLjP39kqeHvnse/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "hcYDmf6a0j+qVdbDN9LjP2CP3mh1n8e/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "9pIeTA+b0j/kkoowN9LjPzbiq8qWn8e/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "EkbleBOb0j/PobcLN9LjP283HyOfn8e/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "2PIWhBSb0j+D5YICN9LjP8QMPDmhn8e/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "Cl7jxhSb0j9wtjUAN9LjPxtCw76hn8e/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "13iW1xSb0j+saqL/NtLjP28PJeChn8e/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ij/D2xSb0j+6l33/NtLjP8WCfeihn8e/"}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 30
+    }
+   },
+   "result": {
+    "x": {"$shared": "s33"},
+    "cost": {"$f64": "3fa5a2ce15f0f641", "repr": "0.04225772874677292"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "xYEn3RSb0j8="}},
+    "jac": {"$shared": "s26"},
+    "grad": {"$shared": "s34"},
+    "optimality": {"$f64": "40120c68f2626c1f", "repr": "4.512119090325569"},
+    "active_mask": [0, 0],
+    "nfev": 17,
+    "njev": 2,
+    "status": 3,
+    "message": "`xtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 21
+   }
+  },
+  {
+   "label": "3, 3, 3, 1, 1, 1, 1, 2 for 2 parameters, max_nfev=9",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [9, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/6Mf3gWMItr+wtgNxpre6P+jH98FjCLa/sLYDcaa3uj/ox/eBYwi2v7C2A7Gmt7o/pdzch3rbzr+IbZxsGHSrv6Xc3Kd6286/iG2cbBh0q7+l3NyHetvOv4htnOwYdKu/"}},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "xYEn3RSb0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "VQJa2BSb0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "7iO79RSb0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "gEr1JvfSWD8="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "gNp1WfLSWD+jDGGlJAjgPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ACJTk97SWD/W2qKwJAjgPw=="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 9
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,) into shape (1,)"
+   }
+  },
+  {
+   "label": "3, 3, 3, 0 for 2 parameters, max_nfev=8",
+   "args": {
+    "points": {"$shared": "s16"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "result": {
+    "x": {"$shared": "s33"},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "grad": {"$shared": "s13"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 2,
+    "njev": 2,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 6
+   }
+  },
+  {
+   "label": "3, 3, 3, 0 for 2 parameters, max_nfev=8, gtol=None",
+   "args": {
+    "points": {"$shared": "s16"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8,
+     "gtol": null
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (0,) into shape (3,)"
+   }
+  },
+  {
+   "label": "3, 3, 3, 0, 1, 0 for 2 parameters, max_nfev=8, gtol=None",
+   "args": {
+    "points": {"$shared": "s16"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "VQJa2BSb0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8,
+     "gtol": null
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (0,) into shape (3,)"
+   }
+  },
+  {
+   "label": "3, 3, 3, 4 for 2 parameters, max_nfev=8, loss=soft_l1",
+   "args": {
+    "points": {"$shared": "s35"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [4], "b64": "wbVNTNfPwz/7hIHPt+/nP5DJuK0JwYO/IuPXoG1a6L8="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8,
+     "loss": "soft_l1"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (4,) into shape (3,)"
+   }
+  },
+  {
+   "label": "3, 3, 3, 1 for 2 parameters, max_nfev=8, loss=soft_l1",
+   "args": {
+    "points": {"$shared": "s36"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "wbVNTNfPwz8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "orToVdfPwz8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "b3EmG9fPwz8="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8,
+     "loss": "soft_l1"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "non-broadcastable output operand with shape (1,) doesn't match the broadcast shape (3,)"
+   }
+  },
+  {
+   "label": "3, 3, 3, 1, 3 for 2 parameters, max_nfev=8, loss=soft_l1",
+   "args": {
+    "points": {"$shared": "s36"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "wbVNTNfPwz8="}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "orToVdfPwz849zbYt+/nP2E+VI0JwYO/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "b3EmG9fPwz/x4A3St+/nP/maAngGwYO/"}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8,
+     "loss": "soft_l1"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (3,) into shape (1,)"
+   }
+  },
+  {
+   "label": "3, 3, 3, 0 for 2 parameters, max_nfev=8, loss=soft_l1",
+   "args": {
+    "points": {"$shared": "s35"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8,
+     "loss": "soft_l1"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (0,) into shape (3,)"
+   }
+  },
+  {
+   "label": "1, 1, 1, 2 for 2 parameters, max_nfev=8",
+   "args": {
+    "points": {"$shared": "s37"},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "T6HdRYcw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "KwERR4cw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "2okCTIcw8T8="}},
+     {"$shared": "s38"},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "vrnR2NDIsD8X2z3K+9XrPw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "WDNNY9DIsD/PxBTE+9XrPw=="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,) into shape (1,)"
+   }
+  },
+  {
+   "label": "1, 1, 1, 2, 1 for 2 parameters, max_nfev=8",
+   "args": {
+    "points": {"$shared": "s37"},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "T6HdRYcw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "KwERR4cw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "2okCTIcw8T8="}},
+     {"$shared": "s38"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "vrnR2NDIsD8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "WDNNY9DIsD8="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,) into shape (1,)"
+   }
+  },
+  {
+   "label": "1, 1, 1, 2 for 2 parameters, max_nfev=8, loss=soft_l1",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/xBDiV/9h1j8M+7ewOXHIvw=="}},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "T6HdRYcw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "KwERR4cw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "2okCTIcw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ZIpfSN1uoL+CvoqMlgHzPw=="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8,
+     "loss": "soft_l1"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,) into shape (1,)"
+   }
+  },
+  {
+   "label": "1, 1, 1, 0 for 2 parameters, max_nfev=8",
+   "args": {
+    "points": {"$shared": "s37"},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "T6HdRYcw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "KwERR4cw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "2okCTIcw8T8="}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 8
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "MFMsG3tLtz8Qqr6IIqqzvw=="}},
+    "cost": {"$f64": "0000000000000000", "repr": "0.0"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "grad": {"$shared": "s13"},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [0, 0],
+    "nfev": 2,
+    "njev": 2,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 6
+   }
+  },
+  {
+   "label": "3, 3, 3, 4 for 2 parameters, max_nfev=2",
+   "args": {
+    "points": {"$shared": "s16"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$shared": "s18"},
+     {"$shared": "s19"},
+     {"$shared": "s20"}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 2
+    }
+   },
+   "result": {
+    "x": {"$shared": "s33"},
+    "cost": {"$f64": "3fdb3c62b20575bd", "repr": "0.4255606401910333"},
+    "fun": {"$shared": "s18"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AAAAwP010z8AAAApopP4PwAAAHrkavE/AAAAsN9i1L8AAACYRTKwPwAAAHWxrfm/AAAAccYsAMAAAABARzutvw=="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "JgCGSgkb/z8LKT3cjojiPw=="}},
+    "optimality": {"$f64": "4033461052d4ad66", "repr": "19.273686577723673"},
+    "active_mask": [0, 0],
+    "nfev": 2,
+    "njev": 2,
+    "status": 0,
+    "message": "The maximum number of function evaluations is exceeded.",
+    "success": false,
+    "evaluations": 6
+   }
+  },
+  {
+   "label": "3, 3, 3, 2 for 2 parameters, ftol=1e+30, max_nfev=9",
+   "args": {
+    "points": {"$shared": "s16"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$shared": "s23"},
+     {"$shared": "s24"},
+     {"$shared": "s25"}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "ftol": {"$f64": "46293e5939a08cea", "repr": "1e+30"},
+     "max_nfev": 9
+    }
+   },
+   "result": {
+    "x": {"$shared": "s33"},
+    "cost": {"$f64": "3fcdf6c00897c9b0", "repr": "0.23409271640373452"},
+    "fun": {"$shared": "s23"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAwP010z8AAAApopP4PwAAAHrkavE/AAAAsN9i1L8="}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "spxeWKRe6D+BY4buV+fPPw=="}},
+    "optimality": {"$f64": "401e332f9cbfcca6", "repr": "7.5499863140168255"},
+    "active_mask": [0, 0],
+    "nfev": 2,
+    "njev": 2,
+    "status": 2,
+    "message": "`ftol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 6
+   }
+  },
+  {
+   "label": "3, 3, 3, 1 for 2 parameters, xtol=1e+30, max_nfev=9",
+   "args": {
+    "points": {"$shared": "s16"},
+    "residuals": [
+     {"$shared": "s17"},
+     {"$shared": "s6"},
+     {"$shared": "s2"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "xYEn3RSb0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "VQJa2BSb0j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "7iO79RSb0j8="}}
+    ],
+    "x0": {"$shared": "s3"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "xtol": {"$f64": "46293e5939a08cea", "repr": "1e+30"},
+     "max_nfev": 9
+    }
+   },
+   "result": {
+    "x": {"$shared": "s33"},
+    "cost": {"$f64": "3fa5a2ce15f0f641", "repr": "0.04225772874677292"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "xYEn3RSb0j8="}},
+    "jac": {"$shared": "s26"},
+    "grad": {"$shared": "s34"},
+    "optimality": {"$f64": "40120c68f2626c1f", "repr": "4.512119090325569"},
+    "active_mask": [-1, 1],
+    "nfev": 2,
+    "njev": 2,
+    "status": 3,
+    "message": "`xtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 6
+   }
+  },
+  {
+   "label": "3, 3, 3, 3, 5, 5, 5, 5, 5 for 3 parameters, max_nfev=9",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [12, 3], "zlib": "eNpjYACBB/YMmDQHDnGS5Gf9P5sS33hpv9fmd5+Tfx6337ZojZvH/Iv2qzql7BLPXrYPnKI7uTr4lv3dgtmvRBgf2es8qXh76/xde/EYr13bFe7Z9z3Zwpr4/YH9JW9zvrym+/ZNW6f1Mzfet681MmFrd3xg76/Afy3n4X375/Nqem7fv29/vbY0rk/ggb1H4Mw36T/u26suEz3y4ft9+/qNrw3UWB7YNy6ROyr17759juHb87//3rcXTRXbysn4wN7U6+Hetv/37Xs03r6tA9KTii/kOwHdDwAIdHK2"}},
+    "residuals": [
+     {"$shared": "s9"},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ueddcRFT6D9e/8O9deDhP6xQ/yoXZq4/"}},
+     {"$shared": "s10"},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "cinwaRFT6D/MqeSrdeDhPyoOZ/oXZq4/"}},
+     {"$nd": {"dtype": "<f8", "shape": [5], "b64": "vhNAlQuRxz9w66+jsPCsP14lbQ5+CME/MG2BRedkq797HdAGU/f3vw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [5], "b64": "BPcLf2rg4D9heceE5rDTP9K7VGgG4tI/lEN9pnc78r/t2dMU1yL0vw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [5], "b64": "tcSHV3Hz5T/V4uL+F8HfP+LRASwF18M/U8ZT9/GX97+sGSvfAmDxvw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [5], "b64": "yCwO8IO15z+rMU1AR2XhP0k10IoOtbU/t8MaR/2j+L+M4ukVPq7wvw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [5], "b64": "GNaam2Mr6D9+w70Q+cHhP1jrh7+k2LA/6une3Ajh+L89eJ100oPwvw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [5], "b64": "TfAOjSFJ6D88Vjd329jhP2Rf/sJ+Oa8/RvyNwfPv+L+MdnbkWHnwvw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [5], "b64": "tyWOMJVQ6D/yRTF0j97hPxo+YZz6mq4/BF9UHanz+L8aswKUvHbwvw=="}},
+     {"$nd": {"dtype": "<f8", "shape": [5], "b64": "9XkBW3JS6D9RTcAp/N/hP6TN4JlQc64/PKv8Hpb0+L8d9BKhFXbwvw=="}}
+    ],
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 9
+    }
+   },
+   "result": {
+    "x": {"$shared": "s12"},
+    "cost": {"$f64": "3fdc96f5fbf815fa", "repr": "0.44671392065387716"},
+    "fun": {"$shared": "s9"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "AAAAwP010z8AAAAoopP4PwAAADz6G+S/AAAAeuRq8T8AAACo32LUvwAAAKrGU/K/AAAAoEUysD8AAAB0sa35vwAAwAkc8Po/"}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "XKM6Zt/h6j/89T2UsJ7sP3wTgUo2SPC/"}},
+    "optimality": {"$f64": "402355c078794723", "repr": "9.66748405914729"},
+    "active_mask": [0, 0, 0],
+    "nfev": 9,
+    "njev": 1,
+    "status": 0,
+    "message": "The maximum number of function evaluations is exceeded.",
+    "success": false,
+    "evaluations": 12
+   }
+  },
+  {
+   "label": "4, 4, 4, 4, 6, 6, 6, 6, 1 for 3 parameters, max_nfev=12",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [8, 3], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/AAAACAAA4D8AAAAAAADgPwAAAAAAAOA/AAAAAAAA4D8AAAAIAADgPwAAAAAAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/mF/3cE1V0b9IvlUYhLbIPw6SC1int9I/mF/3gE1V0b9IvlUYhLbIPw6SC1int9I/mF/3cE1V0b9IvlU4hLbIPw6SC1int9I/mF/3cE1V0b9IvlUYhLbIPw6SC2int9I/"}},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [4], "b64": "ASj3bhFT6D8hjQ61deDhP9wt5iIXZq4/A4/4F+X0+L8="}},
+     {"$nd": {"dtype": "<f8", "shape": [4], "b64": "ueddcRFT6D9e/8O9deDhP6xQ/yoXZq4/PPIOIOX0+L8="}},
+     {"$nd": {"dtype": "<f8", "shape": [4], "b64": "FflAexFT6D8sMYKydeDhPzyieFUWZq4/kgUzGOX0+L8="}},
+     {"$nd": {"dtype": "<f8", "shape": [4], "b64": "cinwaRFT6D/MqeSrdeDhPyoOZ/oXZq4/eFEQFuX0+L8="}},
+     {"$nd": {"dtype": "<f8", "shape": [6], "b64": "BP8Xu1AHyD9gR1clviusP3AwMMQCr8M/gDN96SAstb+F/vhNHvv3vyKukVqr3Oe/"}},
+     {"$nd": {"dtype": "<f8", "shape": [6], "b64": "JAB9sVAHyD+QIwCavSusP7znKcICr8M/8P8WaCAstb/qxe5RHvv3v9gbOFqr3Oe/"}},
+     {"$nd": {"dtype": "<f8", "shape": [6], "b64": "VkM/7FAHyD8AiJH8vSusP4jN1JACr8M/aJwk7SAstb+ezgRPHvv3v+FNAmar3Oe/"}},
+     {"$nd": {"dtype": "<f8", "shape": [6], "b64": "ywT8plAHyD8AErmSvSusP4NoEPoCr8M/2Fr5yiAstb8MGhNSHvv3v/ZzClir3Oe/"}}
+    ],
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 12
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (6,) into shape (4,)"
+   }
+  },
+  {
+   "label": "6, 6, 6, 6, 3, 3, 3, 3, 3 for 3 parameters, max_nfev=3, loss=soft_l1",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [5, 3], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/AAAACAAA4D8AAAAAAADgPwAAAAAAAOA/AAAAAAAA4D8AAAAIAADgPwAAAAAAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAgAAOA/IDxefZWGxb9A123kj+1zP4pEeLORkMw/"}},
+    "residuals": [
+     {"$nd": {"dtype": "<f8", "shape": [6], "b64": "ASj3bhFT6D8hjQ61deDhP9wt5iIXZq4/A4/4F+X0+L++sLX93XXwv8FtVoOJcfK/"}},
+     {"$nd": {"dtype": "<f8", "shape": [6], "b64": "ueddcRFT6D9e/8O9deDhP6xQ/yoXZq4/PPIOIOX0+L9Z6b/53XXwv+Y2g4OJcfK/"}},
+     {"$nd": {"dtype": "<f8", "shape": [6], "b64": "FflAexFT6D8sMYKydeDhPzyieFUWZq4/kgUzGOX0+L/YgMH+3XXwv6C9DomJcfK/"}},
+     {"$nd": {"dtype": "<f8", "shape": [6], "b64": "cinwaRFT6D/MqeSrdeDhPyoOZ/oXZq4/eFEQFuX0+L9GzM8B3nXwv6rQEoKJcfK/"}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "sLNZS+Cmm7+Vh8ZWOpfTP5b7m90wH9Y/"}}
+    ],
+    "x0": {"$shared": "s12"},
+    "lower": {"$f64": "c024000000000000", "repr": "-10.0"},
+    "upper": {"$f64": "4024000000000000", "repr": "10.0"},
+    "options": {
+     "max_nfev": 3,
+     "loss": "soft_l1"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (3,) into shape (6,)"
+   }
+  }
+ ]
+}

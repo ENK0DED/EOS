@@ -1,0 +1,378 @@
+{
+ "format": "eos-golden/2",
+ "case": "scipy/optimize/least_squares_tight_bounds",
+ "function": "parity.targets.scipypieces:least_squares",
+ "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with a start on a bound and bounds nearer than 1e-10 of their size: make_strictly_feasible moves the start to 0.5 * (lower + upper). Where that sum overflows the start is infinite, the residual function is called with it once, and approx_derivative raises ValueError('`x0` violates bound constraints.') before it evaluates a column (1e308 and its next float, the same below zero, the second of two parameters, a start on the upper bound). Where the sum does not overflow the fit runs: bounds one float apart, 1e-10 apart at 0 (the moved start lies exactly on the other bound and stays there), and a start within 1e-10 of a bound that is not on it. The residual function is the recorded sequence of its evaluations.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8H8="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8P8="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "U7YXMzMz07+ZgHWamZm5PwAAAAAAAOA/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AOA1FgAA8D/ggJUDAAAAQAAAAAAAAAAA"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "u73X2d982z2+19nffBtQPru919nffOs9e6+zv/k2UD4="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "U7YXMzMz07+ZgHWamZm5PwAAAAAAAOA/U7YXIzMz07+ZgHUampm5PwAAAAAAAOA/czn8MjMz07+YZ1GbmZm5PwAAAAAAAOA/czn8IjMz07+YZ1Ebmpm5PwAAAAAAAOA/"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "czn8MjMz07+YZ1GbmZm5PwAAAAAAAOA/"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AQAAAAAA8D8BAAAAAAAAQAAAAAAAAAAA"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAAAAA="}}
+ },
+ "calls": [
+  {
+   "label": "1e308 and its next float",
+   "args": {
+    "points": {"$shared": "s0"},
+    "residuals": {"$shared": "s1"},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "oMjrhfPM4X8="}},
+    "lower": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+    "upper": {"$f64": "7fe1ccf385ebc8a1", "repr": "1.0000000000000002e+308"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`x0` violates bound constraints."
+   }
+  },
+  {
+   "label": "1e308 and its next float, start on the upper bound",
+   "args": {
+    "points": {"$shared": "s0"},
+    "residuals": {"$shared": "s1"},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ocjrhfPM4X8="}},
+    "lower": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+    "upper": {"$f64": "7fe1ccf385ebc8a1", "repr": "1.0000000000000002e+308"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`x0` violates bound constraints."
+   }
+  },
+  {
+   "label": "-1e308 and its next float",
+   "args": {
+    "points": {"$shared": "s2"},
+    "residuals": {"$shared": "s1"},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "oMjrhfPM4f8="}},
+    "lower": {"$f64": "ffe1ccf385ebc8a1", "repr": "-1.0000000000000002e+308"},
+    "upper": {"$f64": "ffe1ccf385ebc8a0", "repr": "-1e+308"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`x0` violates bound constraints."
+   }
+  },
+  {
+   "label": "-1e308 and its next float, start on the lower bound",
+   "args": {
+    "points": {"$shared": "s2"},
+    "residuals": {"$shared": "s1"},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ocjrhfPM4f8="}},
+    "lower": {"$f64": "ffe1ccf385ebc8a1", "repr": "-1.0000000000000002e+308"},
+    "upper": {"$f64": "ffe1ccf385ebc8a0", "repr": "-1e+308"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`x0` violates bound constraints."
+   }
+  },
+  {
+   "label": "the second of two parameters",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA4D8AAAAAAADwfw=="}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "mpmZmZmZyT8AAAAAAADwfwAAAAAAAOA/"}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D+gyOuF88zhfw=="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAACgyOuF88zhfw=="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D+hyOuF88zhfw=="}},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`x0` violates bound constraints."
+   }
+  },
+  {
+   "label": "1e308 and 1e308 * (1 + 5e-11)",
+   "args": {
+    "points": {"$shared": "s0"},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "oMjrhfPM4X8="}},
+    "lower": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+    "upper": {"$f64": "7fe1ccf385ef9b39", "repr": "1.00000000005e+308"},
+    "options": {
+     "loss": "soft_l1"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`x0` violates bound constraints."
+   }
+  },
+  {
+   "label": "8e307 and its next float: the middle is finite",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "NHSsPB973H8zdKw8H3vcfw=="}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "NHSsPB973H80dKw8H3vsfwAAAAAAAOA/M3SsPB973H8zdKw8H3vsfwAAAAAAAOA/"}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "M3SsPB973H8="}},
+    "lower": {"$f64": "7fdc7b1f3cac7433", "repr": "8e+307"},
+    "upper": {"$f64": "7fdc7b1f3cac7434", "repr": "8.000000000000001e+307"},
+    "options": {
+     "max_nfev": 6
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array must not contain infs or NaNs"
+   }
+  },
+  {
+   "label": "1 and its next float",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8D8BAAAAAADwPw=="}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "ZmZmZmZm5j/NzMzMzMwAQAAAAAAAAOA/aGZmZmZm5j/OzMzMzMwAQAAAAAAAAOA/"}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "lower": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "upper": {"$f64": "3ff0000000000001", "repr": "1.0000000000000002"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "cost": {"$f64": "400499999999999a", "repr": "2.575"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ZmZmZmZm5j/NzMzMzMwAQAAAAAAAAOA/"}},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAAA"}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZE0A="}},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [-1],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 2
+   }
+  },
+  {
+   "label": "a start of 0 in [0, 1e-10]",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "u73X2d982z0AAAAAAAAAAA=="}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "U7YXMzMz07+ZgHWamZm5PwAAAAAAAOA/MzMzMzMz07+amZmZmZm5PwAAAAAAAOA/"}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "0000000000000000", "repr": "0.0"},
+    "upper": {"$f64": "3ddb7cdfd9d7bdbb", "repr": "1e-10"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "u73X2d982z0="}},
+    "cost": {"$f64": "3fc666666660e706", "repr": "0.17499999999"},
+    "fun": {"$shared": "s3"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AOA1FgAA8D/ggJUDAAAAQAAAAAAAAACA"}},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "gAiY9pmZub8="}},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [1],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 2
+   }
+  },
+  {
+   "label": "a start of 0 in [-1e-10, 0]",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "u73X2d98270AAAAAAAAAAA=="}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "E7BOMzMz07+bsr2YmZm5PwAAAAAAAOA/MzMzMzMz07+amZmZmZm5PwAAAAAAAOA/"}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "bddb7cdfd9d7bdbb", "repr": "-1e-10"},
+    "upper": {"$f64": "0000000000000000", "repr": "0.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "u73X2d98270="}},
+    "cost": {"$f64": "3fc66666666be5c6", "repr": "0.17500000001"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "E7BOMzMz07+bsr2YmZm5PwAAAAAAAOA/"}},
+    "jac": {"$shared": "s4"},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "fovj+pmZub8="}},
+    "optimality": {"$f64": "3da5fd80350b6fc9", "repr": "1.0000002265182492e-11"},
+    "active_mask": [-1],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 2
+   }
+  },
+  {
+   "label": "a start of 0 in [0, 2e-10]",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "u73X2d982z27vdfZ33zrPQ=="}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "U7YXMzMz07+ZgHWamZm5PwAAAAAAAOA/czn8MjMz07+YZ1GbmZm5PwAAAAAAAOA/"}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$f64": "0000000000000000", "repr": "0.0"},
+    "upper": {"$f64": "3deb7cdfd9d7bdbb", "repr": "2e-10"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "u73X2d982z0="}},
+    "cost": {"$f64": "3fc666666660e706", "repr": "0.17499999999"},
+    "fun": {"$shared": "s3"},
+    "jac": {"$shared": "s4"},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "gAiY9pmZub8="}},
+    "optimality": {"$f64": "3da5fd80315af69c", "repr": "1.0000002165182487e-11"},
+    "active_mask": [1],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 2
+   }
+  },
+  {
+   "label": "a start of 5e-11 in [0, 1]",
+   "args": {
+    "points": {"$shared": "s5"},
+    "residuals": {"$shared": "s6"},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "u73X2d98yz0="}},
+    "lower": {"$f64": "0000000000000000", "repr": "0.0"},
+    "upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "u73X2d986z0="}},
+    "cost": {"$f64": "3fc66666665b67a6", "repr": "0.17499999998"},
+    "fun": {"$shared": "s7"},
+    "jac": {"$shared": "s8"},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "nBZOlZmZub8="}},
+    "optimality": {"$f64": "3fb999999538191c", "repr": "0.09999999897999995"},
+    "active_mask": [-1],
+    "nfev": 2,
+    "njev": 2,
+    "status": 2,
+    "message": "`ftol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 4
+   }
+  },
+  {
+   "label": "a start of 1e-10 in [0, 1]",
+   "args": {
+    "points": {"$shared": "s5"},
+    "residuals": {"$shared": "s6"},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "u73X2d982z0="}},
+    "lower": {"$f64": "0000000000000000", "repr": "0.0"},
+    "upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "options": {}
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "u73X2d986z0="}},
+    "cost": {"$f64": "3fc66666665b67a6", "repr": "0.17499999998"},
+    "fun": {"$shared": "s7"},
+    "jac": {"$shared": "s8"},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "nBZOlZmZub8="}},
+    "optimality": {"$f64": "3fb999999538191c", "repr": "0.09999999897999995"},
+    "active_mask": [-1],
+    "nfev": 2,
+    "njev": 2,
+    "status": 2,
+    "message": "`ftol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 4
+   }
+  },
+  {
+   "label": "a start of 0.25 in [0, 1] with xtol of 0.25",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA0D8AAAAQAADQPw=="}},
+    "residuals": {"$shared": "s9"},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA0D8="}},
+    "lower": {"$f64": "0000000000000000", "repr": "0.0"},
+    "upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "options": {
+     "xtol": {"$f64": "3fd0000000000000", "repr": "0.25"}
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA0D8="}},
+    "cost": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "jac": {"$shared": "s10"},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [-1],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 2
+   }
+  },
+  {
+   "label": "a start of 0.75 in [0, 1] with xtol of 0.25",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA6D8AAAAIAADoPw=="}},
+    "residuals": {"$shared": "s9"},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA6D8="}},
+    "lower": {"$f64": "0000000000000000", "repr": "0.0"},
+    "upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "options": {
+     "xtol": {"$f64": "3fd0000000000000", "repr": "0.25"}
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA6D8="}},
+    "cost": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "fun": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "jac": {"$shared": "s10"},
+    "grad": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "optimality": {"$f64": "0000000000000000", "repr": "0.0"},
+    "active_mask": [1],
+    "nfev": 1,
+    "njev": 1,
+    "status": 1,
+    "message": "`gtol` termination condition is satisfied.",
+    "success": true,
+    "evaluations": 2
+   }
+  }
+ ]
+}

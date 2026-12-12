@@ -4,7 +4,14 @@
 //! A case gives the residual function as the sequence of its evaluations: the port must
 //! ask for the recorded points in the recorded order, each bit for bit, and gets the
 //! recorded residuals. So every point of the iteration and of the finite-difference
-//! Jacobians is compared, not only the result.
+//! Jacobians is compared, not only the result. The port must also ask for all of them,
+//! whether it returns a result or an error: a run that ends in the recorded exception
+//! after fewer evaluations than the reference made fails.
+//!
+//! What such a trace cannot show: whether a residual function of the port computes the
+//! recorded residuals, whether the data is prepared and ordered as in the reference before
+//! the fit, and what the port does at points the reference never asked for. The port of
+//! `fit_room_model` needs a test of the whole fit for that.
 
 use eos_numeric::{NdArray, PyException};
 use eos_parity::{Call, Case, Error, Report, Value};
@@ -17,7 +24,8 @@ use eos_scipy::optimize::{
 enum Failure {
     /// The recorded call raised `ValueError`.
     Recorded,
-    /// The port asked for another point than the recorded one, or for one more.
+    /// The port asked for another point than the recorded one, for one more, or for fewer
+    /// than the reference.
     NotRecorded(String),
 }
 
@@ -42,7 +50,9 @@ impl PyException for Failure {
 /// The arguments of one call of `least_squares` of the recorder.
 struct Problem {
     points: NdArray<f64>,
-    residuals: NdArray<f64>,
+    /// The residuals of each call that returned: the rows of a matrix, or the arrays of a
+    /// list if their number changes between the calls.
+    residuals: Vec<Vec<f64>>,
     x0: Vec<f64>,
     options: Options,
 }
@@ -106,9 +116,22 @@ impl Problem {
                 other => panic!("the option {other} is not ported"),
             }
         }
+        let residuals = match residuals.as_list() {
+            Ok(arrays) => arrays
+                .iter()
+                .map(|array| array.to_ndarray_f64().map(NdArray::into_vec))
+                .collect::<Result<Vec<_>, Error>>()?,
+            Err(_) => {
+                let matrix = residuals.to_ndarray_f64()?;
+                let (calls, count) = (matrix.shape()[0], matrix.shape()[1]);
+                (0..calls)
+                    .map(|call| matrix.as_slice()[call * count..(call + 1) * count].to_vec())
+                    .collect()
+            }
+        };
         Ok(Self {
             points: points.to_ndarray_f64()?,
-            residuals: residuals.to_ndarray_f64()?,
+            residuals,
             x0: match x0.as_f64() {
                 Ok(scalar) => vec![scalar],
                 Err(_) => x0.to_ndarray_f64()?.into_vec(),
@@ -119,6 +142,10 @@ impl Problem {
 
     /// Runs the port on the recorded residual function. Returns the outcome and the number
     /// of calls of the function.
+    ///
+    /// An outcome after fewer calls than the reference made becomes an error that no case
+    /// records, so that it fails the comparison whatever the port returned: the same
+    /// exception after a shorter run is not the run of the reference.
     fn solve(
         &self,
     ) -> (
@@ -127,8 +154,7 @@ impl Problem {
     ) {
         let n = self.x0.len();
         let recorded_points = self.points.shape()[0];
-        let recorded_residuals = self.residuals.shape()[0];
-        let m = self.residuals.shape()[1];
+        let recorded_residuals = self.residuals.len();
         let mut calls = 0;
         let fun = |x: &[f64]| {
             let index = calls;
@@ -152,9 +178,22 @@ impl Problem {
             if index >= recorded_residuals {
                 return Err(Failure::Recorded);
             }
-            Ok(self.residuals.as_slice()[index * m..(index + 1) * m].to_vec())
+            Ok(self.residuals[index].clone())
         };
         let outcome = least_squares(fun, &self.x0, &self.options);
+        if calls != recorded_points {
+            let ended = match &outcome {
+                Ok(result) => format!("returned status {}", result.status),
+                Err(error) => format!("raised {}: {error}", error.class_name()),
+            };
+            return (
+                Err(LeastSquaresError::Residual(Failure::NotRecorded(format!(
+                    "the port {ended} after {calls} evaluations, the reference made \
+                     {recorded_points}"
+                )))),
+                calls,
+            );
+        }
         (outcome, calls)
     }
 }
@@ -294,4 +333,29 @@ fn least_squares_raises_like_scipy() -> Result<(), Error> {
 #[test]
 fn least_squares_of_random_problems() -> Result<(), Error> {
     replay("scipy/optimize/least_squares_each_random")
+}
+
+#[test]
+fn least_squares_with_one_residual_or_one_parameter() -> Result<(), Error> {
+    replay("scipy/optimize/least_squares_one_residual")
+}
+
+#[test]
+fn least_squares_with_bounds_too_near_for_a_middle() -> Result<(), Error> {
+    replay("scipy/optimize/least_squares_tight_bounds")
+}
+
+#[test]
+fn least_squares_with_an_f_scale_whose_square_overflows() -> Result<(), Error> {
+    replay("scipy/optimize/least_squares_f_scale")
+}
+
+#[test]
+fn least_squares_with_a_changing_number_of_residuals() -> Result<(), Error> {
+    replay("scipy/optimize/least_squares_residual_counts")
+}
+
+#[test]
+fn least_squares_with_comparisons_met_exactly() -> Result<(), Error> {
+    replay("scipy/optimize/least_squares_ties")
 }

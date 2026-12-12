@@ -1231,9 +1231,17 @@ bits of the reference on the machine class and with the thread count of the reco
   matrices of rank one, of ones, with orthonormal columns). Above 25 columns `dbdsdc`
   divides and conquers, which is not ported: the port panics.
 - **numpy's `a.dot(x)` is `dgemv` on the memory of the array**: for a C ordered `a` the
-  transposed kernel, for `a.T` the plain one. A matrix of one row or one column is a
-  vector to numpy and gives `ddot` or a plain multiplication
-  (`scipy/openblas/dot_matrix_vector`). scipy's `svd` returns Fortran ordered arrays, and
+  transposed kernel, for `a.T` the plain one. Vectors do not reach `dgemv`
+  (`cblas_matrixproduct`): a vector of one element is a scalar, so two of them give the
+  plain product (`-0.0 * 1.0` stays `-0.0`, where `ddot` starts its sum at `+0.0`), and a
+  column times one element is `daxpy` into zeros (`-0.0` becomes `+0.0`; a multiplier of
+  0 returns the zeros untouched, also for NaN and infinity in the column; fused up to a
+  multiple of 16 rows). A matrix of one row times a longer vector is `ddot`
+  (`scipy/openblas/dot_matrix_vector`; `scipy/optimize/least_squares_one_residual`,
+  whose gradient `J.T.dot(f)` of one residual is such a product: with a residual of 0 and
+  a Jacobian of NaN the fit succeeds with a gradient of zeros;
+  `scipy/optimize/intersect_trust_region` and `solve_lsq_trust_region` for `np.dot` of
+  two vectors of one element). scipy's `svd` returns Fortran ordered arrays, and
   the finite-difference Jacobian of `least_squares` is one too (the transposed view of an
   array of differences), so `J.T.dot(f)` and `U.T.dot(f)` take the transposed kernel and
   `np.sum(J**2, axis=0)` is numpy's pairwise sum of each column.
@@ -1300,10 +1308,54 @@ bits of the reference on the machine class and with the thread count of the reco
 - **`gtol` replaces a status.** After a step that satisfied `ftol` or `xtol`, scipy still
   computes the Jacobian, and a small gradient then ends with status 1
   (`least_squares_termination`).
-- **Not ported, by panic:** a problem without any bound (scipy runs `trf_no_bounds`), more
-  than 25 parameters, residuals whose number changes. Not offered at all: the methods
-  `dogbox` and `lm`, the losses other than `linear` and `soft_l1`, `jac="3-point"`,
-  `"cs"` or a callable, `tr_solver="lsmr"`.
+- **The differencing checks the point it is given.** `approx_derivative` raises
+  ``ValueError("`x0` violates bound constraints.")`` for a point outside of its bounds,
+  after the residuals of that point and before the first column. The start can be
+  outside: `make_strictly_feasible` moves a start on a bound to the middle
+  `0.5 * (lb + ub)` when the bounds are too near for a relative step, and that sum
+  overflows for bounds near the largest float
+  (`scipy/optimize/least_squares_tight_bounds`, with the number of evaluations).
+- **`f_scale ** 2` of a Python float raises.** For a loss, `least_squares` computes the
+  cost of the start after the first Jacobian, only to print it:
+  `OverflowError("(34, 'Numerical result out of range')")` for an `f_scale` from about
+  `1.34e154` on, where the squares of numpy in the iterations would give infinity
+  (`scipy/optimize/least_squares_f_scale`).
+- **The number of residuals may change from call to call**, and numpy decides what
+  happens (`scipy/optimize/least_squares_residual_counts`, 44 patterns with their
+  evaluation counts). In a Jacobian the residuals of a column are subtracted from those
+  of the base point as they come: one residual broadcasts against many, two other
+  numbers raise at once (`operands could not be broadcast together with shapes (3,)
+  (2,) `, with the space at the end); the differences are stored after all columns, and
+  one that is longer than the base raises then (`could not broadcast input array from
+  shape (2,) into shape (1,)`). A tried step with another number is accepted by the
+  linear loss; `soft_l1` takes one residual for all and raises for other numbers. After
+  such a step the Jacobian has the new number of rows, and the fit can end with a
+  result of that shape; else the next iteration stores it into the arrays of the first
+  number (one row is repeated, other numbers raise), and `soft_l1` raises for one
+  residual (`non-broadcastable output operand with shape (1,) ...`).
+- **Comparisons that hold with equality** are golden cases of their own: the helpers of
+  `scipy.optimize._lsq` are recorded directly (`scipy/optimize/select_step`,
+  `solve_lsq_trust_region`, `intersect_trust_region`, `minimize_quadratic_1d`,
+  `update_tr_radius`, `check_termination`, `find_active_constraints`,
+  `make_strictly_feasible`, `scale_for_robust_loss_function`, replayed by
+  `tests/private/optimize.rs` as unit tests of the private functions), and
+  `scipy/optimize/least_squares_ties` holds fits with a step of exactly 0.95 of the
+  radius and ratios of exactly 0.25 and 0.75. Five comparisons give the same result
+  with and without equality; a comment at each says why.
+- **What a recorded trace proves, and what not.** The replay fails unless the port asks
+  exactly the recorded points, in order and all of them, whether the fit ends with a
+  result or an exception. It cannot show a wrong residual function, a wrong order or
+  preparation of the data before the optimizer, or anything about points the reference
+  never asked. The port of `fit_room_model` therefore needs a test of the whole fit with
+  its own residual function, next to these traces.
+- **Not ported, by a typed error:** a problem without any finite bound or without
+  parameters (scipy runs `trf_no_bounds`) and more than 25 parameters are
+  `LeastSquaresError::{NoBounds, NoParameters, TooManyParameters}` with the class name
+  `NotImplementedError` and a message "Not ported: ... scipy computes there.", returned
+  after scipy's checks of the arguments and before the first evaluation
+  (`tests/limits.rs`). Not offered at all: the methods `dogbox` and `lm`, the losses
+  other than `linear` and `soft_l1`, `jac="3-point"`, `"cs"` or a callable,
+  `tr_solver="lsmr"`.
 
 ### `RegularGridInterpolator` and `utils/gridinterpolator.py`
 
