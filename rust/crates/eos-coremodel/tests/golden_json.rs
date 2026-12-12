@@ -6,6 +6,7 @@ mod common;
 use common::{decode, encode};
 use eos_coremodel::pyjson;
 use eos_parity::{Case, Error, Report, Value as Golden};
+use eos_pydantic::value::{Dict, Value};
 
 #[test]
 fn json_dumps_with_default_str() -> Result<(), Error> {
@@ -35,6 +36,42 @@ fn json_loads_values_and_errors() -> Result<(), Error> {
             Err(error) => Err(error),
         };
         report.add(call.compare_outcome(result));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn json_dumps_of_nested_values() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("coremodel/json/json_dumps_nested")?.calls {
+        let depth = usize::try_from(call.arg("depth")?.as_i64()?).unwrap_or(0);
+        let list = call.arg("kind")?.as_str()? == "list";
+        let mut value = match (call.arg("leaf")?.as_str()?, list) {
+            ("int", _) => Value::from(0),
+            (_, true) => Value::List(Vec::new()),
+            (_, false) => Value::Dict(Dict::new()),
+        };
+        for _ in 0..depth {
+            value = if list {
+                Value::List(vec![value])
+            } else {
+                Value::Dict(Dict::from_str_pairs(vec![("a".to_owned(), value)]))
+            };
+        }
+        report.add(call.compare_outcome(pyjson::dumps(&value, None, &pyjson::default_str)));
+        // Taken apart without recursion: dropping 2,000 nested values recursively is
+        // close to the stack of a test thread.
+        let mut stack = vec![value];
+        while let Some(value) = stack.pop() {
+            match value {
+                Value::List(items) => stack.extend(items),
+                Value::Dict(dict) => {
+                    stack.extend(dict.into_pairs().into_iter().map(|(_, item)| item))
+                }
+                _ => {}
+            }
+        }
     }
     report.finish();
     Ok(())

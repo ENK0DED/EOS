@@ -3,18 +3,18 @@
 //!
 //! `PydanticBaseModel.model_dump_json` is `json.dumps(model_dump(...), indent=indent,
 //! default=str)` and `from_json` is `model_validate(json.loads(text))`: the standard
-//! library's JSON, not pydantic's. [`dumps`] writes as the C encoder does (`indent=None`,
-//! separators `", "` and `": "`) or as the pure-Python `_make_iterencode` does with an
-//! indent (separators `","` and `": "`, a new line and the indent before every item);
-//! [`loads`] reads as the C scanner `scan_once_unicode` does, with its error messages and
-//! positions in characters.
+//! library's JSON, not pydantic's. [`dumps`] writes as the C encoder `c_make_encoder`
+//! does, with or without an indent (separators `", "` and `": "`, with an indent `","`
+//! and `": "` and a new line and the indent before every item); [`loads`] reads as the C
+//! scanner `scan_once_unicode` does, with its error messages and positions in characters.
+//! Both walk their values with a stack of their own, not by recursion.
 //!
-//! Limits of the port (no golden case records them, the reference's depend on the C
-//! stack of the caller): [`loads`] refuses nesting deeper than [`LOADS_DEPTH_LIMIT`] and
-//! [`dumps`] deeper than [`DUMPS_DEPTH_LIMIT`] with a `RecursionError`. A string with a lone
-//! surrogate (`"\ud800"`), which Python's `str` holds and a Rust `String` cannot, makes
-//! [`loads`] return the typed error `LoneSurrogate` once the whole text has been read
-//! without another error.
+//! Limits of the port: [`loads`] refuses nesting deeper than [`LOADS_DEPTH_LIMIT`] and
+//! [`dumps`] deeper than [`DUMPS_DEPTH_LIMIT`] with a `RecursionError`; CPython's bounds
+//! depend on the C stack of the caller, `rust/PORTING.md` states what was measured. A
+//! string with a lone surrogate (`"\ud800"`), which Python's `str` holds and a Rust
+//! `String` cannot, makes [`loads`] return the typed error `LoneSurrogate` once the whole
+//! text has been read without another error.
 
 use eos_pydantic::value::{Dict, EnumKind, Int, Value};
 use num_bigint::BigInt;
@@ -28,9 +28,6 @@ use crate::error::{PyError, PyResult};
 /// which refuse values deeper than [`crate::pydantic::DEPTH_LIMIT`].
 pub const LOADS_DEPTH_LIMIT: usize = 500;
 
-/// The deepest nesting [`dumps`] writes (the default `sys.getrecursionlimit()`).
-pub const DUMPS_DEPTH_LIMIT: usize = 1_000;
-
 /// The widest indent [`dumps`] writes. Python builds `' ' * indent` of any width and fails
 /// only when the memory runs out (`MemoryError`); the port refuses a wider indent with a
 /// typed `MemoryError` instead of trying to allocate it.
@@ -43,6 +40,16 @@ const MAX_STR_DIGITS: usize = 4300;
 // dumps
 // --------------------------------------------------------------------------------------
 
+/// The open containers and calls of `default` the C encoder of CPython 3.13 holds at most
+/// when `json.dumps` runs at the top level of a script: it counts them against its C
+/// recursion limit, and the 9,999th open container raises `RecursionError`. Below deeper
+/// callers Python fails earlier; the port always counts from the top level.
+///
+/// An open array or object holds one, and so does the value a `default` returned while it
+/// is written. A call of a Python function as `default` needs two more for the call, a
+/// call of `str` one.
+pub const DUMPS_DEPTH_LIMIT: usize = 9_998;
+
 /// The `default=` function of `json.dumps`: returns a value to write for an object the
 /// encoder does not know, or raises.
 pub type DefaultFn<'a> = &'a dyn Fn(&Value) -> PyResult<Value>;
@@ -51,8 +58,15 @@ pub type DefaultFn<'a> = &'a dyn Fn(&Value) -> PyResult<Value>;
 ///
 /// # Errors
 ///
-/// None; the signature is that of a [`DefaultFn`].
+/// `RecursionError` of an object deeper than [`crate::pydantic::DEPTH_LIMIT`], whose
+/// `str` `eos-pydantic` would build by recursion.
 pub fn default_str(value: &Value) -> PyResult<Value> {
+    if crate::pydantic::depth(value, crate::pydantic::DEPTH_LIMIT) > crate::pydantic::DEPTH_LIMIT {
+        return Err(PyError::new(
+            "RecursionError",
+            "maximum recursion depth exceeded while getting the str of an object",
+        ));
+    }
     Ok(Value::Str(value.str()))
 }
 
@@ -68,6 +82,67 @@ pub fn default_raise(value: &Value) -> PyResult<Value> {
     )))
 }
 
+/// A value the encoder writes: one of the input, or one a `default` returned.
+enum Item<'v> {
+    Held(&'v Value),
+    Made(Value),
+}
+
+impl Item<'_> {
+    fn value(&self) -> &Value {
+        match self {
+            Self::Held(value) => value,
+            Self::Made(value) => value,
+        }
+    }
+}
+
+/// The items of an open array: those of the input are borrowed, those a `default` returned
+/// are taken one after the other (so that a deep value it returned is dropped piecewise).
+enum Items<'v> {
+    Held(std::slice::Iter<'v, Value>),
+    Made(std::vec::IntoIter<Value>),
+}
+
+impl<'v> Iterator for Items<'v> {
+    type Item = Item<'v>;
+
+    fn next(&mut self) -> Option<Item<'v>> {
+        match self {
+            Self::Held(items) => items.next().map(Item::Held),
+            Self::Made(items) => items.next().map(Item::Made),
+        }
+    }
+}
+
+/// The entries of an open object.
+enum Entries<'v> {
+    Held(std::vec::IntoIter<(&'v Value, &'v Value)>),
+    Made(std::vec::IntoIter<(Value, Value)>),
+}
+
+impl<'v> Iterator for Entries<'v> {
+    type Item = (Item<'v>, Item<'v>);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        match self {
+            Self::Held(entries) => entries
+                .next()
+                .map(|(key, value)| (Item::Held(key), Item::Held(value))),
+            Self::Made(entries) => entries
+                .next()
+                .map(|(key, value)| (Item::Made(key), Item::Made(value))),
+        }
+    }
+}
+
+/// What the encoder holds open: an array, an object, or the value of a `default`.
+enum Open<'v> {
+    Array { items: Items<'v>, first: bool },
+    Object { entries: Entries<'v>, first: bool },
+    Default,
+}
+
 struct Encoder<'a> {
     /// `' ' * indent` (`None`: no indent).
     indent: Option<String>,
@@ -77,7 +152,8 @@ struct Encoder<'a> {
 }
 
 /// `json.dumps(value, indent=indent, default=default)` with `ensure_ascii=True`,
-/// `allow_nan=True` and unsorted keys.
+/// `allow_nan=True` and unsorted keys, written as the C encoder of CPython 3.13 writes it,
+/// without recursion.
 ///
 /// # Errors
 ///
@@ -85,6 +161,12 @@ struct Encoder<'a> {
 /// `default`, `ValueError` of an int of more than 4300 digits, `RecursionError` beyond
 /// [`DUMPS_DEPTH_LIMIT`], `MemoryError` of an indent wider than [`INDENT_LIMIT`].
 pub fn dumps(value: &Value, indent: Option<i64>, default: DefaultFn<'_>) -> PyResult<String> {
+    // `JSONEncoder.encode` writes a str without the encoder (and without the indent).
+    if let Some(text) = str_like(value) {
+        let mut out = String::new();
+        push_string(&mut out, text);
+        return Ok(out);
+    }
     let indent = match indent {
         None => None,
         Some(width) => {
@@ -102,7 +184,7 @@ pub fn dumps(value: &Value, indent: Option<i64>, default: DefaultFn<'_>) -> PyRe
         default,
         out: String::new(),
     };
-    encoder.value(value, 0, 0)?;
+    encoder.run(value)?;
     Ok(encoder.out)
 }
 
@@ -180,9 +262,10 @@ fn int_like(value: &Value) -> Option<&Int> {
     }
 }
 
-impl Encoder<'_> {
-    fn recursion(depth: usize) -> PyResult<()> {
-        if depth > DUMPS_DEPTH_LIMIT {
+impl<'a> Encoder<'a> {
+    /// `RecursionError` of an open container beyond [`DUMPS_DEPTH_LIMIT`].
+    fn enter(frames: &[Open<'_>]) -> PyResult<()> {
+        if frames.len() + 1 > DUMPS_DEPTH_LIMIT {
             return Err(PyError::new(
                 "RecursionError",
                 "maximum recursion depth exceeded while encoding a JSON object",
@@ -201,95 +284,172 @@ impl Encoder<'_> {
         }
     }
 
-    /// `_iterencode` / `encoder_listencode_obj`.
-    fn value(&mut self, value: &Value, level: usize, depth: usize) -> PyResult<()> {
-        Self::recursion(depth)?;
-        if let Some(text) = str_like(value) {
-            push_string(&mut self.out, text);
-            return Ok(());
+    /// `encoder_listencode_obj` and the functions it calls, with the open containers on a
+    /// stack.
+    fn run<'v>(&mut self, value: &'v Value) -> PyResult<()> {
+        let mut frames: Vec<Open<'v>> = Vec::new();
+        // The number of open arrays and objects: the indent level.
+        let mut level = 0;
+        let mut next: Option<Item<'v>> = Some(Item::Held(value));
+        loop {
+            if let Some(item) = next.take() {
+                next = self.item(item, &mut frames, &mut level)?;
+                continue;
+            }
+            let Some(frame) = frames.last_mut() else {
+                return Ok(());
+            };
+            match frame {
+                Open::Array { items, first } => {
+                    if let Some(item) = items.next() {
+                        if !*first {
+                            self.out.push_str(self.item_separator);
+                            self.newline(level);
+                        }
+                        *first = false;
+                        next = Some(item);
+                        continue;
+                    }
+                    frames.pop();
+                    level -= 1;
+                    self.newline(level);
+                    self.out.push(']');
+                }
+                Open::Object { entries, first } => {
+                    if let Some((key, value)) = entries.next() {
+                        let key_text = key_text(key.value())?;
+                        if *first {
+                            self.newline(level);
+                        } else {
+                            self.out.push_str(self.item_separator);
+                            self.newline(level);
+                        }
+                        *first = false;
+                        push_string(&mut self.out, &key_text);
+                        self.out.push_str(": ");
+                        next = Some(value);
+                        continue;
+                    }
+                    let opened = !*first;
+                    frames.pop();
+                    level -= 1;
+                    if opened {
+                        self.newline(level);
+                    }
+                    self.out.push('}');
+                }
+                Open::Default => {
+                    frames.pop();
+                }
+            }
         }
-        match value {
+    }
+
+    /// Writes a scalar, or opens a container or the value of `default`; returns the item
+    /// to write next.
+    fn item<'v>(
+        &mut self,
+        item: Item<'v>,
+        frames: &mut Vec<Open<'v>>,
+        level: &mut usize,
+    ) -> PyResult<Option<Item<'v>>> {
+        if let Some(text) = str_like(item.value()) {
+            push_string(&mut self.out, text);
+            return Ok(None);
+        }
+        match item.value() {
             Value::None => self.out.push_str("null"),
             Value::Bool(true) => self.out.push_str("true"),
             Value::Bool(false) => self.out.push_str("false"),
             Value::Float(float) => self.out.push_str(&float_text(*float)),
-            Value::List(items) | Value::Tuple(items) => self.list(items, level, depth)?,
-            Value::Dict(dict) => self.dict(dict, level, depth)?,
+            Value::List(items) | Value::Tuple(items) => {
+                Self::enter(frames)?;
+                if items.is_empty() {
+                    self.out.push_str("[]");
+                    return Ok(None);
+                }
+                self.out.push('[');
+                *level += 1;
+                self.newline(*level);
+                let items = match item {
+                    Item::Held(Value::List(items) | Value::Tuple(items)) => {
+                        Items::Held(items.iter())
+                    }
+                    Item::Made(Value::List(items) | Value::Tuple(items)) => {
+                        Items::Made(items.into_iter())
+                    }
+                    _ => return Err(lost()),
+                };
+                frames.push(Open::Array { items, first: true });
+            }
+            Value::Dict(dict) => {
+                Self::enter(frames)?;
+                if dict.is_empty() {
+                    self.out.push_str("{}");
+                    return Ok(None);
+                }
+                self.out.push('{');
+                *level += 1;
+                let entries = match item {
+                    Item::Held(Value::Dict(dict)) => {
+                        Entries::Held(dict.iter().collect::<Vec<_>>().into_iter())
+                    }
+                    Item::Made(Value::Dict(dict)) => Entries::Made(dict.into_pairs().into_iter()),
+                    _ => return Err(lost()),
+                };
+                frames.push(Open::Object {
+                    entries,
+                    first: true,
+                });
+            }
             other => {
                 if let Some(int) = int_like(other) {
                     let text = int_text(int)?;
                     self.out.push_str(&text);
-                } else {
-                    let replaced = (self.default)(other)?;
-                    self.value(&replaced, level, depth + 1)?;
+                    return Ok(None);
                 }
-            }
-        }
-        Ok(())
-    }
-
-    /// `_iterencode_list`.
-    fn list(&mut self, items: &[Value], level: usize, depth: usize) -> PyResult<()> {
-        if items.is_empty() {
-            self.out.push_str("[]");
-            return Ok(());
-        }
-        self.out.push('[');
-        let inner = level + 1;
-        self.newline(inner);
-        for (i, item) in items.iter().enumerate() {
-            if i > 0 {
-                self.out.push_str(self.item_separator);
-                self.newline(inner);
-            }
-            self.value(item, inner, depth + 1)?;
-        }
-        self.newline(level);
-        self.out.push(']');
-        Ok(())
-    }
-
-    /// `_iterencode_dict`.
-    fn dict(&mut self, dict: &Dict, level: usize, depth: usize) -> PyResult<()> {
-        if dict.is_empty() {
-            self.out.push_str("{}");
-            return Ok(());
-        }
-        self.out.push('{');
-        let inner = level + 1;
-        self.newline(inner);
-        for (i, (key, item)) in dict.iter().enumerate() {
-            let key_text = if let Some(text) = str_like(key) {
-                text.to_owned()
-            } else {
-                match key {
-                    Value::Float(float) => float_text(*float),
-                    Value::Bool(true) => "true".to_owned(),
-                    Value::Bool(false) => "false".to_owned(),
-                    Value::None => "null".to_owned(),
-                    other => match int_like(other) {
-                        Some(int) => int_text(int)?,
-                        None => {
-                            return Err(PyError::type_error(format!(
-                                "keys must be str, int, float, bool or None, not {}",
-                                other.type_name()
-                            )));
-                        }
-                    },
+                // A call of a Python function from C holds two more for the call.
+                if frames.len() + 2 > DUMPS_DEPTH_LIMIT {
+                    return Err(PyError::new(
+                        "RecursionError",
+                        "maximum recursion depth exceeded",
+                    ));
                 }
-            };
-            if i > 0 {
-                self.out.push_str(self.item_separator);
-                self.newline(inner);
+                let replaced = (self.default)(other)?;
+                Self::enter(frames)?;
+                frames.push(Open::Default);
+                return Ok(Some(Item::Made(replaced)));
             }
-            push_string(&mut self.out, &key_text);
-            self.out.push_str(": ");
-            self.value(item, inner, depth + 1)?;
         }
-        self.newline(level);
-        self.out.push('}');
-        Ok(())
+        Ok(None)
     }
+}
+
+/// The encoder lost the kind of the value it was at: cannot happen.
+fn lost() -> PyError {
+    PyError::new("RuntimeError", "the JSON encoder lost its place")
+}
+
+/// The text of a key: `str`, `float`, `True`, `False`, `None` and `int` keys.
+fn key_text(key: &Value) -> PyResult<String> {
+    if let Some(text) = str_like(key) {
+        return Ok(text.to_owned());
+    }
+    Ok(match key {
+        Value::Float(float) => float_text(*float),
+        Value::Bool(true) => "true".to_owned(),
+        Value::Bool(false) => "false".to_owned(),
+        Value::None => "null".to_owned(),
+        other => match int_like(other) {
+            Some(int) => int_text(int)?,
+            None => {
+                return Err(PyError::type_error(format!(
+                    "keys must be str, int, float, bool or None, not {}",
+                    other.type_name()
+                )));
+            }
+        },
+    })
 }
 
 // --------------------------------------------------------------------------------------
@@ -412,7 +572,7 @@ impl Scanner<'_> {
                     (Value::Str(text), next)
                 }
                 Some('{') => {
-                    Self::enter(&stack)?;
+                    Self::enter(&stack, "object")?;
                     let after = self.skip_whitespace(idx + 1);
                     if self.at(after) == Some('}') {
                         (Value::Dict(Dict::new()), after + 1)
@@ -424,7 +584,7 @@ impl Scanner<'_> {
                     }
                 }
                 Some('[') => {
-                    Self::enter(&stack)?;
+                    Self::enter(&stack, "array")?;
                     let after = self.skip_whitespace(idx + 1);
                     if self.at(after) == Some(']') {
                         (Value::List(Vec::new()), after + 1)
@@ -512,13 +672,16 @@ impl Scanner<'_> {
         }
     }
 
-    /// `Py_EnterRecursiveCall` before an array or object.
-    fn enter(stack: &[Frame]) -> Result<(), ScanError> {
+    /// `Py_EnterRecursiveCall` before an array or object (`kind`), which counts the open
+    /// containers.
+    fn enter(stack: &[Frame], kind: &str) -> Result<(), ScanError> {
         if stack.len() >= LOADS_DEPTH_LIMIT {
             return Err(ScanError::Raised(PyError::new(
                 "RecursionError",
-                "maximum recursion depth exceeded while decoding a JSON object from a unicode \
-                 string",
+                format!(
+                    "maximum recursion depth exceeded while decoding a JSON {kind} from a \
+                     unicode string"
+                ),
             )));
         }
         Ok(())

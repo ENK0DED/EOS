@@ -6,7 +6,7 @@ mod common;
 
 use common::build;
 use eos_coremodel::pydantic::{self as core, LIST_EXTENSION_LIMIT, PrivateStore};
-use eos_coremodel::pyjson::{self, DUMPS_DEPTH_LIMIT, INDENT_LIMIT, LOADS_DEPTH_LIMIT};
+use eos_coremodel::pyjson::{self, INDENT_LIMIT};
 use eos_parity::Value as Golden;
 use eos_pydantic::value::{Int, Value};
 
@@ -38,8 +38,8 @@ fn a_list_extended_beyond_the_limit_is_a_memory_error() {
         .expect_err("refused before the allocation");
     assert_eq!(error.class, "MemoryError");
     let huge = format!("numbers/{}", "9".repeat(30));
-    let error =
-        core::set_nested_value(&mut instance, &mut store, &huge, &Value::from(1)).expect_err("refused");
+    let error = core::set_nested_value(&mut instance, &mut store, &huge, &Value::from(1))
+        .expect_err("refused");
     assert_eq!(error.class, "MemoryError");
     // Below the limit the list grows: index 3 of an empty list appends four items.
     core::set_nested_value(&mut instance, &mut store, "numbers/3", &Value::from(7))
@@ -50,26 +50,25 @@ fn a_list_extended_beyond_the_limit_is_a_memory_error() {
 
 #[test]
 fn loads_deeper_than_the_limit_is_a_recursion_error() {
-    let nested = |depth: usize| format!("{}{}", "[".repeat(depth), "]".repeat(depth));
-    let error = pyjson::loads(&nested(LOADS_DEPTH_LIMIT + 1)).expect_err("too deep");
-    assert_eq!(error.class, "RecursionError");
-    assert_eq!(
-        error.message,
-        "maximum recursion depth exceeded while decoding a JSON object from a unicode string"
-    );
-    assert!(pyjson::loads(&nested(100)).is_ok());
-}
-
-#[test]
-fn dumps_deeper_than_the_limit_is_a_recursion_error() {
-    let mut value = Value::List(Vec::new());
-    for _ in 0..=DUMPS_DEPTH_LIMIT {
-        value = Value::List(vec![value]);
+    // The error names the kind of the container that is one too many, as Python's does.
+    let arrays = |depth: usize| format!("{}{}", "[".repeat(depth), "]".repeat(depth));
+    let objects = |depth: usize| format!("{}0{}", "{\"a\":".repeat(depth), "}".repeat(depth));
+    let message = |kind: &str| {
+        format!(
+            "maximum recursion depth exceeded while decoding a JSON {kind} from a unicode string"
+        )
+    };
+    for (text, kind) in [(arrays(501), "array"), (objects(501), "object")] {
+        let error = pyjson::loads(&text).expect_err("too deep");
+        assert_eq!(error.class, "RecursionError");
+        assert_eq!(error.message, message(kind));
     }
-    let error = pyjson::dumps(&value, None, &pyjson::default_str).expect_err("too deep");
-    assert_eq!(error.class, "RecursionError");
+    // An array below 500 objects is the one too many.
+    let mixed = format!("{}[]{}", "{\"a\":".repeat(500), "}".repeat(500));
     assert_eq!(
-        error.message,
-        "maximum recursion depth exceeded while encoding a JSON object"
+        pyjson::loads(&mixed).expect_err("too deep").message,
+        message("array")
     );
+    assert!(pyjson::loads(&arrays(500)).is_ok());
+    assert!(pyjson::loads(&objects(500)).is_ok());
 }

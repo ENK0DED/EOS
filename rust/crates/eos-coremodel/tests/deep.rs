@@ -91,7 +91,9 @@ fn class_d() -> Arc<ModelClass> {
         .field(
             "grid",
             Type::list(Type::list(Type::list(Type::Int))),
-            Field::default(Value::List(vec![Value::List(vec![Value::List(Vec::new())])])),
+            Field::default(Value::List(vec![Value::List(vec![
+                Value::List(Vec::new()),
+            ])])),
         )
         .build()
 }
@@ -176,8 +178,14 @@ fn deeper_values_raise_recursion_error() {
     in_child("deeper_values_raise_recursion_error", || {
         // Text one level deeper than the bound.
         let (array, object) = texts(pyjson::LOADS_DEPTH_LIMIT + 1);
-        assert_eq!(pyjson::loads(&array).expect_err("too deep").class, "RecursionError");
-        assert_eq!(pyjson::loads(&object).expect_err("too deep").class, "RecursionError");
+        assert_eq!(
+            pyjson::loads(&array).expect_err("too deep").class,
+            "RecursionError"
+        );
+        assert_eq!(
+            pyjson::loads(&object).expect_err("too deep").class,
+            "RecursionError"
+        );
 
         // Values made in Rust, far deeper than any helper takes.
         let deep = 20_000;
@@ -209,10 +217,7 @@ fn deeper_values_raise_recursion_error() {
         // The store keeps a copy of the instance that registers.
         let callback = core::function(|_, _, _, _| Ok(()));
         recursion_error(core::track_nested_value(
-            &instance,
-            &mut store,
-            "flag",
-            &callback,
+            &instance, &mut store, "flag", &callback,
         ));
         let data = Value::Dict(Dict::from_str_pairs(vec![(
             "payload".to_owned(),
@@ -249,5 +254,62 @@ fn deeper_values_raise_recursion_error() {
         dismantle(instance);
         dismantle(deep_dicts);
         dismantle(shallow);
+    });
+}
+
+/// The `RecursionError` the encoder raises when it opens one container too many.
+fn encoding_error(result: Result<String, eos_coremodel::error::PyError>) {
+    let error = result.expect_err("too deep");
+    assert_eq!(error.class, "RecursionError", "{error}");
+    assert_eq!(
+        error.message,
+        "maximum recursion depth exceeded while encoding a JSON object"
+    );
+}
+
+#[test]
+fn dumps_counts_the_open_containers_as_python_does() {
+    in_child("dumps_counts_the_open_containers_as_python_does", || {
+        // At the top level of a script CPython 3.13 writes 9,998 nested containers and
+        // refuses the 9,999th; an empty innermost container counts.
+        for deep in [lists(9_998), dicts(9_998)] {
+            let text = pyjson::dumps(&deep, None, &pyjson::default_str).expect("in bounds");
+            assert_eq!(
+                text.len(),
+                9_998 * if text.starts_with('[') { 2 } else { 7 } + 1
+            );
+            dismantle(deep);
+        }
+        let mut empty = Value::List(Vec::new());
+        for _ in 0..9_997 {
+            empty = Value::List(vec![empty]);
+        }
+        pyjson::dumps(&empty, Some(0), &pyjson::default_str).expect("in bounds");
+        let deeper = Value::List(vec![empty]);
+        encoding_error(pyjson::dumps(&deeper, Some(0), &pyjson::default_str));
+        dismantle(deeper);
+        for deeper in [lists(9_999), dicts(9_999), lists(20_000)] {
+            encoding_error(pyjson::dumps(&deeper, None, &pyjson::default_str));
+            dismantle(deeper);
+        }
+
+        // A Python function as `default` holds two more while it runs, and the value it
+        // returns one while it is written: below 9,996 lists `default` returning `[1]`
+        // runs, below 9,997 its call fails.
+        let wrap = |_: &Value| Ok(Value::List(vec![Value::from(1)]));
+        let around = |depth: usize| {
+            let mut value = Value::Bytes(b"x".to_vec());
+            for _ in 0..depth {
+                value = Value::List(vec![value]);
+            }
+            value
+        };
+        let fits = around(9_996);
+        let text = pyjson::dumps(&fits, None, &wrap).expect("in bounds");
+        assert!(text.contains("[[1]]"));
+        dismantle(fits);
+        let deeper = around(9_997);
+        recursion_error(pyjson::dumps(&deeper, None, &wrap));
+        dismantle(deeper);
     });
 }
