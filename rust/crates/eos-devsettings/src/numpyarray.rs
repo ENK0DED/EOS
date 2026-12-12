@@ -131,31 +131,39 @@ pub fn int_to_float(int: &Int) -> Result<f64, ArrayError> {
         .ok_or_else(|| ArrayError::Overflow("int too large to convert to float".into()))
 }
 
-/// numpy's shape discovery: the shape of nested lists and tuples, and the depth at which
-/// they stop being regular (`PyArray_DiscoverDTypeAndShape`): a scalar next to a sequence or
-/// sequences of different lengths at one depth.
-fn discover_shape(value: &Value) -> (Vec<usize>, bool) {
+/// The end of numpy's shape discovery.
+enum Discovered {
+    /// The elements are reached: the shape is complete.
+    Regular,
+    /// A scalar next to a sequence, or sequences of different lengths, below the shape.
+    Ragged,
+    /// Sequences remain after `MAX_DIMS` dimensions.
+    TooDeep,
+}
+
+/// numpy's shape discovery (`PyArray_DiscoverDTypeAndShape`): the shape of nested lists and
+/// tuples, level by level, and how it ends. Raggedness found above the limit of dimensions
+/// wins; a sequence that remains at the limit is too deep, whatever lies next to it.
+fn discover_shape(value: &Value) -> (Vec<usize>, Discovered) {
     let mut shape: Vec<usize> = Vec::new();
     let mut level: Vec<&Value> = vec![value];
-    let mut depth = 0;
     loop {
-        if depth == MAX_DIMS {
-            return (shape, false);
-        }
         let sequences = level.iter().filter(|value| is_sequence(value)).count();
         if sequences == 0 {
-            return (shape, false);
+            return (shape, Discovered::Regular);
+        }
+        if shape.len() == MAX_DIMS {
+            return (shape, Discovered::TooDeep);
         }
         if sequences != level.len() {
-            return (shape, true);
+            return (shape, Discovered::Ragged);
         }
         let length = items(level[0]).len();
         if level.iter().any(|value| items(value).len() != length) {
-            return (shape, true);
+            return (shape, Discovered::Ragged);
         }
         shape.push(length);
         level = level.iter().flat_map(|value| items(value).iter()).collect();
-        depth += 1;
     }
 }
 
@@ -181,18 +189,28 @@ fn shape_repr(shape: &[usize]) -> String {
 ///
 /// # Errors
 ///
-/// `ValueError` for an inhomogeneous shape or a text that is no number, `TypeError` for an
-/// element that is no number, `OverflowError` for an int beyond the floats.
+/// `ValueError` for an inhomogeneous shape, more than 64 dimensions or a text that is no
+/// number, `TypeError` for an element that is no number, `OverflowError` for an int beyond
+/// the floats.
 pub fn array_f64(value: &Value) -> Result<FloatArray, ArrayError> {
-    let (shape, ragged) = discover_shape(value);
-    if ragged {
-        return Err(ArrayError::Value(format!(
-            "setting an array element with a sequence. The requested array has an \
-             inhomogeneous shape after {} dimensions. The detected shape was {} + \
-             inhomogeneous part.",
-            shape.len(),
-            shape_repr(&shape)
-        )));
+    let (shape, discovered) = discover_shape(value);
+    match discovered {
+        Discovered::Regular => {}
+        Discovered::Ragged => {
+            return Err(ArrayError::Value(format!(
+                "setting an array element with a sequence. The requested array has an \
+                 inhomogeneous shape after {} dimensions. The detected shape was {} + \
+                 inhomogeneous part.",
+                shape.len(),
+                shape_repr(&shape)
+            )));
+        }
+        Discovered::TooDeep => {
+            return Err(ArrayError::Value(format!(
+                "setting an array element with a sequence. The requested array would exceed \
+                 the maximum number of dimension of {MAX_DIMS}."
+            )));
+        }
     }
     let mut level: Vec<&Value> = vec![value];
     for _ in 0..shape.len() {

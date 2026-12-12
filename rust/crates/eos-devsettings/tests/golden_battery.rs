@@ -783,3 +783,44 @@ fn resolve_current_operating_parameters_or_defaults() -> Result<(), Error> {
         },
     )
 }
+
+/// `depth` singleton lists around 0.5.
+fn nested_rates(depth: usize) -> Value {
+    let mut value = Value::Float(0.5);
+    for _ in 0..depth {
+        value = Value::List(vec![value]);
+    }
+    value
+}
+
+/// Takes a nested value apart level by level: a recursive drop of it would need a stack
+/// frame per level.
+fn drop_nested(mut value: Value) {
+    while let Value::List(mut items) = value {
+        value = items.pop().unwrap_or(Value::None);
+    }
+}
+
+/// A rate list nested far beyond numpy's 64 dimensions gives numpy's `ValueError` from
+/// the shape discovery, which stops at the limit, on a thread with a 2 MiB stack.
+#[test]
+fn deeply_nested_rates_stop_at_the_dimension_limit() {
+    let worker = std::thread::Builder::new()
+        .stack_size(2 * 1024 * 1024)
+        .spawn(|| {
+            let value = nested_rates(100_000);
+            let outcome = eos_devsettings::numpyarray::array_f64(&value).map(|_| ());
+            drop_nested(value);
+            outcome
+        })
+        .expect("a thread");
+    let outcome = worker.join().expect("no stack overflow");
+    assert_eq!(
+        outcome.map_err(|error| error.message().to_owned()),
+        Err(
+            "setting an array element with a sequence. The requested array would exceed the \
+             maximum number of dimension of 64."
+                .to_owned()
+        )
+    );
+}

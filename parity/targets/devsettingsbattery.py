@@ -623,6 +623,13 @@ def _with_profile(document: dict[str, Any], name: str) -> dict[str, Any]:
     return {**document, "battery_profile": name}
 
 
+def _nested(value: Any, depth: int) -> Any:
+    """``value`` inside ``depth`` singleton lists."""
+    for _ in range(depth):
+        value = [value]
+    return value
+
+
 def _calls(
     case: Case, model: str, inputs: list[tuple[str, Any]], kinds: tuple[str, ...] = KINDS
 ) -> None:
@@ -843,6 +850,34 @@ def _validate_case() -> Case:
         "BatteriesCommonSettings",
         [("rates nan", {"charge_rates": [math.nan, 0.5]})],
         ("python",),
+    )
+    # numpy's limit of 64 dimensions: shape discovery reports the depth when sequences
+    # remain at depth 64, and raggedness found above it first.
+    _calls(
+        case,
+        "BatteriesCommonSettings",
+        [
+            (f"{field} depth {depth}", {field: _nested(0.5, depth)})
+            for field in ("charge_rates", "discharge_rates", "grid_export_rates")
+            for depth in (64, 65, 66)
+        ]
+        + [
+            ("charge_rates depth 63 around mixed", {"charge_rates": _nested([0.5, [0.5]], 63)}),
+            (
+                "charge_rates depth 63 around ragged",
+                {"charge_rates": _nested([[0.5], [0.5, 0.6]], 63)},
+            ),
+            (
+                "charge_rates depth 62 around ragged",
+                {"charge_rates": _nested([[0.5], [0.5, 0.6]], 62)},
+            ),
+            ("charge_rates long and pair", {"charge_rates": [_nested(0.5, 70), [0.5, 0.6]]}),
+            ("charge_rates two long", {"charge_rates": [_nested(0.5, 70), _nested(0.5, 70)]}),
+            ("charge_rates depth 65 around text", {"charge_rates": _nested("x", 65)}),
+            ("grid_export_rates depth 64 around empty", {"grid_export_rates": _nested([], 63)}),
+            ("grid_export_rates depth 65 around empty", {"grid_export_rates": _nested([], 64)}),
+        ],
+        ("python", "json"),
     )
     # Instances of the nested models, as an in-process caller builds them.
     _calls(
