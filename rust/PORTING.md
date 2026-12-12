@@ -5106,6 +5106,15 @@ registry functions and the scenarios of the store on disk). Targets:
   `is_dir` check where that fails, `unlink(missing_ok=True)` of the temporary file of a
   failed save raises every error but `FileNotFoundError`. Deleting `a.json` below a
   file raises `NotADirectoryError` from `unlink` (`ENOTDIR` is ignored by `exists`).
+- Paths are `Path`s in the reference: `load_file`, `from_json_file` and the folders of the
+  store (`user_dir`, `package_dir` from the data folder and the package root of the
+  configuration) are normalized as `PurePosixPath` writes them (`pyos::pure_path`: empty
+  and `.` parts and trailing slashes dropped, `..` kept, `''` is `.`), so `a.json/`
+  reads the file and errors name `x/missing` for `./x//missing/` ("explicit paths", "a
+  relative data folder"). A NUL byte is the `ValueError` of the call that meets it:
+  `embedded null byte` of `open`, `mkdir: embedded null character in path` (likewise
+  `stat`, `unlink`, `open` of `mkstemp`, `replace: ... in src`/`dst`); `exists` and
+  `is_file` are false for it ("a data folder with a NUL byte").
 - Profile names: `[A-Za-z0-9][A-Za-z0-9._-]{0,99}` with `fullmatch` (`a\n` is invalid,
   100 characters valid, 101 not), `schema` reserved, `Schema` valid ("names"). Kinds:
   `^[a-z][a-z0-9]*$` with `match`, whose `$` accepts one final `\n`, so `battery\n` is a

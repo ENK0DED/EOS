@@ -152,14 +152,16 @@ def form(value: Any) -> Any:
     return value
 
 
-def scenario(package: str, steps: list[list[Any]]) -> list[dict[str, Any]]:
+def scenario(layout: str, steps: list[list[Any]]) -> list[dict[str, Any]]:
     """Run ``steps`` on a fresh store in a fresh temporary directory.
 
     Args:
-        package: ``"installed"`` for the package of the reference as package root,
-            ``"temporary"`` for the folder ``package`` of the temporary directory,
-            ``"relative"`` for that folder and a data folder given relative to the
-            working directory (written ``$REL`` in results).
+        layout: The package root and the data folder ``data`` of the temporary
+            directory: ``"installed"`` for the package of the reference as package
+            root, ``"temporary"`` for the folder ``package`` of the temporary
+            directory; ``"relative"`` for that folder and the data folder given relative
+            to the working directory as ``<relative root>/./data//`` (written ``$REL``
+            in results); ``"nul"`` for that folder and a data folder ``da<NUL>ta``.
         steps: Each a list: the name of the step and its arguments, see ``_step``.
 
     Returns:
@@ -167,8 +169,13 @@ def scenario(package: str, steps: list[list[Any]]) -> list[dict[str, Any]]:
     """
     root = Path(tempfile.mkdtemp(prefix="eos-profile-"))
     relative_root = os.path.relpath(root)
-    package_root = PACKAGE_ROOT if package == "installed" else root / "package"
-    data_folder = Path(relative_root) / "data" if package == "relative" else root / "data"
+    package_root = PACKAGE_ROOT if layout == "installed" else root / "package"
+    # The configuration holds the data folder as a Path, which drops "." parts and
+    # repeated or trailing slashes.
+    data_folder = {
+        "relative": Path(f"{relative_root}/./data//"),
+        "nul": root / "da\0ta",
+    }.get(layout, root / "data")
     store = _new_store(data_folder, package_root)
     messages: list[str] = []
     handler = logger.add(
@@ -234,7 +241,10 @@ def _step(
     if name == "load":
         return encode(store.load(KINDS[args[0]], args[1]))
     if name == "load_file":
-        return encode(store.load_file(KINDS[args[0]], root / args[1]))
+        # A str, so that the store makes the Path: "<root>/<args[1]>" as written.
+        return encode(store.load_file(KINDS[args[0]], f"{root}/{args[1]}"))
+    if name == "load_file_exact":
+        return encode(store.load_file(KINDS[args[0]], args[1]))
     if name == "get":
         kind, profile, options = args
         return _compiled_outcome(store.get(KINDS[kind], profile, **options), compiled)
@@ -284,7 +294,7 @@ def _step(
         return _compiled_outcome(BatteryProfileSettings.from_profile_name(*args), compiled)
     if name == "from_json_file":
         return _compiled_outcome(
-            BatteryProfileSettings.from_json_file(root / args[0], *args[1:]), compiled
+            BatteryProfileSettings.from_json_file(f"{root}/{args[0]}", *args[1:]), compiled
         )
     raise ValueError(f"unknown step {name!r}")
 
@@ -535,6 +545,44 @@ def _scenarios() -> list[tuple[str, str, list[list[Any]]]]:
             ],
         ),
         (
+            "explicit paths",
+            "temporary",
+            [
+                ["write", f"{USER}/a.json", SMALL_JSON.encode()],
+                # Path drops a trailing slash, repeated slashes and "." parts, keeps "..".
+                ["load_file", "battery", f"{USER}/a.json/"],
+                ["load_file", "battery", f"./{USER}//a.json"],
+                ["load_file", "battery", f"{USER}/./missing//"],
+                ["load_file", "battery", f"{USER}/../battery/a.json"],
+                ["load_file", "battery", f"{USER}/none/../a.json"],
+                ["load_file", "battery", "x\0y"],
+                ["load_file_exact", "battery", ""],
+                ["load_file_exact", "battery", "."],
+                ["load_file_exact", "battery", "x\0y"],
+                ["from_json_file", f"{USER}/a.json/", 1.0, 1.0],
+                ["from_json_file", f"{USER}//missing/.", 1.0, 1.0],
+                ["from_json_file", "a\0.json", 1.0, 1.0],
+            ],
+        ),
+        (
+            "a data folder with a NUL byte",
+            "nul",
+            [
+                ["user_dir", "battery"],
+                ["path", "battery", "a"],
+                ["existing_path", "battery", "a"],
+                ["list", "battery"],
+                ["load", "battery", "a"],
+                ["get", "battery", "a", {}],
+                ["save", "battery", "a", SMALL_JSON],
+                ["delete", "battery", "a"],
+                ["write", "package/data/profile/battery/a.json", SMALL_JSON.encode()],
+                ["path", "battery", "a"],
+                ["get", "battery", "a", {}],
+                ["list", "battery"],
+            ],
+        ),
+        (
             "a relative data folder",
             "relative",
             [
@@ -733,6 +781,6 @@ def record() -> list[Case]:
         "after a change of size, stale after a change that keeps size and time) and the "
         "delegates of BatteryProfileSettings.",
     )
-    for label, package, steps in _scenarios():
-        scenarios.call(label, package, steps)
+    for label, layout, steps in _scenarios():
+        scenarios.call(label, layout, steps)
     return [kinds, of, types, listed, register, keys, scenarios]

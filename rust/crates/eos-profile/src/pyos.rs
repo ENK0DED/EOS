@@ -70,6 +70,49 @@ pub fn path_repr(path: &Path) -> String {
     Value::Str(path.to_string_lossy().into_owned()).repr()
 }
 
+/// `str(PurePosixPath(path))` (Python 3.13): drops empty and `.` parts (repeated, trailing
+/// slashes), keeps `..` and exactly two leading slashes, `.` for an empty path. No
+/// symlink is resolved.
+#[must_use]
+pub fn pure_path(path: &Path) -> PathBuf {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+    let bytes = path.as_os_str().as_bytes();
+    let root: &[u8] = if bytes.starts_with(b"//") && !bytes.starts_with(b"///") {
+        b"//"
+    } else if bytes.starts_with(b"/") {
+        b"/"
+    } else {
+        b""
+    };
+    let parts: Vec<&[u8]> = bytes
+        .split(|&byte| byte == b'/')
+        .filter(|part| !part.is_empty() && *part != b".")
+        .collect();
+    let mut out = root.to_vec();
+    out.extend_from_slice(&parts.join(&b'/'));
+    if out.is_empty() {
+        out.push(b'.');
+    }
+    PathBuf::from(OsStr::from_bytes(&out))
+}
+
+/// Whether a path holds a NUL byte, which no system call takes.
+fn has_nul(path: &Path) -> bool {
+    path.as_os_str().as_encoded_bytes().contains(&0)
+}
+
+/// The `ValueError` of a function of `os` for a path with a NUL byte:
+/// `{function}: embedded null character in {argument}`.
+fn refuse_nul(path: &Path, function: &str, argument: &str) -> Result<(), Error> {
+    if has_nul(path) {
+        return Err(Error::value(format!(
+            "{function}: embedded null character in {argument}"
+        )));
+    }
+    Ok(())
+}
+
 /// The `OSError` of a failed operation on `path` (and `path2`).
 ///
 /// The `strerror` is the C library's, as Rust's error shows it without ` (os error N)`.
@@ -111,7 +154,7 @@ fn stat_or_none(path: &Path) -> Result<Option<fs::Metadata>, Error> {
         Err(error) => match error.raw_os_error() {
             Some(errno) if IGNORED_ERRNOS.contains(&errno) => Ok(None),
             Some(_) => Err(os_error(&error, path, None)),
-            None if path.as_os_str().as_encoded_bytes().contains(&0) => Ok(None),
+            None if has_nul(path) => Ok(None),
             None => Err(os_error(&error, path, None)),
         },
     }
@@ -148,8 +191,9 @@ pub fn is_dir(path: &Path) -> Result<bool, Error> {
 ///
 /// # Errors
 ///
-/// The `OSError` of `stat`.
+/// The `ValueError` of a NUL byte, the `OSError` of `stat`.
 pub fn stat(path: &Path) -> Result<(i128, u64), Error> {
+    refuse_nul(path, "stat", "path")?;
     let meta = fs::metadata(path).map_err(|error| os_error(&error, path, None))?;
     let mtime_ns = i128::from(meta.mtime()) * 1_000_000_000 + i128::from(meta.mtime_nsec());
     Ok((mtime_ns, meta.size()))
@@ -241,9 +285,13 @@ fn decode_message(byte: u8, start: usize, span: usize, reason: &str) -> String {
 ///
 /// # Errors
 ///
-/// The `OSError` of opening or reading the file, `UnicodeDecodeError` of bytes that are
-/// no UTF-8.
+/// `ValueError` `embedded null byte` of a NUL byte, the `OSError` of opening or reading
+/// the file, `UnicodeDecodeError` of bytes that are no UTF-8.
 pub fn read_text(path: &Path) -> Result<String, Error> {
+    if has_nul(path) {
+        // `open()`, not a function of `os`.
+        return Err(Error::value("embedded null byte"));
+    }
     let bytes = fs::read(path).map_err(|error| os_error(&error, path, None))?;
     if let Some(message) = utf8_error(&bytes) {
         return Err(Error::py("UnicodeDecodeError", message));
@@ -273,9 +321,11 @@ pub fn read_text(path: &Path) -> Result<String, Error> {
 ///
 /// # Errors
 ///
-/// The `OSError` of `mkdir`, unless the path is a directory afterwards; the error of
-/// `is_dir` where that check fails.
+/// The `ValueError` of a NUL byte; the `OSError` of `mkdir`, unless the path is a
+/// directory afterwards; the error of `is_dir` where that check fails.
 pub fn mkdir_parents(path: &Path) -> Result<(), Error> {
+    // A ValueError is no OSError: no `except` clause takes it.
+    refuse_nul(path, "mkdir", "path")?;
     match fs::create_dir(path) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == io::ErrorKind::NotFound => {
@@ -418,6 +468,7 @@ fn mkstemp_names(
     let dir = abspath(dir)?;
     for _ in 0..TMP_MAX {
         let path = dir.join(format!("{prefix}{}{suffix}", name()));
+        refuse_nul(&path, "open", "path")?;
         match OpenOptions::new()
             .read(true)
             .write(true)
@@ -453,8 +504,10 @@ pub fn write_synced(mut file: File, path: &Path, content: &str) -> Result<(), Er
 ///
 /// # Errors
 ///
-/// The `OSError` of `rename`, with both names.
+/// The `ValueError` of a NUL byte, the `OSError` of `rename`, with both names.
 pub fn replace(source: &Path, target: &Path) -> Result<(), Error> {
+    refuse_nul(source, "replace", "src")?;
+    refuse_nul(target, "replace", "dst")?;
     fs::rename(source, target).map_err(|error| os_error(&error, source, Some(target)))
 }
 
@@ -462,8 +515,9 @@ pub fn replace(source: &Path, target: &Path) -> Result<(), Error> {
 ///
 /// # Errors
 ///
-/// The `OSError` of `unlink`.
+/// The `ValueError` of a NUL byte, the `OSError` of `unlink`.
 pub fn unlink(path: &Path) -> Result<(), Error> {
+    refuse_nul(path, "unlink", "path")?;
     fs::remove_file(path).map_err(|error| os_error(&error, path, None))
 }
 
@@ -497,6 +551,21 @@ mod tests {
             "[Errno 17] No usable temporary file name found"
         );
         assert_eq!(tried, 20);
+    }
+
+    #[test]
+    fn pure_path_keeps_dot_dot() {
+        for (path, pure) in [
+            ("", "."),
+            (".", "."),
+            ("./x//missing/", "x/missing"),
+            ("//a/./b/", "//a/b"),
+            ("///a", "/a"),
+            ("a/../b", "a/../b"),
+            ("a.json/", "a.json"),
+        ] {
+            assert_eq!(pure_path(Path::new(path)), PathBuf::from(pure), "{path:?}");
+        }
     }
 
     #[test]

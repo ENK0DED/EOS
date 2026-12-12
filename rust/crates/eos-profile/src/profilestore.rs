@@ -478,7 +478,8 @@ pub struct Logged<T> {
 
 impl ProfileStore {
     /// A store of the data folder (`general.data_folder_path`) and the package root
-    /// (`package_root_path`).
+    /// (`package_root_path`). The folders are taken as the `Path`s of the configuration
+    /// are ([`pyos::pure_path`]).
     #[must_use]
     pub fn new(data_folder: impl Into<PathBuf>, package_root: impl Into<PathBuf>) -> Self {
         Self {
@@ -488,19 +489,24 @@ impl ProfileStore {
         }
     }
 
-    /// `user_dir`: `<data_folder>/profile/<kind>`, the write location.
+    /// `user_dir`: `<data_folder>/profile/<kind>`, the write location, as a `Path` of
+    /// Python writes it ([`pyos::pure_path`]).
     #[must_use]
     pub fn user_dir(&self, document_type: DocumentType) -> PathBuf {
-        self.data_folder.join("profile").join(document_type.kind())
+        pyos::pure_path(&self.data_folder.join("profile").join(document_type.kind()))
     }
 
-    /// `package_dir`: `<package_root>/data/profile/<kind>`, read only.
+    /// `package_dir`: `<package_root>/data/profile/<kind>`, read only, as a `Path` of
+    /// Python writes it.
     #[must_use]
     pub fn package_dir(&self, document_type: DocumentType) -> PathBuf {
-        self.package_root
-            .join("data")
-            .join("profile")
-            .join(document_type.kind())
+        pyos::pure_path(
+            &self
+                .package_root
+                .join("data")
+                .join("profile")
+                .join(document_type.kind()),
+        )
     }
 
     /// `_filename`: `<name>.json` of a valid name.
@@ -598,14 +604,16 @@ impl ProfileStore {
             .collect()
     }
 
-    /// `load_file`: the validated document of a file.
+    /// `load_file`: the validated document of a file. The path is taken as `Path(path)`
+    /// takes it ([`pyos::pure_path`]: a trailing slash, repeated slashes and `.` parts
+    /// dropped).
     ///
     /// # Errors
     ///
-    /// The `OSError` and `UnicodeDecodeError` of reading, the `ValidationError` of the
-    /// document.
+    /// `ValueError` `embedded null byte`, the `OSError` and `UnicodeDecodeError` of
+    /// reading, the `ValidationError` of the document.
     pub fn load_file(&self, document_type: DocumentType, path: &Path) -> Result<Value, Error> {
-        let content = pyos::read_text(path)?;
+        let content = pyos::read_text(&pyos::pure_path(path))?;
         Ok(model::model_validate_json(
             document_type.class(),
             &content,

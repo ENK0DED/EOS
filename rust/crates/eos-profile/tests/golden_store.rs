@@ -233,6 +233,11 @@ struct Scenario {
 }
 
 impl Scenario {
+    /// `f"{root}/{relative}"`: a path as written, which the store has to normalize.
+    fn joined(&self, relative: &str) -> PathBuf {
+        PathBuf::from(format!("{}/{relative}", self.root.display()))
+    }
+
     /// `_compiled_outcome`: the form of a new compiled profile or the earlier one it is.
     fn compiled_outcome(&mut self, compiled: &Arc<Compiled>) -> Golden {
         if let Some(index) = self.compiled.iter().position(|c| Arc::ptr_eq(c, compiled)) {
@@ -291,7 +296,12 @@ impl Scenario {
             "load_profile" => plain(self.store.load_profile(&text_arg(0)?).map(|d| encode(&d))),
             "load_file" => plain(
                 self.store
-                    .load_file(kind_type(&text_arg(0)?), &self.root.join(text_arg(1)?))
+                    .load_file(kind_type(&text_arg(0)?), &self.joined(&text_arg(1)?))
+                    .map(|document| encode(&document)),
+            ),
+            "load_file_exact" => plain(
+                self.store
+                    .load_file(kind_type(&text_arg(0)?), Path::new(&text_arg(1)?))
                     .map(|document| encode(&document)),
             ),
             "get" => {
@@ -313,7 +323,7 @@ impl Scenario {
             }
             "from_json_file" => {
                 let (t_step, s_step) = (args[1].as_f64()?, args[2].as_f64()?);
-                let path = self.root.join(text_arg(0)?);
+                let path = self.joined(&text_arg(0)?);
                 match self.store.from_json_file(&path, t_step, s_step) {
                     Ok(compiled) => Ok((self.compiled_outcome(&compiled), Vec::new())),
                     Err(error) => Err(error),
@@ -421,21 +431,23 @@ impl Scenario {
     }
 }
 
-/// `scenario(package, steps)`: the outcome of each step on a fresh store. `"relative"`
+/// `scenario(layout, steps)`: the outcome of each step on a fresh store. `"relative"`
 /// gives the data folder relative to the working directory of the test.
 fn scenario(call: &Call, index: usize) -> Result<Golden, CaseError> {
     let root = scenario_root(index);
     let relative_root = relative_path(&root);
-    let kind = call.arg("package")?.as_str()?;
-    let package = if kind == "installed" {
+    let layout = call.arg("layout")?.as_str()?;
+    let package = if layout == "installed" {
         package_root()
     } else {
         root.join("package")
     };
-    let data_folder = if kind == "relative" {
-        relative_root.join("data")
-    } else {
-        root.join("data")
+    // The data folder as written; the store normalizes it as the Path of the
+    // configuration is.
+    let data_folder = match layout {
+        "relative" => PathBuf::from(format!("{}/./data//", relative_root.display())),
+        "nul" => root.join("da\0ta"),
+        _ => root.join("data"),
     };
     let mut scenario = Scenario {
         store: ProfileStore::new(data_folder, &package),
