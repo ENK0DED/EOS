@@ -1,0 +1,216 @@
+{
+ "format": "eos-golden/1",
+ "case": "linprog/status_message",
+ "function": "parity.targets.linprog:status_message",
+ "description": "scipy's status and message for every model status of HiGHS and for numbers HiGHS does not use.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "model status -1",
+   "args": {
+    "code": -1,
+    "message": "text of -1"
+   },
+   "result": [4, "The HiGHS status code was not recognized. (HiGHS Status -1: text of -1)"]
+  },
+  {
+   "label": "model status 0",
+   "args": {
+    "code": 0,
+    "message": "text of 0"
+   },
+   "result": [4, "(HiGHS Status 0: text of 0)"]
+  },
+  {
+   "label": "model status 1",
+   "args": {
+    "code": 1,
+    "message": "text of 1"
+   },
+   "result": [4, "(HiGHS Status 1: text of 1)"]
+  },
+  {
+   "label": "model status 2",
+   "args": {
+    "code": 2,
+    "message": "text of 2"
+   },
+   "result": [2, "(HiGHS Status 2: text of 2)"]
+  },
+  {
+   "label": "model status 3",
+   "args": {
+    "code": 3,
+    "message": "text of 3"
+   },
+   "result": [4, "(HiGHS Status 3: text of 3)"]
+  },
+  {
+   "label": "model status 4",
+   "args": {
+    "code": 4,
+    "message": "text of 4"
+   },
+   "result": [4, "(HiGHS Status 4: text of 4)"]
+  },
+  {
+   "label": "model status 5",
+   "args": {
+    "code": 5,
+    "message": "text of 5"
+   },
+   "result": [4, "(HiGHS Status 5: text of 5)"]
+  },
+  {
+   "label": "model status 6",
+   "args": {
+    "code": 6,
+    "message": "text of 6"
+   },
+   "result": [4, "(HiGHS Status 6: text of 6)"]
+  },
+  {
+   "label": "model status 7",
+   "args": {
+    "code": 7,
+    "message": "text of 7"
+   },
+   "result": [0, "Optimization terminated successfully. (HiGHS Status 7: text of 7)"]
+  },
+  {
+   "label": "model status 8",
+   "args": {
+    "code": 8,
+    "message": "text of 8"
+   },
+   "result": [2, "The problem is infeasible. (HiGHS Status 8: text of 8)"]
+  },
+  {
+   "label": "model status 9",
+   "args": {
+    "code": 9,
+    "message": "text of 9"
+   },
+   "result": [4, "The problem is unbounded or infeasible. (HiGHS Status 9: text of 9)"]
+  },
+  {
+   "label": "model status 10",
+   "args": {
+    "code": 10,
+    "message": "text of 10"
+   },
+   "result": [3, "The problem is unbounded. (HiGHS Status 10: text of 10)"]
+  },
+  {
+   "label": "model status 11",
+   "args": {
+    "code": 11,
+    "message": "text of 11"
+   },
+   "result": [4, "(HiGHS Status 11: text of 11)"]
+  },
+  {
+   "label": "model status 12",
+   "args": {
+    "code": 12,
+    "message": "text of 12"
+   },
+   "result": [4, "(HiGHS Status 12: text of 12)"]
+  },
+  {
+   "label": "model status 13",
+   "args": {
+    "code": 13,
+    "message": "text of 13"
+   },
+   "result": [1, "Time limit reached. (HiGHS Status 13: text of 13)"]
+  },
+  {
+   "label": "model status 14",
+   "args": {
+    "code": 14,
+    "message": "text of 14"
+   },
+   "result": [1, "Iteration limit reached. (HiGHS Status 14: text of 14)"]
+  },
+  {
+   "label": "model status 15",
+   "args": {
+    "code": 15,
+    "message": "text of 15"
+   },
+   "result": [4, "The HiGHS status code was not recognized. (HiGHS Status 15: text of 15)"]
+  },
+  {
+   "label": "model status 16",
+   "args": {
+    "code": 16,
+    "message": "text of 16"
+   },
+   "result": [4, "The HiGHS status code was not recognized. (HiGHS Status 16: text of 16)"]
+  },
+  {
+   "label": "model status 17",
+   "args": {
+    "code": 17,
+    "message": "text of 17"
+   },
+   "result": [4, "The HiGHS status code was not recognized. (HiGHS Status 17: text of 17)"]
+  },
+  {
+   "label": "model status 18",
+   "args": {
+    "code": 18,
+    "message": "text of 18"
+   },
+   "result": [4, "The HiGHS status code was not recognized. (HiGHS Status 18: text of 18)"]
+  },
+  {
+   "label": "model status 19",
+   "args": {
+    "code": 19,
+    "message": "text of 19"
+   },
+   "result": [4, "The HiGHS status code was not recognized. (HiGHS Status 19: text of 19)"]
+  },
+  {
+   "label": "model status 20",
+   "args": {
+    "code": 20,
+    "message": "text of 20"
+   },
+   "result": [4, "The HiGHS status code was not recognized. (HiGHS Status 20: text of 20)"]
+  },
+  {
+   "label": "model status 21",
+   "args": {
+    "code": 21,
+    "message": "text of 21"
+   },
+   "result": [4, "The HiGHS status code was not recognized. (HiGHS Status 21: text of 21)"]
+  }
+ ]
+}

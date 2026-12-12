@@ -65,5 +65,11 @@ TARGETS = {
             "parity.targets.numpyrandom",
             "numpy.random.default_rng and standard_normal as optimization/search/warmstart.py uses them",
         ),
+        Target(
+            "linprog",
+            "linprog",
+            "parity.targets.linprog",
+            "scipy.optimize.linprog with HiGHS as the heat plan calls it",
+        ),
     )
 }

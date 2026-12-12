@@ -618,3 +618,28 @@ recorded NaN thresholds, of fits with infinite feature values
 - **Only `+ - * /`, `floor` and comparisons.** All are exact IEEE 754 operations; no
   function of the C library that rounds is called, so the platform note above does not
   apply to this crate.
+
+## eos-linprog: `scipy.optimize.linprog` and HiGHS
+
+`optimization/search/heatplan.py:plan_heat` solves a linear program with
+`scipy.optimize.linprog(method="highs")`. The crate `eos-linprog` returns the bits of
+that call. Checked against scipy 1.17.1 (HiGHS 1.12.0, commit `4f96ee8` of
+`scipy/highs`), x86-64, GCC 15.2.0, glibc 2.43; the golden cases live in
+`parity/golden/linprog/`.
+
+| Python | Do not write | Rust form | Why | Case |
+|---|---|---|---|---|
+| `linprog(cost, A_ub=..., b_ub=..., A_eq=..., b_eq=..., bounds=..., method="highs", options=...)` | another LP solver, a newer HiGHS, a HiGHS crate from crates.io | `eos_linprog::linprog(&Problem, &Options)` | A degenerate program has many optimal solutions, and which vertex a simplex returns depends on every pivot. Only the solver code of the reference, compiled the same way, takes the same pivots. `x`, `fun`, `slack`, `con`, the four marginals, `status`, `message`, `nit` and `crossover_nit` are equal bit for bit. | `solve_heatplan`, `solve_other`, `sweep_heatplan`, `highs_version` |
+| the build of HiGHS | `-march=native`, `-ffast-math`, FMA, flags from `CFLAGS` | the build of `eos-linprog/build.rs`, unchanged | With fused multiply-add all 24 recorded heat plans differ by 1 to 10 units in the last place. `-O0`, `-O2` and AVX2 without FMA gave the same bits. The build passes `-ffp-contract=off` and fails on fast-math flags in the environment. See `eos-linprog/vendor/README.md`. | `solve_heatplan`, `sweep_heatplan` |
+| `sparse.csr_matrix((data, (row, column)), shape=...)` (`heatplan.py:_Rows.matrix`) | a matrix type of a crate, a hash map of entries | `CsrMatrix::from_entries(&[Entry], rows, columns)` | scipy sorts each row by column, adds entries of the same position in the order of the input and keeps zeros it was given or that a sum produced. The order of the input decides only the bits of such sums, so the port of `_Rows` needs the same rows, columns and values, and the same order only where a position repeats. A row with more than 16 entries and a repeated position is refused (`SparseError::UnsupportedDuplicates`): `std::sort` does not keep the order there. The heat plan has at most 5 entries per row. | `csr_matrix`, `highs_input` |
+| a row or column index outside the shape | a panic, an index error | `SparseError`, whose text is scipy's `ValueError` | The row is checked before the column, the upper limit before the negative one. | `csr_matrix` |
+| the rows of the program | reordering rows or variables, merging equal rows | keep the order of the reference | HiGHS gets `A_ub` above `A_eq` in one matrix by columns, with the row limits `(-inf, b_ub)` and `(b_eq, b_eq)`. Another order of rows or variables is another program for the simplex, with other pivots. | `highs_input` |
+| `bounds=np.column_stack([lower, upper])` with NaN | rejecting NaN | pass it on | A NaN lower bound is `-inf` and a NaN upper bound `inf` for scipy. `plan_heat` checks the cost and the right-hand sides for finite values, not the bounds. | `solve_other` "NaN bounds mean no bound" |
+| `options={"time_limit": max(time_limit_s, 1e-3)}` | a deadline around the call | `Options { time_limit: Some(seconds) }` | The limit goes to HiGHS, which checks its own clock between iterations: status 1, no `x`. Whether a solve reaches the limit depends on the speed of the machine, so a result under a limit that can be reached is not reproducible, in Python either. Limits of 0 and 1 ns are always reached and are recorded. A negative limit is refused by scipy with a warning and the solve runs without limit; NaN is accepted. | `highs_options`, `solve_other` "time limit of …" |
+| `result.status`, `result.message` | own texts | `OptimizeResult::status`, `::message` | The text is scipy's text followed by `(HiGHS Status n: …)`. Status 4 also comes from scipy's own check of the solution against the tolerance `sqrt(1e-9) * 10`, with its message. | `status_message`, `check_result` |
+| an exception of `linprog` (`except Exception` in `plan_heat`, which logs the class and the text) | a panic | `LinprogError`, with `python_type()` and the text as `Display` | `ValueError` for wrong shapes and non-finite values of cost, matrices and right-hand sides. | `solve_other` "ValueError: …" |
+| `_SOLVER_THREAD.submit(linprog, ...).result()` | calling HiGHS from the thread that asks | `eos_linprog::linprog` from any thread | The crate hands every solve to one thread that never ends, as the reference does. The crash the reference names did not show on Linux x86-64 without that thread, in Rust or in scipy; it is kept for other platforms. | `tests/stress.rs`, `tests/exit_while_solving.rs` |
+
+Not a rule but checked: the number of threads of HiGHS does not change a result (the
+scheduler starts half as many threads as the machine has cores; with the option
+`threads` at 1, 2 and 4 every recorded solve of the reference was the same).

@@ -1,0 +1,1866 @@
+{
+ "format": "eos-golden/1",
+ "case": "linprog/solve_other",
+ "function": "parity.targets.linprog:solve",
+ "description": "Programs the heat plan does not build: time limits that are not hit and limits of 0 and 1 ns that are always hit, infeasible, unbounded and degenerate programs, bounds that are NaN or contradict, stored zeros, repeated entries, empty rows and columns, arguments linprog rejects (ValueError), and random sparse programs with a slack per row (seed 20261213).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8L8AAAAAAAAAwA=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAACEA="}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAA="}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAA="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAEEAAAAAAAAAYQA=="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAAAAAAAAAAAADwfwAAAAAAAAAAAAAAAAAA8H8="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAACEAAAAAAAADwPw=="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4L8AAAAAAADgvw=="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8H8AAAAAAADwfw=="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwvw=="}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAABAAAAAAAAAA=="}},
+  "s12": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAwA=="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8L8AAAAAAADwPw=="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s18": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s19": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAA"}},
+  "s20": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAABAAAAAAAAAA=="}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwfwAAAAAAAPB/"}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s23": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAACAAAAAAAAAA=="}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAAA=="}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAIAAAAAAAAAAgA=="}},
+  "s27": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA0D8AAAAAAADQPwAAAAAAAOA/AAAAAAAA8D8="}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAA=="}},
+  "s29": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s30": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAEAAAAAAAADwPwAAAAAAAAAA"}},
+  "s31": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAEAAAAAAAAAAAA=="}},
+  "s32": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADgPwAAAAAAAAAA"}},
+  "s33": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+  "s34": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAA="}},
+  "s35": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvWFL4tmWAUAAAAAAAAAAAA=="}},
+  "s36": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "AYqUSUIVKkAAAAAAAAAAAIYE+/jgCylAz5ZoTqnnFUAAAAAAAAAAAKnaZMUOKy1AAAAAAAAAAAAAAAAAAAAAAH5YdmastxpAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlBDVHtZbGkACrzdHd9kUQCpMqdodWf4/AAAAAAAAAAAAAAAAAAAAAEi/4tlo9fE/AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s37": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "+PrJCeUlEUBb9dQRKVILQAAAAAAAAAAAAAAAAAAAAACTfDfzZ2sOQGiXLzSRCRRAg3Sw8X0OMUCi6PKvf1QjQMWZY9v/4/I/AWxLXd4A6T8AAAAAAAAAAI6OScE9zQxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC25BXu7LklQHbc5TXyfCFAAAAAAAAAAACND/Z7tzz3PwAAAAAAAAAAOG2V4DDuKUAMUwPYs3wnQAAAAAAAAAAAdHgv0ElN3D+mDGDwYgICQAAAAAAAAAAAYMAz86SLHEAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s38": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s39": {"$nd": {"dtype": "<f8", "shape": [150], "b64": "Yfdf54Fe1j8mXwli+UTEv/ZijkvO+9G/DTSw3SCm/L9m8RdbGtfQv18p6rGAtdA/qlQgplaY5r/9ed6GsC79P0l+Hiv5a/Q/QKUnWrfKtr9klfKgSpnoP3XfkUBPceC/w3b6U1xS0D++ViaQ9fTsP7KYS157wNo/92lAm6z4rb+1a31ejdQGwOFM9ENto+q/VBMEOCT7sL/CXpHWAN/mvy0tR0ldJ/A/djFo9pBusr/4qBeQkHfCv+zBkAN4UwJAqz5BTUTw1r8P2+GYgz7zvymibuzRUwLAcUqbCP2u8L9EyIsDpYqwP8NTreQOVOC/o5VMVejN0b/RWQ/fjzXTP/J1o0vaWtC/LQ72ikw50T/R7pnXfwkHQElqGYLOMew/N6jbxjyHAsCXAaWb6Yf4P603WUumkso/lq4IlM604b8jFSWVIGL6v/ho/0mWCeW/X0wCPg47+D+rMFg9lyffP4qEA1XO9MS/ZV2emC9F2z87LDI2/63Tv1Hci5fhlOc/omMZqyEy4r9NHEqfNqTdP0aUA+W0VwLA2RemQX0WyL/j5Fa/DHb4v8PlveyIZrM/YQLm21ZVnT/iU+gh23z1P5ft7OuE7NK/PzTukQNFzj8Z9HLtln/dv9rOPPVomeG/MibUxEc6D0DM+WoLyi7pP3w/Agzf9e8/5ssZdOhpEEAn5whsE/fzPy45mcYSjvY/UkgqJvSjAUCzmpYDOMAKQMCth0XV6OU/iSOLZRCFCkBCHDq7eKERQOhpyhF7nxJAlkSXL4qdEEBsj2RONbngP/aSQLG7fBFA27Xac4449T/SUYlTJjv5PyI2WC8acfk/C5DbHgyMCECukIZctl4QQOgt6zntjQdA74qHcKJUCkCcoM74ZdgHQPi0ZMryRwVAbPspZyCDDECYCHOAVfP9P4L12aDNdwxAcq5H7ArjCECdBvNZUUoKQKM0z2vKzOQ/mph+ObR15T8Oe0TMP1ESQPsxnrNgAQ9AWxMxQA1SEECWhNddy1sTQPHeRKmuNwdArefT83ulDUC5a8O4PIgCQD7L1k3lZPY/B3/61j0oBkB5jLgEqPoKQJR04vHqf/k/kZIK+lABCUBDSDrbicz4P3vWwEKDcwVANNPYNTAv5j8vrEUi8Q0TQMTd1DpsFA5AUdhAx1VuCkCkmT/1rsEPQFEBzbgv7AhAZxeKIZCWC0BfpHskWZv2P5HTPZOyjgZA3JH9YB19DkDWB6a/YdURQNjlxzo5DwxAczOh2W6fA0Ai3zklgL8CQIpiuBpJVglAL0zZZMnaDkDYKgNsiUsGQLHsvJHP8QVAtLoqWhVaD0CMQuvbG5sPQIZNqedVVQZA0EgG8HKW5z/S/Rv1cmARQOhTiMWkhec/ivH9eTNjEUAz3/11B3f2PyqgWqZu6ApALIo8ls3xBEBOs8k8EyIRQHt23KODGeA/WAPUuRGcAkB2yD0UYjMQQDTvuGABYQ9AFMeum7uL7j9FE3V9nJIPQCxQ0dLGTO4/zmj/O17oDkC3haf6QH7tPySEn+0SpwRAeaWWJcvqEUAGGxUFTgHtP1NZzL1OaRJAoiH+dnb5+D/cPaVjSUgRQPv2iOL2fgpA"}},
+  "s40": {"$nd": {"dtype": "<f8", "shape": [330], "zlib": "eNpFVXs81FkbH94Yl7yLt1KJKJd03Q2F0iGXVK5bUbRFkiisXd5abW5rWINqyaXGTLlM7uWS3DuDptqEMa4jhmGM0bgMY0YT8r6f9/N5z+/333O+l+ec3/Oc89AP1BnkWbEBZW++5HUdA+D+9wmhZEOCrYZHN8ik9F0lj/bDxwLHkNv7FxBu60wPdHj8Ca5v9+5id7XAHY/Y3R3msyBZlc9Muz8M/8+L6zXpsLSrgcWGRT/yjyyCWyEETfHpXoQP5B5uP2bJQb7qKsIIYa4I3Pu03TrDjQfZtm1K382PIXwXPYnCpErAYWu11hzZBeTT3BhITTRhAQ7er/FM2xDiW2+p7dS+SYc/HVX3wi9MwogRPO6l7yx826Drx6FMIb3FuOmfXse7QO5Fa6fQ1AQYxSClpIe9Qz6ZrScaZeR7YKbP80cURh3SqTwZ++3CpUGoxBm+sW9pEISr/SVndkwIAtTmUh9ofUF6Rw+iyLViCOl4hbjrF37jAVOn5+6E4+NoPaml5sV6XRGK9fAE748BDNjgauYwENQPDYQeXeRNS+DfUdu8pZ6YTtXDzG+1D2dVYDhC2bcshEO4GXvhDjHQP0Q45fOkDfGc7pDLh9KFwLRWGrCuTQyCFPBvbtiLEX7H6EQyhdoMtfJ69GP9hDAi2M5AK0TGakdz9bL0l1F0Hq8BzWPv9qzAaZ28wDWZ4f/up4exafYtwodDCZnVGhww4iLNNndaRP7690wXPshxICt4gERKvoL4qWE6ei8KBODLdP8539vY+RlV/Mx33GVgE9vThJ+IQeuVBXrC4LlpcOZVedreql7kc9uJVKG7NodiaqmRSsW5KeBzl7ou79pnYGKTPrkulQm9StzzuW/HEc9SixCZnzUD73fsxGU58wExTGlNV5YPf3JZ5JRt6EZ5Ce2Fk3O/TqN461Vju3rzdVa1Nj+IaMoSqE5TOn76xSPkSwny1N9uWAHiKnuGj2ly4Ynvh99fP7iK9KHC4ojRvFcoHokuvxVe1ARV0mH8xMMWYDyp22z9bBj5pdQ0hefgPyO+DS5lLcddgOL1G88y5vJmYGE0o7Ge/AUy/Ti3z1MmwECSsUntkfeI5+dxiKPuUg7DFGONUt1Wkb9BKXS2bOEAf13DTrs3s2g9rkMxPGhoCbDSiCNHr8hYVe++GKMo4iGcWaIsl39pAfxeELnJ1CIbsg9uKNnlh92fh/1T8s9C+Ch/RaL9UOsqhClLPvKuL7B7/DbmyfZ6iz5Q7PeSq7E2g/TK7FhtzptK4KHt+3yMKAD5tT5OjXg2wm0mel6VZ08Bb4vNlg7D2L5OXVmXRgyrgk9XN/y9+BhHM87uYhT2roJgvQrD4izsPUvIjgi+7CyGhxLFa6XKTKiyO0n+ghrWR4ESI7sMYwEwHdaeMuR+hSuPvWuYm7E8uoauSj4RayCXtjP4pjtWLwr7YHjlkU44y1TiaaRh/fYZGnCzPSdhjlyC89fPQ/A8J5plrMKAI2e9e1UGJhBvejzko1rZIjjJUNijJx2Gevcv2sz59ILkrr5yjcsixJvK+BT/rDAD3C/SdLrMykH/s/BXZ9biSQmMuya1b8jF+phZTamifetH8Xg8raySugKLbCIPNv6TDUdlI5M36y6BqdA6X14ZVh+3hzsdZ6NwNKkokYorFsE2usVhy8RVUHUkpMWFOIn9r38FSomKK2AykOB7aLAXVC39Me8ZhfXtyfmNW4ryJ6Av9ITTM1idt1U7jF8J+QaLLM/+JVwQw3eRzhvZD3lI50A2C42qm4EHymIcfqSIgfnTzoVXedh8MElN+KTaLQG3Kw8Y393VB7bakh7on05CeleiGt7TZQK8hHs02uWY0AR0Rs0mYnWxKAhgBTO/IP4+knnuChAgnLtfppA7NYbwInaY2xJuBfTv4sk0VY9BDY3cTQ3ESYT7Pqis3uDYAplkfoAXtQeuiQ7oDOhhfvJV4c3sWjp0t06tF0EWSNRkK7eVv0d4iea9b46/QKBFx+8STtMALq7uRNPOEeT/tyTl07YGHiz/Wrd2hjQH1PdPOc7EY/4uyr9nRzbxwW6Ht2HnalrhRImiDKeWDxU6b45G/Im9+53iJUMDbymscrnGI0yLgKCmOZllgNUz23SfDfXue6h7S3/LHToHjgymNKQdK0d6/Haj7nu1PHDc/UN0dOcTyNlW9WDBfx7SlzkyCb3Yftvim/oe/TEP/enJTv1kBqQk16fMsbC5sjdXfq9MhxDxyRozhwdSlqD8+5/P3UqdBLEnT387yhuDp8jVi/gtg0i3dqrB5UKrFBJujBRkaTFgiL+ygnb3CvKRWzbO0zToBbLcYuIbvxbgukzL9ucKofT1PXtyJObT85I6/jX3Cwi/FpY+X9CK9CRtZ8H6UincQUxQlqQtgHJBQKJhDnb/V/3zZYMMcTR1SWlaxuoyyGowu6FDwuZ/vUBtdJNpArDKxF26uo8ATBiq+gtOYnCe1J6dUTOA8tTc4Ji4ZX6Ehf0XbLfSRoH9d5U2ZJ1/0ND7mJK6pW2MA8caVZeMfVnQKNSXTyoVg8DrE693DGL1HIxi6t9Uxt4hm6oUxSDmCnxQZlKnaDYLSlyit2UxugBbLvQ5aHqKdI3tHeovXktBvEzT/R+ecNF6JjX4qFcMHapJ9nxoieEDL1V9vRbFMcATKLjpXMPmxH8AoBit6Q=="}},
+  "s41": {"$nd": {"dtype": "<i8", "shape": [330], "zlib": "eNqNxVdbAQAYBWBaSkKIyGpZDRkNs4hQKBr4/3+k++9xnnPem9fhWM9J3hDfJG+Zt8k7YBd4V3yP7Abvi3vMB2Cv2SfuFz8kB8SD5BD4CBwGR8DH4Kg5Jn4iHjcnyElyypwmn5rPzOfiF+BLcIacJefMeXABfEW+Bt+I35KL5DtwCVwWr4hXwffgB/Oj+JN4jVwHN8hNcovcJj+bX8wdc5f8Su6R++Q38kB8SB6R38U/yGPzRHxK/hT/As/Ic/K3+A/5V/zPvBBfglfi/742Osk="}},
+  "s42": {"$nd": {"dtype": "<i8", "shape": [330], "zlib": "eNp1lVdTk1EURem9KDGACAHGQemQkFBCEVRAUZAO0ntVAVGaNJGigHT+rw/s8+CaIS9rki/3fGfvU64v4O6TKVaJRaJLfCxWi1k4Fx/w/6dGjBPzxafiC7FArBVDRK/oEOsQr1J8KcaIheIrMQN6UsVY8TXeY+ezxXr4YM8bxGjRJwaLCWIj4r9B/n7xrZgrNonPxHT4Y36/g35770OxXHwvlqGeUWIzfEqEHvOtRYwUS8Qg8QPysHq1imniA7EN7zGf2uG75dMhJsOXTpzvQt4W3wN/upFXIeppfdsD3b3w3YN8PoqhiPNE7EO+/fA/B/0wAN2DiD+EuUmHftM1DL1OcQS+WH1GkafllySOic/hh/k9Dh0T2APm2yTOhYlTYiD6vlicRr4p4gzi+KE3XJxFH2fi3Bz6OAZ7bh4+PxI/IW+b989iHuIFYV6/QFcc/mf5LiCOW1xEH9s+W8L5r8gvHD5Z3GX8Hon62V76hu8F8Oc7/K0QV1BfF/xcRX+74c8a6uyBznXoc0DfBu61H5ijTfT9FvapE7q28TweddiBjmLM5S7uLxee/8T8OzGfe5izIuwB2y+/0Pd+xN3HPrd+KhUPoMMHvebnIeJ4sReOUM/f6I+Ue+r/B3Hzca8dw98ynLd9eoL45sMp6pqDOf2LeYiA7jP4kXrPPX2OOrox7xfYGxHQZX18ifvyCnPgwHzY3r5Gn1hdbtAPXuiz/9+K/wB1+ECd"}},
+  "s43": {"$nd": {"dtype": "<f8", "shape": [90], "b64": "p5zmdcoP0r/11b3+LE8AwIsnc4+yKdi/f/MJquHrur9nJh7F5yvrP3JJdzdaMvi/lyh4GTCH8b85jwyVqCOwP7x3JAPzYt4/xhKpk3VvA8BTmS+rhDDBvx6ZsJ9VFLK/KJj+YSbH4z/lYaMekFLLvxvaZsDSFcS/gSlKGt4I7D/NebiG2dPdP4n8hMPXT+M/jjwS3N8h+7+UIOJmXmiyP0FT8Y5TYde/Iy7B+2Ahxj/grtLGHrb9P0McUDl9xeY/LBo8gIB+6D+EwcGRpGzDPxe+mYmnYPY/u3KNepZd0r83MKI5+6/7v8WoO8yGnu8/Plid2dWR6j8l56b3Wu3iv2rvNAWr2c8/PUZEb0CG47+XFEpbRXCHv8lFItJfPuK/6vCYdl1lsj/NX7srAWr1v4UVQVhpfQNAUB7YZUKwvz/P6nFwt6bwv3fH/2GFafM/HOOLRE2W4D/BnbHr3cPTvzk4Mcqb/E8/zoTZJ8SZsL8nLuZm+6jwv6HHlOdax/c/IMhQGwdpxb8cLbCfVv3wP453ZCVtNuG/O6qVN93f8D+DQ87FdL7yP+H03Z3oz9y/FDUhJY3W/L8qWPZndhHJv3g5DVBXNt0/8WIWn4Glpj+EDzftHAfsP/ZylqshAc0/A0qD9dZp4T+JfhjyohPrv/A+OnDVs/a/v/zhN05etj9n9PlAbXPfP6i0/UBwke6/ACIJ9Po61b91fvctoyHRvx/YeKU9Y/W//TvQVYQO9b9HECSQXYj2v6ON4kPvqu4/4pdqJlnG6j8aiE2hhIvPP7nyXr+uS+S/DAWKGQWP/r8hiPhCjmbhvylTItp/qdy/5pEuR6Vwxr/lz+uN/0rlv13BOdiel9G/xmfYRlkv1b9RrB7U3Kj9P3Lq5Hxu7tY/V7QC5LVJ6L8jkn3qeOjEvzwYcXegL+Q/7Y918NLaxj+5WA2P5d75P2WWpYk/7+6/"}},
+  "s44": {"$nd": {"dtype": "<f8", "shape": [28], "b64": "L1oYlkTq3L8S+9en6gPRP6YaxgRt5va/u2HmDYzP7D/h8d3/i832P0iaYX7YLM+/nga6q1SM8D+fj9TonYDjv5U5NNtV1Ms/pSgGLsgQbj+EQknQyFEAQGwC7RAlsfs/CUN1B14k7z8UTsv5+TDVv0a3e+FSM/U//56SWWkn+r9bDVk/f7fqPzBFH6Oo1OG/Oy24gQDk3r94An8Cu+u1vzNSDj7GA+U/yey2X9oG1j/VdQCe5S3oPznNKzqdJ+Y/ECSeWlXJ7r8uYFUwAIXhv4FkuBjuU+q/20RNIUta4b8="}},
+  "s45": {"$nd": {"dtype": "<i8", "shape": [28], "b64": "AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAADAAAAAAAAAAMAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAYAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAcAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACQAAAAAAAAAJAAAAAAAAAAoAAAAAAAAACgAAAAAAAAALAAAAAAAAAAsAAAAAAAAACwAAAAAAAAA="}},
+  "s46": {"$nd": {"dtype": "<i8", "shape": [28], "b64": "MQAAAAAAAAATAAAAAAAAACoAAAAAAAAAGwAAAAAAAAA5AAAAAAAAAAgAAAAAAAAADwAAAAAAAAAuAAAAAAAAABgAAAAAAAAAEQAAAAAAAAAZAAAAAAAAAB0AAAAAAAAABwAAAAAAAAAUAAAAAAAAAAkAAAAAAAAAHQAAAAAAAAAdAAAAAAAAAAUAAAAAAAAAAwAAAAAAAAAeAAAAAAAAABUAAAAAAAAAEQAAAAAAAAAGAAAAAAAAABIAAAAAAAAAIgAAAAAAAAAIAAAAAAAAABcAAAAAAAAAHwAAAAAAAAA="}},
+  "s47": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "mOuUK4V5sr/s+Z7YRjkAQJ4uAA0fwey/AMGnBbHM9b9zIksZmo3rv2UDfE3tl8y/Pg+tCdAm9b+VmVVeqgafP3lrs9c4t+A/Wwg61uQx5b9J9QkWRpr4v2xAXv1nR/a/"}},
+  "s48": {"$nd": {"dtype": "<f8", "shape": [150, 2], "zlib": "eNrt0Okz3AcYwPFdseu2u1b81oY9jZgmgjCto/yejLBiioijWpWpSIpQkSYNwjIrlXEFMSR1tBWy0WhUEmFiK/apa5RRGqPiaNUZRsSRrWM7S/O2/0Ff+L77vP0ab7LCmKQljtmH3FD5bpD5o1GhmkoByjYNVTShEJ4PGZTXr5phUdV3h+pczeFVdnP4yiEByt04krt9HPA/XURNLhFiCvN5TfA0BZzro/qLKvgYZ3i5q0uLBVjXfSE2Wq30tS09agwM0HpCHUyRMvGBY2YTOSIEU/OCOxM0AZ7XmVLIUrdJ18PbkTIJF3e2XXqmE6iQXcWde+THROIb1n1LlRh4iVZZMC9GzsDFh3oBW6S3zRVJTC4bs868u0yf2CFfNHR69MVzsP/c4fQSexHcffY0UXHSEMO/X/pWU2YMvXWCOUbnPtR2rI10ukdA6rEj1xTGpkjElvfGnT8AsavTtQfTCaSG2iYSMwJwSPKL923hYXUxfXfmrBAap9zSre7sRw/5Qt2EvwAuL5de+CWCi2PLH66at3CAyXdq90pYU8YLKYOFr9jA9D3lXSxmYL2V1DRLxIMCSSDDWYuBgR6yWukPlsC1d9CWyxiobpmYZbMs4Go726eBSUHvtrlmI+sd8lGF3O+LLjO0rdX/1aPVALJfm5WrstaVqbvs95UjKtLpTY2n3jt62OfCk5wTmIL7468UBQsC7Kj+4JPQ61yIz3t2dkmHwIyXrOAaIwroVrrSJmP4+JmduPrPtz+Zt9Yea2SrSmrGxqkUkg82LRuC4d918Y+swDauoTnkzGapmv0IPDj5c1rAKAHtisIA93ljTDkQSnT360BJW/jc0OQ+3A6DkfBYGvy2EvFU7EGgge1qRZMfHXo+yvs7v0OtNPGZDUpLYkLCcERCYjgTaYkWrY59QmjYr4wgo8zwPX7mw6o6Phxvn05rLdTDRsFyUqU7G0THRu3OrInReVxkR0g4kDlY03dznY75yvsyzzARJMc0J8S99ea9WQfWj0K4UssrTT5qgDqeUoOpyl2y+4XWemSZBVZGrktcjYRgGaX/ac7HLLyaFOPklkaDr6VBGbmLfFS85OVWL+mA4voJF9JRgE+2kitCmAy4HbzZeknDxo3x0zCsEgKPTn3wT5UYIxP91PqvxXBxJYhu3cRFrdbORtFtE/CKtjk5MMTCpuMdfWvFPJi/FKO76Etg5rz2l3K1EBY/l+f4RItwJj1vQThqApRrW/7SJCaOWQYlG0lF0OP9ZsdzQKO8ybu1e8RLQ2KLi7a6TIzqXt54mjUHpn5qXgrRZSGhnXfir2oCKP9pNWPPe97znvf8//C/uKo2OQ=="}},
+  "s49": {"$nd": {"dtype": "<f8", "shape": [90], "zlib": "eNpjYMAPeoMnTLteyOpw8ivf8oZVWg59+ecmq8q+sSegjWFZS2mivRCjAy55nR1294N1tBx8rl7cYcin6HBd4WXG9iXqDnVMlqHZcZ/sLbwzDtz6weawI8/PuKKQ2yHVqNXqHd93e9M1XmtkLN7ab/ERieyU+QZ3R0lYxosD1T/sN5Td13k2T9whV7Bro7HUFbj8sqOzzD3/6TjESUWvOmnBjNNdfX1MS0t+sjtc5U72eeMtjKFurrtUtmerJoa48Mu1WnaK0g6/tt/yP1F0xt5EPTb12/NXcPvFNdeHSyU8Jxhu6EB/eeidT66fMfTdDpXaxneCH+4O97QJ2mvCDBxani8JTVH+A1fPdCLh55RDonB1O8x2bku/hPC/yJXd15zyL8LVb2jYvYnD3wBn+Cg/Vg3SvSjkUPj+yQap/Upwden5yoFVDEeJ9h/7hSWeSze8wFA/hS11u2GZhAMh/Y4lDTPjopkd/k4wyrmXo+Bw59n19Ol/T9sDADOkkRg="}},
+  "s50": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s51": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "AAAAAAAAAAD6+rPOQuQgQMB8/YOjvAJAtNgr1I6D5z9UuKvxAB37PwAAAAAAAAAAhoWDoeqH/z9/4w4V5kEaQFLUsXILiB5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiMo5lwy9IkAAAAAAAAAAAEyN6FIqMwxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaAaYLawWI0A6AXz6Xl7XPwAAAAAAAAAAZUFycokE9z/ykH88bb33P3NR3bHzyilAAAAAAAAAAAAAAAAAAAAAAAM1+Nbs4A5A/7PWizwsBEBWSEtlGDb/P3DPDJNzKh1A"}}
+ },
+ "calls": [
+  {
+   "label": "two variables, optimum at a vertex",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$shared": "s6"},
+    "fun": {"$f64": "c014000000000000", "repr": "-5.0"},
+    "slack": {"$shared": "s7"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 2,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s7"},
+     "marginals": {"$shared": "s8"}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "lower": {
+     "residual": {"$shared": "s6"},
+     "marginals": {"$shared": "s7"}
+    },
+    "upper": {
+     "residual": {"$shared": "s9"},
+     "marginals": {"$shared": "s7"}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "time limit of 60 s",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": {"$f64": "404e000000000000", "repr": "60.0"}
+   },
+   "result": {
+    "x": {"$shared": "s6"},
+    "fun": {"$f64": "c014000000000000", "repr": "-5.0"},
+    "slack": {"$shared": "s7"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 2,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s7"},
+     "marginals": {"$shared": "s8"}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "lower": {
+     "residual": {"$shared": "s6"},
+     "marginals": {"$shared": "s7"}
+    },
+    "upper": {
+     "residual": {"$shared": "s9"},
+     "marginals": {"$shared": "s7"}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "infinite time limit",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {
+    "x": {"$shared": "s6"},
+    "fun": {"$f64": "c014000000000000", "repr": "-5.0"},
+    "slack": {"$shared": "s7"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 2,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s7"},
+     "marginals": {"$shared": "s8"}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "lower": {
+     "residual": {"$shared": "s6"},
+     "marginals": {"$shared": "s7"}
+    },
+    "upper": {
+     "residual": {"$shared": "s9"},
+     "marginals": {"$shared": "s7"}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "NaN time limit",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {
+    "x": {"$shared": "s6"},
+    "fun": {"$f64": "c014000000000000", "repr": "-5.0"},
+    "slack": {"$shared": "s7"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 2,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s7"},
+     "marginals": {"$shared": "s8"}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "lower": {
+     "residual": {"$shared": "s6"},
+     "marginals": {"$shared": "s7"}
+    },
+    "upper": {
+     "residual": {"$shared": "s9"},
+     "marginals": {"$shared": "s7"}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "negative time limit: warning, not set",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": {
+    "x": {"$shared": "s6"},
+    "fun": {"$f64": "c014000000000000", "repr": "-5.0"},
+    "slack": {"$shared": "s7"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 2,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s7"},
+     "marginals": {"$shared": "s8"}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "lower": {
+     "residual": {"$shared": "s6"},
+     "marginals": {"$shared": "s7"}
+    },
+    "upper": {
+     "residual": {"$shared": "s9"},
+     "marginals": {"$shared": "s7"}
+    },
+    "warnings": ["OptimizeWarning: Invalid option value."]
+   }
+  },
+  {
+   "label": "infeasible: x <= 1 and x >= 2",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "ub_value": {"$shared": "s10"},
+    "ub_row": {"$shared": "s11"},
+    "ub_column": {"$shared": "s12"},
+    "ub_shape": [2, 1],
+    "b_ub": {"$shared": "s13"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 1],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAAAAAAAAAAAADwfw=="}},
+    "time_limit": null
+   },
+   "result": {
+    "x": null,
+    "fun": null,
+    "slack": null,
+    "con": null,
+    "status": 2,
+    "success": false,
+    "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "eqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "lower": {
+     "residual": null,
+     "marginals": null
+    },
+    "upper": {
+     "residual": null,
+     "marginals": null
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "infeasible equalities",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "MzMzMzMz0z9mZmZmZmbmPw=="}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_shape": [0, 2],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_value": {"$shared": "s14"},
+    "eq_row": {"$shared": "s2"},
+    "eq_column": {"$shared": "s3"},
+    "eq_shape": [2, 2],
+    "b_eq": {"$shared": "s15"},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "result": {
+    "x": null,
+    "fun": null,
+    "slack": null,
+    "con": null,
+    "status": 2,
+    "success": false,
+    "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "eqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "lower": {
+     "residual": null,
+     "marginals": null
+    },
+    "upper": {
+     "residual": null,
+     "marginals": null
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "unbounded: minimise -x without upper bound",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8L8AAAAAAADgPw=="}},
+    "ub_value": {"$shared": "s16"},
+    "ub_row": {"$shared": "s12"},
+    "ub_column": {"$shared": "s11"},
+    "ub_shape": [1, 2],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAACEA="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "result": {
+    "x": null,
+    "fun": null,
+    "slack": null,
+    "con": null,
+    "status": 3,
+    "success": false,
+    "message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "eqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "lower": {
+     "residual": null,
+     "marginals": null
+    },
+    "upper": {
+     "residual": null,
+     "marginals": null
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "unbounded free variable",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ub_shape": [1, 1],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFEA="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 1],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA8P8AAAAAAADwfw=="}},
+    "time_limit": null
+   },
+   "result": {
+    "x": null,
+    "fun": null,
+    "slack": null,
+    "con": null,
+    "status": 3,
+    "success": false,
+    "message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "eqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "lower": {
+     "residual": null,
+     "marginals": null
+    },
+    "upper": {
+     "residual": null,
+     "marginals": null
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "lower bound above upper bound",
+   "args": {
+    "c": {"$shared": "s17"},
+    "ub_value": {"$shared": "s17"},
+    "ub_row": {"$shared": "s12"},
+    "ub_column": {"$shared": "s11"},
+    "ub_shape": [1, 2],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEEA="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAAAEAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8H8="}},
+    "time_limit": null
+   },
+   "result": {
+    "x": null,
+    "fun": null,
+    "slack": null,
+    "con": null,
+    "status": 2,
+    "success": false,
+    "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "eqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "lower": {
+     "residual": null,
+     "marginals": null
+    },
+    "upper": {
+     "residual": null,
+     "marginals": null
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "NaN bounds mean no bound",
+   "args": {
+    "c": {"$shared": "s10"},
+    "ub_value": {"$shared": "s16"},
+    "ub_row": {"$shared": "s11"},
+    "ub_column": {"$shared": "s11"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAACEAAAAAAAAAeQA=="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAA+H8AAAAAAAAQQAAAAAAAAAAAAAAAAAAA+H8="}},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAACMAAAAAAAAAeQA=="}},
+    "fun": {"$f64": "c025000000000000", "repr": "-10.5"},
+    "slack": {"$shared": "s7"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s7"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8L8AAAAAAADwvw=="}}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "lower": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8H8AAAAAAAAeQA=="}},
+     "marginals": {"$shared": "s7"}
+    },
+    "upper": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAHEAAAAAAAADwfw=="}},
+     "marginals": {"$shared": "s7"}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "one pair of bounds for all variables",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAjA"}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+    "ub_row": {"$shared": "s18"},
+    "ub_column": {"$shared": "s19"},
+    "ub_shape": [1, 3],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 3],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA9L8AAAAAAAD4Pw=="}},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA9L8AAAAAAAD0vwAAAAAAAPg/"}},
+    "fun": {"$f64": "c020800000000000", "repr": "-8.25"},
+    "slack": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAADEA="}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAADEA="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "lower": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZA"}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAAA"}}
+    },
+    "upper": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAABkAAAAAAAAAGQAAAAAAAAAAA"}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjA"}}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "fixed and free variables, equality rows only",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "mpmZmZmZuT+amZmZmZnJvzMzMzMzM9M/"}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_shape": [0, 3],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPC/AAAAAAAA8D8AAAAAAADwPw=="}},
+    "eq_row": {"$shared": "s20"},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAQAAAAAAAAACAAAAAAAAAA=="}},
+    "eq_shape": [2, 3],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ZmZmZmZm5j9mZmZmZmb+Pw=="}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "MzMzMzMz0z8zMzMzMzPTPwAAAAAAAPD/AAAAAAAA8H8AAAAAAADw/wAAAAAAAPB/"}},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "MzMzMzMz0z+IiIiIiIjoPyIiIiIiIvI/"}},
+    "fun": {"$f64": "3fcbbbbbbbbbbbbb", "repr": "0.21666666666666665"},
+    "slack": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "con": {"$shared": "s7"},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "eqlin": {
+     "residual": {"$shared": "s7"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "VVVVVVVVxb8RERERERHBPw=="}}
+    },
+    "lower": {
+     "residual": {"$shared": "s21"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ERERERER0T8AAAAAAAAAAAAAAAAAAAAA"}}
+    },
+    "upper": {
+     "residual": {"$shared": "s21"},
+     "marginals": {"$shared": "s22"}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "degenerate: zero cost, many optima",
+   "args": {
+    "c": {"$shared": "s22"},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8L8AAAAAAADwvw=="}},
+    "ub_row": {"$shared": "s20"},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAABAAAAAAAAAA=="}},
+    "ub_shape": [2, 3],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAACEAAAAAAAADwvw=="}},
+    "eq_value": {"$shared": "s10"},
+    "eq_row": {"$shared": "s12"},
+    "eq_column": {"$shared": "s23"},
+    "eq_shape": [1, 3],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABA"}},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$shared": "s24"},
+    "fun": {"$f64": "0000000000000000", "repr": "0.0"},
+    "slack": {"$shared": "s25"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 1,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s25"},
+     "marginals": {"$shared": "s26"}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+    },
+    "lower": {
+     "residual": {"$shared": "s24"},
+     "marginals": {"$shared": "s22"}
+    },
+    "upper": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPA/"}},
+     "marginals": {"$shared": "s22"}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "degenerate: equal costs, repeated rows, a redundant equality",
+   "args": {
+    "c": {"$shared": "s14"},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [16], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAADAAAAAAAAAAQAAAAAAAAABAAAAAAAAAA="}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [16], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAgAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAACAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAA="}},
+    "ub_shape": [5, 4],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAMAAAAAAAAAAwAAAAAAAAADAAAAAAAAA+D8AAAAAAAD4Pw=="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAADwvwAAAAAAAABAAAAAAAAAAMA="}},
+    "eq_row": {"$shared": "s2"},
+    "eq_column": {"$shared": "s3"},
+    "eq_shape": [2, 4],
+    "b_eq": {"$shared": "s7"},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPw=="}},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$shared": "s27"},
+    "fun": {"$f64": "4000000000000000", "repr": "2.0"},
+    "slack": {"$shared": "s28"},
+    "con": {"$shared": "s7"},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s28"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8L8AAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgA=="}}
+    },
+    "eqlin": {
+     "residual": {"$shared": "s7"},
+     "marginals": {"$shared": "s26"}
+    },
+    "lower": {
+     "residual": {"$shared": "s27"},
+     "marginals": {"$shared": "s29"}
+    },
+    "upper": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA6D8AAAAAAADoPwAAAAAAAOA/AAAAAAAAAAA="}},
+     "marginals": {"$shared": "s29"}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "stored zeros, values below 1e-9 and a negative zero cost",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAIAAAAAAAADwPwAAAAAAAABA"}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAAAAABHqLYGZl3E9AAAAAAAAAIAAAAAAAADwvwAAAAAAAPC/"}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAA"}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAA"}},
+    "ub_shape": [2, 3],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAEEAAAAAAAADwvw=="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D+V1iboCy4BPgAAAAAAAPA/"}},
+    "eq_row": {"$shared": "s18"},
+    "eq_column": {"$shared": "s19"},
+    "eq_shape": [1, 3],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAEA="}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "AAAAAAAAAAAAAAAAAAAIQAAAAAAAAAAAAAAAAAAACEAAAAAAAAAAAAAAAAAAAAhA"}},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$shared": "s30"},
+    "fun": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "slack": {"$shared": "s31"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 1,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s31"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAIAAAAAAAADwvw=="}}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+    },
+    "lower": {
+     "residual": {"$shared": "s30"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/"}}
+    },
+    "upper": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}},
+     "marginals": {"$shared": "s22"}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "an entry twice in a row is added, the columns are not sorted",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwvwAAAAAAAOA/"}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAADQPwAAAAAAAOA/AAAAAAAA8D8AAAAAAADAPw=="}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAA=="}},
+    "ub_shape": [1, 3],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAACEA="}},
+    "eq_value": {"$shared": "s10"},
+    "eq_row": {"$shared": "s12"},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAAAAAAAAAAAA=="}},
+    "eq_shape": [1, 3],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4D8="}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "AAAAAAAAAAAAAAAAAAAkQAAAAAAAAAAAAAAAAAAAJEAAAAAAAAAAAAAAAAAAACRA"}},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$shared": "s32"},
+    "fun": {"$f64": "bfe0000000000000", "repr": "-0.5"},
+    "slack": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8L8="}}
+    },
+    "lower": {
+     "residual": {"$shared": "s32"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAOA/"}}
+    },
+    "upper": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAJEAAAAAAAAAjQAAAAAAAACRA"}},
+     "marginals": {"$shared": "s22"}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "no inequality rows",
+   "args": {
+    "c": {"$shared": "s15"},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_shape": [0, 2],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_value": {"$shared": "s17"},
+    "eq_row": {"$shared": "s12"},
+    "eq_column": {"$shared": "s11"},
+    "eq_shape": [1, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$shared": "s25"},
+    "fun": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "slack": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+    },
+    "lower": {
+     "residual": {"$shared": "s25"},
+     "marginals": {"$shared": "s33"}
+    },
+    "upper": {
+     "residual": {"$shared": "s9"},
+     "marginals": {"$shared": "s7"}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "no rows at all",
+   "args": {
+    "c": {"$shared": "s13"},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_shape": [0, 2],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAAAAAAAAAAAAAIQAAAAAAAAPC/AAAAAAAAEEA="}},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAQQA=="}},
+    "fun": {"$f64": "c020000000000000", "repr": "-8.0"},
+    "slack": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "lower": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAUQA=="}},
+     "marginals": {"$shared": "s25"}
+    },
+    "upper": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAACEAAAAAAAAAAAA=="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAwA=="}}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty columns and an empty row",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPC/AAAAAAAAAEA="}},
+    "ub_value": {"$shared": "s17"},
+    "ub_row": {"$shared": "s12"},
+    "ub_column": {"$shared": "s23"},
+    "ub_shape": [2, 4],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAEAAAAAAAADwPw=="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 4],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AAAAAAAAAAAAAAAAAAAUQAAAAAAAAAAAAAAAAAAAFEAAAAAAAAAAAAAAAAAAABRAAAAAAAAAAAAAAAAAAAAUQA=="}},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$shared": "s34"},
+    "fun": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "slack": {"$shared": "s33"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s33"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8L8AAAAAAAAAgA=="}}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "lower": {
+     "residual": {"$shared": "s34"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEA="}}
+    },
+    "upper": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAFEAAAAAAAAAUQAAAAAAAAAhAAAAAAAAAFEA="}},
+     "marginals": {"$shared": "s29"}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "an empty row that cannot hold",
+   "args": {
+    "c": {"$shared": "s17"},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "ub_shape": [2, 2],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8L8AAAAAAAAAQA=="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "result": {
+    "x": null,
+    "fun": null,
+    "slack": null,
+    "con": null,
+    "status": 2,
+    "success": false,
+    "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "eqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "lower": {
+     "residual": null,
+     "marginals": null
+    },
+    "upper": {
+     "residual": null,
+     "marginals": null
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "a matrix value of 1e15, which HiGHS rejects: model error",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAopQabUIR6i2BmZdxPQ=="}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAA0JvVrDEP8qfHSTWJQPw=="}},
+    "ub_row": {"$shared": "s12"},
+    "ub_column": {"$shared": "s11"},
+    "ub_shape": [1, 2],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAA0JvVrDEM="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAZc3NQQ=="}},
+    "eq_row": {"$shared": "s12"},
+    "eq_column": {"$shared": "s11"},
+    "eq_shape": [1, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAGXNzUE="}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "result": {
+    "x": null,
+    "fun": null,
+    "slack": null,
+    "con": null,
+    "status": 2,
+    "success": false,
+    "message": "(HiGHS Status 2: Model error)",
+    "nit": 0,
+    "crossover_nit": null,
+    "ineqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "eqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "lower": {
+     "residual": null,
+     "marginals": null
+    },
+    "upper": {
+     "residual": null,
+     "marginals": null
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "time limit of 0: reached before the solve",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {
+    "x": null,
+    "fun": null,
+    "slack": null,
+    "con": null,
+    "status": 1,
+    "success": false,
+    "message": "Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is Feasible)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "eqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "lower": {
+     "residual": null,
+     "marginals": null
+    },
+    "upper": {
+     "residual": null,
+     "marginals": null
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "time limit of 1 ns: reached",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": {"$f64": "3e112e0be826d695", "repr": "1e-09"}
+   },
+   "result": {
+    "x": null,
+    "fun": null,
+    "slack": null,
+    "con": null,
+    "status": 1,
+    "success": false,
+    "message": "Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is None)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "eqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "lower": {
+     "residual": null,
+     "marginals": null
+    },
+    "upper": {
+     "residual": null,
+     "marginals": null
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "ValueError: no variables",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_shape": [2, 0],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: c must be a 1-D array and must not have more than one non-singleton dimension"
+   }
+  },
+  {
+   "label": "ValueError: infinite cost",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8H8AAAAAAADwPw=="}},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: c must not contain values inf, nan, or None"
+   }
+  },
+  {
+   "label": "ValueError: NaN cost",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAD4fw=="}},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: c must not contain values inf, nan, or None"
+   }
+  },
+  {
+   "label": "ValueError: A_ub with other columns than c",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 3],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: A_ub must have exactly two dimensions, and the number of columns in A_ub must be equal to the size of c"
+   }
+  },
+  {
+   "label": "ValueError: NaN in A_ub",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPA/AAAAAAAACEA="}},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: A_ub must not contain values inf, nan, or None"
+   }
+  },
+  {
+   "label": "ValueError: b_ub with other rows than A_ub",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAEEAAAAAAAAAYQAAAAAAAAPA/"}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: b_ub must be a 1-D array; b_ub must not have more than one non-singleton dimension and the number of rows in A_ub must equal the number of values in b_ub"
+   }
+  },
+  {
+   "label": "ValueError: infinite b_ub",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAEEAAAAAAAADwfw=="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: b_ub must not contain values inf, nan, or None"
+   }
+  },
+  {
+   "label": "ValueError: A_eq with other columns than c",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 5],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: A_eq must have exactly two dimensions, and the number of columns in A_eq must be equal to the size of c"
+   }
+  },
+  {
+   "label": "ValueError: infinite value in A_eq",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8P8="}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+    "eq_shape": [1, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: A_eq must not contain values inf, nan, or None"
+   }
+  },
+  {
+   "label": "ValueError: b_eq with other rows than A_eq",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: b_eq must be a 1-D array; b_eq must not have more than one non-singleton dimension and the number of rows in A_eq must equal the number of values in b_eq"
+   }
+  },
+  {
+   "label": "ValueError: NaN in b_eq",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+    "eq_shape": [1, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: b_eq must not contain values inf, nan, or None"
+   }
+  },
+  {
+   "label": "ValueError: three pairs of bounds for two variables",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/"}},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: unable to interpret bounds with this dimension tuple: (3, 2)."
+   }
+  },
+  {
+   "label": "ValueError: no bounds",
+   "args": {
+    "c": {"$shared": "s0"},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 2],
+    "b_ub": {"$shared": "s4"},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: unable to interpret bounds with this dimension tuple: (0, 2)."
+   }
+  },
+  {
+   "label": "the cost is checked before the matrices",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAADwPw=="}},
+    "ub_value": {"$shared": "s1"},
+    "ub_row": {"$shared": "s2"},
+    "ub_column": {"$shared": "s3"},
+    "ub_shape": [2, 3],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8H8="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 2],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s5"},
+    "time_limit": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid input for linprog: c must not contain values inf, nan, or None"
+   }
+  },
+  {
+   "label": "random program 0: 6 variables, 5 rows with slack, 1 equalities",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [11], "b64": "HwBCFgYf/78+HOVK61DlP1DgE/UH9Nu/lcf03gRv7T9/W+yvNToDQEk9hNpuuOa/qd7b/GikDUBdCKztvdX7P/VNX0phzvA/z79ugZBiEkCmH8UrAiUOQA=="}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [15], "b64": "HnEgudLAsD8AAAAAAADwv8ww1Esrvvs/jVzihV4L5L+6v8xtWjT/PwAAAAAAAPC/5LLOffcs4j8+McD6v2T1PwAAAAAAAPC/hnkZW+W4578VFDh5/x/jPwAAAAAAAPC/XocOWxpU7r8xavsW1P/dPwAAAAAAAPC/"}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [15], "b64": "AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAADAAAAAAAAAAMAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAA"}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [15], "b64": "BAAAAAAAAAAGAAAAAAAAAAEAAAAAAAAAAgAAAAAAAAADAAAAAAAAAAcAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAQAAAAAAAAAFAAAAAAAAAAkAAAAAAAAAAwAAAAAAAAAFAAAAAAAAAAoAAAAAAAAA"}},
+    "ub_shape": [5, 11],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "PThQqALY+L/caKN2lgbvv430LzGZit+/2hoeMRbS8r+p2jkQi9jQPw=="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "bqNf5FGm9D+rrTFa0VLxP//8P7uOq+M/"}},
+    "eq_row": {"$shared": "s18"},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAAEAAAAAAAAAAAAAAAAAAAA"}},
+    "eq_shape": [1, 11],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "DsxSE5wa9j8="}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [11, 2], "b64": "+2Zz1lsRIcApzsT9iZz6P6S7VyFf5BvAIVd4E2l/HEAyEl7mcL0iwHJyv2V3BBVAYPovSi5L9b+swI+Es1HxP3TCuZxI1RXAJHkatNeOEUDhejNujdgfwNvPVdEHaRtAAAAAAAAAAAAAAAAAAADwfwAAAAAAAAAAAAAAAAAA8H8AAAAAAAAAAAAAAAAAAPB/AAAAAAAAAAAAAAAAAADwfwAAAAAAAAAAAAAAAAAA8H8="}},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [11], "b64": "Kc7E/Ymc+j9pjRkU768GQHJyv2V3BBVAYPovSi5L9b+iXa74xWMIwNejWkn2CAHAXjhOGcym9T8AAAAAAAAAAIey5R/3zRZAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "fun": {"$f64": "3fd49a3d476d8870", "repr": "0.3219140241182066"},
+    "slack": {"$shared": "s35"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 5,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s35"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "qd7b/GikDcD0Ov4B2fT2v/VNX0phzvC/AAAAAAAAAIAQO0ZzVTz4vw=="}}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MwQUYNGMA0A="}}
+    },
+    "lower": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [11], "b64": "wAAsFu1kJEAsQbJVK54jQGvLPZmsPy1AAAAAAAAAAABGJ8VAy0YDQPYohkkSVBdAXjhOGcym9T8AAAAAAAAAAIey5R/3zRZAAAAAAAAAAAAAAAAAAAAAAA=="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [11], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAtrqH+GBCAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACkNbeuk4PTPwAAAAAAAAAAz79ugZBiEkAeAiJy1wYCQA=="}}
+    },
+    "upper": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [11], "b64": "AAAAAAAAAABskGuJcScRQAAAAAAAAAAAht1f53BOA0D1p3GwusAdQOOQAXvB9iFAAAAAAAAA8H8AAAAAAADwfwAAAAAAAPB/AAAAAAAA8H8AAAAAAADwfw=="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [11], "b64": "FXbwcZVXAMAAAAAAAAAAAHH4cDv6pOe/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "random program 1: 12 variables, 20 rows with slack, 3 equalities",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [32], "b64": "fHi+rnO2+D+hnTlb9IP0P6AooWvD+fg/bpp4ZGmu57/ELjgWgIz2vzmYcBk/ouK/ZMjaERwz+7/Rq5Lndt7ZP0mNiqkSUABAHMs9kyuC6L9qc1AwmkfZP3Ctl8ogOvg/Tv38mzbfCkB9cxyKYJAQQKpXI/rqy/0/+1i9sDYTBkAF+xsNF5UJQPLWPanX1ghAiGnOuV6VB0D0uh0abFXiP6uFAxH/vghA/WMr8slLEkCeZGRlHGgNQIgOxHALHv0/mn7GAxDW+j+ELpGLrgQJQK1v1rAznwRAELtutm4t7T/cUBfZjP8SQJWu4xKothNAEBrodzFLBkAU28avw5sJQA=="}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [68], "zlib": "eNo72ba+tvEIi0Pmt6V/P5rfs9+0zKNE/OtfewYw+LDfsHfZZl3Rs/biiQ1n1+24vx8mfubb/ZU83+7u/zGN/W164rv9Qi9kT57xvm6fs9niutc7hP6w7SFl99juwfmKZZx/gvbft+c61VAyZc/t/WxiewTuidywZ5M9uynJeQfc/C9zPkQaCjy0r4/6GXHx1i+4/vWTkiovr7gB5/9mql5e6fPCnmH/PD6+44/tbwrJ1v6quwg3p+PVFe5jXk/2m5zaZ7Yn4zdcn2OXfE5h98X9pQsKS/58fwNXL/XLtW+vD0K/I9/y1p1OX/eXRISd0eV4B9evslGjY+31u/vDz+1clG73DS5+Trp6Dcf0U/btf3qtl1tetje6tNN49qwnCHneusPf857v5w7O701efNE+Nulli/W7T/ujSpIPxuYg1NmUnDjDcOYBnH/71DaJ20YX92tM77u2IWub/e3Lk//bH78Ol0/K+yjmrHxnv0CEgvEBT4Q5wpZiNR1LWA88ct9ryJqxzd78TVihtM1b+59Cbqesew/A/Tljsfb/Z0yf7SMie5a7pr+A6wcAsY7tWw=="}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [68], "zlib": "eNqNxbcRACAMBDByzuy/K73vHluNlPrTYCPckp1wDw7kyJzAGVzIFdzAnXkIn+TFvMFH+AU/xJ8CiQ=="}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [68], "zlib": "eNp1kUkSgzAQA9nNkkAgYQsB/v9LDpEuXYUvXeMajTR2Ev1PLgbxITZiLD7FWsygq8QW951Yws96nxfmWN9DP4gp9Na9xQR7fMQCuhH9E+bZd0Z+v8tyk9u+K+aHm9xf9G2oI+T/IY//ZUcdsIdzH5hrn1O8AKaOArE="}},
+    "ub_shape": [20, 32],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "CD184nI8oT/CG3yz6On5Pz2A/RAegew/XNn9gIQu+j8y2qfq1nnCP4GTLaYT07I/LCBGr1rS8b+5vc3qKRntv145Ps8gv+K/eFO9jpZrwL8VRm/oc1Hfv8HU7ebrmQHA+XKh3w/e979ChEc0Fc3Dv6Zqx+Dsg9A/EMBbcfBq0T86gPb3QI/pv3/yHHvmjty/fpobzFQ0+T+ZdQFr+JD4vw=="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "aUIZOKVGxb+nsgHodvzhP21Ojx5dkdk/xGlJJGIG+z9gyoUhPY2SPymZhVttL+g/q9WKKPvK7T8="}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [7], "b64": "AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAA="}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [7], "b64": "CAAAAAAAAAAJAAAAAAAAAAsAAAAAAAAAAwAAAAAAAAACAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAA="}},
+    "eq_shape": [3, 32],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "uAEmf6MN478kmwH86E+7P0Q6VRX9VuC/"}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [32, 2], "zlib": "eNp7ZL429dYG5QPJV63tzxcIObRIH1yetVz8QIYzl7vvSyEHh3StuqWK//YvE3p398F+ZYdze9dVO52TPrCnOYjxd5CCw7evrnu0WCUOtLoLXtwoLu1wbf0HZ8a3bAcW8H3dJVrA4GBoppX+6LH4AcOU6k3ii+UcHM4cTMmOUzgQ4CWerP1Z0UHieNLqefpf9+ceW/7IZhKrA//EgN7jO4UP2JxmSjn2jd/hq3eG1YZ+hQO7TrU+79rJ6MC9Lue/l5HAAUPFspDN/4UdGFDAh/pRPml8ABj8dOc="}},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [32], "zlib": "eNrLvzX73pX/P/fnb3HcfLxO5MBnFbPA1OkP7NPcW9autftg3+oueHGjuLTDAr6vu0QLGBzsuVg+HDb/au9w5mBKdpzCAYnjSavn6X/dr3H2ttMrs+/7c7zv6zGe+rCfe13Ofy8jgQMMBIB93NpnC3U+2MP4RdcXRVkEPrZPyFVxzdP8CBd3qklU3Hf0s32dwnYbm8hr9vMFZP6HirI7EDK/tWpCqIkGwnx0AADde0id"}},
+    "fun": {"$f64": "c025b378a6218e44", "repr": "-10.850529853435667"},
+    "slack": {"$shared": "s36"},
+    "con": {"$shared": "s22"},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 8,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s36"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "AAAAAAAAAICBKiL4EGQEwAAAAAAAAACAAAAAAAAAAIAF+xsNF5UJwAAAAAAAAACAiGnOuV6VB8D0uh0abFXivwAAAAAAAACA/WMr8slLEsCeZGRlHGgNwIgOxHALHv2/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAZ4ub5+0H4b/cUBfZjP8SwAAAAAAAAACA96R/5VGwwr+svwea1ePhvw=="}}
+    },
+    "eqlin": {
+     "residual": {"$shared": "s22"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "BkyyTDfGF8DoAvRC+hzHvz0HRMkcLfm/"}}
+    },
+    "lower": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [32], "zlib": "eNqbsufmyfsFCg4rLH4vFnd9aX93T5LwGjNmhxXn+Z+/vSvvsG/eare8Pk0H6/tF9d3rhB0OWmgnXzaUdWBAA13Wxj8lb3A78B+V0HzwRgZDHhewj1v7bKHOB3sYv+j6oiiLwMf2CbkqrnmaH+HiTjWJivuOfravU9huYxN5zX6+gMz/UFF2gva0Vk0INdFAmI8OAJyVOTs="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [32], "zlib": "eNpjYCAPyEfPzr22/pb9rB69bRGlYg7o8l6VexluBjE6+P39M9vsPpfDpwpdi4TKn/arwpV/vTr91/53xN4NZsJscH2frtmuvH6NA8Oc1a3Mgv/3YYrDwKy6Y8wC137Zt+hN7F7HwumwNv/aBuP5LA5B8cvmMnrfsIepm7rusdCKbcIOB+UnROoosDpovnbxPKfE6gAAPgw5lg=="}}
+    },
+    "upper": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [32], "zlib": "eNr7f/pR2ZEPEg5vfqvWcm1RdgjfcKsja5uSw7yvztO9psk4MKCBhYlV29RCJR08ut8kn9YwdPgzRUeGTVTA4UXEjkOyJ0UdCgq+1nXLcTnMS/+o+V9CCar/Q/1gpQFp10C7"}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [32], "zlib": "eNpjYMAPHDICNzEknNof9+nR1LW1//czDDMAAMrPCUQ="}}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "random program 2: 25 variables, 40 rows with slack, 6 equalities",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [65], "b64": "CvfYVJoLpj817j7jmkmcPy7pyen1aO+/lPhIJ4DY6T9ArdST1/vYvzuk5UT+s/K/3bnHcsjx/r/XWtZSBuPfP/3DCRf3A+6/sWv8izlV6D+QtGfbf+3YPwmIMKkbw+g/EFLzVtdypz8zjh78suLev9KYSna0h/A/IWssvnjh8L+jool5KGTwP7ktyLFPG+C/rQK2+2MU+D/D4oPpSsDSv0J9bHVKQfc/XWPQSjim+79BRFeAS7jEPz6zFhILs/O/M93Ll1t61D/nctp91BcTQJJtq4FBthJANzNRbZOpBkCoswMgkdnmP58HWM51mxNADsiMMmIj8D+7QqHFE68BQEbZ+Z0govk/UcLV5E83EkBPfNkmV3/1P/QDZmsrC+8/82+K76RUAEB1sNLmaQb2PzysKS1hvRBAmh7mwLNd9z/Gm/IwJ0sPQIDPT2jLBRNAMV8+b4RNBkDLcESNrdIHQOgbcUGnuxNAhpAThPnAEUAmoK8hclsRQH/lSGxnDgtAm96cVK999T+CVCv5wnsSQGzuiSnwuwtAr6xHW+QQCUDi2nQuTeASQOfeIZPzw/o/7/CZxyMh5D+T3zWPZ5XxP7LGQ1VctwpA8lbdg4ouAkAst82kS14IQJZascJDvfs/SnImaltoDUCIC73XSHf4P3RJFvrqARJAjGy/6GazE0B29QHPleUTQA=="}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [147], "zlib": "eNpFk31Q03Ucx0cIZJHBQIyHMjmXk2A507ug4rMxRYJIjkMeIvVs0JCzQw9F01ENrjhqd4Q8uYEHO5CKhw0Fw8nDF9lAYpI8N8zt9mNs6BjgxtgWMOmuO7/7/vd5vd/fz+f9+d59b9WsZNYzHgDp//MMeQhZYxS7DDH1IdwUvRK94KwyZoHEdwZ+E/bkeHyuw7w71m3h062P4bJfh4j7ixGWv6AURCUOohTq7iWGaAb7MoLPdquq1SB1qVorb9FjHrSQX9oQ1AnB7RtQHm1C+Z8ZSSx3LdomzpGWKgicSywed/8SLUORqi3ElWOGd8muXmmjm7hP9VnmH/NLq9iv8OUYEsUImCSPxQsXlPBSnJ3ZaO4DYlDTQN/pwPdcRCJDDE2N60t7psmpIin4dQS3Wwqd+YlN00dKiwV5BeyOyJQ/RLaiHdpG8wDWr1A4Z+oWtWhrVsLPth7n+4QXeDmmiRHw1v3YvBFlxLzmcJzbnXgT7AkNaGNv18KJCO7mpa55uJ1nPVqsGMF7ZBlHTSmvWBHXQcvd1b+C9ipfLb0VroWmr3uzi/iufS983/p0R1XISYzufX4BuSMaFHmz7ygv3Y5qD/97b1+DM49s/aLQONQKNccjJTmqdcwzt1QM07LmIOG6fdfVvbdBY//etP+RFedg7S+hf1O9AGbfP8u85WPIPyePY5pWIXp6XbLf8Dj23amcKOgrXgHdqfbf69u0cDnmmPqfchsSRH5IKIVWPK//9RPBU12zuBZxwc3zwRISbLxDTnZVwXALJazk2hjWVXnZpKHjT4E4SHt5avI+UCxZ6eEa5141nUdae545UNNzQ+UnnH50kju+LTtjCeujV0o/Js8RoPOZHL7L18NbXkPnDn1ng9G/xhMPnLbh/D9FLf7N8hejLUfCPji4oACvwQEig/4I68fIZ67xLKtwM1pOZVStYZ5GhN1Q05tBXiZweUPUAo6dd2dPFetRpkQgTBI7fWze+drlEDNatuYFsjdWcb4DtXNVnjw1xOgDJs4LZLDqfo/ko3uMdW1i0FpnrvM/2NWhDBm/FyV1ylL9Awsxj8+fmplsrIDpkvdCB6hWpDPG8pNTzOjXVE9Z7w0z9kXEsZMCM2bhHL8uvvI1BSo8TXs/LZ7A85JbBfNFrQbU5f42q2Pe+Y7Wr95suX/1Oe4jokqbhvxtSEKN3SGqfALR10skmgQH1td5bgIYe4oeVnsrLzabwZ4xwTq0/QmS1p+cY/8wifsKcw0dC+4aXP8HsbYWOg=="}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [147], "zlib": "eNqNxdsSQgAUBVAkcldIcskl+v8/9NyZ2bP3elmO888Fe+CLuA++igfk0HwTj8wxOCGn4Aycixfipfgd/CBX4rV4Y36SW/KL3Im/yT14EB/BE/ljnsGL+ErewF/zTj7Ef+YTjVcLPQ=="}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [147], "zlib": "eNp1k9lyglAQRC+lIAajQQ2iUWPczeK+xiX+/1flwZ4HT5X35RTFnemeHvDc7dTFkpiIDTEQI/FNjN39CcWi2BQr4pPYgo71zaNPW8yIZTEnvqNPR3yBno8+H9Dt4r716yGXZzEr9uHX/A+gl4pDsYA5HHIb4X2IPdh8Y/iqia/wM0EOnviJvg7+vpBLiPktp2/sOcD3YXU/YlWcwq+HHGYPfNmcc9RlMOcCe47h03JbIi/msUK99VtDN0JfOxs82/0t5vKx9x2+v/2D/+2AXGLsyfL+xZwpdI/Yt9WdoHvG3hLoX+AjwNxW94fnq/gP4QkLjQ=="}},
+    "ub_shape": [40, 65],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "NcQO5DGaAkARrLMSisHqP4znvTweePi/Z/Vb/8NJsj84v1OqDCnQv7SvB/Ldofs/k40g2U0gsz9cWNtZEgzcv8oPonZDRdU/nsFGtt9t878vbewvTaPlv4YR86Wegu0/43c/fhEXwb9ynpn0fNn6Pyz+vSdb0d6/eA2VQdxj678UHq4/Plbzv2HpidyFjvO/45MUTJRZ4T/+U6ZD2jnRv5bI3c48Xvk/c1OQbzKH7D8JYOYw8FAAQHwK+mE1nuE/8YAjfDbVwj/O+u42BnH4v5yRIUDf19M/DFB2RXkN8T/Z7WHThaf3PzqxJBL0eOa/qVfBOji3q7/Kkn1SQ0z5P34iE42c4Ps/su3T6W+KAMBDT36Y5Rb3vyWPizuCyMC/otqH9HrN5z/Sgc92U335v26uz/+diO2/j6DjJYjR/j8="}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [15], "b64": "kDMb8HOmt78W3gtalXzFPwwAgzyCxfO/1V2vL0U8BsBAKIN2tiW0v+MM2SIXqQHAyxB/3vWxzL9ECizibv3yv3Bj5Z+RYum/3lcTQeVA+D9ME63iUcrFPy2MH2BwnuM/UZqJHxUR7D+X6kJn0cfcv0YAbusTuqc/"}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [15], "b64": "AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAADAAAAAAAAAAMAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAA"}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [15], "b64": "EAAAAAAAAAAYAAAAAAAAABUAAAAAAAAAFgAAAAAAAAAPAAAAAAAAAAUAAAAAAAAAGAAAAAAAAAAIAAAAAAAAAAYAAAAAAAAABAAAAAAAAAAVAAAAAAAAABMAAAAAAAAACQAAAAAAAAACAAAAAAAAABIAAAAAAAAA"}},
+    "eq_shape": [6, 65],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "Z7I5I0nd6T9vpWfS8AbSv4zLQLtinwbA6SCeZsqh9L/ebvMnslrcvxV5WCkngvg/"}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [65, 2], "zlib": "eNpboHzvPSfH1/3/ps4yXLxf0cHlmOD3QwtkD7DETWH791nW4V1k1oEld1kPTJqc8PEE3yf7tcvmzWj3lTywc03zNacjSg5HJWRXbp8jdOAK+wz5u9mf7N9KMM5d+Vr2QEe2iHNfioyDckKY7aLD8gfSnG4xaOgrOEzgUr+aosRxoIGjUcFCQtFhBec6MeckxgOX5b7XzksRczD7ft1NJkDogElXiu4UM04Hic7p3LtZv+5vvTlNc2GdrIPWZuusyf/4DrgsK+5cyivgwCB9/8z9rYwH7rxMZj40/7e9VXr1hWunhQ/c2/R4priNgMOyk2unHzaUOXDkXH4Vq4SCg0Lynu3PXykc+HVgIofUTTEHO4HDDk0HeA/EGlfGvuJncGD4s1Qg49Xv/es+9vXyCwk4/IgVLTmiwX9gYZMc419GZYcAL69vTbZf9j8KzZ2wLZfb4WyfzuH+LUIHGHZymSf9knFgu3/8jfMJtgOtn/V3fNRSdBCJS3k3v1L8wK9UTdEHm+Ud3jgdOamlxn1g8a+JrAJZwg6TpEVrjCOED5StuGyXuwloPwr4UD/KH+XTkw8AC/ruuw=="}},
+    "time_limit": null
+   },
+   "result": {
+    "x": null,
+    "fun": null,
+    "slack": null,
+    "con": null,
+    "status": 2,
+    "success": false,
+    "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "eqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "lower": {
+     "residual": null,
+     "marginals": null
+    },
+    "upper": {
+     "residual": null,
+     "marginals": null
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "random program 3: 40 variables, 30 rows with slack, 10 equalities",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [70], "b64": "mOGYWDEByT8HUfoofVqTPxvVg4cTW/6/4p9vdjCpwT9r7E3V2xTkPzuJKIdzjf4/r1YH/17c7D/huIHVVn33v0zFegj1Aea/jbThfbN/vr+eXjmM5djhv7t8KQLBaNe/a+EXvrb69z/z5CJElETkv7xylyQqVeW/DgRIUbJ+9796EtE4d5OzPxWLn74t3uA/ow8BDVzs3L9YF+/QWtfCv1Y1ioxBN9w/Wo1LwjA/5b9mxRxhnkuTP0WClzZPfuQ/ybLGt6fV7z+hEwYYGtHov1fkU9nW1OM/ugh6o1Oy8z+ymvylCV/ov0Z2rd8ADua/nd3LLfE78b/dJPDTSdPIvxkGEkyGH3o/NLw9ugrF0b+POjmLpOEDQPBwCfcevPs/tUoZHXyNyj9evH4HskzeP1fw9fXD9PM/D5xZidbxx7+mmsoaczrkP/QZkxK7XhFAwr3p6rop9T8SM/cdBar/P9GoIEkinvk/dZsiXA16+j8umuVYYt8RQJoUqVEf8xBAatyr3nYM9j8zaD/1YQL8PxRej7R8AQRApGlVybFU6j8uVXZAQ130P6wKpzq3ifM/5OwNqr5OC0AR3akH1DnwP1bwBIrsJvI/7PSarta18D83AJqCsi0QQAu7ZiV2ixJA3H8tgKwnA0CxzfW2EhcTQFmKjl753vQ/xPruzazPE0Aa3yiyS2X6P2AdFrKKmhFAYUZhwlQsCED084ssbUkDQCpVBvemHxFA4gBrz4qECUA="}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [103], "zlib": "eNprO56678Xac/ZbQs08Ly1/vp8BDD7s/3BIU7wv+qa99fLD6+2Zrtk7rvim9yn6oX2sx8z7+npP4OpkG1mZo4se28P4Lf9iLd8p/d7/0+ekxCnz//vnzig1nOL13L79j0GNyp3rcH1C7y3++R9D2NequHD33mXb7I0abyoW/7lpf9WcN/hIzQe4fKTNw46yfIYDMP7drcc+Be3/B7d3M/Oj64E1jA4wfoa8uHGE7Qu4/lqFf8bFso/2b//UyBWm9GG/09MCjlUtZXD9fjL1EVvd59qveXI3b4vmNbg+6YrbXtoWV/cnFP9/INxxwt5h9+zPvYcewOVvVPgd+df5aX/sxTOTLY4925+wKHZvcsRbuLyi2vwlGbee7K+0c/Dg6jgOt0/3+ZwPHUWn7J26Vk2+V/XGXlPv9fqH4m/g+s5v9w2qSblm/1Tpw/JNMv/sy6+v4J285wVcv9nBer5ZeZ/g/BCtlEmrev/D+RNSQ3059DfuN+L/Vybx4RLcXI+rPrP3KH7aL/qp/mPKYyZ4eKlUdXi8f/Bm/9Yelz07tf/vZ195T7Jgy+39WS5PZV04b8PNff/bYmphykf7HXtt1lz+/mX/1WWb3h1SQsRT/042q+rWF/s7NnI17rl9aj//Atfi30aP7U/1yufMEkb4z23qx6AXkaftF+4z7tplWQwXV1HMPiC6hMlhd1TTVnWJN/tj7xYL/mpExKNH4HzWJJeL9pPUv6mqTnxs/3z14wKh8l/7202+1MyKeQpXt/+h2bMLPFv23/SyClf783l/xsnKFb+53+z/atOmN+n1V7g6Y782lnizDfsbbTvaLa1u7S+J/J2e7HETLl+xoo1nUfjB/SyWFzwkMy/DxQG1JmwP"}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [103], "zlib": "eNqNxbUNwAAAA7AyM+P/b3aPGiVeHAT/QvMIjs0TOBVncA4XcAlX4prciFtxR+7Fg3iEJ3gmL+TVfBPv5gf5FF/mt/kjfskfwWoGLw=="}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [103], "zlib": "eNpd0tcOgkAQhWEUe4zdGKJoNIq9997f/5W84J8Lz958YQNzZof1nHC1cIABFrCEMRzK/sj5X3H0sY5jbOIEM9hGD6cYxZnUm8t3C+zjEmuyb/kr6dty1tJ/R+psMIVVmdsWe1J/J+eLyJz3MlfLc/Eg5z9Kzkmerf4Zk1jGi/TvS78JvEpuWs5/w6z0b/+1iHc5l+U9ZA6u5DylXiD3sYsvqW/3oiHvvzEnOXZvP1jBPH7xBwRNC8w="}},
+    "ub_shape": [30, 70],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "1KLKY4df9T/l5ugT7KrvvxH+AVAFp6K/BSbbhpJx6r9d2FTsLzICwIDgiLpxceA/BSEW+mYu+b9Fpkry9fT4v5gx5qaEDMS/aQyAK0Wc5r/RYP+jZifYvxFrEG68oOM/AXkmk/Pytb9zHmKQHO/vP6wNrfkDIMQ/piwTNX8IAEDVJ3t083EFQBiToKfxHgBATOf1wfYbvz+3raIM2Sv7P9irNziuG+s/JyAkGOVpzz9qaY1ztO/Uvw29LDCbfcu/QFNmxXXBxL+gu230DhHqv6GKJHHi5u8/qK7N0VRQ6D9zkSD9nPTRP7mJlkHW5/a/"}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "2exFTxUExr8IcOXlGXDhv5R45sa6vPC/fGlIaFGD2z/2lV6jTqTfPxg+rNDv0fw/oT7WH3er0D8T2qk452S6vwV1il4mc/4/8sN8hToJ8z/NbyKR4lbjv6JsQRO+IwLAyhHbUgI2/r8O7YV0GHnqv8ab41xzRgRALtKwGsP41z8dOxe2COb7vwgfdr1eTuA/jajgTs8h7b+ioyYctXHgP4LQP+LUutq/BEG0OaW+1j/xayKYt2Lrv4gaaymJmd6/"}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAADAAAAAAAAAAMAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAGAAAAAAAAAAcAAAAAAAAABwAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAJAAAAAAAAAAkAAAAAAAAA"}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [24], "b64": "BwAAAAAAAAAhAAAAAAAAACIAAAAAAAAAFgAAAAAAAAAMAAAAAAAAACEAAAAAAAAAFAAAAAAAAAAUAAAAAAAAACIAAAAAAAAAGQAAAAAAAAAjAAAAAAAAACUAAAAAAAAABAAAAAAAAAANAAAAAAAAAAoAAAAAAAAABAAAAAAAAAANAAAAAAAAACIAAAAAAAAAFAAAAAAAAAAOAAAAAAAAAAgAAAAAAAAAHQAAAAAAAAAlAAAAAAAAAB8AAAAAAAAA"}},
+    "eq_shape": [10, 70],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "2XBvYcQc4z8M8BkhUcTwv9Ne19qfV/M/2ODtKJai7j+t1W0A4tyxv9ty/Sq5mO6/7PH5/e9o+z+8Fp7hgETpv1gaumKP/+S/Ze/oDre8CsA="}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [70, 2], "zlib": "eNrzeZOwM3Mn74F7Mvl//PLEHTbUtJZZ7P6w3+pQ9OXo1ZIOvzZ8U5KdKXPgQijfCy5lJYeyIxZ7597gO+Bxbg6vd4KsgwGbqkm3LcuBhorGJP5bXA4CCVMV8zcJHLCuc1st78LmULZkm09xoNQB6avB7ivOcDgYfvOOk9mkcGCyrvDFfTUKDm90niy2Xs55wKfbomTjBQEHx3vRj/W8lA+4xO2Z2ij+yb7C49+DaXZf9jNe2RmRv/mL/e2L1RH3xGQONAvfWnrgnLLD5kurHl6ykzjw3eFrlss6KQe/QK49TQIyB17d2nMo4h+zw5YVZ1yn+MoeWGI82e7KSkUHjs3TTGW7P+4352ZRbNgr5PCldYKSWgzrAYZX9y6o1/21v5in5lfCInzgphiXz+sZPA6/4lgXGUQrHhCTC88s0ldwcMk42vXGiOPAok+sb9faijlEvP0wZ4f+j/2b6jX/Jp1ScjARXu4yU4DnQI1E0aIXAR/s97zlWrSlRPaAUUSt7M9Nv+2dDD8smBOreCDoW1pwZ5+sgzL3kztmE6QOrDxVk5zNKOcQcPZiqmPRl/0Prh2fK3pI3sHv+Papjd+4Dhzd9nDf5rc8DiocyaGOseIHptxjyqw9qOSQkHD5QF7y//2C//gtApYqOXCYS+w8PIHtQFLftpZJyTIOR7m+yW/vETgQ124jfCsaGN6PXopYubEfYLjQ82GjnqhDgPsHO7drQgeenmQ1XBas7JCYFmtt+ljmQC6TXahMlYRDgkfCwgQr6QNVy5sutBr+sT/Wcuh6mbL0AfNfB5fXHlF2mKPIxJqvpHxA/f30x/JrRB2yjCS5bqxhOrAr0qkpwp3bQb0xcmnJWeUDB45HCm3JU3A4cXNy7d53ygdW6G/sOZT7354BBXyoH+UPLz4AKz9P5w=="}},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNrbzdL7bXOlqMOGmtYyi90f9l8I5XvBpazkUHbEYu/cG3wHeBmvP7/L/ni/Ts3E52tb/+4vW7LNpzhQ6sAbrx9TQ7p/7PfptijZeEHAwSVuz9RG8U/2L3ddMWx582l/s/CtpQfOKTs8EfAPuu4o7JAzu+R86+GP+38XR3Xkxp/bb87NotiwV8hB7y3j2p06zAcu5qn5lbAIH5iceDInY+O6/UXzrxjd0rixv+TMnNM2zBf310gULXoR8MF+z1uuRVtKZA/oBK9d/5SV7YAy95M7ZhOkDiQ81WUqEhFw8Du+fWrjN64DKhzJoY6x4gcE//FbBCxVcrjcWbyOs57bIa7dRvhWtIIDw4WeDxv1RB0C3D/YuV0TOpD/fauU7pTH+3//nWypZsRwoDasMuZXLfeBOYpMrPlKygcclb5ETfJ+Z6/eGLm05KzygRX6G3sO5f63Z6AT0Pwwy+nqQ2YHg9V1uUp2p3HaO4fz/ZUpb39T3V11IVxs1s+X2wMAFPuopw=="}},
+    "fun": {"$f64": "c055b4a37920fa09", "repr": "-86.82247760982877"},
+    "slack": {"$shared": "s37"},
+    "con": {"$shared": "s38"},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 12,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s37"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "AAAAAAAAAIAAAAAAAAAAgCzqMBUiNuu/D7jEjSUN378AAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAi/n89IwXfvwAAAAAAAACALlcBVD1d5r+sCqc6t4nzv+TsDaq+TgvAL2bg7l5Mtr8AAAAAAAAAgAAAAAAAAACANwCagrItEMAAAAAAAAAAgCH0+1aa66+/AAAAAAAAAIAAAAAAAAAAgAFaDlcsx9O/AAAAAAAAAIAAAAAAAAAAgBGkCI6Ex8C/AAAAAAAAAIC7PvDg4H8DwOIAa8+KhAnA"}}
+    },
+    "eqlin": {
+     "residual": {"$shared": "s38"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "HYfnunrkIUBUlW+XGDUKwIV+aZtAawRAMlirE+5f5L9IJNvbHvIGwM3xMAmBBMG/RiYQj9ZI2z+zbmRsk17pP5gQiZ4IkPm/gAdyOc7N1D8="}}
+    },
+    "lower": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNor2Dsv00RbyYEBCtSuH9lzxtwAzr/VHVei/v2fPRdTkj/7Iia4+PKbktOTHaUdDi3UcvNfIuvAlSUsJt+r6vDhxoxPWopb7S3+cb8Uf2vgcObjH8nQA6oOxVq6HgvnizuIXO28OSNKxuHn9sw8dwVxB4NjJWuSqy/aw8ydMXWGZb2NokPYlSyXi7qsDta7OLNevvtsv5P/w6k2GSG4/e92cGa57RCH87dELIpmMhSF82FANktLYN9ENYe8B0c3P2OXdDjQY77YdJGGw+4HDbXPMxTg6ouXs81YXyDlkOQ5rcVXUdiBfzN38OcTXHD5X1bXFuyxR/D3/tc8X3pHHcM+WgHND7Ocrj5kdjBYXZerZHfaHpe6OZzvr0x5+9ue2vbXhXCxWT9fbg8AErhx0Q=="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYICAvhcv5wqs32EP5TI8mp9fZrDyIJwPA+vD2P/H3XmDIU4p2Lw39e+3xAsEzf217Ihj+9VvcHUnNx3bvvzqezg//EnwzWtXHtu/et/bVXj2A0HzJNmEfNrkq3Cq84wwYPq7eR9c/kTThJktk07B+ctmnZIqtnpi/0VystDuOEGHDUqujcut7tnzsbbt2v3su/3FFQqeSvN+2pfOVorhrfplrzfraUTSfUGHWSIrA+U/Czhk3Vl9r4znm71xhv3XRKY/9gFx931uKDA4LMkMPbkx5JW9XvBrHc/YRxjui1lbbiiz6q192AeWrjdqn+zffJm17tpWhH+5d6eplnULOXBPuCj2bzmTw8azX7cJiQs7RHb1xf2898VeRbSOw2qykIPUfY1N3qm/7BNkxTZ1zRJ0UNjTUHlHnt3hy+dunVxPZgej6xZSt+r+ws0FAIxDkFw="}}
+    },
+    "upper": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNozaFKM2+B53z5N8e8HzVuyDgxQ4DRD5ptPmprDYYvyO2xz+B005rX7VzcLOTS5G+x4HK3s8MHsUrJmnzJcPQyUursf/XmeGS7uc2BG0paNf+0XaJSvkn7A41Ayd8uXQGUluLz4xh2nnn0VcJDfK/qrZIWCQ8XzwxeV/RQcZtoYT7A+IO4gltb2uCYIYc8Txa0lOw2UHL6cnye6z0PF4VmWgcJFDx0HhsfG5u7R/A5c+31WSX2SdliWtEVYrkAPru/jpJ9R0h68GO7tfVsbcHKfjkP0wSk/Fr6RctgReFXxpRefwzX/B3Z/Fms5GEie+1b3Q9dBK7D1dfEWZoeSJTejReSM0Mz5UD9SaABMZpPr"}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYEAF0leb24Wj/+1nIBIskWLkPK7BdoBTZMaRmMcf4fp212gyHcy4jtOctpxDz2bWMB8g1p4tdwuZfNt/EO0uGNg0689SzvgXcH3nfNfIsBt+3G9Roukgu2sxyebBQAxbm1zAgqdk6x+qAAB5PSfc"}}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "random program 4: 60 variables, 90 rows with slack, 12 equalities",
+   "args": {
+    "c": {"$shared": "s39"},
+    "ub_value": {"$shared": "s40"},
+    "ub_row": {"$shared": "s41"},
+    "ub_column": {"$shared": "s42"},
+    "ub_shape": [90, 150],
+    "b_ub": {"$shared": "s43"},
+    "eq_value": {"$shared": "s44"},
+    "eq_row": {"$shared": "s45"},
+    "eq_column": {"$shared": "s46"},
+    "eq_shape": [12, 150],
+    "b_eq": {"$shared": "s47"},
+    "bounds": {"$shared": "s48"},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [150], "zlib": "eNrj+y4YIWAve6DxO88XVkVFB33hp8v0Xx2xb5v/b5KH9uv9fnETGCumKB6Y2rPUKkubx8HcYK3XSZ0n9kxbGC9U1gocUOOVDvP6eHA/t7V5+Vzl//ZZQq/jJE++spc4X7iB0/+HfeiH1wcPa7McuLH+iN3pHIkDn+a9OMswn9VhnsLba3rxZ/dvuCTPaD/xgf3738EV/BVcB5pXXjuX+uXp/itGWyYd5fu23+XY3QlzGj7Yr0nNX6ntvt/e09j2a5HtN/vae9sN3t3+aT9PcmriMoYX9sc74///XXhr/4dNsdc+sLM4VP8Xttl//Yt98Ra3C0GXruyPWd9wwkic2SHuV9LnB5o39idFKVktKr1gL7WuRPRuzOv93/0iPGZEXt9vZqcibb/mo/2hXf3+ts/4DvyMcLgencnqEMQabmd9bc3+E5HdX3sO/9qfY/rumGXUcfuy7QkGkx3/75c+VMhpvp/DoevLO6E8ucf7rdYK91/b83O/bNmf7vrvb/aXLZebWmHEfWBqjOH6KjYWB9lkroTOKMEDogtUlxZ/4Dqw5t0Sf9ubT/b3PFvyYvkuEQf/ZzONWKS+2jPtObJZabqQQ2LqH+e30i/snxVncLz0Ej/wMndpp0e60gGG5h9+teUCBzYr7nxhanV/v5ifqOzFrL/7lyp/8n01W8ShoWhNhUPCQ/s3M86Yngi8aV8n7GDh+5bHgYEAWPAh5/f3rxvtG3JOSq2yVHDYLN8kdXf3L3tc6ouS9GoEDwo7pNekB4k+fG3PMMCg+HdxttKVZ/bGZx597He9TbZ7JkwuEq/+/B2nftddWdwL5jE6UMvdZ5OZb5q8/UK38Hsid8HVdMNDou0TsGG6tt7xtv224FsSz60/EdT35tqa7StuyVEtfABw5DLC"}},
+    "fun": {"$f64": "c0012c5c5d6e7ed4", "repr": "-2.1466605471940543"},
+    "slack": {"$shared": "s49"},
+    "con": {"$shared": "s50"},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 58,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s49"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [90], "zlib": "eNozUrtyxN2K/8CZn1ncp/Re7q+xZ+K5//X9/h2H1uraFp3ezwABDej05lnTmC0OcB04sLbd9eqLp/s7lbtTBVq5Dji8j+LZHLgArm/Sy68lWzVf7M/pT/Ez3flg/7dJDht31wgewGUuqXTH0Tvzp15hwmne8jVTDZ/wsmDI81W7nLEPFDrw23De5gRG/gM3BfarGpSxYqhzeMKmLdTBeuDBty0pPaf+wf0V/9rVR+3Gvf2VPTtYVvziwml/9bUDTs3FCHO3LDo/cfnLR/tZ2HN8f7I92Z9nHxGQsPfS/hvXWwU+Kl/eL74hpToy48H+d11VPQan/sPtK1kio6n26Ov+OxP/JsjW8sHN+75h6ynxns8Y8XTEXvDHLLVtcPEbx1RlvhzZDedf9H9UfHfyQzi/7dqDhpvPP8D5zy5c9Srr/73/RXDH0SWtz/cXLVo1kVGaA8OfTfcX1jNseAzXV112Z3Gz5IP9EcxXdgrOYTpwQMJqXY8TzwHly7eldngBxWtWSTH434ar1wm4eOmYz7v9rC07O7yebYGLHyxebXi4/u3+qEudujEWu/e/3q8muPzEyf05D6q/zY64gjNdAgDgM+y/"}}
+    },
+    "eqlin": {
+     "residual": {"$shared": "s50"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "tz4WmKv6AMBY0FAfAkMCQEfI6BmdCde/NEPzPmBW/r+usKQ0jVvDv7vPDHYmKQrAKTgqgmQPB8D0gfOhL0f0v4CT6nDBNwxABBEgb9RM1r/FSFiX9/EHwNV0XgysMwDA"}}
+    },
+    "lower": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [150], "zlib": "eNpjYICAtgyLpYz3DRyy/ziJ/58u7vDclndp6ScZB6g0w0HL6K+Lbqg55C3s43puxwQX3x+Z/UGvRt6hrvZxvAmHosNVph8CV5cJOzCuMtqt+EHNwTyB4SzPS4R673UB8+9+l3A4cGPjd5l3jA4XrYOSHymIOTx+UnjdvoXFgXFR0aa9v6Qd/l3pkyyWFXBgjT87+UOtnEO26OmaHUmf7W8VVjxQVRR1SJt9bbL4D1EHR2tvv+cHhByaFvkL3K/4aT/FKitma4qCA1O56Oub65gdlsnMfrmvn81B5N6SnOh1qg7HottDfVtFHa4n5E2RsVBwkPix07FyzjF7z/WvxRe9ZnUQ++K3+9gOabh7j3H73Zu+RMThmONDx3IWcbi4pPtUGycxQYfF532Vt6ryOhg4aR2uVJd0uBm4yq96v5LDqc/GHL4aX+wfTc0TF8/8bw/T13H47BJ/P2W4OX1rD6wJKBRymJc/70TYaVmHSbLnLvHGqDi8cAoxsnFRc9gVyhOrskzN4ePn5T98rovA9aGD6H9HWrYxfLP/Ja930P6mvMPh/CsyCpeUHBqK1lQ4JDy0fzPjjOmJwJv2dcIOFr5veXCaAwMLPuT8/v51o31DzkmpVZYKDpvlm6Tu7v5lj0t9UZJejeBBYYf0mvQg0Yev7RkGGBT/Ls5WuvLM3vjMo4/9rrfJds+EyUXi1Z+/49TvuiuLe8E8RgdquftsMvNNk7df6BZ+T+QuuJpueEi0fQI2TNfWO9623xZ8S+K59SeC+t5cW7N9xS05qoUPAJHB7rY="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [150], "zlib": "eNp7dEI69VPDFXsGHODbJN8j58KeYMh3q7FGVLCJODAQCU79ecbSd+WaPcMQAR/uq+7zevkSw71rzSO9l006RbI/UmPnzdB3vQ3Xd6Di9P+tAd0km5PI9Ox2WOhc+//sc2779Hy015H8kDtx/R6SzVmwO0J0rQy/g/pzjhzh75/t9SxnHhPq+2Yf5KGl9mUxI854TUlTDL3aIOjwIvOUYPV8IYcTfB8ZlxtwY6i/vfVWcZ/FV/tLgZ3BatY/7ZXMIvSlCn/ac0+4LcfTw+GwbkJbzLY4AYcXuq8t3/ayO7zvai9YFMLlMGfBuR+pN9gdfmxJOfXJndXhRPasPtHYz/YzOIobQj//tW/6enPB2XIeh6J17m+4HnM43EgvXbjl4wv7xSbns0+deWI/a0ad5ZbSpxjhsUvbbeuV6G/201qux56OFnb4eM9l5TpzdodbbLMmXrb6YO/R5G68Rfymvd3pa75PU77Zzz5YyGvpywT315SSRx9f1f+0nziJ61cAI6eDs4fV7c4zP+D2mFy+YWqg/8z+xnZugz0bBByY71Q+XyvE6ZB8wXTvSjEOh5X39C4bxPI6eF/9HCl5icXhweKZ294nfbePX1KtEjn7m/06pvi/dtbf4eZdY1+2P/GqoEMMb26orieTQ7Hxwpt585kdlO5bqjbsZ3LoufHdSWQph4O+z82Uk7f4HBb+UTydmMvqsPHNnonnP7I6HFAz+iv7lcuhx+n1benZ/A5tRwr9Lh36bX/Bg+1D0bTn9obCZ49o/WSB+8+lcdGRU2Ff7Y3v/y1lL/9mr7UgalneCy4HH6GQsrOsDA5+m0/aCCsJYsTzhgesL+9OeGCf/YsxKtiP2+FFR2Sf9ZMH9q7CpbVzJvHD1a+bs/O5tiOfw/bW5b8c6t7aZ/hlOrn0/bI3qHuw5WWtoAN39mkHlf5n9j6zU/4dURZ0WKT4r6zs5w/7O7ZLkz09BB1+f+t49K2OywEAClU/WA=="}}
+    },
+    "upper": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [150], "zlib": "eNpbtHDz3mcZig4MUPC9PGNdxGQJh2n8FZG8hjIOOY9atHjPqjqwGHI5tmY8t7d5+PL+bRMuh7W8zXP/iGo58GcuYV2987d9x/GnJx0unrX/8FpJuMddCW7emQnOcx6fEXTYubdP9leansMlIbZFP79+tOecE3dDd6KEw8G8slfOEZIOf0Oc/KQb1R2s/n6O1jqi5DBD2z52q4Cyg2eNwplPM0QcriZHKRbnCzvcvq4brgF03ya3YOkmE3GHY2KrJP4LSDrEXIib7ZbO5PDlwuZ75hff2cPsF1qqVNKVK+og6s3zY88vAYfTbnVF94WYHSbLBE0wLFR2SOq6VNUVquhwhuu605ZGKYdZ539stc8TdpB7XbSZMUoa7g+FzpcdfAfZHFrk3CfGa4g76G9nuHoqV9GhS813X9NeZYdp/y6cYa74bX9yZ8PHJ6ukHIxNe4Lv9as6ROYt0eqsVXaoXZLXW9Ig6vBOxMfCXFzC4dY8u1/LJGQcXjgvEufOk3QwkNpYHqQs5HBgkaEBaxyfw3TjX8WnvBDxwrnDWbmkX9qhVMHyp+QCXYco3de1Ny9rO0TFn5c/s0PLod74kc29TiaHBrkUJcNGeYcJzMfvrDd/AQ2HD/Wj9Cg9HGgAxgs6YQ=="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [150], "zlib": "eNpjYICAlAsey23mnN3PQCVQen+ig3/hA6qZRyroedl2aOIJjgOUmmO+4vYxm3amAwPlj5rYjYxG5u8HLBxHwSgYTAAAlPsVkQ=="}}
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "random program 4, time limit of 0",
+   "args": {
+    "c": {"$shared": "s39"},
+    "ub_value": {"$shared": "s40"},
+    "ub_row": {"$shared": "s41"},
+    "ub_column": {"$shared": "s42"},
+    "ub_shape": [90, 150],
+    "b_ub": {"$shared": "s43"},
+    "eq_value": {"$shared": "s44"},
+    "eq_row": {"$shared": "s45"},
+    "eq_column": {"$shared": "s46"},
+    "eq_shape": [12, 150],
+    "b_eq": {"$shared": "s47"},
+    "bounds": {"$shared": "s48"},
+    "time_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {
+    "x": null,
+    "fun": null,
+    "slack": null,
+    "con": null,
+    "status": 1,
+    "success": false,
+    "message": "Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is Infeasible)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "eqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "lower": {
+     "residual": null,
+     "marginals": null
+    },
+    "upper": {
+     "residual": null,
+     "marginals": null
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "random program 4, time limit of 1 ns",
+   "args": {
+    "c": {"$shared": "s39"},
+    "ub_value": {"$shared": "s40"},
+    "ub_row": {"$shared": "s41"},
+    "ub_column": {"$shared": "s42"},
+    "ub_shape": [90, 150],
+    "b_ub": {"$shared": "s43"},
+    "eq_value": {"$shared": "s44"},
+    "eq_row": {"$shared": "s45"},
+    "eq_column": {"$shared": "s46"},
+    "eq_shape": [12, 150],
+    "b_eq": {"$shared": "s47"},
+    "bounds": {"$shared": "s48"},
+    "time_limit": {"$f64": "3e112e0be826d695", "repr": "1e-09"}
+   },
+   "result": {
+    "x": null,
+    "fun": null,
+    "slack": null,
+    "con": null,
+    "status": 1,
+    "success": false,
+    "message": "Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is None)",
+    "nit": 0,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "eqlin": {
+     "residual": null,
+     "marginals": null
+    },
+    "lower": {
+     "residual": null,
+     "marginals": null
+    },
+    "upper": {
+     "residual": null,
+     "marginals": null
+    },
+    "warnings": []
+   }
+  },
+  {
+   "label": "random program 5: 8 variables, 30 rows with slack, 0 equalities",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [38], "b64": "up2fIPRD+7+L6ihe6WbdP2yS/0iuOeu/RCJHxC8J9T+7Xkbrsqbwv8CDBVptU9S/pMDmlwbW4z8JBThyr8Xkvyt3UExTpg5A0BZfkWrM8j8TplshlGQIQFbDldA3KAlAeQzBdrKxDkDfDbTwg9IAQMOlPayn0BBALNFKPKH4CUCNU632AdsPQMFyMoSEpBNArdrvk8jjB0Cu5AGFR6b0P6gwLO1bkgpAnDag3qhS8D9NhxgXRBfyPwDJ9A9vsBFA19NikKeVEECqTpEHnSECQGESySN0XwlAP2msVfB9+j+qGWF2VUIGQP5enoHdHvw/8F+RHzLpE0BzU/5fvP/sP5ytOFRNKQdAGvwwD1L74D9ibt9MIUMSQIbWvZd7MhBA6ZThD4FID0DApTnbOKkQQA=="}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNozjn9SWnGL8QADGHzYP/2t/0z+tw/sg/6kZLOkvLW3DJmTOFnx2/7Zm+ZcfK791x6mLrBvtqy2+2cEX9Hix/uD2+27etpd02bu3r98Qt6bcyL398PkmbMmWlX53bG/F7BjervwVbh4iM2jb8t/vLb3KZ24a3bEefurt1bmSx55tV8tq/yM0cF/cPMnLL948s6mZ3C+ztHrTlftP9qbW+RvnrK02972t2Tc9g/v4PIBifqSX27dsd9oW1UW4PQWbp9nYPChpndT958PFJpaw/9ovzNXS7Je6Xe4/L+Ew6fdjn+Dm/PH9Zv8F9+7cL7qEee6ANfH+z2zJCZN/H/QfsrWp9e1HH7A9efsLpj96shl+2+WrB+mr3m3f1G3TsWCR1ft2xOj9WVa98PVvT73dW/JXIYDv1tEDWI6P9gfD25UtYv5sv/xpBKhhiSEeT7s3HPXvP0At59TxUKw/t09uPz8yHt50p9u7z/b8OvhTovn9hNP9zzdGHkFLu/weFamZftPuP6wfZKut85c2P/D7MaD9yKX4ep+VaucuPr1Ipxf9nWCfdzLS/ZSq59bPT/xCi6+5emXrpXv7sPN05WYqm7ZuNZ+/g/WpTuZmA58KubU3v3vM1x9hr+Rk+ncj3D1t1YrzbT6vMH+tleAwrtjJ+DiCkmSDOo9d/cvrAj+2tR1F67/1v+7bJ9SPuwPZ3R59Mr10f6KYuHXp3pewOUvv9y4Lu7Vj/1lW6P2it16tZ9nWrLPpKM34fL5KscdM9592r9a+MSmhP/f90cfkZXST0WEJwAV1lg9"}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [96], "zlib": "eNqNxUcOgDAQA8DQOyGht/9/kzOWLO9cxrm/xHgKZ+KcXBgv4UpckxtxC3dwLx6Mj8Y9PMFBHOGZvMAreYN38QGf5It8ix/xK/4AVVsFZw=="}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [96], "zlib": "eNp1kskSgjAQRAkYQAVUwAVccP3/X/TA9IFXNXPpIul5PQmJyVyl6cq0SJaVma5Ng+nGNDeN4GyxL24Ff4o+VY28BvME8HcOd+/kqP+A3BbcDrk5eL1zfwG+I3IieOo/Yf8M7sW5b3EGzDtiDq1fwbk5/+uOvgfOV4A/Yf2JOeV74Vv+t/P+5PvAH+H/ws/3+TP9A3/MA5w="}},
+    "ub_shape": [30, 38],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "9pgnl356wT+MxSrJLV7TPyZ1J8E07eY/HmoZK8u65L+7U4iUn+zuPzctxfyxVew/dMWKv9I38D90ntbgnKy0P3S8Grij7eo/9a1K0vnK0j+kfclp2nXwP1uKlZZLBti/3OApgy1f8z+xxH0dQZ75vzGlI5Th3fG/u//POjLb8r875UFRjB/4v0u4WKBUcOA/lKGZdRZi8j/K+Op55x2Av5yZazj49Gg/5fuMTYEY0T9SKjfKAkTyv3Ov0LidMvE/vwagreP08T+qxzoRVMcAwCtc9nOcXLG/vfo2D0117L/U9NcKESKSv5aHDxb21NK/"}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 38],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [38, 2], "zlib": "eNorYClKmvJL9sA1EfFe9dfiDqvsAk40pvIfYPLcxj9/Hq/Dpj7O300P5Q8YSP7sez1N1qGmpi9Qnkf0wIws7hU1fHIOHUYXk4wmyx5Ya36m7RAPl0NA9vvDor9/79+yeYdFxTpxhzll7T8/6SoeKI+8bz+zTtQhYZUxZ1L55/0zTTbUXBPlcmBAAR/qR/nDiw8ALjNkdw=="}},
+    "time_limit": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [38], "zlib": "eNp7tENO84T8c/sTQeenFU77ut9A8mff62myDjU1fYHyPKIHdOepVHcvZHW45Bw24Wfw+v0rep2imW1e7d/pfrnD6vBHe4YBAllWZfXslz7a8z5pMVsv/N7+jfpPuY9Hf2O4xz+6ri/4bQ9Odzr8fKgiOnGnfUxYZlb3Kl4HQvYCAPMGNns="}},
+    "fun": {"$f64": "c00f3ae02bc219a0", "repr": "-3.903747884617772"},
+    "slack": {"$shared": "s51"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "status": 0,
+    "success": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "nit": 11,
+    "crossover_nit": 0,
+    "ineqlin": {
+     "residual": {"$shared": "s51"},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "YwJRWV/H9r8AAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgD053BjsduW/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACARXWB+L5f3L8s1Q93SKXSvyAb3KmeLMy/AAAAAAAAAICtX/FHrNXhvwAAAAAAAACAAMn0D2+wEcDX02KQp5UQwKpOkQedIQLAAAAAAAAAAIAAAAAAAAAAgKoZYXZVQgbAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAnK04VE0pB8Aa/DAPUvvgvwAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACA"}}
+    },
+    "eqlin": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "lower": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [38], "zlib": "eNo79vbUZrd8BQe3qS/+eMxicfgYzOhqvkfPgQEKzh8wFPhjqOJguDPneynDb/vm2cvaU0XkHXgqmT395jLB1dEbZFmV1bNf+mjP+6TFbL3we/s36j/lPh79bY+uzj+6ri/4bY89LnMcfj5UEZ240z4mLDOrexUvQf8AAMXALo8="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [38], "zlib": "eNpjYMAOXJTcj+hzfrVnIAB+fV0+f7ETs8MFsfiJWWc+2Qsvi1acksLhEHZ46gVzDU6HSp6DZZs28jko/P95ZeLLb/aHl9quWX5BwEHnopfNwh+cDr3Ba78x3uZ3yI1eNaXjnqADxwPeVvl+VgevxGPrNyt8tF9hoPM2ehKXg5j0vFde8+/a+7ZLiLuIf8LprkShk8ol8ZwO9plrQj/U/oKr+xc3r/Gu3B/7D/ET5Y1eCjsUB/+L3/P/DYY5SXn3fRSdhRzaru2dXm0k4PByykP+Rg9+hwNLLW9brBRwAAAiaVqG"}}
+    },
+    "upper": {
+     "residual": {"$nd": {"dtype": "<f8", "shape": [38], "zlib": "eNrbZfu5XY9d1MH4Z9/b1yYiDgxQ0PX5zB/fXk0HhrR5enfWPLS3SbiprfBW3EFntftqyWMSDnsmuFlYmjBC1X+oHyk0AFTLQvY="}},
+     "marginals": {"$nd": {"dtype": "<f8", "shape": [38], "zlib": "eNpjYEAFjaqpMwv0nu5nGAVYAQBUNQPn"}}
+    },
+    "warnings": []
+   }
+  }
+ ]
+}

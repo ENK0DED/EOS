@@ -1,0 +1,43 @@
+[package]
+name = "eos-linprog"
+description = "scipy.optimize.linprog(method=\"highs\") for the linear programs of the heat plan, with the HiGHS of the reference"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+build = "build.rs"
+# The vendored HiGHS (C++) and the shim that calls it as scipy does.
+links = "eos_highs"
+
+# This crate does not inherit the workspace lints, because it is the one crate that needs
+# `unsafe`: it calls HiGHS, a C++ library, through a C interface (`src/highs.rs`). The
+# reference solves the heat plan with the HiGHS inside scipy; a solver written in Rust would
+# take other pivots and return other bits. `unsafe` stays denied everywhere but in that
+# module, which allows it for the declaration of the C function and for its one call.
+# Keep the rest equal to `[workspace.lints]` in `rust/Cargo.toml`.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "deny"
+warnings = { level = "deny", priority = -1 }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+disallowed_methods = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+[dependencies]
+
+[build-dependencies]
+cc = { workspace = true, features = ["parallel"] }
+
+[dev-dependencies]
+eos-parity.workspace = true
+
+# Ends the process while solves are queued; a crash of HiGHS at the end is its failure.
+[[test]]
+name = "exit_while_solving"
+harness = false

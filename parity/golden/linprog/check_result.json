@@ -1,0 +1,1151 @@
+{
+ "format": "eos-golden/1",
+ "case": "linprog/check_result",
+ "function": "parity.targets.linprog:check_result",
+ "description": "_check_result as linprog calls it after HiGHS: solutions that hold bounds and rows, that miss them by the tolerance sqrt(1e-9) * 10 and by one step more, NaNs, no solution, and every status.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAIQAAAAAAAABDA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8AAAAAAAAAAA=="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAAPC/AAAAAAAA8H8AAAAAAADw/wAAAAAAABRA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "LNrC6Wu5NL8AAAAAAAAIQAAAAAAAABDA"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "LdrC6Wu5NL8AAAAAAAAIQAAAAAAAABDA"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "F05fy6UAAEAAAAAAAAAIQAAAAAAAABDA"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAIQBsv3SQGARRA"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "LNrC6Wu5NL8AAAAAAAAAAA=="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8t2sLpa7k0vw=="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAABDA"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAAAAA=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwfwAAAAAAAPD/"}}
+ },
+ "calls": [
+  {
+   "label": "solution inside, status 0",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [0, "message of status 0"]
+  },
+  {
+   "label": "solution inside, status 1",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "solution inside, status 2",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [4, "The solution is feasible, but the solver did not report that the solution was optimal. Please try a different method."]
+  },
+  {
+   "label": "solution inside, status 3",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "solution inside, status 4",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "x below its lower bound by the tolerance, status 0",
+   "args": {
+    "x": {"$shared": "s3"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [0, "message of status 0"]
+  },
+  {
+   "label": "x below its lower bound by the tolerance, status 1",
+   "args": {
+    "x": {"$shared": "s3"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "x below its lower bound by the tolerance, status 2",
+   "args": {
+    "x": {"$shared": "s3"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [4, "The solution is feasible, but the solver did not report that the solution was optimal. Please try a different method."]
+  },
+  {
+   "label": "x below its lower bound by the tolerance, status 3",
+   "args": {
+    "x": {"$shared": "s3"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "x below its lower bound by the tolerance, status 4",
+   "args": {
+    "x": {"$shared": "s3"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "x below its lower bound by more, status 0",
+   "args": {
+    "x": {"$shared": "s4"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solution does not satisfy the constraints within the required tolerance of 3.16E-04, yet no errors were raised and there is no certificate of infeasibility or unboundedness. Check whether the slack and constraint residuals are acceptable; if not, consider enabling presolve, adjusting the tolerance option(s), and/or using a different method. Please consider submitting a bug report."]
+  },
+  {
+   "label": "x below its lower bound by more, status 1",
+   "args": {
+    "x": {"$shared": "s4"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "x below its lower bound by more, status 2",
+   "args": {
+    "x": {"$shared": "s4"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [2, "message of status 2"]
+  },
+  {
+   "label": "x below its lower bound by more, status 3",
+   "args": {
+    "x": {"$shared": "s4"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "x below its lower bound by more, status 4",
+   "args": {
+    "x": {"$shared": "s4"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "x above its upper bound by the tolerance, status 0",
+   "args": {
+    "x": {"$shared": "s5"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [0, "message of status 0"]
+  },
+  {
+   "label": "x above its upper bound by the tolerance, status 1",
+   "args": {
+    "x": {"$shared": "s5"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "x above its upper bound by the tolerance, status 2",
+   "args": {
+    "x": {"$shared": "s5"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [4, "The solution is feasible, but the solver did not report that the solution was optimal. Please try a different method."]
+  },
+  {
+   "label": "x above its upper bound by the tolerance, status 3",
+   "args": {
+    "x": {"$shared": "s5"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "x above its upper bound by the tolerance, status 4",
+   "args": {
+    "x": {"$shared": "s5"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "x above its upper bound by more, status 0",
+   "args": {
+    "x": {"$shared": "s6"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solution does not satisfy the constraints within the required tolerance of 3.16E-04, yet no errors were raised and there is no certificate of infeasibility or unboundedness. Check whether the slack and constraint residuals are acceptable; if not, consider enabling presolve, adjusting the tolerance option(s), and/or using a different method. Please consider submitting a bug report."]
+  },
+  {
+   "label": "x above its upper bound by more, status 1",
+   "args": {
+    "x": {"$shared": "s6"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "x above its upper bound by more, status 2",
+   "args": {
+    "x": {"$shared": "s6"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [2, "message of status 2"]
+  },
+  {
+   "label": "x above its upper bound by more, status 3",
+   "args": {
+    "x": {"$shared": "s6"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "x above its upper bound by more, status 4",
+   "args": {
+    "x": {"$shared": "s6"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "slack of minus the tolerance, status 0",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s7"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [0, "message of status 0"]
+  },
+  {
+   "label": "slack of minus the tolerance, status 1",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s7"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "slack of minus the tolerance, status 2",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s7"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [4, "The solution is feasible, but the solver did not report that the solution was optimal. Please try a different method."]
+  },
+  {
+   "label": "slack of minus the tolerance, status 3",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s7"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "slack of minus the tolerance, status 4",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s7"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "slack below minus the tolerance, status 0",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s8"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solution does not satisfy the constraints within the required tolerance of 3.16E-04, yet no errors were raised and there is no certificate of infeasibility or unboundedness. Check whether the slack and constraint residuals are acceptable; if not, consider enabling presolve, adjusting the tolerance option(s), and/or using a different method. Please consider submitting a bug report."]
+  },
+  {
+   "label": "slack below minus the tolerance, status 1",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s8"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "slack below minus the tolerance, status 2",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s8"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [2, "message of status 2"]
+  },
+  {
+   "label": "slack below minus the tolerance, status 3",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s8"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "slack below minus the tolerance, status 4",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s8"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "residual of the tolerance, status 0",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LNrC6Wu5NL8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [0, "message of status 0"]
+  },
+  {
+   "label": "residual of the tolerance, status 1",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LNrC6Wu5NL8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "residual of the tolerance, status 2",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LNrC6Wu5NL8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [4, "The solution is feasible, but the solver did not report that the solution was optimal. Please try a different method."]
+  },
+  {
+   "label": "residual of the tolerance, status 3",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LNrC6Wu5NL8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "residual of the tolerance, status 4",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LNrC6Wu5NL8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "residual above the tolerance, status 0",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LdrC6Wu5ND8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solution does not satisfy the constraints within the required tolerance of 3.16E-04, yet no errors were raised and there is no certificate of infeasibility or unboundedness. Check whether the slack and constraint residuals are acceptable; if not, consider enabling presolve, adjusting the tolerance option(s), and/or using a different method. Please consider submitting a bug report."]
+  },
+  {
+   "label": "residual above the tolerance, status 1",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LdrC6Wu5ND8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "residual above the tolerance, status 2",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LdrC6Wu5ND8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [2, "message of status 2"]
+  },
+  {
+   "label": "residual above the tolerance, status 3",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LdrC6Wu5ND8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "residual above the tolerance, status 4",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LdrC6Wu5ND8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "negative residual above the tolerance, status 0",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LdrC6Wu5NL8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solution does not satisfy the constraints within the required tolerance of 3.16E-04, yet no errors were raised and there is no certificate of infeasibility or unboundedness. Check whether the slack and constraint residuals are acceptable; if not, consider enabling presolve, adjusting the tolerance option(s), and/or using a different method. Please consider submitting a bug report."]
+  },
+  {
+   "label": "negative residual above the tolerance, status 1",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LdrC6Wu5NL8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "negative residual above the tolerance, status 2",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LdrC6Wu5NL8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [2, "message of status 2"]
+  },
+  {
+   "label": "negative residual above the tolerance, status 3",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LdrC6Wu5NL8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "negative residual above the tolerance, status 4",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LdrC6Wu5NL8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "NaN in x, status 0",
+   "args": {
+    "x": {"$shared": "s9"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solution does not satisfy the constraints within the required tolerance of 3.16E-04, yet no errors were raised and there is no certificate of infeasibility or unboundedness. Check whether the slack and constraint residuals are acceptable; if not, consider enabling presolve, adjusting the tolerance option(s), and/or using a different method. Please consider submitting a bug report."]
+  },
+  {
+   "label": "NaN in x, status 1",
+   "args": {
+    "x": {"$shared": "s9"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "NaN in x, status 2",
+   "args": {
+    "x": {"$shared": "s9"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [2, "message of status 2"]
+  },
+  {
+   "label": "NaN in x, status 3",
+   "args": {
+    "x": {"$shared": "s9"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "NaN in x, status 4",
+   "args": {
+    "x": {"$shared": "s9"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "NaN objective, status 0",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solution does not satisfy the constraints within the required tolerance of 3.16E-04, yet no errors were raised and there is no certificate of infeasibility or unboundedness. Check whether the slack and constraint residuals are acceptable; if not, consider enabling presolve, adjusting the tolerance option(s), and/or using a different method. Please consider submitting a bug report."]
+  },
+  {
+   "label": "NaN objective, status 1",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 1,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "NaN objective, status 2",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [2, "message of status 2"]
+  },
+  {
+   "label": "NaN objective, status 3",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 3,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "NaN objective, status 4",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 4,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "NaN slack, status 0",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s10"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solution does not satisfy the constraints within the required tolerance of 3.16E-04, yet no errors were raised and there is no certificate of infeasibility or unboundedness. Check whether the slack and constraint residuals are acceptable; if not, consider enabling presolve, adjusting the tolerance option(s), and/or using a different method. Please consider submitting a bug report."]
+  },
+  {
+   "label": "NaN slack, status 1",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s10"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "NaN slack, status 2",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s10"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [2, "message of status 2"]
+  },
+  {
+   "label": "NaN slack, status 3",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s10"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "NaN slack, status 4",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s10"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "NaN residual, status 0",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solution does not satisfy the constraints within the required tolerance of 3.16E-04, yet no errors were raised and there is no certificate of infeasibility or unboundedness. Check whether the slack and constraint residuals are acceptable; if not, consider enabling presolve, adjusting the tolerance option(s), and/or using a different method. Please consider submitting a bug report."]
+  },
+  {
+   "label": "NaN residual, status 1",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "NaN residual, status 2",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [2, "message of status 2"]
+  },
+  {
+   "label": "NaN residual, status 3",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "NaN residual, status 4",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "infinite x, status 0",
+   "args": {
+    "x": {"$shared": "s11"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [0, "message of status 0"]
+  },
+  {
+   "label": "infinite x, status 1",
+   "args": {
+    "x": {"$shared": "s11"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "infinite x, status 2",
+   "args": {
+    "x": {"$shared": "s11"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [4, "The solution is feasible, but the solver did not report that the solution was optimal. Please try a different method."]
+  },
+  {
+   "label": "infinite x, status 3",
+   "args": {
+    "x": {"$shared": "s11"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "infinite x, status 4",
+   "args": {
+    "x": {"$shared": "s11"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "no rows, status 0",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [0, "message of status 0"]
+  },
+  {
+   "label": "no rows, status 1",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 1,
+    "slack": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "no rows, status 2",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [4, "The solution is feasible, but the solver did not report that the solution was optimal. Please try a different method."]
+  },
+  {
+   "label": "no rows, status 3",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 3,
+    "slack": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "no rows, status 4",
+   "args": {
+    "x": {"$shared": "s0"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 4,
+    "slack": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  },
+  {
+   "label": "no solution, status 0",
+   "args": {
+    "x": null,
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 0,
+    "slack": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solver did not provide a solution nor did it report a failure. Please submit a bug report."]
+  },
+  {
+   "label": "no solution, status 1",
+   "args": {
+    "x": null,
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 1,
+    "slack": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 1"
+   },
+   "result": [1, "message of status 1"]
+  },
+  {
+   "label": "no solution, status 2",
+   "args": {
+    "x": null,
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 2,
+    "slack": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 2"
+   },
+   "result": [2, "message of status 2"]
+  },
+  {
+   "label": "no solution, status 3",
+   "args": {
+    "x": null,
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 3,
+    "slack": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 3"
+   },
+   "result": [3, "message of status 3"]
+  },
+  {
+   "label": "no solution, status 4",
+   "args": {
+    "x": null,
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 4,
+    "slack": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "con": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$shared": "s2"},
+    "message": "message of status 4"
+   },
+   "result": [4, "message of status 4"]
+  }
+ ]
+}
