@@ -1538,16 +1538,124 @@ fn cast_values_strict(values: &Column, target: Dtype) -> Result<Column, Error> {
                     Scalar::None => f64::NAN,
                     // Python's `float(str)`: digits of every script, Unicode white space,
                     // underscores between digits; the message shows `repr`.
-                    Scalar::Str(s) => {
-                        eos_pvlib::pystr::float(s).map_err(|e| Error::Value(e.to_string()))?
-                    }
+                    Scalar::Str(s) => py_float(s)?,
                     other => other.as_number().unwrap_or(f64::NAN),
                 });
             }
             Column::Float64(out)
         }
+        // numpy casts the object array under a `str` Series element by element; a
+        // missing value is NaN there.
+        (Column::Str(v), Dtype::Float64) => Column::Float64(
+            v.iter()
+                .map(|item| item.as_deref().map_or(Ok(f64::NAN), py_float))
+                .collect::<Result<_, _>>()?,
+        ),
+        (Column::Str(v), Dtype::Int64) => Column::Int64(
+            v.iter()
+                .map(|item| match item {
+                    Some(s) => py_int(s),
+                    None => Err(Error::Value(
+                        "cannot convert float NaN to integer".to_owned(),
+                    )),
+                })
+                .collect::<Result<_, _>>()?,
+        ),
+        (Column::Str(v), Dtype::Bool) => Column::Bool(
+            v.iter()
+                .map(|item| item.as_ref().is_none_or(|s| !s.is_empty()))
+                .collect(),
+        ),
+        (Column::Object(v), Dtype::Int64) => {
+            Column::Int64(v.iter().map(object_to_int).collect::<Result<_, _>>()?)
+        }
+        (Column::Object(v), Dtype::Bool) => Column::Bool(v.iter().map(object_truth).collect()),
+        (
+            Column::Float64(_) | Column::Int64(_) | Column::Bool(_) | Column::Object(_),
+            Dtype::Str,
+        ) => Column::Str(values.to_objects().iter().map(object_to_str).collect()),
         _ => cast_values(values, target)?,
     })
+}
+
+/// Returns Python's `float(text)` with its `ValueError`.
+fn py_float(text: &str) -> Result<f64, Error> {
+    eos_pvlib::pystr::float(text).map_err(|e| Error::Value(e.to_string()))
+}
+
+/// Returns Python's `int(text)` as numpy's cast to int64 takes it (`PyNumber_Long`, then
+/// `PyLong_AsLong`).
+fn py_int(text: &str) -> Result<i64, Error> {
+    use eos_pvlib::pystr::IntError;
+    eos_pvlib::pystr::int(text).map_err(|e| match e {
+        IntError::Overflow => Error::Overflow(e.to_string()),
+        IntError::Invalid(_) | IntError::Digits(_) => Error::Value(e.to_string()),
+    })
+}
+
+/// Returns `int(value)` of a Python object for numpy's cast of an object array to int64.
+///
+/// # Errors
+///
+/// The exceptions of `int()`, and `OverflowError` outside int64.
+fn object_to_int(value: &Scalar) -> Result<i64, Error> {
+    match value {
+        Scalar::None => Err(Error::Type(
+            "int() argument must be a string, a bytes-like object or a real number, not \
+             'NoneType'"
+                .to_owned(),
+        )),
+        Scalar::Bool(b) | Scalar::NpBool(b) => Ok(i64::from(*b)),
+        Scalar::Int(i) | Scalar::NpInt64(i) => Ok(*i),
+        Scalar::Float(x) | Scalar::NpFloat64(x) => {
+            if x.is_nan() {
+                Err(Error::Value(
+                    "cannot convert float NaN to integer".to_owned(),
+                ))
+            } else if x.is_infinite() {
+                Err(Error::Overflow(
+                    "cannot convert float infinity to integer".to_owned(),
+                ))
+            } else {
+                // `int(x)` truncates; outside int64 the C long overflows.
+                let whole = x.trunc();
+                if (-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(&whole) {
+                    Ok(float_to_int(whole))
+                } else {
+                    Err(Error::Overflow(
+                        "Python int too large to convert to C long".to_owned(),
+                    ))
+                }
+            }
+        }
+        Scalar::Str(s) => py_int(s),
+    }
+}
+
+/// Returns `bool(value)` of a Python object (`PyObject_IsTrue`): `None`, zeros and the
+/// empty string are false, NaN is true.
+fn object_truth(value: &Scalar) -> bool {
+    match value {
+        Scalar::None => false,
+        Scalar::Bool(b) | Scalar::NpBool(b) => *b,
+        Scalar::Int(i) | Scalar::NpInt64(i) => *i != 0,
+        Scalar::Float(x) | Scalar::NpFloat64(x) => *x != 0.0,
+        Scalar::Str(s) => !s.is_empty(),
+    }
+}
+
+/// Returns `str(value)` of an element for `astype(str)` (`lib.ensure_string_array`):
+/// `None` and NaN stay missing, floats are written as `repr`, bools as `True` and
+/// `False`.
+fn object_to_str(value: &Scalar) -> Option<String> {
+    match value {
+        Scalar::None => None,
+        Scalar::Float(x) | Scalar::NpFloat64(x) if x.is_nan() => None,
+        Scalar::Float(x) | Scalar::NpFloat64(x) => Some(eos_pvlib::pystr::float_repr(*x)),
+        Scalar::Int(i) | Scalar::NpInt64(i) => Some(i.to_string()),
+        Scalar::Bool(b) | Scalar::NpBool(b) => Some(if *b { "True" } else { "False" }.to_owned()),
+        Scalar::Str(s) => Some(s.clone()),
+    }
 }
 
 /// A value of an object or `str` column, for [`Series::to_numeric`].

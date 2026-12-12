@@ -417,6 +417,7 @@ fn series_astype() -> Result<(), Error> {
             "int" => Dtype::Int64,
             "bool" => Dtype::Bool,
             "object" => Dtype::Object,
+            "str" => Dtype::Str,
             other => return Err(Error::Value(other.to_owned())),
         };
         Ok(of_series(s.astype(dtype)))

@@ -2696,11 +2696,18 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
 - **interpolate** `linear` over positions, `time` over the int64 counts of a
   `DatetimeIndex` (`np::interp_array`); leading NaN stay. `series_interpolate`.
 - **astype**: `IntCastingNaNError("Cannot convert non-finite values (NA or inf) to
-  integer. Replace or remove ...")` with its full text. Object to float reads strings as
-  Python's `float()` (surrounding whitespace, underscores between digits, `inf`, `nan`
-  in any case with a sign), else `ValueError("could not convert string to float:
-  'x'")`; digits of other scripts are not ported. `series_astype` ("object strings
-  Python's float reads", "object string '1__0' to float").
+  integer. Replace or remove ...")` with its full text. A `str` or object Series is
+  converted value by value, in order, as numpy casts its object array: Python's
+  `float()` and `int()` of a string (`eos_pvlib::pystr`: Unicode digits and white space,
+  underscores between digits, `inf`/`nan` for `float()`, at most 4300 digits for
+  `int()`, the message with `repr`), `int()` of a number truncated and refused outside
+  int64 (`OverflowError("Python int too large to convert to C long")`), of NaN and
+  infinity and `None` with Python's errors, `bool()` by truth (`""`, zeros and `None`
+  false, NaN true). A missing value of a `str` Series is NaN there: `int()` refuses it,
+  `bool()` makes it true. To `str`, numbers, bools and objects are written with
+  `str()` (floats as `repr`), `None` and NaN stay missing. `series_astype` ("object
+  strings Python's float reads", "str ['1', None] to int", "object [inf] to int",
+  "float64 to str", ...).
 - **object missing values** (`None` and NaN are two values for the hash tables):
   `duplicated`, `drop_duplicates`, `nunique(dropna=False)` and `Index.duplicated` tell
   them apart. `ffill` starts from the first value and `bfill` from the last even if it
@@ -2829,7 +2836,9 @@ ported, "raises" the exception pandas raises, "—" `Error::NotPorted`. The row 
 | ffill, bfill, dropna, isna | yes | yes | yes | yes | yes | yes |
 | interpolate linear | yes | yes | yes | raises | raises | — |
 | where (scalar other) | yes | yes | yes | yes | yes | — |
-| astype(float) | yes | yes | yes | yes | — | — |
+| astype(float) | yes | yes | yes | yes | yes | — |
+| astype(int), astype(bool) | yes | yes | yes | yes | yes | — |
+| astype(str) | yes | yes | yes | yes | yes | — |
 | astype(object) | yes | yes | yes | yes | yes | yes |
 | isin, duplicated, drop_duplicates | yes | yes | yes | yes | yes | yes |
 | sort_values | yes | yes | yes | yes | yes | yes |

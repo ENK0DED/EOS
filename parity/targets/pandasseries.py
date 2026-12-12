@@ -38,7 +38,7 @@ _OPERATORS: dict[str, Callable[[Any, Any], Any]] = {
     "|": operator.or_,
 }
 
-_DTYPES: dict[str, Any] = {"float": float, "int": int, "bool": bool, "object": object}
+_DTYPES: dict[str, Any] = {"float": float, "int": int, "bool": bool, "object": object, "str": str}
 
 
 def _rng(stream: int) -> np.random.Generator:
@@ -1260,7 +1260,10 @@ def _record_elementwise() -> list[Case]:
     case = Case(
         "pandas/series/series_astype",
         series_astype,
-        "Series.astype(float, int, bool, object) as the reference converts.",
+        "Series.astype(float, int, bool, object, str) as the reference converts: a str or "
+        "object Series value by value with Python's float(), int() (to a C long), bool() "
+        "and str() (floats as repr, missing values stay missing; a missing str is NaN for "
+        "int() and true for bool()).",
     )
     case.call("int64 to float", integers, "float")
     case.call("bool to float", bools, "float")
@@ -1312,6 +1315,60 @@ def _record_elementwise() -> list[Case]:
         "\u0661\xa0\u0662",
     ):
         case.call(f"object string {text!r} to float", series([text], dtype=object), "float")
+    nan = np.nan
+    str_columns: list[list[str | None]] = [
+        ["1", "2"],
+        ["1", None],
+        [None, "a"],
+        ["a", None],
+        [" 1 ", "1_0", "\u30001\u3000", "+7", "-0", "007"],
+        ["1.5"],
+        ["", "0"],
+        ["\u0661\u0662", "\uff13"],
+        ["1e3"],
+        ["inf", "nan"],
+        ["1__0"],
+        ["1\x00"],
+        ["\x1c1"],
+        ["9" * 20],
+        ["9223372036854775807", "-9223372036854775808"],
+        ["9223372036854775808"],
+        ["1" * 4301],
+        ["0" * 4300 + "1"],
+        ["True", "False"],
+    ]
+    for column in str_columns:
+        first = str(column[0])
+        named = repr(column) if len(repr(column)) < 80 else f"{first[:3]}... of {len(first)}"
+        for dtype in ("float", "int", "bool"):
+            case.call(f"str {named} to {dtype}", series(column), dtype)
+    case.call("str, no values, to int", encode(pd.Series([], dtype="str")), "int")
+    object_columns: list[list[object]] = [
+        [1, 2.5, -2.5, True, 0],
+        [1, None],
+        [None, "a"],
+        ["a", None],
+        ["1", 2],
+        [nan],
+        [nan, "a"],
+        [1.0, -0.0, ""],
+        [2**63 - 1, -(2**63)],
+        [1e20],
+        [-9.3e18, 9.2e18],
+        [np.inf],
+        [-np.inf],
+        ["1.5"],
+        ["a"],
+    ]
+    for items in object_columns:
+        for dtype in ("int", "bool"):
+            case.call(f"object {items!r} to {dtype}", series(items, dtype=object), dtype)
+    floats = [1.0, nan, 0.1, -0.0, 1e16, np.inf, -np.inf, 1e-5, 1.2345678901234568e17, 5e-324]
+    case.call("float64 to str", series(floats), "str")
+    case.call("int64 to str", series([1, -2, 2**63 - 1]), "str")
+    case.call("bool to str", series([True, False]), "str")
+    case.call("object to str", series([1, "a", None, 2.5, True, nan], dtype=object), "str")
+    case.call("float64, no values, to str", series([], dtype=float), "str")
     cases.append(case)
     return cases
 

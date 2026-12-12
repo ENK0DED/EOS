@@ -191,6 +191,144 @@ fn inf_or_nan(bytes: &[u8]) -> Option<(usize, f64)> {
     Some((sign + length, if negative { -value } else { value }))
 }
 
+/// Python's limit of digits for `int(str)` (`sys.int_info.default_max_str_digits`).
+const MAX_STR_DIGITS: usize = 4300;
+
+/// The exceptions of `int(text)` for a string, converted to a C `long` as numpy's cast
+/// to int64 does.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum IntError {
+    /// `ValueError: invalid literal for int() with base 10: '...'` (the `repr` cut after
+    /// 200 characters).
+    Invalid(String),
+    /// The `ValueError` of Python's limit of 4300 digits; the number of digits.
+    Digits(usize),
+    /// `OverflowError: Python int too large to convert to C long`.
+    Overflow,
+}
+
+impl std::fmt::Display for IntError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Invalid(text) => {
+                let shown: String = repr(text).chars().take(200).collect();
+                write!(formatter, "invalid literal for int() with base 10: {shown}")
+            }
+            Self::Digits(count) => write!(
+                formatter,
+                "Exceeds the limit ({MAX_STR_DIGITS} digits) for integer string conversion: \
+                 value has {count} digits; use sys.set_int_max_str_digits() to increase the limit"
+            ),
+            Self::Overflow => formatter.write_str("Python int too large to convert to C long"),
+        }
+    }
+}
+
+impl std::error::Error for IntError {}
+
+impl eos_numeric::PyException for IntError {
+    fn class_name(&self) -> &'static str {
+        match self {
+            Self::Invalid(_) | Self::Digits(_) => "ValueError",
+            Self::Overflow => "OverflowError",
+        }
+    }
+}
+
+/// Returns `int(text)` (base 10) of Python 3.13 for a string, as an int64.
+///
+/// As CPython's `PyLong_FromUnicodeObject`: Unicode decimal digits become ASCII digits
+/// and Unicode white space a space; the first other character from U+007F makes the text
+/// invalid. A NUL ends the text that is read, which is then invalid. ASCII white space
+/// around an optional sign and digits with single underscores between them; at most 4300
+/// digits, leading zeros counted.
+///
+/// # Errors
+///
+/// [`IntError`]: an invalid literal, too many digits, or a value outside int64.
+pub fn int(text: &str) -> Result<i64, IntError> {
+    let invalid = || IntError::Invalid(text.to_owned());
+    let mut ascii: Vec<u8> = Vec::with_capacity(text.len());
+    for character in text.chars() {
+        if let Ok(byte) = u8::try_from(character)
+            && byte < 0x7f
+        {
+            ascii.push(byte);
+        } else if is_space(character) {
+            ascii.push(b' ');
+        } else if let Some(digit) = decimal(character) {
+            ascii.push(b'0' + digit);
+        } else {
+            return Err(invalid());
+        }
+    }
+    let nul = ascii.iter().position(|&byte| byte == 0);
+    let read = ascii.get(..nul.unwrap_or(ascii.len())).unwrap_or(&[]);
+    let mut position = read
+        .iter()
+        .take_while(|&&byte| is_ascii_space(byte))
+        .count();
+    let negative = match read.get(position) {
+        Some(b'-') => {
+            position += 1;
+            true
+        }
+        Some(b'+') => {
+            position += 1;
+            false
+        }
+        _ => false,
+    };
+    let mut digits: Vec<u8> = Vec::new();
+    let mut previous_underscore = true;
+    while let Some(&byte) = read.get(position) {
+        if byte == b'_' {
+            if previous_underscore {
+                return Err(invalid());
+            }
+            previous_underscore = true;
+        } else if byte.is_ascii_digit() {
+            digits.push(byte - b'0');
+            previous_underscore = false;
+        } else {
+            break;
+        }
+        position += 1;
+    }
+    if digits.is_empty() || previous_underscore {
+        return Err(invalid());
+    }
+    position += read
+        .get(position..)
+        .unwrap_or(&[])
+        .iter()
+        .take_while(|&&byte| is_ascii_space(byte))
+        .count();
+    if position != read.len() {
+        return Err(invalid());
+    }
+    if digits.len() > MAX_STR_DIGITS {
+        return Err(IntError::Digits(digits.len()));
+    }
+    if nul.is_some() {
+        return Err(invalid());
+    }
+    let mut magnitude: u64 = 0;
+    for &digit in &digits {
+        magnitude = magnitude
+            .checked_mul(10)
+            .and_then(|m| m.checked_add(u64::from(digit)))
+            .ok_or(IntError::Overflow)?;
+    }
+    if negative {
+        0_i64
+            .checked_sub_unsigned(magnitude)
+            .ok_or(IntError::Overflow)
+    } else {
+        i64::try_from(magnitude).map_err(|_| IntError::Overflow)
+    }
+}
+
 /// Returns `float(text)` of Python 3.13 for a string.
 ///
 /// As CPython's `PyFloat_FromString`: Unicode decimal digits become ASCII digits and
