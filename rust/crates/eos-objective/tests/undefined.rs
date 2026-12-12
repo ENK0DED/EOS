@@ -15,7 +15,8 @@ use eos_kernel::simulate::simulate;
 use eos_numeric::NdArray;
 use eos_objective::Error;
 use eos_objective::objective::{held_full_charge_soc, thermal_comfort_cost};
-use eos_objective::terminalvalue::{combine_batteries, interpolate};
+use eos_objective::tailvalue::{TailCurveArgs, build_tail_value_curve};
+use eos_objective::terminalvalue::{ValueCurve, combine_batteries, interpolate};
 use eos_parity::Value;
 use support::Setups;
 
@@ -52,10 +53,7 @@ fn interpolate_of_one_point_at_nan_reads_behind_the_points() {
 /// (`objective.py:514-519`), and without values `values[count - 1]` is `values[-1]`.
 #[test]
 fn held_full_charge_soc_writes_behind_its_values() {
-    assert_undefined(
-        held_full_charge_soc(&[], &[], -1, 50.0, 0),
-        "values[-1]",
-    );
+    assert_undefined(held_full_charge_soc(&[], &[], -1, 50.0, 0), "values[-1]");
     assert_undefined(
         held_full_charge_soc(&[1.0, 2.0], &[], -1, f64::NAN, 0),
         "values[1]",
@@ -118,5 +116,32 @@ fn curves_with_a_nan_point_are_undefined() -> Result<(), eos_parity::Error> {
         combine_batteries(&batteries, &problem.inverters).map(|_| ()),
         "NaN",
     );
+    Ok(())
+}
+
+/// A grid of 2^40 states: 8 TiB, more than the bound of the port, where numpy raises
+/// `MemoryError` or allocates as its machine allows. Refused before anything is allocated.
+#[test]
+fn a_grid_beyond_the_memory_bound_is_undefined() -> Result<(), eos_parity::Error> {
+    let mut setups = Setups::load()?;
+    let problem = setups.problem("house")?;
+    let args = TailCurveArgs {
+        battery: &problem.batteries[0],
+        inverter: &problem.inverters[0],
+        slot_duration_h: 1.0,
+        prices_per_wh: &[],
+        load_wh: &[],
+        pv_wh: &[],
+        feed_in_per_wh: &[],
+        continuation: &ValueCurve::default(),
+        charge_rates: &[],
+        export_rates: &[],
+        direct_marketing: false,
+        grid_points: 1 << 40,
+        grid_export_limit_w: None,
+        export_capacity_by_rate_wh: None,
+        pv_charge_switchable: true,
+    };
+    assert_undefined_by(build_tail_value_curve(&args), "(1099511627776,)");
     Ok(())
 }

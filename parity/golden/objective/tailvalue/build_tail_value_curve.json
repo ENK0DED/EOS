@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "objective/tailvalue/build_tail_value_curve",
  "function": "parity.targets.objectivetail:build_tail_value_curve",
- "description": "build_tail_value_curve of the builds of the target, and its errors: series of different lengths, a NaN or infinite forecast, a limit table it cannot pack.",
+ "description": "build_tail_value_curve of the builds of the target, and its errors: series of different lengths, a NaN or infinite forecast, a limit table it cannot pack, and grid point counts np.linspace refuses.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -414,6 +414,170 @@
    "raises": {
     "type": "ValueError",
     "message": "Tail forecasts must have equal lengths and contain only finite values"
+   }
+  },
+  {
+   "label": "-1 grid points",
+   "args": {
+    "build": "plain",
+    "changes": {
+     "grid_points": -1
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Number of samples, -1, must be non-negative."
+   }
+  },
+  {
+   "label": "0 grid points",
+   "args": {
+    "build": "plain",
+    "changes": {
+     "grid_points": 0
+    }
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "clamp_at_zero": false,
+    "residual_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "empty": true,
+    "trace": {
+     "arrays": [
+      {"$shared": "s1"},
+      {"$shared": "s2"},
+      {"$shared": "s3"},
+      {"$shared": "s4"}
+     ],
+     "states": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "value_table": {"$nd": {"dtype": "<f8", "shape": [13, 0], "b64": ""}},
+     "actions": {"$shared": "s6"},
+     "constants": {"$shared": "s7"},
+     "kernel_args": [
+      {"$shared": "s8"},
+      {"$shared": "s9"},
+      {"$shared": "s10"},
+      {"$shared": "s11"},
+      {"$shared": "s12"},
+      {"$shared": "s12"}
+     ],
+     "load_table": true,
+     "capacity_wh": {"$f64": "40c0e836d31f940a", "repr": "8656.428317973408"},
+     "min_soc_wh": {"$f64": "408a2a59db62f4bd", "repr": "837.2938754778803"},
+     "conversion": {"$f64": "3fed2e6bc040514d", "repr": "0.9119166140467684"},
+     "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    }
+   }
+  },
+  {
+   "label": "1 grid points",
+   "args": {
+    "build": "plain",
+    "changes": {
+     "grid_points": 1
+    }
+   },
+   "result": {
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "value_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bt++4yrEAUA="}},
+    "operating_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bt++4yrEAUA="}},
+    "continuation_eur": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "clamp_at_zero": false,
+    "residual_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "empty": false,
+    "trace": {
+     "arrays": [
+      {"$shared": "s1"},
+      {"$shared": "s2"},
+      {"$shared": "s3"},
+      {"$shared": "s4"}
+     ],
+     "states": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "vfRi21kqikA="}},
+     "value_table": {"$nd": {"dtype": "<f8", "shape": [13, 1], "b64": "bt++4yrEAUAiHPkshWICQKvfWJqRXQJAHIpbWkTGAUCeoH0YJMUAQN1XcatD0vs/6XhALaFB9D81IpzzFPXxP03x9cqJj+Q/bGCq26P/0z9YtooBwUyyPxamvMOS2IM/AAAAAAAAAAA="}},
+     "actions": {"$shared": "s6"},
+     "constants": {"$shared": "s7"},
+     "kernel_args": [
+      {"$shared": "s8"},
+      {"$shared": "s9"},
+      {"$shared": "s10"},
+      {"$shared": "s11"},
+      {"$shared": "s12"},
+      {"$shared": "s12"}
+     ],
+     "load_table": true,
+     "capacity_wh": {"$f64": "40c0e836d31f940a", "repr": "8656.428317973408"},
+     "min_soc_wh": {"$f64": "408a2a59db62f4bd", "repr": "837.2938754778803"},
+     "conversion": {"$f64": "3fed2e6bc040514d", "repr": "0.9119166140467684"},
+     "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    }
+   }
+  },
+  {
+   "label": "9223372036854775807 grid points",
+   "args": {
+    "build": "plain",
+    "changes": {
+     "grid_points": 9223372036854775807
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -1 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "9223372036854775296 grid points",
+   "args": {
+    "build": "plain",
+    "changes": {
+     "grid_points": 9223372036854775296
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -1 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "9223372036854775295 grid points",
+   "args": {
+    "build": "plain",
+    "changes": {
+     "grid_points": 9223372036854775295
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+   }
+  },
+  {
+   "label": "2305843009213693952 grid points",
+   "args": {
+    "build": "plain",
+    "changes": {
+     "grid_points": 2305843009213693952
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+   }
+  },
+  {
+   "label": "1152921504606846976 grid points",
+   "args": {
+    "build": "plain",
+    "changes": {
+     "grid_points": 1152921504606846976
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
    }
   },
   {

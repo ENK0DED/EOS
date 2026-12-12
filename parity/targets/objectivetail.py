@@ -340,13 +340,17 @@ def record() -> list[Case]:
         "objective/tailvalue/build_tail_value_curve",
         build_tail_value_curve,
         "build_tail_value_curve of the builds of the target, and its errors: series of "
-        "different lengths, a NaN or infinite forecast, a limit table it cannot pack.",
+        "different lengths, a NaN or infinite forecast, a limit table it cannot pack, and "
+        "grid point counts np.linspace refuses.",
     )
     for name in builds():
         build.call(name, name)
     build.call("different lengths", "plain", {"load_wh": np.ones(3)})
     build.call("NaN", "plain", {"pv_wh": np.where(np.arange(12) == 4, NAN, 1.0)})
     build.call("infinite", "plain", {"feed_in_per_wh": np.full(12, INF)})
+    # The count of np.linspace: negative, a float of 2^63 (no values), too many bytes.
+    for points in (-1, 0, 1, 2**63 - 1, 2**63 - 512, 2**63 - 513, 2**61, 2**60):
+        build.call(f"{points} grid points", "plain", {"grid_points": points})
     build.call(
         "a limit table of two values",
         "plain",

@@ -597,8 +597,9 @@ pub struct TailCurveArgs<'a> {
     pub export_rates: &'a [f64],
     /// Whether direct marketing is enabled, including PV behaviour.
     pub direct_marketing: bool,
-    /// Number of states of the stored-energy grid (Python default 101).
-    pub grid_points: usize,
+    /// Number of states of the stored-energy grid (Python default 101), the `num` of
+    /// `np.linspace`.
+    pub grid_points: i64,
     /// Grid feed-in power limit \[W\]; `None` means unlimited (the Python default).
     pub grid_export_limit_w: Option<f64>,
     /// Combined AC energy available for battery sale at each export level \[Wh/slot\]: the
@@ -651,7 +652,8 @@ pub fn build_tail_value_curve(args: &TailCurveArgs<'_>) -> Result<ValueCurve, Er
     let capacity = battery.capacity_wh;
     let min_soc_wh = battery.min_soc_pct / 100.0 * capacity;
     let max_soc_wh = battery.max_soc_pct / 100.0 * capacity;
-    let states = np::linspace(min_soc_wh, max_soc_wh, args.grid_points);
+    let grid_points = linspace_count(args.grid_points)?;
+    let states = np::linspace(min_soc_wh, max_soc_wh, grid_points);
     let reference = reference_dc_to_ac_efficiency(args.inverter, args.slot_duration_h);
     let usable: Vec<f64> = states
         .iter()
@@ -692,7 +694,6 @@ pub fn build_tail_value_curve(args: &TailCurveArgs<'_>) -> Result<ValueCurve, Er
         f64::NAN,
         args.grid_export_limit_w.unwrap_or(f64::NAN),
     ];
-    let grid_points = args.grid_points;
     let mut result_values = vec![0.0; grid_points];
     let mut result_operating = vec![0.0; grid_points];
     let mut result_continuation = vec![0.0; grid_points];
@@ -741,6 +742,43 @@ pub fn build_tail_value_curve(args: &TailCurveArgs<'_>) -> Result<ValueCurve, Er
         residual_energy_wh: 0.0,
         trace,
     })
+}
+
+/// Returns the number of values of `np.linspace(start, stop, num)` of floats, with numpy's
+/// errors, before anything is allocated (measured on numpy 2):
+///
+/// - a negative `num`: `ValueError("Number of samples, -1, must be non-negative.")`;
+/// - `np.arange(0, num)` takes its length from the float of `num`. Of 2^63 (from
+///   2^63 - 512 on) that does not fit, and it gives no values: setting the last one is
+///   `IndexError("index -1 is out of bounds for axis 0 with size 0")`;
+/// - more bytes than a signed 64 bit int counts: `ValueError("array is too big; ...")`;
+/// - more than [`eos_numeric::MEMORY_BOUND`]: `Undefined`, where numpy raises
+///   `MemoryError` or allocates, as this machine allows.
+fn linspace_count(num: i64) -> Result<usize, Error> {
+    if num < 0 {
+        return Err(Error::value(format!(
+            "Number of samples, {num}, must be non-negative."
+        )));
+    }
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "numpy takes the float of the count"
+    )]
+    let length = num as f64;
+    if length >= 9_223_372_036_854_775_808.0 {
+        return Err(Error::index(
+            "index -1 is out of bounds for axis 0 with size 0",
+        ));
+    }
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "an integral float from 0 to below 2^63"
+    )]
+    let length = length as usize;
+    // numpy's checks of the size; the array itself is the one `np::linspace` makes.
+    NdArray::try_filled(&[length], 0.0)?;
+    Ok(length)
 }
 
 /// Returns the name of a tail action as the former optimizer reported it.

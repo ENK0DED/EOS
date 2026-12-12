@@ -19,8 +19,8 @@ use eos_objective::tailvalue::{
 use eos_objective::terminalvalue::ValueCurve;
 use eos_parity::{Call, Case, Error, Value};
 use support::{
-    common, compare_outcome, curve_fields, curve_value, int, inverter_value, number, points,
-    replay, storage_value, value_curve,
+    common, compare_outcome, curve_fields, curve_value, inverter_value, number, points, replay,
+    storage_value, value_curve,
 };
 
 /// The arguments of `build_tail_value_curve` of one build; the optional ones as the build
@@ -38,7 +38,7 @@ struct Build {
     charge_rates: Vec<f64>,
     export_rates: Vec<f64>,
     direct_marketing: bool,
-    grid_points: Option<usize>,
+    grid_points: Option<i64>,
     pv_charge_switchable: Option<bool>,
     grid_export_limit_w: Option<Option<f64>>,
     export_capacity_by_rate_wh: Option<Option<Vec<(f64, f64)>>>,
@@ -61,10 +61,7 @@ impl Build {
             charge_rates: common::floats(value.get("charge_rates")?)?,
             export_rates: common::floats(value.get("export_rates")?)?,
             direct_marketing: value.get("direct_marketing")?.as_bool()?,
-            grid_points: entries
-                .get("grid_points")
-                .map(Value::as_usize)
-                .transpose()?,
+            grid_points: entries.get("grid_points").map(Value::as_i64).transpose()?,
             pv_charge_switchable: entries
                 .get("pv_charge_switchable")
                 .map(Value::as_bool)
@@ -109,7 +106,7 @@ impl Build {
             ("direct_marketing", Value::from(self.direct_marketing)),
         ];
         if let Some(points) = self.grid_points {
-            entries.push(("grid_points", int(points)));
+            entries.push(("grid_points", Value::from(points)));
         }
         if let Some(switchable) = self.pv_charge_switchable {
             entries.push(("pv_charge_switchable", Value::from(switchable)));
@@ -143,6 +140,7 @@ impl Build {
                 "feed_in_per_wh" => self.feed_in_per_wh = value.to_f64s()?,
                 "prices_per_wh" => self.prices_per_wh = value.to_f64s()?,
                 "battery" => self.battery = common::storage_params(value)?,
+                "grid_points" => self.grid_points = Some(value.as_i64()?),
                 other => panic!("no change of {other:?}"),
             }
         }
