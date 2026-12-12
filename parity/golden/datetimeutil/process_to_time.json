@@ -1,0 +1,5252 @@
+{
+ "format": "eos-golden/1",
+ "case": "datetimeutil/process_to_time",
+ "function": "parity.targets.datetimeutil:to_time",
+ "description": "Calls of to_time in modelled processes: dateutil's century window of a process started before a new year, TZ values of the C library (time.tzset, TZDIR of tzdata), and an advancing clock (one hour per read) whose reads the call records.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Europe/Berlin"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Europe/Berlin"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Europe/Berlin"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Europe/Berlin"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Europe/Berlin"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Europe/Berlin"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Europe/Berlin"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Europe/Berlin"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Europe/Berlin"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Europe/Berlin"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Europe/Berlin"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Europe/Berlin"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "America/New_York"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "America/New_York"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "America/New_York"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "America/New_York"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "America/New_York"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "America/New_York"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "America/New_York"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "America/New_York"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "America/New_York"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "America/New_York"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "America/New_York"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "America/New_York"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Asia/Tokyo"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Etc/UTC"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Etc/UTC"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Etc/UTC"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Etc/UTC"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Etc/UTC"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Etc/UTC"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Etc/UTC"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Etc/UTC"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Etc/UTC"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Etc/UTC"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Etc/UTC"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Etc/UTC"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Etc/UTC"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Etc/UTC"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Etc/UTC"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Etc/UTC"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Etc/UTC"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Etc/UTC"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": ""
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": ""
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": ""
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": ""
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": ""
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": ""
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": ""
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": ""
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": ""
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": ""
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": ""
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": ""
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": ""
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": ""
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": ""
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": ""
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": ""
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": ""
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "garbage"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "garbage"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "garbage"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "garbage"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "garbage"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "garbage"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "garbage"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "garbage"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "garbage"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "garbage"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "garbage"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "garbage"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "garbage"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "garbage"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "garbage"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "garbage"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "garbage"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "garbage"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "CET-1CEST"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "CET-1CEST"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "CET-1CEST"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "CET-1CEST"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "CET-1CEST"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "CET-1CEST"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "CET-1CEST"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "CET-1CEST"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "CET-1CEST"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "CET-1CEST"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "CET-1CEST"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "CET-1CEST"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "CET-1CEST"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "CET-1CEST"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "CET-1CEST"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "CET-1CEST"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "CET-1CEST"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "CET-1CEST"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "<+03>-3"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "<+03>-3"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "<+03>-3"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "<+03>-3"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "<+03>-3"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "<+03>-3"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "<+03>-3"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "<+03>-3"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "<+03>-3"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "<+03>-3"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "<+03>-3"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "<+03>-3"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": ":Europe/Berlin"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unable to parse time string: '08:15 CET'"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1704067200000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1704067200000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1704067200000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1711846800000000 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1711846800000000 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1711846800000000 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1718446830123456 ('1 hour', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "1 hour",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1718446830123456 ('12:00', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1718446830123456 ('08:15 CET', None)",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "value": "08:15 CET",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    }
+   }
+  },
+  {
+   "label": "clock local UTC now 1704063599999999 ('12:00',)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local UTC now 1704063599999999 ('12:00', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "value": "12:00",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local UTC now 1704063599999999 ('1 hour',)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "value": "1 hour",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local UTC now 1718446830123456 ('12:00',)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local UTC now 1718446830123456 ('12:00', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "value": "12:00",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local UTC now 1718446830123456 ('1 hour',)",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "value": "1 hour",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local Europe/Berlin now 1704063599999999 ('12:00',)",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local Europe/Berlin now 1704063599999999 ('12:00', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "value": "12:00",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local Europe/Berlin now 1704063599999999 ('1 hour',)",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "value": "1 hour",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local Europe/Berlin now 1718446830123456 ('12:00',)",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local Europe/Berlin now 1718446830123456 ('12:00', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "value": "12:00",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local Europe/Berlin now 1718446830123456 ('1 hour',)",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "value": "1 hour",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local Pacific/Kiritimati now 1704063599999999 ('12:00',)",
+   "args": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Kiritimati"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local Pacific/Kiritimati now 1704063599999999 ('12:00', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "value": "12:00",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local Pacific/Kiritimati now 1704063599999999 ('1 hour',)",
+   "args": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "value": "1 hour",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Kiritimati"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local Pacific/Kiritimati now 1718446830123456 ('12:00',)",
+   "args": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "value": "12:00",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Kiritimati"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local Pacific/Kiritimati now 1718446830123456 ('12:00', 'Asia/Tokyo')",
+   "args": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "value": "12:00",
+    "in_timezone": "Asia/Tokyo",
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local Pacific/Kiritimati now 1718446830123456 ('1 hour',)",
+   "args": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "value": "1 hour",
+    "in_timezone": null,
+    "to_naive": false,
+    "as_string": null
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Pacific/Kiritimati"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  }
+ ]
+}

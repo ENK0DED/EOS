@@ -7,9 +7,20 @@ timedelta fields plus pendulum's years and months, zones by class and key or off
 
 Every call also gets a context ``ctx``: the local zone of pendulum
 (``pendulum.set_local_timezone``) and a frozen clock (``now``, microseconds since
-1970-01-01 UTC). The recorder pins ``TZ=UTC`` for the C library. All cases use the zone
-data of the Python package ``tzdata`` (``zoneinfo.reset_tzpath(to=[])``), the data the
-Rust crate compiles in, never the host's ``/usr/share/zoneinfo``.
+1970-01-01 UTC). Optional keys model the process the call runs in:
+
+- ``start``: the clock when the process started (default ``START``): dateutil's default
+  parser fixes the year of its century window then (``parserinfo._year``, the year of
+  ``time.localtime()`` at import);
+- ``tz``: ``TZ`` of the C library (default ``UTC``, pinned), applied with ``time.tzset()``
+  and ``TZDIR`` set to the ``tzdata`` package;
+- ``step``: the clock advances by this many microseconds at every read; the call then
+  records how often it read the clock as ``ctx["reads"]`` (an argument it changed).
+
+pendulum's zone cache is kept as a normal process keeps it (``Timezone("UTC") is
+pendulum.UTC``). All cases use the zone data of the Python package ``tzdata``
+(``zoneinfo.reset_tzpath(to=[])``), the data the Rust crate compiles in, never the host's
+``/usr/share/zoneinfo``.
 
 Kinds of cases:
 
@@ -23,8 +34,11 @@ Kinds of cases:
 import contextlib
 import datetime
 import importlib.metadata
+import importlib.resources
 import importlib.util
 import itertools
+import os
+import time
 import types
 import zoneinfo
 from pathlib import Path
@@ -53,12 +67,25 @@ VERSIONS = {
 
 # The frozen clock of most calls: 2024-06-15 10:20:30.123456 UTC.
 NOW = 1_718_446_830_123_456
+# The clock when the modelled process started (``ctx["start"]`` overrides it).
+START = NOW
 EPOCH = datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
 REAL_DATETIME = datetime.datetime
 
 
-def _ctx(local: str = "UTC", now: int = NOW) -> dict[str, Any]:
-    return {"local": local, "now": now}
+def _ctx(
+    local: str = "UTC",
+    now: int = NOW,
+    *,
+    start: Optional[int] = None,
+    tz: Optional[str] = None,
+    step: Optional[int] = None,
+) -> dict[str, Any]:
+    ctx: dict[str, Any] = {"local": local, "now": now}
+    for key, value in (("start", start), ("tz", tz), ("step", step)):
+        if value is not None:
+            ctx[key] = value
+    return ctx
 
 
 # ---------------------------------------------------------------- pinned state
@@ -79,15 +106,24 @@ class _FrozenMeta(type):
 
 
 class _FrozenDatetime(REAL_DATETIME, metaclass=_FrozenMeta):
-    """``datetime.datetime`` whose ``now()`` returns the frozen clock."""
+    """``datetime.datetime`` whose ``now()`` returns the frozen (or advancing) clock."""
 
     now_us = NOW
+    step_us = 0
+    reads = 0
+    c_utc = True
 
     @classmethod
     def now(cls, tz: Optional[datetime.tzinfo] = None) -> datetime.datetime:  # type: ignore[override]
-        utc = _frozen_utc(cls.now_us)
+        now_us = cls.now_us + cls.step_us * cls.reads
+        cls.reads += 1
+        if tz is None and cls.c_utc:
+            return _frozen_utc(now_us)  # TZ=UTC: the local wall time is UTC
         if tz is None:
-            return utc  # TZ=UTC: the local wall time is UTC
+            # The local wall time of the C library (datetime_from_timet_and_us).
+            local = REAL_DATETIME.fromtimestamp(now_us // 1_000_000)
+            return local.replace(microsecond=now_us % 1_000_000)
+        utc = _frozen_utc(now_us)
         return tz.fromutc(utc.replace(tzinfo=tz))
 
 
@@ -117,15 +153,14 @@ def _frozen_pendulum_now(cls: type, tz: Any = None) -> pendulum.DateTime:
 @contextlib.contextmanager
 def _bundled_zone_data() -> Iterator[None]:
     """Use only the zone data of the package ``tzdata`` while recording."""
+    # pendulum's cache stays: it holds pendulum.UTC from the import, as in every process.
     zoneinfo.reset_tzpath(to=[])
     zoneinfo.ZoneInfo.clear_cache()
-    Timezone.clear_cache()
     try:
         yield
     finally:
         zoneinfo.reset_tzpath()
         zoneinfo.ZoneInfo.clear_cache()
-        Timezone.clear_cache()
 
 
 @contextlib.contextmanager
@@ -154,17 +189,41 @@ def _frozen_clock() -> Iterator[None]:
 
 
 @contextlib.contextmanager
-def _context(ctx: dict[str, Any]) -> Iterator[None]:
-    """Apply the context of one call: local zone and clock."""
-    _FrozenDatetime.now_us = ctx["now"]
-    year = _frozen_utc(ctx["now"]).year
-    info = dateutil_parser.DEFAULTPARSER.info
-    info._year, info._century = year, year // 100 * 100
-    pendulum.set_local_timezone(pendulum.timezone(ctx["local"]))
+def _c_library_zone(tz: str) -> Iterator[None]:
+    """``TZ`` of the C library for a block (``TZDIR``: the ``tzdata`` package)."""
+    if tz == "UTC":
+        yield
+        return
+    os.environ["TZ"] = tz
+    os.environ["TZDIR"] = str(importlib.resources.files("tzdata") / "zoneinfo")
+    time.tzset()
     try:
         yield
     finally:
-        pendulum.set_local_timezone()
+        os.environ["TZ"] = "UTC"
+        del os.environ["TZDIR"]
+        time.tzset()
+
+
+@contextlib.contextmanager
+def _context(ctx: dict[str, Any]) -> Iterator[None]:
+    """Apply the context of one call: local zone, clock and the modelled process."""
+    _FrozenDatetime.now_us = ctx["now"]
+    _FrozenDatetime.step_us = ctx.get("step", 0)
+    _FrozenDatetime.reads = 0
+    _FrozenDatetime.c_utc = ctx.get("tz", "UTC") == "UTC"
+    with _c_library_zone(ctx.get("tz", "UTC")):
+        # dateutil's parser of a process started at ``start`` (parserinfo.__init__).
+        year = time.localtime(ctx.get("start", START) // 1_000_000).tm_year
+        info = dateutil_parser.DEFAULTPARSER.info
+        info._year, info._century = year, year // 100 * 100
+        pendulum.set_local_timezone(pendulum.timezone(ctx["local"]))
+        try:
+            yield
+        finally:
+            pendulum.set_local_timezone()
+            if "step" in ctx:
+                ctx["reads"] = _FrozenDatetime.reads
 
 
 # ---------------------------------------------------------------- descriptors
@@ -2976,6 +3035,82 @@ def _operations_case() -> Case:
     return case
 
 
+def _process_cases() -> list[Case]:
+    """Calls whose result depends on the modelled process: start, ``TZ`` and the clock."""
+    new_year = 1_704_067_200_000_000  # 2024-01-01 00:00 UTC
+    berlin_switch = 1_711_846_800_000_000  # 2024-03-31 01:00 UTC, Berlin skips 02:00-03:00
+    hour = 3_600_000_000
+    note = (
+        "Calls of {name} in modelled processes: dateutil's century window of a process "
+        "started before a new year, TZ values of the C library (time.tzset, TZDIR of tzdata), "
+        "and an advancing clock (one hour per read) whose reads the call records."
+    )
+    cases = {
+        name: Case(f"datetimeutil/process_{name}", function, note.format(name=name))
+        for name, function in (
+            ("to_datetime", to_datetime),
+            ("to_time", to_time),
+            ("to_duration", to_duration),
+        )
+    }
+
+    def call(name: str, label: str, ctx: dict[str, Any], *args: Any) -> None:
+        cases[name].call(label, ctx, *args)
+
+    args: tuple[Any, ...]
+
+    # dateutil fixes the year of its century window when the process imports it: a
+    # process started in 2023 reads "73" as 1973 in 2024, one started in 2024 as 2073.
+    for start in (new_year - 1, new_year, NOW):
+        for text in ("January 1, 73 1:00", "1/2/74 3:00", "Dec 31 23 23:59", "May 5 99 7:00"):
+            ctx = _ctx(now=new_year + hour, start=start)
+            call("to_duration", f"start {start} {text!r}", ctx, text)
+    # TZ of the C library: dateutil reads time.tzname, naive times read localtime.
+    for tz in (
+        "Europe/Berlin",
+        "America/New_York",
+        "Asia/Tokyo",
+        "Etc/UTC",
+        "",
+        "garbage",
+        "CET-1CEST",
+        "<+03>-3",
+        ":Europe/Berlin",
+        "Australia/Lord_Howe",
+        "EST5EDT,M3.2.0,M11.1.0",
+    ):
+        for local in ("UTC", "America/New_York"):
+            for now in (new_year, berlin_switch, NOW):
+                ctx = _ctx(local, now, tz=tz)
+                where = f"TZ={tz!r} local {local} now {now}"
+                for text in ("1 hour", "2 days", "P1D"):
+                    call("to_duration", f"{where} {text!r}", ctx, text)
+                for args in (("1 hour", "Asia/Tokyo"), ("12:00", None), ("08:15 CET", None)):
+                    call("to_time", f"{where} {args!r}", ctx, *args)
+                for args in (
+                    ("12:00", None),
+                    ("2024-01-01 12:00", None),
+                    ("2024-01-01 12:00 CET", "UTC"),
+                    ("2024-07-01 12:00 EST", "UTC"),
+                    ("now", None),
+                    (None, "UTC"),
+                    (_dt((2024, 3, 31, 2, 30), None, "stdlib"), "Europe/Berlin"),
+                ):
+                    call("to_datetime", f"{where} {args!r}", ctx, *args)
+    # An advancing clock: the calls record how often they read it.
+    for local in ("UTC", "Europe/Berlin", "Pacific/Kiritimati"):
+        for now in (new_year - hour - 1, NOW):
+            ctx_of = lambda: _ctx(local, now, step=hour)  # noqa: E731 - a fresh dict per call
+            where = f"clock local {local} now {now}"
+            for args in (("12:00",), ("now",), (None,), ("2024-01-01",), ("today",), (1.5e9,)):
+                call("to_datetime", f"{where} {args!r}", ctx_of(), *args)
+            for args in (("12:00",), ("12:00", "Asia/Tokyo"), ("1 hour",)):
+                call("to_time", f"{where} {args!r}", ctx_of(), *args)
+            for text in ("1 hour", "3 days", "P1D"):
+                call("to_duration", f"{where} {text!r}", ctx_of(), text)
+    return list(cases.values())
+
+
 def _zone_sweep_case(rng: np.random.Generator) -> Case:
     case = Case(
         "datetimeutil/zone_sweep",
@@ -3046,6 +3181,7 @@ def record() -> list[Case]:
             _datetime_limits_case(),
             _from_format_case(),
             _operations_case(),
+            *_process_cases(),
             _zone_sweep_case(rng),
             _location_case(rng),
         ]

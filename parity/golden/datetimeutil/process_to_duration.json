@@ -1,0 +1,7628 @@
+{
+ "format": "eos-golden/1",
+ "case": "datetimeutil/process_to_duration",
+ "function": "parity.targets.datetimeutil:to_duration",
+ "description": "Calls of to_duration in modelled processes: dateutil's century window of a process started before a new year, TZ values of the C library (time.tzset, TZDIR of tzdata), and an advancing clock (one hour per read) whose reads the call records.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "start 1704067199999999 'January 1, 73 1:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704070800000000,
+     "start": 1704067199999999
+    },
+    "input_value": "January 1, 73 1:00",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1973, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 94694400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1973, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 94698000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "start 1704067199999999 '1/2/74 3:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704070800000000,
+     "start": 1704067199999999
+    },
+    "input_value": "1/2/74 3:00",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 10800,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1974, 1, 2, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 126316800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1974, 1, 2, 3, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 126327600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "3 hours"
+   }
+  },
+  {
+   "label": "start 1704067199999999 'Dec 31 23 23:59'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704070800000000,
+     "start": 1704067199999999
+    },
+    "input_value": "Dec 31 23 23:59",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 86340,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703980800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 23, 59, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067140000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "23 hours 59 minutes"
+   }
+  },
+  {
+   "label": "start 1704067199999999 'May 5 99 7:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704070800000000,
+     "start": 1704067199999999
+    },
+    "input_value": "May 5 99 7:00",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 25200,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1999, 5, 5, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 925862400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1999, 5, 5, 7, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 925887600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "7 hours"
+   }
+  },
+  {
+   "label": "start 1704067200000000 'January 1, 73 1:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704070800000000,
+     "start": 1704067200000000
+    },
+    "input_value": "January 1, 73 1:00",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2073, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 3250454400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2073, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 3250458000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "start 1704067200000000 '1/2/74 3:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704070800000000,
+     "start": 1704067200000000
+    },
+    "input_value": "1/2/74 3:00",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 10800,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1974, 1, 2, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 126316800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1974, 1, 2, 3, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 126327600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "3 hours"
+   }
+  },
+  {
+   "label": "start 1704067200000000 'Dec 31 23 23:59'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704070800000000,
+     "start": 1704067200000000
+    },
+    "input_value": "Dec 31 23 23:59",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 86340,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703980800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 23, 59, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067140000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "23 hours 59 minutes"
+   }
+  },
+  {
+   "label": "start 1704067200000000 'May 5 99 7:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704070800000000,
+     "start": 1704067200000000
+    },
+    "input_value": "May 5 99 7:00",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 25200,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1999, 5, 5, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 925862400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1999, 5, 5, 7, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 925887600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "7 hours"
+   }
+  },
+  {
+   "label": "start 1718446830123456 'January 1, 73 1:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704070800000000,
+     "start": 1718446830123456
+    },
+    "input_value": "January 1, 73 1:00",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2073, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 3250454400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2073, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 3250458000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "start 1718446830123456 '1/2/74 3:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704070800000000,
+     "start": 1718446830123456
+    },
+    "input_value": "1/2/74 3:00",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 10800,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1974, 1, 2, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 126316800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1974, 1, 2, 3, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 126327600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "3 hours"
+   }
+  },
+  {
+   "label": "start 1718446830123456 'Dec 31 23 23:59'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704070800000000,
+     "start": 1718446830123456
+    },
+    "input_value": "Dec 31 23 23:59",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 86340,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703980800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 23, 59, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067140000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "23 hours 59 minutes"
+   }
+  },
+  {
+   "label": "start 1718446830123456 'May 5 99 7:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704070800000000,
+     "start": 1718446830123456
+    },
+    "input_value": "May 5 99 7:00",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 25200,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1999, 5, 5, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 925862400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [1999, 5, 5, 7, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 925887600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "7 hours"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local UTC now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' local America/New_York now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "America/New_York"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703980800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703984400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "America/New_York"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "America/New_York"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "America/New_York"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711756800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711760400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "America/New_York"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "America/New_York"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local UTC now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "America/New_York"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703980800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703984400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "America/New_York"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "America/New_York"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "America/New_York"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711756800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711760400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "America/New_York"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "America/New_York"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='America/New_York' local America/New_York now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local UTC now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Asia/Tokyo' local America/New_York now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Asia/Tokyo"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local UTC now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Etc/UTC' local America/New_York now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Etc/UTC"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": ""
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": ""
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": ""
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": ""
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": ""
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": ""
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": ""
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": ""
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='' local UTC now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": ""
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": ""
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": ""
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": ""
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": ""
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": ""
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": ""
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": ""
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": ""
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='' local America/New_York now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": ""
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "garbage"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "garbage"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "garbage"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "garbage"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "garbage"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "garbage"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "garbage"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "garbage"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='garbage' local UTC now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "garbage"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "garbage"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "garbage"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "garbage"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "garbage"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "garbage"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "garbage"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "garbage"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "garbage"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='garbage' local America/New_York now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "garbage"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local UTC now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='CET-1CEST' local America/New_York now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "CET-1CEST"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "<+03>-3"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "<+03>-3"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "<+03>-3"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "<+03>-3"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "<+03>-3"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "<+03>-3"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local UTC now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "<+03>-3"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "<+03>-3"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "<+03>-3"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "<+03>-3"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "<+03>-3"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "<+03>-3"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='<+03>-3' local America/New_York now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local UTC now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ=':Europe/Berlin' local America/New_York now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": ":Europe/Berlin"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local UTC now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704070800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711843200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711846800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' local America/New_York now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703980800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703984400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704067200000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711756800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711760400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1711846800000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local UTC now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1704067200000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703980800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703984400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1704067200000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1704067200000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1704067200000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1711846800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711756800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1711760400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1711846800000000 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1711846800000000 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1711846800000000,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1718446830123456 '2 days'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "2 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days"
+   }
+  },
+  {
+   "label": "TZ='EST5EDT,M3.2.0,M11.1.0' local America/New_York now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456,
+     "tz": "EST5EDT,M3.2.0,M11.1.0"
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "clock local UTC now 1704063599999999 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703980800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703984400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   },
+   "after": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local UTC now 1704063599999999 '3 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "input_value": "3 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 3,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "3 days"
+   },
+   "after": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local UTC now 1704063599999999 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   },
+   "after": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local UTC now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   },
+   "after": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local UTC now 1718446830123456 '3 days'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "input_value": "3 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 3,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "3 days"
+   },
+   "after": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local UTC now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   },
+   "after": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local Europe/Berlin now 1704063599999999 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703980800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703984400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local Europe/Berlin now 1704063599999999 '3 days'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "input_value": "3 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 3,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "3 days"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local Europe/Berlin now 1704063599999999 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local Europe/Berlin now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local Europe/Berlin now 1718446830123456 '3 days'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "input_value": "3 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 3,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "3 days"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local Europe/Berlin now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local Pacific/Kiritimati now 1704063599999999 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703980800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2023, 12, 31, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1703984400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   },
+   "after": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local Pacific/Kiritimati now 1704063599999999 '3 days'",
+   "args": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "input_value": "3 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 3,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "3 days"
+   },
+   "after": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local Pacific/Kiritimati now 1704063599999999 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1704063599999999,
+     "step": 3600000000
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   },
+   "after": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1704063599999999,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "clock local Pacific/Kiritimati now 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   },
+   "after": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local Pacific/Kiritimati now 1718446830123456 '3 days'",
+   "args": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "input_value": "3 days",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 3,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "3 days"
+   },
+   "after": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock local Pacific/Kiritimati now 1718446830123456 'P1D'",
+   "args": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1718446830123456,
+     "step": 3600000000
+    },
+    "input_value": "P1D",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   },
+   "after": {
+    "ctx": {
+     "local": "Pacific/Kiritimati",
+     "now": 1718446830123456,
+     "step": 3600000000,
+     "reads": 0
+    }
+   }
+  }
+ ]
+}

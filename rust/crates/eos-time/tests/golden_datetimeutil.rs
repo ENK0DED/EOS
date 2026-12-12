@@ -207,12 +207,45 @@ fn decode_args(call: &Call, name: &str) -> Result<Input, Error> {
     decode(call.arg(name)?)
 }
 
+/// `START` of the recorder: the clock when the modelled process started.
+const START: i64 = 1_718_446_830_123_456;
+
+/// The context of a call: `now`, pendulum's `local` zone, and the optional `start`
+/// (dateutil's parser year), `tz` (`TZ` of the C library) and `step` (an advancing clock).
 fn context(call: &Call) -> Result<Context, Error> {
     let ctx = call.arg("ctx")?;
+    let Value::Map(keys) = ctx else {
+        return Err(err("ctx is not a dict"));
+    };
     let now = ctx.get("now")?.as_i64()?;
-    let mut context = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(now));
+    let tz = opt(keys, "tz")
+        .map(Value::as_str)
+        .transpose()?
+        .unwrap_or("UTC");
+    let clock = match opt(keys, "step") {
+        Some(step) => Clock::Advancing {
+            start: now,
+            step: step.as_i64()?,
+        },
+        None => Clock::Frozen(now),
+    };
+    let mut context = Context::new(TzSource::Bundled, Environ::tz(tz), clock);
+    context.start_us = opt(keys, "start")
+        .map(Value::as_i64)
+        .transpose()?
+        .unwrap_or(START);
     context.pendulum_local = Some(ctx.get("local")?.as_str()?.to_owned());
     Ok(context)
+}
+
+/// `ctx` after a call with an advancing clock: `reads` is how often it read the clock.
+fn ctx_after(call: &Call, reads: i64) -> Result<Value, Error> {
+    let Value::Map(keys) = call.arg("ctx")? else {
+        return Err(err("ctx is not a dict"));
+    };
+    let mut keys = keys.clone();
+    keys.insert("reads".to_owned(), int(reads));
+    Ok(Value::Map(keys))
 }
 
 // ---------------------------------------------------------------- encoding
@@ -416,8 +449,13 @@ fn replay(name: &str, run: impl Fn(&Call) -> Result<PyResult<Value>, Error>) -> 
     let mut report = Report::new();
     for call in &Case::load(&format!("datetimeutil/{name}"))?.calls {
         let ctx = context(call)?;
+        // The clone shares the process, so it sees the clock reads of the call.
+        let probe = ctx.clone();
         let outcome = with_context(ctx, || run(call))?;
         report.add(check(call, outcome));
+        if call.changed().any(|n| n == "ctx") {
+            report.add(call.compare_after("ctx", ctx_after(call, probe.clock_reads())?));
+        }
     }
     report.finish();
     Ok(())
@@ -434,7 +472,26 @@ fn datetime_arg(call: &Call, name: &str) -> Result<DateTime, Error> {
 
 #[test]
 fn to_datetime() -> Result<(), Error> {
-    replay("to_datetime", |call| {
+    replay("to_datetime", to_datetime_call)
+}
+
+#[test]
+fn process_to_datetime() -> Result<(), Error> {
+    replay("process_to_datetime", to_datetime_call)
+}
+
+#[test]
+fn process_to_time() -> Result<(), Error> {
+    replay("process_to_time", to_time_call)
+}
+
+#[test]
+fn process_to_duration() -> Result<(), Error> {
+    replay("process_to_duration", to_duration_call)
+}
+
+fn to_datetime_call(call: &Call) -> Result<PyResult<Value>, Error> {
+    {
         let (value, as_string, zone) = (
             decode_args(call, "date_input")?,
             decode_args(call, "as_string")?,
@@ -446,12 +503,16 @@ fn to_datetime() -> Result<(), Error> {
             dtu::to_datetime(&value, &as_string, &zone, to_naiv, to_maxtime)
                 .and_then(|r| formatted(r, encode_datetime)),
         )
-    })
+    }
 }
 
 #[test]
 fn to_time() -> Result<(), Error> {
-    replay("to_time", |call| {
+    replay("to_time", to_time_call)
+}
+
+fn to_time_call(call: &Call) -> Result<PyResult<Value>, Error> {
+    {
         let (value, zone, as_string) = (
             decode_args(call, "value")?,
             decode_args(call, "in_timezone")?,
@@ -460,18 +521,20 @@ fn to_time() -> Result<(), Error> {
         let to_naive = decode_args(call, "to_naive")?.truthy();
         Ok(dtu::to_time(&value, &zone, to_naive, &as_string)
             .and_then(|r| formatted(r, |t| Ok(encode_time(t)))))
-    })
+    }
 }
 
 #[test]
 fn to_duration() -> Result<(), Error> {
-    replay("to_duration", |call| {
-        let (value, as_string) = (
-            decode_args(call, "input_value")?,
-            decode_args(call, "as_string")?,
-        );
-        Ok(dtu::to_duration(&value, &as_string).and_then(|r| formatted(r, encode_duration)))
-    })
+    replay("to_duration", to_duration_call)
+}
+
+fn to_duration_call(call: &Call) -> Result<PyResult<Value>, Error> {
+    let (value, as_string) = (
+        decode_args(call, "input_value")?,
+        decode_args(call, "as_string")?,
+    );
+    Ok(dtu::to_duration(&value, &as_string).and_then(|r| formatted(r, encode_duration)))
 }
 
 #[test]
