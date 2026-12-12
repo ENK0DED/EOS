@@ -1,0 +1,1517 @@
+//! The model helpers of `akkudoktoreos/core/pydantic.py` (lines 1–955 and 1500–1520):
+//! `deep_merge`, `merge_models`, `PydanticModelNestedValueMixin`, `PydanticBaseModel` and
+//! the private attributes. `PydanticDateTimeData`, `PydanticDateTimeDataFrame` and
+//! `PydanticDateTimeSeries` (lines 956–1499) are not part of this crate.
+//!
+//! How the port expresses what Python does with objects:
+//!
+//! - A model instance is a [`Value::Model`] the caller owns. The mixin's methods take it
+//!   as `&Value` or, where Python changes it in place, as `&mut Value`; the walk of
+//!   `_set_nested_value` keeps the path from the instance to the value it is at and
+//!   changes that value in place, so what Python changes through a reference (a list it
+//!   appends to, a nested model it assigns to) changes inside the instance here too.
+//! - Python keeps the private state of `set_private_attr` in a module-level
+//!   `WeakKeyDictionary` keyed by the instance (its hash, `hash(_uuid)`, and `==`). The
+//!   port keeps it in a [`PrivateStore`] the caller owns and passes, keyed by the `_uuid`
+//!   of the instance: two instances with the same `_uuid` share an entry here, in Python
+//!   only while they also compare equal.
+//! - A callback of `track_nested_value` is a Python function object: here a
+//!   [`Value::Ext`] made by [`function`], so the registry of callbacks is a plain dict of
+//!   lists as in Python, and `id(callback)` is the address of the shared object.
+//! - `hash(instance)` is `hash(instance._uuid)`, the SipHash of Python's `str` hash under
+//!   `PYTHONHASHSEED=0` ([`crate::pyhash`]); with another seed Python's value differs.
+
+use std::borrow::Cow;
+use std::collections::hash_map::RandomState;
+use std::hash::{BuildHasher, Hasher};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use eos_pydantic::model::{self, Error as ModelError};
+use eos_pydantic::schema::{
+    ComputedField, Config, Default as FieldDefault, ModelBuilder, ModelClass, ModelField,
+};
+use eos_pydantic::serialize::{self, DumpOptions};
+use eos_pydantic::value::{Dict, ExtObject, ExtValue, ModelInstance, Value, py_eq, py_hash};
+use eos_time::pystr;
+
+use crate::error::{PyError, PyResult};
+use crate::hint::{Builtin, ClassRef, Hint, field_hint, type_repr};
+use crate::pyhash::str_hash;
+use crate::pyjson;
+
+// --------------------------------------------------------------------------------------
+// deep_merge, merge_models
+// --------------------------------------------------------------------------------------
+
+/// `deep_merge(source_data, update_data)`: dicts merged by key (the order and the key
+/// objects of the source, new keys last), anything else replaced by the update.
+///
+/// The reference returns objects of its inputs (a value of the update is the same object
+/// in the result); the port returns copies.
+#[must_use]
+pub fn deep_merge(source_data: &Value, update_data: &Value) -> Value {
+    if let (Value::Dict(source), Value::Dict(update)) = (source_data, update_data) {
+        let mut merged = source.clone();
+        for (key, update_value) in update.iter() {
+            let value = match merged.get(key) {
+                Some(existing) => deep_merge(existing, update_value),
+                None => update_value.clone(),
+            };
+            merged.insert(key.clone(), value);
+        }
+        return Value::Dict(merged);
+    }
+    update_data.clone()
+}
+
+/// `merge_models(source, update_dict)`: the source dumped with `exclude_unset=True` and
+/// without computed fields, then [`deep_merge`] with the update.
+///
+/// # Errors
+///
+/// The errors of `model_dump`.
+pub fn merge_models(source: &Value, update_dict: &Value) -> PyResult<Value> {
+    let args = DumpArgs {
+        options: DumpOptions {
+            exclude_unset: true,
+            ..DumpOptions::default()
+        },
+        exclude_computed_fields: Some(true),
+        ..DumpArgs::default()
+    };
+    let source_dict = model_dump(source, &args)?;
+    Ok(deep_merge(&source_dict, update_dict))
+}
+
+// --------------------------------------------------------------------------------------
+// Objects of the reference that are no data: PydanticUndefined, functions
+// --------------------------------------------------------------------------------------
+
+/// `pydantic_core.PydanticUndefined`: the default of a required field, which
+/// `reset_to_defaults` assigns.
+#[derive(Debug)]
+pub struct Undefined;
+
+impl ExtObject for Undefined {
+    fn type_name(&self) -> &str {
+        "PydanticUndefinedType"
+    }
+
+    fn repr(&self) -> String {
+        "PydanticUndefined".to_owned()
+    }
+
+    fn str(&self) -> String {
+        "PydanticUndefined".to_owned()
+    }
+
+    fn equals(&self, other: &dyn ExtObject) -> bool {
+        other.as_any().is::<Self>()
+    }
+
+    fn is_instance_of(&self, class: &str) -> bool {
+        class == "PydanticUndefinedType"
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
+    fn json_str(&self) -> Option<String> {
+        None
+    }
+
+    fn class_repr(&self) -> String {
+        "<class 'pydantic_core._pydantic_core.PydanticUndefinedType'>".to_owned()
+    }
+}
+
+/// `PydanticUndefined`.
+#[must_use]
+pub fn undefined() -> Value {
+    Value::Ext(ExtValue(Arc::new(Undefined)))
+}
+
+/// Returns whether a value is `PydanticUndefined`.
+#[must_use]
+pub fn is_undefined(value: &Value) -> bool {
+    matches!(value, Value::Ext(ext) if ext.0.as_any().is::<Undefined>())
+}
+
+/// The signature of a callback of `track_nested_value`:
+/// `callback(model_instance, set_path, old_value, new_value)`.
+pub type CallbackFn = dyn Fn(&Value, &str, &Value, &Value) -> PyResult<()> + Send + Sync;
+
+/// A Python function object: a callback of `track_nested_value`.
+pub struct Function(Arc<CallbackFn>);
+
+impl std::fmt::Debug for Function {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Function")
+    }
+}
+
+impl ExtObject for Function {
+    fn type_name(&self) -> &str {
+        "function"
+    }
+
+    fn repr(&self) -> String {
+        format!("<function callback at {:#x}>", self as *const Self as usize)
+    }
+
+    fn str(&self) -> String {
+        self.repr()
+    }
+
+    fn equals(&self, other: &dyn ExtObject) -> bool {
+        std::ptr::eq(
+            other.as_any() as *const dyn std::any::Any as *const (),
+            self as *const Self as *const (),
+        )
+    }
+
+    fn is_instance_of(&self, class: &str) -> bool {
+        class == "function"
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
+    fn json_str(&self) -> Option<String> {
+        None
+    }
+}
+
+/// A function object for `track_nested_value`; clones of the value are the same object.
+pub fn function(
+    func: impl Fn(&Value, &str, &Value, &Value) -> PyResult<()> + Send + Sync + 'static,
+) -> Value {
+    Value::Ext(ExtValue(Arc::new(Function(Arc::new(func)))))
+}
+
+/// `id(value)` of a function object.
+fn function_id(value: &Value) -> Option<usize> {
+    match value {
+        Value::Ext(ext) if ext.0.as_any().is::<Function>() => {
+            Some(Arc::as_ptr(&ext.0).cast::<()>() as usize)
+        }
+        _ => None,
+    }
+}
+
+/// `callback(instance, set_path, old, new)`.
+fn call(callback: &Value, instance: &Value, path: &str, old: &Value, new: &Value) -> PyResult<()> {
+    match callback {
+        Value::Ext(ext) => match ext.0.as_any().downcast_ref::<Function>() {
+            Some(func) => (func.0)(instance, path, old, new),
+            None => Err(not_callable(callback)),
+        },
+        _ => Err(not_callable(callback)),
+    }
+}
+
+fn not_callable(value: &Value) -> PyError {
+    PyError::type_error(format!("'{}' object is not callable", value.type_name()))
+}
+
+// --------------------------------------------------------------------------------------
+// hash, private state
+// --------------------------------------------------------------------------------------
+
+/// Returns whether a class is a `PydanticBaseModel`: it has the private `_uuid`.
+#[must_use]
+pub fn is_base_model(class: &ModelClass) -> bool {
+    class.private.iter().any(|(name, _)| name == "_uuid")
+}
+
+fn private_value<'a>(model: &'a ModelInstance, name: &str) -> Option<&'a Value> {
+    model
+        .private
+        .as_ref()?
+        .iter()
+        .find(|(key, _)| key == name)
+        .map(|(_, value)| value)
+}
+
+/// `hash(value)` of a value that a hash of the port covers.
+fn value_hash(value: &Value) -> PyResult<i64> {
+    if let Value::Str(text) = value {
+        return Ok(str_hash(text));
+    }
+    if let Some(hash) = py_hash(value) {
+        return Ok(hash);
+    }
+    match value {
+        Value::List(_) | Value::Dict(_) | Value::Set(_) => Err(PyError::type_error(format!(
+            "unhashable type: '{}'",
+            value.type_name()
+        ))),
+        Value::Model(_) => model_hash(value),
+        other => Err(PyError::unported(format!(
+            "hash() of a {} is not ported",
+            other.type_name()
+        ))),
+    }
+}
+
+/// `hash(instance)`: `PydanticBaseModel.__hash__` is `hash(self._uuid)`.
+///
+/// # Errors
+///
+/// `TypeError: unhashable type` of a model that is not a `PydanticBaseModel` (`BaseModel`
+/// sets `__hash__` to `None`) or of a `_uuid` that has no hash; `AttributeError` of an
+/// instance without `_uuid`; `Unported` for the hash pydantic generates for a frozen
+/// `BaseModel` and for values whose hash the port does not compute.
+pub fn model_hash(instance: &Value) -> PyResult<i64> {
+    let Value::Model(model) = instance else {
+        return value_hash(instance);
+    };
+    if is_base_model(&model.class) {
+        let uuid = private_value(model, "_uuid").ok_or_else(|| no_attribute(model, "_uuid"))?;
+        return value_hash(uuid);
+    }
+    if model.class.config.frozen {
+        return Err(PyError::unported(
+            "the hash pydantic generates for a frozen model is not ported",
+        ));
+    }
+    Err(PyError::type_error(format!(
+        "unhashable type: '{}'",
+        model.class.name
+    )))
+}
+
+/// The private state of `set_private_attr`, `get_private_attr` and `del_private_attr`
+/// (the module-level `_model_private_state` of the reference), owned by the caller.
+#[derive(Debug, Clone, Default)]
+pub struct PrivateStore {
+    entries: Vec<(Value, Vec<(String, Value)>)>,
+}
+
+/// The key of an instance in the store: its `_uuid`, after `hash(instance)` succeeded.
+fn store_key(instance: &Value) -> PyResult<Value> {
+    model_hash(instance)?;
+    match instance {
+        Value::Model(model) => private_value(model, "_uuid")
+            .cloned()
+            .ok_or_else(|| no_attribute(model, "_uuid")),
+        other => Ok(other.clone()),
+    }
+}
+
+impl PrivateStore {
+    /// An empty store.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    fn entry(&self, key: &Value) -> Option<&Vec<(String, Value)>> {
+        self.entries
+            .iter()
+            .find(|(existing, _)| py_eq(existing, key))
+            .map(|(_, attrs)| attrs)
+    }
+
+    /// `set_private_attr(model, key, value)`.
+    ///
+    /// # Errors
+    ///
+    /// The `TypeError` of an instance without a hash (see [`model_hash`]).
+    pub fn set(&mut self, instance: &Value, key: &str, value: Value) -> PyResult<()> {
+        let id = store_key(instance)?;
+        let position = match self
+            .entries
+            .iter()
+            .position(|(existing, _)| py_eq(existing, &id))
+        {
+            Some(position) => position,
+            None => {
+                self.entries.push((id, Vec::new()));
+                self.entries.len() - 1
+            }
+        };
+        let attrs = &mut self.entries[position].1;
+        match attrs.iter_mut().find(|(name, _)| name == key) {
+            Some(entry) => entry.1 = value,
+            None => attrs.push((key.to_owned(), value)),
+        }
+        Ok(())
+    }
+
+    /// `get_private_attr(model, key, default)`.
+    ///
+    /// # Errors
+    ///
+    /// The `TypeError` of an instance without a hash.
+    pub fn get(&self, instance: &Value, key: &str, default: Value) -> PyResult<Value> {
+        let id = store_key(instance)?;
+        Ok(self
+            .entry(&id)
+            .and_then(|attrs| attrs.iter().find(|(name, _)| name == key))
+            .map_or(default, |(_, value)| value.clone()))
+    }
+
+    /// `del_private_attr(model, key)`.
+    ///
+    /// # Errors
+    ///
+    /// The `TypeError` of an instance without a hash.
+    pub fn del(&mut self, instance: &Value, key: &str) -> PyResult<()> {
+        let id = store_key(instance)?;
+        if let Some((_, attrs)) = self
+            .entries
+            .iter_mut()
+            .find(|(existing, _)| py_eq(existing, &id))
+        {
+            attrs.retain(|(name, _)| name != key);
+        }
+        Ok(())
+    }
+}
+
+// --------------------------------------------------------------------------------------
+// getattr
+// --------------------------------------------------------------------------------------
+
+/// The attributes of `pydantic.BaseModel` that are no dunder names (`dir(BaseModel)`).
+const BASE_MODEL_ATTRIBUTES: [&str; 35] = [
+    "_abc_impl",
+    "_calculate_keys",
+    "_copy_and_set_values",
+    "_get_value",
+    "_iter",
+    "_setattr_handler",
+    "construct",
+    "copy",
+    "dict",
+    "from_orm",
+    "json",
+    "model_computed_fields",
+    "model_config",
+    "model_construct",
+    "model_copy",
+    "model_dump",
+    "model_dump_json",
+    "model_extra",
+    "model_fields",
+    "model_fields_set",
+    "model_json_schema",
+    "model_parametrized_name",
+    "model_post_init",
+    "model_rebuild",
+    "model_validate",
+    "model_validate_json",
+    "model_validate_strings",
+    "parse_file",
+    "parse_obj",
+    "parse_raw",
+    "schema",
+    "schema_json",
+    "update_forward_refs",
+    "validate",
+    "_field_extra_dict",
+];
+
+/// The methods of the mixin and of `PydanticBaseModel`.
+const MIXIN_ATTRIBUTES: [&str; 15] = [
+    "_get_key_types",
+    "_initialize_value",
+    "_set_nested_value",
+    "_validate_path_structure",
+    "get_nested_value",
+    "set_nested_value",
+    "track_nested_value",
+    "field_deprecated",
+    "field_description",
+    "field_examples",
+    "from_dict",
+    "from_json",
+    "reset_to_defaults",
+    "to_dict",
+    "to_json",
+];
+
+/// Whether `getattr(instance, name)` finds an attribute of the class (a method, a
+/// validator, `model_config`, a dunder name), which the port does not reproduce.
+fn is_class_attribute(class: &ModelClass, name: &str) -> bool {
+    (name.len() > 4 && name.starts_with("__") && name.ends_with("__"))
+        || BASE_MODEL_ATTRIBUTES.contains(&name)
+        || MIXIN_ATTRIBUTES.contains(&name)
+        || class.field_validators.iter().any(|v| v.name == name)
+        || class.model_validators.iter().any(|v| v.name == name)
+        || class.field_serializers.iter().any(|s| s.name == name)
+}
+
+fn no_attribute(model: &ModelInstance, name: &str) -> PyError {
+    PyError::attribute(format!(
+        "{} object has no attribute {}",
+        pystr::repr(&model.class.name),
+        pystr::repr(name)
+    ))
+}
+
+/// `getattr(instance, name)` of a pydantic model: a computed field, `__dict__`, a private
+/// attribute, an extra attribute (`BaseModel.__getattr__`).
+///
+/// # Errors
+///
+/// `AttributeError` of a name the instance does not have (from the `KeyError` of the
+/// private or extra attributes, if it has some); `Unported` for an attribute of the class
+/// (a method, `model_config`, a dunder name).
+pub fn getattr(model: &ModelInstance, name: &str) -> PyResult<Value> {
+    let class = &model.class;
+    if let Some(computed) = class.computed.iter().find(|c| c.name == name) {
+        return Ok((computed.func)(model));
+    }
+    if let Some((_, value)) = model.dict.iter().find(|(key, _)| key == name) {
+        return Ok(value.clone());
+    }
+    if is_class_attribute(class, name) {
+        return Err(PyError::unported(format!(
+            "the class attribute {name:?} of {} is not ported",
+            class.name
+        )));
+    }
+    if class.private.iter().any(|(private, _)| private == name) {
+        return private_value(model, name)
+            .cloned()
+            .ok_or_else(|| no_attribute(model, name).from_cause(PyError::key(name)));
+    }
+    if let Some(extra) = &model.extra
+        && !extra.is_empty()
+    {
+        return extra
+            .iter()
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.clone())
+            .ok_or_else(|| no_attribute(model, name).from_cause(PyError::key(name)));
+    }
+    Err(no_attribute(model, name))
+}
+
+// --------------------------------------------------------------------------------------
+// The nested-value mixin: types
+// --------------------------------------------------------------------------------------
+
+/// `PydanticModelNestedValueMixin._get_key_types(model, key)`: the types along a field,
+/// `Optional` and `Union` unwrapped, `list` and `dict` kept as their origin, only the value
+/// type of a dict.
+///
+/// # Errors
+///
+/// `TypeError` of a computed field or a name that is no field.
+pub fn get_key_types(class: &ModelClass, key: &str) -> PyResult<Vec<Hint>> {
+    let Some(annotation) = field_hint(class, key) else {
+        if class.computed.iter().any(|c| c.name == key) {
+            return Err(PyError::type_error(format!(
+                "Field '{key}' of model '{}' is a read-only computed field and cannot be updated.",
+                class.name
+            )));
+        }
+        return Err(PyError::type_error(format!(
+            "Field '{key}' does not exist in model '{}'.",
+            class.name
+        )));
+    };
+    let mut nested = Vec::new();
+    let mut queue = std::collections::VecDeque::from([annotation]);
+    while let Some(hint) = queue.pop_front() {
+        match hint {
+            Hint::Union(members) => {
+                queue.extend(members.into_iter().filter(|member| !member.is_none_type()));
+            }
+            Hint::Generic {
+                origin: Builtin::List,
+                args,
+                ..
+            } => {
+                nested.push(Hint::Class(ClassRef::Builtin(Builtin::List)));
+                if let Some(first) = args.into_iter().next() {
+                    queue.push_back(first);
+                }
+            }
+            Hint::Generic {
+                origin: Builtin::Dict,
+                args,
+                ..
+            } => {
+                nested.push(Hint::Class(ClassRef::Builtin(Builtin::Dict)));
+                if args.len() == 2
+                    && let Some(value) = args.into_iter().nth(1)
+                {
+                    queue.push_back(value);
+                }
+            }
+            other => nested.push(other),
+        }
+    }
+    Ok(nested)
+}
+
+/// `PydanticModelNestedValueMixin._initialize_value(type_hint)`: `[]` and `{}` for lists
+/// and dicts, `model_construct()` for a model, `cls()` for another class.
+///
+/// # Errors
+///
+/// `TypeError` of a model or class that cannot be built without arguments and of a hint
+/// that is no class; `Unported` for a class of another crate.
+pub fn initialize_value(type_hint: &Hint) -> PyResult<Option<Value>> {
+    match type_hint {
+        Hint::Generic {
+            origin: Builtin::List,
+            ..
+        } => Ok(Some(Value::List(Vec::new()))),
+        Hint::Generic {
+            origin: Builtin::Dict,
+            ..
+        } => Ok(Some(Value::Dict(Dict::new()))),
+        Hint::Class(ClassRef::Model(class)) => {
+            if class.root {
+                return Err(PyError::type_error(format!(
+                    "Failed to initialize model '{}': RootModel.model_construct() missing 1 \
+                     required positional argument: 'root'",
+                    class.name
+                )));
+            }
+            Ok(Some(model::model_construct(class, Vec::new())))
+        }
+        Hint::Class(ClassRef::Builtin(builtin)) => Ok(match builtin {
+            Builtin::NoneType => None,
+            Builtin::Bool => Some(Value::Bool(false)),
+            Builtin::Int => Some(Value::from(0)),
+            Builtin::Float => Some(Value::Float(0.0)),
+            Builtin::Str => Some(Value::Str(String::new())),
+            Builtin::Bytes => Some(Value::Bytes(Vec::new())),
+            Builtin::List => Some(Value::List(Vec::new())),
+            Builtin::Dict => Some(Value::Dict(Dict::new())),
+            Builtin::Tuple => Some(Value::Tuple(Vec::new())),
+            Builtin::Set => Some(Value::Set(Vec::new())),
+            Builtin::FrozenSet => Some(Value::FrozenSet(Vec::new())),
+        }),
+        Hint::Class(ClassRef::Enum(class)) => Err(PyError::type_error(format!(
+            "Failed to initialize instance of '{}': EnumType.__call__() missing 1 required \
+             positional argument: 'value'",
+            class.name
+        ))),
+        Hint::Class(ClassRef::Ext(name)) => Err(PyError::unported(format!(
+            "{name}() of _initialize_value is not ported"
+        ))),
+        Hint::Any => Err(PyError::type_error(
+            "Failed to initialize instance of 'Any': Any cannot be instantiated",
+        )),
+        other => Err(PyError::type_error(format!(
+            "Unsupported type hint '{}' for initialization.",
+            other.repr()
+        ))),
+    }
+}
+
+/// `parent_key_types[position]`.
+fn type_at(types: &[Hint], position: usize) -> PyResult<Hint> {
+    types
+        .get(position)
+        .cloned()
+        .ok_or_else(|| PyError::index("list index out of range"))
+}
+
+fn hints_repr(types: &[Hint]) -> String {
+    format!(
+        "[{}]",
+        types.iter().map(Hint::repr).collect::<Vec<_>>().join(", ")
+    )
+}
+
+fn keys_repr(keys: &[String]) -> String {
+    format!(
+        "[{}]",
+        keys.iter()
+            .map(|key| pystr::repr(key))
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
+}
+
+// --------------------------------------------------------------------------------------
+// The nested-value mixin: list indices
+// --------------------------------------------------------------------------------------
+
+/// `int(key)` of a path segment.
+#[derive(Debug, Clone, Copy)]
+enum Index {
+    /// Fits in an `i128`.
+    Small(i128),
+    /// Above `i128::MAX`.
+    HugePositive,
+    /// Below `i128::MIN`.
+    HugeNegative,
+}
+
+fn parse_index(key: &str) -> PyResult<Index> {
+    let int = pystr::int(key)?;
+    Ok(match int.to_i128() {
+        Some(small) => Index::Small(small),
+        None if int.is_negative() => Index::HugeNegative,
+        None => Index::HugePositive,
+    })
+}
+
+impl Index {
+    /// `len(model) > idx`.
+    fn below_len(self, len: usize) -> bool {
+        match self {
+            Self::Small(index) => i128::try_from(len).is_ok_and(|len| len > index),
+            Self::HugePositive => false,
+            Self::HugeNegative => true,
+        }
+    }
+
+    /// The position of `model[idx]`.
+    fn position(self, len: usize) -> PyResult<usize> {
+        let cannot_fit = || PyError::index("cannot fit 'int' into an index-sized integer");
+        let Self::Small(index) = self else {
+            return Err(cannot_fit());
+        };
+        let index = i64::try_from(index).map_err(|_| cannot_fit())?;
+        let len = i64::try_from(len).map_err(|_| cannot_fit())?;
+        let resolved = if index < 0 { index + len } else { index };
+        if resolved < 0 || resolved >= len {
+            return Err(PyError::index("list index out of range"));
+        }
+        usize::try_from(resolved).map_err(|_| cannot_fit())
+    }
+}
+
+/// The message of an index that is no int.
+fn invalid_index(
+    key: &str,
+    path: &str,
+    parent: &Value,
+    parent_key: &[String],
+    model: &Value,
+    error: &PyError,
+) -> PyError {
+    PyError::index(format!(
+        "Invalid list index '{key}' at '{path}': key = '{key}'; parent = '{}', parent_key = \
+         '{}'; model = '{}'; {error}",
+        parent.str(),
+        keys_repr(parent_key),
+        model.str()
+    ))
+}
+
+/// How many items `_set_nested_value` appends to a list at most before it reports the
+/// `MemoryError` Python reaches by appending until the memory is full.
+pub const LIST_EXTENSION_LIMIT: usize = 1 << 20;
+
+// --------------------------------------------------------------------------------------
+// The nested-value mixin: get, validate
+// --------------------------------------------------------------------------------------
+
+fn segments(path: &str) -> Vec<&str> {
+    path.trim_matches('/').split('/').collect()
+}
+
+/// One step of `get_nested_value`.
+fn get_step<'a>(model: &'a Value, key: &str, path: &str) -> PyResult<Cow<'a, Value>> {
+    match model {
+        Value::List(items) => {
+            let position = parse_index(key).and_then(|index| index.position(items.len()));
+            match position {
+                Ok(position) => Ok(Cow::Borrowed(&items[position])),
+                Err(error) => Err(PyError::index(format!(
+                    "Invalid list index at '{path}': {key}; {error}"
+                ))),
+            }
+        }
+        Value::Dict(dict) => match dict.get(&Value::Str(key.to_owned())) {
+            Some(value) => Ok(Cow::Borrowed(value)),
+            None => Err(PyError::key(&format!(
+                "Invalid dict key at '{path}': {key}; {}",
+                PyError::key(key)
+            ))),
+        },
+        Value::Model(instance) => getattr(instance, key).map(Cow::Owned),
+        _ => Err(PyError::key(&format!("Key '{key}' not found in model."))),
+    }
+}
+
+/// `PydanticModelNestedValueMixin.get_nested_value(path)`.
+///
+/// # Errors
+///
+/// `IndexError` and `KeyError` of a list index or dict key that is not there,
+/// `AttributeError` of an attribute a model does not have, `KeyError` below a value that
+/// is no container.
+pub fn get_nested_value(instance: &Value, path: &str) -> PyResult<Value> {
+    let mut current: Cow<'_, Value> = Cow::Borrowed(instance);
+    for key in segments(path) {
+        current = match current {
+            Cow::Borrowed(value) => get_step(value, key, path)?,
+            Cow::Owned(value) => Cow::Owned(get_step(&value, key, path)?.into_owned()),
+        };
+    }
+    Ok(current.into_owned())
+}
+
+/// `PydanticModelNestedValueMixin._validate_path_structure(path)`: walks the path by the
+/// types of the model, values that are `None` initialized on the way (on copies; the
+/// instance does not change).
+///
+/// # Errors
+///
+/// `TypeError` of a name that is no field, `IndexError` of a list index that is no int or
+/// below the list, `KeyError` below a value that is no container, the errors of
+/// [`initialize_value`].
+pub fn validate_path_structure(instance: &Value, path: &str) -> PyResult<()> {
+    let elements = segments(path);
+    let mut model: Value = instance.clone();
+    let mut parent: Value = instance.clone();
+    let mut parent_key: Vec<String> = Vec::new();
+    let mut parent_key_types: Vec<Hint> = Vec::new();
+    for (i, key) in elements.iter().enumerate() {
+        let is_final_key = i == elements.len() - 1;
+        parent_key.push((*key).to_owned());
+        let next_value = match &model {
+            Value::Model(instance) => {
+                parent = model.clone();
+                parent_key = vec![(*key).to_owned()];
+                parent_key_types = get_key_types(&instance.class, key)?;
+                if is_final_key {
+                    return Ok(());
+                }
+                match instance.dict.iter().find(|(name, _)| name == key) {
+                    Some((_, value)) if !matches!(value, Value::None) => value.clone(),
+                    _ => {
+                        let next_type = type_at(&parent_key_types, parent_key.len() - 1)?;
+                        initialize_value(&next_type)?.unwrap_or(Value::None)
+                    }
+                }
+            }
+            Value::List(items) => {
+                let index = parse_index(key).map_err(|error| {
+                    invalid_index(key, path, &parent, &parent_key, &model, &error)
+                })?;
+                type_at(&parent_key_types, parent_key.len() - 1)?;
+                if !index.below_len(items.len()) {
+                    return Ok(());
+                }
+                let next = items[index.position(items.len())?].clone();
+                if is_final_key {
+                    return Ok(());
+                }
+                next
+            }
+            Value::Dict(dict) => {
+                type_at(&parent_key_types, parent_key.len() - 1)?;
+                if is_final_key {
+                    return Ok(());
+                }
+                match dict.get(&Value::Str((*key).to_owned())) {
+                    Some(value) => value.clone(),
+                    None => return Ok(()),
+                }
+            }
+            _ => return Err(PyError::key(&format!("Key '{key}' not found in model."))),
+        };
+        model = next_value;
+    }
+    Ok(())
+}
+
+// --------------------------------------------------------------------------------------
+// The nested-value mixin: set
+// --------------------------------------------------------------------------------------
+
+/// A step from the instance to a value inside it.
+#[derive(Debug, Clone)]
+enum Step {
+    /// A field of a model (`__dict__`).
+    Attr(String),
+    /// `root` of a `RootModel`.
+    Root,
+    /// An item of a list.
+    Index(usize),
+    /// A str key of a dict.
+    Key(String),
+}
+
+fn resolve<'a>(value: &'a Value, steps: &[Step]) -> Option<&'a Value> {
+    let Some((first, rest)) = steps.split_first() else {
+        return Some(value);
+    };
+    let next = match (first, value) {
+        (Step::Attr(name), Value::Model(model)) => model
+            .dict
+            .iter()
+            .find(|(key, _)| key == name)
+            .map(|(_, v)| v),
+        (Step::Root, Value::Model(model)) => model
+            .dict
+            .iter()
+            .find(|(key, _)| key == "root")
+            .map(|(_, v)| v),
+        (Step::Index(index), Value::List(items)) => items.get(*index),
+        (Step::Key(key), Value::Dict(dict)) => dict.get(&Value::Str(key.clone())),
+        _ => None,
+    }?;
+    resolve(next, rest)
+}
+
+/// Runs `f` on the value at `steps`; a dict on the way is rebuilt with its entries in
+/// their order (`eos-pydantic`'s dict lends no entry mutably).
+fn with_mut<R>(value: &mut Value, steps: &[Step], f: impl FnOnce(&mut Value) -> R) -> Option<R> {
+    let Some((first, rest)) = steps.split_first() else {
+        return Some(f(value));
+    };
+    match (first, value) {
+        (Step::Attr(name), Value::Model(model)) => {
+            let slot = model.dict.iter_mut().find(|(key, _)| key == name)?;
+            with_mut(&mut slot.1, rest, f)
+        }
+        (Step::Root, Value::Model(model)) => {
+            let slot = model.dict.iter_mut().find(|(key, _)| key == "root")?;
+            with_mut(&mut slot.1, rest, f)
+        }
+        (Step::Index(index), Value::List(items)) => with_mut(items.get_mut(*index)?, rest, f),
+        (Step::Key(key), Value::Dict(dict)) => {
+            let wanted = Value::Str(key.clone());
+            let mut pairs = std::mem::take(dict).into_pairs();
+            let result = match pairs.iter().position(|(k, _)| py_eq(k, &wanted)) {
+                Some(position) => with_mut(&mut pairs[position].1, rest, f),
+                None => None,
+            };
+            let mut rebuilt = Dict::new();
+            for (k, v) in pairs {
+                rebuilt.insert(k, v);
+            }
+            *dict = rebuilt;
+            result
+        }
+        _ => None,
+    }
+}
+
+/// The walk lost the value it was at: cannot happen, the steps were just resolved.
+fn lost() -> PyError {
+    PyError::new(
+        "RuntimeError",
+        "the walk of set_nested_value lost its place",
+    )
+}
+
+/// `model.__pydantic_validator__.validate_assignment(model, key, value)`: assignment with
+/// validation whatever `validate_assignment` of the model's config says, and into a
+/// frozen model too (pydantic checks `frozen=True` of the model in `BaseModel.__setattr__`,
+/// not in the validator; a frozen field still fails with `frozen_field`).
+///
+/// `eos-pydantic` validates an assignment only through `setattr`, only with
+/// `validate_assignment=True` and refuses it with `frozen=True`; for such a model the
+/// assignment runs on the class with `validate_assignment` set and `frozen` unset, and the
+/// instance gets its class back afterwards.
+fn validate_assignment(target: &mut Value, key: &str, value: Value) -> Result<(), ModelError> {
+    let Value::Model(instance) = target else {
+        return model::setattr(target, key, value);
+    };
+    if instance.class.config.validate_assignment && !instance.class.config.frozen {
+        return model::setattr(target, key, value);
+    }
+    let original = Arc::clone(&instance.class);
+    instance.class = Arc::new(ModelClass {
+        name: original.name.clone(),
+        config: Config {
+            validate_assignment: true,
+            frozen: false,
+            ..original.config.clone()
+        },
+        root: original.root,
+        fields: original.fields.clone(),
+        field_validators: original.field_validators.clone(),
+        model_validators: original.model_validators.clone(),
+        computed: original.computed.clone(),
+        field_serializers: original.field_serializers.clone(),
+        private: original.private.clone(),
+    });
+    let result = model::setattr(target, key, value);
+    if let Value::Model(instance) = target {
+        instance.class = original;
+    }
+    result
+}
+
+fn unable(
+    key: &str,
+    path: &str,
+    next_type: &Hint,
+    parent_key: &[String],
+    types: &[Hint],
+) -> PyError {
+    PyError::type_error(format!(
+        "Unable to initialize missing value for key '{key}' in path '{path}' with type {} of \
+         {}:{}.",
+        next_type.repr(),
+        keys_repr(parent_key),
+        hints_repr(types)
+    ))
+}
+
+/// The check of `_set_nested_value` before it writes into a list or dict.
+fn check_type(next_type: &Hint, key: &str, path: &str, value: &Value) -> PyResult<()> {
+    if next_type.is_class() && !next_type.is_instance(value)? {
+        return Err(PyError::type_error(format!(
+            "Expected type {} for key '{key}' in path '{path}', but got {}: {}",
+            next_type.repr(),
+            type_repr(value),
+            value.str()
+        )));
+    }
+    Ok(())
+}
+
+/// `PydanticModelNestedValueMixin._set_nested_value(path, value)`.
+fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
+    let elements = segments(path);
+    let mut steps: Vec<Step> = Vec::new();
+    let mut parent_steps: Vec<Step> = Vec::new();
+    let mut parent_key: Vec<String> = Vec::new();
+    let mut parent_key_types: Vec<Hint> = Vec::new();
+    for (i, key) in elements.iter().enumerate() {
+        let key: &str = key;
+        let is_final_key = i == elements.len() - 1;
+        parent_key.push(key.to_owned());
+        let model = resolve(root, &steps).ok_or_else(lost)?;
+        match model {
+            Value::Model(instance) if instance.class.root => {
+                if is_final_key {
+                    let cause = PyError::attribute(format!(
+                        "{} object has no attribute 'validate_and_set'",
+                        pystr::repr(&instance.class.name)
+                    ));
+                    return Err(
+                        PyError::value(format!("Error updating model: {cause}")).from_cause(cause)
+                    );
+                }
+                steps.push(Step::Root);
+            }
+            Value::Model(instance) => {
+                parent_steps.clone_from(&steps);
+                parent_key = vec![key.to_owned()];
+                parent_key_types = get_key_types(&instance.class, key)?;
+                if is_final_key {
+                    let result = with_mut(root, &steps, |target| {
+                        validate_assignment(target, key, value.clone())
+                    })
+                    .ok_or_else(lost)?;
+                    return match result {
+                        Ok(()) => Ok(()),
+                        Err(ModelError::Validation(error)) => {
+                            let cause = PyError::new("ValidationError", error.to_string());
+                            Err(PyError::value(format!("Error updating model: {cause}"))
+                                .from_cause(cause))
+                        }
+                        Err(ModelError::Raised(error)) => Err(PyError::from(&error)),
+                    };
+                }
+                let missing = !matches!(
+                    instance.dict.iter().find(|(name, _)| name == key),
+                    Some((_, current)) if !matches!(current, Value::None)
+                );
+                if missing {
+                    let next_type = type_at(&parent_key_types, parent_key.len() - 1)?;
+                    let Some(next_value) = initialize_value(&next_type)? else {
+                        return Err(unable(
+                            key,
+                            path,
+                            &next_type,
+                            &parent_key,
+                            &parent_key_types,
+                        ));
+                    };
+                    with_mut(root, &parent_steps, |parent| {
+                        model::setattr(parent, key, next_value)
+                    })
+                    .ok_or_else(lost)??;
+                }
+                steps.push(Step::Attr(key.to_owned()));
+            }
+            Value::List(items) => {
+                let len = items.len();
+                let index = match parse_index(key) {
+                    Ok(index) => index,
+                    Err(error) => {
+                        let parent = resolve(root, &parent_steps).ok_or_else(lost)?;
+                        let model = resolve(root, &steps).ok_or_else(lost)?;
+                        return Err(invalid_index(key, path, parent, &parent_key, model, &error));
+                    }
+                };
+                let next_type = type_at(&parent_key_types, parent_key.len() - 1)?;
+                let position = if index.below_len(len) {
+                    index.position(len)?
+                } else {
+                    let target = match index {
+                        Index::Small(target) => usize::try_from(target).ok(),
+                        _ => None,
+                    }
+                    .filter(|target| target - len < LIST_EXTENSION_LIMIT)
+                    .ok_or_else(|| {
+                        PyError::new(
+                            "MemoryError",
+                            format!(
+                                "set_nested_value would append more than {LIST_EXTENSION_LIMIT} \
+                                 items to a list"
+                            ),
+                        )
+                    })?;
+                    for _ in len..=target {
+                        let Some(next_value) = initialize_value(&next_type)? else {
+                            return Err(unable(
+                                key,
+                                path,
+                                &next_type,
+                                &parent_key,
+                                &parent_key_types,
+                            ));
+                        };
+                        with_mut(root, &steps, |list| {
+                            if let Value::List(items) = list {
+                                items.push(next_value);
+                            }
+                        })
+                        .ok_or_else(lost)?;
+                    }
+                    target
+                };
+                if is_final_key {
+                    check_type(&next_type, key, path, value)?;
+                    with_mut(root, &steps, |list| {
+                        if let Value::List(items) = list {
+                            items[position] = value.clone();
+                        }
+                    })
+                    .ok_or_else(lost)?;
+                    return Ok(());
+                }
+                steps.push(Step::Index(position));
+            }
+            Value::Dict(dict) => {
+                let next_type = type_at(&parent_key_types, parent_key.len() - 1)?;
+                let wanted = Value::Str(key.to_owned());
+                if is_final_key {
+                    check_type(&next_type, key, path, value)?;
+                    with_mut(root, &steps, |target| {
+                        if let Value::Dict(dict) = target {
+                            dict.insert(wanted, value.clone());
+                        }
+                    })
+                    .ok_or_else(lost)?;
+                    return Ok(());
+                }
+                if dict.get(&wanted).is_none() {
+                    let Some(next_value) = initialize_value(&next_type)? else {
+                        return Err(unable(
+                            key,
+                            path,
+                            &next_type,
+                            &parent_key,
+                            &parent_key_types,
+                        ));
+                    };
+                    with_mut(root, &steps, |target| {
+                        if let Value::Dict(dict) = target {
+                            dict.insert(wanted, next_value);
+                        }
+                    })
+                    .ok_or_else(lost)?;
+                }
+                steps.push(Step::Key(key.to_owned()));
+            }
+            _ => return Err(PyError::key(&format!("Key '{key}' not found in model."))),
+        }
+    }
+    Ok(())
+}
+
+/// The key of the registry of callbacks in the private state.
+const CALLBACKS: &str = "nested_value_callbacks";
+
+/// `PydanticModelNestedValueMixin.set_nested_value(path, value)`: `_set_nested_value`,
+/// then the callbacks registered for the path or a parent of it, each function once per
+/// registered path, in the order of registration.
+///
+/// The callbacks receive the instance after the change, the stripped path, the old value
+/// (`None` if `get_nested_value` raised) and `value` as given (not as validated).
+///
+/// # Errors
+///
+/// The errors of the walk (`KeyError`, `IndexError`, `TypeError`, `ValueError` of a
+/// failed validation with the `ValidationError` as cause), raised after the changes made
+/// before them; the `TypeError` of a model without a hash, raised after the change; the
+/// errors of the callbacks.
+pub fn set_nested_value(
+    instance: &mut Value,
+    store: &PrivateStore,
+    path: &str,
+    value: &Value,
+) -> PyResult<()> {
+    let path = path.trim_matches('/');
+    let old_value = get_nested_value(instance, path).unwrap_or(Value::None);
+    set_core(instance, path, value)?;
+    let registry = store.get(instance, CALLBACKS, Value::Dict(Dict::new()))?;
+    let Value::Dict(registry) = registry else {
+        return Err(PyError::attribute(format!(
+            "'{}' object has no attribute 'items'",
+            registry.type_name()
+        )));
+    };
+    let mut triggered: Vec<(String, usize)> = Vec::new();
+    for (cb_path, callbacks) in registry.iter() {
+        let Some(cb_path) = cb_path.as_str_like() else {
+            return Err(PyError::type_error(format!(
+                "unsupported operand type(s) for +: '{}' and 'str'",
+                cb_path.type_name()
+            )));
+        };
+        if path != cb_path && !path.starts_with(&format!("{cb_path}/")) {
+            continue;
+        }
+        let Value::List(callbacks) = callbacks else {
+            return Err(PyError::type_error(format!(
+                "'{}' object is not iterable",
+                callbacks.type_name()
+            )));
+        };
+        for callback in callbacks {
+            let id = function_id(callback);
+            if let Some(id) = id
+                && triggered.iter().any(|(p, i)| p == cb_path && *i == id)
+            {
+                continue;
+            }
+            call(callback, instance, path, &old_value, value)?;
+            if let Some(id) = id {
+                triggered.push((cb_path.to_owned(), id));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// `PydanticModelNestedValueMixin.track_nested_value(path, callback)`: registers the
+/// callback for the path stripped of slashes, after the path passed
+/// [`validate_path_structure`].
+///
+/// # Errors
+///
+/// `ValueError("Path '...' is invalid: ...")` of a path that does not pass; the
+/// `TypeError` of a model without a hash.
+pub fn track_nested_value(
+    instance: &Value,
+    store: &mut PrivateStore,
+    path: &str,
+    callback: &Value,
+) -> PyResult<()> {
+    if let Err(error) = validate_path_structure(instance, path) {
+        if error.class == "Unported" {
+            return Err(error);
+        }
+        return Err(PyError::value(format!("Path '{path}' is invalid: {error}")));
+    }
+    let path = path.trim_matches('/');
+    let registry = store.get(instance, CALLBACKS, Value::Dict(Dict::new()))?;
+    let Value::Dict(mut registry) = registry else {
+        return Err(PyError::unported(
+            "a registry of callbacks that is no dict is not ported",
+        ));
+    };
+    let key = Value::Str(path.to_owned());
+    let mut callbacks = match registry.get(&key) {
+        None => Vec::new(),
+        Some(Value::List(callbacks)) => callbacks.clone(),
+        Some(other) => {
+            return Err(PyError::attribute(format!(
+                "'{}' object has no attribute 'append'",
+                other.type_name()
+            )));
+        }
+    };
+    callbacks.push(callback.clone());
+    registry.insert(key, Value::List(callbacks));
+    store.set(instance, CALLBACKS, Value::Dict(registry))
+}
+
+// --------------------------------------------------------------------------------------
+// PydanticBaseModel
+// --------------------------------------------------------------------------------------
+
+/// `PydanticBaseModel.model_config`: `arbitrary_types_allowed`, `use_enum_values` and
+/// `validate_assignment`. A subclass that sets its own `model_config` gets these merged
+/// in by pydantic; with `eos-pydantic`, start from this config (`..pydantic_base_config()`).
+#[must_use]
+pub fn pydantic_base_config() -> Config {
+    Config {
+        arbitrary_types_allowed: true,
+        use_enum_values: true,
+        validate_assignment: true,
+        ..Config::default()
+    }
+}
+
+/// A random 64-bit number of the standard library's hasher keys (not cryptographic).
+fn random_u64() -> u64 {
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    let mut hasher = RandomState::new().build_hasher();
+    hasher.write_u64(COUNTER.fetch_add(1, Ordering::Relaxed));
+    hasher.finish()
+}
+
+/// `str(uuid.uuid4())`: a random UUID of version 4 in lower case. Python takes its bits
+/// from `os.urandom`; the port from the standard library's random hasher keys.
+#[must_use]
+pub fn uuid4() -> String {
+    let mut bytes = [0_u8; 16];
+    bytes[..8].copy_from_slice(&random_u64().to_le_bytes());
+    bytes[8..].copy_from_slice(&random_u64().to_le_bytes());
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+    format!(
+        "{}-{}-{}-{}-{}",
+        &hex[..8],
+        &hex[8..12],
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..]
+    )
+}
+
+/// `class <name>(PydanticBaseModel):` — the builder every model of EOS starts from: the
+/// config of [`pydantic_base_config`] and the private `_uuid` with its factory.
+#[must_use]
+pub fn pydantic_base_model(name: &str) -> ModelBuilder {
+    ModelBuilder::new(name)
+        .config(pydantic_base_config())
+        .private_attr("_uuid", || Value::Str(uuid4()))
+}
+
+/// `PydanticBaseModel.reset_to_defaults()`: assigns every field its default (the factory
+/// called, `PydanticUndefined` for a required field), skipping the assignments that raise
+/// `AttributeError`, `TypeError` or `ValidationError`.
+///
+/// # Errors
+///
+/// Any other exception of an assignment (a `KeyError` of a validator), after the fields
+/// before it were reset.
+pub fn reset_to_defaults(instance: &mut Value) -> PyResult<()> {
+    let Value::Model(model) = &*instance else {
+        return Err(PyError::type_error(
+            "reset_to_defaults of a value that is no model",
+        ));
+    };
+    let fields: Vec<ModelField> = model.class.fields.clone();
+    for field in &fields {
+        let default = match &field.field.default {
+            FieldDefault::Factory(factory, _) => factory(),
+            FieldDefault::Value(value) => value.clone(),
+            FieldDefault::Required => undefined(),
+        };
+        match model::setattr(instance, &field.name, default) {
+            Ok(()) | Err(ModelError::Validation(_)) => {}
+            Err(ModelError::Raised(error))
+                if error.class == "AttributeError" || error.class == "TypeError" => {}
+            Err(ModelError::Raised(error)) => return Err(PyError::from(&error)),
+        }
+    }
+    Ok(())
+}
+
+/// The arguments of the overridden `model_dump`: pydantic's keywords and the two of the
+/// override.
+#[derive(Debug, Clone)]
+pub struct DumpArgs {
+    /// `mode="json"`.
+    pub json_mode: bool,
+    /// The other keywords of pydantic.
+    pub options: DumpOptions,
+    /// `include_computed_fields` (true by default).
+    pub include_computed_fields: bool,
+    /// `exclude_computed_fields`, which wins over `include_computed_fields` if given.
+    pub exclude_computed_fields: Option<bool>,
+}
+
+impl Default for DumpArgs {
+    fn default() -> Self {
+        Self {
+            json_mode: false,
+            options: DumpOptions::default(),
+            include_computed_fields: true,
+            exclude_computed_fields: None,
+        }
+    }
+}
+
+/// `PydanticBaseModel.model_dump(...)`: the computed fields included unless
+/// `include_computed_fields=False` or `exclude_computed_fields=True`.
+///
+/// `eos-pydantic` has no `exclude_computed_fields`; its `round_trip`, which only leaves
+/// out the computed fields there, stands in for it.
+///
+/// # Errors
+///
+/// The `PydanticSerializationError` and `ValueError` of pydantic's dump.
+pub fn model_dump(instance: &Value, args: &DumpArgs) -> PyResult<Value> {
+    let exclude = args
+        .exclude_computed_fields
+        .unwrap_or(!args.include_computed_fields);
+    let mut options = args.options.clone();
+    if exclude {
+        options.round_trip = true;
+    }
+    let dumped = if args.json_mode {
+        serialize::model_dump_json_mode(instance, &options)
+    } else {
+        serialize::model_dump(instance, &options)
+    };
+    Ok(dumped?)
+}
+
+/// `PydanticBaseModel.model_dump_json(indent=indent, ...)`: `json.dumps(model_dump(...),
+/// indent=indent, default=str)`.
+///
+/// # Errors
+///
+/// The errors of [`model_dump`] and of [`pyjson::dumps`].
+pub fn model_dump_json(instance: &Value, args: &DumpArgs, indent: Option<i64>) -> PyResult<String> {
+    let data = model_dump(instance, args)?;
+    pyjson::dumps(&data, indent, &pyjson::default_str)
+}
+
+/// `PydanticBaseModel.to_dict()`: `model_dump()`.
+///
+/// # Errors
+///
+/// The errors of [`model_dump`].
+pub fn to_dict(instance: &Value) -> PyResult<Value> {
+    model_dump(instance, &DumpArgs::default())
+}
+
+/// `PydanticBaseModel.to_json()`: `model_dump_json()`.
+///
+/// # Errors
+///
+/// The errors of [`model_dump_json`].
+pub fn to_json(instance: &Value) -> PyResult<String> {
+    model_dump_json(instance, &DumpArgs::default(), None)
+}
+
+/// `Model.from_dict(data)`: `model_validate(data)`.
+///
+/// # Errors
+///
+/// The `ValidationError` of the validation (and what a validator raises).
+pub fn from_dict(class: &Arc<ModelClass>, data: &Value) -> Result<Value, ModelError> {
+    model::model_validate(class, data, None)
+}
+
+/// The error of [`from_json`]: Python's JSON reader or the validation.
+#[derive(Debug)]
+pub enum FromJsonError {
+    /// `json.loads` raised.
+    Json(PyError),
+    /// `model_validate` raised.
+    Model(ModelError),
+}
+
+/// `Model.from_json(json_str)`: `model_validate(json.loads(json_str))`, the validation of
+/// Python values (not pydantic's JSON validation).
+///
+/// # Errors
+///
+/// The errors of [`pyjson::loads`] and of the validation.
+pub fn from_json(class: &Arc<ModelClass>, json_str: &str) -> Result<Value, FromJsonError> {
+    let data = pyjson::loads(json_str).map_err(FromJsonError::Json)?;
+    model::model_validate(class, &data, None).map_err(FromJsonError::Model)
+}
+
+/// A field or a computed field, as `model_fields[name]` or `model_computed_fields[name]`.
+#[derive(Clone, Copy)]
+pub enum FieldInfo<'a> {
+    /// A field.
+    Field(&'a ModelField),
+    /// A computed field.
+    Computed(&'a ComputedField),
+}
+
+/// `model_fields.get(name) or model_computed_fields.get(name)`.
+#[must_use]
+pub fn field_info<'a>(class: &'a ModelClass, name: &str) -> Option<FieldInfo<'a>> {
+    class.field(name).map(FieldInfo::Field).or_else(|| {
+        class
+            .computed
+            .iter()
+            .find(|c| c.name == name)
+            .map(FieldInfo::Computed)
+    })
+}
+
+/// `PydanticBaseModel._field_extra_dict(model_field)`: `json_schema_extra` if it is a
+/// dict, else `{}` (also for `None`).
+#[must_use]
+pub fn field_extra_dict(model_field: Option<FieldInfo<'_>>) -> Dict {
+    let extra = match model_field {
+        None => None,
+        Some(FieldInfo::Field(field)) => field.field.json_schema_extra.as_ref(),
+        Some(FieldInfo::Computed(computed)) => computed.json_schema_extra.as_ref(),
+    };
+    match extra {
+        Some(Value::Dict(dict)) => dict.clone(),
+        _ => Dict::new(),
+    }
+}
+
+/// `PydanticBaseModel.field_description(field_name)`: of a field
+/// `json_schema_extra["description"]` or the description; of a computed field the
+/// description (pydantic's, from the docstring if none is given),
+/// `json_schema_extra["description"]` or `"-"`; `None` for no field.
+#[must_use]
+pub fn field_description(class: &ModelClass, field_name: &str) -> Option<String> {
+    let description = Value::Str("description".to_owned());
+    if let Some(field) = class.field(field_name) {
+        let extra = field_extra_dict(Some(FieldInfo::Field(field)));
+        if let Some(value) = extra.get(&description) {
+            return Some(value.str());
+        }
+        return field.field.description.clone().filter(|d| !d.is_empty());
+    }
+    let computed = class.computed.iter().find(|c| c.name == field_name)?;
+    if let Some(text) = computed.description.as_ref().filter(|d| !d.is_empty()) {
+        return Some(text.clone());
+    }
+    let extra = field_extra_dict(Some(FieldInfo::Computed(computed)));
+    if let Some(value) = extra.get(&description) {
+        return Some(value.str());
+    }
+    Some("-".to_owned())
+}
+
+/// `PydanticBaseModel.field_deprecated(field_name)`: `str(json_schema_extra["deprecated"])`
+/// of a field, else `None`.
+#[must_use]
+pub fn field_deprecated(class: &ModelClass, field_name: &str) -> Option<String> {
+    let field = class.field(field_name)?;
+    field_extra_dict(Some(FieldInfo::Field(field)))
+        .get(&Value::Str("deprecated".to_owned()))
+        .map(Value::str)
+}
+
+/// `PydanticBaseModel.field_examples(field_name)`: `json_schema_extra["examples"]` of a
+/// field, else `None`.
+#[must_use]
+pub fn field_examples(class: &ModelClass, field_name: &str) -> Option<Value> {
+    let field = class.field(field_name)?;
+    field_extra_dict(Some(FieldInfo::Field(field)))
+        .get(&Value::Str("examples".to_owned()))
+        .cloned()
+}
