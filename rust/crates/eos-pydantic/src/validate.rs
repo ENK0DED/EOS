@@ -225,6 +225,10 @@ impl<'a> Handler<'a> {
     }
 }
 
+/// A model validator of mode after that changes the instance in place and returns it
+/// (`self.x.append(2); return self`).
+pub type InPlaceFn = Arc<dyn Fn(&mut Value, &Info) -> Result<(), FnError> + Send + Sync>;
+
 /// A validator function of mode wrap.
 pub type WrapFn =
     Arc<dyn Fn(&Value, &mut Handler<'_>, &Info) -> Result<Value, FnError> + Send + Sync>;

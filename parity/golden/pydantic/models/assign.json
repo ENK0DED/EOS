@@ -51,8 +51,11 @@
     }
    },
    "result": {
-    "ok": {
-     "repr": "EOSdashPlanSettings(visible={}, alias={'x': 'y'}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)",
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={'x': 'y'}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)"
+     },
      "fields_set": ["alias"],
      "value": [
       "model",
@@ -76,21 +79,42 @@
       null
      ],
      "dump": {
-      "visible": {},
-      "alias": {
-       "x": "y"
-      },
-      "color": {},
-      "style": {},
-      "width": {},
-      "line_dash": {},
-      "device_alias": {},
-      "plan_table_open": false,
-      "energy_kwh": true,
-      "factor_percent": true,
-      "price_minor_unit": true
+      "ok": {
+       "visible": {},
+       "alias": {
+        "x": "y"
+       },
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
      },
-     "dump_json": "{\"visible\":{},\"alias\":{\"x\":\"y\"},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {
+        "x": "y"
+       },
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{\"x\":\"y\"},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
     }
    }
   },
@@ -123,6 +147,64 @@
      ],
      "str": "1 validation error for EOSdashPlanSettings\nwidth.w\n  Input should be less than or equal to 5 [type=less_than_equal, input_value=9, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
      "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"width\",\"w\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":9,\"ctx\":{\"le\":5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
     }
    }
   },
@@ -135,8 +217,11 @@
     "value": "off"
    },
    "result": {
-    "ok": {
-     "repr": "EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=False, factor_percent=True, price_minor_unit=True)",
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=False, factor_percent=True, price_minor_unit=True)"
+     },
      "fields_set": ["energy_kwh"],
      "value": [
       "model",
@@ -158,19 +243,38 @@
       null
      ],
      "dump": {
-      "visible": {},
-      "alias": {},
-      "color": {},
-      "style": {},
-      "width": {},
-      "line_dash": {},
-      "device_alias": {},
-      "plan_table_open": false,
-      "energy_kwh": false,
-      "factor_percent": true,
-      "price_minor_unit": true
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": false,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
      },
-     "dump_json": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":false,\"factor_percent\":true,\"price_minor_unit\":true}"
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": false,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":false,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
     }
    }
   },
@@ -198,6 +302,64 @@
      ],
      "str": "1 validation error for EOSdashPlanSettings\nenergy_kwh\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='unknown', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing",
      "json": "[{\"type\":\"bool_parsing\",\"loc\":[\"energy_kwh\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"unknown\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
     }
    }
   },
@@ -228,6 +390,64 @@
      ],
      "str": "1 validation error for EOSdashPlanSettings\nunknown\n  Object has no attribute 'unknown' [type=no_such_attribute, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/no_such_attribute",
      "json": "[{\"type\":\"no_such_attribute\",\"loc\":[\"unknown\"],\"msg\":\"Object has no attribute 'unknown'\",\"input\":1,\"ctx\":{\"attribute\":\"unknown\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
     }
    }
   },
@@ -255,8 +475,11 @@
     "value": "none"
    },
    "result": {
-    "ok": {
-     "repr": "EfficiencyCurve(description=None, c_rate=[0.05, 0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.96, 0.92], interpolation='none', out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>)",
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "EfficiencyCurve(description=None, c_rate=[0.05, 0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.96, 0.92], interpolation='none', out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>)"
+     },
      "fields_set": ["c_rate", "efficiency", "interpolation"],
      "value": [
       "model",
@@ -284,25 +507,50 @@
       null
      ],
      "dump": {
-      "description": null,
-      "c_rate": [
-       "list",
-       {"$f64": "3fa999999999999a", "repr": "0.05"},
-       {"$f64": "3fb999999999999a", "repr": "0.1"},
-       {"$f64": "3fe0000000000000", "repr": "0.5"},
-       {"$f64": "3ff0000000000000", "repr": "1.0"}
-      ],
-      "efficiency": [
-       "list",
-       {"$f64": "3feccccccccccccd", "repr": "0.9"},
-       {"$f64": "3fee666666666666", "repr": "0.95"},
-       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-      ],
-      "interpolation": "none",
-      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+      "ok": {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+       ],
+       "interpolation": "none",
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+      }
      },
-     "dump_json": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"none\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+     "dump_json_mode": {
+      "ok": {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+       ],
+       "interpolation": "none",
+       "out_of_range_behavior": "clamp_to_nearest"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"none\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+     }
     }
    }
   },
@@ -348,6 +596,82 @@
      ],
      "str": "1 validation error for EfficiencyCurve\ninterpolation\n  Input should be 'linear', 'nearest' or 'none' [type=enum, input_value='cubic', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
      "json": "[{\"type\":\"enum\",\"loc\":[\"interpolation\"],\"msg\":\"Input should be 'linear', 'nearest' or 'none'\",\"input\":\"cubic\",\"ctx\":{\"expected\":\"'linear', 'nearest' or 'none'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "EfficiencyCurve(description=None, c_rate=[0.05, 0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.96, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>)"
+     },
+     "fields_set": ["c_rate", "efficiency"],
+     "value": [
+      "model",
+      "EfficiencyCurve",
+      {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+       ],
+       "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+      },
+      ["c_rate", "efficiency"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+       ],
+       "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+       ],
+       "interpolation": "linear",
+       "out_of_range_behavior": "clamp_to_nearest"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+     }
     }
    }
   },
@@ -405,6 +729,82 @@
      ],
      "str": "1 validation error for EfficiencyCurve\nc_rate\n  Value error, C-rate breakpoints must be strictly increasing [type=value_error, input_value=[1.0, 0.5, 2.0, 3.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"c_rate\"],\"msg\":\"Value error, C-rate breakpoints must be strictly increasing\",\"input\":[1.0,0.5,2.0,3.0],\"ctx\":{\"error\":\"C-rate breakpoints must be strictly increasing\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "EfficiencyCurve(description=None, c_rate=[0.05, 0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.96, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>)"
+     },
+     "fields_set": ["c_rate", "efficiency"],
+     "value": [
+      "model",
+      "EfficiencyCurve",
+      {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+       ],
+       "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+      },
+      ["c_rate", "efficiency"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+       ],
+       "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+       ],
+       "interpolation": "linear",
+       "out_of_range_behavior": "clamp_to_nearest"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+     }
     }
    }
   },
@@ -458,6 +858,82 @@
      ],
      "str": "1 validation error for EfficiencyCurve\nefficiency\n  List should have at least 2 items after validation, not 1 [type=too_short, input_value=[0.5], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
      "json": "[{\"type\":\"too_short\",\"loc\":[\"efficiency\"],\"msg\":\"List should have at least 2 items after validation, not 1\",\"input\":[0.5],\"ctx\":{\"field_type\":\"List\",\"min_length\":2,\"actual_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "EfficiencyCurve(description=None, c_rate=[0.05, 0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.96, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>)"
+     },
+     "fields_set": ["c_rate", "efficiency"],
+     "value": [
+      "model",
+      "EfficiencyCurve",
+      {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+       ],
+       "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+      },
+      ["c_rate", "efficiency"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+       ],
+       "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+       ],
+       "interpolation": "linear",
+       "out_of_range_behavior": "clamp_to_nearest"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+     }
     }
    }
   },
@@ -537,6 +1013,121 @@
      ],
      "str": "1 validation error for HourlyForecast\n  Value error, Input lists have different lengths [type=value_error, input_value=HourlyForecast(pv_forecas...t=[400.0, 380.5, 500.0]), input_type=HourlyForecast]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Input lists have different lengths\",\"input\":{\"pv_forecast_wh\":[1.0],\"electricity_price_per_wh\":[0.0003,0.00031,0.00029],\"feed_in_tariff_per_wh\":0.00008,\"price_per_wh_battery\":0.0001,\"total_load\":[400.0,380.5,500.0],\"pv_prognose_wh\":[1.0],\"strompreis_euro_pro_wh\":[0.0003,0.00031,0.00029],\"einspeiseverguetung_euro_pro_wh\":0.00008,\"preis_euro_pro_wh_akku\":0.0001,\"gesamtlast\":[400.0,380.5,500.0]},\"ctx\":{\"error\":\"Input lists have different lengths\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "HourlyForecast(pv_forecast_wh=[1.0], electricity_price_per_wh=[0.0003, 0.00031, 0.00029], feed_in_tariff_per_wh=8e-05, price_per_wh_battery=0.0001, total_load=[400.0, 380.5, 500.0], pv_prognose_wh=[1.0], strompreis_euro_pro_wh=[0.0003, 0.00031, 0.00029], einspeiseverguetung_euro_pro_wh=8e-05, preis_euro_pro_wh_akku=0.0001, gesamtlast=[400.0, 380.5, 500.0])"
+     },
+     "fields_set": ["electricity_price_per_wh", "feed_in_tariff_per_wh", "price_per_wh_battery", "pv_forecast_wh", "total_load"],
+     "value": [
+      "model",
+      "HourlyForecast",
+      {
+       "pv_forecast_wh": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "electricity_price_per_wh": [
+        "list",
+        {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+        {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+        {"$f64": "3f330164840e171a", "repr": "0.00029"}
+       ],
+       "feed_in_tariff_per_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+       "price_per_wh_battery": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+       "total_load": [
+        "list",
+        {"$f64": "4079000000000000", "repr": "400.0"},
+        {"$f64": "4077c80000000000", "repr": "380.5"},
+        {"$f64": "407f400000000000", "repr": "500.0"}
+       ]
+      },
+      ["electricity_price_per_wh", "feed_in_tariff_per_wh", "price_per_wh_battery", "pv_forecast_wh", "total_load"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pv_forecast_wh": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "electricity_price_per_wh": [
+        "list",
+        {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+        {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+        {"$f64": "3f330164840e171a", "repr": "0.00029"}
+       ],
+       "feed_in_tariff_per_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+       "price_per_wh_battery": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+       "total_load": [
+        "list",
+        {"$f64": "4079000000000000", "repr": "400.0"},
+        {"$f64": "4077c80000000000", "repr": "380.5"},
+        {"$f64": "407f400000000000", "repr": "500.0"}
+       ],
+       "pv_prognose_wh": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "strompreis_euro_pro_wh": [
+        "list",
+        {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+        {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+        {"$f64": "3f330164840e171a", "repr": "0.00029"}
+       ],
+       "einspeiseverguetung_euro_pro_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+       "preis_euro_pro_wh_akku": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+       "gesamtlast": [
+        "list",
+        {"$f64": "4079000000000000", "repr": "400.0"},
+        {"$f64": "4077c80000000000", "repr": "380.5"},
+        {"$f64": "407f400000000000", "repr": "500.0"}
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pv_forecast_wh": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "electricity_price_per_wh": [
+        "list",
+        {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+        {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+        {"$f64": "3f330164840e171a", "repr": "0.00029"}
+       ],
+       "feed_in_tariff_per_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+       "price_per_wh_battery": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+       "total_load": [
+        "list",
+        {"$f64": "4079000000000000", "repr": "400.0"},
+        {"$f64": "4077c80000000000", "repr": "380.5"},
+        {"$f64": "407f400000000000", "repr": "500.0"}
+       ],
+       "pv_prognose_wh": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "strompreis_euro_pro_wh": [
+        "list",
+        {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+        {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+        {"$f64": "3f330164840e171a", "repr": "0.00029"}
+       ],
+       "einspeiseverguetung_euro_pro_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+       "preis_euro_pro_wh_akku": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+       "gesamtlast": [
+        "list",
+        {"$f64": "4079000000000000", "repr": "400.0"},
+        {"$f64": "4077c80000000000", "repr": "380.5"},
+        {"$f64": "407f400000000000", "repr": "500.0"}
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pv_forecast_wh\":[1.0],\"electricity_price_per_wh\":[0.0003,0.00031,0.00029],\"feed_in_tariff_per_wh\":0.00008,\"price_per_wh_battery\":0.0001,\"total_load\":[400.0,380.5,500.0],\"pv_prognose_wh\":[1.0],\"strompreis_euro_pro_wh\":[0.0003,0.00031,0.00029],\"einspeiseverguetung_euro_pro_wh\":0.00008,\"preis_euro_pro_wh_akku\":0.0001,\"gesamtlast\":[400.0,380.5,500.0]}"
+     }
     }
    }
   },
@@ -575,8 +1166,11 @@
     ]
    },
    "result": {
-    "ok": {
-     "repr": "HourlyForecast(pv_forecast_wh=[0.0, 120.5, 300.25], electricity_price_per_wh=[0.0003, 0.00031, 0.00029], feed_in_tariff_per_wh=8e-05, price_per_wh_battery=0.0001, total_load=[1.0, 2.0, 3.0], pv_prognose_wh=[0.0, 120.5, 300.25], strompreis_euro_pro_wh=[0.0003, 0.00031, 0.00029], einspeiseverguetung_euro_pro_wh=8e-05, preis_euro_pro_wh_akku=0.0001, gesamtlast=[1.0, 2.0, 3.0])",
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "HourlyForecast(pv_forecast_wh=[0.0, 120.5, 300.25], electricity_price_per_wh=[0.0003, 0.00031, 0.00029], feed_in_tariff_per_wh=8e-05, price_per_wh_battery=0.0001, total_load=[1.0, 2.0, 3.0], pv_prognose_wh=[0.0, 120.5, 300.25], strompreis_euro_pro_wh=[0.0003, 0.00031, 0.00029], einspeiseverguetung_euro_pro_wh=8e-05, preis_euro_pro_wh_akku=0.0001, gesamtlast=[1.0, 2.0, 3.0])"
+     },
      "fields_set": ["electricity_price_per_wh", "feed_in_tariff_per_wh", "price_per_wh_battery", "pv_forecast_wh", "total_load"],
      "value": [
       "model",
@@ -607,48 +1201,96 @@
       null
      ],
      "dump": {
-      "pv_forecast_wh": [
-       "list",
-       {"$f64": "0000000000000000", "repr": "0.0"},
-       {"$f64": "405e200000000000", "repr": "120.5"},
-       {"$f64": "4072c40000000000", "repr": "300.25"}
-      ],
-      "electricity_price_per_wh": [
-       "list",
-       {"$f64": "3f33a92a30553261", "repr": "0.0003"},
-       {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
-       {"$f64": "3f330164840e171a", "repr": "0.00029"}
-      ],
-      "feed_in_tariff_per_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
-      "price_per_wh_battery": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
-      "total_load": [
-       "list",
-       {"$f64": "3ff0000000000000", "repr": "1.0"},
-       {"$f64": "4000000000000000", "repr": "2.0"},
-       {"$f64": "4008000000000000", "repr": "3.0"}
-      ],
-      "pv_prognose_wh": [
-       "list",
-       {"$f64": "0000000000000000", "repr": "0.0"},
-       {"$f64": "405e200000000000", "repr": "120.5"},
-       {"$f64": "4072c40000000000", "repr": "300.25"}
-      ],
-      "strompreis_euro_pro_wh": [
-       "list",
-       {"$f64": "3f33a92a30553261", "repr": "0.0003"},
-       {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
-       {"$f64": "3f330164840e171a", "repr": "0.00029"}
-      ],
-      "einspeiseverguetung_euro_pro_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
-      "preis_euro_pro_wh_akku": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
-      "gesamtlast": [
-       "list",
-       {"$f64": "3ff0000000000000", "repr": "1.0"},
-       {"$f64": "4000000000000000", "repr": "2.0"},
-       {"$f64": "4008000000000000", "repr": "3.0"}
-      ]
+      "ok": {
+       "pv_forecast_wh": [
+        "list",
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "405e200000000000", "repr": "120.5"},
+        {"$f64": "4072c40000000000", "repr": "300.25"}
+       ],
+       "electricity_price_per_wh": [
+        "list",
+        {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+        {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+        {"$f64": "3f330164840e171a", "repr": "0.00029"}
+       ],
+       "feed_in_tariff_per_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+       "price_per_wh_battery": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+       "total_load": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        {"$f64": "4008000000000000", "repr": "3.0"}
+       ],
+       "pv_prognose_wh": [
+        "list",
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "405e200000000000", "repr": "120.5"},
+        {"$f64": "4072c40000000000", "repr": "300.25"}
+       ],
+       "strompreis_euro_pro_wh": [
+        "list",
+        {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+        {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+        {"$f64": "3f330164840e171a", "repr": "0.00029"}
+       ],
+       "einspeiseverguetung_euro_pro_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+       "preis_euro_pro_wh_akku": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+       "gesamtlast": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        {"$f64": "4008000000000000", "repr": "3.0"}
+       ]
+      }
      },
-     "dump_json": "{\"pv_forecast_wh\":[0.0,120.5,300.25],\"electricity_price_per_wh\":[0.0003,0.00031,0.00029],\"feed_in_tariff_per_wh\":0.00008,\"price_per_wh_battery\":0.0001,\"total_load\":[1.0,2.0,3.0],\"pv_prognose_wh\":[0.0,120.5,300.25],\"strompreis_euro_pro_wh\":[0.0003,0.00031,0.00029],\"einspeiseverguetung_euro_pro_wh\":0.00008,\"preis_euro_pro_wh_akku\":0.0001,\"gesamtlast\":[1.0,2.0,3.0]}"
+     "dump_json_mode": {
+      "ok": {
+       "pv_forecast_wh": [
+        "list",
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "405e200000000000", "repr": "120.5"},
+        {"$f64": "4072c40000000000", "repr": "300.25"}
+       ],
+       "electricity_price_per_wh": [
+        "list",
+        {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+        {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+        {"$f64": "3f330164840e171a", "repr": "0.00029"}
+       ],
+       "feed_in_tariff_per_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+       "price_per_wh_battery": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+       "total_load": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        {"$f64": "4008000000000000", "repr": "3.0"}
+       ],
+       "pv_prognose_wh": [
+        "list",
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "405e200000000000", "repr": "120.5"},
+        {"$f64": "4072c40000000000", "repr": "300.25"}
+       ],
+       "strompreis_euro_pro_wh": [
+        "list",
+        {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+        {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+        {"$f64": "3f330164840e171a", "repr": "0.00029"}
+       ],
+       "einspeiseverguetung_euro_pro_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+       "preis_euro_pro_wh_akku": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+       "gesamtlast": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        {"$f64": "4008000000000000", "repr": "3.0"}
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pv_forecast_wh\":[0.0,120.5,300.25],\"electricity_price_per_wh\":[0.0003,0.00031,0.00029],\"feed_in_tariff_per_wh\":0.00008,\"price_per_wh_battery\":0.0001,\"total_load\":[1.0,2.0,3.0],\"pv_prognose_wh\":[0.0,120.5,300.25],\"strompreis_euro_pro_wh\":[0.0003,0.00031,0.00029],\"einspeiseverguetung_euro_pro_wh\":0.00008,\"preis_euro_pro_wh_akku\":0.0001,\"gesamtlast\":[1.0,2.0,3.0]}"
+     }
     }
    }
   },
@@ -683,6 +1325,52 @@
      ],
      "str": "1 validation error for HeatPumpOperatingPoint\nsource\n  Instance is frozen [type=frozen_instance, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
      "json": "[{\"type\":\"frozen_instance\",\"loc\":[\"source\"],\"msg\":\"Instance is frozen\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "HeatPumpOperatingPoint(outdoor_temperature_c=-7.0, delivery_temperature_c=35.0, thermal_power_w=6000.0, electric_power_w=2000.0, point_id='A-7W35', source='datasheet', quality_flags=())"
+     },
+     "fields_set": ["delivery_temperature_c", "electric_power_w", "outdoor_temperature_c", "point_id", "source", "thermal_power_w"],
+     "value": [
+      "model",
+      "HeatPumpOperatingPoint",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+       "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "point_id": "A-7W35",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      },
+      ["delivery_temperature_c", "electric_power_w", "outdoor_temperature_c", "point_id", "source", "thermal_power_w"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+       "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "point_id": "A-7W35",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+       "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+       "point_id": "A-7W35",
+       "source": "datasheet",
+       "quality_flags": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[]}"
+     }
     }
    }
   },
@@ -714,6 +1402,43 @@
      ],
      "str": "1 validation error for AirFanLevel\nlevel_id\n  Instance is frozen [type=frozen_instance, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
      "json": "[{\"type\":\"frozen_instance\",\"loc\":[\"level_id\"],\"msg\":\"Instance is frozen\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "AirFanLevel(level_id='low', conductance_w_per_k=120.5, electric_power_w=15.0, electricity_included_in_cop=None)"
+     },
+     "fields_set": ["conductance_w_per_k", "electric_power_w", "level_id"],
+     "value": [
+      "model",
+      "AirFanLevel",
+      {
+       "level_id": "low",
+       "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
+       "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+       "electricity_included_in_cop": null
+      },
+      ["conductance_w_per_k", "electric_power_w", "level_id"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "level_id": "low",
+       "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
+       "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+       "electricity_included_in_cop": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "level_id": "low",
+       "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
+       "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+       "electricity_included_in_cop": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0,\"electricity_included_in_cop\":null}"
+     }
     }
    }
   },
@@ -741,6 +1466,79 @@
      ],
      "str": "1 validation error for ThermalTrackingSettings\nenabled\n  Instance is frozen [type=frozen_instance, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
      "json": "[{\"type\":\"frozen_instance\",\"loc\":[\"enabled\"],\"msg\":\"Instance is frozen\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "ThermalTrackingSettings(enabled=False, operation='pilot', zone_id=None, minimum_temperature_c=18, occupied_tolerance_c=0.3, max_increase_c=0.5, maximum_preheat_temperature_c=30.0, max_decrease_c=0.5, cold_guard_below_manual_c=0.25, measured_room_ceiling_above_manual_c=0.5, lease_seconds=150, operator_max_age_seconds=90, room_max_age_seconds=180, presence_max_age_seconds=90, source_max_age_seconds=1800, absence_delay_seconds=1800)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ThermalTrackingSettings",
+      {
+       "enabled": false,
+       "operation": "pilot",
+       "zone_id": null,
+       "minimum_temperature_c": 18,
+       "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+       "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+       "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+       "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "lease_seconds": 150,
+       "operator_max_age_seconds": 90,
+       "room_max_age_seconds": 180,
+       "presence_max_age_seconds": 90,
+       "source_max_age_seconds": 1800,
+       "absence_delay_seconds": 1800
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "enabled": false,
+       "operation": "pilot",
+       "zone_id": null,
+       "minimum_temperature_c": 18,
+       "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+       "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+       "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+       "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "lease_seconds": 150,
+       "operator_max_age_seconds": 90,
+       "room_max_age_seconds": 180,
+       "presence_max_age_seconds": 90,
+       "source_max_age_seconds": 1800,
+       "absence_delay_seconds": 1800
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "enabled": false,
+       "operation": "pilot",
+       "zone_id": null,
+       "minimum_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+       "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+       "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+       "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "lease_seconds": 150,
+       "operator_max_age_seconds": 90,
+       "room_max_age_seconds": 180,
+       "presence_max_age_seconds": 90,
+       "source_max_age_seconds": 1800,
+       "absence_delay_seconds": 1800
+      }
+     },
+     "dump_json": {
+      "ok": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":null,\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+     }
     }
    }
   },
@@ -771,6 +1569,43 @@
      ],
      "str": "1 validation error for ThermalDistributionMeasurementBindings\nair_temperature_measurement_key\n  Value error, Distribution temperature measurement keys must not be blank [type=value_error, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"air_temperature_measurement_key\"],\"msg\":\"Value error, Distribution temperature measurement keys must not be blank\",\"input\":\" \",\"ctx\":{\"error\":\"Distribution temperature measurement keys must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "ThermalDistributionMeasurementBindings(air_temperature_measurement_key=None, water_temperature_measurement_key=None, emitter_temperature_measurement_key=None, buffer_temperature_measurement_key=None)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ThermalDistributionMeasurementBindings",
+      {
+       "air_temperature_measurement_key": null,
+       "water_temperature_measurement_key": null,
+       "emitter_temperature_measurement_key": null,
+       "buffer_temperature_measurement_key": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "air_temperature_measurement_key": null,
+       "water_temperature_measurement_key": null,
+       "emitter_temperature_measurement_key": null,
+       "buffer_temperature_measurement_key": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "air_temperature_measurement_key": null,
+       "water_temperature_measurement_key": null,
+       "emitter_temperature_measurement_key": null,
+       "buffer_temperature_measurement_key": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"air_temperature_measurement_key\":null,\"water_temperature_measurement_key\":null,\"emitter_temperature_measurement_key\":null,\"buffer_temperature_measurement_key\":null}"
+     }
     }
    }
   }

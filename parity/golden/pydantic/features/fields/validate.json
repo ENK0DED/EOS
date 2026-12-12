@@ -77,7 +77,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Defaults(required=1, plain=5, none=None, factory=[1, 2], checked=7)",
+     "repr": {
+      "ok": "Defaults(required=1, plain=5, none=None, factory=[1, 2], checked=7)"
+     },
      "fields_set": ["required"],
      "value": [
       "model",
@@ -93,13 +95,27 @@
       null
      ],
      "dump": {
-      "required": 1,
-      "plain": 5,
-      "none": null,
-      "factory": ["list", 1, 2],
-      "checked": 7
+      "ok": {
+       "required": 1,
+       "plain": 5,
+       "none": null,
+       "factory": ["list", 1, 2],
+       "checked": 7
+      }
      },
-     "dump_json": "{\"required\":1,\"plain\":5,\"none\":null,\"factory\":[1,2],\"checked\":7}"
+     "dump_json_mode": {
+      "ok": {
+       "required": 1,
+       "plain": 5,
+       "none": null,
+       "factory": ["list", 1, 2],
+       "checked": 7
+      }
+     },
+     "dump_json": {
+      "ok": "{\"required\":1,\"plain\":5,\"none\":null,\"factory\":[1,2],\"checked\":7}"
+     },
+     "private": null
     }
    }
   },
@@ -173,7 +189,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Defaults(required=1, plain=5, none=None, factory=[3], checked=7)",
+     "repr": {
+      "ok": "Defaults(required=1, plain=5, none=None, factory=[3], checked=7)"
+     },
      "fields_set": ["factory", "required"],
      "value": [
       "model",
@@ -189,13 +207,27 @@
       null
      ],
      "dump": {
-      "required": 1,
-      "plain": 5,
-      "none": null,
-      "factory": ["list", 3],
-      "checked": 7
+      "ok": {
+       "required": 1,
+       "plain": 5,
+       "none": null,
+       "factory": ["list", 3],
+       "checked": 7
+      }
      },
-     "dump_json": "{\"required\":1,\"plain\":5,\"none\":null,\"factory\":[3],\"checked\":7}"
+     "dump_json_mode": {
+      "ok": {
+       "required": 1,
+       "plain": 5,
+       "none": null,
+       "factory": ["list", 3],
+       "checked": 7
+      }
+     },
+     "dump_json": {
+      "ok": "{\"required\":1,\"plain\":5,\"none\":null,\"factory\":[3],\"checked\":7}"
+     },
+     "private": null
     }
    }
   },
@@ -208,7 +240,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=0, choice=0.0)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=0, choice=0.0)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -222,11 +256,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -241,7 +287,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=1, target=0, choice=0.0)",
+     "repr": {
+      "ok": "Aliases(from_=1, target=0, choice=0.0)"
+     },
      "fields_set": ["from_"],
      "value": [
       "model",
@@ -255,11 +303,23 @@
       null
      ],
      "dump": {
-      "from_": 1,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -274,7 +334,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=0, choice=0.0)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=0, choice=0.0)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -288,11 +350,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -308,7 +382,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=1, target=0, choice=0.0)",
+     "repr": {
+      "ok": "Aliases(from_=1, target=0, choice=0.0)"
+     },
      "fields_set": ["from_"],
      "value": [
       "model",
@@ -322,11 +398,23 @@
       null
      ],
      "dump": {
-      "from_": 1,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -341,7 +429,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=2, choice=0.0)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=2, choice=0.0)"
+     },
      "fields_set": ["target"],
      "value": [
       "model",
@@ -355,11 +445,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 2,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -374,7 +476,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=0, choice=0.0)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=0, choice=0.0)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -388,11 +492,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -407,7 +523,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=0, choice=1.5)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=0, choice=1.5)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -421,11 +539,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.5}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.5}"
+     },
+     "private": null
     }
    }
   },
@@ -440,7 +570,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=0, choice=2.5)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=0, choice=2.5)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -454,11 +586,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.5}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":2.5}"
+     },
+     "private": null
     }
    }
   },
@@ -473,7 +617,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=0, choice=0.0)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=0, choice=0.0)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -487,11 +633,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -533,7 +691,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=3, target=4, choice=5.0)",
+     "repr": {
+      "ok": "Aliases(from_=3, target=4, choice=5.0)"
+     },
      "fields_set": ["choice", "from_", "target"],
      "value": [
       "model",
@@ -547,11 +707,23 @@
       null
      ],
      "dump": {
-      "from_": 3,
-      "target": 4,
-      "choice": {"$f64": "4014000000000000", "repr": "5.0"}
+      "ok": {
+       "from_": 3,
+       "target": 4,
+       "choice": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
      },
-     "dump_json": "{\"from_\":3,\"target\":4,\"choice\":5.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 3,
+       "target": 4,
+       "choice": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":3,\"target\":4,\"choice\":5.0}"
+     },
+     "private": null
     }
    }
   },
@@ -564,7 +736,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=0, target=0, choice=0.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=0, target=0, choice=0.0)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -578,11 +752,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -597,7 +783,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=1, target=0, choice=0.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=1, target=0, choice=0.0)"
+     },
      "fields_set": ["from_"],
      "value": [
       "model",
@@ -611,11 +799,23 @@
       null
      ],
      "dump": {
-      "from_": 1,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -630,7 +830,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=1, target=0, choice=0.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=1, target=0, choice=0.0)"
+     },
      "fields_set": ["from_"],
      "value": [
       "model",
@@ -644,11 +846,23 @@
       null
      ],
      "dump": {
-      "from_": 1,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -664,7 +878,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=1, target=0, choice=0.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=1, target=0, choice=0.0)"
+     },
      "fields_set": ["from_"],
      "value": [
       "model",
@@ -678,11 +894,23 @@
       null
      ],
      "dump": {
-      "from_": 1,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -697,7 +925,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=0, target=2, choice=0.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=0, target=2, choice=0.0)"
+     },
      "fields_set": ["target"],
      "value": [
       "model",
@@ -711,11 +941,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 2,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -730,7 +972,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=0, target=2, choice=0.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=0, target=2, choice=0.0)"
+     },
      "fields_set": ["target"],
      "value": [
       "model",
@@ -744,11 +988,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 2,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -763,7 +1019,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=0, target=0, choice=1.5)",
+     "repr": {
+      "ok": "AliasesByName(from_=0, target=0, choice=1.5)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -777,11 +1035,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.5}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.5}"
+     },
+     "private": null
     }
    }
   },
@@ -796,7 +1066,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=0, target=0, choice=2.5)",
+     "repr": {
+      "ok": "AliasesByName(from_=0, target=0, choice=2.5)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -810,11 +1082,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.5}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":2.5}"
+     },
+     "private": null
     }
    }
   },
@@ -829,7 +1113,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=0, target=0, choice=3.5)",
+     "repr": {
+      "ok": "AliasesByName(from_=0, target=0, choice=3.5)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -843,11 +1129,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":3.5}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":3.5}"
+     },
+     "private": null
     }
    }
   },
@@ -889,7 +1187,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=3, target=4, choice=5.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=3, target=4, choice=5.0)"
+     },
      "fields_set": ["choice", "from_", "target"],
      "value": [
       "model",
@@ -903,11 +1203,23 @@
       null
      ],
      "dump": {
-      "from_": 3,
-      "target": 4,
-      "choice": {"$f64": "4014000000000000", "repr": "5.0"}
+      "ok": {
+       "from_": 3,
+       "target": 4,
+       "choice": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
      },
-     "dump_json": "{\"from_\":3,\"target\":4,\"choice\":5.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 3,
+       "target": 4,
+       "choice": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":3,\"target\":4,\"choice\":5.0}"
+     },
+     "private": null
     }
    }
   },
@@ -920,7 +1232,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=0, choice=1.0)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=0, choice=1.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -934,11 +1248,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     },
+     "private": null
     }
    }
   },
@@ -951,7 +1277,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=0, choice=1.0)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=0, choice=1.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -965,11 +1293,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     },
+     "private": null
     }
    }
   },
@@ -982,7 +1322,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=0, choice=1.0)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=0, choice=1.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -996,11 +1338,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1039,7 +1393,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=0, choice=2.0)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=0, choice=2.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -1053,11 +1409,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "4000000000000000", "repr": "2.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":2.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1070,7 +1438,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=0, choice=1.0)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=0, choice=1.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -1084,11 +1454,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1101,7 +1483,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=0, choice=0.0)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=0, choice=0.0)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -1115,11 +1499,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1132,7 +1528,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=3, target=0, choice=0.0)",
+     "repr": {
+      "ok": "Aliases(from_=3, target=0, choice=0.0)"
+     },
      "fields_set": ["from_"],
      "value": [
       "model",
@@ -1146,11 +1544,23 @@
       null
      ],
      "dump": {
-      "from_": 3,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 3,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":3,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 3,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":3,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1163,7 +1573,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Aliases(from_=0, target=0, choice=1.0)",
+     "repr": {
+      "ok": "Aliases(from_=0, target=0, choice=1.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -1177,11 +1589,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1220,7 +1644,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=0, target=0, choice=1.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=0, target=0, choice=1.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -1234,11 +1660,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1251,7 +1689,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=0, target=0, choice=1.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=0, target=0, choice=1.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -1265,11 +1705,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1282,7 +1734,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=0, target=0, choice=1.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=0, target=0, choice=1.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -1296,11 +1750,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1339,7 +1805,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=0, target=0, choice=2.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=0, target=0, choice=2.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -1353,11 +1821,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "4000000000000000", "repr": "2.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":2.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1370,7 +1850,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=0, target=0, choice=1.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=0, target=0, choice=1.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -1384,11 +1866,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1401,7 +1895,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=0, target=0, choice=3.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=0, target=0, choice=3.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -1415,11 +1911,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "4008000000000000", "repr": "3.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4008000000000000", "repr": "3.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":3.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4008000000000000", "repr": "3.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":3.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1432,7 +1940,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=3, target=0, choice=0.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=3, target=0, choice=0.0)"
+     },
      "fields_set": ["from_"],
      "value": [
       "model",
@@ -1446,11 +1956,23 @@
       null
      ],
      "dump": {
-      "from_": 3,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 3,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":3,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 3,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":3,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1463,7 +1985,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesByName(from_=0, target=0, choice=1.0)",
+     "repr": {
+      "ok": "AliasesByName(from_=0, target=0, choice=1.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -1477,11 +2001,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+     },
+     "private": null
     }
    }
   },
@@ -1801,7 +2337,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=0, target=0, choice=1.0, pv_forecast_wh=2)",
+     "repr": {
+      "ok": "AliasesAllow(from_=0, target=0, choice=1.0, pv_forecast_wh=2)"
+     },
      "fields_set": ["choice", "pv_forecast_wh"],
      "value": [
       "model",
@@ -1817,12 +2355,25 @@
       }
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
-      "pv_forecast_wh": 2
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "pv_forecast_wh": 2
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"pv_forecast_wh\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "pv_forecast_wh": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"pv_forecast_wh\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -1835,7 +2386,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=0, target=0, choice=1.0, pv_forecast_wh=2)",
+     "repr": {
+      "ok": "AliasesAllow(from_=0, target=0, choice=1.0, pv_forecast_wh=2)"
+     },
      "fields_set": ["choice", "pv_forecast_wh"],
      "value": [
       "model",
@@ -1851,12 +2404,25 @@
       }
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
-      "pv_forecast_wh": 2
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "pv_forecast_wh": 2
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"pv_forecast_wh\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "pv_forecast_wh": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"pv_forecast_wh\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -1869,7 +2435,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=0, target=0, choice=1.0, pv_forecast_wh='x')",
+     "repr": {
+      "ok": "AliasesAllow(from_=0, target=0, choice=1.0, pv_forecast_wh='x')"
+     },
      "fields_set": ["choice", "pv_forecast_wh"],
      "value": [
       "model",
@@ -1885,12 +2453,25 @@
       }
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
-      "pv_forecast_wh": "x"
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "pv_forecast_wh": "x"
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"pv_forecast_wh\":\"x\"}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "pv_forecast_wh": "x"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"pv_forecast_wh\":\"x\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1929,7 +2510,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=0, target=0, choice=2.0, choice=3)",
+     "repr": {
+      "ok": "AliasesAllow(from_=0, target=0, choice=2.0, choice=3)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -1945,11 +2528,23 @@
       }
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": 3
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": 3
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.0,\"choice\":3}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": 3
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":2.0,\"choice\":3}"
+     },
+     "private": null
     }
    }
   },
@@ -1962,7 +2557,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=0, target=0, choice=1.0, choice=3)",
+     "repr": {
+      "ok": "AliasesAllow(from_=0, target=0, choice=1.0, choice=3)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -1978,11 +2575,23 @@
       }
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": 3
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": 3
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"choice\":3}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": 3
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"choice\":3}"
+     },
+     "private": null
     }
    }
   },
@@ -1995,7 +2604,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=0, target=0, choice=3.0)",
+     "repr": {
+      "ok": "AliasesAllow(from_=0, target=0, choice=3.0)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -2009,11 +2620,23 @@
       {}
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "4008000000000000", "repr": "3.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4008000000000000", "repr": "3.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":3.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4008000000000000", "repr": "3.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":3.0}"
+     },
+     "private": null
     }
    }
   },
@@ -2026,7 +2649,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=3, target=0, choice=0.0, from_=2)",
+     "repr": {
+      "ok": "AliasesAllow(from_=3, target=0, choice=0.0, from_=2)"
+     },
      "fields_set": ["from_"],
      "value": [
       "model",
@@ -2042,11 +2667,23 @@
       }
      ],
      "dump": {
-      "from_": 2,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 2,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":3,\"target\":0,\"choice\":0.0,\"from_\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 2,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":3,\"target\":0,\"choice\":0.0,\"from_\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -2059,7 +2696,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=0, target=0, choice=1.0, pv_forecast_wh=4)",
+     "repr": {
+      "ok": "AliasesAllow(from_=0, target=0, choice=1.0, pv_forecast_wh=4)"
+     },
      "fields_set": ["choice", "pv_forecast_wh"],
      "value": [
       "model",
@@ -2075,12 +2714,25 @@
       }
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
-      "pv_forecast_wh": 4
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "pv_forecast_wh": 4
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"pv_forecast_wh\":4}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "pv_forecast_wh": 4
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"pv_forecast_wh\":4}"
+     },
+     "private": null
     }
    }
   },
@@ -2119,7 +2771,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesForbid(from_=0, target=0, choice=0.0)",
+     "repr": {
+      "ok": "AliasesForbid(from_=0, target=0, choice=0.0)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -2133,11 +2787,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -2152,7 +2818,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesForbid(from_=1, target=0, choice=0.0)",
+     "repr": {
+      "ok": "AliasesForbid(from_=1, target=0, choice=0.0)"
+     },
      "fields_set": ["from_"],
      "value": [
       "model",
@@ -2166,11 +2834,23 @@
       null
      ],
      "dump": {
-      "from_": 1,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -2242,7 +2922,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesForbid(from_=0, target=2, choice=0.0)",
+     "repr": {
+      "ok": "AliasesForbid(from_=0, target=2, choice=0.0)"
+     },
      "fields_set": ["target"],
      "value": [
       "model",
@@ -2256,11 +2938,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 2,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -2303,7 +2997,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesForbid(from_=0, target=0, choice=1.5)",
+     "repr": {
+      "ok": "AliasesForbid(from_=0, target=0, choice=1.5)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -2317,11 +3013,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.5}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.5}"
+     },
+     "private": null
     }
    }
   },
@@ -2336,7 +3044,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesForbid(from_=0, target=0, choice=2.5)",
+     "repr": {
+      "ok": "AliasesForbid(from_=0, target=0, choice=2.5)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -2350,11 +3060,23 @@
       null
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.5}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":2.5}"
+     },
+     "private": null
     }
    }
   },
@@ -2431,7 +3153,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=0, target=0, choice=0.0)",
+     "repr": {
+      "ok": "AliasesAllow(from_=0, target=0, choice=0.0)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -2445,11 +3169,23 @@
       {}
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -2464,7 +3200,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=1, target=0, choice=0.0)",
+     "repr": {
+      "ok": "AliasesAllow(from_=1, target=0, choice=0.0)"
+     },
      "fields_set": ["from_"],
      "value": [
       "model",
@@ -2478,11 +3216,23 @@
       {}
      ],
      "dump": {
-      "from_": 1,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -2497,7 +3247,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=1, target=0, choice=0.0)",
+     "repr": {
+      "ok": "AliasesAllow(from_=1, target=0, choice=0.0)"
+     },
      "fields_set": ["from_"],
      "value": [
       "model",
@@ -2511,11 +3263,23 @@
       {}
      ],
      "dump": {
-      "from_": 1,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -2531,7 +3295,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=1, target=0, choice=0.0, from_=2)",
+     "repr": {
+      "ok": "AliasesAllow(from_=1, target=0, choice=0.0, from_=2)"
+     },
      "fields_set": ["from_"],
      "value": [
       "model",
@@ -2547,11 +3313,23 @@
       }
      ],
      "dump": {
-      "from_": 2,
-      "target": 0,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 2,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0,\"from_\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 2,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":1,\"target\":0,\"choice\":0.0,\"from_\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -2566,7 +3344,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=0, target=2, choice=0.0)",
+     "repr": {
+      "ok": "AliasesAllow(from_=0, target=2, choice=0.0)"
+     },
      "fields_set": ["target"],
      "value": [
       "model",
@@ -2580,11 +3360,23 @@
       {}
      ],
      "dump": {
-      "from_": 0,
-      "target": 2,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -2599,7 +3391,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=0, target=2, choice=0.0)",
+     "repr": {
+      "ok": "AliasesAllow(from_=0, target=2, choice=0.0)"
+     },
      "fields_set": ["target"],
      "value": [
       "model",
@@ -2613,11 +3407,23 @@
       {}
      ],
      "dump": {
-      "from_": 0,
-      "target": 2,
-      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      "ok": {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+     },
+     "private": null
     }
    }
   },
@@ -2632,7 +3438,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=0, target=0, choice=1.5)",
+     "repr": {
+      "ok": "AliasesAllow(from_=0, target=0, choice=1.5)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -2646,11 +3454,23 @@
       {}
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.5}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":1.5}"
+     },
+     "private": null
     }
    }
   },
@@ -2665,7 +3485,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=0, target=0, choice=2.5)",
+     "repr": {
+      "ok": "AliasesAllow(from_=0, target=0, choice=2.5)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -2679,11 +3501,23 @@
       {}
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.5}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":2.5}"
+     },
+     "private": null
     }
    }
   },
@@ -2698,7 +3532,9 @@
    },
    "result": {
     "ok": {
-     "repr": "AliasesAllow(from_=0, target=0, choice=3.5)",
+     "repr": {
+      "ok": "AliasesAllow(from_=0, target=0, choice=3.5)"
+     },
      "fields_set": ["choice"],
      "value": [
       "model",
@@ -2712,11 +3548,23 @@
       {}
      ],
      "dump": {
-      "from_": 0,
-      "target": 0,
-      "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+      }
      },
-     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":3.5}"
+     "dump_json_mode": {
+      "ok": {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"from_\":0,\"target\":0,\"choice\":3.5}"
+     },
+     "private": null
     }
    }
   },
@@ -2760,7 +3608,9 @@
    },
    "result": {
     "ok": {
-     "repr": "ExtraForbid(a=1, b='')",
+     "repr": {
+      "ok": "ExtraForbid(a=1, b='')"
+     },
      "fields_set": ["a"],
      "value": [
       "model",
@@ -2773,10 +3623,21 @@
       null
      ],
      "dump": {
-      "a": 1,
-      "b": ""
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
      },
-     "dump_json": "{\"a\":1,\"b\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2957,7 +3818,9 @@
    },
    "result": {
     "ok": {
-     "repr": "ExtraIgnore(a=1, b='')",
+     "repr": {
+      "ok": "ExtraIgnore(a=1, b='')"
+     },
      "fields_set": ["a"],
      "value": [
       "model",
@@ -2970,10 +3833,21 @@
       null
      ],
      "dump": {
-      "a": 1,
-      "b": ""
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
      },
-     "dump_json": "{\"a\":1,\"b\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2989,7 +3863,9 @@
    },
    "result": {
     "ok": {
-     "repr": "ExtraIgnore(a=1, b='')",
+     "repr": {
+      "ok": "ExtraIgnore(a=1, b='')"
+     },
      "fields_set": ["a"],
      "value": [
       "model",
@@ -3002,10 +3878,21 @@
       null
      ],
      "dump": {
-      "a": 1,
-      "b": ""
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
      },
-     "dump_json": "{\"a\":1,\"b\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3051,7 +3938,9 @@
    },
    "result": {
     "ok": {
-     "repr": "ExtraIgnore(a=0, b='')",
+     "repr": {
+      "ok": "ExtraIgnore(a=0, b='')"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -3064,10 +3953,21 @@
       null
      ],
      "dump": {
-      "a": 0,
-      "b": ""
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
      },
-     "dump_json": "{\"a\":0,\"b\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":0,\"b\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3108,7 +4008,9 @@
    },
    "result": {
     "ok": {
-     "repr": "ExtraIgnore(a=2, b='')",
+     "repr": {
+      "ok": "ExtraIgnore(a=2, b='')"
+     },
      "fields_set": ["a"],
      "value": [
       "model",
@@ -3121,10 +4023,21 @@
       null
      ],
      "dump": {
-      "a": 2,
-      "b": ""
+      "ok": {
+       "a": 2,
+       "b": ""
+      }
      },
-     "dump_json": "{\"a\":2,\"b\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "a": 2,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":2,\"b\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3139,7 +4052,9 @@
    },
    "result": {
     "ok": {
-     "repr": "ExtraAllow(a=1, b='')",
+     "repr": {
+      "ok": "ExtraAllow(a=1, b='')"
+     },
      "fields_set": ["a"],
      "value": [
       "model",
@@ -3152,10 +4067,21 @@
       {}
      ],
      "dump": {
-      "a": 1,
-      "b": ""
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
      },
-     "dump_json": "{\"a\":1,\"b\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3171,7 +4097,9 @@
    },
    "result": {
     "ok": {
-     "repr": "ExtraAllow(a=1, b='', c=2)",
+     "repr": {
+      "ok": "ExtraAllow(a=1, b='', c=2)"
+     },
      "fields_set": ["a", "c"],
      "value": [
       "model",
@@ -3186,11 +4114,23 @@
       }
      ],
      "dump": {
-      "a": 1,
-      "b": "",
-      "c": 2
+      "ok": {
+       "a": 1,
+       "b": "",
+       "c": 2
+      }
      },
-     "dump_json": "{\"a\":1,\"b\":\"\",\"c\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": "",
+       "c": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\",\"c\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -3290,7 +4230,9 @@
    },
    "result": {
     "ok": {
-     "repr": "ExtraAllow(a=2, b='', z=1, y=[1.5])",
+     "repr": {
+      "ok": "ExtraAllow(a=2, b='', z=1, y=[1.5])"
+     },
      "fields_set": ["a", "y", "z"],
      "value": [
       "model",
@@ -3309,15 +4251,31 @@
       }
      ],
      "dump": {
-      "a": 2,
-      "b": "",
-      "z": 1,
-      "y": [
-       "list",
-       {"$f64": "3ff8000000000000", "repr": "1.5"}
-      ]
+      "ok": {
+       "a": 2,
+       "b": "",
+       "z": 1,
+       "y": [
+        "list",
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ]
+      }
      },
-     "dump_json": "{\"a\":2,\"b\":\"\",\"z\":1,\"y\":[1.5]}"
+     "dump_json_mode": {
+      "ok": {
+       "a": 2,
+       "b": "",
+       "z": 1,
+       "y": [
+        "list",
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":2,\"b\":\"\",\"z\":1,\"y\":[1.5]}"
+     },
+     "private": null
     }
    }
   },
@@ -3330,7 +4288,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Excluded(shown=1, hidden=False, fixed='f')",
+     "repr": {
+      "ok": "Excluded(shown=1, hidden=False, fixed='f')"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -3344,10 +4304,21 @@
       null
      ],
      "dump": {
-      "shown": 1,
-      "fixed": "f"
+      "ok": {
+       "shown": 1,
+       "fixed": "f"
+      }
      },
-     "dump_json": "{\"shown\":1,\"fixed\":\"f\"}"
+     "dump_json_mode": {
+      "ok": {
+       "shown": 1,
+       "fixed": "f"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"shown\":1,\"fixed\":\"f\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3363,7 +4334,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Excluded(shown=1, hidden=True, fixed='g')",
+     "repr": {
+      "ok": "Excluded(shown=1, hidden=True, fixed='g')"
+     },
      "fields_set": ["fixed", "hidden"],
      "value": [
       "model",
@@ -3377,10 +4350,21 @@
       null
      ],
      "dump": {
-      "shown": 1,
-      "fixed": "g"
+      "ok": {
+       "shown": 1,
+       "fixed": "g"
+      }
      },
-     "dump_json": "{\"shown\":1,\"fixed\":\"g\"}"
+     "dump_json_mode": {
+      "ok": {
+       "shown": 1,
+       "fixed": "g"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"shown\":1,\"fixed\":\"g\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3393,7 +4377,9 @@
    },
    "result": {
     "ok": {
-     "repr": "ConfigDefaults(a=3, b=1.0)",
+     "repr": {
+      "ok": "ConfigDefaults(a=3, b=1.0)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -3406,10 +4392,21 @@
       null
      ],
      "dump": {
-      "a": 3,
-      "b": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      "ok": {
+       "a": 3,
+       "b": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
      },
-     "dump_json": "{\"a\":3,\"b\":1.0}"
+     "dump_json_mode": {
+      "ok": {
+       "a": 3,
+       "b": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":3,\"b\":1.0}"
+     },
+     "private": null
     }
    }
   },

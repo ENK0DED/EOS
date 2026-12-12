@@ -47,7 +47,10 @@
     "values": {}
    },
    "result": {
-    "repr": "Defaults(plain=5, none=None, factory=[1, 2], checked='7')",
+    "repr": {
+     "ok": "Defaults(plain=5, none=None, factory=[1, 2], checked='7')"
+    },
+    "fields_set": [],
     "value": [
      "model",
      "Defaults",
@@ -59,7 +62,27 @@
      },
      [],
      null
-    ]
+    ],
+    "dump": {
+     "ok": {
+      "plain": 5,
+      "none": null,
+      "factory": ["list", 1, 2],
+      "checked": "7"
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "plain": 5,
+      "none": null,
+      "factory": ["list", 1, 2],
+      "checked": "7"
+     }
+    },
+    "dump_json": {
+     "ok": "{\"plain\":5,\"none\":null,\"factory\":[1,2],\"checked\":\"7\"}"
+    },
+    "private": null
    }
   },
   {
@@ -72,7 +95,10 @@
     }
    },
    "result": {
-    "repr": "Defaults(required='x', plain=2, none=None, factory=[1, 2], checked='7')",
+    "repr": {
+     "ok": "Defaults(required='x', plain=2, none=None, factory=[1, 2], checked='7')"
+    },
+    "fields_set": ["plain", "required"],
     "value": [
      "model",
      "Defaults",
@@ -85,7 +111,97 @@
      },
      ["plain", "required"],
      null
-    ]
+    ],
+    "dump": {
+     "ok": {
+      "required": "x",
+      "plain": 2,
+      "none": null,
+      "factory": ["list", 1, 2],
+      "checked": "7"
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "required": "x",
+      "plain": 2,
+      "none": null,
+      "factory": ["list", 1, 2],
+      "checked": "7"
+     }
+    },
+    "dump_json": {
+     "ok": "{\"required\":\"x\",\"plain\":2,\"none\":null,\"factory\":[1,2],\"checked\":\"7\"}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "Defaults {'required': True, 'plain': False, 'factory': [True, 2.5]}",
+   "args": {
+    "model": "Defaults",
+    "values": {
+     "required": true,
+     "plain": false,
+     "factory": [
+      "list",
+      true,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "Defaults(required=True, plain=False, none=None, factory=[True, 2.5], checked='7')"
+    },
+    "fields_set": ["factory", "plain", "required"],
+    "value": [
+     "model",
+     "Defaults",
+     {
+      "required": true,
+      "plain": false,
+      "none": null,
+      "factory": [
+       "list",
+       true,
+       {"$f64": "4004000000000000", "repr": "2.5"}
+      ],
+      "checked": "7"
+     },
+     ["factory", "plain", "required"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "required": true,
+      "plain": false,
+      "none": null,
+      "factory": [
+       "list",
+       true,
+       {"$f64": "4004000000000000", "repr": "2.5"}
+      ],
+      "checked": "7"
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "required": 1,
+      "plain": 0,
+      "none": null,
+      "factory": [
+       "list",
+       1,
+       {"$f64": "4004000000000000", "repr": "2.5"}
+      ],
+      "checked": "7"
+     }
+    },
+    "dump_json": {
+     "ok": "{\"required\":1,\"plain\":0,\"none\":null,\"factory\":[1,2.5],\"checked\":\"7\"}"
+    },
+    "private": null
    }
   },
   {
@@ -99,7 +215,10 @@
     }
    },
    "result": {
-    "repr": "Aliases(from_=1, target=2, choice=3)",
+    "repr": {
+     "ok": "Aliases(from_=1, target=2, choice=3)"
+    },
+    "fields_set": ["choice", "from_", "target"],
     "value": [
      "model",
      "Aliases",
@@ -110,7 +229,25 @@
      },
      ["choice", "from_", "target"],
      null
-    ]
+    ],
+    "dump": {
+     "ok": {
+      "from_": 1,
+      "target": 2,
+      "choice": 3
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "from_": 1,
+      "target": 2,
+      "choice": {"$f64": "4008000000000000", "repr": "3.0"}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"from_\":1,\"target\":2,\"choice\":3.0}"
+    },
+    "private": null
    }
   },
   {
@@ -123,7 +260,10 @@
     }
    },
    "result": {
-    "repr": "ExtraAllow(a=1, b='', q=2)",
+    "repr": {
+     "ok": "ExtraAllow(a=1, b='', q=2)"
+    },
+    "fields_set": ["a"],
     "value": [
      "model",
      "ExtraAllow",
@@ -135,7 +275,25 @@
      {
       "q": 2
      }
-    ]
+    ],
+    "dump": {
+     "ok": {
+      "a": 1,
+      "b": "",
+      "q": 2
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "a": 1,
+      "b": "",
+      "q": 2
+     }
+    },
+    "dump_json": {
+     "ok": "{\"a\":1,\"b\":\"\",\"q\":2}"
+    },
+    "private": null
    }
   },
   {
@@ -148,7 +306,10 @@
     }
    },
    "result": {
-    "repr": "ExtraForbid(a=1, b='')",
+    "repr": {
+     "ok": "ExtraForbid(a=1, b='')"
+    },
+    "fields_set": ["a"],
     "value": [
      "model",
      "ExtraForbid",
@@ -158,7 +319,23 @@
      },
      ["a"],
      null
-    ]
+    ],
+    "dump": {
+     "ok": {
+      "a": 1,
+      "b": ""
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "a": 1,
+      "b": ""
+     }
+    },
+    "dump_json": {
+     "ok": "{\"a\":1,\"b\":\"\"}"
+    },
+    "private": null
    }
   },
   {
@@ -172,7 +349,10 @@
     }
    },
    "result": {
-    "repr": "Outer(inner={'a': 1}, many=[], maybe=None)",
+    "repr": {
+     "ok": "Outer(inner={'a': 1}, many=[], maybe=None)"
+    },
+    "fields_set": ["inner"],
     "value": [
      "model",
      "Outer",
@@ -185,7 +365,29 @@
      },
      ["inner"],
      null
-    ]
+    ],
+    "dump": {
+     "ok": {
+      "inner": {
+       "a": 1
+      },
+      "many": ["list"],
+      "maybe": null
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "inner": {
+       "a": 1
+      },
+      "many": ["list"],
+      "maybe": null
+     }
+    },
+    "dump_json": {
+     "ok": "{\"inner\":{\"a\":1},\"many\":[],\"maybe\":null}"
+    },
+    "private": null
    }
   }
  ]

@@ -856,7 +856,10 @@ fn thermal_distribution_observer_settings() -> Arc<ModelClass> {
 fn registry() -> &'static Registry {
     static REGISTRY: OnceLock<Registry> = OnceLock::new();
     REGISTRY.get_or_init(|| {
-        let mut registry = Registry::default();
+        let mut registry = Registry {
+            omit_private: true,
+            ..Registry::default()
+        };
         let (interpolation, out_of_range) = curve_enums();
         let bounds = distribution_temperature_bounds();
         let fan_level = air_fan_level();

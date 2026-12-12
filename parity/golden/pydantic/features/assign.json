@@ -49,8 +49,11 @@
     "value": 5
    },
    "result": {
-    "ok": {
-     "repr": "Assigned(low=5, high=10)",
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "Assigned(low=5, high=10)"
+     },
      "fields_set": ["low"],
      "value": [
       "model",
@@ -63,10 +66,21 @@
       null
      ],
      "dump": {
-      "low": 5,
-      "high": 10
+      "ok": {
+       "low": 5,
+       "high": 10
+      }
      },
-     "dump_json": "{\"low\":5,\"high\":10}"
+     "dump_json_mode": {
+      "ok": {
+       "low": 5,
+       "high": 10
+      }
+     },
+     "dump_json": {
+      "ok": "{\"low\":5,\"high\":10}"
+     },
+     "private": null
     }
    }
   },
@@ -106,6 +120,38 @@
      ],
      "str": "1 validation error for Assigned\n  Value error, low 20 above high 10 [type=value_error, input_value=Assigned(low=20, high=10), input_type=Assigned]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, low 20 above high 10\",\"input\":{\"low\":20,\"high\":10},\"ctx\":{\"error\":\"low 20 above high 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "Assigned(low=20, high=10)"
+     },
+     "fields_set": ["low"],
+     "value": [
+      "model",
+      "Assigned",
+      {
+       "low": 20,
+       "high": 10
+      },
+      ["low"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "low": 20,
+       "high": 10
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "low": 20,
+       "high": 10
+      }
+     },
+     "dump_json": {
+      "ok": "{\"low\":20,\"high\":10}"
+     },
+     "private": null
     }
    }
   },
@@ -133,6 +179,38 @@
      ],
      "str": "1 validation error for Assigned\nlow\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
      "json": "[{\"type\":\"int_parsing\",\"loc\":[\"low\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "Assigned(low=0, high=10)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "Assigned",
+      {
+       "low": 0,
+       "high": 10
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "low": 0,
+       "high": 10
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "low": 0,
+       "high": 10
+      }
+     },
+     "dump_json": {
+      "ok": "{\"low\":0,\"high\":10}"
+     },
+     "private": null
     }
    }
   },
@@ -145,8 +223,11 @@
     "value": "3"
    },
    "result": {
-    "ok": {
-     "repr": "Assigned(low=0, high=3)",
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "Assigned(low=0, high=3)"
+     },
      "fields_set": ["high"],
      "value": [
       "model",
@@ -159,10 +240,21 @@
       null
      ],
      "dump": {
-      "low": 0,
-      "high": 3
+      "ok": {
+       "low": 0,
+       "high": 3
+      }
      },
-     "dump_json": "{\"low\":0,\"high\":3}"
+     "dump_json_mode": {
+      "ok": {
+       "low": 0,
+       "high": 3
+      }
+     },
+     "dump_json": {
+      "ok": "{\"low\":0,\"high\":3}"
+     },
+     "private": null
     }
    }
   },
@@ -202,6 +294,38 @@
      ],
      "str": "1 validation error for Assigned\n  Value error, low 0 above high -1 [type=value_error, input_value=Assigned(low=0, high=-1), input_type=Assigned]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, low 0 above high -1\",\"input\":{\"low\":0,\"high\":-1},\"ctx\":{\"error\":\"low 0 above high -1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "Assigned(low=0, high=-1)"
+     },
+     "fields_set": ["high"],
+     "value": [
+      "model",
+      "Assigned",
+      {
+       "low": 0,
+       "high": -1
+      },
+      ["high"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "low": 0,
+       "high": -1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "low": 0,
+       "high": -1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"low\":0,\"high\":-1}"
+     },
+     "private": null
     }
    }
   },
@@ -232,6 +356,38 @@
      ],
      "str": "1 validation error for Assigned\nother\n  Object has no attribute 'other' [type=no_such_attribute, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/no_such_attribute",
      "json": "[{\"type\":\"no_such_attribute\",\"loc\":[\"other\"],\"msg\":\"Object has no attribute 'other'\",\"input\":1,\"ctx\":{\"attribute\":\"other\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "Assigned(low=0, high=10)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "Assigned",
+      {
+       "low": 0,
+       "high": 10
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "low": 0,
+       "high": 10
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "low": 0,
+       "high": 10
+      }
+     },
+     "dump_json": {
+      "ok": "{\"low\":0,\"high\":10}"
+     },
+     "private": null
     }
    }
   },
@@ -244,8 +400,11 @@
     "value": "2"
    },
    "result": {
-    "ok": {
-     "repr": "Excluded(shown=2, hidden=False, fixed='f')",
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "Excluded(shown=2, hidden=False, fixed='f')"
+     },
      "fields_set": ["shown"],
      "value": [
       "model",
@@ -259,10 +418,21 @@
       null
      ],
      "dump": {
-      "shown": 2,
-      "fixed": "f"
+      "ok": {
+       "shown": 2,
+       "fixed": "f"
+      }
      },
-     "dump_json": "{\"shown\":2,\"fixed\":\"f\"}"
+     "dump_json_mode": {
+      "ok": {
+       "shown": 2,
+       "fixed": "f"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"shown\":2,\"fixed\":\"f\"}"
+     },
+     "private": null
     }
    }
   },
@@ -290,6 +460,39 @@
      ],
      "str": "1 validation error for Excluded\nshown\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
      "json": "[{\"type\":\"int_parsing\",\"loc\":[\"shown\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "Excluded(shown=1, hidden=False, fixed='f')"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "Excluded",
+      {
+       "shown": 1,
+       "hidden": false,
+       "fixed": "f"
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "shown": 1,
+       "fixed": "f"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "shown": 1,
+       "fixed": "f"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"shown\":1,\"fixed\":\"f\"}"
+     },
+     "private": null
     }
    }
   },
@@ -302,8 +505,11 @@
     "value": "yes"
    },
    "result": {
-    "ok": {
-     "repr": "Excluded(shown=1, hidden=True, fixed='f')",
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "Excluded(shown=1, hidden=True, fixed='f')"
+     },
      "fields_set": ["hidden"],
      "value": [
       "model",
@@ -317,10 +523,21 @@
       null
      ],
      "dump": {
-      "shown": 1,
-      "fixed": "f"
+      "ok": {
+       "shown": 1,
+       "fixed": "f"
+      }
      },
-     "dump_json": "{\"shown\":1,\"fixed\":\"f\"}"
+     "dump_json_mode": {
+      "ok": {
+       "shown": 1,
+       "fixed": "f"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"shown\":1,\"fixed\":\"f\"}"
+     },
+     "private": null
     }
    }
   },
@@ -348,6 +565,39 @@
      ],
      "str": "1 validation error for Excluded\nfixed\n  Field is frozen [type=frozen_field, input_value='g', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_field",
      "json": "[{\"type\":\"frozen_field\",\"loc\":[\"fixed\"],\"msg\":\"Field is frozen\",\"input\":\"g\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_field\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "Excluded(shown=1, hidden=False, fixed='f')"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "Excluded",
+      {
+       "shown": 1,
+       "hidden": false,
+       "fixed": "f"
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "shown": 1,
+       "fixed": "f"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "shown": 1,
+       "fixed": "f"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"shown\":1,\"fixed\":\"f\"}"
+     },
+     "private": null
     }
    }
   },
@@ -375,6 +625,35 @@
      ],
      "str": "1 validation error for Frozen\na\n  Instance is frozen [type=frozen_instance, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
      "json": "[{\"type\":\"frozen_instance\",\"loc\":[\"a\"],\"msg\":\"Instance is frozen\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "Frozen(a=0)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 0
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 0
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":0}"
+     },
+     "private": null
     }
    }
   },
@@ -389,8 +668,11 @@
     "value": "not validated"
    },
    "result": {
-    "ok": {
-     "repr": "IntField(x='not validated')",
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "IntField(x='not validated')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -402,9 +684,19 @@
       null
      ],
      "dump": {
-      "x": "not validated"
+      "ok": {
+       "x": "not validated"
+      }
      },
-     "dump_json": "{\"x\":\"not validated\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "not validated"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"not validated\"}"
+     },
+     "private": null
     }
    }
   },
@@ -432,8 +724,11 @@
     "value": 1
    },
    "result": {
-    "ok": {
-     "repr": "ExtraAllow(a=0, b='', c=1)",
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "ExtraAllow(a=0, b='', c=1)"
+     },
      "fields_set": ["c"],
      "value": [
       "model",
@@ -448,11 +743,688 @@
       }
      ],
      "dump": {
-      "a": 0,
-      "b": "",
-      "c": 1
+      "ok": {
+       "a": 0,
+       "b": "",
+       "c": 1
+      }
      },
-     "dump_json": "{\"a\":0,\"b\":\"\",\"c\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "a": 0,
+       "b": "",
+       "c": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":0,\"b\":\"\",\"c\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GrowAfter xs=[1]",
+   "args": {
+    "model": "GrowAfter",
+    "data": {},
+    "field": "xs",
+    "value": ["list", 1]
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "GrowAfter(xs=[1, 2])"
+     },
+     "fields_set": ["xs"],
+     "value": [
+      "model",
+      "GrowAfter",
+      {
+       "xs": ["list", 1, 2]
+      },
+      ["xs"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "xs": ["list", 1, 2]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "xs": ["list", 1, 2]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"xs\":[1,2]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GrowAfter xs=[3, 4]",
+   "args": {
+    "model": "GrowAfter",
+    "data": {},
+    "field": "xs",
+    "value": ["list", 3, 4]
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "GrowAfter(xs=[3, 4])"
+     },
+     "fields_set": ["xs"],
+     "value": [
+      "model",
+      "GrowAfter",
+      {
+       "xs": ["list", 3, 4]
+      },
+      ["xs"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "xs": ["list", 3, 4]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "xs": ["list", 3, 4]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"xs\":[3,4]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GrowAfter xs=[7]",
+   "args": {
+    "model": "GrowAfter",
+    "data": {},
+    "field": "xs",
+    "value": ["list", 7]
+   },
+   "result": {
+    "error": {
+     "title": "GrowAfter",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, seven",
+       "input": [
+        "model",
+        "GrowAfter",
+        {
+         "xs": ["list", 7, 2, 8]
+        },
+        ["xs"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "seven"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for GrowAfter\n  Value error, seven [type=value_error, input_value=GrowAfter(xs=[7, 2, 8]), input_type=GrowAfter]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, seven\",\"input\":{\"xs\":[7,2,8]},\"ctx\":{\"error\":\"seven\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "GrowAfter(xs=[7, 2, 8])"
+     },
+     "fields_set": ["xs"],
+     "value": [
+      "model",
+      "GrowAfter",
+      {
+       "xs": ["list", 7, 2, 8]
+      },
+      ["xs"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "xs": ["list", 7, 2, 8]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "xs": ["list", 7, 2, 8]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"xs\":[7,2,8]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GrowAfter xs='x'",
+   "args": {
+    "model": "GrowAfter",
+    "data": {},
+    "field": "xs",
+    "value": "x"
+   },
+   "result": {
+    "error": {
+     "title": "GrowAfter",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "xs"],
+       "msg": "Input should be a valid list",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for GrowAfter\nxs\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"xs\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "GrowAfter(xs=[])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "GrowAfter",
+      {
+       "xs": ["list"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "xs": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "xs": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"xs\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ReturnsOther n=5",
+   "args": {
+    "model": "ReturnsOther",
+    "data": {},
+    "field": "n",
+    "value": 5
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "ReturnsOther(n=5)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "ReturnsOther",
+      {
+       "n": 5
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 5
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 5
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":5}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "WrapAssign n='3'",
+   "args": {
+    "model": "WrapAssign",
+    "data": {},
+    "field": "n",
+    "value": "3"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "WrapAssign(n=3)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "WrapAssign",
+      {
+       "n": 3
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 3
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 3
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":3}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "WrapAssign n='x'",
+   "args": {
+    "model": "WrapAssign",
+    "data": {},
+    "field": "n",
+    "value": "x"
+   },
+   "result": {
+    "error": {
+     "title": "WrapAssign",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "n"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for WrapAssign\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "WrapAssign(n=0)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "WrapAssign",
+      {
+       "n": 0
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 0
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 0
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Privates _cache=2",
+   "args": {
+    "model": "Privates",
+    "data": {},
+    "field": "_cache",
+    "value": 2
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "Privates(x=1)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "Privates",
+      {
+       "x": 1
+      },
+      [],
+      {}
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": {
+      "_cache": 2
+     }
+    }
+   }
+  },
+  {
+   "label": "Privates _other=None",
+   "args": {
+    "model": "Privates",
+    "data": {},
+    "field": "_other",
+    "value": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "Privates(x=1)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "Privates",
+      {
+       "x": 1,
+       "_other": null
+      },
+      [],
+      {}
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": {
+      "_cache": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "Privates other=None",
+   "args": {
+    "model": "Privates",
+    "data": {},
+    "field": "other",
+    "value": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "Privates(x=1, other=None)"
+     },
+     "fields_set": ["other"],
+     "value": [
+      "model",
+      "Privates",
+      {
+       "x": 1
+      },
+      ["other"],
+      {
+       "other": null
+      }
+     ],
+     "dump": {
+      "ok": {
+       "x": 1,
+       "other": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1,
+       "other": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1,\"other\":null}"
+     },
+     "private": {
+      "_cache": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "Privates x='3'",
+   "args": {
+    "model": "Privates",
+    "data": {},
+    "field": "x",
+    "value": "3"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "Privates(x=3)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "Privates",
+      {
+       "x": 3
+      },
+      ["x"],
+      {}
+     ],
+     "dump": {
+      "ok": {
+       "x": 3
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 3
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":3}"
+     },
+     "private": {
+      "_cache": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivatesFrozen _cache=2",
+   "args": {
+    "model": "PrivatesFrozen",
+    "data": {},
+    "field": "_cache",
+    "value": 2
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "PrivatesFrozen(x=1)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "PrivatesFrozen",
+      {
+       "x": 1
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": {
+      "_cache": 2
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivatesFrozen _other=None",
+   "args": {
+    "model": "PrivatesFrozen",
+    "data": {},
+    "field": "_other",
+    "value": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "PrivatesFrozen(x=1)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "PrivatesFrozen",
+      {
+       "x": 1,
+       "_other": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": {
+      "_cache": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivatesFrozen x=2",
+   "args": {
+    "model": "PrivatesFrozen",
+    "data": {},
+    "field": "x",
+    "value": 2
+   },
+   "result": {
+    "error": {
+     "title": "PrivatesFrozen",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "frozen_instance",
+       "loc": ["tuple", "x"],
+       "msg": "Instance is frozen",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/frozen_instance"
+      }
+     ],
+     "str": "1 validation error for PrivatesFrozen\nx\n  Instance is frozen [type=frozen_instance, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
+     "json": "[{\"type\":\"frozen_instance\",\"loc\":[\"x\"],\"msg\":\"Instance is frozen\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+    },
+    "state": {
+     "repr": {
+      "ok": "PrivatesFrozen(x=1)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "PrivatesFrozen",
+      {
+       "x": 1
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": {
+      "_cache": 0
+     }
     }
    }
   }

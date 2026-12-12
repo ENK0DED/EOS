@@ -51,7 +51,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["items"],
      "value": [
       "model",
@@ -68,14 +70,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -90,7 +107,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["items"],
      "value": [
       "model",
@@ -107,14 +126,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -129,7 +163,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[1, 2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[1, 2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["items"],
      "value": [
       "model",
@@ -146,14 +182,29 @@
       null
      ],
      "dump": {
-      "items": ["list", 1, 2],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list", 1, 2],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[1,2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list", 1, 2],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[1,2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -168,7 +219,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[1, 2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[1, 2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["items"],
      "value": [
       "model",
@@ -185,14 +238,29 @@
       null
      ],
      "dump": {
-      "items": ["list", 1, 2],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list", 1, 2],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[1,2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list", 1, 2],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[1,2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -207,7 +275,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[1, 2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[1, 2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["items"],
      "value": [
       "model",
@@ -224,14 +294,29 @@
       null
      ],
      "dump": {
-      "items": ["list", 1, 2],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list", 1, 2],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[1,2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list", 1, 2],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[1,2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -274,7 +359,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[1, 2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[1, 2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["items"],
      "value": [
       "model",
@@ -291,14 +378,29 @@
       null
      ],
      "dump": {
-      "items": ["list", 1, 2],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list", 1, 2],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[1,2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list", 1, 2],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[1,2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -341,7 +443,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["items"],
      "value": [
       "model",
@@ -358,14 +462,29 @@
       null
      ],
      "dump": {
-      "items": ["list", 2],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list", 2],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list", 2],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -736,7 +855,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[1, 1, 2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[1, 1, 2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["items"],
      "value": [
       "model",
@@ -753,14 +874,29 @@
       null
      ],
      "dump": {
-      "items": ["list", 1, 1, 2],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list", 1, 1, 2],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[1,1,2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list", 1, 1, 2],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[1,1,2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -775,7 +911,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[1, 1, 2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[1, 1, 2], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["items"],
      "value": [
       "model",
@@ -792,14 +930,29 @@
       null
      ],
      "dump": {
-      "items": ["list", 1, 1, 2],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list", 1, 1, 2],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[1,1,2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list", 1, 1, 2],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[1,1,2],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -819,7 +972,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[1, 1, 3], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[1, 1, 3], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["items"],
      "value": [
       "model",
@@ -836,14 +991,29 @@
       null
      ],
      "dump": {
-      "items": ["list", 1, 1, 3],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list", 1, 1, 3],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[1,1,3],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list", 1, 1, 3],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[1,1,3],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -905,7 +1075,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["variadic"],
      "value": [
       "model",
@@ -922,14 +1094,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -972,7 +1159,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(1.0, 2.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(1.0, 2.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["variadic"],
      "value": [
       "model",
@@ -993,18 +1182,37 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": [
-       "tuple",
-       {"$f64": "3ff0000000000000", "repr": "1.0"},
-       {"$f64": "4000000000000000", "repr": "2.0"}
-      ],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "tuple",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[1.0,2.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[1.0,2.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -1047,7 +1255,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(1.0, 2.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(1.0, 2.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["variadic"],
      "value": [
       "model",
@@ -1068,18 +1278,37 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": [
-       "tuple",
-       {"$f64": "3ff0000000000000", "repr": "1.0"},
-       {"$f64": "4000000000000000", "repr": "2.0"}
-      ],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "tuple",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[1.0,2.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[1.0,2.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -1094,7 +1323,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(1.0, 2.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(1.0, 2.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["variadic"],
      "value": [
       "model",
@@ -1115,18 +1346,37 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": [
-       "tuple",
-       {"$f64": "3ff0000000000000", "repr": "1.0"},
-       {"$f64": "4000000000000000", "repr": "2.0"}
-      ],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "tuple",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[1.0,2.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[1.0,2.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -1141,7 +1391,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(1.0, 2.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(1.0, 2.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["variadic"],
      "value": [
       "model",
@@ -1162,18 +1414,37 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": [
-       "tuple",
-       {"$f64": "3ff0000000000000", "repr": "1.0"},
-       {"$f64": "4000000000000000", "repr": "2.0"}
-      ],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "tuple",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[1.0,2.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[1.0,2.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -1216,7 +1487,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(2.0,), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(2.0,), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["variadic"],
      "value": [
       "model",
@@ -1236,17 +1509,35 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": [
-       "tuple",
-       {"$f64": "4000000000000000", "repr": "2.0"}
-      ],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "tuple",
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[2.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "list",
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[2.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -1602,7 +1893,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(1.0, 1.0, 2.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(1.0, 1.0, 2.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["variadic"],
      "value": [
       "model",
@@ -1624,19 +1917,39 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": [
-       "tuple",
-       {"$f64": "3ff0000000000000", "repr": "1.0"},
-       {"$f64": "3ff0000000000000", "repr": "1.0"},
-       {"$f64": "4000000000000000", "repr": "2.0"}
-      ],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "tuple",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[1.0,1.0,2.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[1.0,1.0,2.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -1684,7 +1997,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(1.0, 1.0, 3.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(1.0, 1.0, 3.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["variadic"],
      "value": [
       "model",
@@ -1706,19 +2021,39 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": [
-       "tuple",
-       {"$f64": "3ff0000000000000", "repr": "1.0"},
-       {"$f64": "3ff0000000000000", "repr": "1.0"},
-       {"$f64": "4008000000000000", "repr": "3.0"}
-      ],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "tuple",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4008000000000000", "repr": "3.0"}
+       ],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[1.0,1.0,3.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4008000000000000", "repr": "3.0"}
+       ],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[1.0,1.0,3.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -2517,7 +2852,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -2534,14 +2871,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -2584,7 +2936,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 2}, mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 2}, mapping={}, by_int={})"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -2601,14 +2955,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set", 1, 2],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set", 1, 2],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,2],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list", 1, 2],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,2],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -2651,7 +3020,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 2}, mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 2}, mapping={}, by_int={})"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -2668,14 +3039,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set", 1, 2],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set", 1, 2],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,2],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list", 1, 2],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,2],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -2718,7 +3104,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 2}, mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 2}, mapping={}, by_int={})"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -2735,14 +3123,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set", 1, 2],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set", 1, 2],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,2],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list", 1, 2],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,2],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -2757,7 +3160,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 2}, mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 2}, mapping={}, by_int={})"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -2774,14 +3179,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set", 1, 2],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set", 1, 2],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,2],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list", 1, 2],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,2],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -2796,7 +3216,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers={2}, mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers={2}, mapping={}, by_int={})"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -2813,14 +3235,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set", 2],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set", 2],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[2],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list", 2],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[2],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -3183,7 +3620,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 2}, mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 2}, mapping={}, by_int={})"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -3200,14 +3639,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set", 1, 2],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set", 1, 2],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,2],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list", 1, 2],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,2],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -3255,7 +3709,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 3}, mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 3}, mapping={}, by_int={})"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -3272,14 +3728,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set", 1, 3],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set", 1, 3],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,3],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list", 1, 3],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,3],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -3393,7 +3864,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["mapping"],
      "value": [
       "model",
@@ -3410,14 +3883,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -3432,7 +3920,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["mapping"],
      "value": [
       "model",
@@ -3449,14 +3939,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -3473,7 +3978,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={'a': 1}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={'a': 1}, by_int={})"
+     },
      "fields_set": ["mapping"],
      "value": [
       "model",
@@ -3492,16 +3999,33 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {
-       "a": 1
-      },
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {
+        "a": 1
+       },
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{\"a\":1},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {
+        "a": 1
+       },
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{\"a\":1},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -3518,7 +4042,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={'a': 1}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={'a': 1}, by_int={})"
+     },
      "fields_set": ["mapping"],
      "value": [
       "model",
@@ -3537,16 +4063,33 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {
-       "a": 1
-      },
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {
+        "a": 1
+       },
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{\"a\":1},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {
+        "a": 1
+       },
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{\"a\":1},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -3970,7 +4513,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={'a': 1}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={'a': 1}, by_int={})"
+     },
      "fields_set": ["mapping"],
      "value": [
       "model",
@@ -3989,16 +4534,33 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {
-       "a": 1
-      },
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {
+        "a": 1
+       },
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{\"a\":1},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {
+        "a": 1
+       },
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{\"a\":1},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -4045,7 +4607,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={'x': 1}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={'x': 1}, by_int={})"
+     },
      "fields_set": ["mapping"],
      "value": [
       "model",
@@ -4064,16 +4628,33 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {
-       "x": 1
-      },
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {
+        "x": 1
+       },
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{\"x\":1},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {
+        "x": 1
+       },
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{\"x\":1},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -4178,7 +4759,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["by_int"],
      "value": [
       "model",
@@ -4195,14 +4778,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -4217,7 +4815,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["by_int"],
      "value": [
       "model",
@@ -4234,14 +4834,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -4416,7 +5031,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={1: 2.0})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={1: 2.0})"
+     },
      "fields_set": ["by_int"],
      "value": [
       "model",
@@ -4439,20 +5056,37 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": [
-       "dict",
-       [
-        1,
-        {"$f64": "4000000000000000", "repr": "2.0"}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": [
+        "dict",
+        [
+         1,
+         {"$f64": "4000000000000000", "repr": "2.0"}
+        ]
        ]
-      ]
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{\"1\":2.0}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {
+        "1": {"$f64": "4000000000000000", "repr": "2.0"}
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{\"1\":2.0}}"
+     },
+     "private": null
     }
    }
   },
@@ -4470,7 +5104,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={1: 2.0})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={1: 2.0})"
+     },
      "fields_set": ["by_int"],
      "value": [
       "model",
@@ -4493,20 +5129,37 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": [
-       "dict",
-       [
-        1,
-        {"$f64": "4000000000000000", "repr": "2.0"}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": [
+        "dict",
+        [
+         1,
+         {"$f64": "4000000000000000", "repr": "2.0"}
+        ]
        ]
-      ]
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{\"1\":2.0}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {
+        "1": {"$f64": "4000000000000000", "repr": "2.0"}
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{\"1\":2.0}}"
+     },
+     "private": null
     }
    }
   },
@@ -4528,7 +5181,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={1: 3.0})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={1: 3.0})"
+     },
      "fields_set": ["by_int"],
      "value": [
       "model",
@@ -4551,20 +5206,37 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": [
-       "dict",
-       [
-        1,
-        {"$f64": "4008000000000000", "repr": "3.0"}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": [
+        "dict",
+        [
+         1,
+         {"$f64": "4008000000000000", "repr": "3.0"}
+        ]
        ]
-      ]
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{\"1\":3.0}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {
+        "1": {"$f64": "4008000000000000", "repr": "3.0"}
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{\"1\":3.0}}"
+     },
+     "private": null
     }
    }
   },
@@ -4991,7 +5663,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[1, 2, 3], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[1, 2, 3], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["items"],
      "value": [
       "model",
@@ -5008,14 +5682,29 @@
       null
      ],
      "dump": {
-      "items": ["list", 1, 2, 3],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list", 1, 2, 3],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[1,2,3],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list", 1, 2, 3],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[1,2,3],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -5061,7 +5750,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(1.0, 2.5, 3.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(1.0, 2.5, 3.0), pair=(0, ''), numbers=set(), mapping={}, by_int={})"
+     },
      "fields_set": ["variadic"],
      "value": [
       "model",
@@ -5083,19 +5774,39 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": [
-       "tuple",
-       {"$f64": "3ff0000000000000", "repr": "1.0"},
-       {"$f64": "4004000000000000", "repr": "2.5"},
-       {"$f64": "4008000000000000", "repr": "3.0"}
-      ],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "tuple",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4004000000000000", "repr": "2.5"},
+        {"$f64": "4008000000000000", "repr": "3.0"}
+       ],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[1.0,2.5,3.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4004000000000000", "repr": "2.5"},
+        {"$f64": "4008000000000000", "repr": "3.0"}
+       ],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[1.0,2.5,3.0],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -5186,7 +5897,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 3}, mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 3}, mapping={}, by_int={})"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -5203,14 +5916,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set", 1, 3],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set", 1, 3],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,3],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list", 1, 3],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,3],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -5223,7 +5951,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 3}, mapping={}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers={1, 3}, mapping={}, by_int={})"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -5240,14 +5970,29 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set", 1, 3],
-      "mapping": {},
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set", 1, 3],
+       "mapping": {},
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,3],\"mapping\":{},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list", 1, 3],
+       "mapping": {},
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[1,3],\"mapping\":{},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -5260,7 +6005,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={'a': 2}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={'a': 2}, by_int={})"
+     },
      "fields_set": ["mapping"],
      "value": [
       "model",
@@ -5279,16 +6026,33 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {
-       "a": 2
-      },
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {
+        "a": 2
+       },
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{\"a\":2},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {
+        "a": 2
+       },
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{\"a\":2},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -5301,7 +6065,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={'a': 2}, by_int={})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={'a': 2}, by_int={})"
+     },
      "fields_set": ["mapping"],
      "value": [
       "model",
@@ -5320,16 +6086,33 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {
-       "a": 2
-      },
-      "by_int": {}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {
+        "a": 2
+       },
+       "by_int": {}
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{\"a\":2},\"by_int\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {
+        "a": 2
+       },
+       "by_int": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{\"a\":2},\"by_int\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -5394,7 +6177,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={1: 2.0})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={1: 2.0})"
+     },
      "fields_set": ["by_int"],
      "value": [
       "model",
@@ -5417,20 +6202,37 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": [
-       "dict",
-       [
-        1,
-        {"$f64": "4000000000000000", "repr": "2.0"}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": [
+        "dict",
+        [
+         1,
+         {"$f64": "4000000000000000", "repr": "2.0"}
+        ]
        ]
-      ]
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{\"1\":2.0}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {
+        "1": {"$f64": "4000000000000000", "repr": "2.0"}
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{\"1\":2.0}}"
+     },
+     "private": null
     }
    }
   },
@@ -5443,7 +6245,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={1: 2.0})",
+     "repr": {
+      "ok": "Containers(items=[], variadic=(), pair=(0, ''), numbers=set(), mapping={}, by_int={1: 2.0})"
+     },
      "fields_set": ["by_int"],
      "value": [
       "model",
@@ -5466,20 +6270,37 @@
       null
      ],
      "dump": {
-      "items": ["list"],
-      "variadic": ["tuple"],
-      "pair": ["tuple", 0, ""],
-      "numbers": ["set"],
-      "mapping": {},
-      "by_int": [
-       "dict",
-       [
-        1,
-        {"$f64": "4000000000000000", "repr": "2.0"}
+      "ok": {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": [
+        "dict",
+        [
+         1,
+         {"$f64": "4000000000000000", "repr": "2.0"}
+        ]
        ]
-      ]
+      }
      },
-     "dump_json": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{\"1\":2.0}}"
+     "dump_json_mode": {
+      "ok": {
+       "items": ["list"],
+       "variadic": ["list"],
+       "pair": ["list", 0, ""],
+       "numbers": ["list"],
+       "mapping": {},
+       "by_int": {
+        "1": {"$f64": "4000000000000000", "repr": "2.0"}
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{\"1\":2.0}}"
+     },
+     "private": null
     }
    }
   },
@@ -5552,7 +6373,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Outer(inner=Inner(a=1, b='b'), many=[], maybe=None)",
+     "repr": {
+      "ok": "Outer(inner=Inner(a=1, b='b'), many=[], maybe=None)"
+     },
      "fields_set": ["inner"],
      "value": [
       "model",
@@ -5575,14 +6398,29 @@
       null
      ],
      "dump": {
-      "inner": {
-       "a": 1,
-       "b": "b"
-      },
-      "many": ["list"],
-      "maybe": null
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": null
+      }
      },
-     "dump_json": "{\"inner\":{\"a\":1,\"b\":\"b\"},\"many\":[],\"maybe\":null}"
+     "dump_json_mode": {
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"inner\":{\"a\":1,\"b\":\"b\"},\"many\":[],\"maybe\":null}"
+     },
+     "private": null
     }
    }
   },
@@ -5599,7 +6437,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Outer(inner=Inner(a=1, b='b'), many=[], maybe=None)",
+     "repr": {
+      "ok": "Outer(inner=Inner(a=1, b='b'), many=[], maybe=None)"
+     },
      "fields_set": ["inner"],
      "value": [
       "model",
@@ -5622,14 +6462,29 @@
       null
      ],
      "dump": {
-      "inner": {
-       "a": 1,
-       "b": "b"
-      },
-      "many": ["list"],
-      "maybe": null
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": null
+      }
      },
-     "dump_json": "{\"inner\":{\"a\":1,\"b\":\"b\"},\"many\":[],\"maybe\":null}"
+     "dump_json_mode": {
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"inner\":{\"a\":1,\"b\":\"b\"},\"many\":[],\"maybe\":null}"
+     },
+     "private": null
     }
    }
   },
@@ -5785,7 +6640,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Outer(inner=Inner(a=2, b='b'), many=[], maybe=None)",
+     "repr": {
+      "ok": "Outer(inner=Inner(a=2, b='b'), many=[], maybe=None)"
+     },
      "fields_set": ["inner"],
      "value": [
       "model",
@@ -5808,14 +6665,29 @@
       null
      ],
      "dump": {
-      "inner": {
-       "a": 2,
-       "b": "b"
-      },
-      "many": ["list"],
-      "maybe": null
+      "ok": {
+       "inner": {
+        "a": 2,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": null
+      }
      },
-     "dump_json": "{\"inner\":{\"a\":2,\"b\":\"b\"},\"many\":[],\"maybe\":null}"
+     "dump_json_mode": {
+      "ok": {
+       "inner": {
+        "a": 2,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"inner\":{\"a\":2,\"b\":\"b\"},\"many\":[],\"maybe\":null}"
+     },
+     "private": null
     }
    }
   },
@@ -5839,7 +6711,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Outer(inner=Inner(a=2, b='b'), many=[], maybe=None)",
+     "repr": {
+      "ok": "Outer(inner=Inner(a=2, b='b'), many=[], maybe=None)"
+     },
      "fields_set": ["inner"],
      "value": [
       "model",
@@ -5862,14 +6736,29 @@
       null
      ],
      "dump": {
-      "inner": {
-       "a": 2,
-       "b": "b"
-      },
-      "many": ["list"],
-      "maybe": null
+      "ok": {
+       "inner": {
+        "a": 2,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": null
+      }
      },
-     "dump_json": "{\"inner\":{\"a\":2,\"b\":\"b\"},\"many\":[],\"maybe\":null}"
+     "dump_json_mode": {
+      "ok": {
+       "inner": {
+        "a": 2,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"inner\":{\"a\":2,\"b\":\"b\"},\"many\":[],\"maybe\":null}"
+     },
+     "private": null
     }
    }
   },
@@ -5887,7 +6776,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Outer(inner=Inner(a=1, b='b'), many=[], maybe=None)",
+     "repr": {
+      "ok": "Outer(inner=Inner(a=1, b='b'), many=[], maybe=None)"
+     },
      "fields_set": ["inner", "maybe"],
      "value": [
       "model",
@@ -5910,14 +6801,29 @@
       null
      ],
      "dump": {
-      "inner": {
-       "a": 1,
-       "b": "b"
-      },
-      "many": ["list"],
-      "maybe": null
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": null
+      }
      },
-     "dump_json": "{\"inner\":{\"a\":1,\"b\":\"b\"},\"many\":[],\"maybe\":null}"
+     "dump_json_mode": {
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"inner\":{\"a\":1,\"b\":\"b\"},\"many\":[],\"maybe\":null}"
+     },
+     "private": null
     }
    }
   },
@@ -5935,7 +6841,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Outer(inner=Inner(a=1, b='b'), many=[], maybe=None)",
+     "repr": {
+      "ok": "Outer(inner=Inner(a=1, b='b'), many=[], maybe=None)"
+     },
      "fields_set": ["inner", "maybe"],
      "value": [
       "model",
@@ -5958,14 +6866,29 @@
       null
      ],
      "dump": {
-      "inner": {
-       "a": 1,
-       "b": "b"
-      },
-      "many": ["list"],
-      "maybe": null
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": null
+      }
      },
-     "dump_json": "{\"inner\":{\"a\":1,\"b\":\"b\"},\"many\":[],\"maybe\":null}"
+     "dump_json_mode": {
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"inner\":{\"a\":1,\"b\":\"b\"},\"many\":[],\"maybe\":null}"
+     },
+     "private": null
     }
    }
   },
@@ -5985,7 +6908,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Outer(inner=Inner(a=1, b='b'), many=[], maybe=Inner(a=1, b='b'))",
+     "repr": {
+      "ok": "Outer(inner=Inner(a=1, b='b'), many=[], maybe=Inner(a=1, b='b'))"
+     },
      "fields_set": ["inner", "maybe"],
      "value": [
       "model",
@@ -6017,17 +6942,35 @@
       null
      ],
      "dump": {
-      "inner": {
-       "a": 1,
-       "b": "b"
-      },
-      "many": ["list"],
-      "maybe": {
-       "a": 1,
-       "b": "b"
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": {
+        "a": 1,
+        "b": "b"
+       }
       }
      },
-     "dump_json": "{\"inner\":{\"a\":1,\"b\":\"b\"},\"many\":[],\"maybe\":{\"a\":1,\"b\":\"b\"}}"
+     "dump_json_mode": {
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": "b"
+       },
+       "many": ["list"],
+       "maybe": {
+        "a": 1,
+        "b": "b"
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"inner\":{\"a\":1,\"b\":\"b\"},\"many\":[],\"maybe\":{\"a\":1,\"b\":\"b\"}}"
+     },
+     "private": null
     }
    }
   },
@@ -6287,7 +7230,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Numbers(root=[1, 2])",
+     "repr": {
+      "ok": "Numbers(root=[1, 2])"
+     },
      "fields_set": ["root"],
      "value": [
       "model",
@@ -6298,8 +7243,16 @@
       ["root"],
       null
      ],
-     "dump": ["list", 1, 2],
-     "dump_json": "[1,2]"
+     "dump": {
+      "ok": ["list", 1, 2]
+     },
+     "dump_json_mode": {
+      "ok": ["list", 1, 2]
+     },
+     "dump_json": {
+      "ok": "[1,2]"
+     },
+     "private": null
     }
    }
   },
@@ -6312,7 +7265,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Numbers(root=[1, 2])",
+     "repr": {
+      "ok": "Numbers(root=[1, 2])"
+     },
      "fields_set": ["root"],
      "value": [
       "model",
@@ -6323,8 +7278,16 @@
       ["root"],
       null
      ],
-     "dump": ["list", 1, 2],
-     "dump_json": "[1,2]"
+     "dump": {
+      "ok": ["list", 1, 2]
+     },
+     "dump_json_mode": {
+      "ok": ["list", 1, 2]
+     },
+     "dump_json": {
+      "ok": "[1,2]"
+     },
+     "private": null
     }
    }
   },
@@ -6337,7 +7300,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Numbers(root=[])",
+     "repr": {
+      "ok": "Numbers(root=[])"
+     },
      "fields_set": ["root"],
      "value": [
       "model",
@@ -6348,8 +7313,16 @@
       ["root"],
       null
      ],
-     "dump": ["list"],
-     "dump_json": "[]"
+     "dump": {
+      "ok": ["list"]
+     },
+     "dump_json_mode": {
+      "ok": ["list"]
+     },
+     "dump_json": {
+      "ok": "[]"
+     },
+     "private": null
     }
    }
   },
@@ -6362,7 +7335,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Numbers(root=[])",
+     "repr": {
+      "ok": "Numbers(root=[])"
+     },
      "fields_set": ["root"],
      "value": [
       "model",
@@ -6373,8 +7348,16 @@
       ["root"],
       null
      ],
-     "dump": ["list"],
-     "dump_json": "[]"
+     "dump": {
+      "ok": ["list"]
+     },
+     "dump_json_mode": {
+      "ok": ["list"]
+     },
+     "dump_json": {
+      "ok": "[]"
+     },
+     "private": null
     }
    }
   },
@@ -6387,7 +7370,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Numbers(root=[1])",
+     "repr": {
+      "ok": "Numbers(root=[1])"
+     },
      "fields_set": ["root"],
      "value": [
       "model",
@@ -6398,8 +7383,16 @@
       ["root"],
       null
      ],
-     "dump": ["list", 1],
-     "dump_json": "[1]"
+     "dump": {
+      "ok": ["list", 1]
+     },
+     "dump_json_mode": {
+      "ok": ["list", 1]
+     },
+     "dump_json": {
+      "ok": "[1]"
+     },
+     "private": null
     }
    }
   },
@@ -6542,7 +7535,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Numbers(root=[1])",
+     "repr": {
+      "ok": "Numbers(root=[1])"
+     },
      "fields_set": ["root"],
      "value": [
       "model",
@@ -6553,8 +7548,16 @@
       ["root"],
       null
      ],
-     "dump": ["list", 1],
-     "dump_json": "[1]"
+     "dump": {
+      "ok": ["list", 1]
+     },
+     "dump_json_mode": {
+      "ok": ["list", 1]
+     },
+     "dump_json": {
+      "ok": "[1]"
+     },
+     "private": null
     }
    }
   },
@@ -6601,7 +7604,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Numbers(root=[4])",
+     "repr": {
+      "ok": "Numbers(root=[4])"
+     },
      "fields_set": ["root"],
      "value": [
       "model",
@@ -6612,8 +7617,16 @@
       ["root"],
       null
      ],
-     "dump": ["list", 4],
-     "dump_json": "[4]"
+     "dump": {
+      "ok": ["list", 4]
+     },
+     "dump_json_mode": {
+      "ok": ["list", 4]
+     },
+     "dump_json": {
+      "ok": "[4]"
+     },
+     "private": null
     }
    }
   },
@@ -6634,7 +7647,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Numbers(root=[4])",
+     "repr": {
+      "ok": "Numbers(root=[4])"
+     },
      "fields_set": ["root"],
      "value": [
       "model",
@@ -6645,8 +7660,16 @@
       ["root"],
       null
      ],
-     "dump": ["list", 4],
-     "dump_json": "[4]"
+     "dump": {
+      "ok": ["list", 4]
+     },
+     "dump_json_mode": {
+      "ok": ["list", 4]
+     },
+     "dump_json": {
+      "ok": "[4]"
+     },
+     "private": null
     }
    }
   },
@@ -6659,7 +7682,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Numbers(root=[1, 2])",
+     "repr": {
+      "ok": "Numbers(root=[1, 2])"
+     },
      "fields_set": ["root"],
      "value": [
       "model",
@@ -6670,8 +7695,16 @@
       ["root"],
       null
      ],
-     "dump": ["list", 1, 2],
-     "dump_json": "[1,2]"
+     "dump": {
+      "ok": ["list", 1, 2]
+     },
+     "dump_json_mode": {
+      "ok": ["list", 1, 2]
+     },
+     "dump_json": {
+      "ok": "[1,2]"
+     },
+     "private": null
     }
    }
   },
@@ -6714,7 +7747,9 @@
    },
    "result": {
     "ok": {
-     "repr": "HasRoot(numbers=Numbers(root=[1]))",
+     "repr": {
+      "ok": "HasRoot(numbers=Numbers(root=[1]))"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -6734,9 +7769,19 @@
       null
      ],
      "dump": {
-      "numbers": ["list", 1]
+      "ok": {
+       "numbers": ["list", 1]
+      }
      },
-     "dump_json": "{\"numbers\":[1]}"
+     "dump_json_mode": {
+      "ok": {
+       "numbers": ["list", 1]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"numbers\":[1]}"
+     },
+     "private": null
     }
    }
   },
@@ -6787,7 +7832,9 @@
    },
    "result": {
     "ok": {
-     "repr": "HasRoot(numbers=Numbers(root=[2]))",
+     "repr": {
+      "ok": "HasRoot(numbers=Numbers(root=[2]))"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -6807,9 +7854,19 @@
       null
      ],
      "dump": {
-      "numbers": ["list", 2]
+      "ok": {
+       "numbers": ["list", 2]
+      }
      },
-     "dump_json": "{\"numbers\":[2]}"
+     "dump_json_mode": {
+      "ok": {
+       "numbers": ["list", 2]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"numbers\":[2]}"
+     },
+     "private": null
     }
    }
   },

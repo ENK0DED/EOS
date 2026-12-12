@@ -85,17 +85,20 @@ def validate(model: str, data: Any, kind: str) -> dict[str, Any]:
             instance = cls.model_validate_json(data, strict=True)
     except ValidationError as error:
         return {"error": error_outcome(error)}
-    return {"ok": instance_outcome(instance)}
+    return {"ok": instance_outcome(instance, private=False)}
 
 
 def assign(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
     """Validate ``data``, then assign ``value`` to the attribute ``field``."""
     instance = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
+    outcome: dict[str, Any] = {"ok": True}
     try:
         setattr(instance, field, decode(value, ENUMS, MODELS))
     except ValidationError as error:
-        return {"error": error_outcome(error)}
-    return {"ok": instance_outcome(instance)}
+        outcome = {"error": error_outcome(error)}
+    # The state after the assignment, also after a failed one.
+    outcome["state"] = instance_outcome(instance, private=False)
+    return outcome
 
 
 def dump(model: str, data: Any, options: dict[str, Any]) -> dict[str, Any]:

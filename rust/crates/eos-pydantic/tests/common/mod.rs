@@ -22,6 +22,8 @@ pub struct Registry {
     pub models: HashMap<String, Arc<ModelClass>>,
     /// The enum classes by name.
     pub enums: HashMap<String, Arc<EnumClass>>,
+    /// Whether the outcomes leave `__pydantic_private__` out (random values in EOS).
+    pub omit_private: bool,
 }
 
 impl Registry {
@@ -305,20 +307,32 @@ pub fn error_outcome(error: &ValidationError) -> Result<Golden, eos_pydantic::er
     ]))
 }
 
-/// `instance_outcome`: the repr, fields set, value and dumps of a model.
-///
-/// # Errors
-///
-/// The `PydanticSerializationError` of `model_dump_json`.
-pub fn instance_outcome(instance: &Value) -> Result<Golden, SerializationError> {
+/// `attempt`: `{"ok": value}` or `{"raised": [class, message]}`.
+pub fn attempt<E: eos_numeric::PyException>(result: Result<Golden, E>) -> Golden {
+    match result {
+        Ok(value) => Golden::map([("ok", value)]),
+        Err(error) => Golden::map([(
+            "raised",
+            Golden::List(vec![
+                Golden::Str(error.class_name().to_owned()),
+                Golden::Str(error.to_string()),
+            ]),
+        )]),
+    }
+}
+
+/// `instance_outcome`: the repr, fields set, value, private attributes (unless the registry
+/// leaves them out) and the three dumps of a model, each observed on its own.
+pub fn instance_outcome(instance: &Value, registry: &Registry) -> Golden {
     let Value::Model(model) = instance else {
         panic!("not a model: {}", instance.repr());
     };
     let options = DumpOptions::default();
-    let dump_json = serialize::model_dump_json(instance, &options, None)?;
-    let dump = serialize::model_dump(instance, &options)?;
-    Ok(Golden::map([
-        ("repr", Golden::Str(instance.repr())),
+    let mut pairs = vec![
+        (
+            "repr",
+            attempt(Ok::<_, SerializationError>(Golden::Str(instance.repr()))),
+        ),
         (
             "fields_set",
             Golden::List(
@@ -330,21 +344,39 @@ pub fn instance_outcome(instance: &Value) -> Result<Golden, SerializationError> 
             ),
         ),
         ("value", encode(instance)),
-        ("dump", encode(&dump)),
-        ("dump_json", Golden::Str(dump_json)),
-    ]))
+        (
+            "dump",
+            attempt(serialize::model_dump(instance, &options).map(|v| encode(&v))),
+        ),
+        (
+            "dump_json_mode",
+            attempt(serialize::model_dump_json_mode(instance, &options).map(|v| encode(&v))),
+        ),
+        (
+            "dump_json",
+            attempt(serialize::model_dump_json(instance, &options, None).map(Golden::Str)),
+        ),
+    ];
+    if !registry.omit_private {
+        let private = match &model.private {
+            None => Golden::Null,
+            Some(pairs) => encode(&Value::Dict(Dict::from_str_pairs(pairs.clone()))),
+        };
+        pairs.push(("private", private));
+    }
+    Golden::map(pairs)
 }
 
 /// Compares the outcome of a validation: `{"ok": ...}`, `{"error": ...}` or a raise.
 fn compare_validation(
     call: &Call,
     result: Result<Value, ModelError>,
+    registry: &Registry,
 ) -> Result<(), eos_parity::Mismatch> {
     match result {
-        Ok(instance) => match instance_outcome(&instance) {
-            Ok(outcome) => call.compare_result(Golden::map([("ok", outcome)])),
-            Err(error) => call.compare_raised(&error),
-        },
+        Ok(instance) => {
+            call.compare_result(Golden::map([("ok", instance_outcome(&instance, registry))]))
+        }
         Err(ModelError::Validation(error)) => match error_outcome(&error) {
             Ok(outcome) => call.compare_result(Golden::map([("error", outcome)])),
             Err(raised) => call.compare_raised(&raised),
@@ -373,7 +405,7 @@ pub fn replay_validate(name: &str, registry: &Registry) -> Result<(), Error> {
             "json" => model::model_validate_json(class, data.as_str()?, None),
             _ => model::model_validate_json(class, data.as_str()?, Some(true)),
         };
-        report.add(compare_validation(call, result));
+        report.add(compare_validation(call, result, registry));
     }
     report.finish();
     Ok(())
@@ -394,9 +426,19 @@ pub fn replay_assign(name: &str, registry: &Registry) -> Result<(), Error> {
         let class = registry.model(str_arg(call, "model")?);
         let mut instance = validated(class, call.arg("data")?, registry);
         let value = decode(call.arg("value")?, registry);
-        let result =
-            model::setattr(&mut instance, str_arg(call, "field")?, value).map(|()| instance);
-        report.add(compare_validation(call, result));
+        let result = model::setattr(&mut instance, str_arg(call, "field")?, value);
+        let state = instance_outcome(&instance, registry);
+        let outcome = match result {
+            Ok(()) => Ok(Golden::map([("ok", Golden::Bool(true)), ("state", state)])),
+            Err(ModelError::Validation(error)) => error_outcome(&error)
+                .map(|outcome| Golden::map([("error", outcome), ("state", state)]))
+                .map_err(|e| Raised {
+                    class: eos_numeric::PyException::class_name(&e),
+                    message: e.to_string(),
+                }),
+            Err(ModelError::Raised(error)) => Err(raised(&error)),
+        };
+        report.add(call.compare_outcome(outcome));
     }
     report.finish();
     Ok(())
@@ -457,10 +499,7 @@ pub fn replay_construct(name: &str, registry: &Registry) -> Result<(), Error> {
     for call in &Case::load(name)?.calls {
         let class = registry.model(str_arg(call, "model")?);
         let instance = model::model_construct(class, decode_pairs(call.arg("values")?, registry));
-        report.add(call.compare_result(Golden::map([
-            ("repr", Golden::Str(instance.repr())),
-            ("value", encode(&instance)),
-        ])));
+        report.add(call.compare_result(instance_outcome(&instance, registry)));
     }
     report.finish();
     Ok(())

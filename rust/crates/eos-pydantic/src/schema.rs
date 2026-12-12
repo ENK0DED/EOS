@@ -24,8 +24,8 @@ use std::sync::Arc;
 use regex::Regex;
 
 use crate::validate::{
-    CoreSchema, FloatBounds, FnError, IntBounds, Lengths, StrConstraints, ValidatorFn, WrapFn,
-    enum_value,
+    CoreSchema, FloatBounds, FnError, InPlaceFn, IntBounds, Lengths, StrConstraints, ValidatorFn,
+    WrapFn, enum_value,
 };
 use crate::value::{EnumClass, Int, ModelInstance, Value};
 
@@ -668,8 +668,13 @@ pub struct FieldValidator {
 pub enum ModelValidatorFn {
     /// `mode="before"`: receives the raw input.
     Before(ValidatorFn),
-    /// `mode="after"`: receives the model instance.
+    /// `mode="after"`: receives the model instance and returns the result of validation.
+    /// On assignment pydantic discards what it returns: use [`Self::AfterInPlace`] for a
+    /// function that changes `self`.
     After(ValidatorFn),
+    /// `mode="after"` for a function that changes `self` and returns it: the changes stay,
+    /// on validation and on assignment, also when it raises afterwards.
+    AfterInPlace(InPlaceFn),
     /// `mode="wrap"`: receives the raw input and the handler.
     Wrap(WrapFn),
 }

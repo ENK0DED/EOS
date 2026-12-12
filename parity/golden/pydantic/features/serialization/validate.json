@@ -49,7 +49,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Computed(width=2.0, height=3.0, tags=[], area=6.0, tag_count=0)",
+     "repr": {
+      "ok": "Computed(width=2.0, height=3.0, tags=[], area=6.0, tag_count=0)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -63,13 +65,27 @@
       null
      ],
      "dump": {
-      "width": {"$f64": "4000000000000000", "repr": "2.0"},
-      "height": {"$f64": "4008000000000000", "repr": "3.0"},
-      "tags": "",
-      "area": {"$f64": "4018000000000000", "repr": "6.0"},
-      "tag_count": 0
+      "ok": {
+       "width": {"$f64": "4000000000000000", "repr": "2.0"},
+       "height": {"$f64": "4008000000000000", "repr": "3.0"},
+       "tags": "",
+       "area": {"$f64": "4018000000000000", "repr": "6.0"},
+       "tag_count": 0
+      }
      },
-     "dump_json": "{\"width\":2.0,\"height\":3.0,\"tags\":\"\",\"area\":6.0,\"tag_count\":0}"
+     "dump_json_mode": {
+      "ok": {
+       "width": {"$f64": "4000000000000000", "repr": "2.0"},
+       "height": {"$f64": "4008000000000000", "repr": "3.0"},
+       "tags": "",
+       "area": {"$f64": "4018000000000000", "repr": "6.0"},
+       "tag_count": 0
+      }
+     },
+     "dump_json": {
+      "ok": "{\"width\":2.0,\"height\":3.0,\"tags\":\"\",\"area\":6.0,\"tag_count\":0}"
+     },
+     "private": null
     }
    }
   },
@@ -86,7 +102,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Computed(width=0.1, height=0.2, tags=['a', 'b'], area=0.020000000000000004, tag_count=2)",
+     "repr": {
+      "ok": "Computed(width=0.1, height=0.2, tags=['a', 'b'], area=0.020000000000000004, tag_count=2)"
+     },
      "fields_set": ["height", "tags", "width"],
      "value": [
       "model",
@@ -100,13 +118,27 @@
       null
      ],
      "dump": {
-      "width": {"$f64": "3fb999999999999a", "repr": "0.1"},
-      "height": {"$f64": "3fc999999999999a", "repr": "0.2"},
-      "tags": "a,b",
-      "area": {"$f64": "3f947ae147ae147c", "repr": "0.020000000000000004"},
-      "tag_count": 2
+      "ok": {
+       "width": {"$f64": "3fb999999999999a", "repr": "0.1"},
+       "height": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "tags": "a,b",
+       "area": {"$f64": "3f947ae147ae147c", "repr": "0.020000000000000004"},
+       "tag_count": 2
+      }
      },
-     "dump_json": "{\"width\":0.1,\"height\":0.2,\"tags\":\"a,b\",\"area\":0.020000000000000004,\"tag_count\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "width": {"$f64": "3fb999999999999a", "repr": "0.1"},
+       "height": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "tags": "a,b",
+       "area": {"$f64": "3f947ae147ae147c", "repr": "0.020000000000000004"},
+       "tag_count": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"width\":0.1,\"height\":0.2,\"tags\":\"a,b\",\"area\":0.020000000000000004,\"tag_count\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -119,7 +151,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Dumped(number=0.5, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})",
+     "repr": {
+      "ok": "Dumped(number=0.5, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -140,18 +174,37 @@
       null
      ],
      "dump": {
-      "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
-      "count": null,
-      "text": "t",
-      "raw": {"$bytes": "AGFi"},
-      "color": ["enum", "Color", "GREEN"],
-      "pair": ["tuple", 1, 2],
-      "numbers": ["set", 1, 2, 3],
-      "path": ["path", "PosixPath", "/var/x"],
-      "inner": null,
-      "mapping": {}
+      "ok": {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "t",
+       "raw": {"$bytes": "AGFi"},
+       "color": ["enum", "Color", "GREEN"],
+       "pair": ["tuple", 1, 2],
+       "numbers": ["set", 1, 2, 3],
+       "path": ["path", "PosixPath", "/var/x"],
+       "inner": null,
+       "mapping": {}
+      }
      },
-     "dump_json": "{\"number\":0.5,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "t",
+       "raw": "\u0000ab",
+       "color": "green",
+       "pair": ["list", 1, 2],
+       "numbers": ["list", 1, 2, 3],
+       "path": "/var/x",
+       "inner": null,
+       "mapping": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":0.5,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -166,7 +219,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Dumped(number=nan, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})",
+     "repr": {
+      "ok": "Dumped(number=nan, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})"
+     },
      "fields_set": ["number"],
      "value": [
       "model",
@@ -187,18 +242,37 @@
       null
      ],
      "dump": {
-      "number": {"$f64": "7ff8000000000000", "repr": "nan"},
-      "count": null,
-      "text": "t",
-      "raw": {"$bytes": "AGFi"},
-      "color": ["enum", "Color", "GREEN"],
-      "pair": ["tuple", 1, 2],
-      "numbers": ["set", 1, 2, 3],
-      "path": ["path", "PosixPath", "/var/x"],
-      "inner": null,
-      "mapping": {}
+      "ok": {
+       "number": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "count": null,
+       "text": "t",
+       "raw": {"$bytes": "AGFi"},
+       "color": ["enum", "Color", "GREEN"],
+       "pair": ["tuple", 1, 2],
+       "numbers": ["set", 1, 2, 3],
+       "path": ["path", "PosixPath", "/var/x"],
+       "inner": null,
+       "mapping": {}
+      }
      },
-     "dump_json": "{\"number\":null,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "number": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "count": null,
+       "text": "t",
+       "raw": "\u0000ab",
+       "color": "green",
+       "pair": ["list", 1, 2],
+       "numbers": ["list", 1, 2, 3],
+       "path": "/var/x",
+       "inner": null,
+       "mapping": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":null,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -214,7 +288,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Dumped(number=inf, count=1000000000000000000000000000000, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})",
+     "repr": {
+      "ok": "Dumped(number=inf, count=1000000000000000000000000000000, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})"
+     },
      "fields_set": ["count", "number"],
      "value": [
       "model",
@@ -235,18 +311,37 @@
       null
      ],
      "dump": {
-      "number": {"$f64": "7ff0000000000000", "repr": "inf"},
-      "count": ["int", "1000000000000000000000000000000"],
-      "text": "t",
-      "raw": {"$bytes": "AGFi"},
-      "color": ["enum", "Color", "GREEN"],
-      "pair": ["tuple", 1, 2],
-      "numbers": ["set", 1, 2, 3],
-      "path": ["path", "PosixPath", "/var/x"],
-      "inner": null,
-      "mapping": {}
+      "ok": {
+       "number": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "count": ["int", "1000000000000000000000000000000"],
+       "text": "t",
+       "raw": {"$bytes": "AGFi"},
+       "color": ["enum", "Color", "GREEN"],
+       "pair": ["tuple", 1, 2],
+       "numbers": ["set", 1, 2, 3],
+       "path": ["path", "PosixPath", "/var/x"],
+       "inner": null,
+       "mapping": {}
+      }
      },
-     "dump_json": "{\"number\":null,\"count\":1000000000000000000000000000000,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "number": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "count": ["int", "1000000000000000000000000000000"],
+       "text": "t",
+       "raw": "\u0000ab",
+       "color": "green",
+       "pair": ["list", 1, 2],
+       "numbers": ["list", 1, 2, 3],
+       "path": "/var/x",
+       "inner": null,
+       "mapping": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":null,\"count\":1000000000000000000000000000000,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -261,7 +356,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Dumped(number=1e+16, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})",
+     "repr": {
+      "ok": "Dumped(number=1e+16, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})"
+     },
      "fields_set": ["number"],
      "value": [
       "model",
@@ -282,18 +379,37 @@
       null
      ],
      "dump": {
-      "number": {"$f64": "4341c37937e08000", "repr": "1e+16"},
-      "count": null,
-      "text": "t",
-      "raw": {"$bytes": "AGFi"},
-      "color": ["enum", "Color", "GREEN"],
-      "pair": ["tuple", 1, 2],
-      "numbers": ["set", 1, 2, 3],
-      "path": ["path", "PosixPath", "/var/x"],
-      "inner": null,
-      "mapping": {}
+      "ok": {
+       "number": {"$f64": "4341c37937e08000", "repr": "1e+16"},
+       "count": null,
+       "text": "t",
+       "raw": {"$bytes": "AGFi"},
+       "color": ["enum", "Color", "GREEN"],
+       "pair": ["tuple", 1, 2],
+       "numbers": ["set", 1, 2, 3],
+       "path": ["path", "PosixPath", "/var/x"],
+       "inner": null,
+       "mapping": {}
+      }
      },
-     "dump_json": "{\"number\":1e+16,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "number": {"$f64": "4341c37937e08000", "repr": "1e+16"},
+       "count": null,
+       "text": "t",
+       "raw": "\u0000ab",
+       "color": "green",
+       "pair": ["list", 1, 2],
+       "numbers": ["list", 1, 2, 3],
+       "path": "/var/x",
+       "inner": null,
+       "mapping": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":1e+16,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -309,7 +425,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Dumped(number=1e-07, count=None, text='t', raw=b'a\"\\\\\\n\\x7f', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})",
+     "repr": {
+      "ok": "Dumped(number=1e-07, count=None, text='t', raw=b'a\"\\\\\\n\\x7f', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})"
+     },
      "fields_set": ["number", "raw"],
      "value": [
       "model",
@@ -330,18 +448,37 @@
       null
      ],
      "dump": {
-      "number": {"$f64": "3e7ad7f29abcaf48", "repr": "1e-07"},
-      "count": null,
-      "text": "t",
-      "raw": {"$bytes": "YSJcCn8="},
-      "color": ["enum", "Color", "GREEN"],
-      "pair": ["tuple", 1, 2],
-      "numbers": ["set", 1, 2, 3],
-      "path": ["path", "PosixPath", "/var/x"],
-      "inner": null,
-      "mapping": {}
+      "ok": {
+       "number": {"$f64": "3e7ad7f29abcaf48", "repr": "1e-07"},
+       "count": null,
+       "text": "t",
+       "raw": {"$bytes": "YSJcCn8="},
+       "color": ["enum", "Color", "GREEN"],
+       "pair": ["tuple", 1, 2],
+       "numbers": ["set", 1, 2, 3],
+       "path": ["path", "PosixPath", "/var/x"],
+       "inner": null,
+       "mapping": {}
+      }
      },
-     "dump_json": "{\"number\":1e-7,\"count\":null,\"text\":\"t\",\"raw\":\"a\\\"\\\\\\n\u007f\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "number": {"$f64": "3e7ad7f29abcaf48", "repr": "1e-07"},
+       "count": null,
+       "text": "t",
+       "raw": "a\"\\\n\u007f",
+       "color": "green",
+       "pair": ["list", 1, 2],
+       "numbers": ["list", 1, 2, 3],
+       "path": "/var/x",
+       "inner": null,
+       "mapping": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":1e-7,\"count\":null,\"text\":\"t\",\"raw\":\"a\\\"\\\\\\n\u007f\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -356,7 +493,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Dumped(number=0.5, count=None, text='\u00e9\\u2028\\x00\"\\\\/', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})",
+     "repr": {
+      "ok": "Dumped(number=0.5, count=None, text='\u00e9\\u2028\\x00\"\\\\/', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})"
+     },
      "fields_set": ["text"],
      "value": [
       "model",
@@ -377,18 +516,37 @@
       null
      ],
      "dump": {
-      "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
-      "count": null,
-      "text": "\u00e9\u2028\u0000\"\\/",
-      "raw": {"$bytes": "AGFi"},
-      "color": ["enum", "Color", "GREEN"],
-      "pair": ["tuple", 1, 2],
-      "numbers": ["set", 1, 2, 3],
-      "path": ["path", "PosixPath", "/var/x"],
-      "inner": null,
-      "mapping": {}
+      "ok": {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "\u00e9\u2028\u0000\"\\/",
+       "raw": {"$bytes": "AGFi"},
+       "color": ["enum", "Color", "GREEN"],
+       "pair": ["tuple", 1, 2],
+       "numbers": ["set", 1, 2, 3],
+       "path": ["path", "PosixPath", "/var/x"],
+       "inner": null,
+       "mapping": {}
+      }
      },
-     "dump_json": "{\"number\":0.5,\"count\":null,\"text\":\"\u00e9\u2028\\u0000\\\"\\\\/\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "\u00e9\u2028\u0000\"\\/",
+       "raw": "\u0000ab",
+       "color": "green",
+       "pair": ["list", 1, 2],
+       "numbers": ["list", 1, 2, 3],
+       "path": "/var/x",
+       "inner": null,
+       "mapping": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":0.5,\"count\":null,\"text\":\"\u00e9\u2028\\u0000\\\"\\\\/\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -403,7 +561,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Dumped(number=0.5, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={0, 3, 100, 7, -1}, path=PosixPath('/var/x'), inner=None, mapping={})",
+     "repr": {
+      "ok": "Dumped(number=0.5, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={0, 3, 100, 7, -1}, path=PosixPath('/var/x'), inner=None, mapping={})"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -424,18 +584,37 @@
       null
      ],
      "dump": {
-      "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
-      "count": null,
-      "text": "t",
-      "raw": {"$bytes": "AGFi"},
-      "color": ["enum", "Color", "GREEN"],
-      "pair": ["tuple", 1, 2],
-      "numbers": ["set", 0, 3, 100, 7, -1],
-      "path": ["path", "PosixPath", "/var/x"],
-      "inner": null,
-      "mapping": {}
+      "ok": {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "t",
+       "raw": {"$bytes": "AGFi"},
+       "color": ["enum", "Color", "GREEN"],
+       "pair": ["tuple", 1, 2],
+       "numbers": ["set", 0, 3, 100, 7, -1],
+       "path": ["path", "PosixPath", "/var/x"],
+       "inner": null,
+       "mapping": {}
+      }
      },
-     "dump_json": "{\"number\":0.5,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[0,3,100,7,-1],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "t",
+       "raw": "\u0000ab",
+       "color": "green",
+       "pair": ["list", 1, 2],
+       "numbers": ["list", 0, 3, 100, 7, -1],
+       "path": "/var/x",
+       "inner": null,
+       "mapping": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":0.5,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[0,3,100,7,-1],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -450,7 +629,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Dumped(number=0.5, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1099511627776, -1099511627776, 5}, path=PosixPath('/var/x'), inner=None, mapping={})",
+     "repr": {
+      "ok": "Dumped(number=0.5, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1099511627776, -1099511627776, 5}, path=PosixPath('/var/x'), inner=None, mapping={})"
+     },
      "fields_set": ["numbers"],
      "value": [
       "model",
@@ -471,18 +652,37 @@
       null
      ],
      "dump": {
-      "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
-      "count": null,
-      "text": "t",
-      "raw": {"$bytes": "AGFi"},
-      "color": ["enum", "Color", "GREEN"],
-      "pair": ["tuple", 1, 2],
-      "numbers": ["set", 1099511627776, -1099511627776, 5],
-      "path": ["path", "PosixPath", "/var/x"],
-      "inner": null,
-      "mapping": {}
+      "ok": {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "t",
+       "raw": {"$bytes": "AGFi"},
+       "color": ["enum", "Color", "GREEN"],
+       "pair": ["tuple", 1, 2],
+       "numbers": ["set", 1099511627776, -1099511627776, 5],
+       "path": ["path", "PosixPath", "/var/x"],
+       "inner": null,
+       "mapping": {}
+      }
      },
-     "dump_json": "{\"number\":0.5,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1099511627776,-1099511627776,5],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "t",
+       "raw": "\u0000ab",
+       "color": "green",
+       "pair": ["list", 1, 2],
+       "numbers": ["list", 1099511627776, -1099511627776, 5],
+       "path": "/var/x",
+       "inner": null,
+       "mapping": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":0.5,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1099511627776,-1099511627776,5],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -504,7 +704,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Dumped(number=0.5, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={'f': 0.1, 't': (1, 'x'), 's': {'a'}, 'n': None, 'b': b'x', 'e': <Color.RED: 'red'>})",
+     "repr": {
+      "ok": "Dumped(number=0.5, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={'f': 0.1, 't': (1, 'x'), 's': {'a'}, 'n': None, 'b': b'x', 'e': <Color.RED: 'red'>})"
+     },
      "fields_set": ["mapping"],
      "value": [
       "model",
@@ -532,25 +734,51 @@
       null
      ],
      "dump": {
-      "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
-      "count": null,
-      "text": "t",
-      "raw": {"$bytes": "AGFi"},
-      "color": ["enum", "Color", "GREEN"],
-      "pair": ["tuple", 1, 2],
-      "numbers": ["set", 1, 2, 3],
-      "path": ["path", "PosixPath", "/var/x"],
-      "inner": null,
-      "mapping": {
-       "f": {"$f64": "3fb999999999999a", "repr": "0.1"},
-       "t": ["tuple", 1, "x"],
-       "s": ["set", "a"],
-       "n": null,
-       "b": {"$bytes": "eA=="},
-       "e": ["enum", "Color", "RED"]
+      "ok": {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "t",
+       "raw": {"$bytes": "AGFi"},
+       "color": ["enum", "Color", "GREEN"],
+       "pair": ["tuple", 1, 2],
+       "numbers": ["set", 1, 2, 3],
+       "path": ["path", "PosixPath", "/var/x"],
+       "inner": null,
+       "mapping": {
+        "f": {"$f64": "3fb999999999999a", "repr": "0.1"},
+        "t": ["tuple", 1, "x"],
+        "s": ["set", "a"],
+        "n": null,
+        "b": {"$bytes": "eA=="},
+        "e": ["enum", "Color", "RED"]
+       }
       }
      },
-     "dump_json": "{\"number\":0.5,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{\"f\":0.1,\"t\":[1,\"x\"],\"s\":[\"a\"],\"n\":null,\"b\":\"x\",\"e\":\"red\"}}"
+     "dump_json_mode": {
+      "ok": {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "t",
+       "raw": "\u0000ab",
+       "color": "green",
+       "pair": ["list", 1, 2],
+       "numbers": ["list", 1, 2, 3],
+       "path": "/var/x",
+       "inner": null,
+       "mapping": {
+        "f": {"$f64": "3fb999999999999a", "repr": "0.1"},
+        "t": ["list", 1, "x"],
+        "s": ["list", "a"],
+        "n": null,
+        "b": "x",
+        "e": "red"
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":0.5,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{\"f\":0.1,\"t\":[1,\"x\"],\"s\":[\"a\"],\"n\":null,\"b\":\"x\",\"e\":\"red\"}}"
+     },
+     "private": null
     }
    }
   },
@@ -568,7 +796,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Dumped(number=0.5, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('rel/p'), inner=Inner(a=1, b='b'), mapping={})",
+     "repr": {
+      "ok": "Dumped(number=0.5, count=None, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('rel/p'), inner=Inner(a=1, b='b'), mapping={})"
+     },
      "fields_set": ["inner", "path"],
      "value": [
       "model",
@@ -598,21 +828,43 @@
       null
      ],
      "dump": {
-      "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
-      "count": null,
-      "text": "t",
-      "raw": {"$bytes": "AGFi"},
-      "color": ["enum", "Color", "GREEN"],
-      "pair": ["tuple", 1, 2],
-      "numbers": ["set", 1, 2, 3],
-      "path": ["path", "PosixPath", "rel/p"],
-      "inner": {
-       "a": 1,
-       "b": "b"
-      },
-      "mapping": {}
+      "ok": {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "t",
+       "raw": {"$bytes": "AGFi"},
+       "color": ["enum", "Color", "GREEN"],
+       "pair": ["tuple", 1, 2],
+       "numbers": ["set", 1, 2, 3],
+       "path": ["path", "PosixPath", "rel/p"],
+       "inner": {
+        "a": 1,
+        "b": "b"
+       },
+       "mapping": {}
+      }
      },
-     "dump_json": "{\"number\":0.5,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"rel/p\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "t",
+       "raw": "\u0000ab",
+       "color": "green",
+       "pair": ["list", 1, 2],
+       "numbers": ["list", 1, 2, 3],
+       "path": "rel/p",
+       "inner": {
+        "a": 1,
+        "b": "b"
+       },
+       "mapping": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":0.5,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"rel/p\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -628,7 +880,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Dumped(number=123456789.0, count=-5, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})",
+     "repr": {
+      "ok": "Dumped(number=123456789.0, count=-5, text='t', raw=b'\\x00ab', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})"
+     },
      "fields_set": ["count", "number"],
      "value": [
       "model",
@@ -649,18 +903,37 @@
       null
      ],
      "dump": {
-      "number": {"$f64": "419d6f3454000000", "repr": "123456789.0"},
-      "count": -5,
-      "text": "t",
-      "raw": {"$bytes": "AGFi"},
-      "color": ["enum", "Color", "GREEN"],
-      "pair": ["tuple", 1, 2],
-      "numbers": ["set", 1, 2, 3],
-      "path": ["path", "PosixPath", "/var/x"],
-      "inner": null,
-      "mapping": {}
+      "ok": {
+       "number": {"$f64": "419d6f3454000000", "repr": "123456789.0"},
+       "count": -5,
+       "text": "t",
+       "raw": {"$bytes": "AGFi"},
+       "color": ["enum", "Color", "GREEN"],
+       "pair": ["tuple", 1, 2],
+       "numbers": ["set", 1, 2, 3],
+       "path": ["path", "PosixPath", "/var/x"],
+       "inner": null,
+       "mapping": {}
+      }
      },
-     "dump_json": "{\"number\":123456789.0,\"count\":-5,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     "dump_json_mode": {
+      "ok": {
+       "number": {"$f64": "419d6f3454000000", "repr": "123456789.0"},
+       "count": -5,
+       "text": "t",
+       "raw": "\u0000ab",
+       "color": "green",
+       "pair": ["list", 1, 2],
+       "numbers": ["list", 1, 2, 3],
+       "path": "/var/x",
+       "inner": null,
+       "mapping": {}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":123456789.0,\"count\":-5,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+     },
+     "private": null
     }
    }
   },
@@ -673,9 +946,52 @@
     },
     "kind": "python"
    },
-   "raises": {
-    "type": "PydanticSerializationError",
-    "message": "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 0"
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Dumped(number=0.5, count=None, text='t', raw=b'\\xff', color=<Color.GREEN: 'green'>, pair=(1, 2), numbers={1, 2, 3}, path=PosixPath('/var/x'), inner=None, mapping={})"
+     },
+     "fields_set": ["raw"],
+     "value": [
+      "model",
+      "Dumped",
+      {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "t",
+       "raw": {"$bytes": "/w=="},
+       "color": ["enum", "Color", "GREEN"],
+       "pair": ["tuple", 1, 2],
+       "numbers": ["set", 1, 2, 3],
+       "path": ["path", "PosixPath", "/var/x"],
+       "inner": null,
+       "mapping": {}
+      },
+      ["raw"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "count": null,
+       "text": "t",
+       "raw": {"$bytes": "/w=="},
+       "color": ["enum", "Color", "GREEN"],
+       "pair": ["tuple", 1, 2],
+       "numbers": ["set", 1, 2, 3],
+       "path": ["path", "PosixPath", "/var/x"],
+       "inner": null,
+       "mapping": {}
+      }
+     },
+     "dump_json_mode": {
+      "raised": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid utf-8"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+     },
+     "private": null
+    }
    }
   }
  ]

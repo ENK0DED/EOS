@@ -144,7 +144,6 @@ fn json_to_python(json: JsonOut) -> Value {
         JsonOut::Null => Value::None,
         JsonOut::Bool(b) => Value::Bool(b),
         JsonOut::Int(int) => Value::Int(int),
-        JsonOut::Float(float) if !float.is_finite() => Value::None,
         JsonOut::Float(float) => Value::Float(float),
         JsonOut::Str(text) => Value::Str(text),
         JsonOut::Array(items) => Value::List(items.into_iter().map(json_to_python).collect()),
@@ -538,6 +537,8 @@ fn typed_floats(
                 });
             }
         },
+        // The int serializer takes a bool as an int subclass and writes its int.
+        (Type::Int, Value::Bool(b)) => Value::Int(Int::Small(i64::from(*b))),
         (Type::Float, Value::Bool(b)) if mode == FloatMode::Serde => {
             Value::Float(if *b { 1.0 } else { 0.0 })
         }
@@ -820,17 +821,30 @@ fn unknown_json(
     }
 }
 
-fn bytes_json(bytes: &[u8]) -> Result<String, SerializationError> {
+fn bytes_json(bytes: &[u8], mode: FloatMode) -> Result<String, SerializationError> {
     std::str::from_utf8(bytes)
         .map(str::to_owned)
-        .map_err(|e| SerializationError {
-            class: "PydanticSerializationError",
-            message: format!("Error serializing to JSON: {e}"),
+        .map_err(|e| match mode {
+            FloatMode::Serde => SerializationError {
+                class: "PydanticSerializationError",
+                message: format!("Error serializing to JSON: {e}"),
+            },
+            // `PyUnicodeDecodeError::new_utf8`: one byte at the first invalid position.
+            FloatMode::PythonJson => {
+                let position = e.valid_up_to();
+                let byte = bytes.get(position).copied().unwrap_or_default();
+                SerializationError {
+                    class: "UnicodeDecodeError",
+                    message: format!(
+                        "'utf-8' codec can't decode byte 0x{byte:02x} in position {position}: invalid utf-8"
+                    ),
+                }
+            }
         })
 }
 
 /// The key of a dict in JSON (`infer_json_key`).
-fn json_key(key: &Value) -> Result<String, SerializationError> {
+fn json_key(key: &Value, mode: FloatMode) -> Result<String, SerializationError> {
     Ok(match key {
         Value::None => "None".into(),
         Value::Bool(true) => "true".into(),
@@ -839,11 +853,11 @@ fn json_key(key: &Value) -> Result<String, SerializationError> {
         Value::Float(float) if !float.is_finite() => "None".into(),
         Value::Float(_) => key.str(),
         Value::Str(text) => text.clone(),
-        Value::Bytes(bytes) => bytes_json(bytes)?,
-        Value::Enum(member) => json_key(member.value())?,
+        Value::Bytes(bytes) => bytes_json(bytes, mode)?,
+        Value::Enum(member) => json_key(member.value(), mode)?,
         Value::Tuple(items) => items
             .iter()
-            .map(json_key)
+            .map(|item| json_key(item, mode))
             .collect::<Result<Vec<_>, _>>()?
             .join(","),
         other => other.str(),
@@ -891,9 +905,16 @@ fn to_json(
         Value::None => JsonOut::Null,
         Value::Bool(b) => JsonOut::Bool(*b),
         Value::Int(int) => JsonOut::Int(int.clone()),
+        // Inference in mode json writes a float that is not finite as None
+        // (`inf_nan_mode` null); the float serializer keeps it.
+        Value::Float(float)
+            if mode == FloatMode::PythonJson && annotation.is_none() && !float.is_finite() =>
+        {
+            JsonOut::Null
+        }
         Value::Float(float) => JsonOut::Float(*float),
         Value::Str(text) => JsonOut::Str(text.clone()),
-        Value::Bytes(bytes) => JsonOut::Str(bytes_json(bytes)?),
+        Value::Bytes(bytes) => JsonOut::Str(bytes_json(bytes, mode)?),
         Value::List(list) | Value::Tuple(list) | Value::Set(list) | Value::FrozenSet(list) => {
             items(list)?
         }
@@ -904,7 +925,7 @@ fn to_json(
                     continue;
                 };
                 output.push((
-                    json_key(key)?,
+                    json_key(key, mode)?,
                     to_json(
                         item,
                         next_include.as_ref(),

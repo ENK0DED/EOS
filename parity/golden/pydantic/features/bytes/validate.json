@@ -922,7 +922,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'')",
+     "repr": {
+      "ok": "BytesField(x=b'')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -934,9 +936,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": ""}
+      "ok": {
+       "x": {"$bytes": ""}
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -951,7 +963,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b' ')",
+     "repr": {
+      "ok": "BytesField(x=b' ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -963,9 +977,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "IA=="}
+      "ok": {
+       "x": {"$bytes": "IA=="}
+      }
      },
-     "dump_json": "{\"x\":\" \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" \"}"
+     },
+     "private": null
     }
    }
   },
@@ -980,7 +1004,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'0')",
+     "repr": {
+      "ok": "BytesField(x=b'0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -992,9 +1018,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MA=="}
+      "ok": {
+       "x": {"$bytes": "MA=="}
+      }
      },
-     "dump_json": "{\"x\":\"0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1009,7 +1045,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1')",
+     "repr": {
+      "ok": "BytesField(x=b'1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1021,9 +1059,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MQ=="}
+      "ok": {
+       "x": {"$bytes": "MQ=="}
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1038,7 +1086,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'-1')",
+     "repr": {
+      "ok": "BytesField(x=b'-1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1050,9 +1100,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "LTE="}
+      "ok": {
+       "x": {"$bytes": "LTE="}
+      }
      },
-     "dump_json": "{\"x\":\"-1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1067,7 +1127,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b' 1 ')",
+     "repr": {
+      "ok": "BytesField(x=b' 1 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1079,9 +1141,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "IDEg"}
+      "ok": {
+       "x": {"$bytes": "IDEg"}
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -1096,7 +1168,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'+1')",
+     "repr": {
+      "ok": "BytesField(x=b'+1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1108,9 +1182,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "KzE="}
+      "ok": {
+       "x": {"$bytes": "KzE="}
+      }
      },
-     "dump_json": "{\"x\":\"+1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "+1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"+1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1125,7 +1209,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'+-1')",
+     "repr": {
+      "ok": "BytesField(x=b'+-1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1137,9 +1223,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "Ky0x"}
+      "ok": {
+       "x": {"$bytes": "Ky0x"}
+      }
      },
-     "dump_json": "{\"x\":\"+-1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "+-1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"+-1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1154,7 +1250,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1_000')",
+     "repr": {
+      "ok": "BytesField(x=b'1_000')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1166,9 +1264,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MV8wMDA="}
+      "ok": {
+       "x": {"$bytes": "MV8wMDA="}
+      }
      },
-     "dump_json": "{\"x\":\"1_000\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1_000"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1_000\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1183,7 +1291,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'_1')",
+     "repr": {
+      "ok": "BytesField(x=b'_1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1195,9 +1305,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "XzE="}
+      "ok": {
+       "x": {"$bytes": "XzE="}
+      }
      },
-     "dump_json": "{\"x\":\"_1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "_1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"_1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1212,7 +1332,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1__0')",
+     "repr": {
+      "ok": "BytesField(x=b'1__0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1224,9 +1346,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MV9fMA=="}
+      "ok": {
+       "x": {"$bytes": "MV9fMA=="}
+      }
      },
-     "dump_json": "{\"x\":\"1__0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1__0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1__0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1241,7 +1373,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1.0')",
+     "repr": {
+      "ok": "BytesField(x=b'1.0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1253,9 +1387,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MS4w"}
+      "ok": {
+       "x": {"$bytes": "MS4w"}
+      }
      },
-     "dump_json": "{\"x\":\"1.0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1270,7 +1414,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1.00')",
+     "repr": {
+      "ok": "BytesField(x=b'1.00')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1282,9 +1428,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MS4wMA=="}
+      "ok": {
+       "x": {"$bytes": "MS4wMA=="}
+      }
      },
-     "dump_json": "{\"x\":\"1.00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.00\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1299,7 +1455,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1.5')",
+     "repr": {
+      "ok": "BytesField(x=b'1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1311,9 +1469,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MS41"}
+      "ok": {
+       "x": {"$bytes": "MS41"}
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1328,7 +1496,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1e3')",
+     "repr": {
+      "ok": "BytesField(x=b'1e3')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1340,9 +1510,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MWUz"}
+      "ok": {
+       "x": {"$bytes": "MWUz"}
+      }
      },
-     "dump_json": "{\"x\":\"1e3\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1e3"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1e3\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1357,7 +1537,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'0x10')",
+     "repr": {
+      "ok": "BytesField(x=b'0x10')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1369,9 +1551,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MHgxMA=="}
+      "ok": {
+       "x": {"$bytes": "MHgxMA=="}
+      }
      },
-     "dump_json": "{\"x\":\"0x10\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0x10"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0x10\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1386,7 +1578,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'00012')",
+     "repr": {
+      "ok": "BytesField(x=b'00012')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1398,9 +1592,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MDAwMTI="}
+      "ok": {
+       "x": {"$bytes": "MDAwMTI="}
+      }
      },
-     "dump_json": "{\"x\":\"00012\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "00012"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"00012\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1415,7 +1619,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'-0')",
+     "repr": {
+      "ok": "BytesField(x=b'-0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1427,9 +1633,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "LTA="}
+      "ok": {
+       "x": {"$bytes": "LTA="}
+      }
      },
-     "dump_json": "{\"x\":\"-0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1444,7 +1660,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'0.0')",
+     "repr": {
+      "ok": "BytesField(x=b'0.0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1456,9 +1674,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MC4w"}
+      "ok": {
+       "x": {"$bytes": "MC4w"}
+      }
      },
-     "dump_json": "{\"x\":\"0.0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0.0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0.0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1473,7 +1701,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'-00.000')",
+     "repr": {
+      "ok": "BytesField(x=b'-00.000')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1485,9 +1715,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "LTAwLjAwMA=="}
+      "ok": {
+       "x": {"$bytes": "LTAwLjAwMA=="}
+      }
      },
-     "dump_json": "{\"x\":\"-00.000\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-00.000"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-00.000\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1502,7 +1742,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1.')",
+     "repr": {
+      "ok": "BytesField(x=b'1.')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1514,9 +1756,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MS4="}
+      "ok": {
+       "x": {"$bytes": "MS4="}
+      }
      },
-     "dump_json": "{\"x\":\"1.\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1."
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1531,7 +1783,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'.5')",
+     "repr": {
+      "ok": "BytesField(x=b'.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1543,9 +1797,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "LjU="}
+      "ok": {
+       "x": {"$bytes": "LjU="}
+      }
      },
-     "dump_json": "{\"x\":\".5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ".5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\".5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1560,7 +1824,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'nan')",
+     "repr": {
+      "ok": "BytesField(x=b'nan')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1572,9 +1838,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "bmFu"}
+      "ok": {
+       "x": {"$bytes": "bmFu"}
+      }
      },
-     "dump_json": "{\"x\":\"nan\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "nan"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"nan\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1589,7 +1865,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'NaN')",
+     "repr": {
+      "ok": "BytesField(x=b'NaN')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1601,9 +1879,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "TmFO"}
+      "ok": {
+       "x": {"$bytes": "TmFO"}
+      }
      },
-     "dump_json": "{\"x\":\"NaN\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "NaN"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"NaN\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1618,7 +1906,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'inf')",
+     "repr": {
+      "ok": "BytesField(x=b'inf')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1630,9 +1920,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "aW5m"}
+      "ok": {
+       "x": {"$bytes": "aW5m"}
+      }
      },
-     "dump_json": "{\"x\":\"inf\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "inf"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"inf\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1647,7 +1947,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'-Infinity')",
+     "repr": {
+      "ok": "BytesField(x=b'-Infinity')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1659,9 +1961,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "LUluZmluaXR5"}
+      "ok": {
+       "x": {"$bytes": "LUluZmluaXR5"}
+      }
      },
-     "dump_json": "{\"x\":\"-Infinity\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-Infinity"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-Infinity\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1676,7 +1988,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'infinity')",
+     "repr": {
+      "ok": "BytesField(x=b'infinity')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1688,9 +2002,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "aW5maW5pdHk="}
+      "ok": {
+       "x": {"$bytes": "aW5maW5pdHk="}
+      }
      },
-     "dump_json": "{\"x\":\"infinity\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "infinity"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"infinity\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1705,7 +2029,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b' 2.5 ')",
+     "repr": {
+      "ok": "BytesField(x=b' 2.5 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1717,9 +2043,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "IDIuNSA="}
+      "ok": {
+       "x": {"$bytes": "IDIuNSA="}
+      }
      },
-     "dump_json": "{\"x\":\" 2.5 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 2.5 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 2.5 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -1734,7 +2070,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1_0.5')",
+     "repr": {
+      "ok": "BytesField(x=b'1_0.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1746,9 +2084,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MV8wLjU="}
+      "ok": {
+       "x": {"$bytes": "MV8wLjU="}
+      }
      },
-     "dump_json": "{\"x\":\"1_0.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1_0.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1_0.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1763,7 +2111,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'yes')",
+     "repr": {
+      "ok": "BytesField(x=b'yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1775,9 +2125,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "eWVz"}
+      "ok": {
+       "x": {"$bytes": "eWVz"}
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1792,7 +2152,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'No')",
+     "repr": {
+      "ok": "BytesField(x=b'No')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1804,9 +2166,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "Tm8="}
+      "ok": {
+       "x": {"$bytes": "Tm8="}
+      }
      },
-     "dump_json": "{\"x\":\"No\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "No"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"No\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1821,7 +2193,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'off')",
+     "repr": {
+      "ok": "BytesField(x=b'off')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1833,9 +2207,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "b2Zm"}
+      "ok": {
+       "x": {"$bytes": "b2Zm"}
+      }
      },
-     "dump_json": "{\"x\":\"off\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "off"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"off\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1850,7 +2234,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'ON')",
+     "repr": {
+      "ok": "BytesField(x=b'ON')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1862,9 +2248,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "T04="}
+      "ok": {
+       "x": {"$bytes": "T04="}
+      }
      },
-     "dump_json": "{\"x\":\"ON\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "ON"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"ON\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1879,7 +2275,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b't')",
+     "repr": {
+      "ok": "BytesField(x=b't')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1891,9 +2289,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "dA=="}
+      "ok": {
+       "x": {"$bytes": "dA=="}
+      }
      },
-     "dump_json": "{\"x\":\"t\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "t"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"t\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1908,7 +2316,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'f')",
+     "repr": {
+      "ok": "BytesField(x=b'f')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1920,9 +2330,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "Zg=="}
+      "ok": {
+       "x": {"$bytes": "Zg=="}
+      }
      },
-     "dump_json": "{\"x\":\"f\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "f"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"f\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1937,7 +2357,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'y')",
+     "repr": {
+      "ok": "BytesField(x=b'y')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1949,9 +2371,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "eQ=="}
+      "ok": {
+       "x": {"$bytes": "eQ=="}
+      }
      },
-     "dump_json": "{\"x\":\"y\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "y"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"y\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1966,7 +2398,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'n')",
+     "repr": {
+      "ok": "BytesField(x=b'n')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1978,9 +2412,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "bg=="}
+      "ok": {
+       "x": {"$bytes": "bg=="}
+      }
      },
-     "dump_json": "{\"x\":\"n\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "n"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"n\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1995,7 +2439,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'true')",
+     "repr": {
+      "ok": "BytesField(x=b'true')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2007,9 +2453,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "dHJ1ZQ=="}
+      "ok": {
+       "x": {"$bytes": "dHJ1ZQ=="}
+      }
      },
-     "dump_json": "{\"x\":\"true\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "true"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"true\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2024,7 +2480,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'FALSE')",
+     "repr": {
+      "ok": "BytesField(x=b'FALSE')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2036,9 +2494,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "RkFMU0U="}
+      "ok": {
+       "x": {"$bytes": "RkFMU0U="}
+      }
      },
-     "dump_json": "{\"x\":\"FALSE\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "FALSE"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"FALSE\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2053,7 +2521,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'abc')",
+     "repr": {
+      "ok": "BytesField(x=b'abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2065,9 +2535,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "YWJj"}
+      "ok": {
+       "x": {"$bytes": "YWJj"}
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2082,7 +2562,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')",
+     "repr": {
+      "ok": "BytesField(x=b'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2094,9 +2576,19 @@
       null
      ],
      "dump": {
-      "x": {"$shared": "s0"}
+      "ok": {
+       "x": {"$shared": "s0"}
+      }
      },
-     "dump_json": "{\"x\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2111,7 +2603,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'\\xe2\\x82\\xacuro')",
+     "repr": {
+      "ok": "BytesField(x=b'\\xe2\\x82\\xacuro')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2123,9 +2617,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "4oKsdXJv"}
+      "ok": {
+       "x": {"$bytes": "4oKsdXJv"}
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2140,7 +2644,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'quote \\' and \" both')",
+     "repr": {
+      "ok": "BytesField(x=b'quote \\' and \" both')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2152,9 +2658,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "cXVvdGUgJyBhbmQgIiBib3Ro"}
+      "ok": {
+       "x": {"$bytes": "cXVvdGUgJyBhbmQgIiBib3Ro"}
+      }
      },
-     "dump_json": "{\"x\":\"quote ' and \\\" both\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "quote ' and \" both"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"quote ' and \\\" both\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2169,7 +2685,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'line\\nbreak')",
+     "repr": {
+      "ok": "BytesField(x=b'line\\nbreak')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2181,9 +2699,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "bGluZQpicmVhaw=="}
+      "ok": {
+       "x": {"$bytes": "bGluZQpicmVhaw=="}
+      }
      },
-     "dump_json": "{\"x\":\"line\\nbreak\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "line\nbreak"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"line\\nbreak\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2198,7 +2726,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'')",
+     "repr": {
+      "ok": "BytesField(x=b'')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2210,9 +2740,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": ""}
+      "ok": {
+       "x": {"$bytes": ""}
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2227,7 +2767,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1')",
+     "repr": {
+      "ok": "BytesField(x=b'1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2239,9 +2781,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MQ=="}
+      "ok": {
+       "x": {"$bytes": "MQ=="}
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2256,7 +2808,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'yes')",
+     "repr": {
+      "ok": "BytesField(x=b'yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2268,9 +2822,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "eWVz"}
+      "ok": {
+       "x": {"$bytes": "eWVz"}
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2285,7 +2849,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1.5')",
+     "repr": {
+      "ok": "BytesField(x=b'1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2297,9 +2863,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MS41"}
+      "ok": {
+       "x": {"$bytes": "MS41"}
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2312,9 +2888,34 @@
     },
     "kind": "python"
    },
-   "raises": {
-    "type": "PydanticSerializationError",
-    "message": "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 0"
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "BytesField(x=b'\\xff')"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "BytesField",
+      {
+       "x": {"$bytes": "/w=="}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {"$bytes": "/w=="}
+      }
+     },
+     "dump_json_mode": {
+      "raised": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid utf-8"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+     },
+     "private": null
+    }
    }
   },
   {
@@ -2328,7 +2929,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'abc')",
+     "repr": {
+      "ok": "BytesField(x=b'abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2340,9 +2943,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "YWJj"}
+      "ok": {
+       "x": {"$bytes": "YWJj"}
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2699,7 +3312,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'red')",
+     "repr": {
+      "ok": "BytesField(x=b'red')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2711,9 +3326,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "cmVk"}
+      "ok": {
+       "x": {"$bytes": "cmVk"}
+      }
      },
-     "dump_json": "{\"x\":\"red\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "red"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"red\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2728,7 +3353,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'off')",
+     "repr": {
+      "ok": "BytesField(x=b'off')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2740,9 +3367,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "b2Zm"}
+      "ok": {
+       "x": {"$bytes": "b2Zm"}
+      }
      },
-     "dump_json": "{\"x\":\"off\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "off"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"off\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4969,7 +5606,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'')",
+     "repr": {
+      "ok": "BytesField(x=b'')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4981,9 +5620,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": ""}
+      "ok": {
+       "x": {"$bytes": ""}
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4998,7 +5647,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1')",
+     "repr": {
+      "ok": "BytesField(x=b'1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -5010,9 +5661,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MQ=="}
+      "ok": {
+       "x": {"$bytes": "MQ=="}
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -5027,7 +5688,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'yes')",
+     "repr": {
+      "ok": "BytesField(x=b'yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -5039,9 +5702,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "eWVz"}
+      "ok": {
+       "x": {"$bytes": "eWVz"}
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -5056,7 +5729,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1.5')",
+     "repr": {
+      "ok": "BytesField(x=b'1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -5068,9 +5743,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MS41"}
+      "ok": {
+       "x": {"$bytes": "MS41"}
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -5083,9 +5768,34 @@
     },
     "kind": "strict"
    },
-   "raises": {
-    "type": "PydanticSerializationError",
-    "message": "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 0"
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "BytesField(x=b'\\xff')"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "BytesField",
+      {
+       "x": {"$bytes": "/w=="}
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {"$bytes": "/w=="}
+      }
+     },
+     "dump_json_mode": {
+      "raised": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid utf-8"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+     },
+     "private": null
+    }
    }
   },
   {
@@ -5099,7 +5809,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'abc')",
+     "repr": {
+      "ok": "BytesField(x=b'abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -5111,9 +5823,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "YWJj"}
+      "ok": {
+       "x": {"$bytes": "YWJj"}
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6322,7 +7044,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'')",
+     "repr": {
+      "ok": "BytesField(x=b'')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6334,9 +7058,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": ""}
+      "ok": {
+       "x": {"$bytes": ""}
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6349,7 +7083,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'')",
+     "repr": {
+      "ok": "BytesField(x=b'')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6361,9 +7097,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": ""}
+      "ok": {
+       "x": {"$bytes": ""}
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6376,7 +7122,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1')",
+     "repr": {
+      "ok": "BytesField(x=b'1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6388,9 +7136,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MQ=="}
+      "ok": {
+       "x": {"$bytes": "MQ=="}
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6403,7 +7161,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1')",
+     "repr": {
+      "ok": "BytesField(x=b'1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6415,9 +7175,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MQ=="}
+      "ok": {
+       "x": {"$bytes": "MQ=="}
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6430,7 +7200,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b' 1 ')",
+     "repr": {
+      "ok": "BytesField(x=b' 1 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6442,9 +7214,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "IDEg"}
+      "ok": {
+       "x": {"$bytes": "IDEg"}
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -6457,7 +7239,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b' 1 ')",
+     "repr": {
+      "ok": "BytesField(x=b' 1 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6469,9 +7253,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "IDEg"}
+      "ok": {
+       "x": {"$bytes": "IDEg"}
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -6484,7 +7278,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1.5')",
+     "repr": {
+      "ok": "BytesField(x=b'1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6496,9 +7292,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MS41"}
+      "ok": {
+       "x": {"$bytes": "MS41"}
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6511,7 +7317,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'1.5')",
+     "repr": {
+      "ok": "BytesField(x=b'1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6523,9 +7331,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "MS41"}
+      "ok": {
+       "x": {"$bytes": "MS41"}
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6538,7 +7356,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'yes')",
+     "repr": {
+      "ok": "BytesField(x=b'yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6550,9 +7370,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "eWVz"}
+      "ok": {
+       "x": {"$bytes": "eWVz"}
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6565,7 +7395,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'yes')",
+     "repr": {
+      "ok": "BytesField(x=b'yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6577,9 +7409,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "eWVz"}
+      "ok": {
+       "x": {"$bytes": "eWVz"}
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6592,7 +7434,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'abc')",
+     "repr": {
+      "ok": "BytesField(x=b'abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6604,9 +7448,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "YWJj"}
+      "ok": {
+       "x": {"$bytes": "YWJj"}
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6619,7 +7473,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'abc')",
+     "repr": {
+      "ok": "BytesField(x=b'abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6631,9 +7487,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "YWJj"}
+      "ok": {
+       "x": {"$bytes": "YWJj"}
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6646,7 +7512,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'\\xe2\\x82\\xacuro')",
+     "repr": {
+      "ok": "BytesField(x=b'\\xe2\\x82\\xacuro')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6658,9 +7526,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "4oKsdXJv"}
+      "ok": {
+       "x": {"$bytes": "4oKsdXJv"}
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6673,7 +7551,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'\\xe2\\x82\\xacuro')",
+     "repr": {
+      "ok": "BytesField(x=b'\\xe2\\x82\\xacuro')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6685,9 +7565,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "4oKsdXJv"}
+      "ok": {
+       "x": {"$bytes": "4oKsdXJv"}
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6700,7 +7590,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'\\xf0\\x9f\\x98\\x80')",
+     "repr": {
+      "ok": "BytesField(x=b'\\xf0\\x9f\\x98\\x80')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6712,9 +7604,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "8J+YgA=="}
+      "ok": {
+       "x": {"$bytes": "8J+YgA=="}
+      }
      },
-     "dump_json": "{\"x\":\"\ud83d\ude00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\ud83d\ude00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\ud83d\ude00\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6727,7 +7629,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BytesField(x=b'\\xf0\\x9f\\x98\\x80')",
+     "repr": {
+      "ok": "BytesField(x=b'\\xf0\\x9f\\x98\\x80')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6739,9 +7643,19 @@
       null
      ],
      "dump": {
-      "x": {"$bytes": "8J+YgA=="}
+      "ok": {
+       "x": {"$bytes": "8J+YgA=="}
+      }
      },
-     "dump_json": "{\"x\":\"\ud83d\ude00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\ud83d\ude00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\ud83d\ude00\"}"
+     },
+     "private": null
     }
    }
   },

@@ -25,6 +25,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    PrivateAttr,
     RootModel,
     StrictBool,
     StringConstraints,
@@ -494,6 +495,72 @@ class Assigned(BaseModel):
         return self
 
 
+class GrowAfter(BaseModel):
+    """A model validator after that changes ``self``: on assignment the change stays."""
+
+    model_config = ConfigDict(validate_assignment=True)
+
+    xs: list[int] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def grow(self) -> "GrowAfter":
+        """Append 2 to one item; append 8 to a leading 7, then refuse it."""
+        if len(self.xs) == 1:
+            self.xs.append(2)
+        if self.xs and self.xs[0] == 7:
+            self.xs.append(8)
+            raise ValueError("seven")
+        return self
+
+
+class ReturnsOther(BaseModel):
+    """A model validator after that returns another instance: assignment discards it."""
+
+    model_config = ConfigDict(validate_assignment=True)
+
+    n: int = 0
+
+    @model_validator(mode="after")
+    def other(self) -> "ReturnsOther":
+        """Return a copy with ``n=99`` for ``n=5``."""
+        return self.model_copy(update={"n": 99}) if self.n == 5 else self
+
+
+class WrapAssign(BaseModel):
+    """A model validator wrap: on assignment the handler's change stays, the result is discarded."""
+
+    model_config = ConfigDict(validate_assignment=True)
+
+    n: int = 0
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def around(cls, data: Any, handler: Any) -> Any:
+        """Validate a dict; for an instance (assignment) call the handler and return None."""
+        if isinstance(data, cls):
+            handler(data)
+            return None
+        return handler(data)
+
+
+class Privates(BaseModel):
+    """A declared private attribute; assignment with validation and extra allowed."""
+
+    model_config = ConfigDict(validate_assignment=True, extra="allow")
+
+    x: int = 1
+    _cache: int = PrivateAttr(default=0)
+
+
+class PrivatesFrozen(BaseModel):
+    """The same, frozen and with extra forbidden: underscore names pass both checks."""
+
+    model_config = ConfigDict(validate_assignment=True, extra="forbid", frozen=True)
+
+    x: int = 1
+    _cache: int = PrivateAttr(default=0)
+
+
 class ConfigDefaults(BaseModel):
     """``validate_default=True``, ``allow_inf_nan=False`` and ``arbitrary_types_allowed``."""
 
@@ -752,7 +819,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, Frozen, Assigned,
+        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, Frozen, Assigned, GrowAfter, ReturnsOther, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
     )
@@ -786,11 +853,14 @@ def validate(model: str, data: Any, kind: str) -> dict[str, Any]:
 def assign(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
     """Validate ``data``, then assign ``value`` to the attribute ``field``."""
     instance = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
+    outcome: dict[str, Any] = {"ok": True}
     try:
         setattr(instance, field, decode(value, ENUMS, MODELS))
     except ValidationError as error:
-        return {"error": error_outcome(error)}
-    return {"ok": instance_outcome(instance)}
+        outcome = {"error": error_outcome(error)}
+    # The state after the assignment, also after a failed one.
+    outcome["state"] = instance_outcome(instance)
+    return outcome
 
 
 def dump(model: str, data: Any, options: dict[str, Any]) -> dict[str, Any]:
@@ -897,8 +967,7 @@ def deep_error(levels: int) -> dict[str, str]:
 
 def construct(model: str, values: dict[str, Any]) -> dict[str, Any]:
     """Return the outcome of ``model_construct(**values)``."""
-    instance = MODELS[model].model_construct(**decode(values, ENUMS, MODELS))
-    return {"repr": repr(instance), "value": encode(instance)}
+    return instance_outcome(MODELS[model].model_construct(**decode(values, ENUMS, MODELS)))
 
 
 def copy(model: str, data: Any, update: Optional[dict[str, Any]], deep: bool) -> dict[str, Any]:
@@ -1407,6 +1476,12 @@ def record() -> list[Case]:
     _calls(
         validators, "ModelValidators", [("json list", "[2, 3]"), ("json text", '"7,8"')], ("json",)
     )
+    _calls(
+        validators,
+        "GrowAfter",
+        [(repr(v), v) for v in ({"xs": [1]}, {"xs": [7]}, {"xs": [1, 2, 3]})],
+    )
+    _calls(validators, "ReturnsOther", [(repr(v), v) for v in ({"n": 5}, {"n": 1})])
     cases.append(validators)
 
     serialization = Case(
@@ -1449,6 +1524,25 @@ def record() -> list[Case]:
     assignment.call("IntField x='not validated'", "IntField", {"x": 1}, "x", "not validated")
     assignment.call("IntField y=1", "IntField", {"x": 1}, "y", 1)
     assignment.call("ExtraAllow c=1", "ExtraAllow", {}, "c", 1)
+    for target, start, attribute, assigned in (
+        ("GrowAfter", {}, "xs", [1]),
+        ("GrowAfter", {}, "xs", [3, 4]),
+        ("GrowAfter", {}, "xs", [7]),
+        ("GrowAfter", {}, "xs", "x"),
+        ("ReturnsOther", {}, "n", 5),
+        ("WrapAssign", {}, "n", "3"),
+        ("WrapAssign", {}, "n", "x"),
+        ("Privates", {}, "_cache", 2),
+        ("Privates", {}, "_other", None),
+        ("Privates", {}, "other", None),
+        ("Privates", {}, "x", "3"),
+        ("PrivatesFrozen", {}, "_cache", 2),
+        ("PrivatesFrozen", {}, "_other", None),
+        ("PrivatesFrozen", {}, "x", 2),
+    ):
+        assignment.call(
+            f"{target} {attribute}={assigned!r}", target, start, attribute, encode(assigned)
+        )
     cases.append(assignment)
 
     dumps = Case(
@@ -1527,6 +1621,7 @@ def record() -> list[Case]:
         "aliases, extra keys.",
     )
     for model, values in (("Defaults", {}), ("Defaults", {"required": "x", "plain": 2}),
+                          ("Defaults", {"required": True, "plain": False, "factory": [True, 2.5]}),
                           ("Aliases", {"from": 1, "to": 2, "pv_wh": 3}), ("ExtraAllow", {"a": 1, "q": 2}),
                           ("ExtraForbid", {"a": 1, "q": 2}), ("Outer", {"inner": {"a": 1}})):  # fmt: skip
         constructed.call(f"{model} {values!r}", model, encode(values))

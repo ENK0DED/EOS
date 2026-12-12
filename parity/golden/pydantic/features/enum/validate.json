@@ -51,7 +51,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -65,11 +67,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -84,7 +98,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -98,11 +114,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -117,7 +145,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.GREEN: 'green'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.GREEN: 'green'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -131,11 +161,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "GREEN"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "GREEN"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "green",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -150,7 +192,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.GREEN: 'green'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.GREEN: 'green'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -164,11 +208,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "GREEN"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "GREEN"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "green",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -431,7 +487,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -445,11 +503,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -1239,7 +1309,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -1253,11 +1325,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -1272,7 +1356,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -1286,11 +1372,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -1305,7 +1403,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.OFF: 'off'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.OFF: 'off'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -1319,11 +1419,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "OFF"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "OFF"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "off",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -1338,7 +1450,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.OFF: 'off'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.OFF: 'off'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -1352,11 +1466,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "OFF"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "OFF"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "off",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -1557,7 +1683,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -1571,11 +1699,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -1621,7 +1761,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.OFF: 'off'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.OFF: 'off'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -1635,11 +1777,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "OFF"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "OFF"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "off",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -2429,7 +2583,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -2443,11 +2599,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -2462,7 +2630,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -2476,11 +2646,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -2495,7 +2677,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -2509,11 +2693,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "HIGH"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "HIGH"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -2528,7 +2724,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -2542,11 +2740,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "HIGH"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "HIGH"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -2809,7 +3019,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -2823,11 +3035,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -2873,7 +3097,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -2887,11 +3113,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "HIGH"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "HIGH"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -2937,7 +3175,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -2951,11 +3191,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -3187,7 +3439,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -3201,11 +3455,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -3249,7 +3515,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.GREEN: 'green'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.GREEN: 'green'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -3263,11 +3531,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "GREEN"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "GREEN"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "green",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -3280,7 +3560,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.GREEN: 'green'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.GREEN: 'green'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -3294,11 +3576,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "GREEN"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "GREEN"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "green",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -3311,7 +3605,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.OFF: 'off'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.OFF: 'off'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -3325,11 +3621,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "OFF"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "OFF"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "off",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -3342,7 +3650,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.OFF: 'off'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.OFF: 'off'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -3356,11 +3666,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "OFF"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "OFF"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "off",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -3373,7 +3695,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -3387,11 +3711,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "HIGH"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "HIGH"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -3404,7 +3740,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -3418,11 +3756,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "HIGH"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "HIGH"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -3551,7 +3901,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -3565,11 +3917,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "HIGH"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "HIGH"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -3582,7 +3946,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.HIGH: 2>)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -3596,11 +3962,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "HIGH"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "HIGH"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -3613,7 +3991,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -3627,11 +4007,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -3644,7 +4036,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumFields(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -3658,11 +4052,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -3677,7 +4083,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color='red', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color='red', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -3691,11 +4099,23 @@
       null
      ],
      "dump": {
-      "color": "red",
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": "red",
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -3710,7 +4130,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color='red', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color='red', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -3724,11 +4146,23 @@
       null
      ],
      "dump": {
-      "color": "red",
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": "red",
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -3743,7 +4177,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color='green', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color='green', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -3757,11 +4193,23 @@
       null
      ],
      "dump": {
-      "color": "green",
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": "green",
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "green",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -3776,7 +4224,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color='green', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color='green', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -3790,11 +4240,23 @@
       null
      ],
      "dump": {
-      "color": "green",
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": "green",
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "green",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -4057,7 +4519,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color='red', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color='red', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -4071,11 +4535,23 @@
       null
      ],
      "dump": {
-      "color": "red",
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": "red",
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -4865,7 +5341,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode='auto', level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode='auto', level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -4879,11 +5357,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": "auto",
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": "auto",
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -4898,7 +5388,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode='auto', level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode='auto', level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -4912,11 +5404,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": "auto",
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": "auto",
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -4931,7 +5435,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode='off', level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode='off', level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -4945,11 +5451,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": "off",
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": "off",
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "off",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -4964,7 +5482,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode='off', level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode='off', level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -4978,11 +5498,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": "off",
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": "off",
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "off",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -5183,7 +5715,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode='auto', level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode='auto', level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -5197,11 +5731,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": "auto",
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": "auto",
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -5247,7 +5793,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode='off', level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode='off', level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -5261,11 +5809,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": "off",
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": "off",
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "off",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -6055,7 +6615,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=1)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=1)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -6069,11 +6631,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": 1
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": 1
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -6088,7 +6662,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=1)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=1)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -6102,11 +6678,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": 1
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": 1
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -6121,7 +6709,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -6135,11 +6725,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": 2
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": 2
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -6154,7 +6756,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -6168,11 +6772,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": 2
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": 2
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -6435,7 +7051,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=1)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=1)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -6449,11 +7067,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": 1
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": 1
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -6499,7 +7129,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -6513,11 +7145,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": 2
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": 2
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -6563,7 +7207,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=1)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=1)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -6577,11 +7223,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": 1
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": 1
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -6813,7 +7471,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=1)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=1)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -6827,11 +7487,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": 1
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": 1
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -6875,7 +7547,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color='green', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color='green', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -6889,11 +7563,23 @@
       null
      ],
      "dump": {
-      "color": "green",
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": "green",
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "green",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -6906,7 +7592,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color='green', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color='green', mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": ["color"],
      "value": [
       "model",
@@ -6920,11 +7608,23 @@
       null
      ],
      "dump": {
-      "color": "green",
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": "green",
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "green",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -6937,7 +7637,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode='off', level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode='off', level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -6951,11 +7653,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": "off",
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": "off",
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "off",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -6968,7 +7682,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode='off', level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode='off', level=<Level.LOW: 1>)"
+     },
      "fields_set": ["mode"],
      "value": [
       "model",
@@ -6982,11 +7698,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": "off",
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": "off",
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "off",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"off\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -6999,7 +7727,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -7013,11 +7743,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": 2
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": 2
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -7030,7 +7772,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -7044,11 +7788,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": 2
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": 2
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -7177,7 +7933,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -7191,11 +7949,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": 2
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": 2
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -7208,7 +7978,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=2)"
+     },
      "fields_set": ["level"],
      "value": [
       "model",
@@ -7222,11 +7994,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": 2
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": 2
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":2}"
+     },
+     "private": null
     }
    }
   },
@@ -7239,7 +8023,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -7253,11 +8039,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   },
@@ -7270,7 +8068,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)",
+     "repr": {
+      "ok": "EnumValues(color=<Color.RED: 'red'>, mode=<Mode.AUTO: 'auto'>, level=<Level.LOW: 1>)"
+     },
      "fields_set": [],
      "value": [
       "model",
@@ -7284,11 +8084,23 @@
       null
      ],
      "dump": {
-      "color": ["enum", "Color", "RED"],
-      "mode": ["enum", "Mode", "AUTO"],
-      "level": ["enum", "Level", "LOW"]
+      "ok": {
+       "color": ["enum", "Color", "RED"],
+       "mode": ["enum", "Mode", "AUTO"],
+       "level": ["enum", "Level", "LOW"]
+      }
      },
-     "dump_json": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     "dump_json_mode": {
+      "ok": {
+       "color": "red",
+       "mode": "auto",
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"color\":\"red\",\"mode\":\"auto\",\"level\":1}"
+     },
+     "private": null
     }
    }
   }

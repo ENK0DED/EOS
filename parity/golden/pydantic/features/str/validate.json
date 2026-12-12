@@ -919,7 +919,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='')",
+     "repr": {
+      "ok": "StrField(x='')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -931,9 +933,19 @@
       null
      ],
      "dump": {
-      "x": ""
+      "ok": {
+       "x": ""
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -948,7 +960,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x=' ')",
+     "repr": {
+      "ok": "StrField(x=' ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -960,9 +974,19 @@
       null
      ],
      "dump": {
-      "x": " "
+      "ok": {
+       "x": " "
+      }
      },
-     "dump_json": "{\"x\":\" \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" \"}"
+     },
+     "private": null
     }
    }
   },
@@ -977,7 +1001,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='0')",
+     "repr": {
+      "ok": "StrField(x='0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -989,9 +1015,19 @@
       null
      ],
      "dump": {
-      "x": "0"
+      "ok": {
+       "x": "0"
+      }
      },
-     "dump_json": "{\"x\":\"0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1006,7 +1042,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1')",
+     "repr": {
+      "ok": "StrField(x='1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1018,9 +1056,19 @@
       null
      ],
      "dump": {
-      "x": "1"
+      "ok": {
+       "x": "1"
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1035,7 +1083,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='-1')",
+     "repr": {
+      "ok": "StrField(x='-1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1047,9 +1097,19 @@
       null
      ],
      "dump": {
-      "x": "-1"
+      "ok": {
+       "x": "-1"
+      }
      },
-     "dump_json": "{\"x\":\"-1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1064,7 +1124,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x=' 1 ')",
+     "repr": {
+      "ok": "StrField(x=' 1 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1076,9 +1138,19 @@
       null
      ],
      "dump": {
-      "x": " 1 "
+      "ok": {
+       "x": " 1 "
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -1093,7 +1165,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='+1')",
+     "repr": {
+      "ok": "StrField(x='+1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1105,9 +1179,19 @@
       null
      ],
      "dump": {
-      "x": "+1"
+      "ok": {
+       "x": "+1"
+      }
      },
-     "dump_json": "{\"x\":\"+1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "+1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"+1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1122,7 +1206,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='+-1')",
+     "repr": {
+      "ok": "StrField(x='+-1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1134,9 +1220,19 @@
       null
      ],
      "dump": {
-      "x": "+-1"
+      "ok": {
+       "x": "+-1"
+      }
      },
-     "dump_json": "{\"x\":\"+-1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "+-1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"+-1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1151,7 +1247,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1_000')",
+     "repr": {
+      "ok": "StrField(x='1_000')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1163,9 +1261,19 @@
       null
      ],
      "dump": {
-      "x": "1_000"
+      "ok": {
+       "x": "1_000"
+      }
      },
-     "dump_json": "{\"x\":\"1_000\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1_000"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1_000\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1180,7 +1288,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='_1')",
+     "repr": {
+      "ok": "StrField(x='_1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1192,9 +1302,19 @@
       null
      ],
      "dump": {
-      "x": "_1"
+      "ok": {
+       "x": "_1"
+      }
      },
-     "dump_json": "{\"x\":\"_1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "_1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"_1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1209,7 +1329,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1__0')",
+     "repr": {
+      "ok": "StrField(x='1__0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1221,9 +1343,19 @@
       null
      ],
      "dump": {
-      "x": "1__0"
+      "ok": {
+       "x": "1__0"
+      }
      },
-     "dump_json": "{\"x\":\"1__0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1__0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1__0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1238,7 +1370,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1.0')",
+     "repr": {
+      "ok": "StrField(x='1.0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1250,9 +1384,19 @@
       null
      ],
      "dump": {
-      "x": "1.0"
+      "ok": {
+       "x": "1.0"
+      }
      },
-     "dump_json": "{\"x\":\"1.0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1267,7 +1411,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1.00')",
+     "repr": {
+      "ok": "StrField(x='1.00')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1279,9 +1425,19 @@
       null
      ],
      "dump": {
-      "x": "1.00"
+      "ok": {
+       "x": "1.00"
+      }
      },
-     "dump_json": "{\"x\":\"1.00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.00\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1296,7 +1452,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1.5')",
+     "repr": {
+      "ok": "StrField(x='1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1308,9 +1466,19 @@
       null
      ],
      "dump": {
-      "x": "1.5"
+      "ok": {
+       "x": "1.5"
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1325,7 +1493,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1e3')",
+     "repr": {
+      "ok": "StrField(x='1e3')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1337,9 +1507,19 @@
       null
      ],
      "dump": {
-      "x": "1e3"
+      "ok": {
+       "x": "1e3"
+      }
      },
-     "dump_json": "{\"x\":\"1e3\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1e3"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1e3\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1354,7 +1534,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='0x10')",
+     "repr": {
+      "ok": "StrField(x='0x10')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1366,9 +1548,19 @@
       null
      ],
      "dump": {
-      "x": "0x10"
+      "ok": {
+       "x": "0x10"
+      }
      },
-     "dump_json": "{\"x\":\"0x10\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0x10"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0x10\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1383,7 +1575,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='00012')",
+     "repr": {
+      "ok": "StrField(x='00012')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1395,9 +1589,19 @@
       null
      ],
      "dump": {
-      "x": "00012"
+      "ok": {
+       "x": "00012"
+      }
      },
-     "dump_json": "{\"x\":\"00012\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "00012"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"00012\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1412,7 +1616,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='-0')",
+     "repr": {
+      "ok": "StrField(x='-0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1424,9 +1630,19 @@
       null
      ],
      "dump": {
-      "x": "-0"
+      "ok": {
+       "x": "-0"
+      }
      },
-     "dump_json": "{\"x\":\"-0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1441,7 +1657,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='0.0')",
+     "repr": {
+      "ok": "StrField(x='0.0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1453,9 +1671,19 @@
       null
      ],
      "dump": {
-      "x": "0.0"
+      "ok": {
+       "x": "0.0"
+      }
      },
-     "dump_json": "{\"x\":\"0.0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0.0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0.0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1470,7 +1698,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='-00.000')",
+     "repr": {
+      "ok": "StrField(x='-00.000')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1482,9 +1712,19 @@
       null
      ],
      "dump": {
-      "x": "-00.000"
+      "ok": {
+       "x": "-00.000"
+      }
      },
-     "dump_json": "{\"x\":\"-00.000\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-00.000"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-00.000\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1499,7 +1739,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1.')",
+     "repr": {
+      "ok": "StrField(x='1.')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1511,9 +1753,19 @@
       null
      ],
      "dump": {
-      "x": "1."
+      "ok": {
+       "x": "1."
+      }
      },
-     "dump_json": "{\"x\":\"1.\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1."
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1528,7 +1780,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='.5')",
+     "repr": {
+      "ok": "StrField(x='.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1540,9 +1794,19 @@
       null
      ],
      "dump": {
-      "x": ".5"
+      "ok": {
+       "x": ".5"
+      }
      },
-     "dump_json": "{\"x\":\".5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ".5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\".5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1557,7 +1821,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='nan')",
+     "repr": {
+      "ok": "StrField(x='nan')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1569,9 +1835,19 @@
       null
      ],
      "dump": {
-      "x": "nan"
+      "ok": {
+       "x": "nan"
+      }
      },
-     "dump_json": "{\"x\":\"nan\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "nan"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"nan\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1586,7 +1862,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='NaN')",
+     "repr": {
+      "ok": "StrField(x='NaN')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1598,9 +1876,19 @@
       null
      ],
      "dump": {
-      "x": "NaN"
+      "ok": {
+       "x": "NaN"
+      }
      },
-     "dump_json": "{\"x\":\"NaN\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "NaN"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"NaN\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1615,7 +1903,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='inf')",
+     "repr": {
+      "ok": "StrField(x='inf')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1627,9 +1917,19 @@
       null
      ],
      "dump": {
-      "x": "inf"
+      "ok": {
+       "x": "inf"
+      }
      },
-     "dump_json": "{\"x\":\"inf\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "inf"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"inf\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1644,7 +1944,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='-Infinity')",
+     "repr": {
+      "ok": "StrField(x='-Infinity')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1656,9 +1958,19 @@
       null
      ],
      "dump": {
-      "x": "-Infinity"
+      "ok": {
+       "x": "-Infinity"
+      }
      },
-     "dump_json": "{\"x\":\"-Infinity\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-Infinity"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-Infinity\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1673,7 +1985,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='infinity')",
+     "repr": {
+      "ok": "StrField(x='infinity')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1685,9 +1999,19 @@
       null
      ],
      "dump": {
-      "x": "infinity"
+      "ok": {
+       "x": "infinity"
+      }
      },
-     "dump_json": "{\"x\":\"infinity\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "infinity"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"infinity\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1702,7 +2026,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x=' 2.5 ')",
+     "repr": {
+      "ok": "StrField(x=' 2.5 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1714,9 +2040,19 @@
       null
      ],
      "dump": {
-      "x": " 2.5 "
+      "ok": {
+       "x": " 2.5 "
+      }
      },
-     "dump_json": "{\"x\":\" 2.5 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 2.5 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 2.5 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -1731,7 +2067,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1_0.5')",
+     "repr": {
+      "ok": "StrField(x='1_0.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1743,9 +2081,19 @@
       null
      ],
      "dump": {
-      "x": "1_0.5"
+      "ok": {
+       "x": "1_0.5"
+      }
      },
-     "dump_json": "{\"x\":\"1_0.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1_0.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1_0.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1760,7 +2108,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='yes')",
+     "repr": {
+      "ok": "StrField(x='yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1772,9 +2122,19 @@
       null
      ],
      "dump": {
-      "x": "yes"
+      "ok": {
+       "x": "yes"
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1789,7 +2149,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='No')",
+     "repr": {
+      "ok": "StrField(x='No')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1801,9 +2163,19 @@
       null
      ],
      "dump": {
-      "x": "No"
+      "ok": {
+       "x": "No"
+      }
      },
-     "dump_json": "{\"x\":\"No\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "No"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"No\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1818,7 +2190,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='off')",
+     "repr": {
+      "ok": "StrField(x='off')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1830,9 +2204,19 @@
       null
      ],
      "dump": {
-      "x": "off"
+      "ok": {
+       "x": "off"
+      }
      },
-     "dump_json": "{\"x\":\"off\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "off"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"off\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1847,7 +2231,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='ON')",
+     "repr": {
+      "ok": "StrField(x='ON')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1859,9 +2245,19 @@
       null
      ],
      "dump": {
-      "x": "ON"
+      "ok": {
+       "x": "ON"
+      }
      },
-     "dump_json": "{\"x\":\"ON\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "ON"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"ON\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1876,7 +2272,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='t')",
+     "repr": {
+      "ok": "StrField(x='t')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1888,9 +2286,19 @@
       null
      ],
      "dump": {
-      "x": "t"
+      "ok": {
+       "x": "t"
+      }
      },
-     "dump_json": "{\"x\":\"t\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "t"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"t\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1905,7 +2313,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='f')",
+     "repr": {
+      "ok": "StrField(x='f')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1917,9 +2327,19 @@
       null
      ],
      "dump": {
-      "x": "f"
+      "ok": {
+       "x": "f"
+      }
      },
-     "dump_json": "{\"x\":\"f\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "f"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"f\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1934,7 +2354,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='y')",
+     "repr": {
+      "ok": "StrField(x='y')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1946,9 +2368,19 @@
       null
      ],
      "dump": {
-      "x": "y"
+      "ok": {
+       "x": "y"
+      }
      },
-     "dump_json": "{\"x\":\"y\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "y"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"y\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1963,7 +2395,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='n')",
+     "repr": {
+      "ok": "StrField(x='n')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -1975,9 +2409,19 @@
       null
      ],
      "dump": {
-      "x": "n"
+      "ok": {
+       "x": "n"
+      }
      },
-     "dump_json": "{\"x\":\"n\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "n"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"n\"}"
+     },
+     "private": null
     }
    }
   },
@@ -1992,7 +2436,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='true')",
+     "repr": {
+      "ok": "StrField(x='true')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2004,9 +2450,19 @@
       null
      ],
      "dump": {
-      "x": "true"
+      "ok": {
+       "x": "true"
+      }
      },
-     "dump_json": "{\"x\":\"true\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "true"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"true\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2021,7 +2477,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='FALSE')",
+     "repr": {
+      "ok": "StrField(x='FALSE')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2033,9 +2491,19 @@
       null
      ],
      "dump": {
-      "x": "FALSE"
+      "ok": {
+       "x": "FALSE"
+      }
      },
-     "dump_json": "{\"x\":\"FALSE\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "FALSE"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"FALSE\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2050,7 +2518,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='abc')",
+     "repr": {
+      "ok": "StrField(x='abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2062,9 +2532,19 @@
       null
      ],
      "dump": {
-      "x": "abc"
+      "ok": {
+       "x": "abc"
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2079,7 +2559,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')",
+     "repr": {
+      "ok": "StrField(x='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2091,9 +2573,19 @@
       null
      ],
      "dump": {
-      "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "ok": {
+       "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
      },
-     "dump_json": "{\"x\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2108,7 +2600,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='\u20acuro')",
+     "repr": {
+      "ok": "StrField(x='\u20acuro')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2120,9 +2614,19 @@
       null
      ],
      "dump": {
-      "x": "\u20acuro"
+      "ok": {
+       "x": "\u20acuro"
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2137,7 +2641,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='quote \\' and \" both')",
+     "repr": {
+      "ok": "StrField(x='quote \\' and \" both')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2149,9 +2655,19 @@
       null
      ],
      "dump": {
-      "x": "quote ' and \" both"
+      "ok": {
+       "x": "quote ' and \" both"
+      }
      },
-     "dump_json": "{\"x\":\"quote ' and \\\" both\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "quote ' and \" both"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"quote ' and \\\" both\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2166,7 +2682,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='line\\nbreak')",
+     "repr": {
+      "ok": "StrField(x='line\\nbreak')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2178,9 +2696,19 @@
       null
      ],
      "dump": {
-      "x": "line\nbreak"
+      "ok": {
+       "x": "line\nbreak"
+      }
      },
-     "dump_json": "{\"x\":\"line\\nbreak\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "line\nbreak"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"line\\nbreak\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2195,7 +2723,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='')",
+     "repr": {
+      "ok": "StrField(x='')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2207,9 +2737,19 @@
       null
      ],
      "dump": {
-      "x": ""
+      "ok": {
+       "x": ""
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2224,7 +2764,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1')",
+     "repr": {
+      "ok": "StrField(x='1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2236,9 +2778,19 @@
       null
      ],
      "dump": {
-      "x": "1"
+      "ok": {
+       "x": "1"
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2253,7 +2805,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='yes')",
+     "repr": {
+      "ok": "StrField(x='yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2265,9 +2819,19 @@
       null
      ],
      "dump": {
-      "x": "yes"
+      "ok": {
+       "x": "yes"
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2282,7 +2846,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1.5')",
+     "repr": {
+      "ok": "StrField(x='1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2294,9 +2860,19 @@
       null
      ],
      "dump": {
-      "x": "1.5"
+      "ok": {
+       "x": "1.5"
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2325,7 +2901,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='abc')",
+     "repr": {
+      "ok": "StrField(x='abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2337,9 +2915,19 @@
       null
      ],
      "dump": {
-      "x": "abc"
+      "ok": {
+       "x": "abc"
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2696,7 +3284,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='red')",
+     "repr": {
+      "ok": "StrField(x='red')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2708,9 +3298,19 @@
       null
      ],
      "dump": {
-      "x": "red"
+      "ok": {
+       "x": "red"
+      }
      },
-     "dump_json": "{\"x\":\"red\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "red"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"red\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2725,7 +3325,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='off')",
+     "repr": {
+      "ok": "StrField(x='off')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2737,9 +3339,19 @@
       null
      ],
      "dump": {
-      "x": "off"
+      "ok": {
+       "x": "off"
+      }
      },
-     "dump_json": "{\"x\":\"off\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "off"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"off\"}"
+     },
+     "private": null
     }
    }
   },
@@ -2754,7 +3366,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='2')",
+     "repr": {
+      "ok": "StrField(x='2')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2766,9 +3380,19 @@
       null
      ],
      "dump": {
-      "x": "2"
+      "ok": {
+       "x": "2"
+      }
      },
-     "dump_json": "{\"x\":\"2\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "2"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"2\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3735,7 +4359,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='')",
+     "repr": {
+      "ok": "StrField(x='')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -3747,9 +4373,19 @@
       null
      ],
      "dump": {
-      "x": ""
+      "ok": {
+       "x": ""
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3764,7 +4400,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x=' ')",
+     "repr": {
+      "ok": "StrField(x=' ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -3776,9 +4414,19 @@
       null
      ],
      "dump": {
-      "x": " "
+      "ok": {
+       "x": " "
+      }
      },
-     "dump_json": "{\"x\":\" \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" \"}"
+     },
+     "private": null
     }
    }
   },
@@ -3793,7 +4441,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='0')",
+     "repr": {
+      "ok": "StrField(x='0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -3805,9 +4455,19 @@
       null
      ],
      "dump": {
-      "x": "0"
+      "ok": {
+       "x": "0"
+      }
      },
-     "dump_json": "{\"x\":\"0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3822,7 +4482,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1')",
+     "repr": {
+      "ok": "StrField(x='1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -3834,9 +4496,19 @@
       null
      ],
      "dump": {
-      "x": "1"
+      "ok": {
+       "x": "1"
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3851,7 +4523,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='-1')",
+     "repr": {
+      "ok": "StrField(x='-1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -3863,9 +4537,19 @@
       null
      ],
      "dump": {
-      "x": "-1"
+      "ok": {
+       "x": "-1"
+      }
      },
-     "dump_json": "{\"x\":\"-1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3880,7 +4564,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x=' 1 ')",
+     "repr": {
+      "ok": "StrField(x=' 1 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -3892,9 +4578,19 @@
       null
      ],
      "dump": {
-      "x": " 1 "
+      "ok": {
+       "x": " 1 "
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -3909,7 +4605,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='+1')",
+     "repr": {
+      "ok": "StrField(x='+1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -3921,9 +4619,19 @@
       null
      ],
      "dump": {
-      "x": "+1"
+      "ok": {
+       "x": "+1"
+      }
      },
-     "dump_json": "{\"x\":\"+1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "+1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"+1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3938,7 +4646,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='+-1')",
+     "repr": {
+      "ok": "StrField(x='+-1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -3950,9 +4660,19 @@
       null
      ],
      "dump": {
-      "x": "+-1"
+      "ok": {
+       "x": "+-1"
+      }
      },
-     "dump_json": "{\"x\":\"+-1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "+-1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"+-1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3967,7 +4687,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1_000')",
+     "repr": {
+      "ok": "StrField(x='1_000')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -3979,9 +4701,19 @@
       null
      ],
      "dump": {
-      "x": "1_000"
+      "ok": {
+       "x": "1_000"
+      }
      },
-     "dump_json": "{\"x\":\"1_000\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1_000"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1_000\"}"
+     },
+     "private": null
     }
    }
   },
@@ -3996,7 +4728,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='_1')",
+     "repr": {
+      "ok": "StrField(x='_1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4008,9 +4742,19 @@
       null
      ],
      "dump": {
-      "x": "_1"
+      "ok": {
+       "x": "_1"
+      }
      },
-     "dump_json": "{\"x\":\"_1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "_1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"_1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4025,7 +4769,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1__0')",
+     "repr": {
+      "ok": "StrField(x='1__0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4037,9 +4783,19 @@
       null
      ],
      "dump": {
-      "x": "1__0"
+      "ok": {
+       "x": "1__0"
+      }
      },
-     "dump_json": "{\"x\":\"1__0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1__0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1__0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4054,7 +4810,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1.0')",
+     "repr": {
+      "ok": "StrField(x='1.0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4066,9 +4824,19 @@
       null
      ],
      "dump": {
-      "x": "1.0"
+      "ok": {
+       "x": "1.0"
+      }
      },
-     "dump_json": "{\"x\":\"1.0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4083,7 +4851,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1.00')",
+     "repr": {
+      "ok": "StrField(x='1.00')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4095,9 +4865,19 @@
       null
      ],
      "dump": {
-      "x": "1.00"
+      "ok": {
+       "x": "1.00"
+      }
      },
-     "dump_json": "{\"x\":\"1.00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.00\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4112,7 +4892,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1.5')",
+     "repr": {
+      "ok": "StrField(x='1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4124,9 +4906,19 @@
       null
      ],
      "dump": {
-      "x": "1.5"
+      "ok": {
+       "x": "1.5"
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4141,7 +4933,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1e3')",
+     "repr": {
+      "ok": "StrField(x='1e3')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4153,9 +4947,19 @@
       null
      ],
      "dump": {
-      "x": "1e3"
+      "ok": {
+       "x": "1e3"
+      }
      },
-     "dump_json": "{\"x\":\"1e3\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1e3"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1e3\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4170,7 +4974,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='0x10')",
+     "repr": {
+      "ok": "StrField(x='0x10')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4182,9 +4988,19 @@
       null
      ],
      "dump": {
-      "x": "0x10"
+      "ok": {
+       "x": "0x10"
+      }
      },
-     "dump_json": "{\"x\":\"0x10\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0x10"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0x10\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4199,7 +5015,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='00012')",
+     "repr": {
+      "ok": "StrField(x='00012')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4211,9 +5029,19 @@
       null
      ],
      "dump": {
-      "x": "00012"
+      "ok": {
+       "x": "00012"
+      }
      },
-     "dump_json": "{\"x\":\"00012\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "00012"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"00012\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4228,7 +5056,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='-0')",
+     "repr": {
+      "ok": "StrField(x='-0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4240,9 +5070,19 @@
       null
      ],
      "dump": {
-      "x": "-0"
+      "ok": {
+       "x": "-0"
+      }
      },
-     "dump_json": "{\"x\":\"-0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4257,7 +5097,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='0.0')",
+     "repr": {
+      "ok": "StrField(x='0.0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4269,9 +5111,19 @@
       null
      ],
      "dump": {
-      "x": "0.0"
+      "ok": {
+       "x": "0.0"
+      }
      },
-     "dump_json": "{\"x\":\"0.0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0.0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0.0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4286,7 +5138,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='-00.000')",
+     "repr": {
+      "ok": "StrField(x='-00.000')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4298,9 +5152,19 @@
       null
      ],
      "dump": {
-      "x": "-00.000"
+      "ok": {
+       "x": "-00.000"
+      }
      },
-     "dump_json": "{\"x\":\"-00.000\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-00.000"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-00.000\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4315,7 +5179,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1.')",
+     "repr": {
+      "ok": "StrField(x='1.')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4327,9 +5193,19 @@
       null
      ],
      "dump": {
-      "x": "1."
+      "ok": {
+       "x": "1."
+      }
      },
-     "dump_json": "{\"x\":\"1.\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1."
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4344,7 +5220,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='.5')",
+     "repr": {
+      "ok": "StrField(x='.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4356,9 +5234,19 @@
       null
      ],
      "dump": {
-      "x": ".5"
+      "ok": {
+       "x": ".5"
+      }
      },
-     "dump_json": "{\"x\":\".5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ".5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\".5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4373,7 +5261,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='nan')",
+     "repr": {
+      "ok": "StrField(x='nan')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4385,9 +5275,19 @@
       null
      ],
      "dump": {
-      "x": "nan"
+      "ok": {
+       "x": "nan"
+      }
      },
-     "dump_json": "{\"x\":\"nan\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "nan"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"nan\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4402,7 +5302,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='NaN')",
+     "repr": {
+      "ok": "StrField(x='NaN')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4414,9 +5316,19 @@
       null
      ],
      "dump": {
-      "x": "NaN"
+      "ok": {
+       "x": "NaN"
+      }
      },
-     "dump_json": "{\"x\":\"NaN\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "NaN"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"NaN\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4431,7 +5343,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='inf')",
+     "repr": {
+      "ok": "StrField(x='inf')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4443,9 +5357,19 @@
       null
      ],
      "dump": {
-      "x": "inf"
+      "ok": {
+       "x": "inf"
+      }
      },
-     "dump_json": "{\"x\":\"inf\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "inf"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"inf\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4460,7 +5384,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='-Infinity')",
+     "repr": {
+      "ok": "StrField(x='-Infinity')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4472,9 +5398,19 @@
       null
      ],
      "dump": {
-      "x": "-Infinity"
+      "ok": {
+       "x": "-Infinity"
+      }
      },
-     "dump_json": "{\"x\":\"-Infinity\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-Infinity"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-Infinity\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4489,7 +5425,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='infinity')",
+     "repr": {
+      "ok": "StrField(x='infinity')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4501,9 +5439,19 @@
       null
      ],
      "dump": {
-      "x": "infinity"
+      "ok": {
+       "x": "infinity"
+      }
      },
-     "dump_json": "{\"x\":\"infinity\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "infinity"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"infinity\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4518,7 +5466,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x=' 2.5 ')",
+     "repr": {
+      "ok": "StrField(x=' 2.5 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4530,9 +5480,19 @@
       null
      ],
      "dump": {
-      "x": " 2.5 "
+      "ok": {
+       "x": " 2.5 "
+      }
      },
-     "dump_json": "{\"x\":\" 2.5 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 2.5 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 2.5 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -4547,7 +5507,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1_0.5')",
+     "repr": {
+      "ok": "StrField(x='1_0.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4559,9 +5521,19 @@
       null
      ],
      "dump": {
-      "x": "1_0.5"
+      "ok": {
+       "x": "1_0.5"
+      }
      },
-     "dump_json": "{\"x\":\"1_0.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1_0.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1_0.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4576,7 +5548,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='yes')",
+     "repr": {
+      "ok": "StrField(x='yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4588,9 +5562,19 @@
       null
      ],
      "dump": {
-      "x": "yes"
+      "ok": {
+       "x": "yes"
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4605,7 +5589,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='No')",
+     "repr": {
+      "ok": "StrField(x='No')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4617,9 +5603,19 @@
       null
      ],
      "dump": {
-      "x": "No"
+      "ok": {
+       "x": "No"
+      }
      },
-     "dump_json": "{\"x\":\"No\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "No"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"No\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4634,7 +5630,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='off')",
+     "repr": {
+      "ok": "StrField(x='off')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4646,9 +5644,19 @@
       null
      ],
      "dump": {
-      "x": "off"
+      "ok": {
+       "x": "off"
+      }
      },
-     "dump_json": "{\"x\":\"off\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "off"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"off\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4663,7 +5671,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='ON')",
+     "repr": {
+      "ok": "StrField(x='ON')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4675,9 +5685,19 @@
       null
      ],
      "dump": {
-      "x": "ON"
+      "ok": {
+       "x": "ON"
+      }
      },
-     "dump_json": "{\"x\":\"ON\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "ON"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"ON\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4692,7 +5712,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='t')",
+     "repr": {
+      "ok": "StrField(x='t')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4704,9 +5726,19 @@
       null
      ],
      "dump": {
-      "x": "t"
+      "ok": {
+       "x": "t"
+      }
      },
-     "dump_json": "{\"x\":\"t\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "t"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"t\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4721,7 +5753,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='f')",
+     "repr": {
+      "ok": "StrField(x='f')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4733,9 +5767,19 @@
       null
      ],
      "dump": {
-      "x": "f"
+      "ok": {
+       "x": "f"
+      }
      },
-     "dump_json": "{\"x\":\"f\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "f"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"f\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4750,7 +5794,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='y')",
+     "repr": {
+      "ok": "StrField(x='y')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4762,9 +5808,19 @@
       null
      ],
      "dump": {
-      "x": "y"
+      "ok": {
+       "x": "y"
+      }
      },
-     "dump_json": "{\"x\":\"y\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "y"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"y\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4779,7 +5835,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='n')",
+     "repr": {
+      "ok": "StrField(x='n')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4791,9 +5849,19 @@
       null
      ],
      "dump": {
-      "x": "n"
+      "ok": {
+       "x": "n"
+      }
      },
-     "dump_json": "{\"x\":\"n\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "n"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"n\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4808,7 +5876,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='true')",
+     "repr": {
+      "ok": "StrField(x='true')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4820,9 +5890,19 @@
       null
      ],
      "dump": {
-      "x": "true"
+      "ok": {
+       "x": "true"
+      }
      },
-     "dump_json": "{\"x\":\"true\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "true"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"true\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4837,7 +5917,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='FALSE')",
+     "repr": {
+      "ok": "StrField(x='FALSE')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4849,9 +5931,19 @@
       null
      ],
      "dump": {
-      "x": "FALSE"
+      "ok": {
+       "x": "FALSE"
+      }
      },
-     "dump_json": "{\"x\":\"FALSE\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "FALSE"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"FALSE\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4866,7 +5958,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='abc')",
+     "repr": {
+      "ok": "StrField(x='abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4878,9 +5972,19 @@
       null
      ],
      "dump": {
-      "x": "abc"
+      "ok": {
+       "x": "abc"
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4895,7 +5999,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')",
+     "repr": {
+      "ok": "StrField(x='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4907,9 +6013,19 @@
       null
      ],
      "dump": {
-      "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "ok": {
+       "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
      },
-     "dump_json": "{\"x\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4924,7 +6040,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='\u20acuro')",
+     "repr": {
+      "ok": "StrField(x='\u20acuro')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4936,9 +6054,19 @@
       null
      ],
      "dump": {
-      "x": "\u20acuro"
+      "ok": {
+       "x": "\u20acuro"
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4953,7 +6081,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='quote \\' and \" both')",
+     "repr": {
+      "ok": "StrField(x='quote \\' and \" both')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4965,9 +6095,19 @@
       null
      ],
      "dump": {
-      "x": "quote ' and \" both"
+      "ok": {
+       "x": "quote ' and \" both"
+      }
      },
-     "dump_json": "{\"x\":\"quote ' and \\\" both\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "quote ' and \" both"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"quote ' and \\\" both\"}"
+     },
+     "private": null
     }
    }
   },
@@ -4982,7 +6122,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='line\\nbreak')",
+     "repr": {
+      "ok": "StrField(x='line\\nbreak')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4994,9 +6136,19 @@
       null
      ],
      "dump": {
-      "x": "line\nbreak"
+      "ok": {
+       "x": "line\nbreak"
+      }
      },
-     "dump_json": "{\"x\":\"line\\nbreak\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "line\nbreak"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"line\\nbreak\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6359,7 +7511,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='')",
+     "repr": {
+      "ok": "StrField(x='')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6371,9 +7525,19 @@
       null
      ],
      "dump": {
-      "x": ""
+      "ok": {
+       "x": ""
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6386,7 +7550,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='')",
+     "repr": {
+      "ok": "StrField(x='')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6398,9 +7564,19 @@
       null
      ],
      "dump": {
-      "x": ""
+      "ok": {
+       "x": ""
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6413,7 +7589,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1')",
+     "repr": {
+      "ok": "StrField(x='1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6425,9 +7603,19 @@
       null
      ],
      "dump": {
-      "x": "1"
+      "ok": {
+       "x": "1"
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6440,7 +7628,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1')",
+     "repr": {
+      "ok": "StrField(x='1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6452,9 +7642,19 @@
       null
      ],
      "dump": {
-      "x": "1"
+      "ok": {
+       "x": "1"
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6467,7 +7667,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x=' 1 ')",
+     "repr": {
+      "ok": "StrField(x=' 1 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6479,9 +7681,19 @@
       null
      ],
      "dump": {
-      "x": " 1 "
+      "ok": {
+       "x": " 1 "
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -6494,7 +7706,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x=' 1 ')",
+     "repr": {
+      "ok": "StrField(x=' 1 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6506,9 +7720,19 @@
       null
      ],
      "dump": {
-      "x": " 1 "
+      "ok": {
+       "x": " 1 "
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -6521,7 +7745,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1.5')",
+     "repr": {
+      "ok": "StrField(x='1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6533,9 +7759,19 @@
       null
      ],
      "dump": {
-      "x": "1.5"
+      "ok": {
+       "x": "1.5"
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6548,7 +7784,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='1.5')",
+     "repr": {
+      "ok": "StrField(x='1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6560,9 +7798,19 @@
       null
      ],
      "dump": {
-      "x": "1.5"
+      "ok": {
+       "x": "1.5"
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6575,7 +7823,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='yes')",
+     "repr": {
+      "ok": "StrField(x='yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6587,9 +7837,19 @@
       null
      ],
      "dump": {
-      "x": "yes"
+      "ok": {
+       "x": "yes"
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6602,7 +7862,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='yes')",
+     "repr": {
+      "ok": "StrField(x='yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6614,9 +7876,19 @@
       null
      ],
      "dump": {
-      "x": "yes"
+      "ok": {
+       "x": "yes"
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6629,7 +7901,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='abc')",
+     "repr": {
+      "ok": "StrField(x='abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6641,9 +7915,19 @@
       null
      ],
      "dump": {
-      "x": "abc"
+      "ok": {
+       "x": "abc"
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6656,7 +7940,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='abc')",
+     "repr": {
+      "ok": "StrField(x='abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6668,9 +7954,19 @@
       null
      ],
      "dump": {
-      "x": "abc"
+      "ok": {
+       "x": "abc"
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6683,7 +7979,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='\u20acuro')",
+     "repr": {
+      "ok": "StrField(x='\u20acuro')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6695,9 +7993,19 @@
       null
      ],
      "dump": {
-      "x": "\u20acuro"
+      "ok": {
+       "x": "\u20acuro"
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6710,7 +8018,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='\u20acuro')",
+     "repr": {
+      "ok": "StrField(x='\u20acuro')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6722,9 +8032,19 @@
       null
      ],
      "dump": {
-      "x": "\u20acuro"
+      "ok": {
+       "x": "\u20acuro"
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6737,7 +8057,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='\ud83d\ude00')",
+     "repr": {
+      "ok": "StrField(x='\ud83d\ude00')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6749,9 +8071,19 @@
       null
      ],
      "dump": {
-      "x": "\ud83d\ude00"
+      "ok": {
+       "x": "\ud83d\ude00"
+      }
      },
-     "dump_json": "{\"x\":\"\ud83d\ude00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\ud83d\ude00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\ud83d\ude00\"}"
+     },
+     "private": null
     }
    }
   },
@@ -6764,7 +8096,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrField(x='\ud83d\ude00')",
+     "repr": {
+      "ok": "StrField(x='\ud83d\ude00')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -6776,9 +8110,19 @@
       null
      ],
      "dump": {
-      "x": "\ud83d\ude00"
+      "ok": {
+       "x": "\ud83d\ude00"
+      }
      },
-     "dump_json": "{\"x\":\"\ud83d\ude00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\ud83d\ude00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\ud83d\ude00\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8009,7 +9353,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='')",
+     "repr": {
+      "ok": "StrStrict(x='')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8021,9 +9367,19 @@
       null
      ],
      "dump": {
-      "x": ""
+      "ok": {
+       "x": ""
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8038,7 +9394,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x=' ')",
+     "repr": {
+      "ok": "StrStrict(x=' ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8050,9 +9408,19 @@
       null
      ],
      "dump": {
-      "x": " "
+      "ok": {
+       "x": " "
+      }
      },
-     "dump_json": "{\"x\":\" \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" \"}"
+     },
+     "private": null
     }
    }
   },
@@ -8067,7 +9435,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='0')",
+     "repr": {
+      "ok": "StrStrict(x='0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8079,9 +9449,19 @@
       null
      ],
      "dump": {
-      "x": "0"
+      "ok": {
+       "x": "0"
+      }
      },
-     "dump_json": "{\"x\":\"0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8096,7 +9476,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1')",
+     "repr": {
+      "ok": "StrStrict(x='1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8108,9 +9490,19 @@
       null
      ],
      "dump": {
-      "x": "1"
+      "ok": {
+       "x": "1"
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8125,7 +9517,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='-1')",
+     "repr": {
+      "ok": "StrStrict(x='-1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8137,9 +9531,19 @@
       null
      ],
      "dump": {
-      "x": "-1"
+      "ok": {
+       "x": "-1"
+      }
      },
-     "dump_json": "{\"x\":\"-1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8154,7 +9558,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x=' 1 ')",
+     "repr": {
+      "ok": "StrStrict(x=' 1 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8166,9 +9572,19 @@
       null
      ],
      "dump": {
-      "x": " 1 "
+      "ok": {
+       "x": " 1 "
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -8183,7 +9599,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='+1')",
+     "repr": {
+      "ok": "StrStrict(x='+1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8195,9 +9613,19 @@
       null
      ],
      "dump": {
-      "x": "+1"
+      "ok": {
+       "x": "+1"
+      }
      },
-     "dump_json": "{\"x\":\"+1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "+1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"+1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8212,7 +9640,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='+-1')",
+     "repr": {
+      "ok": "StrStrict(x='+-1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8224,9 +9654,19 @@
       null
      ],
      "dump": {
-      "x": "+-1"
+      "ok": {
+       "x": "+-1"
+      }
      },
-     "dump_json": "{\"x\":\"+-1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "+-1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"+-1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8241,7 +9681,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1_000')",
+     "repr": {
+      "ok": "StrStrict(x='1_000')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8253,9 +9695,19 @@
       null
      ],
      "dump": {
-      "x": "1_000"
+      "ok": {
+       "x": "1_000"
+      }
      },
-     "dump_json": "{\"x\":\"1_000\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1_000"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1_000\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8270,7 +9722,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='_1')",
+     "repr": {
+      "ok": "StrStrict(x='_1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8282,9 +9736,19 @@
       null
      ],
      "dump": {
-      "x": "_1"
+      "ok": {
+       "x": "_1"
+      }
      },
-     "dump_json": "{\"x\":\"_1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "_1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"_1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8299,7 +9763,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1__0')",
+     "repr": {
+      "ok": "StrStrict(x='1__0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8311,9 +9777,19 @@
       null
      ],
      "dump": {
-      "x": "1__0"
+      "ok": {
+       "x": "1__0"
+      }
      },
-     "dump_json": "{\"x\":\"1__0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1__0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1__0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8328,7 +9804,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1.0')",
+     "repr": {
+      "ok": "StrStrict(x='1.0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8340,9 +9818,19 @@
       null
      ],
      "dump": {
-      "x": "1.0"
+      "ok": {
+       "x": "1.0"
+      }
      },
-     "dump_json": "{\"x\":\"1.0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8357,7 +9845,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1.00')",
+     "repr": {
+      "ok": "StrStrict(x='1.00')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8369,9 +9859,19 @@
       null
      ],
      "dump": {
-      "x": "1.00"
+      "ok": {
+       "x": "1.00"
+      }
      },
-     "dump_json": "{\"x\":\"1.00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.00\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8386,7 +9886,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1.5')",
+     "repr": {
+      "ok": "StrStrict(x='1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8398,9 +9900,19 @@
       null
      ],
      "dump": {
-      "x": "1.5"
+      "ok": {
+       "x": "1.5"
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8415,7 +9927,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1e3')",
+     "repr": {
+      "ok": "StrStrict(x='1e3')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8427,9 +9941,19 @@
       null
      ],
      "dump": {
-      "x": "1e3"
+      "ok": {
+       "x": "1e3"
+      }
      },
-     "dump_json": "{\"x\":\"1e3\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1e3"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1e3\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8444,7 +9968,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='0x10')",
+     "repr": {
+      "ok": "StrStrict(x='0x10')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8456,9 +9982,19 @@
       null
      ],
      "dump": {
-      "x": "0x10"
+      "ok": {
+       "x": "0x10"
+      }
      },
-     "dump_json": "{\"x\":\"0x10\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0x10"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0x10\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8473,7 +10009,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='00012')",
+     "repr": {
+      "ok": "StrStrict(x='00012')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8485,9 +10023,19 @@
       null
      ],
      "dump": {
-      "x": "00012"
+      "ok": {
+       "x": "00012"
+      }
      },
-     "dump_json": "{\"x\":\"00012\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "00012"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"00012\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8502,7 +10050,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='-0')",
+     "repr": {
+      "ok": "StrStrict(x='-0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8514,9 +10064,19 @@
       null
      ],
      "dump": {
-      "x": "-0"
+      "ok": {
+       "x": "-0"
+      }
      },
-     "dump_json": "{\"x\":\"-0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8531,7 +10091,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='0.0')",
+     "repr": {
+      "ok": "StrStrict(x='0.0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8543,9 +10105,19 @@
       null
      ],
      "dump": {
-      "x": "0.0"
+      "ok": {
+       "x": "0.0"
+      }
      },
-     "dump_json": "{\"x\":\"0.0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0.0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0.0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8560,7 +10132,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='-00.000')",
+     "repr": {
+      "ok": "StrStrict(x='-00.000')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8572,9 +10146,19 @@
       null
      ],
      "dump": {
-      "x": "-00.000"
+      "ok": {
+       "x": "-00.000"
+      }
      },
-     "dump_json": "{\"x\":\"-00.000\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-00.000"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-00.000\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8589,7 +10173,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1.')",
+     "repr": {
+      "ok": "StrStrict(x='1.')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8601,9 +10187,19 @@
       null
      ],
      "dump": {
-      "x": "1."
+      "ok": {
+       "x": "1."
+      }
      },
-     "dump_json": "{\"x\":\"1.\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1."
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8618,7 +10214,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='.5')",
+     "repr": {
+      "ok": "StrStrict(x='.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8630,9 +10228,19 @@
       null
      ],
      "dump": {
-      "x": ".5"
+      "ok": {
+       "x": ".5"
+      }
      },
-     "dump_json": "{\"x\":\".5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ".5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\".5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8647,7 +10255,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='nan')",
+     "repr": {
+      "ok": "StrStrict(x='nan')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8659,9 +10269,19 @@
       null
      ],
      "dump": {
-      "x": "nan"
+      "ok": {
+       "x": "nan"
+      }
      },
-     "dump_json": "{\"x\":\"nan\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "nan"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"nan\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8676,7 +10296,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='NaN')",
+     "repr": {
+      "ok": "StrStrict(x='NaN')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8688,9 +10310,19 @@
       null
      ],
      "dump": {
-      "x": "NaN"
+      "ok": {
+       "x": "NaN"
+      }
      },
-     "dump_json": "{\"x\":\"NaN\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "NaN"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"NaN\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8705,7 +10337,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='inf')",
+     "repr": {
+      "ok": "StrStrict(x='inf')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8717,9 +10351,19 @@
       null
      ],
      "dump": {
-      "x": "inf"
+      "ok": {
+       "x": "inf"
+      }
      },
-     "dump_json": "{\"x\":\"inf\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "inf"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"inf\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8734,7 +10378,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='-Infinity')",
+     "repr": {
+      "ok": "StrStrict(x='-Infinity')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8746,9 +10392,19 @@
       null
      ],
      "dump": {
-      "x": "-Infinity"
+      "ok": {
+       "x": "-Infinity"
+      }
      },
-     "dump_json": "{\"x\":\"-Infinity\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-Infinity"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-Infinity\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8763,7 +10419,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='infinity')",
+     "repr": {
+      "ok": "StrStrict(x='infinity')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8775,9 +10433,19 @@
       null
      ],
      "dump": {
-      "x": "infinity"
+      "ok": {
+       "x": "infinity"
+      }
      },
-     "dump_json": "{\"x\":\"infinity\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "infinity"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"infinity\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8792,7 +10460,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x=' 2.5 ')",
+     "repr": {
+      "ok": "StrStrict(x=' 2.5 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8804,9 +10474,19 @@
       null
      ],
      "dump": {
-      "x": " 2.5 "
+      "ok": {
+       "x": " 2.5 "
+      }
      },
-     "dump_json": "{\"x\":\" 2.5 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 2.5 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 2.5 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -8821,7 +10501,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1_0.5')",
+     "repr": {
+      "ok": "StrStrict(x='1_0.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8833,9 +10515,19 @@
       null
      ],
      "dump": {
-      "x": "1_0.5"
+      "ok": {
+       "x": "1_0.5"
+      }
      },
-     "dump_json": "{\"x\":\"1_0.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1_0.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1_0.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8850,7 +10542,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='yes')",
+     "repr": {
+      "ok": "StrStrict(x='yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8862,9 +10556,19 @@
       null
      ],
      "dump": {
-      "x": "yes"
+      "ok": {
+       "x": "yes"
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8879,7 +10583,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='No')",
+     "repr": {
+      "ok": "StrStrict(x='No')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8891,9 +10597,19 @@
       null
      ],
      "dump": {
-      "x": "No"
+      "ok": {
+       "x": "No"
+      }
      },
-     "dump_json": "{\"x\":\"No\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "No"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"No\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8908,7 +10624,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='off')",
+     "repr": {
+      "ok": "StrStrict(x='off')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8920,9 +10638,19 @@
       null
      ],
      "dump": {
-      "x": "off"
+      "ok": {
+       "x": "off"
+      }
      },
-     "dump_json": "{\"x\":\"off\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "off"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"off\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8937,7 +10665,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='ON')",
+     "repr": {
+      "ok": "StrStrict(x='ON')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8949,9 +10679,19 @@
       null
      ],
      "dump": {
-      "x": "ON"
+      "ok": {
+       "x": "ON"
+      }
      },
-     "dump_json": "{\"x\":\"ON\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "ON"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"ON\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8966,7 +10706,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='t')",
+     "repr": {
+      "ok": "StrStrict(x='t')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8978,9 +10720,19 @@
       null
      ],
      "dump": {
-      "x": "t"
+      "ok": {
+       "x": "t"
+      }
      },
-     "dump_json": "{\"x\":\"t\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "t"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"t\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8995,7 +10747,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='f')",
+     "repr": {
+      "ok": "StrStrict(x='f')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9007,9 +10761,19 @@
       null
      ],
      "dump": {
-      "x": "f"
+      "ok": {
+       "x": "f"
+      }
      },
-     "dump_json": "{\"x\":\"f\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "f"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"f\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9024,7 +10788,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='y')",
+     "repr": {
+      "ok": "StrStrict(x='y')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9036,9 +10802,19 @@
       null
      ],
      "dump": {
-      "x": "y"
+      "ok": {
+       "x": "y"
+      }
      },
-     "dump_json": "{\"x\":\"y\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "y"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"y\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9053,7 +10829,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='n')",
+     "repr": {
+      "ok": "StrStrict(x='n')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9065,9 +10843,19 @@
       null
      ],
      "dump": {
-      "x": "n"
+      "ok": {
+       "x": "n"
+      }
      },
-     "dump_json": "{\"x\":\"n\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "n"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"n\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9082,7 +10870,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='true')",
+     "repr": {
+      "ok": "StrStrict(x='true')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9094,9 +10884,19 @@
       null
      ],
      "dump": {
-      "x": "true"
+      "ok": {
+       "x": "true"
+      }
      },
-     "dump_json": "{\"x\":\"true\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "true"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"true\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9111,7 +10911,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='FALSE')",
+     "repr": {
+      "ok": "StrStrict(x='FALSE')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9123,9 +10925,19 @@
       null
      ],
      "dump": {
-      "x": "FALSE"
+      "ok": {
+       "x": "FALSE"
+      }
      },
-     "dump_json": "{\"x\":\"FALSE\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "FALSE"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"FALSE\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9140,7 +10952,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='abc')",
+     "repr": {
+      "ok": "StrStrict(x='abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9152,9 +10966,19 @@
       null
      ],
      "dump": {
-      "x": "abc"
+      "ok": {
+       "x": "abc"
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9169,7 +10993,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')",
+     "repr": {
+      "ok": "StrStrict(x='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9181,9 +11007,19 @@
       null
      ],
      "dump": {
-      "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "ok": {
+       "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
      },
-     "dump_json": "{\"x\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9198,7 +11034,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='\u20acuro')",
+     "repr": {
+      "ok": "StrStrict(x='\u20acuro')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9210,9 +11048,19 @@
       null
      ],
      "dump": {
-      "x": "\u20acuro"
+      "ok": {
+       "x": "\u20acuro"
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9227,7 +11075,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='quote \\' and \" both')",
+     "repr": {
+      "ok": "StrStrict(x='quote \\' and \" both')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9239,9 +11089,19 @@
       null
      ],
      "dump": {
-      "x": "quote ' and \" both"
+      "ok": {
+       "x": "quote ' and \" both"
+      }
      },
-     "dump_json": "{\"x\":\"quote ' and \\\" both\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "quote ' and \" both"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"quote ' and \\\" both\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9256,7 +11116,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='line\\nbreak')",
+     "repr": {
+      "ok": "StrStrict(x='line\\nbreak')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9268,9 +11130,19 @@
       null
      ],
      "dump": {
-      "x": "line\nbreak"
+      "ok": {
+       "x": "line\nbreak"
+      }
      },
-     "dump_json": "{\"x\":\"line\\nbreak\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "line\nbreak"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"line\\nbreak\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9781,7 +11653,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='red')",
+     "repr": {
+      "ok": "StrStrict(x='red')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9793,9 +11667,19 @@
       null
      ],
      "dump": {
-      "x": "red"
+      "ok": {
+       "x": "red"
+      }
      },
-     "dump_json": "{\"x\":\"red\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "red"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"red\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9810,7 +11694,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='off')",
+     "repr": {
+      "ok": "StrStrict(x='off')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9822,9 +11708,19 @@
       null
      ],
      "dump": {
-      "x": "off"
+      "ok": {
+       "x": "off"
+      }
      },
-     "dump_json": "{\"x\":\"off\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "off"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"off\"}"
+     },
+     "private": null
     }
    }
   },
@@ -10819,7 +12715,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='')",
+     "repr": {
+      "ok": "StrStrict(x='')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -10831,9 +12729,19 @@
       null
      ],
      "dump": {
-      "x": ""
+      "ok": {
+       "x": ""
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -10848,7 +12756,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x=' ')",
+     "repr": {
+      "ok": "StrStrict(x=' ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -10860,9 +12770,19 @@
       null
      ],
      "dump": {
-      "x": " "
+      "ok": {
+       "x": " "
+      }
      },
-     "dump_json": "{\"x\":\" \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" \"}"
+     },
+     "private": null
     }
    }
   },
@@ -10877,7 +12797,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='0')",
+     "repr": {
+      "ok": "StrStrict(x='0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -10889,9 +12811,19 @@
       null
      ],
      "dump": {
-      "x": "0"
+      "ok": {
+       "x": "0"
+      }
      },
-     "dump_json": "{\"x\":\"0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -10906,7 +12838,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1')",
+     "repr": {
+      "ok": "StrStrict(x='1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -10918,9 +12852,19 @@
       null
      ],
      "dump": {
-      "x": "1"
+      "ok": {
+       "x": "1"
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -10935,7 +12879,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='-1')",
+     "repr": {
+      "ok": "StrStrict(x='-1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -10947,9 +12893,19 @@
       null
      ],
      "dump": {
-      "x": "-1"
+      "ok": {
+       "x": "-1"
+      }
      },
-     "dump_json": "{\"x\":\"-1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -10964,7 +12920,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x=' 1 ')",
+     "repr": {
+      "ok": "StrStrict(x=' 1 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -10976,9 +12934,19 @@
       null
      ],
      "dump": {
-      "x": " 1 "
+      "ok": {
+       "x": " 1 "
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -10993,7 +12961,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='+1')",
+     "repr": {
+      "ok": "StrStrict(x='+1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11005,9 +12975,19 @@
       null
      ],
      "dump": {
-      "x": "+1"
+      "ok": {
+       "x": "+1"
+      }
      },
-     "dump_json": "{\"x\":\"+1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "+1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"+1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11022,7 +13002,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='+-1')",
+     "repr": {
+      "ok": "StrStrict(x='+-1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11034,9 +13016,19 @@
       null
      ],
      "dump": {
-      "x": "+-1"
+      "ok": {
+       "x": "+-1"
+      }
      },
-     "dump_json": "{\"x\":\"+-1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "+-1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"+-1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11051,7 +13043,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1_000')",
+     "repr": {
+      "ok": "StrStrict(x='1_000')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11063,9 +13057,19 @@
       null
      ],
      "dump": {
-      "x": "1_000"
+      "ok": {
+       "x": "1_000"
+      }
      },
-     "dump_json": "{\"x\":\"1_000\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1_000"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1_000\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11080,7 +13084,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='_1')",
+     "repr": {
+      "ok": "StrStrict(x='_1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11092,9 +13098,19 @@
       null
      ],
      "dump": {
-      "x": "_1"
+      "ok": {
+       "x": "_1"
+      }
      },
-     "dump_json": "{\"x\":\"_1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "_1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"_1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11109,7 +13125,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1__0')",
+     "repr": {
+      "ok": "StrStrict(x='1__0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11121,9 +13139,19 @@
       null
      ],
      "dump": {
-      "x": "1__0"
+      "ok": {
+       "x": "1__0"
+      }
      },
-     "dump_json": "{\"x\":\"1__0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1__0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1__0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11138,7 +13166,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1.0')",
+     "repr": {
+      "ok": "StrStrict(x='1.0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11150,9 +13180,19 @@
       null
      ],
      "dump": {
-      "x": "1.0"
+      "ok": {
+       "x": "1.0"
+      }
      },
-     "dump_json": "{\"x\":\"1.0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11167,7 +13207,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1.00')",
+     "repr": {
+      "ok": "StrStrict(x='1.00')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11179,9 +13221,19 @@
       null
      ],
      "dump": {
-      "x": "1.00"
+      "ok": {
+       "x": "1.00"
+      }
      },
-     "dump_json": "{\"x\":\"1.00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.00\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11196,7 +13248,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1.5')",
+     "repr": {
+      "ok": "StrStrict(x='1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11208,9 +13262,19 @@
       null
      ],
      "dump": {
-      "x": "1.5"
+      "ok": {
+       "x": "1.5"
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11225,7 +13289,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1e3')",
+     "repr": {
+      "ok": "StrStrict(x='1e3')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11237,9 +13303,19 @@
       null
      ],
      "dump": {
-      "x": "1e3"
+      "ok": {
+       "x": "1e3"
+      }
      },
-     "dump_json": "{\"x\":\"1e3\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1e3"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1e3\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11254,7 +13330,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='0x10')",
+     "repr": {
+      "ok": "StrStrict(x='0x10')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11266,9 +13344,19 @@
       null
      ],
      "dump": {
-      "x": "0x10"
+      "ok": {
+       "x": "0x10"
+      }
      },
-     "dump_json": "{\"x\":\"0x10\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0x10"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0x10\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11283,7 +13371,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='00012')",
+     "repr": {
+      "ok": "StrStrict(x='00012')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11295,9 +13385,19 @@
       null
      ],
      "dump": {
-      "x": "00012"
+      "ok": {
+       "x": "00012"
+      }
      },
-     "dump_json": "{\"x\":\"00012\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "00012"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"00012\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11312,7 +13412,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='-0')",
+     "repr": {
+      "ok": "StrStrict(x='-0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11324,9 +13426,19 @@
       null
      ],
      "dump": {
-      "x": "-0"
+      "ok": {
+       "x": "-0"
+      }
      },
-     "dump_json": "{\"x\":\"-0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11341,7 +13453,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='0.0')",
+     "repr": {
+      "ok": "StrStrict(x='0.0')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11353,9 +13467,19 @@
       null
      ],
      "dump": {
-      "x": "0.0"
+      "ok": {
+       "x": "0.0"
+      }
      },
-     "dump_json": "{\"x\":\"0.0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0.0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0.0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11370,7 +13494,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='-00.000')",
+     "repr": {
+      "ok": "StrStrict(x='-00.000')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11382,9 +13508,19 @@
       null
      ],
      "dump": {
-      "x": "-00.000"
+      "ok": {
+       "x": "-00.000"
+      }
      },
-     "dump_json": "{\"x\":\"-00.000\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-00.000"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-00.000\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11399,7 +13535,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1.')",
+     "repr": {
+      "ok": "StrStrict(x='1.')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11411,9 +13549,19 @@
       null
      ],
      "dump": {
-      "x": "1."
+      "ok": {
+       "x": "1."
+      }
      },
-     "dump_json": "{\"x\":\"1.\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1."
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11428,7 +13576,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='.5')",
+     "repr": {
+      "ok": "StrStrict(x='.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11440,9 +13590,19 @@
       null
      ],
      "dump": {
-      "x": ".5"
+      "ok": {
+       "x": ".5"
+      }
      },
-     "dump_json": "{\"x\":\".5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ".5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\".5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11457,7 +13617,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='nan')",
+     "repr": {
+      "ok": "StrStrict(x='nan')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11469,9 +13631,19 @@
       null
      ],
      "dump": {
-      "x": "nan"
+      "ok": {
+       "x": "nan"
+      }
      },
-     "dump_json": "{\"x\":\"nan\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "nan"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"nan\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11486,7 +13658,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='NaN')",
+     "repr": {
+      "ok": "StrStrict(x='NaN')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11498,9 +13672,19 @@
       null
      ],
      "dump": {
-      "x": "NaN"
+      "ok": {
+       "x": "NaN"
+      }
      },
-     "dump_json": "{\"x\":\"NaN\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "NaN"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"NaN\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11515,7 +13699,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='inf')",
+     "repr": {
+      "ok": "StrStrict(x='inf')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11527,9 +13713,19 @@
       null
      ],
      "dump": {
-      "x": "inf"
+      "ok": {
+       "x": "inf"
+      }
      },
-     "dump_json": "{\"x\":\"inf\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "inf"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"inf\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11544,7 +13740,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='-Infinity')",
+     "repr": {
+      "ok": "StrStrict(x='-Infinity')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11556,9 +13754,19 @@
       null
      ],
      "dump": {
-      "x": "-Infinity"
+      "ok": {
+       "x": "-Infinity"
+      }
      },
-     "dump_json": "{\"x\":\"-Infinity\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-Infinity"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-Infinity\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11573,7 +13781,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='infinity')",
+     "repr": {
+      "ok": "StrStrict(x='infinity')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11585,9 +13795,19 @@
       null
      ],
      "dump": {
-      "x": "infinity"
+      "ok": {
+       "x": "infinity"
+      }
      },
-     "dump_json": "{\"x\":\"infinity\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "infinity"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"infinity\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11602,7 +13822,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x=' 2.5 ')",
+     "repr": {
+      "ok": "StrStrict(x=' 2.5 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11614,9 +13836,19 @@
       null
      ],
      "dump": {
-      "x": " 2.5 "
+      "ok": {
+       "x": " 2.5 "
+      }
      },
-     "dump_json": "{\"x\":\" 2.5 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 2.5 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 2.5 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -11631,7 +13863,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1_0.5')",
+     "repr": {
+      "ok": "StrStrict(x='1_0.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11643,9 +13877,19 @@
       null
      ],
      "dump": {
-      "x": "1_0.5"
+      "ok": {
+       "x": "1_0.5"
+      }
      },
-     "dump_json": "{\"x\":\"1_0.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1_0.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1_0.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11660,7 +13904,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='yes')",
+     "repr": {
+      "ok": "StrStrict(x='yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11672,9 +13918,19 @@
       null
      ],
      "dump": {
-      "x": "yes"
+      "ok": {
+       "x": "yes"
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11689,7 +13945,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='No')",
+     "repr": {
+      "ok": "StrStrict(x='No')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11701,9 +13959,19 @@
       null
      ],
      "dump": {
-      "x": "No"
+      "ok": {
+       "x": "No"
+      }
      },
-     "dump_json": "{\"x\":\"No\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "No"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"No\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11718,7 +13986,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='off')",
+     "repr": {
+      "ok": "StrStrict(x='off')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11730,9 +14000,19 @@
       null
      ],
      "dump": {
-      "x": "off"
+      "ok": {
+       "x": "off"
+      }
      },
-     "dump_json": "{\"x\":\"off\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "off"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"off\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11747,7 +14027,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='ON')",
+     "repr": {
+      "ok": "StrStrict(x='ON')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11759,9 +14041,19 @@
       null
      ],
      "dump": {
-      "x": "ON"
+      "ok": {
+       "x": "ON"
+      }
      },
-     "dump_json": "{\"x\":\"ON\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "ON"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"ON\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11776,7 +14068,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='t')",
+     "repr": {
+      "ok": "StrStrict(x='t')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11788,9 +14082,19 @@
       null
      ],
      "dump": {
-      "x": "t"
+      "ok": {
+       "x": "t"
+      }
      },
-     "dump_json": "{\"x\":\"t\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "t"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"t\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11805,7 +14109,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='f')",
+     "repr": {
+      "ok": "StrStrict(x='f')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11817,9 +14123,19 @@
       null
      ],
      "dump": {
-      "x": "f"
+      "ok": {
+       "x": "f"
+      }
      },
-     "dump_json": "{\"x\":\"f\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "f"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"f\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11834,7 +14150,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='y')",
+     "repr": {
+      "ok": "StrStrict(x='y')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11846,9 +14164,19 @@
       null
      ],
      "dump": {
-      "x": "y"
+      "ok": {
+       "x": "y"
+      }
      },
-     "dump_json": "{\"x\":\"y\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "y"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"y\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11863,7 +14191,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='n')",
+     "repr": {
+      "ok": "StrStrict(x='n')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11875,9 +14205,19 @@
       null
      ],
      "dump": {
-      "x": "n"
+      "ok": {
+       "x": "n"
+      }
      },
-     "dump_json": "{\"x\":\"n\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "n"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"n\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11892,7 +14232,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='true')",
+     "repr": {
+      "ok": "StrStrict(x='true')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11904,9 +14246,19 @@
       null
      ],
      "dump": {
-      "x": "true"
+      "ok": {
+       "x": "true"
+      }
      },
-     "dump_json": "{\"x\":\"true\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "true"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"true\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11921,7 +14273,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='FALSE')",
+     "repr": {
+      "ok": "StrStrict(x='FALSE')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11933,9 +14287,19 @@
       null
      ],
      "dump": {
-      "x": "FALSE"
+      "ok": {
+       "x": "FALSE"
+      }
      },
-     "dump_json": "{\"x\":\"FALSE\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "FALSE"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"FALSE\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11950,7 +14314,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='abc')",
+     "repr": {
+      "ok": "StrStrict(x='abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11962,9 +14328,19 @@
       null
      ],
      "dump": {
-      "x": "abc"
+      "ok": {
+       "x": "abc"
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -11979,7 +14355,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')",
+     "repr": {
+      "ok": "StrStrict(x='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -11991,9 +14369,19 @@
       null
      ],
      "dump": {
-      "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "ok": {
+       "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
      },
-     "dump_json": "{\"x\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+     },
+     "private": null
     }
    }
   },
@@ -12008,7 +14396,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='\u20acuro')",
+     "repr": {
+      "ok": "StrStrict(x='\u20acuro')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -12020,9 +14410,19 @@
       null
      ],
      "dump": {
-      "x": "\u20acuro"
+      "ok": {
+       "x": "\u20acuro"
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -12037,7 +14437,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='quote \\' and \" both')",
+     "repr": {
+      "ok": "StrStrict(x='quote \\' and \" both')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -12049,9 +14451,19 @@
       null
      ],
      "dump": {
-      "x": "quote ' and \" both"
+      "ok": {
+       "x": "quote ' and \" both"
+      }
      },
-     "dump_json": "{\"x\":\"quote ' and \\\" both\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "quote ' and \" both"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"quote ' and \\\" both\"}"
+     },
+     "private": null
     }
    }
   },
@@ -12066,7 +14478,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='line\\nbreak')",
+     "repr": {
+      "ok": "StrStrict(x='line\\nbreak')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -12078,9 +14492,19 @@
       null
      ],
      "dump": {
-      "x": "line\nbreak"
+      "ok": {
+       "x": "line\nbreak"
+      }
      },
-     "dump_json": "{\"x\":\"line\\nbreak\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "line\nbreak"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"line\\nbreak\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13443,7 +15867,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='')",
+     "repr": {
+      "ok": "StrStrict(x='')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13455,9 +15881,19 @@
       null
      ],
      "dump": {
-      "x": ""
+      "ok": {
+       "x": ""
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13470,7 +15906,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='')",
+     "repr": {
+      "ok": "StrStrict(x='')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13482,9 +15920,19 @@
       null
      ],
      "dump": {
-      "x": ""
+      "ok": {
+       "x": ""
+      }
      },
-     "dump_json": "{\"x\":\"\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13497,7 +15945,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1')",
+     "repr": {
+      "ok": "StrStrict(x='1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13509,9 +15959,19 @@
       null
      ],
      "dump": {
-      "x": "1"
+      "ok": {
+       "x": "1"
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13524,7 +15984,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1')",
+     "repr": {
+      "ok": "StrStrict(x='1')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13536,9 +15998,19 @@
       null
      ],
      "dump": {
-      "x": "1"
+      "ok": {
+       "x": "1"
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13551,7 +16023,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x=' 1 ')",
+     "repr": {
+      "ok": "StrStrict(x=' 1 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13563,9 +16037,19 @@
       null
      ],
      "dump": {
-      "x": " 1 "
+      "ok": {
+       "x": " 1 "
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -13578,7 +16062,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x=' 1 ')",
+     "repr": {
+      "ok": "StrStrict(x=' 1 ')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13590,9 +16076,19 @@
       null
      ],
      "dump": {
-      "x": " 1 "
+      "ok": {
+       "x": " 1 "
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -13605,7 +16101,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1.5')",
+     "repr": {
+      "ok": "StrStrict(x='1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13617,9 +16115,19 @@
       null
      ],
      "dump": {
-      "x": "1.5"
+      "ok": {
+       "x": "1.5"
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13632,7 +16140,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='1.5')",
+     "repr": {
+      "ok": "StrStrict(x='1.5')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13644,9 +16154,19 @@
       null
      ],
      "dump": {
-      "x": "1.5"
+      "ok": {
+       "x": "1.5"
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13659,7 +16179,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='yes')",
+     "repr": {
+      "ok": "StrStrict(x='yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13671,9 +16193,19 @@
       null
      ],
      "dump": {
-      "x": "yes"
+      "ok": {
+       "x": "yes"
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13686,7 +16218,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='yes')",
+     "repr": {
+      "ok": "StrStrict(x='yes')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13698,9 +16232,19 @@
       null
      ],
      "dump": {
-      "x": "yes"
+      "ok": {
+       "x": "yes"
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13713,7 +16257,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='abc')",
+     "repr": {
+      "ok": "StrStrict(x='abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13725,9 +16271,19 @@
       null
      ],
      "dump": {
-      "x": "abc"
+      "ok": {
+       "x": "abc"
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13740,7 +16296,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='abc')",
+     "repr": {
+      "ok": "StrStrict(x='abc')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13752,9 +16310,19 @@
       null
      ],
      "dump": {
-      "x": "abc"
+      "ok": {
+       "x": "abc"
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13767,7 +16335,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='\u20acuro')",
+     "repr": {
+      "ok": "StrStrict(x='\u20acuro')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13779,9 +16349,19 @@
       null
      ],
      "dump": {
-      "x": "\u20acuro"
+      "ok": {
+       "x": "\u20acuro"
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13794,7 +16374,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='\u20acuro')",
+     "repr": {
+      "ok": "StrStrict(x='\u20acuro')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13806,9 +16388,19 @@
       null
      ],
      "dump": {
-      "x": "\u20acuro"
+      "ok": {
+       "x": "\u20acuro"
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13821,7 +16413,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='\ud83d\ude00')",
+     "repr": {
+      "ok": "StrStrict(x='\ud83d\ude00')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13833,9 +16427,19 @@
       null
      ],
      "dump": {
-      "x": "\ud83d\ude00"
+      "ok": {
+       "x": "\ud83d\ude00"
+      }
      },
-     "dump_json": "{\"x\":\"\ud83d\ude00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\ud83d\ude00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\ud83d\ude00\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13848,7 +16452,9 @@
    },
    "result": {
     "ok": {
-     "repr": "StrStrict(x='\ud83d\ude00')",
+     "repr": {
+      "ok": "StrStrict(x='\ud83d\ude00')"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13860,9 +16466,19 @@
       null
      ],
      "dump": {
-      "x": "\ud83d\ude00"
+      "ok": {
+       "x": "\ud83d\ude00"
+      }
      },
-     "dump_json": "{\"x\":\"\ud83d\ude00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\ud83d\ude00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\ud83d\ude00\"}"
+     },
+     "private": null
     }
    }
   },

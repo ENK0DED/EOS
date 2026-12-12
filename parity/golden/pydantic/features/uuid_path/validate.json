@@ -2940,7 +2940,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -2952,9 +2954,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      "ok": {
+       "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      }
      },
-     "dump_json": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "12345678-1234-5678-1234-567812345678"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8308,7 +8320,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('.'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('.'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8320,9 +8334,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "."]
+      "ok": {
+       "x": ["path", "PosixPath", "."]
+      }
      },
-     "dump_json": "{\"x\":\".\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "."
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\".\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8337,7 +8361,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath(' '))",
+     "repr": {
+      "ok": "PathField(x=PosixPath(' '))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8349,9 +8375,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", " "]
+      "ok": {
+       "x": ["path", "PosixPath", " "]
+      }
      },
-     "dump_json": "{\"x\":\" \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" \"}"
+     },
+     "private": null
     }
    }
   },
@@ -8366,7 +8402,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('0'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('0'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8378,9 +8416,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "0"]
+      "ok": {
+       "x": ["path", "PosixPath", "0"]
+      }
      },
-     "dump_json": "{\"x\":\"0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8395,7 +8443,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('1'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('1'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8407,9 +8457,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "1"]
+      "ok": {
+       "x": ["path", "PosixPath", "1"]
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8424,7 +8484,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('-1'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('-1'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8436,9 +8498,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "-1"]
+      "ok": {
+       "x": ["path", "PosixPath", "-1"]
+      }
      },
-     "dump_json": "{\"x\":\"-1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8453,7 +8525,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath(' 1 '))",
+     "repr": {
+      "ok": "PathField(x=PosixPath(' 1 '))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8465,9 +8539,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", " 1 "]
+      "ok": {
+       "x": ["path", "PosixPath", " 1 "]
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -8482,7 +8566,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('+1'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('+1'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8494,9 +8580,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "+1"]
+      "ok": {
+       "x": ["path", "PosixPath", "+1"]
+      }
      },
-     "dump_json": "{\"x\":\"+1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "+1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"+1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8511,7 +8607,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('+-1'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('+-1'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8523,9 +8621,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "+-1"]
+      "ok": {
+       "x": ["path", "PosixPath", "+-1"]
+      }
      },
-     "dump_json": "{\"x\":\"+-1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "+-1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"+-1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8540,7 +8648,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('1_000'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('1_000'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8552,9 +8662,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "1_000"]
+      "ok": {
+       "x": ["path", "PosixPath", "1_000"]
+      }
      },
-     "dump_json": "{\"x\":\"1_000\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1_000"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1_000\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8569,7 +8689,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('_1'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('_1'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8581,9 +8703,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "_1"]
+      "ok": {
+       "x": ["path", "PosixPath", "_1"]
+      }
      },
-     "dump_json": "{\"x\":\"_1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "_1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"_1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8598,7 +8730,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('1__0'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('1__0'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8610,9 +8744,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "1__0"]
+      "ok": {
+       "x": ["path", "PosixPath", "1__0"]
+      }
      },
-     "dump_json": "{\"x\":\"1__0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1__0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1__0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8627,7 +8771,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('1.0'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('1.0'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8639,9 +8785,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "1.0"]
+      "ok": {
+       "x": ["path", "PosixPath", "1.0"]
+      }
      },
-     "dump_json": "{\"x\":\"1.0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8656,7 +8812,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('1.00'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('1.00'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8668,9 +8826,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "1.00"]
+      "ok": {
+       "x": ["path", "PosixPath", "1.00"]
+      }
      },
-     "dump_json": "{\"x\":\"1.00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.00\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8685,7 +8853,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('1.5'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('1.5'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8697,9 +8867,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "1.5"]
+      "ok": {
+       "x": ["path", "PosixPath", "1.5"]
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8714,7 +8894,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('1e3'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('1e3'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8726,9 +8908,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "1e3"]
+      "ok": {
+       "x": ["path", "PosixPath", "1e3"]
+      }
      },
-     "dump_json": "{\"x\":\"1e3\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1e3"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1e3\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8743,7 +8935,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('0x10'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('0x10'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8755,9 +8949,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "0x10"]
+      "ok": {
+       "x": ["path", "PosixPath", "0x10"]
+      }
      },
-     "dump_json": "{\"x\":\"0x10\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0x10"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0x10\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8772,7 +8976,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('00012'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('00012'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8784,9 +8990,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "00012"]
+      "ok": {
+       "x": ["path", "PosixPath", "00012"]
+      }
      },
-     "dump_json": "{\"x\":\"00012\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "00012"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"00012\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8801,7 +9017,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('-0'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('-0'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8813,9 +9031,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "-0"]
+      "ok": {
+       "x": ["path", "PosixPath", "-0"]
+      }
      },
-     "dump_json": "{\"x\":\"-0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8830,7 +9058,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('0.0'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('0.0'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8842,9 +9072,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "0.0"]
+      "ok": {
+       "x": ["path", "PosixPath", "0.0"]
+      }
      },
-     "dump_json": "{\"x\":\"0.0\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "0.0"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"0.0\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8859,7 +9099,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('-00.000'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('-00.000'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8871,9 +9113,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "-00.000"]
+      "ok": {
+       "x": ["path", "PosixPath", "-00.000"]
+      }
      },
-     "dump_json": "{\"x\":\"-00.000\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-00.000"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-00.000\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8888,7 +9140,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('1.'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('1.'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8900,9 +9154,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "1."]
+      "ok": {
+       "x": ["path", "PosixPath", "1."]
+      }
      },
-     "dump_json": "{\"x\":\"1.\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1."
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8917,7 +9181,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('.5'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('.5'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8929,9 +9195,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", ".5"]
+      "ok": {
+       "x": ["path", "PosixPath", ".5"]
+      }
      },
-     "dump_json": "{\"x\":\".5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": ".5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\".5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8946,7 +9222,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('nan'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('nan'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8958,9 +9236,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "nan"]
+      "ok": {
+       "x": ["path", "PosixPath", "nan"]
+      }
      },
-     "dump_json": "{\"x\":\"nan\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "nan"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"nan\"}"
+     },
+     "private": null
     }
    }
   },
@@ -8975,7 +9263,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('NaN'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('NaN'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -8987,9 +9277,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "NaN"]
+      "ok": {
+       "x": ["path", "PosixPath", "NaN"]
+      }
      },
-     "dump_json": "{\"x\":\"NaN\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "NaN"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"NaN\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9004,7 +9304,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('inf'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('inf'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9016,9 +9318,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "inf"]
+      "ok": {
+       "x": ["path", "PosixPath", "inf"]
+      }
      },
-     "dump_json": "{\"x\":\"inf\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "inf"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"inf\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9033,7 +9345,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('-Infinity'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('-Infinity'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9045,9 +9359,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "-Infinity"]
+      "ok": {
+       "x": ["path", "PosixPath", "-Infinity"]
+      }
      },
-     "dump_json": "{\"x\":\"-Infinity\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "-Infinity"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"-Infinity\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9062,7 +9386,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('infinity'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('infinity'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9074,9 +9400,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "infinity"]
+      "ok": {
+       "x": ["path", "PosixPath", "infinity"]
+      }
      },
-     "dump_json": "{\"x\":\"infinity\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "infinity"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"infinity\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9091,7 +9427,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath(' 2.5 '))",
+     "repr": {
+      "ok": "PathField(x=PosixPath(' 2.5 '))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9103,9 +9441,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", " 2.5 "]
+      "ok": {
+       "x": ["path", "PosixPath", " 2.5 "]
+      }
      },
-     "dump_json": "{\"x\":\" 2.5 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 2.5 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 2.5 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -9120,7 +9468,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('1_0.5'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('1_0.5'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9132,9 +9482,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "1_0.5"]
+      "ok": {
+       "x": ["path", "PosixPath", "1_0.5"]
+      }
      },
-     "dump_json": "{\"x\":\"1_0.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1_0.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1_0.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9149,7 +9509,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('yes'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('yes'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9161,9 +9523,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "yes"]
+      "ok": {
+       "x": ["path", "PosixPath", "yes"]
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9178,7 +9550,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('No'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('No'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9190,9 +9564,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "No"]
+      "ok": {
+       "x": ["path", "PosixPath", "No"]
+      }
      },
-     "dump_json": "{\"x\":\"No\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "No"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"No\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9207,7 +9591,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('off'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('off'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9219,9 +9605,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "off"]
+      "ok": {
+       "x": ["path", "PosixPath", "off"]
+      }
      },
-     "dump_json": "{\"x\":\"off\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "off"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"off\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9236,7 +9632,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('ON'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('ON'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9248,9 +9646,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "ON"]
+      "ok": {
+       "x": ["path", "PosixPath", "ON"]
+      }
      },
-     "dump_json": "{\"x\":\"ON\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "ON"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"ON\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9265,7 +9673,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('t'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('t'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9277,9 +9687,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "t"]
+      "ok": {
+       "x": ["path", "PosixPath", "t"]
+      }
      },
-     "dump_json": "{\"x\":\"t\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "t"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"t\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9294,7 +9714,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('f'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('f'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9306,9 +9728,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "f"]
+      "ok": {
+       "x": ["path", "PosixPath", "f"]
+      }
      },
-     "dump_json": "{\"x\":\"f\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "f"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"f\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9323,7 +9755,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('y'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('y'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9335,9 +9769,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "y"]
+      "ok": {
+       "x": ["path", "PosixPath", "y"]
+      }
      },
-     "dump_json": "{\"x\":\"y\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "y"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"y\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9352,7 +9796,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('n'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('n'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9364,9 +9810,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "n"]
+      "ok": {
+       "x": ["path", "PosixPath", "n"]
+      }
      },
-     "dump_json": "{\"x\":\"n\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "n"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"n\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9381,7 +9837,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('true'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('true'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9393,9 +9851,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "true"]
+      "ok": {
+       "x": ["path", "PosixPath", "true"]
+      }
      },
-     "dump_json": "{\"x\":\"true\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "true"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"true\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9410,7 +9878,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('FALSE'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('FALSE'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9422,9 +9892,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "FALSE"]
+      "ok": {
+       "x": ["path", "PosixPath", "FALSE"]
+      }
      },
-     "dump_json": "{\"x\":\"FALSE\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "FALSE"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"FALSE\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9439,7 +9919,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('abc'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('abc'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9451,9 +9933,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "abc"]
+      "ok": {
+       "x": ["path", "PosixPath", "abc"]
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9468,7 +9960,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9480,9 +9974,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+      "ok": {
+       "x": ["path", "PosixPath", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+      }
      },
-     "dump_json": "{\"x\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9497,7 +10001,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('\u20acuro'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('\u20acuro'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9509,9 +10015,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "\u20acuro"]
+      "ok": {
+       "x": ["path", "PosixPath", "\u20acuro"]
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9526,7 +10042,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('quote \\' and \" both'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('quote \\' and \" both'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9538,9 +10056,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "quote ' and \" both"]
+      "ok": {
+       "x": ["path", "PosixPath", "quote ' and \" both"]
+      }
      },
-     "dump_json": "{\"x\":\"quote ' and \\\" both\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "quote ' and \" both"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"quote ' and \\\" both\"}"
+     },
+     "private": null
     }
    }
   },
@@ -9555,7 +10083,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('line\\nbreak'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('line\\nbreak'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9567,9 +10097,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "line\nbreak"]
+      "ok": {
+       "x": ["path", "PosixPath", "line\nbreak"]
+      }
      },
-     "dump_json": "{\"x\":\"line\\nbreak\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "line\nbreak"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"line\\nbreak\"}"
+     },
+     "private": null
     }
    }
   },
@@ -10064,7 +10604,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('red'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('red'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -10076,9 +10618,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "red"]
+      "ok": {
+       "x": ["path", "PosixPath", "red"]
+      }
      },
-     "dump_json": "{\"x\":\"red\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "red"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"red\"}"
+     },
+     "private": null
     }
    }
   },
@@ -10093,7 +10645,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('off'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('off'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -10105,9 +10659,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "off"]
+      "ok": {
+       "x": ["path", "PosixPath", "off"]
+      }
      },
-     "dump_json": "{\"x\":\"off\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "off"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"off\"}"
+     },
+     "private": null
     }
    }
   },
@@ -10149,7 +10713,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('/srv/x'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('/srv/x'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -10161,9 +10727,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "/srv/x"]
+      "ok": {
+       "x": ["path", "PosixPath", "/srv/x"]
+      }
      },
-     "dump_json": "{\"x\":\"/srv/x\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "/srv/x"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"/srv/x\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13897,7 +14473,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('.'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('.'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13909,9 +14487,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "."]
+      "ok": {
+       "x": ["path", "PosixPath", "."]
+      }
      },
-     "dump_json": "{\"x\":\".\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "."
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\".\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13924,7 +14512,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('.'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('.'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13936,9 +14526,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "."]
+      "ok": {
+       "x": ["path", "PosixPath", "."]
+      }
      },
-     "dump_json": "{\"x\":\".\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "."
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\".\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13951,7 +14551,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('1'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('1'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13963,9 +14565,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "1"]
+      "ok": {
+       "x": ["path", "PosixPath", "1"]
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -13978,7 +14590,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('1'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('1'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13990,9 +14604,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "1"]
+      "ok": {
+       "x": ["path", "PosixPath", "1"]
+      }
      },
-     "dump_json": "{\"x\":\"1\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14005,7 +14629,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath(' 1 '))",
+     "repr": {
+      "ok": "PathField(x=PosixPath(' 1 '))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14017,9 +14643,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", " 1 "]
+      "ok": {
+       "x": ["path", "PosixPath", " 1 "]
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -14032,7 +14668,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath(' 1 '))",
+     "repr": {
+      "ok": "PathField(x=PosixPath(' 1 '))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14044,9 +14682,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", " 1 "]
+      "ok": {
+       "x": ["path", "PosixPath", " 1 "]
+      }
      },
-     "dump_json": "{\"x\":\" 1 \"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": " 1 "
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\" 1 \"}"
+     },
+     "private": null
     }
    }
   },
@@ -14059,7 +14707,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('1.5'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('1.5'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14071,9 +14721,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "1.5"]
+      "ok": {
+       "x": ["path", "PosixPath", "1.5"]
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14086,7 +14746,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('1.5'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('1.5'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14098,9 +14760,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "1.5"]
+      "ok": {
+       "x": ["path", "PosixPath", "1.5"]
+      }
      },
-     "dump_json": "{\"x\":\"1.5\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.5"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.5\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14113,7 +14785,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('yes'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('yes'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14125,9 +14799,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "yes"]
+      "ok": {
+       "x": ["path", "PosixPath", "yes"]
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14140,7 +14824,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('yes'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('yes'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14152,9 +14838,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "yes"]
+      "ok": {
+       "x": ["path", "PosixPath", "yes"]
+      }
      },
-     "dump_json": "{\"x\":\"yes\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "yes"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"yes\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14167,7 +14863,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('abc'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('abc'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14179,9 +14877,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "abc"]
+      "ok": {
+       "x": ["path", "PosixPath", "abc"]
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14194,7 +14902,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('abc'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('abc'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14206,9 +14916,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "abc"]
+      "ok": {
+       "x": ["path", "PosixPath", "abc"]
+      }
      },
-     "dump_json": "{\"x\":\"abc\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abc"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abc\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14221,7 +14941,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('\u20acuro'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('\u20acuro'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14233,9 +14955,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "\u20acuro"]
+      "ok": {
+       "x": ["path", "PosixPath", "\u20acuro"]
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14248,7 +14980,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('\u20acuro'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('\u20acuro'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14260,9 +14994,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "\u20acuro"]
+      "ok": {
+       "x": ["path", "PosixPath", "\u20acuro"]
+      }
      },
-     "dump_json": "{\"x\":\"\u20acuro\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\u20acuro"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\u20acuro\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14275,7 +15019,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('\ud83d\ude00'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('\ud83d\ude00'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14287,9 +15033,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "\ud83d\ude00"]
+      "ok": {
+       "x": ["path", "PosixPath", "\ud83d\ude00"]
+      }
      },
-     "dump_json": "{\"x\":\"\ud83d\ude00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\ud83d\ude00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\ud83d\ude00\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14302,7 +15058,9 @@
    },
    "result": {
     "ok": {
-     "repr": "PathField(x=PosixPath('\ud83d\ude00'))",
+     "repr": {
+      "ok": "PathField(x=PosixPath('\ud83d\ude00'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14314,9 +15072,19 @@
       null
      ],
      "dump": {
-      "x": ["path", "PosixPath", "\ud83d\ude00"]
+      "ok": {
+       "x": ["path", "PosixPath", "\ud83d\ude00"]
+      }
      },
-     "dump_json": "{\"x\":\"\ud83d\ude00\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "\ud83d\ude00"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\ud83d\ude00\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14674,7 +15442,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14686,9 +15456,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      "ok": {
+       "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      }
      },
-     "dump_json": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "12345678-1234-5678-1234-567812345678"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14734,7 +15514,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14746,9 +15528,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      "ok": {
+       "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      }
      },
-     "dump_json": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "12345678-1234-5678-1234-567812345678"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14794,7 +15586,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14806,9 +15600,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      "ok": {
+       "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      }
      },
-     "dump_json": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "12345678-1234-5678-1234-567812345678"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14854,7 +15658,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14866,9 +15672,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      "ok": {
+       "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      }
      },
-     "dump_json": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "12345678-1234-5678-1234-567812345678"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     },
+     "private": null
     }
    }
   },
@@ -14914,7 +15730,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('abcdef00-1234-5678-9abc-def012345678'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('abcdef00-1234-5678-9abc-def012345678'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -14926,9 +15744,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "abcdef00-1234-5678-9abc-def012345678"]
+      "ok": {
+       "x": ["uuid", "abcdef00-1234-5678-9abc-def012345678"]
+      }
      },
-     "dump_json": "{\"x\":\"abcdef00-1234-5678-9abc-def012345678\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abcdef00-1234-5678-9abc-def012345678"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abcdef00-1234-5678-9abc-def012345678\"}"
+     },
+     "private": null
     }
    }
   },
@@ -16524,7 +17352,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('30313233-3435-3637-3839-616263646566'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('30313233-3435-3637-3839-616263646566'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -16536,9 +17366,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "30313233-3435-3637-3839-616263646566"]
+      "ok": {
+       "x": ["uuid", "30313233-3435-3637-3839-616263646566"]
+      }
      },
-     "dump_json": "{\"x\":\"30313233-3435-3637-3839-616263646566\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "30313233-3435-3637-3839-616263646566"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"30313233-3435-3637-3839-616263646566\"}"
+     },
+     "private": null
     }
    }
   },
@@ -16646,7 +17486,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -16658,9 +17500,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      "ok": {
+       "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      }
      },
-     "dump_json": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "12345678-1234-5678-1234-567812345678"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     },
+     "private": null
     }
    }
   },
@@ -16706,7 +17558,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('ffffffff-ffff-ffff-ffff-ffffffffffff'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('ffffffff-ffff-ffff-ffff-ffffffffffff'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -16718,9 +17572,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "ffffffff-ffff-ffff-ffff-ffffffffffff"]
+      "ok": {
+       "x": ["uuid", "ffffffff-ffff-ffff-ffff-ffffffffffff"]
+      }
      },
-     "dump_json": "{\"x\":\"ffffffff-ffff-ffff-ffff-ffffffffffff\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "ffffffff-ffff-ffff-ffff-ffffffffffff"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"ffffffff-ffff-ffff-ffff-ffffffffffff\"}"
+     },
+     "private": null
     }
    }
   },
@@ -16837,7 +17701,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -16849,9 +17715,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      "ok": {
+       "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      }
      },
-     "dump_json": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "12345678-1234-5678-1234-567812345678"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     },
+     "private": null
     }
    }
   },
@@ -16864,7 +17740,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -16876,9 +17754,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      "ok": {
+       "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      }
      },
-     "dump_json": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "12345678-1234-5678-1234-567812345678"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     },
+     "private": null
     }
    }
   },
@@ -16891,7 +17779,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -16903,9 +17793,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      "ok": {
+       "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      }
      },
-     "dump_json": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "12345678-1234-5678-1234-567812345678"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     },
+     "private": null
     }
    }
   },
@@ -16918,7 +17818,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('12345678-1234-5678-1234-567812345678'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -16930,9 +17832,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      "ok": {
+       "x": ["uuid", "12345678-1234-5678-1234-567812345678"]
+      }
      },
-     "dump_json": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "12345678-1234-5678-1234-567812345678"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"12345678-1234-5678-1234-567812345678\"}"
+     },
+     "private": null
     }
    }
   },
@@ -16945,7 +17857,9 @@
    },
    "result": {
     "ok": {
-     "repr": "UuidField(x=UUID('abcdef00-1234-5678-9abc-def012345678'))",
+     "repr": {
+      "ok": "UuidField(x=UUID('abcdef00-1234-5678-9abc-def012345678'))"
+     },
      "fields_set": ["x"],
      "value": [
       "model",
@@ -16957,9 +17871,19 @@
       null
      ],
      "dump": {
-      "x": ["uuid", "abcdef00-1234-5678-9abc-def012345678"]
+      "ok": {
+       "x": ["uuid", "abcdef00-1234-5678-9abc-def012345678"]
+      }
      },
-     "dump_json": "{\"x\":\"abcdef00-1234-5678-9abc-def012345678\"}"
+     "dump_json_mode": {
+      "ok": {
+       "x": "abcdef00-1234-5678-9abc-def012345678"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"abcdef00-1234-5678-9abc-def012345678\"}"
+     },
+     "private": null
     }
    }
   },

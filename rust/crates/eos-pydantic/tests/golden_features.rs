@@ -568,6 +568,90 @@ fn registry() -> &'static Registry {
                 })),
             )
             .build();
+        let assigning = Config {
+            validate_assignment: true,
+            ..Config::default()
+        };
+        let grow_after = ModelBuilder::new("GrowAfter")
+            .config(assigning.clone())
+            .field(
+                "xs",
+                Type::list(Type::Int),
+                Field::factory("list", || Value::List(Vec::new())),
+            )
+            .model_validator(
+                "grow",
+                ModelValidatorFn::AfterInPlace(Arc::new(|instance, _| {
+                    let Value::Model(model) = instance else {
+                        return Ok(());
+                    };
+                    let mut xs = match model.get("xs") {
+                        Some(Value::List(xs)) => xs.clone(),
+                        _ => return Ok(()),
+                    };
+                    if xs.len() == 1 {
+                        xs.push(Value::from(2));
+                    }
+                    let seven = xs.first().is_some_and(|x| py_eq(x, &Value::from(7)));
+                    if seven {
+                        xs.push(Value::from(8));
+                    }
+                    model.set_dict("xs", Value::List(xs));
+                    if seven {
+                        return Err(FnError::Value("seven".into()));
+                    }
+                    Ok(())
+                })),
+            )
+            .build();
+        let returns_other = ModelBuilder::new("ReturnsOther")
+            .config(assigning.clone())
+            .field("n", Type::Int, Field::default(0))
+            .model_validator(
+                "other",
+                ModelValidatorFn::After(Arc::new(|instance, _| {
+                    if py_eq(field(instance, "n"), &Value::from(5)) {
+                        return Ok(model::model_copy(
+                            instance,
+                            Some(vec![("n".into(), Value::from(99))]),
+                            false,
+                        ));
+                    }
+                    Ok(instance.clone())
+                })),
+            )
+            .build();
+        let wrap_assign = ModelBuilder::new("WrapAssign")
+            .config(assigning.clone())
+            .field("n", Type::Int, Field::default(0))
+            .model_validator(
+                "around",
+                ModelValidatorFn::Wrap(Arc::new(|data, handler: &mut Handler<'_>, _| {
+                    if matches!(data, Value::Model(_)) {
+                        handler.call(data)?;
+                        return Ok(Value::None);
+                    }
+                    handler.call(data)
+                })),
+            )
+            .build();
+        let privates = ModelBuilder::new("Privates")
+            .config(Config {
+                extra: Extra::Allow,
+                ..assigning.clone()
+            })
+            .field("x", Type::Int, Field::default(1))
+            .private_attr("_cache", || Value::from(0))
+            .build();
+        let privates_frozen = ModelBuilder::new("PrivatesFrozen")
+            .config(Config {
+                extra: Extra::Forbid,
+                frozen: true,
+                ..assigning
+            })
+            .field("x", Type::Int, Field::default(1))
+            .private_attr("_cache", || Value::from(0))
+            .build();
         let config_defaults = ModelBuilder::new("ConfigDefaults")
             .config(Config {
                 validate_default: true,
@@ -971,6 +1055,11 @@ fn registry() -> &'static Registry {
             &extra_allow,
             &frozen,
             &assigned,
+            &grow_after,
+            &returns_other,
+            &wrap_assign,
+            &privates,
+            &privates_frozen,
             &config_defaults,
             &field_validators,
             &star_validator,

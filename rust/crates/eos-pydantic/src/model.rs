@@ -140,6 +140,11 @@ fn validate_outer(
             let model = validate_outer(class, rest, input, state)?;
             func(&model, &info).map_err(|e| fn_error(e, &input.to_value()))
         }
+        ModelValidatorFn::AfterInPlace(func) => {
+            let mut model = validate_outer(class, rest, input, state)?;
+            func(&mut model, &info).map_err(|e| fn_error(e, &input.to_value()))?;
+            Ok(model)
+        }
         ModelValidatorFn::Wrap(func) => {
             let value = input.to_value();
             let mut call = |inner: &Value| validate_outer(class, rest, Input::Py(inner), state);
@@ -495,6 +500,21 @@ pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Err
             ],
         })
     };
+    // `_setattr_handler`: a name with a leading underscore is a private attribute if the
+    // class declares it, else a plain attribute of the object (`object.__setattr__`, in
+    // `__dict__` but no field), before the frozen and validation checks.
+    if name.starts_with('_') {
+        if class.private.iter().any(|(n, _)| n == name) {
+            let private = model.private.get_or_insert_with(Vec::new);
+            match private.iter_mut().find(|(k, _)| k == name) {
+                Some(entry) => entry.1 = value,
+                None => private.push((name.to_owned(), value)),
+            }
+        } else {
+            model.set_dict(name, value);
+        }
+        return Ok(());
+    }
     if class.config.frozen {
         return Err(frozen_error("frozen_instance"));
     }
@@ -555,25 +575,39 @@ fn assign_outer(
     };
     let info = crate::validate::Info::default();
     match last {
+        // `BaseModel.__setattr__` discards what the validators return; what they change
+        // in `self` stays.
         ModelValidatorFn::After(func) => {
             assign_outer(class, rest, instance, name, value, state)?;
             func(instance, &info).map_err(|e| fn_error(e, instance))?;
             Ok(())
         }
+        ModelValidatorFn::AfterInPlace(func) => {
+            assign_outer(class, rest, instance, name, value, state)?;
+            // The error shows the instance as the function left it (the input is `self`).
+            match func(instance, &info) {
+                Ok(()) => Ok(()),
+                Err(error) => Err(fn_error(error, instance)),
+            }
+        }
         ModelValidatorFn::Wrap(func) => {
             let model = instance.clone();
-            let mut target = instance.clone();
-            let mut call = |inner: &Value| {
-                target = inner.clone();
-                assign_outer(class, rest, &mut target, name, value, state)?;
-                Ok(target.clone())
+            let mut target: Option<Value> = None;
+            let result = {
+                let mut call = |inner: &Value| {
+                    let mut assigned = inner.clone();
+                    let outcome = assign_outer(class, rest, &mut assigned, name, value, state);
+                    target = Some(assigned.clone());
+                    outcome.map(|()| assigned)
+                };
+                let mut handler = Handler::new(&mut call);
+                func(&model, &mut handler, &info).map_err(|e| fn_error(e, &model))
             };
-            let mut handler = Handler::new(&mut call);
-            let output = func(&model, &mut handler, &info).map_err(|e| fn_error(e, &model))?;
-            if let Value::Model(_) = output {
-                *instance = output;
+            // The handler changed the instance it was given (`self`).
+            if let Some(assigned) = target {
+                *instance = assigned;
             }
-            Ok(())
+            result.map(|_| ())
         }
         ModelValidatorFn::Before(_) => assign_outer(class, rest, instance, name, value, state),
     }

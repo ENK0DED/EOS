@@ -24,6 +24,7 @@ A list is always tagged, so the forms do not overlap. Anything else raises ``Typ
 
 import enum
 from pathlib import PurePath
+from collections.abc import Callable
 from typing import Any
 from uuid import UUID
 
@@ -160,12 +161,30 @@ def error_outcome(error: ValidationError) -> dict[str, Any]:
     }
 
 
-def instance_outcome(instance: BaseModel) -> dict[str, Any]:
-    """Return what a caller sees of a validated model: its ``repr``, dumps and fields set."""
-    return {
-        "repr": repr(instance),
+def attempt(func: Callable[[], Any]) -> dict[str, Any]:
+    """Return ``{"ok": func()}``, or ``{"raised": [class, message]}`` of what it raises."""
+    try:
+        return {"ok": func()}
+    except Exception as error:  # noqa: BLE001 - every exception is an observation
+        return {"raised": [type(error).__name__, str(error)]}
+
+
+def instance_outcome(instance: BaseModel, private: bool = True) -> dict[str, Any]:
+    """Return what a caller sees of a model, each observation on its own.
+
+    The ``repr`` and the three dumps (``model_dump``, ``model_dump(mode="json")`` and
+    ``model_dump_json``) are each ``{"ok": ...}`` or ``{"raised": [class, message]}``, so
+    one that fails hides none of the others. ``private`` adds ``__pydantic_private__``
+    (left out where its values are random).
+    """
+    outcome = {
+        "repr": attempt(lambda: repr(instance)),
         "fields_set": sorted(instance.model_fields_set),
         "value": encode(instance),
-        "dump": encode(BaseModel.model_dump(instance)),
-        "dump_json": BaseModel.model_dump_json(instance),
+        "dump": attempt(lambda: encode(BaseModel.model_dump(instance))),
+        "dump_json_mode": attempt(lambda: encode(BaseModel.model_dump(instance, mode="json"))),
+        "dump_json": attempt(lambda: BaseModel.model_dump_json(instance)),
     }
+    if private:
+        outcome["private"] = encode(instance.__pydantic_private__)
+    return outcome
