@@ -19,6 +19,7 @@ pub mod objective;
 use std::collections::BTreeMap;
 
 use eos_kernel::{Plan, PlanningProblem};
+use eos_models::thermal::ThermalParams;
 use eos_objective::objective::Objective;
 use eos_parity::{Array, Call, Case, Error, Mismatch, Value};
 use eos_search::actions::ActionTable;
@@ -289,6 +290,72 @@ pub fn violation_value(violation: &Violation) -> Value {
         ("index", Value::from(violation.index)),
         ("slot", Value::from(violation.slot)),
         ("reason", Value::from(violation.reason.as_str())),
+    ])
+}
+
+/// Returns a thermal device as the recorder writes a `ThermalParams` whose kernel arrays
+/// are not cached yet (`_arrays` is `None`).
+pub fn thermal_value(unit: &ThermalParams) -> Value {
+    let series = |values: &[f64]| Value::from(values);
+    let optional =
+        |values: Option<&eos_numeric::NdArray<f64>>| values.map_or(Value::Null, Value::from);
+    Value::map([
+        (
+            "initial_temperature_c",
+            series(unit.initial_temperature_c()),
+        ),
+        ("dynamics_a", Value::from(unit.dynamics_a())),
+        ("dynamics_b", Value::from(unit.dynamics_b())),
+        ("dynamics_e", Value::from(unit.dynamics_e())),
+        ("outdoor_c", series(unit.outdoor_c())),
+        ("slot_hours", series(unit.slot_hours())),
+        ("comfort_min_c", series(unit.comfort_min_c())),
+        ("comfort_max_c", series(unit.comfort_max_c())),
+        ("operating_heat_w", Value::from(unit.operating_heat_w())),
+        (
+            "operating_electric_w",
+            Value::from(unit.operating_electric_w()),
+        ),
+        ("operating_count", Value::from(unit.operating_count())),
+        ("capacity_wh_per_k", series(unit.capacity_wh_per_k())),
+        (
+            "reference_temperature_c",
+            series(unit.reference_temperature_c()),
+        ),
+        ("protection_min_c", series(unit.protection_min_c())),
+        (
+            "blocked",
+            Value::Array(Array::from_bool(&[unit.blocked().len()], unit.blocked())),
+        ),
+        ("fixed_power_w", series(unit.fixed_power_w())),
+        ("initial_running", Value::from(unit.initial_running())),
+        (
+            "running_auxiliary_power_w",
+            Value::from(unit.running_auxiliary_power_w()),
+        ),
+        ("startup_energy_wh", Value::from(unit.startup_energy_wh())),
+        ("startup_warmup_s", Value::from(unit.startup_warmup_s())),
+        (
+            "max_electric_power_w",
+            Value::from(unit.max_electric_power_w()),
+        ),
+        ("reference_heat_w", Value::from(unit.reference_heat_w())),
+        ("under_weight", Value::from(unit.under_weight())),
+        ("name", Value::from(unit.name())),
+        (
+            "defrost_rate_per_hour",
+            optional(unit.defrost_rate_per_hour()),
+        ),
+        ("defrost_electric_w", optional(unit.defrost_electric_w())),
+        (
+            "defrost_flags",
+            Value::list(
+                unit.defrost_flags()
+                    .iter()
+                    .map(|flag| Value::from(flag.as_str())),
+            ),
+        ),
+        ("_arrays", Value::Null),
     ])
 }
 

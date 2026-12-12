@@ -162,6 +162,12 @@ TARGETS = {
             "the compiled planners of akkudoktoreos.optimization.search.dpkernel",
         ),
         Target(
+            "search_heat",
+            "search/heatplan",
+            "parity.targets.searchheat",
+            "the heat plan of akkudoktoreos.optimization.search.heatplan",
+        ),
+        Target(
             "scipy",
             "scipy",
             "parity.targets.scipypieces",

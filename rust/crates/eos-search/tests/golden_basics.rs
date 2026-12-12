@@ -12,7 +12,7 @@ use eos_search::settings::{ApplianceSchedule, SearchSettings, SearchSpace};
 use support::{
     Search, common, compare_outcome, float_tuple, int, number, objective, optional_plan_value,
     plan, plan_value, replay, schedule_of, schedule_value, search_settings, settings_value,
-    slot_lists, slots_value, space, space_value, table_value, violation_value,
+    slot_lists, slots_value, space, space_value, table_value, thermal_value, violation_value,
 };
 
 /// Returns a recorded index.
@@ -71,6 +71,7 @@ fn variants_are_read_as_recorded() -> Result<(), Error> {
                 ]),
                 "direct_marketing" => Value::from(problem.direct_marketing),
                 "first_slot_fraction" => Value::from(problem.first_slot_fraction),
+                "thermal" => Value::list(problem.thermal.iter().map(thermal_value)),
                 other => panic!("no field {other:?} of a variant"),
             };
             (name.clone(), value)

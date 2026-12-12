@@ -6,7 +6,9 @@ Problems are named like those of ``objectivescenarios`` (``house``, ``many+tail`
 ``<problem>~<variant>`` is that problem with the fields ``VARIANTS`` changes (the case
 ``search/basics/variant`` records those fields), for what the scenarios of the kernel do not
 have: a held full charge, an inverter that cannot charge from the grid, a discharge curve of
-the inverter with a single battery, charge power steps behind a grid import limit.
+the inverter with a single battery, charge power steps behind a grid import limit, a thermal
+device whose fixed power lies just above its electric power limit in one slot (the heat plan
+is infeasible) and a thermal device that may never run.
 
 Objectives are ``(problem, objective settings)`` with the settings of ``objectivescenarios``
 (the case ``search/basics/objective_settings`` records them for the problem a variant is made
@@ -119,6 +121,20 @@ def _quarter_hold(p: PlanningProblem) -> dict[str, Any]:
     return {"batteries": _battery(p, 1, full_charge_hold_slots=6)}
 
 
+# The thermal variants copy every device: a copy has not cached its kernel arrays yet
+# (``ThermalParams._arrays``), so the record of a variant does not depend on what ran before.
+def _heated_fixed(p: PlanningProblem) -> dict[str, Any]:
+    unit = p.thermal[1]
+    fixed = np.array(unit.fixed_power_w, dtype=float)
+    fixed[3] = unit.max_electric_power_w + 5e-7  # runnable, the limit row still infeasible
+    return {"thermal": (replace(p.thermal[0]), replace(unit, fixed_power_w=fixed))}
+
+
+def _heated_blocked(p: PlanningProblem) -> dict[str, Any]:
+    blocked = np.ones(p.slots, dtype=bool)
+    return {"thermal": (replace(p.thermal[0], blocked=blocked), replace(p.thermal[1]))}
+
+
 # Changes of a problem by the name of the variant.
 VARIANTS: dict[str, Callable[[PlanningProblem], dict[str, Any]]] = {
     "small~hold": _small_hold,
@@ -129,6 +145,8 @@ VARIANTS: dict[str, Callable[[PlanningProblem], dict[str, Any]]] = {
     "many~hold": _many_hold,
     "many~vstep": _many_vstep,
     "quarter~hold": _quarter_hold,
+    "heated~fixed": _heated_fixed,
+    "heated~blocked": _heated_blocked,
 }
 
 _problems: dict[str, PlanningProblem] = {}

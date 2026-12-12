@@ -11,6 +11,7 @@ pub mod appliances;
 pub mod checks;
 pub mod dpkernel;
 pub mod error;
+pub mod heatplan;
 pub mod settings;
 
 pub use checks::{Violation, check_plan, repair_plan};
