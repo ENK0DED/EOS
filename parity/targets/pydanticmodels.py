@@ -642,7 +642,7 @@ def _dump_case() -> Case:
         "HourlyForecast exclude",
         "HourlyForecast",
         encode(FORECAST),
-        {"exclude": encode({"total_load", "gesamtlast"})},
+        {"exclude": _names("total_load", "gesamtlast")},
     )
     return case
 
@@ -658,6 +658,15 @@ def _describe_case() -> Case:
     for model in MODELS:
         case.call(model, model)
     return case
+
+
+def _names(*names: str) -> list[str]:
+    """Return the encoded set of ``names`` in the given order.
+
+    A set literal of strings compiles to a ``frozenset`` constant whose order follows the
+    hash seed of the process that wrote the bytecode, not the pinned one.
+    """
+    return ["set", *names]
 
 
 def record() -> list[Case]:

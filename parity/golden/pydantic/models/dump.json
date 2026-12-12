@@ -3618,7 +3618,7 @@
      ]
     },
     "options": {
-     "exclude": ["set", "gesamtlast", "total_load"]
+     "exclude": ["set", "total_load", "gesamtlast"]
     }
    },
    "result": {

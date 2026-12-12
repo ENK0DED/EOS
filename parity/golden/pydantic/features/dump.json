@@ -393,7 +393,7 @@
    }
   },
   {
-   "label": "Dumped {'include': ['set', 'inner', 'number']}",
+   "label": "Dumped {'include': ['set', 'number', 'inner']}",
    "args": {
     "model": "Dumped",
     "data": {
@@ -408,7 +408,7 @@
      }
     },
     "options": {
-     "include": ["set", "inner", "number"]
+     "include": ["set", "number", "inner"]
     }
    },
    "result": {
@@ -423,7 +423,7 @@
    }
   },
   {
-   "label": "Dumped {'exclude': ['set', 'path', 'numbers', 'raw']}",
+   "label": "Dumped {'exclude': ['set', 'raw', 'numbers', 'path']}",
    "args": {
     "model": "Dumped",
     "data": {
@@ -438,7 +438,7 @@
      }
     },
     "options": {
-     "exclude": ["set", "path", "numbers", "raw"]
+     "exclude": ["set", "raw", "numbers", "path"]
     }
    },
    "result": {

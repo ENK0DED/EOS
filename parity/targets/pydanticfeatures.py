@@ -967,6 +967,15 @@ def _calls(
             case.call(f"{model} {kind} {label}", model, data, kind)
 
 
+def _names(*names: str) -> list[str]:
+    """Return the encoded set of ``names`` in the given order.
+
+    A set literal of strings compiles to a ``frozenset`` constant whose order follows the
+    hash seed of the process that wrote the bytecode, not the pinned one.
+    """
+    return ["set", *names]
+
+
 def record() -> list[Case]:
     """Record the cases of the feature models."""
     cases = [
@@ -1299,7 +1308,7 @@ def record() -> list[Case]:
     options: list[dict[str, Any]] = [
         {}, {"mode": "json"}, {"by_alias": True}, {"exclude_unset": True}, {"exclude_defaults": True},
         {"exclude_none": True}, {"round_trip": True}, {"indent": 2}, {"indent": 0},
-        {"include": encode({"number", "inner"})}, {"exclude": encode({"raw", "numbers", "path"})},
+        {"include": _names("number", "inner")}, {"exclude": _names("raw", "numbers", "path")},
         {"include": encode({"inner": {"a"}, "mapping": {"k": {0}}})}, {"exclude": encode({"mapping": {"z"}, "inner": True})},
         {"exclude_unset": True, "exclude_none": True, "by_alias": True, "indent": 1},
         {"mode": "json", "exclude_defaults": True, "round_trip": True},
