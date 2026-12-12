@@ -2,6 +2,7 @@
 
 import copy
 import json
+import os
 import re
 import subprocess  # noqa: S404 - runs the recorder with fixed arguments
 import sys
@@ -21,11 +22,14 @@ SAMPLE = ("a/health", "b/config", "c/migration", "d/measurement", "e/run", "f/op
 SERVE = f"{sys.executable} -m parity.rest.serve --port {{port}}"
 
 
-def _record(*arguments: str) -> subprocess.CompletedProcess[str]:
+def _record(
+    *arguments: str, environment: dict[str, str] | None = None, cwd: Path = ROOT
+) -> subprocess.CompletedProcess[str]:
     """Run the recorder in a new process."""
     return subprocess.run(  # noqa: S603 - fixed arguments, no shell
         [sys.executable, "-m", "parity.rest.record", *arguments],
-        cwd=ROOT,
+        cwd=cwd,
+        env=environment,
         capture_output=True,
         text=True,
         check=False,
@@ -60,6 +64,16 @@ class TestFormat:
             document = fmt.loads(text, name)
             assert document["case"] == name
             assert fmt.dumps(document) == text, name
+
+    def test_a_recorded_content_length_is_the_length_of_the_stored_body(self) -> None:
+        for name in fmt.case_names():
+            for exchange in fmt.load(name)["exchanges"]:
+                if exchange["request"]["method"] == "HEAD":
+                    continue
+                response = exchange["response"]
+                stored = fmt.decode_bytes(response["body"], fmt.ROOT_TOKEN)
+                lengths = [v for n, v in response["headers"] if n.lower() == "content-length"]
+                assert lengths in ([], [str(len(stored))]), (name, exchange["label"])
 
     def test_every_scenario_has_its_file_and_every_file_its_scenario(self) -> None:
         assert sorted(scenario.name for scenario in scenarios()) == fmt.case_names()
@@ -123,16 +137,45 @@ class TestCoverage:
 
 
 class TestDeterminism:
-    """Recording twice gives the same bytes, and the bytes of the files."""
+    """No byte of a case depends on where or by whom it is recorded."""
 
-    def test_recording_twice_gives_the_files(self, tmp_path: Path) -> None:
-        first, second = tmp_path / "first", tmp_path / "second"
-        for folder in (first, second):
-            outcome = _record("--out", str(folder), *SAMPLE)
+    def test_the_place_of_the_recording_changes_no_byte(self, tmp_path: Path) -> None:
+        # Two temporary folders of different length give roots of different length; the
+        # second run also starts in another folder, with another job count and with
+        # settings of a shell that the recorder must not take over.
+        short = tmp_path / "t"
+        long = tmp_path / ("a-much-longer-temporary-folder-" * 3) / "of-another-user"
+        shell = {
+            "TZ": "America/New_York",
+            "LANG": "de_DE.UTF-8",
+            "LC_ALL": "de_DE.UTF-8",
+            "USER": "someone-else",
+            "PYTHONHASHSEED": "123",
+            "OPENBLAS_NUM_THREADS": "7",
+            "EOS_GENERAL__LATITUDE": "1.5",
+            "EOS_DIR": str(tmp_path / "elsewhere"),
+            "PYTHONPATH": str(ROOT),
+            # Another home folder; the compiled code of numba stays where it is (its folder
+            # changes no result, see parity.record).
+            "HOME": str(tmp_path / "home"),
+            "NUMBA_CACHE_DIR": os.environ.get(
+                "NUMBA_CACHE_DIR", str(Path.home() / ".cache" / "eos-numba-parity")
+            ),
+        }
+        runs = [
+            (tmp_path / "first", {"TMPDIR": str(short)}, ROOT, "4"),
+            (tmp_path / "second", {**shell, "TMPDIR": str(long)}, tmp_path, "1"),
+        ]
+        for folder, variables, cwd, jobs in runs:
+            Path(variables["TMPDIR"]).mkdir(parents=True)
+            environment = {**os.environ, **variables}
+            outcome = _record(
+                "--out", str(folder), "--jobs", jobs, *SAMPLE, environment=environment, cwd=cwd
+            )
             assert outcome.returncode == 0, outcome.stdout + outcome.stderr
         for name in SAMPLE:
-            recorded = fmt.case_path(name, first).read_bytes()
-            assert recorded == fmt.case_path(name, second).read_bytes(), name
+            recorded = fmt.case_path(name, tmp_path / "first").read_bytes()
+            assert recorded == fmt.case_path(name, tmp_path / "second").read_bytes(), name
             assert recorded == fmt.case_path(name).read_bytes(), name
 
 

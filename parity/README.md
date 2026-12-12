@@ -654,7 +654,21 @@ space of indentation:
 Bytes are `{"text": ...}` (UTF-8 up to 64 KiB) or `{"zlib", "size", "sha256"}`. The root
 folder is written as `@EOS_PARITY_ROOT@` and replaced by the root of the replay. The
 folder of the installed package is written as `@EOS_PARITY_PACKAGE@` and never replaced:
-the one answer that names it excludes it.
+the one answer that names it excludes it. The placeholders are also used in header values.
+A recorded `content-length` is the length of the body as stored, with the placeholders:
+the real length depends on the length of the root, so on where the recording runs. The
+recorder checks the real header against the real body, the replay the same of the server
+under test (a HEAD answer keeps the length it was sent with: no route that answers HEAD
+names the root).
+
+No byte of a case depends on where it is recorded: the recorder takes over only `HOME`,
+`PATH` and `TMPDIR` of its caller (`parity.record.KEPT`), starts from the repository
+root whatever the current folder, records each case in a process of its own whatever
+`--jobs`, and the files of a root are compared in sorted order. `rest/test_rest.py`
+records one case of each group under two temporary folders of different length, from
+another folder, with one job, with another `HOME` and with the `TZ`, `LANG`, `LC_ALL`,
+`USER`, `PYTHONHASHSEED`, `OPENBLAS_NUM_THREADS` and `EOS_*` of another shell, and
+compares the bytes.
 
 `exclude` lists regular expressions on a body that are replaced on both sides before the
 comparison, each with its reason. The cases exclude two things only: the process id that
@@ -676,7 +690,8 @@ The server must hold the pins above: no periodic jobs between requests, no
 configuration from outside the root, deterministic ids as the cases show, a restart that
 leaves no second server behind. It answers the version string of the reference
 (`general.version` in every configuration answer). The client sends the recorded
-`host` header (`localhost:8503`) whatever the port.
+`host` header (`localhost:8503`) whatever the port, and the configuration keeps the
+default `server.port` 8503: the port the server listens on shows in no answer.
 
 ### Replaying
 

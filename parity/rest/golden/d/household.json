@@ -108,7 +108,7 @@
    "response": {
     "status": 200,
     "headers": [
-     ["content-length", "9524"],
+     ["content-length", "9384"],
      ["content-type", "application/json"]
     ],
     "body": {

@@ -70,6 +70,13 @@ def encode_bytes(data: bytes, root: str, package: str = "") -> dict[str, Any]:
     }
 
 
+def shown_text(text: str, root: str, package: str = "") -> str:
+    """A text (a header value) with the root and the package folder as placeholders."""
+    if package:
+        text = text.replace(package, PACKAGE_TOKEN)
+    return text.replace(root, ROOT_TOKEN) if root else text
+
+
 def decode_bytes(stored: dict[str, Any], root: str) -> bytes:
     """Read bytes written by ``encode_bytes``, with ``root`` for ``ROOT_TOKEN``."""
     if set(stored) == {"text"}:

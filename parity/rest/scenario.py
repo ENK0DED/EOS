@@ -245,6 +245,7 @@ def run(scenario: Scenario, root: Path) -> dict[str, Any]:
             pin_backup_times(root, scenario.now)
             response = client.request(step.method, step.target, content=content, headers=headers)
             request = response.request
+            stored_body = fmt.encode_bytes(response.content, shown_root, package)
             after = snapshot(root, scenario.watch)
             exchanges.append(
                 {
@@ -260,12 +261,10 @@ def run(scenario: Scenario, root: Path) -> dict[str, Any]:
                     },
                     "response": {
                         "status": response.status_code,
-                        "headers": [
-                            [name.decode("latin-1"), value.decode("latin-1")]
-                            for name, value in response.headers.raw
-                            if name.decode("latin-1").lower() not in fmt.TRANSPORT_HEADERS
-                        ],
-                        "body": fmt.encode_bytes(response.content, shown_root, package),
+                        "headers": _shown_headers(
+                            response.headers.raw, stored_body, step.method, shown_root, package
+                        ),
+                        "body": stored_body,
                     },
                     "files": changes(files, after, shown_root),
                     "outgoing": harness.PINS.take_outgoing(),
@@ -299,6 +298,35 @@ def run(scenario: Scenario, root: Path) -> dict[str, Any]:
         "exchanges": exchanges,
         "shutdown": shutdown,
     }
+
+
+def _shown_headers(
+    raw: list[tuple[bytes, bytes]],
+    stored_body: dict[str, Any],
+    method: str,
+    root: str,
+    package: str,
+) -> list[list[str]]:
+    """The response headers as a case holds them.
+
+    Transport headers are left out; the root and the package folder in a value become
+    their placeholders. ``content-length`` is the length of the body *as stored* (with
+    the placeholders), not of the body sent: the real length depends on the length of the
+    root folder, so on where the recording runs. The recorder checks that the real header
+    is the length of the real body, and the replay checks the same of the server under
+    test. A HEAD answer has no body: its length is kept as sent.
+    """
+    headers = []
+    for name_bytes, value_bytes in raw:
+        name, value = name_bytes.decode("latin-1"), value_bytes.decode("latin-1")
+        if name.lower() in fmt.TRANSPORT_HEADERS:
+            continue
+        if name.lower() == "content-length" and method != "HEAD":
+            value = str(len(fmt.decode_bytes(stored_body, fmt.ROOT_TOKEN)))
+        else:
+            value = fmt.shown_text(value, root, package)
+        headers.append([name, value])
+    return headers
 
 
 def _check_network(scenario: Scenario, where: str) -> None:

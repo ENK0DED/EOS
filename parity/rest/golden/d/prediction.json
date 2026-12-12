@@ -75,7 +75,7 @@
    "response": {
     "status": 200,
     "headers": [
-     ["content-length", "9057"],
+     ["content-length", "8917"],
      ["content-type", "application/json"]
     ],
     "body": {

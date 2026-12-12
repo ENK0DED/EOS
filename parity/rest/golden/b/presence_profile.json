@@ -785,7 +785,7 @@
    "response": {
     "status": 404,
     "headers": [
-     ["content-length", "398"],
+     ["content-length", "320"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
@@ -1212,7 +1212,7 @@
    "response": {
     "status": 404,
     "headers": [
-     ["content-length", "208"],
+     ["content-length", "180"],
      ["content-type", "application/problem+json"]
     ],
     "body": {

@@ -73,7 +73,7 @@
    "response": {
     "status": 200,
     "headers": [
-     ["content-length", "9043"],
+     ["content-length", "8903"],
      ["content-type", "application/json"]
     ],
     "body": {
@@ -168,7 +168,7 @@
    "response": {
     "status": 200,
     "headers": [
-     ["content-length", "9042"],
+     ["content-length", "8902"],
      ["content-type", "application/json"]
     ],
     "body": {
@@ -201,7 +201,7 @@
    "response": {
     "status": 200,
     "headers": [
-     ["content-length", "9038"],
+     ["content-length", "8898"],
      ["content-type", "application/json"]
     ],
     "body": {
@@ -233,7 +233,7 @@
    "response": {
     "status": 200,
     "headers": [
-     ["content-length", "9038"],
+     ["content-length", "8898"],
      ["content-type", "application/json"]
     ],
     "body": {
@@ -300,7 +300,7 @@
    "response": {
     "status": 200,
     "headers": [
-     ["content-length", "9038"],
+     ["content-length", "8898"],
      ["content-type", "application/json"]
     ],
     "body": {

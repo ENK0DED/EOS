@@ -190,8 +190,10 @@ def _compare_response(
     expected_body = _apply(fmt.decode_bytes(recorded["body"], root), exclusions)
     actual_body = _apply(body, exclusions)
     head = exchange["request"]["method"] == "HEAD"
+    # ``content-length`` of a body is checked against the body below: the recorded value
+    # is the length with the root placeholder, the real one depends on the root.
     wanted = sorted(
-        (name.lower(), value)
+        (name.lower(), value.replace(fmt.ROOT_TOKEN, root))
         for name, value in recorded["headers"]
         if name.lower() != "content-length" or head
     )
